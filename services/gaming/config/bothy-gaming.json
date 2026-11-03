@@ -12,7 +12,7 @@
     "launch_delay_seconds": 1.4,
     "stop_services": [
       "ollama.service",
-      "askzim-web.service",
+      "bothy-ask.service",
       "bothy-pdf-index.timer",
       "bothy-pdf-index.service",
       "bothy-translator-api.service",

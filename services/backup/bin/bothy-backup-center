@@ -55,9 +55,9 @@ METADATA_SUFFIX = ".meta.json"
 SERVICE_UNITS = (
     "lightdm.service",
     "nginx.service",
-    "askzim-web.service",
+    "bothy-ask.service",
     "ollama.service",
-    "kiwix-medical.service",
+    "bothy-kiwix.service",
     "bothy-status-api.service",
     "bothy-api-gateway.service",
     "bothy-settings-api.service",
@@ -98,8 +98,8 @@ EXCLUDED_RESTORE_PREFIXES = (
 
 ALLOWED_EXACT = {
     "/etc/default/bothy-meshtastic-demo",
-    "/usr/local/bin/kiwix-all.sh",
-    "/usr/local/bin/askzim",
+    "/usr/local/bin/bothy-kiwix-serve",
+    "/usr/local/bin/bothy-ask",
     "/usr/local/bin/meshtastic",
     "/usr/local/bin/bothy-media-scan",
     "/usr/local/bin/bothy-meshtastic-cli",
@@ -147,7 +147,7 @@ ALLOWED_PREFIXES = (
     "/usr/local/lib/bothy-translator",
     "/usr/local/lib/bothy-vault",
     "/usr/local/share/bothy",
-    bothy_conf.home("kiwix-ai"),
+    "/usr/local/lib/bothy-ask",
     bothy_conf.home(".config/bothy-kiosk"),
     bothy_conf.home(".config/labwc"),
     bothy_conf.home(".config/autostart"),

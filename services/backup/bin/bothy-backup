@@ -100,8 +100,8 @@ CORE_PATHS = (
     "/usr/local/bin/bothy-power",
     "/usr/local/bin/bothy-backup",
     "/usr/local/bin/bothy-refresh-kiwix-index",
-    "/usr/local/bin/kiwix-all.sh",
-    "/usr/local/bin/askzim",
+    "/usr/local/bin/bothy-kiwix-serve",
+    "/usr/local/bin/bothy-ask",
     "/usr/local/libexec/bothy-settings-helper",
     "/usr/local/sbin/bothy-settings-set-pin",
 )
@@ -319,7 +319,7 @@ def selected_paths(mode: str, home: Path) -> tuple[list[Path], list[str]]:
     raw: list[str] = list(CORE_PATHS)
     # Current Ask source is part of the deployment even when not under /opt.
     raw.extend((
-        str(home / "kiwix-ai"),
+        "/usr/local/lib/bothy-ask",
         str(home / ".config/bothy-kiosk/config.json"),
         str(home / ".config/bothy-kiosk/config"),
         str(home / ".config/labwc"),

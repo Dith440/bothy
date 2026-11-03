@@ -54,8 +54,8 @@ def status():
         'throttle_short': throttle_short,
         'services': {
             'nginx': service('nginx'),
-            'kiwix-medical': service('kiwix-medical'),
-            'askzim-web': service('askzim-web'),
+            'bothy-kiwix': service('bothy-kiwix'),
+            'bothy-ask': service('bothy-ask'),
             'ollama': service('ollama')
         },
         'data_disk': disk(bothy_conf.CONTENT) if os.path.exists(bothy_conf.CONTENT) else disk('/')

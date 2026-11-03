@@ -482,7 +482,7 @@ def backup_existing(web_assets: Path, backup_root: Path) -> Path | None:
 
 def service_is_active() -> bool:
     result = subprocess.run(
-        ["systemctl", "is-active", "--quiet", "kiwix-medical.service"],
+        ["systemctl", "is-active", "--quiet", "bothy-kiwix.service"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
@@ -492,14 +492,14 @@ def service_is_active() -> bool:
 
 def restart_service(base: str) -> None:
     result = subprocess.run(
-        ["systemctl", "restart", "kiwix-medical.service"],
+        ["systemctl", "restart", "bothy-kiwix.service"],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"Could not restart kiwix-medical.service: {clean(result.stdout)}")
+        raise RuntimeError(f"Could not restart bothy-kiwix.service: {clean(result.stdout)}")
     deadline = time.monotonic() + 60.0
     while time.monotonic() < deadline:
         try:

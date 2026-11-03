@@ -83,9 +83,9 @@ KIOSK_TARGETS: dict[str, str] = {
 POWER_MODES = {"full", "balanced", "cool", "mesh", "maps", "ai-on", "ai-off"}
 SERVICE_UNITS = {
     "bothy-status-api": "bothy-status-api.service",
-    "kiwix-medical": "kiwix-medical.service",
+    "bothy-kiwix": "bothy-kiwix.service",
     "ollama": "ollama.service",
-    "askzim-web": "askzim-web.service",
+    "bothy-ask": "bothy-ask.service",
     "bothy-meshtastic-demo": "bothy-meshtastic-demo.service",
     "bothy-mesh-settings": "bothy-mesh-settings.service",
     "bothy-media-api": "bothy-media-api.service",

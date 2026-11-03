@@ -45,7 +45,7 @@
 
   const serviceCardLabel = (data, service, state) => {
     const t = L();
-    if (service === 'kiwix-medical' && state === 'active') {
+    if (service === 'bothy-kiwix' && state === 'active') {
       const count = Number(data?.kiwix_inventory?.count);
       if (Number.isFinite(count) && count > 0) return t.libraries(count);
     }
@@ -61,10 +61,10 @@
     text('[data-home-backup]', backupLabel);
     document.querySelectorAll('[data-home-backup]').forEach((node) => { node.title = backupLabel; });
 
-    const kiwixState = normalizeService(data, 'kiwix-medical').state;
+    const kiwixState = normalizeService(data, 'bothy-kiwix').state;
     const kiwixCount = Number(data?.kiwix_inventory?.count);
     text('[data-cf-kiwix]', kiwixState === 'active' && Number.isFinite(kiwixCount) && kiwixCount > 0 ? `${kiwixCount} ready` : (kiwixState === 'disabled' ? 'disabled' : kiwixState));
-    const aiState = normalizeService(data, 'askzim-web').state;
+    const aiState = normalizeService(data, 'bothy-ask').state;
     text('[data-cf-ai]', aiState === 'active' ? 'active' : aiState === 'disabled' ? 'disabled' : aiState);
 
     const health = data.health || {};
@@ -258,7 +258,7 @@
     ];
 
     const optional = [
-      ['Native Kiwix service', 'kiwix-medical', '/kiwix-native/'],
+      ['Native Kiwix service', 'bothy-kiwix', '/kiwix-native/'],
       ['Mesh read API', 'bothy-meshtastic-demo', '/api/mesh/status', { expectJson: true }],
       ['Media read API', 'bothy-media-api', '/api/media/status', { expectJson: true }],
       ['Translator read API', 'bothy-translator-api', '/api/translate/status', { expectJson: true }]

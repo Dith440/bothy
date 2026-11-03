@@ -16,7 +16,7 @@ import hashlib, pathlib, re, shutil, sys
 from urllib.parse import parse_qs, urlsplit
 
 WEB = pathlib.Path('/var/www/html')
-EXTRA = [pathlib.Path.home() / 'kiwix-ai/ask-web.py']
+EXTRA = [pathlib.Path('/usr/local/lib/bothy-ask/ask-web.py')]
 ASSET = {'.css', '.js', '.json', '.png', '.svg', '.webp', '.jpg', '.jpeg', '.ico', '.webmanifest'}
 TAG = re.compile(r'<(?:link|script|img|source)\b[^>]*>', re.I)
 ATTR = re.compile(r'((?:href|src)=")([^"]+)(")')

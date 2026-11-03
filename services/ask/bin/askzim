@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
-python3 "$BOTHY_HOME/kiwix-ai/ask-kiwix-ai.py" "$@"

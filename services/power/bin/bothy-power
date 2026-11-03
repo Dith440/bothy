@@ -31,11 +31,11 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "bothy-settings-api.service",
         "bothy-vault.socket",
     ),
-    "library": ("bothy-kiwix-delayed-start.timer", "kiwix-medical.service"),
+    "library": ("bothy-kiwix-delayed-start.timer", "bothy-kiwix.service"),
     "mesh": ("bothy-meshtastic-demo.service", "bothy-mesh-settings.service"),
     "media": ("bothy-media-api.service",),
     "translator": ("bothy-translator-api.service",),
-    "ai": ("ollama.service", "askzim-web.service"),
+    "ai": ("ollama.service", "bothy-ask.service"),
 }
 ALL_UNITS = tuple(dict.fromkeys(unit for group in GROUPS.values() for unit in group))
 WHOLE_PROFILES = {"full", "balanced", "cool", "mesh", "maps"}

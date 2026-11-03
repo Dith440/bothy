@@ -142,8 +142,8 @@
       write('[data-cf-host]',d.primary_ip||d.hostname||location.hostname);
       write('[data-cf-time]',d.local_time||new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
       write('[data-cf-throttle]',d.throttle_short||d.throttle||'--');
-      write('[data-cf-kiwix]',d.services?.['kiwix-medical']||'--');
-      write('[data-cf-ai]',d.services?.['askzim-web']||'--');
+      write('[data-cf-kiwix]',d.services?.['bothy-kiwix']||'--');
+      write('[data-cf-ai]',d.services?.['bothy-ask']||'--');
       write('[data-cf-disk]',d.data_disk?.percent||'--');
       window.dispatchEvent(new CustomEvent('bothyStatus',{detail:d}));
     }catch(_){}

@@ -21,7 +21,10 @@ repo = os.path.abspath(sys.argv[1])
 originals = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else None
 old_name = sys.argv[3] if len(sys.argv) > 3 else None
 failures = []
-EXPECTED_DIFFERENT = {"services/backup/config/bothy-backup.json"}  # USB stick path cleared on purpose
+EXPECTED_DIFFERENT = {
+    "services/backup/config/bothy-backup.json",   # USB stick path cleared on purpose
+    "services/ask/systemd/bothy-ask.service",     # Ask code moved from the home folder to /usr/local/lib/bothy-ask
+}
 
 
 def fail(msg):
