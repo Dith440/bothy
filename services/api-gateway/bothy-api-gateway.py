@@ -38,6 +38,13 @@ SECURITY_PATH = Path(os.environ.get("BOTHY_SETTINGS_SECURITY", "/etc/bothy-setti
 SESSION_COOKIE = "bothy_settings_session"
 MAX_BODY = 64 * 1024
 MAX_RESPONSE = 2 * 1024 * 1024
+# The Knowledge editor has many small routes, so it gets one prefix instead of an entry per route. Its own service
+# checks each request in detail; the gateway checks the session, CSRF token, size and rate.
+EDITOR_PREFIX = "/api/knowledge-editor/"
+EDITOR_UPSTREAM = os.environ.get("BOTHY_KNOWLEDGE_EDITOR_UPSTREAM", "http://127.0.0.1:8101")
+EDITOR_MAX_BODY = 30 * 1024 * 1024
+EDITOR_MAX_RESPONSE = 16 * 1024 * 1024
+EDITOR_RATE = {"GET": 600, "POST": 90}
 
 
 @dataclass(frozen=True)
@@ -434,6 +441,9 @@ class Handler(BaseHTTPRequestHandler):
             if session is not None:
                 self.end_json({"ok": True, "authenticated": True, "local_client": bool(session.get("local")), "expires_at": session.get("exp")})
             return
+        if path.startswith(EDITOR_PREFIX) and method in {"GET", "POST"}:
+            self.knowledge_editor(method, path)
+            return
         route = ROUTES.get(path)
         if route is None or route.method != method:
             self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
@@ -451,6 +461,57 @@ class Handler(BaseHTTPRequestHandler):
             self.end_json({"ok": False, "error": str(exc)}, 400)
             return
         self.forward(route, body)
+
+    def knowledge_editor(self, method: str, path: str) -> None:
+        if not re.fullmatch(r"/api/knowledge-editor(/[a-z]+)+", path):
+            self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
+            return
+        if self.authenticate(csrf=method == "POST") is None:
+            return
+        allowed, wait = LIMITER.allow(self.client_ip(), EDITOR_PREFIX + method, EDITOR_RATE[method])
+        if not allowed:
+            self.end_json({"ok": False, "error": f"rate limit exceeded; retry in {wait} seconds", "retry_after": wait}, 429, [("Retry-After", str(wait))])
+            return
+        try:
+            token = UPSTREAM_SECRETS.get("knowledge_editor")
+        except KeyError:
+            self.end_json({"ok": False, "error": "the Knowledge editor isn't set up on this device; run the installer again"}, 503)
+            return
+        data = None
+        if method == "POST":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                length = -1
+            if length < 0 or length > EDITOR_MAX_BODY:
+                self.end_json({"ok": False, "error": "request body is too large"}, 413)
+                return
+            if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                self.end_json({"ok": False, "error": "Content-Type must be application/json"}, 400)
+                return
+            data = self.rfile.read(length) if length else b"{}"
+        query = urlsplit(self.path).query
+        url = EDITOR_UPSTREAM + path + ("?" + query if query and method == "GET" else "")
+        headers = {"Accept": "application/json", "X-Bothy-Gateway": token}
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                status, raw = int(response.status), response.read(EDITOR_MAX_RESPONSE + 1)
+        except urllib.error.HTTPError as exc:
+            status, raw = int(exc.code), exc.read(EDITOR_MAX_RESPONSE + 1)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            self.end_json({"ok": False, "error": f"the Knowledge editor service isn't running: {exc}"}, 502)
+            return
+        if len(raw) > EDITOR_MAX_RESPONSE:
+            self.end_json({"ok": False, "error": "upstream response was too large"}, 502)
+            return
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            payload = {"ok": False, "error": raw.decode("utf-8", "replace")[:500]}
+        self.end_json(payload if isinstance(payload, dict) else {"ok": False}, status)
 
     def do_OPTIONS(self) -> None:
         if not self.proxy_ok():

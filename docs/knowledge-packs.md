@@ -113,6 +113,23 @@ summary: Start chest compressions and get a defibrillator.
 
 German section names: *Warnzeichen*, *Schritte*, *Vermeiden*. A protocol counts as medically reviewed only when a named, qualified reviewer signed it off; otherwise the app shows it as not reviewed.
 
+## The editor
+
+Open **Knowledge**, then the pencil in the top bar (or go to `/knowledge/edit/`). The pencil opens the guide that's on screen.
+
+- On the Bothy screen itself the editor opens straight away. From a phone or laptop on the network it asks for the Settings PIN first.
+- Pick a pack on the left, then a guide, or start a **New guide** (or **New protocol** in a medical pack). **New pack** makes an empty pack.
+- English and German sit side by side. A text that has one language but not the other is marked in yellow, and the bar counts them.
+- **Add picture** shrinks photos to 1600 px and stores them as WebP. Every picture needs who made it, where it comes from and its licence; pictures without an open licence are marked private-only.
+- **Save** writes the files above and rebuilds the Knowledge and Medical content at once. If a change would stop the pack from loading, the editor says so.
+- **History** keeps the last 50 versions of each guide, and deleted guides, so any of them can be restored.
+- Review state: *Draft*, *Ready for review*, or *Reviewed* with the reviewer's name. For medical protocols, *Reviewed* must name the qualified person who checked it.
+- Built-in packs (`"readOnly": true` in `pack.json`) can be opened but not changed.
+
+The editor service (`bothy-knowledge-editor`) listens only on the device itself. Browsers reach it through the Settings gateway, which checks the Settings session, the form token and a rate limit; the service also requires the gateway's own token. Its history lives in `/var/lib/bothy-knowledge/history`.
+
+`tools/sim/check-editor.py` checks all of this on the simulator: access rules, pictures, saving, renaming, moving, deleting, restoring, protocols, and that every installed guide comes back unchanged when saved without edits (`--roundtrip`).
+
 ## Tools
 
 ```sh

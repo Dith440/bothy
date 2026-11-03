@@ -29,11 +29,14 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
 SYSTEM_USERS = ("bothy-settings", "bothy-vault")
+# Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
+UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
+                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
 CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
                 "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
-                "knowledge/media", "knowledge/editor", "knowledge/packs", "backups", "bothy-transfer", "bothy-imports")
+                "knowledge/media", "knowledge/packs", "backups", "bothy-transfer", "bothy-imports")
 VENVS = (("/opt/bothy-meshtastic-demo/venv", "install/requirements-mesh.txt"),
          ("/opt/bothy-translator-v2", "install/requirements-translator.txt"))
 
@@ -321,17 +324,25 @@ class Installer:
         self.chown(settings_dir, "root:bothy-settings")
         self.secret_file("/etc/bothy-settings/audit.key", secrets.token_hex(32) + "\n", 0o640,
                          "root:bothy-settings", created)
+        # One token per service behind the Settings gateway. A token missing from an older install (a service added
+        # in a later release) is added; existing tokens are kept.
         upstreams = "/etc/bothy-api-gateway/upstreams.json"
-        if not os.path.exists(self.path(upstreams)):
-            tokens = {name: secrets.token_urlsafe(32) for name in ("media", "mesh_bridge", "mesh_settings", "translator")}
-            payload = {"marker": "BOTHY_RELEASE2A_UPSTREAM_SECRETS_V1", "version": 1, "tokens": tokens}
+        payload = {"marker": "BOTHY_RELEASE2A_UPSTREAM_SECRETS_V1", "version": 1, "tokens": {}}
+        if os.path.exists(self.path(upstreams)):
+            payload = json.load(open(self.path(upstreams)))
+        tokens = payload.setdefault("tokens", {})
+        new = [name for name, _ in UPSTREAM_TOKENS if name not in tokens]
+        for name in new:
+            tokens[name] = secrets.token_urlsafe(32)
+        if new:
+            if os.path.exists(self.path(upstreams)):
+                os.remove(self.path(upstreams))
             self.secret_file(upstreams, json.dumps(payload, indent=2) + "\n", 0o640, "root:bothy-settings", created)
-            for name, env in (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
-                              ("translator", "translator")):
-                path = f"/etc/bothy-api-gateway/{env}.env"
-                if os.path.exists(self.path(path)):
-                    os.remove(self.path(path))  # stale token from an older install: replace with the new one
-                self.secret_file(path, f"BOTHY_GATEWAY_TOKEN={tokens[name]}\n", 0o600, "root:root", created)
+        for name, env in UPSTREAM_TOKENS:
+            path = f"/etc/bothy-api-gateway/{env}.env"
+            if name in new and os.path.exists(self.path(path)):
+                os.remove(self.path(path))  # stale token from an older install: replace with the new one
+            self.secret_file(path, f"BOTHY_GATEWAY_TOKEN={tokens[name]}\n", 0o600, "root:root", created)
         owner = f"{self.user}:{self.user}"
         self.secret_file("/etc/bothy-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)
         self.secret_file("/etc/bothy-native-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)

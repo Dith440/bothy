@@ -6,6 +6,8 @@ After=local-fs.target
 
 [Service]
 Type=oneshot
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
 ExecStart=/usr/local/bin/bothy-knowledge-pack build
 Nice=10
 

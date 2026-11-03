@@ -363,9 +363,6 @@ web/knowledge/assets/knowledge-communications-technical-v2.css	/var/www/html/kno
 web/knowledge/assets/knowledge-communications-v1.css	/var/www/html/knowledge/assets/knowledge-communications-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-communications-v1.css
 web/knowledge/assets/knowledge-construction-v1.css	/var/www/html/knowledge/assets/knowledge-construction-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-construction-v1.css
 web/knowledge/assets/knowledge-content-v1.css	/var/www/html/knowledge/assets/knowledge-content-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-content-v1.css
-web/knowledge/assets/knowledge-editor-config-v1.js	/var/www/html/knowledge/assets/knowledge-editor-config-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-editor-config-v1.js
-web/knowledge/assets/knowledge-editor-v1.css	/var/www/html/knowledge/assets/knowledge-editor-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-editor-v1.css
-web/knowledge/assets/knowledge-editor-v1.js	/var/www/html/knowledge/assets/knowledge-editor-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-editor-v1.js
 web/knowledge/assets/knowledge-food-v1.css	/var/www/html/knowledge/assets/knowledge-food-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-food-v1.css
 web/knowledge/assets/knowledge-food-visual-v2.css	/var/www/html/knowledge/assets/knowledge-food-visual-v2.css	644	root:root	/var/www/html/knowledge/assets/knowledge-food-visual-v2.css
 web/knowledge/assets/knowledge-gardening-v1.css	/var/www/html/knowledge/assets/knowledge-gardening-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-gardening-v1.css
@@ -382,12 +379,16 @@ web/knowledge/assets/knowledge-navigation-v1.css	/var/www/html/knowledge/assets/
 web/knowledge/assets/knowledge-sharp-load-v1.css	/var/www/html/knowledge/assets/knowledge-sharp-load-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-sharp-load-v1.css
 web/knowledge/assets/knowledge-shelter-v1.css	/var/www/html/knowledge/assets/knowledge-shelter-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-shelter-v1.css
 web/knowledge/assets/knowledge-structure-v1.js	/var/www/html/knowledge/assets/knowledge-structure-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-structure-v1.js
+web/knowledge/assets/knowledge-edit-link-v1.js	/var/www/html/knowledge/assets/knowledge-edit-link-v1.js	644	root:root	-
 web/knowledge/assets/knowledge-tools-v1.css	/var/www/html/knowledge/assets/knowledge-tools-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-tools-v1.css
 web/knowledge/assets/knowledge-viewer-shell-v1.css	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.css
 web/knowledge/assets/knowledge-viewer-shell-v1.js	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.js
 web/knowledge/assets/navigation-stability-v1.css	/var/www/html/knowledge/assets/navigation-stability-v1.css	644	root:root	/var/www/html/knowledge/assets/navigation-stability-v1.css
 web/knowledge/data/content-schema.json	/var/www/html/knowledge/data/content-schema.json	644	root:root	/var/www/html/knowledge/data/content-schema.json
 web/knowledge/index.html	/var/www/html/knowledge/index.html	644	root:root	/var/www/html/knowledge/index.html
+web/knowledge/edit/index.html	/var/www/html/knowledge/edit/index.html	644	root:root	-
+web/knowledge/edit/assets/knowledge-editor-v2.css	/var/www/html/knowledge/edit/assets/knowledge-editor-v2.css	644	root:root	-
+web/knowledge/edit/assets/knowledge-editor-v2.js	/var/www/html/knowledge/edit/assets/knowledge-editor-v2.js	644	root:root	-
 web/knowledge/viewer.html	/var/www/html/knowledge/viewer.html	644	root:root	/var/www/html/knowledge/viewer.html
 web/manifest.webmanifest	/var/www/html/manifest.webmanifest	644	root:root	/var/www/html/manifest.webmanifest
 web/maps/assets/maps-field-v1.css	/var/www/html/maps/assets/maps-field-v1.css	644	root:root	/var/www/html/maps/assets/maps-field-v1.css

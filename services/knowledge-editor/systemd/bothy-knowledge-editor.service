@@ -1,5 +1,5 @@
 [Unit]
-Description=Bothy Knowledge Hub editor API
+Description=Bothy Knowledge editor (reachable only through the Settings gateway)
 After=network.target nginx.service
 Wants=network.target
 
@@ -8,7 +8,7 @@ Type=simple
 User=@BOTHY_USER@
 Group=@BOTHY_USER@
 EnvironmentFile=/etc/default/bothy-knowledge-editor
-WorkingDirectory=@BOTHY_CONTENT@/knowledge/editor
+EnvironmentFile=/etc/bothy-api-gateway/knowledge-editor.env
 ExecStart=/usr/bin/python3 /usr/local/lib/bothy-knowledge-editor/server.py
 Restart=on-failure
 RestartSec=2

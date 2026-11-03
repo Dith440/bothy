@@ -21,4 +21,4 @@
 /var/www/html/knowledge/sources       0755  root:root
 /opt/bothy-mesh-settings              0755  root:root
 /opt/bothy-meshtastic-demo            0755  user:user
-/var/lib/bothy-knowledge              0755  root:root
+/var/lib/bothy-knowledge              0755  user:user

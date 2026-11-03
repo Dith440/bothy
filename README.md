@@ -12,7 +12,7 @@ None of the content ships with the software. You add it yourself:
 
 | App | What you add |
 |---|---|
-| Knowledge, Medical | Knowledge packs: guides and protocols as plain files in `knowledge/packs` (see [docs/knowledge-packs.md](docs/knowledge-packs.md)) |
+| Knowledge, Medical | Knowledge packs: guides and protocols as plain files in `knowledge/packs`. Write them in the built-in editor (the pencil in Knowledge) or in any text editor; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
 | Library (Wikipedia and more) | ZIM files from the Kiwix catalogue |
 | Maps | `.pmtiles` map files |
 | Media | Movies, series, music, photos |
@@ -68,7 +68,8 @@ tools/deck/     release, validation and audit tools
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
 install.sh      the installer (runs install/bothy-install.py)
 tools/bothy/    the bothy command, with bothy_content.py for downloads
-tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
+tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC;
+                check-editor.py tests the Knowledge editor there
 .github/        automatic checks on every push: syntax, settings, templates, test install, secret scan
 install/        files.tsv: where each repo file is installed (path, mode, owner), and where it
                 lived on the original deck;
@@ -93,7 +94,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
 2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; next are a test run on a spare microSD card, a parity report against the original deck, and a separate service user.
 3. **Content:** empty states, services that start without content, download helpers.
-4. **Knowledge editor:** guides as files, packs you can import and export, and a community guide repository.
+4. **Knowledge editor:** guides as files and a built-in editor (done); next, packs you can import and export, and a community guide repository.
 5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.
 6. **Public release 0.1.0.**
 

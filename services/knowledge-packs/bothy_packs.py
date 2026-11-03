@@ -16,6 +16,7 @@ compile_packs() turns packs back into the content object the Knowledge pages rea
 pack_from_content() does the reverse, for existing content. Converting and compiling again gives back exactly
 the same object; check_round_trip() proves that for a given content object.
 """
+import contextlib
 import json
 import os
 import re
@@ -569,10 +570,33 @@ def compile_medical_packs(pack_dirs, url_base=lambda pack_id: f"/knowledge/packs
     return merged
 
 
+@contextlib.contextmanager
+def _build_lock(out_dir):
+    """One build at a time: the editor and bothy-knowledge-build.service may both start one."""
+    os.makedirs(out_dir, exist_ok=True)
+    try:
+        import fcntl
+    except ImportError:  # not on Linux (tests on a PC)
+        yield
+        return
+    # Read-only, so a lock file created by root (a build run with sudo) still works for the desktop user.
+    fd = os.open(os.path.join(out_dir, ".build.lock"), os.O_RDONLY | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
 def build(packs_root, out_dir):
     """Compile every pack under packs_root into out_dir/knowledge.js and out_dir/medical.js, the files the
     Knowledge and Medical pages load. A pack that fails is reported and left out; the others still build.
     Returns the report that is also written to out_dir/build.json."""
+    with _build_lock(out_dir):
+        return _build(packs_root, out_dir)
+
+
+def _build(packs_root, out_dir):
     found = {"knowledge": [], "medical": []}
     report = {"packs": []}
     for name in sorted(os.listdir(packs_root)) if os.path.isdir(packs_root) else []:
@@ -596,15 +620,17 @@ def build(packs_root, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, var, value in (("knowledge.js", "KNOWLEDGE_HUB_CONTENT", knowledge),
                              ("medical.js", "BOTHY_MEDICAL_CONTENT", medical)):
-        tmp = os.path.join(out_dir, name + ".tmp")
+        tmp = os.path.join(out_dir, f"{name}.{os.getpid()}.tmp")
         with open(tmp, "w", encoding="utf-8") as fh:
             fh.write(f"window.{var}=" + json.dumps(value, ensure_ascii=False, separators=(",", ":")) + ";\n")
         os.chmod(tmp, 0o644)
         os.replace(tmp, os.path.join(out_dir, name))
     report["guides"] = sum(len(c.get("guides", [])) for c in knowledge["categories"].values())
     report["protocols"] = len(medical["protocols"])
-    _write_json(os.path.join(out_dir, "build.json"), report)
-    os.chmod(os.path.join(out_dir, "build.json"), 0o644)
+    tmp = os.path.join(out_dir, f"build.json.{os.getpid()}.tmp")
+    _write_json(tmp, report)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, os.path.join(out_dir, "build.json"))  # replaces a file from an older build whoever owned it
     return report
 
 
