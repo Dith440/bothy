@@ -94,7 +94,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
 2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; next are a test run on a spare microSD card, a parity report against the original deck, and a separate service user.
 3. **Content:** empty states, services that start without content, download helpers.
-4. **Knowledge editor:** guides as files and a built-in editor (done); next, packs you can import and export, and a community guide repository.
+4. **Knowledge editor:** guides as files, a built-in editor, and pack files to import and export with a licence check (done); next, a community guide repository.
 5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.
 6. **Public release 0.1.0.**
 

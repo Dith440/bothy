@@ -3,7 +3,8 @@
 
     python3 check-editor.py [--roundtrip]
 
-Uses its own throwaway packs (zz-editor-check, zz-editor-med) and removes them afterwards. With --roundtrip it also
+Uses its own throwaway packs (zz-editor-check, zz-editor-med) and removes them afterwards, with the pack files it
+exports into the Files inbox. With --roundtrip it also
 copies every installed knowledge pack to a throwaway pack, saves each guide through the editor unchanged and
 checks that the files come out the same. It makes a Settings session itself (root can read the session key), so
 no PIN is typed. Don't run it on a device you use: it rebuilds the Knowledge content several times.
@@ -30,6 +31,8 @@ DIRECT = "http://127.0.0.1:8101/api/knowledge-editor"
 PACKS = bothy_conf.content("knowledge/packs")
 OUT = "/var/lib/bothy-knowledge"
 TEST_PACK, TEST_MED, COPY_PREFIX = "zz-editor-check", "zz-editor-med", "zz-roundtrip-"
+INBOX = os.path.join(bothy_conf.content("bothy-transfer"), "inbox")
+KEPT = os.path.join(os.path.dirname(PACKS), ".replaced")
 failures = []
 
 
@@ -109,6 +112,13 @@ def cleanup():
     for name in os.listdir(os.path.join(OUT, "history")):
         if name.startswith(COPY_PREFIX):
             shutil.rmtree(os.path.join(OUT, "history", name))
+    for item in os.listdir(INBOX) if os.path.isdir(INBOX) else []:
+        meta_path = os.path.join(INBOX, item, "metadata.json")
+        if os.path.exists(meta_path) and json.load(open(meta_path)).get("name", "").startswith("zz-"):
+            shutil.rmtree(os.path.join(INBOX, item))
+    for name in os.listdir(KEPT) if os.path.isdir(KEPT) else []:
+        if name.startswith("zz-"):
+            shutil.rmtree(os.path.join(KEPT, name))
 
 
 def guide_body(gid, section, title="Test guide", figures=()):
@@ -146,7 +156,7 @@ def main():
     check("same pack again: refused", status == 400, res)
     status, res = call("/packs/create", {"id": "Bad Name"})
     check("bad pack id: refused", status == 400, res)
-    status, res = call("/packs/create", {"id": TEST_MED, "kind": "medical", "title": "Editor check medical"})
+    status, res = call("/packs/create", {"id": TEST_MED, "kind": "medical", "title": "Editor check medical", "licence": "private"})
     check("create medical pack", status == 200, res)
 
     structure = call("/structure")[1]["structure"]
@@ -241,6 +251,58 @@ def main():
         if meta.get("readOnly"):
             status, res = call("/guide/save", {"pack": "private-deck", "category": cat, "guide": guide_body("x", section)})
             check("read-only pack: refused", status == 400, res)
+
+    print("Pack files")
+    status, res = call("/image/upload", {"pack": TEST_PACK, "category": cat, "guide": "editor-check", "name": "crop.png",
+                                        "data": png((10, 10, 10), (400, 300)), "author": "A book", "source": "Page 3",
+                                        "licence": "All rights reserved"})
+    g = call("/guide", query=f"pack={TEST_PACK}&category={cat}&id=editor-check")[1]["guide"]
+    g["figures"].append({"file": res.get("file"), "alt": {"en": "A crop", "de": "Ein Ausschnitt"}})
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": g})
+    check("guide with an open and a private picture", status == 200 and len(g["figures"]) == 2, res)
+    status, res = call("/export", {"pack": TEST_PACK, "scope": "pack", "mode": "backup", "toFiles": True})
+    check("export a backup into Files", status == 200 and res.get("download") and res.get("leftOut") == 0, res)
+    backup_name = res.get("name", "")
+    if res.get("download"):
+        with urllib.request.urlopen("http://127.0.0.1" + res["download"], timeout=30) as r:
+            body = r.read()
+        check("the pack file downloads from Files", body[:2] == b"PK" and len(body) == res.get("size"), len(body))
+    status, res = call("/export", {"pack": TEST_PACK, "scope": "guide", "category": cat, "guide": "editor-check",
+                                   "mode": "shareable", "id": "zz-shared-guide", "toFiles": True})
+    check("shareable export leaves out the private picture", status == 200 and res.get("leftOut") == 1
+          and res.get("summary", {}).get("pictures") == 1 and res.get("summary", {}).get("guides") == 1, res)
+    status, res = call("/export", {"pack": TEST_MED, "mode": "shareable", "toFiles": True})
+    check("shareable export without an open text licence: refused", status == 400, res)
+    status, res = call("/files")
+    found = {f["name"]: f for f in res.get("files", [])}
+    check("the exports are listed for import", backup_name in found and "zz-shared-guide-1.0.0.bothy-pack.zip" in found, sorted(found))
+    if backup_name in found:
+        source = {"source": "files", "id": found[backup_name]["id"]}
+        status, res = call("/import/inspect", source)
+        check("inspect: the pack is already installed", status == 200 and res.get("exists") is True
+              and res.get("summary", {}).get("guides") == 2, res)
+        status, res = call("/import/install", {**source, "mode": "new"})
+        check("import over the installed pack without choosing: refused", status == 400, res)
+        status, res = call("/import/install", {**source, "mode": "copy", "newId": "zz-editor-copy"})
+        check("import as a copy", status == 200 and os.path.isdir(os.path.join(PACKS, "zz-editor-copy")), res)
+        ids = {gg["id"] for c in compiled()["categories"].values() for gg in c.get("guides", [])}
+        check("the copy's guide is in the Knowledge content", "editor-check" in ids)
+        status, res = call("/import/install", {**source, "mode": "replace"})
+        check("import replacing the pack (old one kept aside)", status == 200 and res.get("keptOld") is True, res)
+        status, res = call("/packs/remove", {"pack": "zz-editor-copy"})
+        check("remove a pack (kept aside)", status == 200 and not os.path.exists(os.path.join(PACKS, "zz-editor-copy"))
+              and any(n.startswith("zz-editor-copy-") for n in os.listdir(KEPT)), res)
+    bad_id = "0" * 32
+    os.makedirs(os.path.join(INBOX, bad_id), exist_ok=True)
+    import zipfile
+    with zipfile.ZipFile(os.path.join(INBOX, bad_id, "content"), "w") as zf:
+        zf.writestr("zz-bad/../../evil.json", "{}")
+    json.dump({"id": bad_id, "name": "zz-bad.zip", "size": 1, "created_utc": "2026-01-01T00:00:00Z"},
+              open(os.path.join(INBOX, bad_id, "metadata.json"), "w"))
+    status, res = call("/import/inspect", {"source": "files", "id": bad_id})
+    check("harmful pack file: refused", status == 400 and "unsafe path" in res.get("error", ""), res)
+    status, res = call("/import/inspect", {"source": "files", "id": "../../etc"})
+    check("file outside the inbox: refused", status == 400, res)
 
     print("Medical")
     pair = lambda en, de: {"en": en, "de": de}

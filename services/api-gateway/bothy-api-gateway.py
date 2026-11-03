@@ -497,7 +497,8 @@ class Handler(BaseHTTPRequestHandler):
             headers["Content-Type"] = "application/json"
         request = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            # Exporting a large pack can take minutes on a Pi.
+            with urllib.request.urlopen(request, timeout=600) as response:
                 status, raw = int(response.status), response.read(EDITOR_MAX_RESPONSE + 1)
         except urllib.error.HTTPError as exc:
             status, raw = int(exc.code), exc.read(EDITOR_MAX_RESPONSE + 1)

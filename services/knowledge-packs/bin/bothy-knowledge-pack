@@ -9,6 +9,15 @@
         merge packs into the content the Knowledge pages read (prints JSON, or writes FILE)
     bothy-knowledge-pack convert-medical MEDICAL.js OUT_DIR --id ID --title TITLE [--web-root DIR]
         turn the Medical page's protocols, documents and figures into a medical pack, and check the round trip
+    bothy-knowledge-pack add-category-pictures PACK_DIR [--web-root DIR]
+        copy the pictures categories show (visual guides, knot atlas, species) into the pack, for packs
+        converted before categories kept their own pictures
+    bothy-knowledge-pack export PACK_DIR OUT_DIR [--category C]... [--guide C/G]... [--shareable] [--id ID]
+        write a pack file (.bothy-pack.zip): a backup of everything, or with --shareable only what may be shared
+    bothy-knowledge-pack inspect FILE [--shareable]
+        check a pack file without installing it; --shareable also requires it to be fit for the community collection
+    bothy-knowledge-pack import FILE [--replace | --as ID]
+        install a pack file into the device's packs (the Knowledge pages update by themselves)
     bothy-knowledge-pack build [--packs DIR] [--out DIR]
         compile the device's packs (content folder/knowledge/packs) into the files the Knowledge and Medical
         pages load (/var/lib/bothy-knowledge); bothy-knowledge-build.service runs this when packs change
@@ -23,6 +32,7 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
 sys.path.insert(2, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../common"))
 import bothy_packs  # noqa: E402
+import bothy_pack_files  # noqa: E402
 
 DRAWN = "/knowledge/assets/"            # pictures drawn for the guides
 CROPPED = "/knowledge/source-images/"   # crops from source books: private use only
@@ -35,9 +45,9 @@ def load_content(path):
     return json.loads(text)
 
 
-def convert(args):
-    content = load_content(args.content)
-
+def deck_pictures(args):
+    """copy_image and image_info for pictures on a deck's web root: drawn ones carry the drawn licence, crops
+    from source books stay private."""
     def local(src):
         path = src.split("?")[0]
         if path.startswith(CROPPED):
@@ -48,12 +58,24 @@ def convert(args):
     def copy_image(src, dest):
         shutil.copyfile(local(src), dest)
 
-
     def image_info(src):
         if src.startswith(CROPPED):
             return {"author": "", "source": "Cropped from a source book in this pack's sources",
                     "licence": "unknown: private use only, not shareable"}
         return {"author": args.drawn_author, "source": "Drawn for this guide", "licence": args.drawn_licence}
+    return copy_image, image_info
+
+
+def add_category_pictures(args):
+    copy_image, image_info = deck_pictures(args)
+    added = bothy_packs.add_category_images(args.pack, copy_image, image_info)
+    print(f"Added {added} category pictures to {args.pack}")
+    return 0
+
+
+def convert(args):
+    content = load_content(args.content)
+    copy_image, image_info = deck_pictures(args)
 
     meta = {"id": args.id, "title": {"en": args.title, "de": args.title}, "version": "1.0.0",
             "licence": args.drawn_licence, "authors": [args.drawn_author], "private": not args.shareable}
@@ -100,7 +122,52 @@ def convert_medical(args):
     return 0
 
 
+def device_packs(args):
+    if not getattr(args, "packs", None):
+        import bothy_conf  # Linux only (reads the device's settings)
+        args.packs = bothy_conf.content("knowledge/packs")
+    return args.packs
+
+
+def export(args):
+    report = bothy_pack_files.export(args.pack, args.out, categories=args.category or None, guides=args.guide or None,
+                                     shareable=args.shareable, new_id=args.id, title=args.title, text_licence=args.licence)
+    s = report["summary"]
+    print(f"Wrote {report['file']} ({report['size'] / 1e6:.1f} MB): "
+          f"{s.get('guides', s.get('protocols'))} {'guides' if s['kind'] == 'knowledge' else 'protocols'}, {s['pictures']} pictures")
+    if report["leftOut"]:
+        print(f"Left out {len(report['leftOut'])} pictures without an open licence, and what showed them.")
+    return 0
+
+
+def inspect(args):
+    root = os.path.dirname(os.path.abspath(args.file))
+    result = bothy_pack_files.inspect(args.file, os.path.join(root, ".no-packs"), os.path.join(root, ".inspect"))
+    shutil.rmtree(os.path.join(root, ".inspect"), ignore_errors=True)
+    if not result["ok"]:
+        print(f"Not a usable pack file: {result['problem']}")
+        return 1
+    s = result["summary"]
+    print(json.dumps(s, ensure_ascii=False, indent=1))
+    if args.shareable:
+        for problem in result["shareProblems"]:
+            print("  not shareable: " + problem)
+        return 1 if result["shareProblems"] else 0
+    return 0
+
+
+def import_(args):
+    packs = device_packs(args)
+    stage = os.path.join(os.path.dirname(packs), ".imports")
+    mode = "replace" if args.replace else "copy" if args.as_id else "new"
+    result = bothy_pack_files.install(args.file, packs, stage, mode=mode, new_id=args.as_id,
+                                      keep_root=os.path.join(os.path.dirname(packs), ".replaced"))
+    print(f"Installed {result['id']} into {packs}" + (f"; the old one is kept in {result['replaced']}" if result["replaced"] else ""))
+    return 0
+
+
 def build(args):
+    device_packs(args)
     report = bothy_packs.build(args.packs, args.out)
     for pack in report["packs"]:
         print(f"  {'ok  ' if pack['ok'] else 'FAIL'}  {pack['id']}" + ("" if pack["ok"] else f": {pack['error']}"))
@@ -147,9 +214,35 @@ def main():
     d.add_argument("--title", required=True)
     d.add_argument("--web-root", default="/var/www/html")
     d.set_defaults(func=convert_medical)
-    import bothy_conf
+    a = sub.add_parser("add-category-pictures")
+    a.add_argument("pack")
+    a.add_argument("--web-root", default="/var/www/html")
+    a.add_argument("--drawn-author", default="Made with ChatGPT")
+    a.add_argument("--drawn-licence", default="CC BY-SA 4.0")
+    a.set_defaults(func=add_category_pictures)
+    e = sub.add_parser("export")
+    e.add_argument("pack")
+    e.add_argument("out")
+    e.add_argument("--category", action="append", help="only this category (repeatable)")
+    e.add_argument("--guide", action="append", help="only this guide, as category/guide (repeatable)")
+    e.add_argument("--shareable", action="store_true")
+    e.add_argument("--id", help="id of the exported pack (default: the same)")
+    e.add_argument("--title")
+    e.add_argument("--licence", help="licence for the texts, if the pack has none")
+    e.set_defaults(func=export)
+    i = sub.add_parser("inspect")
+    i.add_argument("file")
+    i.add_argument("--shareable", action="store_true")
+    i.set_defaults(func=inspect)
+    im = sub.add_parser("import")
+    im.add_argument("file")
+    im.add_argument("--packs")
+    g = im.add_mutually_exclusive_group()
+    g.add_argument("--replace", action="store_true", help="replace the installed pack with the same id")
+    g.add_argument("--as", dest="as_id", help="install as a copy with this id")
+    im.set_defaults(func=import_)
     b = sub.add_parser("build")
-    b.add_argument("--packs", default=bothy_conf.content("knowledge/packs"))
+    b.add_argument("--packs", help="default: knowledge/packs in the content folder")
     b.add_argument("--out", default="/var/lib/bothy-knowledge")
     b.set_defaults(func=build)
     args = p.parse_args()

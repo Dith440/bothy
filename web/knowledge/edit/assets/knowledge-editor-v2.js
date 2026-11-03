@@ -36,7 +36,8 @@
       keywords: 'Search words', keywordsHint: 'Separated by commas.', keywordsBoth: 'Search words (both languages)',
       extra: 'This guide also has {n} parameters, commands or actions; they are kept as they are.',
       review: 'Review', reviewHint: 'Who checked this guide.', draft: 'Draft', ready: 'Ready for review', reviewed: 'Reviewed',
-      reviewedBy: 'Reviewed by', reviewNote: 'Review note', missing: '{n} texts missing a translation',
+      reviewedBy: 'Reviewed by', reviewNote: 'Review note', missing: '{n} texts not in English yet', missing1: '1 text not in English yet',
+      writingIn: 'You are writing the English texts. Choose DE at the top to write the German ones; texts still missing there are marked yellow.',
       saved: 'Saved. The Knowledge app is updated.', savedMedical: 'Saved. The Medical app is updated.',
       discard: 'You have changes that aren’t saved. Leave them?', leave: 'Leave', stay: 'Stay', cancel: 'Cancel',
       deleteTitle: 'Delete this guide?', deleteText: 'It disappears from the Knowledge app. You can bring it back from History.',
@@ -53,6 +54,23 @@
       red: 'Red flags', addRed: 'Add red flag', avoid: 'Avoid', addAvoid: 'Add item', protocolId: 'Protocol id',
       medicalReviewed: 'A protocol counts as medically reviewed only with the name of the qualified person who checked it.',
       notFound: 'Not found.', up: 'Move up', down: 'Move down', remove: 'Remove', locked: 'Locked. Enter the PIN again.',
+      export: 'Export', import: 'Import', removePack: 'Remove', duplicates: '{n} guides in two packs (the first pack’s shown)', packName: 'Name',
+      exportTitle: 'Export a pack file', exportWhat: 'What', wholePack: 'The whole pack', thisShelf: 'This shelf: {name}',
+      thisGuide: 'This guide: {name}', exportKind: 'Kind', backup: 'Backup', backupHint: 'Everything, as it is, for your own decks.',
+      shareable: 'Shareable', shareableHint: 'Only pictures with an open licence, for passing on and the community collection.',
+      textLicence: 'Licence for the texts', textLicenceHint: 'Only if you wrote the texts or may share them.',
+      newId: 'Pack id in the file', where: 'Save to', toFiles: 'Files (download it from any device)', toDrive: 'USB stick',
+      noDrive: 'No USB stick', exporting: 'Exporting… a large pack can take a minute.', exported: 'Pack file ready',
+      download: 'Download', savedOn: 'Saved on {where}', inFiles: 'It is also in the Files app.',
+      leftOut: '{n} pictures without an open licence were left out, with what showed them.', exportBtn: 'Export',
+      importTitle: 'Import a pack file', importLead: 'Pack files in the Files app and on USB sticks. Add one from a phone or laptop in the Files app.',
+      openFiles: 'Open Files', noPackFiles: 'No pack files found.', filesApp: 'Files app', checking: 'Checking the file…',
+      packInfo: '{kind} · version {version} · {count} · pictures: {pics} ({open} openly licensed)',
+      licenceTexts: 'Texts: {licence}', alreadyHere: 'This pack is already installed (version {version}).',
+      replace: 'Replace it', replaceHint: 'The installed pack is kept aside, not deleted.', asCopy: 'Import as a copy',
+      copyId: 'Id for the copy', importBtn: 'Import', imported: 'Pack imported.', notShareable: '{n} reasons it can’t be shared as it is',
+      removeTitle: 'Remove this pack?', removeText: 'Its guides disappear from the Knowledge app. The pack is kept aside on the device, not deleted.',
+      removed: 'Pack removed.', back: 'Back', guidesN: '{n} guides', protocolsN: '{n} protocols',
       helpTitle: 'How to write a guide',
       help: [
         'One task per guide. The title says what you do: “Boil water to make it safe”.',
@@ -62,7 +80,7 @@
         'Check and common mistakes: how to tell it worked, and what usually goes wrong.',
         'Pictures: only your own or openly licensed ones. Say who made each one, where it comes from, and its licence.',
         'Source notes: name the book and page you used, so others can check.',
-        'Write both languages. Empty translations are marked in yellow.',
+        'Write both languages: choose EN or DE at the top. Texts still missing in that language are marked yellow, with the other language as a hint.',
         'Review: Draft while you write, Ready for review when done, Reviewed once someone else checked it (with their name).',
       ],
     },
@@ -90,7 +108,8 @@
       keywords: 'Suchwörter', keywordsHint: 'Durch Kommas getrennt.', keywordsBoth: 'Suchwörter (beide Sprachen)',
       extra: 'Diese Anleitung hat außerdem {n} Parameter, Befehle oder Aktionen; sie bleiben, wie sie sind.',
       review: 'Prüfung', reviewHint: 'Wer diese Anleitung geprüft hat.', draft: 'Entwurf', ready: 'Bereit zur Prüfung', reviewed: 'Geprüft',
-      reviewedBy: 'Geprüft von', reviewNote: 'Prüfnotiz', missing: '{n} Texte ohne Übersetzung',
+      reviewedBy: 'Geprüft von', reviewNote: 'Prüfnotiz', missing: '{n} Texte noch nicht auf Deutsch', missing1: '1 Text noch nicht auf Deutsch',
+      writingIn: 'Du schreibst die deutschen Texte. Wähle oben EN für die englischen; dort noch fehlende Texte sind gelb markiert.',
       saved: 'Gespeichert. Die Wissens-App ist aktualisiert.', savedMedical: 'Gespeichert. Die Medizin-App ist aktualisiert.',
       discard: 'Es gibt ungespeicherte Änderungen. Verwerfen?', leave: 'Verwerfen', stay: 'Bleiben', cancel: 'Abbrechen',
       deleteTitle: 'Diese Anleitung löschen?', deleteText: 'Sie verschwindet aus der Wissens-App. Im Verlauf kannst du sie zurückholen.',
@@ -107,6 +126,23 @@
       red: 'Warnzeichen', addRed: 'Warnzeichen hinzufügen', avoid: 'Vermeiden', addAvoid: 'Eintrag hinzufügen', protocolId: 'Protokoll-ID',
       medicalReviewed: 'Ein Protokoll gilt nur dann als medizinisch geprüft, wenn die qualifizierte Person, die es geprüft hat, namentlich genannt ist.',
       notFound: 'Nicht gefunden.', up: 'Nach oben', down: 'Nach unten', remove: 'Entfernen', locked: 'Gesperrt. Gib die PIN erneut ein.',
+      export: 'Exportieren', import: 'Importieren', removePack: 'Entfernen', duplicates: '{n} Anleitungen in zwei Paketen (die des ersten werden gezeigt)', packName: 'Name',
+      exportTitle: 'Paketdatei exportieren', exportWhat: 'Was', wholePack: 'Das ganze Paket', thisShelf: 'Dieses Regal: {name}',
+      thisGuide: 'Diese Anleitung: {name}', exportKind: 'Art', backup: 'Sicherung', backupHint: 'Alles, wie es ist, für deine eigenen Geräte.',
+      shareable: 'Teilbar', shareableHint: 'Nur Bilder mit freier Lizenz, zum Weitergeben und für die Community-Sammlung.',
+      textLicence: 'Lizenz der Texte', textLicenceHint: 'Nur wenn du die Texte geschrieben hast oder teilen darfst.',
+      newId: 'Paket-ID in der Datei', where: 'Speichern in', toFiles: 'Dateien (von jedem Gerät herunterladen)', toDrive: 'USB-Stick',
+      noDrive: 'Kein USB-Stick', exporting: 'Exportiert … ein großes Paket kann eine Minute dauern.', exported: 'Paketdatei bereit',
+      download: 'Herunterladen', savedOn: 'Gespeichert auf {where}', inFiles: 'Sie liegt auch in der Dateien-App.',
+      leftOut: '{n} Bilder ohne freie Lizenz wurden weggelassen, samt dem, was sie zeigte.', exportBtn: 'Exportieren',
+      importTitle: 'Paketdatei importieren', importLead: 'Paketdateien in der Dateien-App und auf USB-Sticks. Vom Handy oder Laptop fügst du sie in der Dateien-App hinzu.',
+      openFiles: 'Dateien öffnen', noPackFiles: 'Keine Paketdateien gefunden.', filesApp: 'Dateien-App', checking: 'Datei wird geprüft …',
+      packInfo: '{kind} · Version {version} · {count} · Bilder: {pics} ({open} frei lizenziert)',
+      licenceTexts: 'Texte: {licence}', alreadyHere: 'Dieses Paket ist schon installiert (Version {version}).',
+      replace: 'Ersetzen', replaceHint: 'Das installierte Paket wird beiseitegelegt, nicht gelöscht.', asCopy: 'Als Kopie importieren',
+      copyId: 'ID der Kopie', importBtn: 'Importieren', imported: 'Paket importiert.', notShareable: '{n} Gründe, warum es so nicht teilbar ist',
+      removeTitle: 'Dieses Paket entfernen?', removeText: 'Seine Anleitungen verschwinden aus der Wissens-App. Das Paket wird auf dem Gerät beiseitegelegt, nicht gelöscht.',
+      removed: 'Paket entfernt.', back: 'Zurück', guidesN: '{n} Anleitungen', protocolsN: '{n} Protokolle',
       helpTitle: 'So schreibst du eine Anleitung',
       help: [
         'Eine Aufgabe pro Anleitung. Der Titel sagt, was man tut: „Wasser abkochen, damit es sicher ist“.',
@@ -116,7 +152,7 @@
         'Prüfen und häufige Fehler: woran man Erfolg erkennt und was meist schiefgeht.',
         'Bilder: nur eigene oder frei lizenzierte. Gib zu jedem an, wer es gemacht hat, woher es stammt und die Lizenz.',
         'Quellenhinweise: nenne Buch und Seite, damit andere es prüfen können.',
-        'Schreibe beide Sprachen. Fehlende Übersetzungen sind gelb markiert.',
+        'Schreibe beide Sprachen: oben EN oder DE wählen. In dieser Sprache noch fehlende Texte sind gelb markiert, mit der anderen Sprache als Hinweis.',
         'Prüfung: Entwurf beim Schreiben, Bereit zur Prüfung wenn fertig, Geprüft sobald jemand anderes es geprüft hat (mit Namen).',
       ],
     },
@@ -269,8 +305,10 @@
     if (!build) { el.textContent = ''; return; }
     const bad = (build.packs || []).filter((p) => !p.ok);
     el.toggleAttribute('data-bad', bad.length > 0);
+    const dup = (build.duplicates || []).length;
     el.textContent = bad.length ? bad.map((p) => `${p.id}: ${p.error}`).join(' · ')
-      : `${build.guides ?? 0} ${t('guidesCount')} · ${build.protocols ?? 0} ${t('protocols')}`;
+      : `${build.guides ?? 0} ${t('guidesCount')} · ${build.protocols ?? 0} ${t('protocols')}` + (dup ? ` · ${t('duplicates', {n: dup})}` : '');
+    el.title = dup ? build.duplicates.slice(0, 30).map((d) => `${d.guide}: ${d.hidden} → ${d.shown}`).join(' · ') : '';
   }
   async function openPack(id) {
     if (!id) { state.pack = null; renderTree(); return; }
@@ -314,12 +352,11 @@
     if (dirty) dirty.hidden = false;
     updateMissing();
   }
+  const otherLang = () => (lang() === 'de' ? 'en' : 'de');
+  const needsText = (value) => !String(value[lang()] || '').trim() && Boolean(String(value[otherLang()] || '').trim());
   function markMissing(wrap, value) {
-    const inputs = wrap.querySelectorAll(':scope > .ke-field > :is(input, textarea)');
-    LANGS.forEach((l, i) => {
-      const other = LANGS[1 - i];
-      if (inputs[i]) inputs[i].toggleAttribute('data-missing', !String(value[l] || '').trim() && Boolean(String(value[other] || '').trim()));
-    });
+    const input = wrap.querySelector(':scope > .ke-field > :is(input, textarea)');
+    if (input) input.toggleAttribute('data-missing', needsText(value));
   }
   function countFilled(value) {
     if (typeof value === 'string') return value.trim() ? 1 : 0;
@@ -329,7 +366,7 @@
   function countMissing(value) {
     if (!value || typeof value !== 'object') return 0;
     if (!Array.isArray(value) && typeof value.en === 'string' && typeof value.de === 'string') {
-      return (Boolean(value.en.trim()) !== Boolean(value.de.trim())) ? 1 : 0;
+      return needsText(value) ? 1 : 0;
     }
     return Object.values(value).reduce((n, v) => n + countMissing(v), 0);
   }
@@ -338,17 +375,19 @@
     if (!el || !state.cur) return;
     const n = countMissing(state.cur.data);
     el.hidden = n === 0;
-    el.textContent = t('missing', {n});
+    el.textContent = n === 1 ? t('missing1') : t('missing', {n});
   }
+  // One field per text, in the language chosen at the top (EN or DE); the other language's text, if any, shows as
+  // a hint while this one is still empty. The guide keeps both languages.
   function pairField(name, obj, key, opts = {}) {
     if (!obj[key] || typeof obj[key] !== 'object') obj[key] = pair();
     const value = obj[key];
+    const l = lang();
     const wrap = h('div', {class: 'ke-pair'});
-    for (const l of LANGS) {
-      const input = h(opts.area ? 'textarea' : 'input', {value: value[l] || '', rows: opts.area ? 2 : null, disabled: state.cur?.readOnly,
-        oninput: (e) => { value[l] = e.target.value; markMissing(wrap, value); touch(); if (opts.onInput) opts.onInput(l, e.target.value); }});
-      wrap.append(h('label', {class: 'ke-field'}, h('span', {'data-lang': l.toUpperCase(), text: name}), input));
-    }
+    const input = h(opts.area ? 'textarea' : 'input', {value: value[l] || '', rows: opts.area ? 2 : null, disabled: state.cur?.readOnly,
+      placeholder: value[otherLang()] || null,
+      oninput: (e) => { value[l] = e.target.value; markMissing(wrap, value); touch(); if (opts.onInput) opts.onInput(l, e.target.value); }});
+    wrap.append(h('label', {class: 'ke-field'}, name ? h('span', {text: name}) : null, input));
     markMissing(wrap, value);
     return wrap;
   }
@@ -394,9 +433,10 @@
     return h('details', {class: 'ke-help', open}, h('summary', {text: t('helpTitle')}), h('ol', {}, t('help').map((x) => h('li', {text: x}))));
   }
   function topBar(title, actions) {
-    return h('div', {class: 'ke-bar'}, h('h2', {text: title}),
+    return [h('div', {class: 'ke-bar'}, h('h2', {text: title}),
       h('span', {class: 'ke-dirty', id: 'keDirty', hidden: !state.dirty, text: t('unsaved')}),
-      h('span', {class: 'ke-dirty', id: 'keMissing', hidden: true}), ...actions);
+      h('span', {class: 'ke-dirty', id: 'keMissing', hidden: true}), ...actions),
+      h('p', {class: 'ke-note ke-lang-note', text: t('writingIn')})];
   }
 
   // Start screen ------------------------------------------------------------------------------------------------
@@ -502,7 +542,7 @@
     const riskSelect = h('select', {disabled: ro, onchange: (e) => { g.risk = e.target.value; touch(); }},
       riskValues.map((r) => h('option', {value: r, selected: r === (g.risk || 'normal')}, pretty(r))));
     const titleField = pairField(t('titleF'), g, 'title', {onInput: (l, value) => {
-      if (cur.autoId && l === 'en') { g.id = slugify(value); idInput.value = g.id; }
+      if (cur.autoId && (l === 'en' || !g.title.en)) { g.id = slugify(value); idInput.value = g.id; }
       const head = editor.querySelector('.ke-bar h2'); if (head) head.textContent = label(g.title) || t('newGuide');
     }});
     const extras = ['parameters', 'commands', 'actions'].reduce((n, k) => n + (g[k]?.length || 0), 0);
@@ -703,7 +743,7 @@
       section(t('basics'), '',
         h('div', {class: 'ke-grid'}, field(t('protocolId'), idInput, t('guideIdHint')), field(t('icon'), text('icon')),
           field(t('category'), text('category')), field(t('severity'), sev)), prof,
-        pairField(t('titleF'), p, 'title', {onInput: (l, value) => { if (cur.autoId && cur.isNew && l === 'en') { p.id = slugify(value); idInput.value = p.id; } }}),
+        pairField(t('titleF'), p, 'title', {onInput: (l, value) => { if (cur.autoId && cur.isNew && (l === 'en' || !p.title.en)) { p.id = slugify(value); idInput.value = p.id; } }}),
         pairField(t('summary'), p, 'summary', {area: true})),
       section(t('red'), '', pairList(cur.rows.red, t('addRed'))),
       section(t('steps'), '', pairList(cur.rows.steps, t('addStep'))),
@@ -765,6 +805,145 @@
             go(`#/pack/${id.value}`);
           } catch (err) { error.textContent = err.message; error.hidden = false; }
         }}, t('create'))));
+  }
+
+  // Pack files: export, import, remove ---------------------------------------------------------------------------
+  const sizeText = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes || 0) / 1e3))} kB`;
+  function radio(name, options, selected, onchange) {
+    return h('div', {class: 'ke-choice'}, options.map((o) => h('label', {},
+      h('input', {type: 'radio', name, value: o.value, checked: o.value === selected, onchange: () => onchange(o.value)}),
+      h('span', {}, h('strong', {text: o.label}), o.hint ? h('small', {text: o.hint}) : null))));
+  }
+  function countText(summary) {
+    return summary.kind === 'medical' ? t('protocolsN', {n: summary.protocols ?? 0}) : t('guidesN', {n: summary.guides ?? 0});
+  }
+  async function exportDialog() {
+    const pack = state.pack;
+    if (!pack) return;
+    const cur = state.cur;
+    let drives = [];
+    try { drives = ((await get('/files')).drives || []).filter((d) => d.writable); } catch (_) { /* no sticks */ }
+    const opt = {scope: 'pack', mode: 'backup', licence: OPEN_LICENCES.includes(pack.meta?.licence) ? '' : 'CC BY-SA 4.0'};
+    const scopes = [{value: 'pack', label: t('wholePack')}];
+    if (pack.kind !== 'medical' && cur?.kind === 'guide' && !cur.isNew) {
+      scopes.push({value: 'category', label: t('thisShelf', {name: shelfTitle(cur.category)})});
+      scopes.push({value: 'guide', label: t('thisGuide', {name: label(cur.data.title) || cur.id})});
+    }
+    const idInput = h('input', {value: pack.pack, pattern: '[a-z0-9][a-z0-9-]*'});
+    const packTitle = label(pack.meta?.title) || pack.pack;
+    const titleInput = h('input', {value: packTitle});
+    const suggestId = () => {
+      idInput.value = opt.scope === 'category' ? `${pack.pack}-${cur.category}` : opt.scope === 'guide' ? cur.folderId : pack.pack;
+      titleInput.value = opt.scope === 'category' ? `${packTitle} · ${shelfTitle(cur.category)}`
+        : opt.scope === 'guide' ? (label(cur.data.title) || cur.id) : packTitle;
+    };
+    const licenceBox = h('div', {hidden: true}, field(t('textLicence'), h('select', {onchange: (e) => { opt.licence = e.target.value; }},
+      OPEN_LICENCES.slice(0, 3).map((l) => h('option', {value: l, selected: l === 'CC BY-SA 4.0'}, l))), t('textLicenceHint')));
+    const showLicence = () => { licenceBox.hidden = !(opt.mode === 'shareable' && !OPEN_LICENCES.includes(pack.meta?.licence)); };
+    const toFiles = h('input', {type: 'checkbox', checked: true});
+    const driveSelect = h('select', {}, h('option', {value: ''}, t('noDrive')), drives.map((d) => h('option', {value: d.id}, d.label)));
+    const status = h('p', {class: 'ke-note', hidden: true});
+    const result = h('div', {class: 'ke-result'});
+    const go = h('button', {class: 'cf-btn primary', type: 'button', onclick: async () => {
+      go.disabled = true;
+      status.textContent = t('exporting');
+      status.hidden = false;
+      result.replaceChildren();
+      try {
+        const body = {pack: pack.pack, scope: opt.scope, mode: opt.mode, id: idInput.value.trim(), toFiles: toFiles.checked,
+          drive: driveSelect.value || null, licence: licenceBox.hidden ? null : opt.licence, title: titleInput.value.trim()};
+        if (opt.scope !== 'pack') { body.category = cur.originalCategory || cur.category; body.guide = cur.folderId; }
+        const r = await post('/export', body);
+        status.hidden = true;
+        put(result, h('h3', {text: t('exported')}),
+          h('p', {}, h('strong', {text: r.name}), ` · ${sizeText(r.size)} · ${countText(r.summary)} · ${t('figures')}: ${r.summary.pictures}`),
+          r.leftOut ? h('p', {class: 'ke-note ke-warn-note', text: t('leftOut', {n: r.leftOut})}) : null,
+          r.download ? h('p', {}, h('a', {class: 'cf-btn primary', href: r.download, download: r.name}, t('download')), ' ', h('span', {class: 'ke-note', text: t('inFiles')})) : null,
+          r.drive ? h('p', {class: 'ke-note', text: t('savedOn', {where: r.drive})}) : null);
+        result.scrollIntoView({block: 'nearest'});
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = 'ke-problems';
+      }
+      go.disabled = false;
+    }}, t('exportBtn'));
+    dialog(h('h2', {text: t('exportTitle')}),
+      field(t('exportWhat'), radio('keScope', scopes, opt.scope, (v) => { opt.scope = v; suggestId(); })),
+      field(t('exportKind'), radio('keKind', [{value: 'backup', label: t('backup'), hint: t('backupHint')},
+        {value: 'shareable', label: t('shareable'), hint: t('shareableHint')}], opt.mode, (v) => { opt.mode = v; showLicence(); })),
+      licenceBox, field(t('packName'), titleInput), field(t('newId'), idInput, t('guideIdHint')),
+      field(t('where'), h('div', {class: 'ke-choice'}, h('label', {}, toFiles, h('span', {text: t('toFiles')})),
+        drives.length ? h('label', {}, h('span', {text: t('toDrive')}), driveSelect) : null)),
+      status, result,
+      h('div', {class: 'ke-dialog-actions'}, h('button', {class: 'cf-btn', type: 'button', onclick: closeDialog}, t('close')), go));
+  }
+  async function importDialog() {
+    let sources;
+    try { sources = await get('/files'); } catch (error) { fail(error); return; }
+    const rows = [];
+    const row = (file, where) => h('div', {}, h('span', {}, h('strong', {text: file.name}), ` · ${where} · ${sizeText(file.size)}`),
+      h('button', {class: 'cf-btn', type: 'button', onclick: () => inspectFile(file)}, t('importBtn')));
+    for (const f of sources.files || []) rows.push(row(f, t('filesApp')));
+    for (const d of sources.drives || []) for (const f of d.files || []) rows.push(row(f, d.label));
+    dialog(h('h2', {text: t('importTitle')}), h('p', {class: 'ke-note', text: t('importLead')}),
+      rows.length ? h('div', {class: 'ke-versions'}, rows) : h('p', {text: t('noPackFiles')}),
+      h('div', {class: 'ke-dialog-actions'}, h('a', {class: 'cf-btn', href: '/transfer/'}, t('openFiles')),
+        h('button', {class: 'cf-btn', type: 'button', onclick: closeDialog}, t('close'))));
+  }
+  async function inspectFile(file) {
+    dialog(h('h2', {text: t('importTitle')}), h('p', {class: 'ke-note', text: t('checking')}));
+    let info;
+    try { info = await post('/import/inspect', file); }
+    catch (error) {
+      dialog(h('h2', {text: t('importTitle')}), h('p', {class: 'ke-problems', text: error.message}),
+        h('div', {class: 'ke-dialog-actions'}, h('button', {class: 'cf-btn', type: 'button', onclick: importDialog}, t('back'))));
+      return;
+    }
+    const s = info.summary;
+    const opt = {mode: info.exists ? 'replace' : 'new'};
+    const copyId = h('input', {value: `${s.id}-copy`, pattern: '[a-z0-9][a-z0-9-]*'});
+    const error = h('p', {class: 'ke-problems', hidden: true});
+    const go = h('button', {class: 'cf-btn primary', type: 'button', onclick: async () => {
+      go.disabled = true;
+      try {
+        const r = await post('/import/install', {...file, mode: opt.mode, newId: copyId.value.trim()});
+        state.build = r.build || state.build;
+        closeDialog();
+        await loadPacks();
+        toast(t('imported'));
+        state.dirty = false;
+        location.hash = `#/pack/${r.installed}`;
+      } catch (err) { error.textContent = err.message; error.hidden = false; go.disabled = false; }
+    }}, t('importBtn'));
+    dialog(h('h2', {text: label(s.title) || s.id}), h('p', {class: 'ke-note'}, h('code', {text: s.id})),
+      h('p', {text: t('packInfo', {kind: s.kind === 'medical' ? t('medical') : t('knowledge'), version: s.version || '?',
+        count: countText(s), pics: s.pictures, open: s.openPictures})}),
+      h('p', {class: 'ke-note', text: t('licenceTexts', {licence: s.licence || '—'})}),
+      info.shareProblems?.length ? h('p', {class: 'ke-note', text: t('notShareable', {n: info.shareProblems.length})}) : null,
+      info.exists ? h('p', {class: 'ke-warn-note', text: t('alreadyHere', {version: info.installed?.version || '?'})}) : null,
+      info.exists ? radio('keImportMode', [{value: 'replace', label: t('replace'), hint: t('replaceHint')},
+        {value: 'copy', label: t('asCopy')}], opt.mode, (v) => { opt.mode = v; copyBox.hidden = v !== 'copy'; }) : null,
+      error,
+      h('div', {class: 'ke-dialog-actions'}, h('button', {class: 'cf-btn', type: 'button', onclick: importDialog}, t('back')), go));
+    const copyBox = field(t('copyId'), copyId, t('guideIdHint'));
+    copyBox.hidden = true;
+    if (info.exists) error.before(copyBox);
+  }
+  async function removePack() {
+    const pack = state.pack;
+    if (!pack || !await okToLeave()) return;
+    if (!await ask(t('removeTitle'), `${label(pack.meta?.title) || pack.pack}: ${t('removeText')}`, t('removePack'))) return;
+    try {
+      const r = await post('/packs/remove', {pack: pack.pack});
+      state.build = r.build || state.build;
+      state.dirty = false;
+      state.pack = null;
+      state.cur = null;
+      await loadPacks();
+      toast(t('removed'));
+      location.hash = state.packs[0] ? `#/pack/${state.packs[0].id}` : '#/';
+      route();
+    } catch (error) { fail(error); }
   }
 
   // Routing -----------------------------------------------------------------------------------------------------
@@ -842,6 +1021,9 @@
     });
     $('#keNew').addEventListener('click', () => state.pack && go(`#/new/${state.pack.pack}`));
     $('#keNewPack').addEventListener('click', packDialog);
+    $('#keExport').addEventListener('click', exportDialog);
+    $('#keImport').addEventListener('click', importDialog);
+    $('#keRemovePack').addEventListener('click', removePack);
     $('#keSearch').addEventListener('input', (e) => { state.search = e.target.value; renderTree(); });
     window.addEventListener('hashchange', async () => {
       if (location.hash === lastHash) return;

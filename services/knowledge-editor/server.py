@@ -25,12 +25,18 @@ sys.path.insert(1, os.path.join(HERE, "..", "knowledge-packs"))
 sys.path.insert(2, os.path.join(HERE, "..", "common"))
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_packs  # noqa: E402
+import bothy_pack_files  # noqa: E402
 
 PORT = int(os.environ.get("KNOWLEDGE_EDITOR_PORT", "8101"))
 TOKEN = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 PACKS = os.environ.get("KNOWLEDGE_PACKS", bothy_conf.content("knowledge/packs"))
 BUILD_OUT = os.environ.get("KNOWLEDGE_BUILD_OUT", "/var/lib/bothy-knowledge")
 HISTORY = os.path.join(BUILD_OUT, "history")
+KNOWLEDGE_DIR = os.path.dirname(PACKS)
+STAGING = os.path.join(KNOWLEDGE_DIR, ".imports")    # same disk as the packs, so installing is a quick move
+KEPT = os.path.join(KNOWLEDGE_DIR, ".replaced")       # packs replaced or removed, kept until the next few
+INBOX = os.environ.get("BOTHY_TRANSFER_INBOX", os.path.join(bothy_conf.content("bothy-transfer"), "inbox"))
+DRIVE_FOLDER = "Bothy packs"
 STRUCTURE = os.environ.get("KNOWLEDGE_STRUCTURE", "/var/www/html/knowledge/assets/knowledge-structure-v1.js")
 MAX_BODY = int(os.environ.get("KNOWLEDGE_EDITOR_MAX_IMAGE_BYTES", str(20 * 1024 * 1024))) * 4 // 3 + 65536
 MAX_IMAGE_SIDE = 1600
@@ -578,14 +584,172 @@ def delete_protocol(body):
     return {"deleted": pid, "build": report}
 
 
+# Pack files: export, import, remove -------------------------------------------------------------------------
+
+def drives():
+    return bothy_pack_files.removable_drives(bothy_conf.USER)
+
+
+def drive(drive_id, writable=False):
+    for d in drives():
+        if d["id"] == drive_id:
+            if writable and not d["writable"]:
+                raise Problem(f"{d['label']} is read-only.")
+            return d
+    raise Problem("That USB stick isn't connected any more.")
+
+
+def inbox_add(path, name):
+    """Put a file into the Files app's inbox, the way the Files app stores uploads."""
+    import hashlib
+    import uuid
+    item_id = uuid.uuid4().hex
+    temp, final = os.path.join(INBOX, f".{item_id}.partial"), os.path.join(INBOX, item_id)
+    os.makedirs(temp, mode=0o700)
+    digest = hashlib.sha256()
+    with open(path, "rb") as src, open(os.path.join(temp, "content"), "xb") as out:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            digest.update(chunk)
+            out.write(chunk)
+    meta = {"id": item_id, "name": name, "size": os.path.getsize(path), "sha256": digest.hexdigest(),
+            "created_utc": now(), "client": "Knowledge editor"}
+    write_json(os.path.join(temp, "metadata.json"), meta)
+    os.replace(temp, final)
+    return item_id
+
+
+def pack_file_sources(_):
+    """Pack files the editor can import: in the Files inbox and on USB sticks."""
+    files = []
+    if os.path.isdir(INBOX):
+        for item in os.listdir(INBOX):
+            meta = read_json(os.path.join(INBOX, item, "metadata.json"), {})
+            if str(meta.get("name", "")).lower().endswith(".zip") and os.path.isfile(os.path.join(INBOX, item, "content")):
+                files.append({"source": "files", "id": item, "name": meta["name"], "size": meta.get("size"),
+                              "added": meta.get("created_utc")})
+    files.sort(key=lambda f: f.get("added") or "", reverse=True)
+    out = []
+    for d in drives():
+        found = []
+        base = d["path"]
+        for root, dirs, names in os.walk(base):
+            depth = 0 if root == base else os.path.relpath(root, base).count(os.sep) + 1
+            dirs[:] = sorted(x for x in dirs if not x.startswith(".")) if depth < 2 else []
+            for name in sorted(names):
+                if name.lower().endswith(".zip") and not name.startswith("."):
+                    full = os.path.join(root, name)
+                    found.append({"source": "drive", "drive": d["id"], "size": os.path.getsize(full),
+                                  "name": os.path.relpath(full, base).replace(os.sep, "/")})
+            if len(found) > 200:
+                break
+        out.append({"id": d["id"], "label": d["label"], "writable": d["writable"], "files": found})
+    return {"files": files, "drives": out}
+
+
+def pack_file_path(body):
+    if body.get("source") == "files":
+        item = str(body.get("id", ""))
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", item):
+            raise Problem("Pick a file.")
+        path = os.path.join(INBOX, item, "content")
+    elif body.get("source") == "drive":
+        d = drive(body.get("drive"))
+        path = os.path.realpath(os.path.join(d["path"], str(body.get("name", ""))))
+        if not path.startswith(os.path.realpath(d["path"]) + os.sep):
+            raise Problem("Pick a file on the stick.")
+    else:
+        raise Problem("Pick a file.")
+    if not os.path.isfile(path):
+        raise Problem("That file isn't there any more.")
+    return path
+
+
+def import_inspect(body):
+    result = bothy_pack_files.inspect(pack_file_path(body), PACKS, STAGING)
+    if not result["ok"]:
+        raise Problem(f"This file can't be imported: {result['problem']}")
+    return result
+
+
+def import_install(body):
+    mode = body.get("mode", "new")
+    if mode not in ("new", "replace", "copy"):
+        raise Problem("Choose how to import the pack.")
+    path = pack_file_path(body)
+    with LOCK:
+        try:
+            result = bothy_pack_files.install(path, PACKS, STAGING, mode=mode, new_id=body.get("newId"), keep_root=KEPT)
+        except bothy_packs.PackError as exc:
+            raise Problem(f"The pack wasn't imported: {exc}")
+        report = rebuild(result["id"])
+    return {"installed": result["id"], "summary": result["summary"], "keptOld": bool(result["replaced"]), "build": report}
+
+
+def remove_pack(body):
+    pack_id = slug(body.get("pack"), "pack")
+    path = os.path.join(PACKS, pack_id)
+    if not os.path.isfile(os.path.join(path, "pack.json")):
+        raise Problem(f"There's no pack called {pack_id}.")
+    with LOCK:
+        os.makedirs(KEPT, exist_ok=True)
+        os.rename(path, os.path.join(KEPT, f"{pack_id}-{stamp('removed')}"))
+        report = rebuild()
+    return {"removed": pack_id, "build": report}
+
+
+def export_pack(body):
+    pack_id = slug(body.get("pack"), "pack")
+    scope = body.get("scope", "pack")
+    path = os.path.join(PACKS, pack_id)
+    if not os.path.isfile(os.path.join(path, "pack.json")):
+        raise Problem(f"There's no pack called {pack_id}.")
+    categories = guides = None
+    if scope == "category":
+        categories = [slug(body.get("category"), "category")]
+    elif scope == "guide":
+        guides = [f"{slug(body.get('category'), 'category')}/{slug(body.get('guide'), 'guide')}"]
+    elif scope != "pack":
+        raise Problem("Choose what to export.")
+    new_id = body.get("id") or None
+    if new_id:
+        slug(new_id, "pack")
+    to_files, to_drive = bool(body.get("toFiles", True)), body.get("drive")
+    if not to_files and not to_drive:
+        raise Problem("Choose where to save the pack file.")
+    target_drive = drive(to_drive, writable=True) if to_drive else None
+    work = os.path.join(KNOWLEDGE_DIR, ".exports")
+    try:
+        report = bothy_pack_files.export(path, work, categories=categories, guides=guides,
+                                         shareable=body.get("mode") == "shareable", new_id=new_id,
+                                         title=tidy(body.get("title") or "") or None,
+                                         text_licence=body.get("licence") or None)
+    except bothy_packs.PackError as exc:
+        raise Problem(f"The pack wasn't exported: {exc}")
+    out = {"name": report["name"], "size": report["size"], "summary": report["summary"], "shareable": report["shareable"],
+           "leftOut": len(report["leftOut"]), "leftOutFiles": report["leftOut"][:40]}
+    try:
+        if to_files:
+            item = inbox_add(report["file"], report["name"])
+            out["download"] = f"/api/transfer/inbox/{item}/download"
+        if target_drive:
+            folder = os.path.join(target_drive["path"], DRIVE_FOLDER)
+            os.makedirs(folder, exist_ok=True)
+            shutil.copyfile(report["file"], os.path.join(folder, report["name"]))
+            out["drive"] = f"{target_drive['label']}/{DRIVE_FOLDER}/{report['name']}"
+    finally:
+        os.remove(report["file"])
+    return out
+
+
 # HTTP --------------------------------------------------------------------------------------------------------
 
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history,
-              "/protocol": get_protocol, "/locate": locate,
+              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources,
               "/structure": lambda q: {"structure": structure()}}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
                "/guide/move": move_guide, "/history/restore": restore, "/image/upload": upload_image,
-               "/protocol/save": save_protocol, "/protocol/delete": delete_protocol}
+               "/protocol/save": save_protocol, "/protocol/delete": delete_protocol, "/packs/remove": remove_pack,
+               "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install}
 
 
 class Handler(BaseHTTPRequestHandler):

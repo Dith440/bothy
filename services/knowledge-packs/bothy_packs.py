@@ -11,6 +11,7 @@ A pack is a folder:
     <category>/<guide>/guide.en.md  all English text, as Markdown
     <category>/<guide>/guide.de.md  all German text
     <category>/<guide>/images/      the guide's pictures, each with a .json file naming author, source and licence
+    <category>/_images/             pictures the category itself shows (visual guides, knot atlas, species), same way
 
 compile_packs() turns packs back into the content object the Knowledge pages read (KNOWLEDGE_HUB_CONTENT).
 pack_from_content() does the reverse, for existing content. Converting and compiling again gives back exactly
@@ -23,6 +24,8 @@ import re
 import shutil
 
 FORMAT = "bothy-pack/1"
+CATEGORY_IMAGES = "_images"  # can't clash with a guide folder: ids start with a letter or digit
+IMAGE_URL = re.compile(r"^/[^\s\"]+\.(?:png|jpe?g|webp|svg|gif)$", re.I)
 LANGS = ("en", "de")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -339,6 +342,77 @@ def pack_from_content(content, out_dir, meta, copy_image, image_info):
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
                 copy_image(fig["src"], dest)
                 _write_json(os.path.splitext(dest)[0] + ".json", {"origin": fig["src"], **image_info(fig["src"])})
+    add_category_images(out_dir, copy_image, image_info)
+
+
+def _image_urls(value):
+    """Picture URLs (strings like /knowledge/assets/x.svg) anywhere inside a JSON value."""
+    if isinstance(value, str):
+        if IMAGE_URL.match(value):
+            yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _image_urls(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _image_urls(item)
+
+
+def _replace_urls(value, mapping):
+    if isinstance(value, str):
+        return mapping.get(value, value)
+    if isinstance(value, dict):
+        return {k: _replace_urls(v, mapping) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_replace_urls(v, mapping) for v in value]
+    return value
+
+
+def add_category_images(pack_dir, copy_image, image_info):
+    """Copy the pictures a category itself shows into <category>/_images/, each with its .json, so the pack holds
+    everything it shows. Pictures already there are skipped; returns how many were added. category.json keeps the
+    original URLs; compiling points them at the copies."""
+    meta = _read_json(os.path.join(pack_dir, "pack.json"))
+    added = 0
+    for cat_id in meta.get("categoryOrder", []):
+        cdir = os.path.join(pack_dir, cat_id)
+        info = _read_json(os.path.join(cdir, "category.json"))
+        idir = os.path.join(cdir, CATEGORY_IMAGES)
+        known = {}
+        if os.path.isdir(idir):
+            for name in os.listdir(idir):
+                if name.endswith(".json"):
+                    known[_read_json(os.path.join(idir, name)).get("origin")] = name
+        used = {os.path.splitext(n)[0] for n in known.values()}
+        for url in dict.fromkeys(_image_urls({k: v for k, v in info.items() if k not in ("fieldOrder", "guideOrder")})):
+            if url in known:
+                continue
+            base = os.path.basename(url.split("?")[0])
+            stem, ext = os.path.splitext(base)
+            name, n = stem, 2
+            while name in used:
+                name, n = f"{stem}-{n}", n + 1
+            used.add(name)
+            os.makedirs(idir, exist_ok=True)
+            copy_image(url, os.path.join(idir, name + ext))
+            _write_json(os.path.join(idir, name + ".json"), {"origin": url, **image_info(url)})
+            known[url] = name + ".json"
+            added += 1
+    return added
+
+
+def category_images(cdir):
+    """{original URL: file name} of a category's own pictures."""
+    idir = os.path.join(cdir, CATEGORY_IMAGES)
+    out = {}
+    if os.path.isdir(idir):
+        for name in sorted(os.listdir(idir)):
+            if name.endswith(".json"):
+                stem = name[:-5]
+                files = [f for f in os.listdir(idir) if os.path.splitext(f)[0] == stem and not f.endswith(".json")]
+                if files:
+                    out[_read_json(os.path.join(idir, name)).get("origin")] = files[0]
+    return out
 
 
 def read_pack(pack_dir, src_mode="original", url_base=""):
@@ -374,27 +448,45 @@ def read_pack(pack_dir, src_mode="original", url_base=""):
             guides.append(files_to_guide(structure, texts, figure_src))
         parts["guides"] = guides
         rest = {k: v for k, v in info.items() if k not in ("fieldOrder", "guideOrder")}
+        if src_mode == "pack":
+            mapping = {url: f"{url_base}/{cat_id}/{CATEGORY_IMAGES}/{name}" for url, name in category_images(cdir).items()}
+            rest = _replace_urls(rest, mapping)
         categories[cat_id] = {k: parts[k] if k in parts else rest[k] for k in info["fieldOrder"]}
     values = dict(meta["content"], categories=categories, **sources)
     return {k: values[k] for k in meta["contentOrder"]}
 
 
-def compile_packs(pack_dirs, url_base=lambda pack_id: f"/knowledge/packs/{pack_id}"):
+def compile_packs(pack_dirs, url_base=lambda pack_id: f"/knowledge/packs/{pack_id}", duplicates=None):
     """Merge several packs into one content object for the Knowledge pages. Later packs add categories and
-    guides; a category that two packs share gets the guides of both, in pack order."""
+    guides; a category that two packs share gets the guides of both, in pack order. A guide whose category and id
+    an earlier pack already has is left out, and noted in duplicates (a list) when one is given."""
     merged = None
+    first = {}
     for pack_dir in pack_dirs:
         pack_id = _read_json(os.path.join(pack_dir, "pack.json"))["id"]
         content = read_pack(pack_dir, src_mode="pack", url_base=url_base(pack_id))
         if merged is None:
             merged = content
+            for cat_id, cat in content["categories"].items():
+                for guide in cat.get("guides", []):
+                    first.setdefault(f"{cat_id}/{guide['id']}", pack_id)
             continue
         for key in ("sources", "verificationSources"):
             known = {s["id"] for s in merged.get(key, [])}
             merged.setdefault(key, []).extend(s for s in content.get(key, []) if s["id"] not in known)
         for cat_id, cat in content["categories"].items():
+            kept = []
+            for guide in cat.get("guides", []):
+                key = f"{cat_id}/{guide['id']}"
+                if key in first:
+                    if duplicates is not None:
+                        duplicates.append({"guide": key, "shown": first[key], "hidden": pack_id})
+                    continue
+                first[key] = pack_id
+                kept.append(guide)
+            cat = dict(cat, guides=kept)
             if cat_id in merged["categories"]:
-                merged["categories"][cat_id].setdefault("guides", []).extend(cat.get("guides", []))
+                merged["categories"][cat_id].setdefault("guides", []).extend(kept)
             else:
                 merged["categories"][cat_id] = cat
                 if cat_id in content.get("publishedCategoryIds", []):
@@ -615,7 +707,8 @@ def _build(packs_root, out_dir):
             if not os.path.isfile(os.path.join(pack_dir, "pack.json")):
                 continue  # not a pack at all (a stray file or folder)
             report["packs"].append({"id": name, "ok": False, "error": str(exc)})
-    knowledge = compile_packs(found["knowledge"])
+    duplicates = []
+    knowledge = compile_packs(found["knowledge"], duplicates=duplicates)
     medical = compile_medical_packs(found["medical"])
     os.makedirs(out_dir, exist_ok=True)
     for name, var, value in (("knowledge.js", "KNOWLEDGE_HUB_CONTENT", knowledge),
@@ -626,6 +719,8 @@ def _build(packs_root, out_dir):
         os.chmod(tmp, 0o644)
         os.replace(tmp, os.path.join(out_dir, name))
     report["guides"] = sum(len(c.get("guides", [])) for c in knowledge["categories"].values())
+    if duplicates:
+        report["duplicates"] = duplicates
     report["protocols"] = len(medical["protocols"])
     tmp = os.path.join(out_dir, f"build.json.{os.getpid()}.tmp")
     _write_json(tmp, report)
