@@ -1,0 +1,68 @@
+# Debian packages the installer adds (apt-get install --no-install-recommends).
+# One package per line; text after # is a comment. Optional extras are listed at the end and not installed by default.
+
+# Web server, Python and core tools
+nginx
+python3
+python3-venv
+python3-pip
+python3-pil
+python3-lxml
+python3-argon2
+python3-cryptography
+python3-serial
+python3-smbus2
+sqlite3
+jq
+curl
+rsync
+acl
+p7zip-full
+iproute2
+util-linux
+
+# Content: Kiwix ZIM server, PDF indexing, media thumbnails, USB drives
+kiwix-tools
+poppler-utils
+ffmpeg
+exfatprogs
+ntfs-3g
+
+# Network, Bluetooth, power
+network-manager
+bluez
+rfkill
+i2c-tools
+raspi-utils
+
+# Kiosk session and fonts
+labwc
+chromium
+wlr-randr
+libinput-tools
+pulseaudio-utils
+fonts-noto-core
+fonts-noto-color-emoji
+
+# Web browser app (embedded and native)
+xvfb
+x11vnc
+novnc
+websockify
+python3-pyqt6
+python3-pyqt6.qtwebengine
+qt6-wayland
+
+# Games
+retroarch
+retroarch-assets
+libretro-core-info
+libretro-snes9x
+libretro-mgba
+libretro-gambatte
+libretro-genesisplusgx
+libretro-nestopia
+libretro-bsnes-mercury-performance
+
+# optional: dolphin-emu    GameCube (bothy-gaming-install-gamecube)
+# optional: pcsxr          PlayStation (bothy-gaming-install-psx-core)

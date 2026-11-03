@@ -1,0 +1,47 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  code-and-install:
+    name: Code, templates and test install
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Tools
+        run: apt-get update -qq && apt-get install -y -qq git python3 ca-certificates > /dev/null
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Syntax, settings helpers and templates against the deck snapshot
+        run: |
+          orig=$(mktemp -d)
+          if git rev-parse -q --verify origin/deck > /dev/null; then
+            for f in $(git grep -l '@BOTHY_' -- . ':!README.md' ':!tools' ':!install'); do
+              if git cat-file -e "origin/deck:$f" 2> /dev/null; then
+                mkdir -p "$orig/$(dirname "$f")"
+                git show "origin/deck:$f" > "$orig/$f"
+              fi
+            done
+          fi
+          python3 tools/release/check-settings.py . "$orig"
+      - name: Test install into a throwaway folder
+        run: python3 tools/release/check-install.py .
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

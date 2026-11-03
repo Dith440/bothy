@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""The bothy command: check and manage an installed Bothy.
+
+    bothy version     installed release
+    bothy status      services and timers at a glance
+    bothy doctor      checks the whole install and says what's wrong, in plain words
+    bothy rollback    switches back to the previous release (needs sudo)
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../services/common"))
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
+CURRENT = "/opt/bothy/current"
+STATE = "/var/lib/bothy/install.json"
+OK, WARN, FAIL = "ok  ", "warn", "FAIL"
+
+
+def release_dir():
+    return os.path.realpath(CURRENT) if os.path.islink(CURRENT) else None
+
+
+def version():
+    rel = release_dir()
+    try:
+        return open(os.path.join(rel, "VERSION")).read().strip() if rel else None
+    except OSError:
+        return None
+
+
+def state():
+    try:
+        return json.load(open(STATE))
+    except (OSError, ValueError):
+        return {}
+
+
+def units():
+    """(unit, hardware condition) pairs from the active release's units.txt."""
+    found = []
+    try:
+        for line in open(os.path.join(CURRENT, "install/units.txt")):
+            parts = line.split("#", 1)[0].split()
+            if parts:
+                found.append((parts[0], parts[1] if len(parts) > 1 else ""))
+    except OSError:
+        pass
+    return found
+
+
+def unit_state(name):
+    out = subprocess.run(["systemctl", "show", name, "--property=ActiveState,UnitFileState", "--value"],
+                         capture_output=True, text=True).stdout.split()
+    return (out + ["?", "?"])[:2]
+
+
+def cmd_version(_):
+    print(f"Bothy {version() or 'is not installed'}")
+    return 0
+
+
+def cmd_status(_):
+    print(f"Bothy {version() or '(not installed)'}  ·  content {bothy_conf.CONTENT}  ·  user {bothy_conf.USER}")
+    for name, _ in units():
+        active, enabled = unit_state(name)
+        print(f"  {active:<10} {enabled:<9} {name}")
+    return 0
+
+
+class Doctor:
+    def __init__(self):
+        self.counts = {OK: 0, WARN: 0, FAIL: 0}
+
+    def report(self, level, msg):
+        self.counts[level] += 1
+        if level != OK or "-v" in sys.argv:
+            print(f"  {level}  {msg}")
+
+    def section(self, title):
+        print(f"\n{title}")
+
+    def run(self):
+        print(f"Bothy {version() or '(no release)'} doctor")
+        self.section("Release")
+        rel = release_dir()
+        if not rel or not os.path.isdir(rel):
+            self.report(FAIL, f"{CURRENT} doesn't point to a release. Run the installer again.")
+            return self.summary()
+        self.report(OK, f"active release {rel}")
+        self.check_files(rel)
+        self.section("Settings and secrets")
+        conf = os.environ.get("BOTHY_CONF", "/etc/bothy/bothy.conf")
+        self.report(OK if os.path.isfile(conf) else WARN,
+                    f"{conf} " + ("present" if os.path.isfile(conf) else "missing; using the built-in defaults"))
+        for path, owner_hint in (("/etc/bothy-settings/security.json", "Settings PIN"),
+                                 ("/etc/bothy-settings/audit.key", "Settings audit key"),
+                                 ("/etc/bothy-api-gateway/upstreams.json", "gateway tokens"),
+                                 ("/etc/bothy-native-webbrowser/token", "browser token")):
+            exists = os.path.exists(path)
+            self.report(OK if exists else FAIL,
+                        f"{owner_hint}: {path}" + ("" if exists else " is missing. Run the installer again."))
+            if exists and os.stat(path).st_mode & 0o004:
+                self.report(FAIL, f"{path} is readable by everyone; it should not be.")
+        self.section("Content")
+        content = bothy_conf.CONTENT
+        if os.path.isdir(content):
+            usage = shutil.disk_usage(content)
+            self.report(OK if usage.free > 2e9 else WARN,
+                        f"{content}: {usage.free / 1e9:.1f} GB free of {usage.total / 1e9:.1f} GB")
+            zims = [f for root, _, fs in os.walk(os.path.join(content, "kiwix")) for f in fs if f.endswith(".zim")]
+            self.report(OK if zims else WARN, f"{len(zims)} ZIM files" + ("" if zims else
+                        f"; Knowledge, Medical and Wikipedia stay empty until you add some to {content}/kiwix"))
+        else:
+            self.report(FAIL, f"content folder {content} doesn't exist")
+        self.section("Services")
+        overlays = ""
+        try:
+            overlays = open("/boot/firmware/config.txt").read()
+        except OSError:
+            pass
+        for name, hardware in units():
+            if hardware == "iqs550" and "dtoverlay=iqs550" not in overlays:
+                continue
+            active, enabled = unit_state(name)
+            if enabled != "enabled":
+                self.report(WARN, f"{name} isn't enabled ({enabled})")
+            if name.endswith((".service",)) and active not in ("active", "activating"):
+                self.report(FAIL, f"{name} is {active}. Details: journalctl -u {name} -n 30")
+            elif active in ("active", "activating"):
+                self.report(OK, f"{name} {active}")
+        nginx = subprocess.run(["nginx", "-t"], capture_output=True, text=True) if shutil.which("nginx") else None
+        if nginx is None:
+            self.report(FAIL, "nginx isn't installed")
+        else:
+            self.report(OK if nginx.returncode == 0 else FAIL,
+                        "nginx configuration " + ("valid" if nginx.returncode == 0 else "invalid: " + nginx.stderr.strip()[-200:]))
+        self.section("Hardware")
+        self.report(OK if os.path.exists("/dev/i2c-1") else WARN,
+                    "I²C bus " + ("present" if os.path.exists("/dev/i2c-1") else
+                                  "off; battery readings need it (sudo raspi-config nonint do_i2c 0)"))
+        radios = [d for d in os.listdir("/dev") if d.startswith(("ttyACM", "ttyUSB"))]
+        self.report(OK if radios else WARN, "Meshtastic radio " + (f"on /dev/{radios[0]}" if radios else "not connected"))
+        if not shutil.which("ollama"):
+            self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer")
+        return self.summary()
+
+    def check_files(self, rel):
+        missing, foreign = 0, 0
+        try:
+            rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(rel, "install/files.tsv"))
+                    if not line.startswith("#") and line.strip()]
+        except OSError:
+            self.report(FAIL, "the release has no install/files.tsv")
+            return
+        home = bothy_conf.HOME
+        for repo_path, install_path, *_ in rows:
+            if install_path == "-":
+                continue
+            install_path = (install_path.replace("@BOTHY_HOME@", home).replace("@BOTHY_CONTENT@", bothy_conf.CONTENT)
+                            .replace("@BOTHY_USER@", bothy_conf.USER))
+            if not os.path.lexists(install_path):
+                missing += 1
+                if missing <= 5:
+                    self.report(FAIL, f"missing {install_path}")
+            elif os.path.islink(install_path) and not os.path.exists(install_path):
+                missing += 1
+                self.report(FAIL, f"broken link {install_path}")
+            elif not os.path.islink(install_path) and not install_path.startswith(("/etc/", home + "/.config/")):
+                foreign += 1
+                if foreign <= 5:
+                    self.report(WARN, f"{install_path} is a separate copy, not the release's file")
+        self.report(OK if not missing else FAIL, f"{len(rows) - missing} of {len(rows)} files in place"
+                    + (f"; {missing} missing. Run the installer again." if missing else ""))
+
+    def summary(self):
+        c = self.counts
+        print(f"\n{c[OK]} ok, {c[WARN]} warnings, {c[FAIL]} problems" + ("" if "-v" in sys.argv else "  (bothy doctor -v lists every check)"))
+        return 1 if c[FAIL] else 0
+
+
+def cmd_rollback(_):
+    if os.geteuid() != 0:
+        print("Run with sudo: sudo bothy rollback", file=sys.stderr)
+        return 1
+    previous = state().get("previous")
+    if not previous or not os.path.isdir(previous):
+        print("There's no previous release to go back to.", file=sys.stderr)
+        return 1
+    current = release_dir()
+    tmp = CURRENT + ".new"
+    if os.path.lexists(tmp):
+        os.remove(tmp)
+    os.symlink(os.path.relpath(previous, os.path.dirname(CURRENT)), tmp)
+    os.replace(tmp, CURRENT)
+    st = state()
+    st.update({"previous": current, "rolled_back_from": current})
+    with open(STATE, "w") as fh:
+        json.dump(st, fh, indent=2)
+    subprocess.run(["systemctl", "daemon-reload"], check=False)
+    services = [name for name, _ in units() if name.endswith(".service")]
+    subprocess.run(["systemctl", "try-restart", *services], check=False)
+    subprocess.run(["systemctl", "reload-or-restart", "nginx"], check=False)
+    print(f"Switched back to {previous}. Files added or removed by the newer release need the installer from that "
+          "release to be run again.")
+    return 0
+
+
+def main():
+    commands = {"version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
+                "rollback": cmd_rollback}
+    if len(sys.argv) < 2 or sys.argv[1] not in commands:
+        print(__doc__.strip())
+        return 0 if len(sys.argv) < 2 else 2
+    return commands[sys.argv[1]](sys.argv[2:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

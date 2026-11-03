@@ -1,0 +1,454 @@
+#!/usr/bin/env python3
+"""Installs or updates Bothy on Raspberry Pi OS (Debian 13, 64-bit). Run through ../install.sh.
+
+Layout on the device:
+    /opt/bothy/releases/<version>/   this repo, with the @BOTHY_*@ templates filled in for this device
+    /opt/bothy/current               link to the active release
+    /etc/bothy/bothy.conf            the device's settings (created once, never overwritten)
+
+Every file in install/files.tsv goes to its install path in one of two ways:
+    settings files (under /etc, except systemd and nginx, and the kiosk session files in the home folder)
+        are copied once and never overwritten, so local changes survive updates;
+    everything else is a link into /opt/bothy/current, so switching releases is one link change.
+Secrets (PIN, tokens, keys) are generated per device and never come from the repo.
+
+    --root DIR    install into DIR instead of / (for tests): no packages, users, services or chown
+"""
+import argparse
+import datetime
+import grp
+import json
+import os
+import pwd
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
+SYSTEM_USERS = ("bothy-settings", "bothy-vault")
+DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
+CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
+                "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
+                "knowledge/media", "knowledge/editor", "backups", "bothy-transfer", "bothy-imports")
+VENVS = (("/opt/bothy-meshtastic-demo/venv", "install/requirements-mesh.txt"),
+         ("/opt/bothy-translator-v2", "install/requirements-translator.txt"))
+
+
+class Installer:
+    def __init__(self, args):
+        self.args = args
+        self.root = os.path.abspath(args.root) if args.root else "/"
+        self.test = bool(args.root)
+        self.version = open(os.path.join(REPO, "VERSION")).read().strip()
+        self.notes = []
+
+    # Paths and commands --------------------------------------------------------------------------------
+
+    def path(self, p):
+        """A device path inside the install root."""
+        return os.path.join(self.root, p.lstrip("/"))
+
+    def run(self, *cmd, check=True, **kw):
+        if self.test:
+            print("  [test] skip:", " ".join(cmd))
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        return subprocess.run(cmd, check=check, text=True, **kw)
+
+    def step(self, title):
+        print(f"\n== {title}")
+
+    def chown(self, p, owner):
+        if self.test:
+            return
+        user, _, group = owner.partition(":")
+        shutil.chown(p, user=user, group=group or user)
+
+    # Steps ---------------------------------------------------------------------------------------------
+
+    def preflight(self):
+        self.step("Checking the system")
+        if not self.test and os.geteuid() != 0:
+            sys.exit("Run the installer with sudo.")
+        release = {}
+        try:
+            for line in open("/etc/os-release"):
+                k, _, v = line.strip().partition("=")
+                release[k] = v.strip('"')
+        except OSError:
+            pass
+        machine = os.uname().machine
+        model = ""
+        try:
+            model = open("/proc/device-tree/model").read().strip("\0 \n")
+        except OSError:
+            pass
+        print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'not a Raspberry Pi'}")
+        if release.get("VERSION_CODENAME") != "trixie" and not self.test:
+            self.warn_or_stop("Bothy is made for Raspberry Pi OS / Debian 13 (trixie).")
+        if machine != "aarch64" and not self.test:
+            self.warn_or_stop("Bothy needs a 64-bit system (aarch64).")
+        if not re.search(r"Raspberry Pi [45]", model) and not self.test:
+            self.notes.append("This isn't a Raspberry Pi 4 or 5; hardware features may not work.")
+        mem_kb = 0
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemTotal:"):
+                mem_kb = int(line.split()[1])
+        if mem_kb and mem_kb < 3_500_000:
+            self.notes.append(f"{mem_kb // 1024} MB of memory: Ask AI and Translate will be slow; "
+                              "you can turn them off in Settings.")
+
+    def warn_or_stop(self, msg):
+        if self.args.force:
+            self.notes.append(msg + " (continued because of --force)")
+        else:
+            sys.exit(msg + " Use --force to install anyway.")
+
+    def settings(self):
+        self.step("Settings")
+        conf = self.path("/etc/bothy/bothy.conf")
+        if not os.path.exists(conf):
+            user = self.args.user or os.environ.get("SUDO_USER") or ""
+            if not user or user == "root":
+                sys.exit("Tell the installer which desktop user the kiosk runs as: --user NAME")
+            text = open(os.path.join(REPO, "services/common/config/bothy.conf")).read()
+            text = re.sub(r"^BOTHY_USER=.*$", f"BOTHY_USER={user}", text, flags=re.M)
+            text = re.sub(r"^BOTHY_CONTENT=.*$", f"BOTHY_CONTENT={self.args.content}", text, flags=re.M)
+            os.makedirs(os.path.dirname(conf), exist_ok=True)
+            with open(conf, "w") as fh:
+                fh.write(text)
+            os.chmod(conf, 0o644)
+            print(f"  created {conf}")
+        else:
+            print(f"  keeping {conf}")
+        os.environ["BOTHY_CONF"] = conf
+        sys.path.insert(0, os.path.join(REPO, "services/common"))
+        import bothy_conf
+        self.user, self.content = bothy_conf.USER, bothy_conf.CONTENT
+        self.home = bothy_conf.HOME
+        if self.test and not os.environ.get("BOTHY_HOME"):
+            self.home = f"/home/{self.user}"
+        self.values = {"BOTHY_CONTENT": self.content, "BOTHY_USER": self.user, "BOTHY_HOME": self.home}
+        print(f"  desktop user {self.user} ({self.home}), content in {self.content}")
+
+    def packages(self):
+        self.step("Packages")
+        if self.args.no_packages or self.test:
+            print("  skipped")
+            return
+        wanted = []
+        for line in open(os.path.join(REPO, "install/packages.txt")):
+            line = line.split("#", 1)[0].strip()
+            if line:
+                wanted.append(line)
+        self.run("apt-get", "update")
+        self.run("apt-get", "install", "-y", "--no-install-recommends", *wanted, env={**os.environ,
+                 "DEBIAN_FRONTEND": "noninteractive"})
+
+    def users(self):
+        self.step("Users")
+        for name in SYSTEM_USERS:
+            if self.test:
+                print(f"  [test] skip: system user {name}")
+                continue
+            try:
+                pwd.getpwnam(name)
+            except KeyError:
+                home = "/var/lib/bothy-vault" if name == "bothy-vault" else "/nonexistent"
+                self.run("adduser", "--system", "--group", "--home", home, "--no-create-home", name)
+        if not self.test:
+            try:
+                pwd.getpwnam(self.user)
+            except KeyError:
+                sys.exit(f"The desktop user {self.user} doesn't exist. Create it first or pass --user.")
+            for group in DESKTOP_GROUPS:
+                try:
+                    grp.getgrnam(group)
+                except KeyError:
+                    continue
+                self.run("usermod", "-a", "-G", group, self.user)
+
+    def release(self):
+        self.step(f"Release {self.version}")
+        self.rows = []
+        for line in open(os.path.join(REPO, "install/files.tsv")):
+            if line.startswith("#") or not line.strip():
+                continue
+            repo_path, install_path, mode, owner, _ = line.rstrip("\n").split("\t")
+            if install_path == "-":
+                continue
+            self.rows.append((repo_path, self.fill(install_path), int(mode, 8), self.fill_owner(owner)))
+        rel = self.path(f"/opt/bothy/releases/{self.version}")
+        staging = rel + ".new"
+        shutil.rmtree(staging, ignore_errors=True)
+        extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/render.py",
+                 "services/common/bothy_conf.py"]
+        for repo_path in [r[0] for r in self.rows] + extra:
+            src, dst = os.path.join(REPO, repo_path), os.path.join(staging, repo_path)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+            text = self.read_text(dst)
+            if text is not None and PLACEHOLDER.search(text) and repo_path != "install/render.py":
+                with open(dst, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(PLACEHOLDER.sub(lambda m: self.values[m.group(1)], text))
+        for repo_path, _, mode, _ in self.rows:
+            os.chmod(os.path.join(staging, repo_path), mode & 0o755)
+        if os.path.exists(rel):
+            shutil.rmtree(rel)
+        os.rename(staging, rel)
+        print(f"  {len(self.rows)} files in {rel}")
+        self.switch(rel)
+
+    def switch(self, rel):
+        current = self.path("/opt/bothy/current")
+        self.previous = os.path.realpath(current) if os.path.islink(current) else None
+        tmp = current + ".new"
+        if os.path.lexists(tmp):
+            os.remove(tmp)
+        os.symlink(os.path.relpath(rel, os.path.dirname(current)), tmp)
+        os.replace(tmp, current)
+        print(f"  {current} -> {os.readlink(current)}")
+
+    def fill(self, text):
+        return PLACEHOLDER.sub(lambda m: self.values[m.group(1)], text)
+
+    def fill_owner(self, owner):
+        return ":".join(self.user if part == "user" else part for part in owner.split(":"))
+
+    @staticmethod
+    def read_text(p):
+        try:
+            with open(p, "rb") as fh:
+                data = fh.read()
+            return None if b"\0" in data else data.decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            return None
+
+    def is_settings_file(self, install_path):
+        if install_path.startswith(self.home + "/.config/labwc/"):
+            return True
+        return install_path.startswith("/etc/") and not install_path.startswith(("/etc/systemd/", "/etc/nginx/"))
+
+    def place(self):
+        self.step("Files")
+        state = self.load_state()
+        linked, copied, kept, displaced = 0, 0, 0, 0
+        placed = []
+        for repo_path, install_path, mode, owner in self.rows:
+            target = self.path(install_path)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            if self.is_settings_file(install_path):
+                if os.path.lexists(target):
+                    kept += 1
+                    continue
+                shutil.copyfile(os.path.join(self.path("/opt/bothy/current"), repo_path), target)
+                os.chmod(target, mode)
+                self.chown(target, owner)
+                copied += 1
+                continue
+            link = os.path.join("/opt/bothy/current", repo_path)
+            if os.path.islink(target) and os.readlink(target) == link:
+                placed.append(install_path)
+                continue
+            if os.path.lexists(target):
+                backup = self.path("/var/lib/bothy/displaced" + install_path)
+                os.makedirs(os.path.dirname(backup), exist_ok=True)
+                os.replace(target, backup)
+                displaced += 1
+            os.symlink(link, target)
+            placed.append(install_path)
+            linked += 1
+        # Links from an earlier release whose files are gone now.
+        removed = 0
+        for old in set(state.get("links", [])) - set(placed):
+            target = self.path(old)
+            if os.path.islink(target) and os.readlink(target).startswith("/opt/bothy/current/"):
+                os.remove(target)
+                removed += 1
+        for repo_link, deck_path, link_target in self.read_tsv("install/links.tsv"):
+            target = self.path("/var/www/html/" + repo_link[len("web/"):]) if repo_link.startswith("web/") else None
+            if target and not os.path.lexists(target):
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                os.symlink(self.content + link_target[len("/data"):] if link_target.startswith("/data/")
+                           else link_target, target)
+        self.links = sorted(placed)
+        print(f"  {linked} new links, {len(placed) - linked} unchanged, {copied} settings files created, "
+              f"{kept} kept as they are, {displaced} existing files moved to /var/lib/bothy/displaced, "
+              f"{removed} old links removed")
+
+    def read_tsv(self, name):
+        for line in open(os.path.join(REPO, name)):
+            if not line.startswith("#") and line.strip():
+                yield line.rstrip("\n").split("\t")
+
+    def secret_file(self, path, content, mode, owner, created):
+        target = self.path(path)
+        if os.path.exists(target):
+            return
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+        with os.fdopen(fd, "w") as fh:
+            fh.write(content)
+        self.chown(target, owner)
+        created.append(path)
+
+    def make_secrets(self):
+        self.step("Secrets for this device")
+        created = []
+        settings_dir = self.path("/etc/bothy-settings")
+        os.makedirs(settings_dir, exist_ok=True)
+        os.chmod(settings_dir, 0o750)
+        self.chown(settings_dir, "root:bothy-settings")
+        self.secret_file("/etc/bothy-settings/audit.key", secrets.token_hex(32) + "\n", 0o640,
+                         "root:bothy-settings", created)
+        upstreams = "/etc/bothy-api-gateway/upstreams.json"
+        if not os.path.exists(self.path(upstreams)):
+            tokens = {name: secrets.token_urlsafe(32) for name in ("media", "mesh_bridge", "mesh_settings", "translator")}
+            payload = {"marker": "BOTHY_RELEASE2A_UPSTREAM_SECRETS_V1", "version": 1, "tokens": tokens}
+            self.secret_file(upstreams, json.dumps(payload, indent=2) + "\n", 0o640, "root:bothy-settings", created)
+            for name, env in (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
+                              ("translator", "translator")):
+                path = f"/etc/bothy-api-gateway/{env}.env"
+                if os.path.exists(self.path(path)):
+                    os.remove(self.path(path))  # stale token from an older install: replace with the new one
+                self.secret_file(path, f"BOTHY_GATEWAY_TOKEN={tokens[name]}\n", 0o600, "root:root", created)
+        owner = f"{self.user}:{self.user}"
+        self.secret_file("/etc/bothy-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)
+        self.secret_file("/etc/bothy-native-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)
+        config_js = "/var/www/html/assets/bothy-webbrowser/config.js"
+        if not os.path.exists(self.path(config_js)):
+            token = open(self.path("/etc/bothy-native-webbrowser/token")).read().strip()
+            body = ("/* BOTHY_NATIVE_WEBBROWSER_CONFIG */\nwindow.BOTHY_NATIVE_WEBBROWSER_CONFIG=Object.freeze("
+                    + json.dumps({"api": "http://127.0.0.1:18790", "token": token}, separators=(",", ":")) + ");\n")
+            self.secret_file(config_js, body, 0o644, "root:root", created)
+        if not os.path.exists(self.path("/etc/bothy-settings/security.json")):
+            if self.test:
+                print("  [test] skip: Settings PIN")
+            else:
+                result = self.run("/usr/local/sbin/bothy-settings-set-pin", "--generate", "--no-restart", "--json",
+                                  capture_output=True)
+                pin = json.loads(result.stdout).get("pin", "")
+                self.notes.append(f"Settings PIN: {pin}  (write it down; change it in Settings)")
+                created.append("/etc/bothy-settings/security.json")
+        print("  created: " + (", ".join(created) if created else "nothing, all present"))
+
+    def content_dirs(self):
+        self.step("Content folders")
+        for sub in CONTENT_DIRS:
+            p = self.path(os.path.join(self.content, sub))
+            os.makedirs(p, exist_ok=True)
+            self.chown(p, f"{self.user}:{self.user}")
+        print(f"  {len(CONTENT_DIRS)} folders under {self.content}")
+
+    def venvs(self):
+        self.step("Python environments")
+        if self.args.no_packages or self.test:
+            print("  skipped")
+            return
+        for venv, requirements in VENVS:
+            if not os.path.exists(os.path.join(venv, "bin/python")):
+                self.run("python3", "-m", "venv", venv)
+            self.run(os.path.join(venv, "bin/pip"), "install", "--quiet", "-r", os.path.join(REPO, requirements))
+
+    def services(self):
+        self.step("Services")
+        enable = []
+        overlays = ""
+        try:
+            overlays = open("/boot/firmware/config.txt").read()
+        except OSError:
+            pass
+        for line in open(os.path.join(REPO, "install/units.txt")):
+            parts = line.split("#", 1)[0].split()
+            if not parts:
+                continue
+            if len(parts) > 1 and parts[1] == "iqs550" and "dtoverlay=iqs550" not in overlays:
+                continue
+            enable.append(parts[0])
+        nginx_site = self.path("/etc/nginx/sites-enabled/bothy-main.conf")
+        if not os.path.lexists(nginx_site):
+            os.makedirs(os.path.dirname(nginx_site), exist_ok=True)
+            os.symlink("/etc/nginx/sites-available/bothy-main.conf", nginx_site)
+        default_site = self.path("/etc/nginx/sites-enabled/default")
+        if os.path.islink(default_site):
+            os.remove(default_site)
+        # The audio helper is a user unit: enable it in the desktop user's own systemd folder.
+        user_units = self.path(self.home + "/.config/systemd/user")
+        wants = os.path.join(user_units, "default.target.wants", "bothy-audio-output.service")
+        if os.path.lexists(os.path.join(user_units, "bothy-audio-output.service")) and not os.path.lexists(wants):
+            os.makedirs(os.path.dirname(wants), exist_ok=True)
+            os.symlink("../bothy-audio-output.service", wants)
+        self.own_home_dirs()
+        self.run("systemctl", "daemon-reload")
+        self.run("systemctl", "enable", *enable)
+        if not self.args.no_kiosk and shutil.which("raspi-config"):
+            # Desktop autologin for the desktop user; the labwc autostart then opens the kiosk.
+            self.run("raspi-config", "nonint", "do_boot_behaviour", "B4", check=False)
+        self.run("nginx", "-t")
+        self.run("systemctl", "reload-or-restart", "nginx")
+        self.run("systemctl", "restart", *[u for u in enable if u.endswith(".service")], check=False)
+        print(f"  {len(enable)} units enabled")
+
+    def own_home_dirs(self):
+        """Folders the installer created in the home folder must belong to the desktop user."""
+        home = self.path(self.home)
+        for repo_path, install_path, _, _ in self.rows:
+            if not install_path.startswith(self.home + "/"):
+                continue
+            d = os.path.dirname(self.path(install_path))
+            while d.startswith(home + "/"):
+                self.chown(d, f"{self.user}:{self.user}")
+                d = os.path.dirname(d)
+        for extra in (".config/systemd/user/default.target.wants",):
+            p = os.path.join(home, extra)
+            if os.path.isdir(p):
+                self.chown(p, f"{self.user}:{self.user}")
+
+    def save_state(self):
+        state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
+                 "previous": self.previous, "links": self.links}
+        p = self.path("/var/lib/bothy/install.json")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w") as fh:
+            json.dump(state, fh, indent=2)
+
+    def load_state(self):
+        try:
+            return json.load(open(self.path("/var/lib/bothy/install.json")))
+        except (OSError, ValueError):
+            return {}
+
+    def main(self):
+        self.preflight()
+        self.settings()
+        self.packages()
+        self.users()
+        self.release()
+        self.place()
+        self.make_secrets()
+        self.content_dirs()
+        self.venvs()
+        self.services()
+        self.save_state()
+        print(f"\nBothy {self.version} is installed." + (" (test install into " + self.root + ")" if self.test else ""))
+        for note in self.notes:
+            print("  note:", note)
+        if not self.test:
+            print("Restart the device to start the kiosk. Check everything with: bothy doctor")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Install or update Bothy.")
+    parser.add_argument("--user", help="desktop user the kiosk runs as (default: the user who ran sudo)")
+    parser.add_argument("--content", default="/data", help="content folder (default: /data)")
+    parser.add_argument("--no-packages", action="store_true", help="skip apt packages and Python environments")
+    parser.add_argument("--no-kiosk", action="store_true", help="don't turn on desktop autologin for the kiosk")
+    parser.add_argument("--force", action="store_true", help="install on an untested system")
+    parser.add_argument("--root", help="install into this folder instead of / (tests only)")
+    Installer(parser.parse_args()).main()
+
+
+if __name__ == "__main__":
+    main()

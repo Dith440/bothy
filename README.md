@@ -4,7 +4,7 @@
 
 An offline field computer for the Raspberry Pi 5 and Pi 4 (64-bit). It runs a touch-friendly web UI in a kiosk. The apps are offline Wikipedia and other ZIM libraries, maps, media, games, a Meshtastic mesh messenger, a password vault, translation, Ask AI, file transfer and system tools.
 
-> **Status: pre-release.** This repo was just extracted from a working deck. It isn't installable yet: the installer, empty-content states and hardware modules come next. See *Roadmap*.
+> **Status: pre-release.** The installer works but hasn't been run on a real device yet; that happens next, on a spare microSD card. Empty-content states and hardware modules come after that. See *Roadmap*.
 
 ## Bring your own content
 
@@ -19,6 +19,27 @@ None of the content ships with the software. You add it yourself:
 | Library | PDFs |
 | Ask AI, Translate | Models, downloaded when you turn the app on |
 
+## Installing
+
+On Raspberry Pi OS (Debian 13, 64-bit), from a clone of this repo or an unpacked release:
+
+```sh
+sudo ./install.sh
+```
+
+The installer adds the packages it needs, creates the settings file and this device's secrets (a Settings PIN, which it prints once, plus tokens and keys), places the files, enables the services and turns on desktop autologin for the kiosk. Running it again is safe: settings, secrets and content are kept. Options: `--user NAME` (desktop user, default: the one who ran sudo), `--content DIR` (default `/data`), `--no-packages`, `--no-kiosk`.
+
+Each release lives in `/opt/bothy/releases/<version>`, and `/opt/bothy/current` points at the active one. Program files, units and web files are links into `current`; settings files under `/etc` are copied once and never overwritten.
+
+Afterwards, the `bothy` command checks and manages the install:
+
+| Command | Does |
+|---|---|
+| `bothy doctor` | Checks files, settings, secrets, services, content and hardware, and says what's wrong |
+| `bothy status` | Shows every Bothy service and timer |
+| `bothy version` | Shows the installed release |
+| `sudo bothy rollback` | Switches back to the previous release |
+
 ## Layout
 
 ```
@@ -30,10 +51,14 @@ design/         design-system sources and build scripts
 services/common shared settings helpers (Python and shell) and the default bothy.conf
 tools/checks/   render-check and motion-check (headless browser checks)
 tools/deck/     release, validation and audit tools
-tools/release/  repo checks (check-settings.py)
+tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
+install.sh      the installer (runs install/bothy-install.py)
+tools/bothy/    the bothy command
+.github/        automatic checks on every push: syntax, settings, templates, test install, secret scan
 install/        files.tsv: where each repo file is installed (path, mode, owner), and where it
                 lived on the original deck;
-                render.py: fills the settings into unit files, configs and the nginx site
+                render.py: fills the settings into unit files, configs and the nginx site;
+                packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
 ```
 
 ## Settings
@@ -50,8 +75,8 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 
 ## Roadmap
 
-1. **Extract into a repo** (in progress): allow-listed copy, secret scan, fixed paths turned into settings, one service user, unit templates.
-2. **Installer and test system:** `install.sh`, the `bothy` command, a microSD test system and GitHub checks.
+1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
+2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; next are a test run on a spare microSD card, a parity report against the original deck, and a separate service user.
 3. **Content:** empty states, services that start without content, download helpers.
 4. **Knowledge editor:** guides as files, packs you can import and export, and a community guide repository.
 5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.

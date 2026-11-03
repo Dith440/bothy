@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Test-installs Bothy into a throwaway folder and checks the result. Changes nothing outside that folder.
+
+    check-install.py [REPO]
+
+Runs install.sh --root twice and checks that every listed file is in place, links resolve inside the test
+root, no @BOTHY_*@ placeholder is left, secrets are private, and the second run changes nothing.
+Exit status is the number of failures.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+repo = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "../.."))
+failures = []
+
+
+def fail(msg):
+    failures.append(msg)
+    print("FAIL", msg)
+
+
+def install(root):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BOTHY_")}
+    r = subprocess.run(["sh", os.path.join(repo, "install.sh"), "--root", root, "--user", "user"],
+                       capture_output=True, text=True, env=env)
+    if r.returncode:
+        fail(f"installer exited with {r.returncode}: {r.stderr.strip()[-400:]}")
+    return r.stdout
+
+
+def resolve(root, path, depth=0):
+    """Follow links inside the test root, treating absolute targets as root-relative."""
+    while os.path.islink(path) and depth < 20:
+        target = os.readlink(path)
+        path = root + target if target.startswith("/") else os.path.join(os.path.dirname(path), target)
+        depth += 1
+    return path
+
+
+with tempfile.TemporaryDirectory() as root:
+    first = install(root)
+    rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(repo, "install/files.tsv"))
+            if not line.startswith("#") and line.strip()]
+    expected = [r for r in rows if r[1] != "-"]
+    values = {"@BOTHY_HOME@": "/home/user", "@BOTHY_CONTENT@": "/data", "@BOTHY_USER@": "user"}
+    missing = 0
+    for repo_path, install_path, *_ in expected:
+        for key, value in values.items():
+            install_path = install_path.replace(key, value)
+        p = root + install_path
+        if not os.path.lexists(p) or not os.path.exists(resolve(root, p)):
+            missing += 1
+            if missing <= 10:
+                fail(f"not in place: {install_path}")
+    print(f"files: {len(expected) - missing} of {len(expected)} in place")
+
+    links = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        for name in dirnames + filenames:
+            p = os.path.join(dirpath, name)
+            if os.path.islink(p) and not os.readlink(p).startswith("/data/"):
+                links += 1
+                if not os.path.exists(resolve(root, p)):
+                    fail(f"broken link: {p[len(root):]} -> {os.readlink(p)}")
+    print(f"links: {links} checked")
+
+    release = os.path.join(root, "opt/bothy/current")
+    left = [os.path.relpath(os.path.join(d, f), release) for d, _, fs in os.walk(os.path.realpath(release)) for f in fs
+            if f != "render.py" and b"@BOTHY_" in open(os.path.join(d, f), "rb").read()]
+    for p in left:
+        fail(f"placeholder left in {p}")
+    print(f"placeholders: {len(left)} left")
+
+    for secret in ("etc/bothy-settings/audit.key", "etc/bothy-api-gateway/upstreams.json",
+                   "etc/bothy-api-gateway/media.env", "etc/bothy-webbrowser/token", "etc/bothy-native-webbrowser/token"):
+        p = os.path.join(root, secret)
+        if not os.path.isfile(p):
+            fail(f"secret missing: /{secret}")
+        elif os.stat(p).st_mode & 0o004:
+            fail(f"secret readable by everyone: /{secret}")
+    print("secrets: checked")
+
+    second = install(root)
+    m = re.search(r"(\d+) new links, \d+ unchanged, (\d+) settings files created", second)
+    if not m or m.groups() != ("0", "0") or "created: nothing, all present" not in second:
+        fail("a second run changed something:\n" + second[-600:])
+    else:
+        print("second run: nothing changed")
+
+print(f"{len(failures)} failure(s)")
+sys.exit(min(len(failures), 100))

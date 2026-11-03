@@ -1,0 +1,35 @@
+# systemd units the installer enables. Units not listed are installed but started on demand
+# (by a timer, socket, another service or the Settings app).
+# A second column limits a unit to hardware that is present:
+#   iqs550   the IQS550 trackpad overlay is in /boot/firmware/config.txt
+
+bothy-api-gateway.service
+bothy-ask.service
+bothy-gaming.service
+bothy-kiwix.service
+bothy-knowledge-editor.service
+bothy-knowledge-media.service
+bothy-maintainability.service
+bothy-media-api.service
+bothy-mesh-settings.service
+bothy-meshtastic-demo.service
+bothy-native-webbrowser.service
+bothy-settings-api.service
+bothy-status-api.service
+bothy-terminal.service
+bothy-trackpad-settings.service
+bothy-transfer.service
+bothy-translator-api.service
+bothy-ups-monitor.service
+bothy-ups-widget-v3-api.service
+iqs550-boot-rebind.service    iqs550
+
+bothy-health-snapshot.timer
+bothy-kiwix-delayed-start.timer
+bothy-maintainability-refresh.timer
+bothy-pdf-index.timer
+bothy-power-restore.timer
+
+bothy-gaming-helper.socket
+bothy-settings-helper.socket
+bothy-vault.socket

@@ -1,0 +1,19 @@
+# Bothy Knowledge Hub media service
+KNOWLEDGE_MEDIA_BIND=0.0.0.0
+KNOWLEDGE_MEDIA_PORT=8099
+KNOWLEDGE_MEDIA_ROOT=@BOTHY_CONTENT@/knowledge/media
+# 8 GiB per browser upload or URL import. Change if your storage policy differs.
+KNOWLEDGE_MEDIA_MAX_BYTES=8589934592
+# Keep at least 64 MiB free while accepting an upload or URL import.
+KNOWLEDGE_MEDIA_RESERVE_BYTES=67108864
+# Lightweight downloader components installed by this package.
+KNOWLEDGE_MEDIA_YTDLP=/usr/local/bin/yt-dlp
+KNOWLEDGE_MEDIA_DENO=/usr/local/bin/deno
+# Reject accidental very long imports. Six hours by default; 0 disables this limit.
+KNOWLEDGE_MEDIA_YOUTUBE_MAX_DURATION=21600
+# Number of completed/failed URL jobs retained in memory until service restart.
+KNOWLEDGE_MEDIA_YOUTUBE_JOB_HISTORY=20
+# Optional signed-in YouTube session, stored outside the website and never served.
+KNOWLEDGE_MEDIA_YOUTUBE_COOKIES=@BOTHY_CONTENT@/knowledge/media/auth/youtube-cookies.txt
+# Maximum accepted Netscape cookies.txt file size (2 MiB).
+KNOWLEDGE_MEDIA_MAX_COOKIE_BYTES=2097152

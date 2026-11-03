@@ -1,0 +1,9 @@
+# Python environment for the Translate service: /opt/bothy-translator-v2
+# Versions as tested on the original deck.
+ctranslate2==4.8.1
+sentencepiece==0.2.2
+sacremoses==0.1.1
+numpy==2.5.1
+PyYAML==6.0.3
+regex==2026.7.10
+tqdm==4.68.4
