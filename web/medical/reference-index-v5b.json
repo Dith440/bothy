@@ -1,0 +1,10 @@
+{
+ "schema": 1,
+ "release": "bothy-empty",
+ "corpus": "medical",
+ "generated_utc": "2026-11-03T00:00:00Z",
+ "manifest_sha256": "184c040aa053a2111e015695836e04dbc482479b90d842be8627778cae26bb74",
+ "document_count": 0,
+ "page_count": 0,
+ "pages": []
+}

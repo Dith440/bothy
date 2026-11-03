@@ -424,6 +424,9 @@ class Installer:
         self.own_home_dirs()
         self.run("systemctl", "daemon-reload")
         self.run("systemctl", "enable", *enable)
+        # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
+        if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
+            self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)
         if not self.args.no_kiosk and shutil.which("raspi-config"):
             # Desktop autologin for the desktop user; the labwc autostart then opens the kiosk.
             self.run("raspi-config", "nonint", "do_boot_behaviour", "B4", check=False)

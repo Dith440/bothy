@@ -1161,3 +1161,6 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.med20-page[data-page="medical"] .med20-panel{padding:12px!important}
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.med20-page[data-page="medical"] .med20-filter-button{flex:1 1 auto!important}
 }
+
+/* A figure that isn't on this device yet (guideline figures are bring-your-own): a calm placeholder instead of a broken image. */
+.med20-visual-thumb.is-missing::before{content:attr(data-missing);position:absolute;inset:8px;display:grid;place-items:center;padding:12px;border:1px dashed var(--case-line);border-radius:var(--case-control-radius);color:var(--case-muted);font-size:.88rem;line-height:1.35;text-align:center}

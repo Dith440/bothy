@@ -12,7 +12,7 @@ absolute paths, or lists them with --dry.
 OUT_DIR may already hold a release payload: files there take the place of
 their live versions, both as pages to stamp and as assets to hash.
 """
-import hashlib, pathlib, re, shutil, sys
+import hashlib, os, pathlib, re, shutil, sys
 from urllib.parse import parse_qs, urlsplit
 
 WEB = pathlib.Path('/var/www/html')
@@ -46,9 +46,9 @@ def stamp(text, base):
         if parts.scheme or parts.netloc or not parts.path or 'v' not in parse_qs(parts.query, keep_blank_values=True):
             return m.group(0)
         target = (WEB / parts.path.lstrip('/')) if parts.path.startswith('/') else (base / parts.path)
-        try:
-            target = target.resolve(); target.relative_to(WEB.resolve())
-        except Exception:
+        # Normalise ".." without following links: install.sh places web files as links into /opt/bothy/current.
+        target = pathlib.Path(os.path.normpath(target))
+        if not target.is_relative_to(WEB):
             return m.group(0)
         if not current(target).is_file() or target.suffix.lower() not in ASSET:
             return m.group(0)

@@ -8,10 +8,10 @@
   // Card status: short words, in the interface language.
   const LABELS = {
     en: { active: 'Running', disabled: 'Off', inactive: 'Not running', failed: 'Error', unknown: 'Unknown',
-          libraries: (n) => `${n} libraries`, mapSize: (gb) => `${gb} GB`, mapReady: 'Ready', mapMissing: 'No map data',
+          libraries: (n) => `${n} libraries`, noZims: 'No ZIM files yet', mapSize: (gb) => `${gb} GB`, mapReady: 'Ready', mapMissing: 'No map data',
           mapInvalid: 'Map data damaged' },
     de: { active: 'Läuft', disabled: 'Aus', inactive: 'Nicht aktiv', failed: 'Fehler', unknown: 'Unbekannt',
-          libraries: (n) => `${n} Bibliotheken`, mapSize: (gb) => `${gb} GB`, mapReady: 'Bereit', mapMissing: 'Keine Kartendaten',
+          libraries: (n) => `${n} Bibliotheken`, noZims: 'Noch keine ZIM-Dateien', mapSize: (gb) => `${gb} GB`, mapReady: 'Bereit', mapMissing: 'Keine Kartendaten',
           mapInvalid: 'Kartendaten beschädigt' }
   };
   const L = () => LABELS[String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'];
@@ -48,6 +48,7 @@
     if (service === 'bothy-kiwix' && state === 'active') {
       const count = Number(data?.kiwix_inventory?.count);
       if (Number.isFinite(count) && count > 0) return t.libraries(count);
+      if (Number.isFinite(count) && count === 0 && data?.kiwix_inventory?.available !== false) return t.noZims;
     }
     return t[state] || t.inactive;
   };
@@ -63,7 +64,7 @@
 
     const kiwixState = normalizeService(data, 'bothy-kiwix').state;
     const kiwixCount = Number(data?.kiwix_inventory?.count);
-    text('[data-cf-kiwix]', kiwixState === 'active' && Number.isFinite(kiwixCount) && kiwixCount > 0 ? `${kiwixCount} ready` : (kiwixState === 'disabled' ? 'disabled' : kiwixState));
+    text('[data-cf-kiwix]', kiwixState === 'active' && Number.isFinite(kiwixCount) && kiwixCount > 0 ? `${kiwixCount} ready` : kiwixState === 'active' && kiwixCount === 0 ? 'no ZIM files' : (kiwixState === 'disabled' ? 'disabled' : kiwixState));
     const aiState = normalizeService(data, 'bothy-ask').state;
     text('[data-cf-ai]', aiState === 'active' ? 'active' : aiState === 'disabled' ? 'disabled' : aiState);
 

@@ -63,7 +63,7 @@
       relatedVisuals: 'Related visuals', disclaimer: 'Educational field reference only. It does not replace emergency services, local medical direction, formal training or individual clinical judgement.',
       categoryAll: 'All', categorySurvey: 'Primary survey', categoryAirway: 'Airway / breathing', categoryTrauma: 'Trauma',
       categoryMedical: 'Medical', categoryObstetric: 'Pregnancy / birth', categorySkills: 'Skills',
-      noProtocols: 'No protocols match the current filter.', noSearchResults: 'No matching protocols or documents.',
+      noProtocols: 'No protocols match the current filter.', figureMissing: 'Figure not added yet. Add your copy of the guideline to show it here.', noSearchResults: 'No matching protocols or documents.',
       searchProtocol: 'Protocol', searchDocument: 'Document', selectedRegion: 'Selected region', relatedTopics: 'Related topics',
       statusCurrent: 'Current', statusReview: 'Review due', statusArchived: 'Archived', statusManufacturer: 'Manufacturer',
       professional: 'Professional', emergency: 'Emergency', priority: 'Priority', reference: 'Reference',
@@ -103,7 +103,7 @@
       relatedVisuals: 'Passende Grafiken', disclaimer: 'Nur Ausbildungs- und Feldreferenz. Kein Ersatz für Rettungsdienst, lokale ärztliche Vorgaben, formale Schulung oder individuelle fachliche Entscheidung.',
       categoryAll: 'Alle', categorySurvey: 'Ersteinschätzung', categoryAirway: 'Atemweg / Atmung', categoryTrauma: 'Trauma',
       categoryMedical: 'Medizinisch', categoryObstetric: 'Schwangerschaft / Geburt', categorySkills: 'Maßnahmen',
-      noProtocols: 'Keine Protokolle passen zum aktuellen Filter.', noSearchResults: 'Keine passenden Protokolle oder Dokumente.',
+      noProtocols: 'Keine Protokolle passen zum aktuellen Filter.', figureMissing: 'Abbildung noch nicht hinzugefügt. Füge deine Leitlinie hinzu, um sie hier zu zeigen.', noSearchResults: 'Keine passenden Protokolle oder Dokumente.',
       searchProtocol: 'Protokoll', searchDocument: 'Dokument', selectedRegion: 'Ausgewählte Region', relatedTopics: 'Passende Themen',
       statusCurrent: 'Aktuell', statusReview: 'Prüfung fällig', statusArchived: 'Archiv', statusManufacturer: 'Hersteller',
       professional: 'Professionell', emergency: 'Notfall', priority: 'Priorität', reference: 'Referenz',
@@ -433,7 +433,7 @@
     qs('#visualGrid').innerHTML = VISUALS.map((v,index) => {
       const d = doc(v.doc);
       return `<button type="button" class="med20-visual-card" data-open-visual="${v.id}">
-        <span class="med20-visual-thumb"><img src="${v.thumb}" loading="lazy" decoding="async" alt="${safe(l(v.title))}"></span>
+        <span class="med20-visual-thumb" data-missing="${safe(ui('figureMissing'))}"><img src="${v.thumb}" loading="lazy" decoding="async" alt="${safe(l(v.title))}" onerror="this.parentNode.classList.add('is-missing');this.remove()"></span>
         <h3>${safe(l(v.title))}</h3>
         <p>${safe(l(v.desc))}</p>
         <span class="med20-card-footer"><span>${safe(d?.code || '')} · ${safe(ui('page'))} ${v.page}</span><span>${safe(ui('view'))} →</span></span>

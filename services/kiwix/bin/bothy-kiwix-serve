@@ -14,10 +14,26 @@ if [[ -z "$KIWIX_SERVE" ]]; then
   exit 1
 fi
 
-mapfile -d '' ZIMS < <(find "$KIWIX_ROOT" -type f -iname '*.zim' -print0 | sort -z)
+find_zims() { mapfile -d '' ZIMS < <(find "$KIWIX_ROOT" -type f -iname '*.zim' -print0 2> /dev/null | sort -z); }
+zim_sizes() { find "$KIWIX_ROOT" -type f -iname '*.zim' -printf '%s %p\n' 2> /dev/null | sort; }
+
+# A fresh install has no ZIM files: wait for some instead of failing, then wait until their sizes stop
+# changing, so a file that is still being copied isn't served half-finished.
+find_zims
 if (( ${#ZIMS[@]} == 0 )); then
-  echo "No ZIM files found under $KIWIX_ROOT" >&2
-  exit 1
+  echo "No ZIM files in $KIWIX_ROOT yet; waiting for some to be added."
+  while (( ${#ZIMS[@]} == 0 )); do
+    sleep 30
+    find_zims
+  done
+  previous=""
+  current="$(zim_sizes)"
+  until [[ "$current" == "$previous" ]]; do
+    previous="$current"
+    sleep 30
+    current="$(zim_sizes)"
+  done
+  find_zims
 fi
 
 HELP="$($KIWIX_SERVE --help 2>&1 || true)"

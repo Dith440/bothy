@@ -174,6 +174,15 @@
     if(query){
       items = items.filter(item => `${item.title} ${item.description} ${item.category} ${item.filename} ${item.lang}`.toLowerCase().includes(query));
     }
+    if(!state.items.length){
+      // Nothing in the catalogue at all: a fresh install. Say where ZIM files go instead of blaming the filter.
+      const root = esc((state.catalog && state.catalog.root) || 'the kiwix folder');
+      const de = document.documentElement.lang === 'de';
+      grid.innerHTML = de
+        ? `<div class="kfv-empty"><strong>Noch keine ZIM-Dateien.</strong> Lege .zim-Dateien in <code>${root}</code> ab, zum Beispiel Wikipedia, MDwiki oder iFixit von library.kiwix.org, über Dateien oder einen USB-Stick. Aktualisiere danach die Liste mit <code>sudo bothy-refresh-kiwix-index</code>.</div>`
+        : `<div class="kfv-empty"><strong>No ZIM files yet.</strong> Put .zim files into <code>${root}</code>, for example Wikipedia, MDwiki or iFixit from library.kiwix.org, using Files or a USB stick. Then update the list with <code>sudo bothy-refresh-kiwix-index</code>.</div>`;
+      return;
+    }
     if(!items.length){
       grid.innerHTML = '<div class="kfv-empty">No matching local books. Clear the title filter, select another category, or open native Kiwix.</div>';
       return;

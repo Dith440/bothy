@@ -525,7 +525,7 @@ def verify_existing(web_assets: Path, zim_root: Path) -> dict[str, Any]:
         errors.append(f"catalog count {payload.get('count')} does not match live ZIM count {scan_count}")
     if not isinstance(index, list) or len(index) != scan_count:
         errors.append("zim-index.json does not match live ZIM count")
-    if not isinstance(health, dict) or int(health.get("count") or -1) != scan_count:
+    if not isinstance(health, dict) or health.get("count") != scan_count:
         errors.append("catalog-health.json does not match live ZIM count")
     return {
         "ok": not errors,
@@ -564,6 +564,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-restart", action="store_true", help="do not restart Kiwix even when it is currently active")
     parser.add_argument("--verify", action="store_true", help="verify the existing generated indexes")
     parser.add_argument("--json", action="store_true", help="write a single JSON result to stdout")
+    parser.add_argument("--allow-empty", action="store_true",
+                        help="write an empty catalogue when there are no ZIM files yet (fresh installs)")
     return parser.parse_args()
 
 
@@ -591,7 +593,7 @@ def main() -> int:
     payload["root"] = str(args.zim_root)
     errors = validate_payload(payload)
     result = {
-        "ok": not errors and bool(payload["items"]),
+        "ok": not errors and (bool(payload["items"]) or args.allow_empty),
         "version": VERSION,
         "count": payload["count"],
         "catalog_count": payload["catalog_count"],

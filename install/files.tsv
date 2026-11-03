@@ -1441,6 +1441,8 @@ web/medical/assets/medical-navigation-recovery-v1.js	/var/www/html/medical/asset
 web/medical/assets/medical-v20.css	/var/www/html/medical/assets/medical-v20.css	644	root:root	/var/www/html/medical/assets/medical-v20.css
 web/medical/assets/medical-v20.js	/var/www/html/medical/assets/medical-v20.js	644	root:root	/var/www/html/medical/assets/medical-v20.js
 web/medical/index.html	/var/www/html/medical/index.html	644	root:root	/var/www/html/medical/index.html
+web/medical/reference-index-v5b.json	/var/www/html/medical/reference-index-v5b.json	644	root:root	-
+web/medical/reference-manifest-v5b.json	/var/www/html/medical/reference-manifest-v5b.json	644	root:root	-
 web/medical/viewer.html	/var/www/html/medical/viewer.html	644	root:root	/var/www/html/medical/viewer.html
 web/mesh/assets/mesh-button-hover-v1.css	/var/www/html/mesh/assets/mesh-button-hover-v1.css	644	root:root	/var/www/html/mesh/assets/mesh-button-hover-v1.css
 web/mesh/assets/mesh-grid-align-v5.css	/var/www/html/mesh/assets/mesh-grid-align-v5.css	644	root:root	/var/www/html/mesh/assets/mesh-grid-align-v5.css

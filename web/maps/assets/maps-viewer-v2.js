@@ -250,8 +250,26 @@ const VERSION = 'bothy-ui-v3-map';
       setTimeout(applyIconMode, 500);
     }
 
+    // A fresh install has no map file yet: say where it goes instead of showing a setup error.
+    async function showNoMap(known){
+      let path = known || '';
+      if (!path) try { path = ((await (await fetch('/api/status', {cache: 'no-store'})).json()).map_data || {}).path || ''; } catch (e) {}
+      const where = path ? '<code>' + esc(path) + '</code>' : 'maps/pmtiles/basemap.pmtiles in your content folder';
+      const de = document.documentElement.lang === 'de';
+      show(de
+        ? '<h2>Noch keine Karte</h2><p>Bothy zeigt Karten aus einer PMTiles-Datei, die du selbst hinzufügst. Lege sie unter ' + where + ' ab, zum Beispiel ein Land oder eine Region aus der freien Protomaps-Weltkarte, und lade die Seite neu.</p><p>Weltkarten gibt es unter maps.protomaps.com/builds. Eine Region schneidest du mit <code>pmtiles extract WELTKARTE.pmtiles basemap.pmtiles --bbox=WEST,SÜD,OST,NORD</code> aus.</p>'
+        : '<h2>No map yet</h2><p>Bothy shows maps from a PMTiles file you add yourself. Put it at ' + where + ', for example a country or region cut from the free Protomaps world map, then reload this page.</p><p>World maps are at maps.protomaps.com/builds. Cut a region with <code>pmtiles extract WORLD.pmtiles basemap.pmtiles --bbox=WEST,SOUTH,EAST,NORTH</code>.</p>');
+    }
+
     async function boot(){
       show('<h2>Loading map</h2><p>Loading local PMTiles map viewer…</p>');
+      if (file === DEFAULT_FILE) {
+        // Ask the deck first, so a missing map isn't requested (and logged as an error) at all.
+        try {
+          const mapData = (await (await fetch('/api/status', {cache: 'no-store'})).json()).map_data || {};
+          if (mapData.exists === false) { showNoMap(mapData.path); return; }
+        } catch (e) {}
+      }
       try {
         if (window.BothyMapTools) await window.BothyMapTools.preflight(file);
         await loadLibraries();
@@ -277,6 +295,7 @@ const VERSION = 'bothy-ui-v3-map';
         map.on('idle', updatePoiSpriteMarkers);
         map.on('error', e => console.warn('MapLibre error', e?.error || e));
       } catch (err) {
+        if (/HTTP 404/.test(String(err && err.message))) { showNoMap(); return; }
         show('<h2>Map setup incomplete</h2><p>' + esc(err.message || err) + '</p><pre>Check:\nls -lh /data/maps/pmtiles/basemap.pmtiles\ncurl -I http://localhost/maps/assets/vendor/maplibre-gl.js\ncurl -I http://localhost/maps/assets/vendor/basemaps.js\ncurl -I http://localhost/maps/files/pmtiles/basemap.pmtiles</pre>');
       }
     }

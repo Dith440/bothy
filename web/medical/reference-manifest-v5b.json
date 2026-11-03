@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "release": "bothy-empty",
+ "corpus": "medical",
+ "generated_utc": "2026-11-03T00:00:00Z",
+ "source_root": "/medical/docs/",
+ "document_count": 0,
+ "page_count": 0,
+ "total_bytes": 0,
+ "content_scope": {
+  "en": "Search indexes the supplied local PDFs. It does not diagnose, prescribe, authorize practice, or verify that a source is currently valid. Use local emergency services, current local protocols, device instructions and trained professional judgement.",
+  "de": "Die Suche indexiert die mitgelieferten lokalen PDFs. Sie stellt keine Diagnose, Verordnung oder Handlungsbefugnis dar und bestätigt nicht die aktuelle Gültigkeit einer Quelle. Lokalen Rettungsdienst, aktuelle örtliche Vorgaben, Geräteanleitungen und fachliche Beurteilung verwenden."
+ },
+ "documents": []
+}
