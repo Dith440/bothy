@@ -29,6 +29,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
 SYSTEM_USERS = ("bothy-settings", "bothy-vault")
+SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
 CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
                 "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
@@ -144,8 +145,16 @@ class Installer:
             if line:
                 wanted.append(line)
         self.run("apt-get", "update")
-        self.run("apt-get", "install", "-y", "--no-install-recommends", *wanted, env={**os.environ,
-                 "DEBIAN_FRONTEND": "noninteractive"})
+        # Install what the package sources offer; one missing package mustn't stop the whole install.
+        missing = []
+        for p in wanted:
+            policy = self.run("apt-cache", "policy", p, capture_output=True).stdout
+            if not policy.strip() or "Candidate: (none)" in policy:
+                missing.append(p)
+        if missing:
+            self.notes.append("Not available from this system's package sources, skipped: " + ", ".join(missing))
+        self.run("apt-get", "install", "-y", "--no-install-recommends", *[p for p in wanted if p not in missing],
+                 env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
 
     def users(self):
         self.step("Users")
@@ -158,6 +167,14 @@ class Installer:
             except KeyError:
                 home = "/var/lib/bothy-vault" if name == "bothy-vault" else "/nonexistent"
                 self.run("adduser", "--system", "--group", "--home", home, "--no-create-home", name)
+        for name in SYSTEM_GROUPS:
+            if self.test:
+                print(f"  [test] skip: system group {name}")
+                continue
+            try:
+                grp.getgrnam(name)
+            except KeyError:
+                self.run("addgroup", "--system", name)
         if not self.test:
             try:
                 pwd.getpwnam(self.user)
@@ -183,7 +200,8 @@ class Installer:
         rel = self.path(f"/opt/bothy/releases/{self.version}")
         staging = rel + ".new"
         shutil.rmtree(staging, ignore_errors=True)
-        extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/render.py",
+        extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/dirs.txt",
+                 "install/render.py",
                  "services/common/bothy_conf.py"]
         for repo_path in [r[0] for r in self.rows] + extra:
             src, dst = os.path.join(REPO, repo_path), os.path.join(staging, repo_path)
@@ -334,12 +352,30 @@ class Installer:
                 created.append("/etc/bothy-settings/security.json")
         print("  created: " + (", ".join(created) if created else "nothing, all present"))
 
+    def state_dirs(self):
+        self.step("State folders")
+        count = 0
+        for line in open(os.path.join(REPO, "install/dirs.txt")):
+            parts = line.split("#", 1)[0].split()
+            if len(parts) != 3:
+                continue
+            path, mode, owner = parts
+            target = self.path(path)
+            os.makedirs(target, exist_ok=True)
+            os.chmod(target, int(mode, 8))
+            self.chown(target, self.fill_owner(owner))
+            count += 1
+        print(f"  {count} folders")
+
     def content_dirs(self):
         self.step("Content folders")
         for sub in CONTENT_DIRS:
             p = self.path(os.path.join(self.content, sub))
             os.makedirs(p, exist_ok=True)
-            self.chown(p, f"{self.user}:{self.user}")
+            # Every level below the content folder belongs to the desktop user (gaming/, media/, ...).
+            parts = sub.split("/")
+            for depth in range(1, len(parts) + 1):
+                self.chown(self.path(os.path.join(self.content, *parts[:depth])), f"{self.user}:{self.user}")
         print(f"  {len(CONTENT_DIRS)} folders under {self.content}")
 
     def venvs(self):
@@ -388,6 +424,7 @@ class Installer:
             self.run("raspi-config", "nonint", "do_boot_behaviour", "B4", check=False)
         self.run("nginx", "-t")
         self.run("systemctl", "reload-or-restart", "nginx")
+        self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket"))], check=False)
         self.run("systemctl", "restart", *[u for u in enable if u.endswith(".service")], check=False)
         print(f"  {len(enable)} units enabled")
 
@@ -428,6 +465,7 @@ class Installer:
         self.release()
         self.place()
         self.make_secrets()
+        self.state_dirs()
         self.content_dirs()
         self.venvs()
         self.services()

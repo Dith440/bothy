@@ -2,6 +2,7 @@
 # One package per line; text after # is a comment. Optional extras are listed at the end and not installed by default.
 
 # Web server, Python and core tools
+adduser
 nginx
 python3
 python3-venv

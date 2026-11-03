@@ -1,0 +1,23 @@
+# State folders the installer creates (and keeps at this mode and owner). "user" means the desktop user.
+# Services keep their databases, caches and history here; the systemd sandboxes need them to exist.
+# path                                mode  owner
+/var/lib/bothy                        0755  root:root
+/var/lib/bothy-settings               0750  bothy-settings:bothy-settings
+/var/lib/bothy-operations             0750  root:bothy-settings
+/var/lib/bothy-power                  0750  root:bothy-settings
+/var/lib/bothy-field-suite            0750  root:root
+/var/lib/bothy-vault                  0700  bothy-vault:bothy-vault
+/var/lib/bothy-media                  0755  www-data:www-data
+/var/lib/bothy-translator             0755  www-data:www-data
+/var/lib/bothy-pdf-index              2770  root:user
+/var/lib/bothy-maintainability        0755  user:user
+/var/cache/bothy-maintainability      0755  user:user
+/var/lib/bothy-mesh-settings          0755  root:root
+/var/lib/bothy-backup-center          0755  root:root
+/var/www/bothy-releases               0755  user:user
+/var/www/bothy-staging                0755  user:user
+/var/www/html/system/data             0755  user:user
+/var/www/html/medical/docs            0755  root:root
+/var/www/html/knowledge/sources       0755  root:root
+/opt/bothy-mesh-settings              0755  root:root
+/opt/bothy-meshtastic-demo            0755  user:user

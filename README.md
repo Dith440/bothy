@@ -54,6 +54,7 @@ tools/deck/     release, validation and audit tools
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
 install.sh      the installer (runs install/bothy-install.py)
 tools/bothy/    the bothy command
+tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
 .github/        automatic checks on every push: syntax, settings, templates, test install, secret scan
 install/        files.tsv: where each repo file is installed (path, mode, owner), and where it
                 lived on the original deck;

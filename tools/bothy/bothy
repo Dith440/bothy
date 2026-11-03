@@ -54,9 +54,10 @@ def units():
 
 
 def unit_state(name):
-    out = subprocess.run(["systemctl", "show", name, "--property=ActiveState,UnitFileState", "--value"],
-                         capture_output=True, text=True).stdout.split()
-    return (out + ["?", "?"])[:2]
+    """(active state, enabled state, whether its start conditions were met: yes/no/'')."""
+    out = subprocess.run(["systemctl", "show", name, "--property=ActiveState,UnitFileState,ConditionResult",
+                          "--value"], capture_output=True, text=True).stdout.split()
+    return (out + ["?", "?", ""])[:3]
 
 
 def cmd_version(_):
@@ -67,8 +68,9 @@ def cmd_version(_):
 def cmd_status(_):
     print(f"Bothy {version() or '(not installed)'}  ·  content {bothy_conf.CONTENT}  ·  user {bothy_conf.USER}")
     for name, _ in units():
-        active, enabled = unit_state(name)
-        print(f"  {active:<10} {enabled:<9} {name}")
+        active, enabled, condition = unit_state(name)
+        skipped = condition == "no" and active not in ("active", "activating")
+        print(f"  {'skipped' if skipped else active:<10} {enabled:<9} {name}")
     return 0
 
 
@@ -126,10 +128,13 @@ class Doctor:
         for name, hardware in units():
             if hardware == "iqs550" and "dtoverlay=iqs550" not in overlays:
                 continue
-            active, enabled = unit_state(name)
+            active, enabled, condition = unit_state(name)
             if enabled != "enabled":
                 self.report(WARN, f"{name} isn't enabled ({enabled})")
-            if name.endswith((".service",)) and active not in ("active", "activating"):
+            if condition == "no" and active not in ("active", "activating"):
+                self.report(WARN, f"{name} skipped: the hardware or file it needs isn't there "
+                                  f"(systemctl cat {name} shows its Condition lines)")
+            elif name.endswith((".service",)) and active not in ("active", "activating"):
                 self.report(FAIL, f"{name} is {active}. Details: journalctl -u {name} -n 30")
             elif active in ("active", "activating"):
                 self.report(OK, f"{name} {active}")
