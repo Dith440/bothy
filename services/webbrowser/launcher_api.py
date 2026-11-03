@@ -1,128 +1,296 @@
 #!/usr/bin/env python3
-"""Loopback-only launcher; no graphical process starts until Open is pressed."""
+"""Loopback-only launcher for a separate normal Chromium browser window."""
+from __future__ import annotations
+
 import argparse
-import hmac
-import importlib.util
+import ipaddress
 import json
 import os
-from pathlib import Path
+import pathlib
+import pwd
+import shutil
 import subprocess
-import sys
-import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
-from browser_common import desktop_environment, normalize_target, read_web_config, validate_display_scale, validate_appearance
+from typing import Any
+from urllib.parse import urlparse
 
-VERSION='4.0.3'
-LAUNCH_LOCK=threading.Lock()
+VERSION = "1.0.0"
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 18789
+DEFAULT_TOKEN_FILE = pathlib.Path("/etc/bothy-webbrowser/token")
+DEFAULT_PROFILE = pathlib.Path.home() / ".config" / "bothy-webbrowser-profile"
+MAX_BODY = 4096
+LAST_LAUNCH = 0.0
 
 
-class Handler(BaseHTTPRequestHandler):
-    def log_message(self, *_):
-        pass
+def load_token(path: pathlib.Path) -> str:
+    token = path.read_text(encoding="utf-8").strip()
+    if len(token) < 32:
+        raise RuntimeError(f"invalid launcher token: {path}")
+    return token
 
-    def origin_allowed(self):
-        origin=self.headers.get('Origin')
-        if not origin:
+
+def browser_binary() -> str | None:
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def process_env_for_gui() -> dict[str, str]:
+    uid = os.getuid()
+    candidates: list[tuple[int, dict[str, str], str]] = []
+    for proc in pathlib.Path("/proc").iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if proc.stat().st_uid != uid:
+                continue
+            cmd = (proc / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "ignore")
+            if "chromium" not in cmd and "chrome" not in cmd:
+                continue
+            raw = (proc / "environ").read_bytes().split(b"\0")
+            env: dict[str, str] = {}
+            for item in raw:
+                if b"=" not in item:
+                    continue
+                key, value = item.split(b"=", 1)
+                env[key.decode("utf-8", "ignore")] = value.decode("utf-8", "ignore")
+            score = 0
+            if env.get("WAYLAND_DISPLAY"):
+                score += 4
+            if env.get("DISPLAY"):
+                score += 3
+            if "--kiosk" in cmd:
+                score += 2
+            candidates.append((score, env, cmd))
+        except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
+            continue
+
+    env = os.environ.copy()
+    if candidates:
+        _, selected, _ = max(candidates, key=lambda item: item[0])
+        for key in ("DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "XAUTHORITY", "XDG_SESSION_TYPE"):
+            if selected.get(key):
+                env[key] = selected[key]
+
+    home = pathlib.Path(pwd.getpwuid(uid).pw_dir)
+    env.setdefault("HOME", str(home))
+    env.setdefault("USER", pwd.getpwuid(uid).pw_name)
+    env.setdefault("LOGNAME", pwd.getpwuid(uid).pw_name)
+    runtime = pathlib.Path(env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{uid}"))
+    if not env.get("WAYLAND_DISPLAY") and runtime.is_dir():
+        sockets = sorted(runtime.glob("wayland-*"))
+        if sockets:
+            env["WAYLAND_DISPLAY"] = sockets[0].name
+            env.setdefault("XDG_SESSION_TYPE", "wayland")
+    if not env.get("DBUS_SESSION_BUS_ADDRESS") and (runtime / "bus").exists():
+        env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={runtime / 'bus'}"
+    if not env.get("WAYLAND_DISPLAY") and not env.get("DISPLAY"):
+        env["DISPLAY"] = ":0"
+        env.setdefault("XDG_SESSION_TYPE", "x11")
+    if not env.get("XAUTHORITY") and (home / ".Xauthority").exists():
+        env["XAUTHORITY"] = str(home / ".Xauthority")
+    return env
+
+
+def session_ready() -> bool:
+    env = process_env_for_gui()
+    if env.get("WAYLAND_DISPLAY"):
+        runtime = pathlib.Path(env.get("XDG_RUNTIME_DIR", ""))
+        if runtime and (runtime / env["WAYLAND_DISPLAY"]).exists():
             return True
-        parsed=urlsplit(origin)
-        return parsed.scheme in {'http','https'} and parsed.hostname in {'127.0.0.1','localhost','::1'}
-
-    def cors(self):
-        origin=self.headers.get('Origin')
-        if origin and self.origin_allowed():
-            self.send_header('Access-Control-Allow-Origin',origin)
-            self.send_header('Vary','Origin')
-            self.send_header('Access-Control-Allow-Private-Network','true')
-        self.send_header('Access-Control-Allow-Headers','Content-Type, X-Bothy-Token')
-        self.send_header('Access-Control-Allow-Methods','GET, POST, OPTIONS')
-        self.send_header('Cache-Control','no-store')
-
-    def reply(self,code,data):
-        body=json.dumps(data).encode()
-        self.send_response(code);self.cors()
-        self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)))
-        self.end_headers();self.wfile.write(body)
-
-    def authorized(self):
-        return self.origin_allowed() and hmac.compare_digest(self.headers.get('X-Bothy-Token',''),self.server.token)
-
-    def do_OPTIONS(self):
-        self.send_response(204 if self.origin_allowed() else 403);self.cors();self.end_headers()
-
-    def do_GET(self):
-        if self.path!='/health':
-            return self.reply(404,{'ok':False,'error':'Not found'})
-        if not self.authorized():
-            return self.reply(403,{'ok':False,'error':'Browser authorization does not match.'})
-        env,ready=desktop_environment(Path.home(),os.getuid())
-        self.reply(200,{'ok':True,'version':VERSION,'pyqt6':qt_available(),'display_ready':ready,'display':env.get('QT_QPA_PLATFORM'),'kiosk_scale':float(env.get('BOTHY_KIOSK_SCALE','1')),'layout':'stacked'})
-
-    def do_POST(self):
-        if self.path!='/open':
-            return self.reply(404,{'ok':False,'error':'Not found'})
-        if not self.authorized():
-            return self.reply(403,{'ok':False,'error':'Browser authorization does not match.'})
-        try:
-            size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=8192:
-                raise ValueError('Invalid request size.')
-            payload=json.loads(self.rfile.read(size))
-            if not isinstance(payload,dict):
-                raise ValueError('Invalid request.')
-            target=normalize_target(payload.get('url',''))
-            scale=validate_display_scale(payload['display_scale']) if 'display_scale' in payload else None
-            appearance=validate_appearance(payload.get('appearance'))
-        except (ValueError,TypeError):
-            return self.reply(400,{'ok':False,'error':'Enter a valid website address or search text.'})
-        env,ready=desktop_environment(Path.home(),os.getuid())
-        if not ready:
-            return self.reply(503,{'ok':False,'error':'The Pi desktop is not ready. Sign in on the touchscreen, then retry.'})
-        if not qt_available():
-            return self.reply(503,{'ok':False,'error':'Browser dependencies are missing. Run the browser installer.'})
-        app=Path(__file__).with_name('browser_shell.py')
-        log=Path.home()/'.cache/bothy-native-webbrowser/launcher.log'
-        log.parent.mkdir(parents=True,exist_ok=True)
-        env['BOTHY_WEB_ORIGIN']=self.server.origin
-        if scale is not None:
-            env['BOTHY_KIOSK_SCALE']=str(scale)
-        if appearance is not None:
-            env['BOTHY_BROWSER_APPEARANCE']=json.dumps(appearance)
-        try:
-            with LAUNCH_LOCK,log.open('ab') as stream:
-                proc=subprocess.Popen([sys.executable,str(app),'--url',target],stdin=subprocess.DEVNULL,stdout=stream,stderr=stream,env=env,start_new_session=True)
-                # A link handed to an existing window exits quickly. Return as
-                # soon as it does instead of adding an unconditional delay.
-                for _ in range(16):
-                    if proc.poll() is not None:
-                        break
-                    time.sleep(.05)
-                code=proc.poll()
-                if code not in {None,0}:
-                    return self.reply(503,{'ok':False,'error':'The browser could not start. Run ./check.sh for desktop diagnostics.'})
-        except OSError:
-            return self.reply(503,{'ok':False,'error':'The browser could not start. Run ./check.sh.'})
-        self.reply(200,{'ok':True,'version':VERSION,'display_ready':True,'target':target})
+    display = env.get("DISPLAY", "")
+    if display.startswith(":"):
+        number = display[1:].split(".", 1)[0]
+        if number.isdigit() and pathlib.Path(f"/tmp/.X11-unix/X{number}").exists():
+            return True
+    return False
 
 
-def qt_available():
+def normalize_url(value: Any) -> str:
+    raw = str(value or "").strip()
+    if raw.lower() == "about:blank":
+        return "about:blank"
+    parsed = urlparse(raw)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError("Only complete http:// or https:// URLs are accepted")
+    if parsed.username or parsed.password:
+        raise ValueError("URLs containing embedded credentials are not accepted")
+    return raw
+
+
+def origin_allowed(origin: str | None) -> bool:
+    if not origin:
+        return True
     try:
-        return importlib.util.find_spec('PyQt6.QtWebEngineWidgets') is not None
-    except (ModuleNotFoundError,ValueError):
+        parsed = urlparse(origin)
+        if parsed.scheme not in {"http", "https"}:
+            return False
+        host = (parsed.hostname or "").lower()
+        if host in {"localhost", "127.0.0.1", "::1", "pi", "bothy"} or host.endswith(".local"):
+            return True
+        try:
+            return ipaddress.ip_address(host).is_private
+        except ValueError:
+            return False
+    except Exception:
         return False
 
 
-def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--web-root',default='/var/www/html');parser.add_argument('--origin',default='http://127.0.0.1')
-    args=parser.parse_args();cfg=read_web_config(args.web_root)
-    api=urlsplit(cfg.get('api','http://127.0.0.1:18790'))
-    if api.hostname not in {'127.0.0.1','localhost'}:
-        raise SystemExit('The browser launcher must bind to loopback.')
-    server=ThreadingHTTPServer(('127.0.0.1',api.port or 18790),Handler)
-    server.token=cfg['token'];server.origin=args.origin.rstrip('/')
+def launch(url: str, profile: pathlib.Path, dry_run: bool = False) -> dict[str, Any]:
+    binary = browser_binary()
+    if not binary:
+        raise RuntimeError("Chromium is not installed")
+    env = process_env_for_gui()
+    profile.mkdir(parents=True, exist_ok=True)
+    command = [
+        binary,
+        f"--user-data-dir={profile}",
+        "--new-window",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-session-crashed-bubble",
+        "--disable-features=TranslateUI",
+        "--password-store=basic",
+        "--start-maximized",
+        "--ozone-platform-hint=auto",
+        url,
+    ]
+    if dry_run:
+        return {"command": command, "pid": 0, "dry_run": True}
+    process = subprocess.Popen(
+        command,
+        cwd=env.get("HOME", "/home/user"),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+        close_fds=True,
+    )
+    return {"command": command, "pid": process.pid, "dry_run": False}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "BothyWebBrowserLauncher/1.0"
+
+    @property
+    def token(self) -> str:
+        return self.server.token  # type: ignore[attr-defined]
+
+    @property
+    def profile(self) -> pathlib.Path:
+        return self.server.profile  # type: ignore[attr-defined]
+
+    @property
+    def dry_run(self) -> bool:
+        return self.server.dry_run  # type: ignore[attr-defined]
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        print(f"{self.address_string()} - {fmt % args}", flush=True)
+
+    def _cors(self) -> bool:
+        origin = self.headers.get("Origin")
+        if not origin_allowed(origin):
+            return False
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Bothy-Token")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Access-Control-Max-Age", "600")
+        return True
+
+    def _json(self, status: int, payload: dict[str, Any]) -> None:
+        data = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        if not self._cors():
+            self.end_headers()
+            return
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _authorized(self) -> bool:
+        return self.headers.get("X-Bothy-Token", "") == self.token
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(204)
+        if not self._cors():
+            self.end_headers()
+            return
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        if self.path.rstrip("/") != "/health":
+            self._json(404, {"ok": False, "error": "not found"})
+            return
+        if not self._authorized():
+            self._json(403, {"ok": False, "error": "invalid launcher token"})
+            return
+        self._json(200, {
+            "ok": True,
+            "version": VERSION,
+            "browser": browser_binary(),
+            "session_ready": session_ready(),
+            "profile": str(self.profile),
+        })
+
+    def do_POST(self) -> None:  # noqa: N802
+        global LAST_LAUNCH
+        if self.path.rstrip("/") != "/open":
+            self._json(404, {"ok": False, "error": "not found"})
+            return
+        if not self._authorized():
+            self._json(403, {"ok": False, "error": "invalid launcher token"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > MAX_BODY:
+            self._json(400, {"ok": False, "error": "invalid request size"})
+            return
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            url = normalize_url(body.get("url"))
+            now = time.monotonic()
+            if now - LAST_LAUNCH < 0.8:
+                raise RuntimeError("Please wait a moment before opening another window")
+            result = launch(url, self.profile, self.dry_run)
+            LAST_LAUNCH = now
+            self._json(200, {"ok": True, "version": VERSION, "url": url, "pid": result["pid"], "dry_run": result["dry_run"]})
+        except (ValueError, RuntimeError, json.JSONDecodeError) as error:
+            self._json(400, {"ok": False, "error": str(error)})
+        except Exception as error:  # pragma: no cover - safety boundary
+            self._json(500, {"ok": False, "error": f"browser launch failed: {error}"})
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default=os.environ.get("BOTHY_WEBBROWSER_HOST", DEFAULT_HOST))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("BOTHY_WEBBROWSER_PORT", DEFAULT_PORT)))
+    parser.add_argument("--token-file", type=pathlib.Path, default=pathlib.Path(os.environ.get("BOTHY_WEBBROWSER_TOKEN_FILE", DEFAULT_TOKEN_FILE)))
+    parser.add_argument("--profile", type=pathlib.Path, default=pathlib.Path(os.environ.get("BOTHY_WEBBROWSER_PROFILE", DEFAULT_PROFILE)))
+    parser.add_argument("--dry-run", action="store_true", default=os.environ.get("BOTHY_WEBBROWSER_DRY_RUN") == "1")
+    args = parser.parse_args()
+    token = load_token(args.token_file)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server.token = token  # type: ignore[attr-defined]
+    server.profile = args.profile  # type: ignore[attr-defined]
+    server.dry_run = args.dry_run  # type: ignore[attr-defined]
+    print(f"Bothy web browser launcher v{VERSION} listening on {args.host}:{args.port}", flush=True)
     server.serve_forever()
+    return 0
 
 
-if __name__=='__main__':
-    main()
+if __name__ == "__main__":
+    raise SystemExit(main())
