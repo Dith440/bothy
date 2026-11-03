@@ -13,9 +13,14 @@ Every file in install/files.tsv goes to its install path in one of two ways:
 Secrets (PIN, tokens, keys) are generated per device and never come from the repo.
 
     --root DIR    install into DIR instead of / (for tests): no packages, users, services or chown
+
+The Settings PIN (it unlocks Settings and the Knowledge editor from other devices) is chosen on the first install:
+the installer asks for it, or reads it from --pin-file, or generates one (--generate-pin, or when nobody is there to
+answer). Like the Settings page, it takes 4-16 digits. Later installs keep it; change it in Settings.
 """
 import argparse
 import datetime
+import getpass
 import grp
 import json
 import os
@@ -33,6 +38,7 @@ SYSTEM_USERS = ("bothy-settings", "bothy-vault")
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
                    ("translator", "translator"), ("knowledge_editor", "knowledge-editor"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
+PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
 CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
                 "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
@@ -48,6 +54,7 @@ class Installer:
         self.test = bool(args.root)
         self.version = open(os.path.join(REPO, "VERSION")).read().strip()
         self.notes = []
+        self.pin = None  # chosen Settings PIN; None means generate one
 
     # Paths and commands --------------------------------------------------------------------------------
 
@@ -136,6 +143,52 @@ class Installer:
             self.home = f"/home/{self.user}"
         self.values = {"BOTHY_CONTENT": self.content, "BOTHY_USER": self.user, "BOTHY_HOME": self.home}
         print(f"  desktop user {self.user} ({self.home}), content in {self.content}")
+
+    def choose_pin(self):
+        """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
+        if os.path.exists(self.path("/etc/bothy-settings/security.json")):
+            if self.args.pin_file:
+                self.notes.append("--pin-file was ignored: this device already has a Settings PIN (change it in Settings).")
+            return
+        self.step("Settings PIN")
+        if self.args.pin_file:
+            try:
+                with open(self.args.pin_file, encoding="utf-8") as fh:
+                    pin = fh.readline().strip()
+            except OSError as exc:
+                sys.exit(f"Can't read the PIN file: {exc}")
+            if not PIN_RULE.match(pin):
+                sys.exit("The PIN in the file must be 4-16 digits (the Settings page only takes digits).")
+            self.pin = pin
+            print(f"  from {self.args.pin_file}")
+            if os.stat(self.args.pin_file).st_mode & 0o077:
+                self.notes.append(f"{self.args.pin_file} can be read by other users; delete it now that the PIN is set.")
+            return
+        if self.args.generate_pin or self.test or not sys.stdin.isatty():  # never wait for an answer in tests
+            print("  a random PIN will be generated and shown at the end")
+            return
+        print("  The PIN unlocks Settings and the Knowledge editor from other devices; the Bothy screen itself\n"
+              "  needs none. Use 4-16 digits, or press Enter to have one generated.")
+        while True:
+            try:
+                first = getpass.getpass("  Settings PIN: ").strip()
+                again = getpass.getpass("  Repeat it: ").strip() if PIN_RULE.match(first) else ""
+            except EOFError:  # no more input: generate one
+                first = ""
+            except KeyboardInterrupt:
+                sys.exit("\nInstallation cancelled. Run the installer again to continue.")
+            if not first:
+                print("  a random PIN will be generated and shown at the end")
+                return
+            if not PIN_RULE.match(first):
+                print("  Use 4-16 digits (the Settings page only takes digits).")
+                continue
+            if again != first:
+                print("  The two didn't match. Try again.")
+                continue
+            self.pin = first
+            print("  PIN set")
+            return
 
     def packages(self):
         self.step("Packages")
@@ -356,10 +409,15 @@ class Installer:
             if self.test:
                 print("  [test] skip: Settings PIN")
             else:
-                result = self.run("/usr/local/sbin/bothy-settings-set-pin", "--generate", "--no-restart", "--json",
-                                  capture_output=True)
-                pin = json.loads(result.stdout).get("pin", "")
-                self.notes.append(f"Settings PIN: {pin}  (write it down; change it in Settings)")
+                if self.pin:  # given on standard input, so it never shows up in the process list
+                    self.run("/usr/local/sbin/bothy-settings-set-pin", "--pin-stdin", "--no-restart", "--json",
+                             input=self.pin + "\n", capture_output=True)
+                    self.notes.append("Settings PIN: the one you chose (change it in Settings)")
+                else:
+                    result = self.run("/usr/local/sbin/bothy-settings-set-pin", "--generate", "--no-restart", "--json",
+                                      capture_output=True)
+                    pin = json.loads(result.stdout).get("pin", "")
+                    self.notes.append(f"Settings PIN: {pin}  (write it down; change it in Settings)")
                 created.append("/etc/bothy-settings/security.json")
         print("  created: " + (", ".join(created) if created else "nothing, all present"))
 
@@ -479,6 +537,7 @@ class Installer:
     def main(self):
         self.preflight()
         self.settings()
+        self.choose_pin()
         self.packages()
         self.users()
         self.release()
@@ -503,6 +562,9 @@ def main():
     parser.add_argument("--no-packages", action="store_true", help="skip apt packages and Python environments")
     parser.add_argument("--no-kiosk", action="store_true", help="don't turn on desktop autologin for the kiosk")
     parser.add_argument("--force", action="store_true", help="install on an untested system")
+    pin = parser.add_mutually_exclusive_group()
+    pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")
+    pin.add_argument("--generate-pin", action="store_true", help="first install: generate the Settings PIN, don't ask")
     parser.add_argument("--root", help="install into this folder instead of / (tests only)")
     Installer(parser.parse_args()).main()
 

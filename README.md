@@ -42,7 +42,9 @@ On Raspberry Pi OS (Debian 13, 64-bit), from a clone of this repo or an unpacked
 sudo ./install.sh
 ```
 
-The installer adds the packages it needs, creates the settings file and this device's secrets (a Settings PIN, which it prints once, plus tokens and keys), places the files, enables the services and turns on desktop autologin for the kiosk. Running it again is safe: settings, secrets and content are kept. Options: `--user NAME` (desktop user, default: the one who ran sudo), `--content DIR` (default `/data`), `--no-packages`, `--no-kiosk`.
+The installer first asks you to choose the **Settings PIN**: 4–16 digits, typed twice and not shown. It unlocks Settings and the Knowledge editor from other devices; the Bothy screen itself needs none. Press Enter to have one generated instead; it's printed once at the end. Then it adds the packages it needs, creates the settings file and this device's other secrets (tokens and keys), places the files, enables the services and turns on desktop autologin for the kiosk. Running it again is safe: settings, secrets, the PIN and content are kept; change the PIN in Settings.
+
+Options: `--user NAME` (desktop user, default: the one who ran sudo), `--content DIR` (default `/data`), `--no-packages`, `--no-kiosk`, and for unattended installs `--pin-file FILE` (the PIN on the file's first line; delete the file afterwards) or `--generate-pin`. There's deliberately no option to put the PIN itself on the command line, where shell history and other users could see it.
 
 Each release lives in `/opt/bothy/releases/<version>`, and `/opt/bothy/current` points at the active one. Program files, units and web files are links into `current`; settings files under `/etc` are copied once and never overwritten.
 
