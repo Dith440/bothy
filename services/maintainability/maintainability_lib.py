@@ -141,11 +141,21 @@ def run(cmd: list[str], *, timeout: int = 60, check: bool = False, env: dict[str
                           timeout=timeout, check=check, env=env)
 
 
+RELEASE_ROOT = "/opt/bothy/"  # install.sh places web files as links into /opt/bothy/current
+
+
+def is_web_file(path: pathlib.Path) -> bool:
+    """A real file, or a link into the installed Bothy release. Other links (content in /data) don't count."""
+    if not path.is_file():
+        return False
+    return not path.is_symlink() or os.path.realpath(path).startswith(RELEASE_ROOT)
+
+
 def iter_files(root: pathlib.Path, suffixes: set[str] | None = None) -> Iterable[pathlib.Path]:
     if not root.exists():
         return
     for path in root.rglob("*"):
-        if not path.is_file() or path.is_symlink():
+        if not is_web_file(path):
             continue
         if suffixes is None or path.suffix.lower() in suffixes:
             yield path

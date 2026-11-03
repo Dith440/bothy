@@ -70,6 +70,16 @@ def include_file(path: Path, root: Path, output: Path) -> bool:
     return not any(part.startswith(".") for part in relative.parts)
 
 
+RELEASE_ROOT = "/opt/bothy/"  # install.sh places web files as links into /opt/bothy/current
+
+
+def is_web_file(path: Path) -> bool:
+    """A real file, or a link into the installed Bothy release. Other links (content in /data) don't count."""
+    if not path.is_file():
+        return False
+    return not path.is_symlink() or os.path.realpath(path).startswith(RELEASE_ROOT)
+
+
 def iter_files(root: Path, output: Path) -> Iterable[Path]:
     for directory, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = sorted(name for name in dirnames if not name.startswith("."))
@@ -79,7 +89,7 @@ def iter_files(root: Path, output: Path) -> Iterable[Path]:
             if not include_file(path, root, output):
                 continue
             try:
-                if path.is_file() and not path.is_symlink():
+                if is_web_file(path):
                     yield path
             except OSError:
                 continue
@@ -150,7 +160,7 @@ def verify(root: Path, output: Path, check_extra: bool = True) -> dict[str, Any]
     checked = 0
     for relative, row in expected.items():
         path = root / relative
-        if not path.is_file() or path.is_symlink():
+        if not is_web_file(path):
             missing.append(relative)
             continue
         size = path.stat().st_size

@@ -410,6 +410,11 @@ class Installer:
         default_site = self.path("/etc/nginx/sites-enabled/default")
         if os.path.islink(default_site):
             os.remove(default_site)
+        # Debian's nginx package leaves its own welcome page in the web root; Bothy's pages replace it.
+        placeholder = self.path("/var/www/html/index.nginx-debian.html")
+        if os.path.isfile(placeholder) and not os.path.islink(placeholder) \
+                and "Welcome to nginx!" in (self.read_text(placeholder) or ""):
+            os.remove(placeholder)
         # The audio helper is a user unit: enable it in the desktop user's own systemd folder.
         user_units = self.path(self.home + "/.config/systemd/user")
         wants = os.path.join(user_units, "default.target.wants", "bothy-audio-output.service")
