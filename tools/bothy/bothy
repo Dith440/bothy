@@ -10,6 +10,7 @@
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,10 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../services/common"))
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
+# The settings placeholders in a repo checkout's files.tsv. Not spelled out as one string, so the installer (which
+# fills every placeholder in the files it installs) doesn't fill in this program's own code.
+PLACEHOLDER = re.compile("@(" + "BOTHY_[A-Z_]+)@")
 
 CURRENT = "/opt/bothy/current"
 STATE = "/var/lib/bothy/install.json"
@@ -171,11 +176,13 @@ class Doctor:
             self.report(FAIL, "the release has no install/files.tsv")
             return
         home = bothy_conf.HOME
+        fill = {"BOTHY_HOME": home, "BOTHY_CONTENT": bothy_conf.CONTENT, "BOTHY_USER": bothy_conf.USER}
         for repo_path, install_path, *_ in rows:
             if install_path == "-":
                 continue
-            install_path = (install_path.replace("@BOTHY_HOME@", home).replace("@BOTHY_CONTENT@", bothy_conf.CONTENT)
-                            .replace("@BOTHY_USER@", bothy_conf.USER))
+            # files.tsv in a release is already filled in; in a repo checkout it still has placeholders. The pattern
+            # is written so the installer, which fills every placeholder it finds, leaves this line alone.
+            install_path = PLACEHOLDER.sub(lambda m: fill.get(m.group(1), m.group(0)), install_path)
             if not os.path.lexists(install_path):
                 missing += 1
                 if missing <= 5:

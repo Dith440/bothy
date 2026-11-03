@@ -4,7 +4,8 @@
     check-install.py [REPO]
 
 Runs install.sh --root twice and checks that every listed file is in place, links resolve inside the test
-root, no @BOTHY_*@ placeholder is left, secrets are private, and the second run changes nothing.
+root, no @BOTHY_*@ placeholder is left, programs arrive unchanged, secrets are private, and the second run
+changes nothing.
 Exit status is the number of failures.
 """
 import os
@@ -73,6 +74,15 @@ with tempfile.TemporaryDirectory() as root:
     for p in left:
         fail(f"placeholder left in {p}")
     print(f"placeholders: {len(left)} left")
+
+    # Programs must arrive exactly as in the repo: the installer fills placeholders in every file it copies, so a
+    # program whose code spelled one out would be silently changed (bothy doctor once was).
+    programs = [r[0] for r in expected if r[0].endswith(".py") or r[0].startswith("tools/") or "/bin/" in r[0]]
+    changed = [p for p in programs
+               if open(os.path.join(repo, p), "rb").read() != open(os.path.join(release, p), "rb").read()]
+    for p in changed:
+        fail(f"the installer changed the program {p} (it must not contain a literal placeholder)")
+    print(f"programs: {len(programs) - len(changed)} of {len(programs)} installed unchanged")
 
     for secret in ("etc/bothy-settings/audit.key", "etc/bothy-api-gateway/upstreams.json",
                    "etc/bothy-api-gateway/media.env", "etc/bothy-webbrowser/token", "etc/bothy-native-webbrowser/token"):
