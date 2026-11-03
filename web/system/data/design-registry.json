@@ -1,0 +1,500 @@
+{
+  "asset_usage": [
+    {
+      "pages": 24,
+      "path": "/assets/cyberdeck-core/classic-runtime-v2.js"
+    },
+    {
+      "pages": 24,
+      "path": "/assets/cyberdeck-core/customization-v2.js"
+    },
+    {
+      "pages": 24,
+      "path": "/assets/cyberdeck-core/topbar-stability-v1.css"
+    },
+    {
+      "pages": 24,
+      "path": "/assets/cyberdeck-core/topbar-stability-v1.js"
+    },
+    {
+      "pages": 24,
+      "path": "/assets/cyberdeck-ui/components-v2.js"
+    },
+    {
+      "pages": 22,
+      "path": "/assets/cyberdeck-final/final-v3.min.css"
+    },
+    {
+      "pages": 22,
+      "path": "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css"
+    },
+    {
+      "pages": 21,
+      "path": "/assets/cyberdeck-core/first-paint-bootstrap-v1.js"
+    },
+    {
+      "pages": 21,
+      "path": "/assets/cyberdeck-core/static-i18n-v1.js"
+    },
+    {
+      "pages": 17,
+      "path": "/assets/cyberdeck-core/core-tail-v3.min.css"
+    },
+    {
+      "pages": 8,
+      "path": "/assets/cyberdeck-core/apps-active-v14.css"
+    },
+    {
+      "pages": 8,
+      "path": "/assets/cyberdeck-core/apps-active-v14.js"
+    },
+    {
+      "pages": 6,
+      "path": "/assets/cyberdeck-final/home-mesh-card-v1.css"
+    },
+    {
+      "pages": 4,
+      "path": "/assets/cyberdeck-core/classic-core-v3.min.css"
+    },
+    {
+      "pages": 4,
+      "path": "/assets/cyberdeck-core/protected-api-v1.js"
+    },
+    {
+      "pages": 3,
+      "path": "/assets/cyberdeck-core/sha256-v1.js"
+    },
+    {
+      "pages": 2,
+      "path": "/assets/cyberdeck-core/classic-core-v2.css"
+    },
+    {
+      "pages": 2,
+      "path": "/assets/cyberdeck-ui/cyberdeck-ui-v2.css"
+    },
+    {
+      "pages": 1,
+      "path": "/assets/cyberdeck-core/api-client-v1.js"
+    },
+    {
+      "pages": 1,
+      "path": "/assets/cyberdeck-final/final.css"
+    },
+    {
+      "pages": 1,
+      "path": "/assets/cyberdeck-ui/page-rhythm-v1.css"
+    },
+    {
+      "pages": 1,
+      "path": "/assets/cyberdeck-ui/sidebar-system-v2-1.css"
+    }
+  ],
+  "authoritative_runtime": "/assets/cyberdeck-ui/components-v2.js",
+  "duplicate_ui_bundles": [],
+  "generated_at": "2026-11-03T08:56:22Z",
+  "marker": "CYBERDECK_MAINTAINABILITY_FOUNDATION_V1",
+  "routes": [
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/protected-api-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/ask-disabled/"
+    },
+    {
+      "assets": [],
+      "route": "/ask/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/gaming/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/sha256-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/kiwix/"
+    },
+    {
+      "assets": [],
+      "route": "/kiwix/search.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/classic-core-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/kiwix/viewer.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/classic-core-v2.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v2.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/knowledge/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/classic-core-v2.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v2.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/knowledge/viewer.html"
+    },
+    {
+      "assets": [],
+      "route": "/maps/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/maps/viewer.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/protected-api-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/media/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/medical/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/classic-core-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/medical/viewer.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/protected-api-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/mesh/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/ops/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-ui/page-rhythm-v1.css",
+        "/assets/cyberdeck-ui/sidebar-system-v2-1.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/settings/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/api-client-v1.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/system/"
+    },
+    {
+      "assets": [],
+      "route": "/system/test-runner.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/terminal/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/tools/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/classic-core-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/transfer/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/protected-api-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/translate/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/ui/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/apps-active-v14.css",
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/apps-active-v14.js",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/vault/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/classic-core-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/viewer/"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/sha256-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/webbrowser/header.html"
+    },
+    {
+      "assets": [
+        "/assets/cyberdeck-core/core-tail-v3.min.css",
+        "/assets/cyberdeck-core/topbar-stability-v1.css",
+        "/assets/cyberdeck-final/final-v3.min.css",
+        "/assets/cyberdeck-final/home-mesh-card-v1.css",
+        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
+        "/assets/cyberdeck-core/classic-runtime-v2.js",
+        "/assets/cyberdeck-core/customization-v2.js",
+        "/assets/cyberdeck-core/sha256-v1.js",
+        "/assets/cyberdeck-core/static-i18n-v1.js",
+        "/assets/cyberdeck-core/topbar-stability-v1.js",
+        "/assets/cyberdeck-ui/components-v2.js"
+      ],
+      "route": "/webbrowser/"
+    }
+  ],
+  "schema": 1,
+  "shared_api_client": "/assets/cyberdeck-core/api-client-v1.js"
+}

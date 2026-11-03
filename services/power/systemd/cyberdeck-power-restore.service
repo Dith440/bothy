@@ -1,0 +1,15 @@
+# CYBERDECK_SETTINGS_CONTROL_PLANE_V2
+[Unit]
+Description=Restore the saved Cyberdeck power profile after boot
+After=local-fs.target network.target cyberdeck-settings-api.service
+Wants=cyberdeck-settings-api.service
+ConditionPathExists=/usr/local/bin/cyberdeck-power
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cyberdeck-power restore
+TimeoutStartSec=300
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

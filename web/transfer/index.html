@@ -1,0 +1,348 @@
+<!-- CYBERDECK_RELEASE9B1_FIELD_EXCHANGE_REDESIGN_V1 -->
+<!-- CYBERDECK_RELEASE9B_MOBILE_COMPANION_V1 -->
+<!DOCTYPE html>
+<!-- CYBERDECK_RELEASE9A_PROFESSIONAL_UI_V1 -->
+<html data-cd-ui="v2" lang="en" data-cd-persistent-topbar="1" data-cd-page-boot="loading" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#061113" name="theme-color"/>
+<title>Files · Cyberdeck</title>
+<!-- CYBERDECK_GLOBAL_FIRST_PAINT_V1 -->
+<script src="/assets/cyberdeck-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
+<link href="/assets/cyberdeck-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
+<link href="/assets/cyberdeck-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
+<link href="/assets/cyberdeck-core/classic-core-v3.min.css?v=6af93c7a1f" rel="stylesheet"/>
+<link href="/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css?v=cc4e785d74" rel="stylesheet" data-cd-ui-bundle="v2"/>
+<link href="/transfer/assets/transfer-v8c.css?v=b5c8244177" rel="stylesheet"/>
+<script src="/assets/cyberdeck-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
+<link rel="manifest" href="/manifest.webmanifest?v=0947ff97e9"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/cyberdeck-ui/icons/cyberdeck-180.png?v=1ec4d96020"/>
+
+<link rel="stylesheet" href="/assets/cyberdeck-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
+<script defer src="/assets/cyberdeck-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
+<link rel="stylesheet" href="/assets/cyberdeck-ups-v3/widget.css?v=c78c0c1908" data-cyberdeck-ups-widget-v3-css="3.3.0">
+  <link rel="stylesheet" href="/assets/cyberdeck-core/apps-active-v14.css?v=fb00d15a21" data-cd-apps-active="v14">
+  <script src="/assets/cyberdeck-core/apps-active-v14.js?v=e9d6fd539c" data-cd-apps-active="v14" defer></script>
+<link href="/transfer/assets/transfer-settings-sidebar-v2.css?v=c2a6bb8e40" rel="stylesheet" data-cd-fileexchange-settings-sidebar="2"/>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/cyberdeck-ui.css?v=b9b999d8e8" data-cd-ui-styles>
+<script src="/assets/case-ui/cyberdeck-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+</head>
+<body class="cyberdeck-final transfer-page" data-page="transfer" data-transfer-release="9b1-field-exchange-redesign-v1">
+<!-- CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1 -->
+<!-- CYBERDECK_RELEASE8C2_HOTSPOT_UI_FIX_V1 -->
+<header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
+<a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">C/</span><span>Cyberdeck</span></a>
+<nav aria-label="Cyberdeck navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
+<a data-cy-path="/" data-page="home" href="/" data-label-en="Home" data-label-de="Start" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</a>
+<a data-cy-path="/ask/" data-page="ask" href="/ask/" data-label-en="Ask AI" data-label-de="KI fragen">Ask AI</a>
+<a data-cy-path="/medical/" data-page="medical" href="/medical/" data-label-en="Medical" data-label-de="Medizin">Medical</a>
+<a data-cy-path="/maps/viewer.html" data-page="maps" href="/maps/viewer.html" data-label-en="Maps" data-label-de="Karten">Maps</a>
+<a data-cy-path="/knowledge/" data-page="knowledge" href="/knowledge/" data-label-en="Knowledge" data-label-de="Wissen">Knowledge</a>
+<a data-cy-path="/mesh/" data-page="mesh" href="/mesh/" data-label-en="Mesh" data-label-de="Mesh">Mesh</a>
+<a data-cy-path="/kiwix/" data-page="kiwix" href="/kiwix/" data-label-en="Library" data-label-de="Bibliothek">Library</a>
+<details class="cf-apps">
+<summary data-cd-icon="apps"><span data-cd-apps-label="">Apps</span><span aria-hidden="true" class="cf-apps-caret">&#9662;</span></summary>
+<div class="cf-apps-menu" role="menu">
+<a data-cd-icon="notes" data-cy-path="/ops/" data-label-de="Notizen" data-label-en="Notes" data-page="ops" href="/ops/" role="menuitem"><span data-cd-menu-label>Notes</span></a>
+<a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzen" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
+<a data-cd-icon="media" data-cy-path="/media/" data-label-de="Medien" data-label-en="Media" data-page="media" href="/media/" role="menuitem"><span data-cd-menu-label>Media</span></a>
+<a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Spiele" data-label-en="Games" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Gaming</span></a>
+<div aria-hidden="true" class="cf-apps-separator" role="separator"></div>
+<a data-cd-icon="vault" data-cy-path="/vault/" data-label-de="Tresor" data-label-en="Vault" data-page="vault" href="/vault/" role="menuitem"><span data-cd-menu-label>Vault</span></a>
+<a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Werkzeuge" data-label-en="Tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Field tools</span></a>
+<a data-cd-icon="media" data-cy-path="/transfer/" data-label-de="Dateien" data-label-en="Files" data-page="transfer" href="/transfer/" role="menuitem" class="active" aria-current="page"><span data-cd-menu-label data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">Files</span></a>
+<a data-cd-icon="tools" data-cy-path="/terminal/" data-label-de="Terminal" data-label-en="Terminal" data-page="terminal" href="/terminal/" role="menuitem"><span data-cd-menu-label>Terminal</span></a>
+<a data-cd-icon="open" data-cy-path="/webbrowser/" data-label-de="Browser" data-label-en="Browser" data-page="webbrowser" href="/webbrowser/" role="menuitem"><span data-cd-menu-label>Web Browser</span></a>
+</div>
+</details>
+</nav>
+<div class="cf-spacer"></div>
+<div aria-label="Language" class="cf-lang" role="group" data-polish-ui-aria-label-en="Language" data-polish-ui-aria-label-de="Sprache" data-polish-ui-aria-label-source="Language"><button data-lang="en" type="button">EN</button><button data-lang="de" type="button">DE</button></div>
+<a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
+<span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
+<!-- CYBERDECK_UPS_V3_PRERENDER_START -->
+<button id="cd-ups-v3-button" type="button" data-version="3.3.0" data-prerendered="1" data-state="offline" data-external="0" aria-haspopup="dialog" aria-expanded="false" aria-label="UPS battery">
+  <svg class="ups-v3-icon" viewBox="0 0 28 16" aria-hidden="true"><rect class="ups-v3-outline" x="1" y="1" width="23" height="14" rx="3"/><rect class="ups-v3-terminal" x="25" y="5" width="3" height="6" rx="1"/><rect class="ups-v3-fill" x="4" y="4" width="0" height="8" rx="1"/><path class="ups-v3-bolt" d="M14 1 9 9h3l-1 6 6-9h-3z"/></svg>
+  <span class="ups-v3-percent">--%</span><span class="ups-v3-dot" aria-hidden="true"></span><span class="ups-v3-voltage">--.--V</span>
+</button>
+<!-- CYBERDECK_UPS_V3_PRERENDER_END -->
+</span>
+<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+</header>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_START -->
+<div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_END -->
+<main class="transfer-shell" id="transferMain">
+  <section class="transfer-command cf-panel" data-cd-ui-panel>
+    <div class="transfer-command-copy">
+      <p class="cf-kicker" data-i18n="kicker">OFFLINE EXCHANGE</p>
+      <h1 data-i18n="title">Files</h1>
+      <p data-i18n="lead">Share files on the trusted Cyberdeck LAN, connect phones directly and stage verified USB bundles without touching active data stores.</p>
+    </div>
+
+    <div class="transfer-command-status" aria-label="File exchange status">
+      <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="transferApiBadge">CHECKING</span>
+      <div class="transfer-storage-ring" id="transferStorageRing" style="--used:0deg" aria-label="Local storage free">
+        <div><strong id="transferStorage">--</strong><span data-i18n="freeLabel">FREE</span></div>
+      </div>
+      <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshAll" type="button" data-i18n="refresh">Refresh</button>
+    </div>
+
+    <div class="transfer-access-strip" data-cd-ui-subpanel>
+      <div class="transfer-access-copy">
+        <span class="transfer-address-label" data-i18n="openFrom">Open from another device</span>
+        <code id="transferAddress">http://cyberdeck/transfer/</code>
+      </div>
+      <div class="transfer-access-actions">
+        <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="copyAddress" type="button" data-i18n="copyLink">Copy link</button>
+        <button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary transfer-compact" id="openHotspot" type="button" data-i18n="connectPhone">Connect phone</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="transfer-workbench">
+    <!-- CYBERDECK_FILEEXCHANGE_SETTINGS_SIDEBAR_V2_START -->
+<aside class="settings-sidebar-v3 transfer-settings-sidebar-v2" data-settings-sidebar-tools="1" data-transfer-settings-sidebar-v2="1" data-case-sidebar="1">
+<header data-case-side-head="1">
+  <p class="settings-sidebar-kicker-v3">OFFLINE EXCHANGE</p>
+  <h1 data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">Files</h1>
+  <p class="settings-sidebar-intro-v3" data-polish-ui-en="Inbox, hotspot and USB workflows." data-polish-ui-de="Dateien teilen und Geräte verbinden." data-polish-ui-source="Inbox, hotspot and USB workflows.">Inbox, hotspot and USB workflows.</p>
+</header>
+<nav class="settings-nav-v3 transfer-settings-nav-v2" aria-label="File exchange sections" data-case-side-nav="1">
+  <button type="button" class="active" data-tab="inbox" aria-current="page" aria-selected="true" id="transfer-tab-inbox" aria-controls="transfer-panel-inbox" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 14h5l2 3h2l2-3h5"/></svg>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabInbox">Inbox</strong><small data-polish-ui-en="Local exchange inbox" data-polish-ui-de="Gemeinsamer Dateieingang" data-polish-ui-source="Local exchange inbox">Inbox</small></span>
+  </button>
+  <button type="button" data-tab="hotspot" aria-selected="false" id="transfer-tab-hotspot" aria-controls="transfer-panel-hotspot" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9.5a10 10 0 0 1 14 0"/><path d="M8 13a6 6 0 0 1 8 0"/><path d="M11 16.5a2 2 0 0 1 2 0"/><circle cx="12" cy="19" r="1"/></svg>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabHotspot">Hotspot</strong><small data-polish-ui-en="Direct phone connection" data-polish-ui-de="Telefon direkt verbinden" data-polish-ui-source="Direct phone connection">Direct phone connection</small></span>
+  </button>
+  <button type="button" data-tab="usb" aria-selected="false" id="transfer-tab-usb" aria-controls="transfer-panel-usb" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m9 6 3-3 3 3"/><path d="M12 10h5v4"/><circle cx="17" cy="16" r="2"/><path d="M12 13H7v3"/><rect x="5" y="16" width="4" height="4" rx="1"/></svg>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabUsb">USB import</strong><small data-polish-ui-en="Stage verified bundles" data-polish-ui-de="Geprüfte Pakete vorbereiten" data-polish-ui-source="Stage verified bundles">Stage verified bundles</small></span>
+  </button>
+  <button type="button" data-tab="export" aria-selected="false" id="transfer-tab-export" aria-controls="transfer-panel-export" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabExport">USB export</strong><small data-polish-ui-en="Create verified bundles" data-polish-ui-de="Geprüfte Pakete erstellen" data-polish-ui-source="Create verified bundles">Create verified bundles</small></span>
+  </button>
+  <button type="button" data-tab="jobs" aria-selected="false" id="transfer-tab-jobs" aria-controls="transfer-panel-jobs" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18h3l2-6 3 9 3-13 2 10h3"/></svg>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabJobs">Activity</strong><small data-polish-ui-en="Transfer jobs" data-polish-ui-de="Übertragungen" data-polish-ui-source="Transfer jobs">Transfer jobs</small></span>
+  </button>
+</nav>
+<footer class="settings-sidebar-foot-v3" data-case-side-foot="1">
+  <span aria-hidden="true"></span>
+  <span data-i18n="trustedTitle">Trusted LAN only.</span>
+</footer>
+</aside>
+<!-- CYBERDECK_FILEEXCHANGE_SETTINGS_SIDEBAR_V2_END -->
+<div class="transfer-stage">
+      <section class="transfer-panel cf-panel active" data-cd-ui-panel data-panel="inbox" id="transfer-panel-inbox" role="tabpanel" aria-labelledby="transfer-tab-inbox">
+        <div class="transfer-section-head">
+          <div>
+            <p class="cf-kicker">LAN INBOX</p>
+            <h2 id="inboxTitle" data-i18n="inboxTitle">Inbox</h2>
+            <p data-i18n="inboxHelp">Upload once, then download from any browser connected to the same Cyberdeck network.</p>
+          </div>
+          <div class="transfer-section-actions">
+            <span class="transfer-summary" id="inboxSummary">0 files</span>
+            <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="openTrash" type="button" data-i18n="trash">Trash</button>
+          </div>
+        </div>
+
+        <div class="transfer-inbox-layout">
+          <section class="transfer-upload-card" data-cd-ui-subpanel>
+            <div class="transfer-drop" id="uploadDrop" tabindex="0" role="button" aria-describedby="uploadHint">
+              <div class="transfer-drop-icon" aria-hidden="true">⇧</div>
+              <div class="transfer-drop-copy">
+                <strong data-i18n="dropTitle">Drop files here</strong>
+                <span id="uploadHint" data-i18n="dropHelp">Or choose files. Maximum 2 GB per file.</span>
+              </div>
+              <button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="chooseFiles" type="button" data-i18n="choose">Choose files</button>
+              <input id="uploadFiles" type="file" multiple hidden/ aria-label="Choose files to upload">
+            </div>
+
+            <div class="transfer-upload-progress" id="uploadProgress" hidden>
+              <div><strong id="uploadName">Uploading</strong><span id="uploadPercent">0%</span></div>
+              <progress id="uploadBar" max="100" value="0"></progress>
+              <button data-cd-ui-button data-cd-variant="danger" class="cf-btn danger transfer-compact" id="cancelUpload" type="button" data-i18n="cancel">Cancel</button>
+            </div>
+          </section>
+
+          <section class="transfer-browser" aria-label="Inbox files">
+            <div class="transfer-list-toolbar" data-cd-ui-toolbar>
+              <label class="transfer-search" data-cd-ui-search-shell>
+                <span class="transfer-search-icon" aria-hidden="true">⌕</span>
+                <input id="inboxFilter" type="text" autocomplete="off" data-i18n-placeholder="filterPlaceholder" placeholder="Filter Inbox files…"/>
+              </label>
+              <label class="transfer-sort">
+                <span data-i18n="sort">Sort</span>
+                <select id="inboxSort">
+                  <option value="newest" data-i18n="sortNewest">Newest first</option>
+                  <option value="oldest" data-i18n="sortOldest">Oldest first</option>
+                  <option value="name" data-i18n="sortName">Name</option>
+                  <option value="size" data-i18n="sortSize">Largest first</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="transfer-table-wrap">
+              <table class="transfer-table">
+                <thead><tr><th data-i18n="file">File</th><th data-i18n="size">Size</th><th>SHA-256</th><th data-i18n="received">Received</th><th data-i18n="actions">Actions</th></tr></thead>
+                <tbody id="inboxRows"></tbody>
+              </table>
+              <div class="transfer-empty" id="inboxEmpty" data-cd-ui-state>
+                <strong data-i18n="inboxEmptyTitle">Inbox is empty</strong>
+                <span data-i18n="inboxEmptyText">Upload a file from this device or another browser on the Cyberdeck LAN.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="hotspot" hidden id="transfer-panel-hotspot" role="tabpanel" aria-labelledby="transfer-tab-hotspot">
+        <div class="transfer-section-head transfer-hotspot-heading">
+          <div>
+            <p class="cf-kicker" data-i18n="hotspotKicker">OFFLINE ACCESS POINT</p>
+            <h2 id="hotspotTitle" data-i18n="hotspotTitle">Direct phone connection</h2>
+            <p data-i18n="hotspotHelp">Create a local Wi-Fi network and open the complete dashboard without a router or internet connection.</p>
+          </div>
+          <div class="transfer-section-actions">
+            <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="hotspotBadge">CHECKING</span>
+            <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshHotspot" type="button" data-i18n="refresh">Refresh</button>
+          </div>
+        </div>
+
+        <aside class="transfer-hotspot-warning" role="note">
+          <strong data-i18n="hotspotSwitchTitle">Connection switch</strong>
+          <span data-i18n="hotspotSwitchText">The Pi has one Wi-Fi radio. Starting the hotspot disconnects its current Wi-Fi connection. Start it from the Pi screen or Ethernet when possible.</span>
+        </aside>
+
+        <div class="transfer-hotspot-layout">
+          <div class="transfer-hotspot-control-stack">
+            <section class="transfer-hotspot-status" data-cd-ui-subpanel>
+              <div class="transfer-card-head">
+                <div><p class="cf-kicker" data-i18n="hotspotStatusKicker">STATUS</p><h3 data-i18n="hotspotStatusTitle">Field hotspot</h3></div>
+                <span class="cf-badge" data-cd-ui-badge id="hotspotState">STOPPED</span>
+              </div>
+
+              <div class="transfer-facts">
+                <div><span data-i18n="network">Network</span><strong id="hotspotSsid">--</strong></div>
+                <div><span data-i18n="band">Band</span><strong id="hotspotBand">2.4 GHz</strong></div>
+                <div><span data-i18n="dashboardAddress">Dashboard</span><strong id="hotspotUrl">http://10.42.0.1/</strong></div>
+                <div><span data-i18n="seenClients">Seen clients</span><strong id="hotspotClientCount">0</strong></div>
+              </div>
+
+              <p class="transfer-status-message" id="hotspotMessage" aria-live="polite" data-i18n="hotspotReady">Ready.</p>
+
+              <div class="transfer-hotspot-actions">
+                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn" id="hotspotConfigure" type="button" data-i18n="hotspotConfigure">Edit setup</button>
+                <button data-cd-ui-button data-cd-variant="danger" class="cf-btn danger" id="hotspotStop" type="button" data-i18n="hotspotStop" hidden>Stop hotspot</button>
+                <a data-cd-ui-button class="cf-btn" id="hotspotUnlock" href="/settings/" data-i18n="unlockSettings" hidden>Unlock Settings</a>
+              </div>
+            </section>
+
+            <form class="transfer-hotspot-form" id="hotspotForm" data-cd-ui-subpanel>
+              <div class="transfer-card-head">
+                <div><p class="cf-kicker" data-i18n="hotspotSetupKicker">SETUP</p><h3 data-i18n="hotspotSetupTitle">Network and password</h3></div>
+                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotGenerate" type="button" data-i18n="generate">Generate</button>
+              </div>
+
+              <div class="transfer-field-grid">
+                <label class="transfer-field transfer-field-wide" for="hotspotName"><span data-i18n="networkName">Network name (SSID)</span><input id="hotspotName" type="text" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}" required/></label>
+                <label class="transfer-field" for="hotspotPassword"><span data-i18n="hotspotPassword">Hotspot password</span><div class="transfer-password-row"><input id="hotspotPassword" type="password" minlength="8" maxlength="63" autocomplete="new-password" required/><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotShowPassword" type="button" aria-pressed="false" data-i18n="show">Show</button></div></label>
+                <label class="transfer-field" for="hotspotBandSelect"><span data-i18n="wifiBand">Wi-Fi band</span><select id="hotspotBandSelect"><option value="bg" data-i18n="band24">2.4 GHz — widest compatibility</option><option value="a" data-i18n="band5">5 GHz — shorter range</option></select></label>
+              </div>
+
+              <div class="transfer-form-footer">
+                <p class="transfer-capability-note" data-i18n="hotspotPrivacy">The passphrase is used only for the connection and QR code. It is not stored in browser storage or Settings history.</p>
+                <button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="hotspotStart" type="submit" data-i18n="hotspotStart">Start field hotspot</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="transfer-hotspot-qr-stack">
+            <section class="transfer-qr-card" data-cd-ui-subpanel>
+              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="phoneJoinKicker">PHONE CONNECTION</p><h3 data-i18n="phoneJoinTitle">Join Wi-Fi</h3></div><span class="cf-badge" data-cd-ui-badge id="wifiQrState">password needed</span></div>
+              <div class="transfer-qr" id="wifiQr" aria-live="polite"><div class="transfer-qr-placeholder" data-i18n="wifiQrHint">Enter a hotspot password to create the connection QR code.</div></div>
+              <div class="transfer-qr-meta"><span data-i18n="qrNetwork">Network</span><strong id="wifiQrNetwork">--</strong></div>
+            </section>
+
+            <section class="transfer-qr-card" data-cd-ui-subpanel>
+              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="dashboardQrKicker">DASHBOARD</p><h3 data-i18n="dashboardQrTitle">Open dashboard</h3></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="copyHotspotUrl" type="button" data-i18n="copyLink">Copy link</button></div>
+              <div class="transfer-qr" id="dashboardQr" aria-live="polite"><div class="transfer-qr-placeholder">http://10.42.0.1/</div></div>
+              <div class="transfer-qr-meta"><span data-i18n="address">Address</span><strong id="dashboardQrUrl">http://10.42.0.1/</strong></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="transfer-hotspot-clients" data-cd-ui-subpanel>
+          <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="clientsKicker">LOCAL DEVICES</p><h3 data-i18n="clientsTitle">Connected or recently seen clients</h3></div><span class="cf-badge" data-cd-ui-badge id="hotspotClientBadge">0</span></div>
+          <div class="transfer-client-list" id="hotspotClients"><div class="transfer-empty" data-cd-ui-state><strong data-i18n="noClients">No clients have been seen yet.</strong></div></div>
+        </section>
+      </section>
+
+      <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="usb" hidden id="transfer-panel-usb" role="tabpanel" aria-labelledby="transfer-tab-usb">
+        <div class="transfer-section-head">
+          <div><p class="cf-kicker">REMOVABLE MEDIA</p><h2 id="usbTitle" data-i18n="usbTitle">Inspect and stage a USB bundle</h2><p data-i18n="usbHelp">Only structured Cyberdeck bundles are accepted. Paths, sizes and SHA-256 checksums are verified before staging.</p></div>
+          <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="scanUsb" type="button" data-i18n="scanUsb">Scan devices</button>
+        </div>
+
+        <div class="transfer-controls-row" data-cd-ui-subpanel>
+          <label><span data-i18n="device">Device</span><select id="usbDevice"></select></label>
+          <label class="transfer-grow"><span data-i18n="bundle">Bundle</span><select id="usbBundle"></select></label>
+          <button data-cd-ui-button class="cf-btn" id="inspectBundle" type="button" data-i18n="inspect">Inspect</button>
+        </div>
+
+        <div class="transfer-device-note" id="usbDeviceNote" data-cd-ui-subpanel>No independent removable device detected.</div>
+
+        <div class="transfer-manifest" id="manifestPanel" data-cd-ui-subpanel hidden>
+          <header><div><p class="cf-kicker" data-i18n="validatedManifest">VALIDATED MANIFEST</p><h3 id="manifestTitle">Bundle</h3><p id="manifestSummary"></p></div><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllBundle" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneBundle" type="button" data-i18n="selectNone">Select none</button></div></header>
+          <div class="transfer-manifest-list" id="manifestItems"></div>
+          <div class="transfer-selection-summary" id="bundleSelectionSummary">0 selected</div>
+          <div class="transfer-stage-note"><strong data-i18n="stagingOnly">Staging only</strong><span data-i18n="stagingText">Selected files go to /data/cyberdeck-imports. Active protected datasets are not changed.</span></div>
+          <footer><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="stageBundle" type="button" data-i18n="stage">Stage selected items</button></footer>
+        </div>
+      </section>
+
+      <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="export" hidden id="transfer-panel-export" role="tabpanel" aria-labelledby="transfer-tab-export">
+        <div class="transfer-section-head"><div><p class="cf-kicker">PORTABLE BUNDLE</p><h2 id="exportTitle" data-i18n="exportTitle">Export Inbox files to USB</h2><p data-i18n="exportHelp">Creates a portable directory with a SHA-256 manifest. Original Inbox files remain unchanged.</p></div></div>
+        <div class="transfer-controls-row" data-cd-ui-subpanel>
+          <label><span data-i18n="device">Device</span><select id="exportDevice"></select></label>
+          <label class="transfer-grow"><span data-i18n="bundleTitle">Bundle title</span><input id="exportBundleTitle" maxlength="120" value="Cyberdeck inbox export"/></label>
+        </div>
+        <div class="transfer-selection-head"><strong data-i18n="selectInbox">Select Inbox files</strong><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllExport" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneExport" type="button" data-i18n="selectNone">Select none</button></div></div>
+        <div class="transfer-manifest-list" id="exportItems"></div>
+        <div class="transfer-selection-summary" id="exportSelectionSummary">0 selected</div>
+        <footer class="transfer-footer"><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="exportUsb" type="button" data-i18n="createBundle">Create verified USB bundle</button></footer>
+      </section>
+
+      <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="jobs" hidden id="transfer-panel-jobs" role="tabpanel" aria-labelledby="transfer-tab-jobs">
+        <div class="transfer-section-head"><div><p class="cf-kicker">ACTIVITY</p><h2 id="jobsTitle" data-i18n="jobsTitle">Transfer activity</h2><p data-i18n="jobsHelp">Staging and export jobs continue after a page refresh. Interrupted jobs are marked clearly after a service restart.</p></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshJobs" type="button" data-i18n="refresh">Refresh</button></div>
+        <div class="transfer-jobs" id="jobRows"></div>
+        <div class="transfer-empty" id="jobsEmpty" data-cd-ui-state><strong data-i18n="jobsEmpty">No transfer jobs yet</strong></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog class="transfer-dialog" data-cd-ui-dialog-layer id="trashDialog" aria-labelledby="trashTitle">
+  <div class="transfer-dialog-card" data-cd-ui-dialog>
+    <header><div><p class="cf-kicker">RECOVERY</p><h2 id="trashTitle" data-i18n="trashTitle">Inbox trash</h2></div><button data-cd-ui-button data-cd-icon-only class="cf-btn transfer-dialog-close" id="closeTrash" type="button" aria-label="Close" data-polish-ui-aria-label-en="Close" data-polish-ui-aria-label-de="Schließen" data-polish-ui-aria-label-source="Close">×</button></header>
+    <p data-i18n="trashHelp">Restore files or permanently remove them. Permanent removal requires confirmation.</p>
+    <div class="transfer-trash-list" id="trashRows"></div>
+  </div>
+</dialog>
+<div class="transfer-toast" id="transferToast" role="status" aria-live="polite" hidden></div>
+<script src="/transfer/assets/transfer-v8c.js?v=56b3ac508f" defer></script>
+<script src="/assets/cyberdeck-core/customization-v2.js?v=b2af06a8aa" defer></script>
+<script src="/assets/cyberdeck-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
+<script src="/assets/cyberdeck-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
+
+<script defer src="/assets/cyberdeck-ups-v3/widget.js?v=595d049170" data-cyberdeck-ups-widget-v3="3.3.0"></script>
+<script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
+</body></html>

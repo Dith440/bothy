@@ -1,0 +1,1029 @@
+/* CYBERDECK_RELEASE9B_MOBILE_COMPANION_V1 */
+/* CYBERDECK_RELEASE9A_PROFESSIONAL_UI_V1 */
+/* CYBERDECK_UI_V2_BASE_BUNDLE_V1
+   CYBERDECK_RELEASE6_UNIFIED_DESIGN_SYSTEM_V1
+   Generated bundle. Authoritative source modules are retained beside this file.
+   Do not edit this compiled file directly. */
+
+/* CYBERDECK_UI_V2_BASE_TOKENS_V1
+   Shared visual tokens for every Cyberdeck application. The canonical global
+   header keeps its existing geometry; content components consume these tokens. */
+:root{
+  --ui-page:var(--cd-bg,var(--cf-bg,#061113));
+  --ui-page-alt:var(--cd-bg2,var(--cf-bg2,#071719));
+  --ui-panel:var(--cd-panel,var(--cf-panel,#081a1d));
+  --ui-panel-raised:var(--cd-panel2,var(--cf-panel2,#0a2023));
+  --ui-panel-strong:var(--cd-panel3,var(--cdh-panel-3,#0c272a));
+  --ui-control:var(--ui-page);
+  --ui-control-hover:color-mix(in srgb,var(--ui-accent) 6%,var(--ui-control));
+  --ui-border:var(--cf-line,#1d4a50);
+  --ui-border-strong:var(--cf-line2,#2d6970);
+  --ui-text:var(--cf-text,#e5fff6);
+  --ui-text-muted:var(--cf-muted,#9fc5bd);
+  --ui-accent:var(--cf-accent,#68e5c5);
+  --ui-accent-rgb:var(--cd-effective-accent-rgb,104,229,197);
+  --ui-on-accent:var(--cd-effective-primary-text,#05221d);
+  --ui-warning:var(--cf-warn,#ffd083);
+  --ui-danger:var(--cf-danger,#ff7676);
+  --ui-success:var(--ui-accent);
+  --ui-info:#83b8ff;
+
+  --ui-space-1:4px;
+  --ui-space-2:8px;
+  --ui-space-3:12px;
+  --ui-space-4:16px;
+  --ui-space-5:20px;
+  --ui-space-6:24px;
+  --ui-space-7:32px;
+
+  --ui-radius-xs:8px;
+  --ui-radius-sm:12px;
+  --ui-radius-md:16px;
+  --ui-radius-lg:20px;
+  --ui-radius-xl:24px;
+  --ui-radius-pill:999px;
+  --ui-control-h:42px;
+  --ui-control-h-compact:36px;
+  --ui-touch-min:40px;
+  --ui-page-gutter:12px;
+  --ui-bottom-safe:max(28px,env(safe-area-inset-bottom));
+
+  --ui-font-body:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ui-font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --ui-font-page:clamp(2rem,4.2vw,4rem);
+  --ui-font-section:clamp(1.35rem,2.2vw,1.9rem);
+  --ui-font-card:1rem;
+  --ui-font-body-size:14px;
+  --ui-font-small:12px;
+  --ui-font-meta:10px;
+  --ui-line-body:1.48;
+  --ui-overline-spacing:.15em;
+
+  --ui-shadow:none;
+  --ui-shadow-raised:0 16px 42px rgba(0,0,0,.26);
+  --ui-focus:0 0 0 3px rgba(var(--ui-accent-rgb),.15);
+  --ui-transition:140ms ease;
+
+  /* Legacy-variable bridge. App-specific layouts keep working while all shared
+     surfaces, controls and typography resolve through one palette. */
+  --cdh-bg:var(--ui-page);
+  --cdh-panel:var(--ui-panel);
+  --cdh-panel-2:var(--ui-panel-raised);
+  --cdh-panel-3:var(--ui-panel-strong);
+  --cdh-line:var(--ui-border);
+  --cdh-line-strong:var(--ui-border-strong);
+  --cdh-text:var(--ui-text);
+  --cdh-muted:var(--ui-text-muted);
+  --cdh-accent:var(--ui-accent);
+  --cdh-warning:var(--ui-warning);
+  --cdh-danger:var(--ui-danger);
+
+  --med20-bg:var(--ui-page);
+  --med20-bg-deep:var(--ui-page-alt);
+  --med20-panel:var(--ui-panel);
+  --med20-panel-2:var(--ui-panel-raised);
+  --med20-panel-3:var(--ui-panel-strong);
+  --med20-line:var(--ui-border);
+  --med20-line-strong:var(--ui-border-strong);
+  --med20-text:var(--ui-text);
+  --med20-muted:var(--ui-text-muted);
+  --med20-accent:var(--ui-accent);
+  --med20-danger:var(--ui-danger);
+  --med20-warn:var(--ui-warning);
+
+  --tr-bg:var(--ui-page);
+  --tr-panel:var(--ui-panel);
+  --tr-panel-2:var(--ui-panel-raised);
+  --tr-panel-3:var(--ui-panel-strong);
+  --tr-line:var(--ui-border);
+  --tr-line-strong:var(--ui-border-strong);
+  --tr-text:var(--ui-text);
+  --tr-muted:var(--ui-text-muted);
+  --tr-accent:var(--ui-accent);
+  --tr-warning:var(--ui-warning);
+  --tr-danger:var(--ui-danger);
+
+  --notes-line:var(--ui-border);
+  --notes-line2:var(--ui-border-strong);
+  --notes-accent:var(--ui-accent);
+  --notes-text:var(--ui-text);
+  --notes-muted:var(--ui-text-muted);
+  --notes-panel:var(--ui-panel);
+  --notes-panel2:var(--ui-panel-raised);
+  --notes-danger:var(--ui-danger);
+
+  --ft3-bg:var(--ui-page);
+  --ft3-panel:var(--ui-panel);
+  --ft3-panel-2:var(--ui-panel-raised);
+  --ft3-panel-3:var(--ui-panel-strong);
+  --ft3-line:var(--ui-border);
+  --ft3-line-strong:var(--ui-border-strong);
+  --ft3-text:var(--ui-text);
+  --ft3-muted:var(--ui-text-muted);
+  --ft3-accent:var(--ui-accent);
+  --ft3-accent-rgb:var(--ui-accent-rgb);
+  --ft3-warn:var(--ui-warning);
+  --ft3-danger:var(--ui-danger);
+
+  --vault-panel:var(--ui-panel);
+  --vault-panel-2:var(--ui-panel-raised);
+  --vault-panel-3:var(--ui-panel-strong);
+  --vault-line:var(--ui-border);
+  --vault-line-2:var(--ui-border-strong);
+  --vault-text:var(--ui-text);
+  --vault-muted:var(--ui-text-muted);
+  --vault-accent:var(--ui-accent);
+  --vault-danger:var(--ui-danger);
+  --vault-warn:var(--ui-warning);
+
+  --kb-bg:var(--ui-page);
+  --kb-panel:var(--ui-panel);
+  --kb-panel-2:var(--ui-panel-raised);
+  --kb-panel-3:var(--ui-panel-strong);
+  --kb-line:var(--ui-border);
+  --kb-line-2:var(--ui-border-strong);
+  --kb-text:var(--ui-text);
+  --kb-muted:var(--ui-text-muted);
+  --kb-accent:var(--ui-accent);
+  --kb-warn:var(--ui-warning);
+  --kb-danger:var(--ui-danger);
+
+  --mv-panel:var(--ui-panel);
+  --mv-panel-strong:var(--ui-panel-raised);
+  --mv-soft:rgba(var(--ui-accent-rgb),.08);
+  --mv-soft-strong:rgba(var(--ui-accent-rgb),.13);
+  --mv-line:var(--ui-border);
+}
+
+html[data-cd-customized="1"][data-cd-depth="black"]{
+  --ui-page:#020405;
+  --ui-page-alt:#040708;
+  --ui-panel:#080c0d;
+  --ui-panel-raised:#0c1112;
+  --ui-panel-strong:#111819;
+  --ui-control:#020405;
+}
+
+html[data-cd-customized="1"][data-cd-density="compact"]{
+  --ui-space-4:14px;
+  --ui-space-5:18px;
+  --ui-space-6:20px;
+  --ui-control-h:40px;
+}
+html[data-cd-customized="1"][data-cd-corners="compact"]{
+  --ui-radius-sm:10px;
+  --ui-radius-md:13px;
+  --ui-radius-lg:16px;
+  --ui-radius-xl:19px;
+}
+html[data-cd-customized="1"][data-cd-corners="tactical"]{
+  --ui-radius-xs:3px;
+  --ui-radius-sm:5px;
+  --ui-radius-md:7px;
+  --ui-radius-lg:9px;
+  --ui-radius-xl:11px;
+}
+html[data-cd-customized="1"][data-cd-shadows="off"]{
+  --ui-shadow-raised:none;
+}
+html[data-cd-customized="1"][data-cd-motion="off"]{
+  --ui-transition:0ms;
+}
+
+/* CYBERDECK_UI_V2_BASE_FOUNDATION_V1
+   Shared reset, typography, focus, scrolling and page-shell behavior. */
+html[data-cd-ui="v2"]{
+  color-scheme:dark;
+  background:var(--ui-page);
+  font-family:var(--ui-font-body);
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-cd-ui="v2"],
+html[data-cd-ui="v2"] body{min-height:100%;}
+html[data-cd-ui="v2"] body.cyberdeck-final{
+  margin:0;
+  min-height:100dvh;
+  color:var(--ui-text)!important;
+  background:var(--ui-page)!important;
+  font-family:var(--ui-font-body)!important;
+  font-size:var(--ui-font-body-size);
+  line-height:var(--ui-line-body);
+}
+html[data-cd-ui="v2"] body.cyberdeck-final *,
+html[data-cd-ui="v2"] body.cyberdeck-final *::before,
+html[data-cd-ui="v2"] body.cyberdeck-final *::after{box-sizing:border-box;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(main,section,article,aside,nav,header,footer,div,form,fieldset){min-width:0;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(img,svg,video,canvas,iframe){max-width:100%;}
+html[data-cd-ui="v2"] body.cyberdeck-final button,
+html[data-cd-ui="v2"] body.cyberdeck-final input,
+html[data-cd-ui="v2"] body.cyberdeck-final select,
+html[data-cd-ui="v2"] body.cyberdeck-final textarea{font:inherit;}
+html[data-cd-ui="v2"] body.cyberdeck-final button{color:inherit;}
+html[data-cd-ui="v2"] body.cyberdeck-final a{color:inherit;}
+
+/* Header geometry is owned by the canonical header. Only focus behavior is shared. */
+html[data-cd-ui="v2"] .cf-header :is(a,button):focus-visible{
+  outline:2px solid var(--ui-accent)!important;
+  outline-offset:2px!important;
+}
+
+.cd-ui-skip-link{
+  position:fixed;
+  z-index:2147483647;
+  top:8px;
+  left:8px;
+  transform:translateY(-160%);
+  min-height:var(--ui-control-h);
+  display:inline-flex;
+  align-items:center;
+  padding:0 var(--ui-space-4);
+  border:1px solid var(--ui-accent);
+  border-radius:var(--ui-radius-sm);
+  background:var(--ui-panel-raised);
+  color:var(--ui-text);
+  font-weight:850;
+  text-decoration:none;
+  box-shadow:var(--ui-shadow-raised);
+  transition:transform var(--ui-transition);
+}
+.cd-ui-skip-link:focus{transform:translateY(0);}
+
+html[data-cd-ui="v2"] body.cyberdeck-final :is(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--ui-accent);
+  outline-offset:2px;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(button,a,input,select,textarea,[tabindex]):focus:not(:focus-visible){outline:none;}
+
+/* Consistent typography hierarchy. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-kicker,.med20-kicker,.tr-kicker,.vault-kicker,.notes-kicker,.ft3-kicker,
+  .kb-eyebrow,.cdref-kicker,.map-waypoint-kicker,.cdv-context-kicker,
+  .settings-sidebar-kicker-v3,.media-breadcrumb,.media-side-label
+){
+  margin-top:0;
+  color:var(--ui-accent)!important;
+  font-size:var(--ui-font-meta)!important;
+  font-weight:900!important;
+  line-height:1.2!important;
+  letter-spacing:var(--ui-overline-spacing)!important;
+  text-transform:uppercase!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(h1,h2,h3,h4,p){overflow-wrap:anywhere;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(h1,h2,h3,h4){color:var(--ui-text);text-wrap:balance;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-muted,.kfv-muted,.med20-section-copy,.med20-mini-note,.tr-engine-note,
+  .media-lead,.vault-muted,.notes-scope,.mesh-subline,.map-data-status,
+  .cdref-hint,.cdref-status,.kb-panel-body>p,.kb-side-head p,.ft4-dialog-card p
+){color:var(--ui-text-muted)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final code,
+html[data-cd-ui="v2"] body.cyberdeck-final pre,
+html[data-cd-ui="v2"] body.cyberdeck-final .settings-log,
+html[data-cd-ui="v2"] body.cyberdeck-final .mesh-logbox{font-family:var(--ui-font-mono)!important;}
+
+/* Shared full-height layout safety. */
+html[data-cd-ui="v2"] body:is(.settings-page,.notes-page,.field-tools-v3-page,.knowledge-page,.map-page,.cd-viewer-page){overflow:hidden!important;}
+html[data-cd-ui="v2"] body:is(.settings-page,.notes-page,.field-tools-v3-page,.knowledge-page,.map-page,.cd-viewer-page) > :not(.cf-header):not(.cd-ui-skip-link){min-height:0;}
+html[data-cd-ui="v2"] :is(
+  .settings-layout-v3,.settings-content-v3,.settings-pane-v3,
+  .notes-shell,.notes-sidebar,.notes-editor,.notes-list,.notes-form,
+  .ft3-shell,.ft3-sidebar,.ft3-workspace,.ft3-browser,.ft3-tool-view,.ft3-tool-content,
+  .kb-shell,.kb-sidebar,.kb-workspace,.kb-scroll,.kb-domain-list,
+  .map-app,.map-stage,.cdv-app,.cdv-stage
+){min-height:0!important;}
+html[data-cd-ui="v2"] :is(
+  .settings-pane-v3,.notes-list,.notes-editor,.ft3-browser,.ft3-tool-view,
+  .kb-scroll,.kb-domain-list
+){overscroll-behavior:contain;scrollbar-gutter:stable;}
+
+/* Correct Settings content height after the authentication strip. */
+html[data-cd-ui="v2"] body.settings-page.settings-layout-v3-active .settings-content-v3{
+  display:grid!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+html[data-cd-ui="v2"] body.settings-page.settings-layout-v3-active .settings-content-v3>.settings-auth-strip{grid-row:1!important;min-width:0!important;}
+html[data-cd-ui="v2"] body.settings-page.settings-layout-v3-active .settings-content-v3>.settings-pane-v3{
+  grid-row:2!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  scroll-padding-bottom:96px!important;
+  padding:0 6px var(--ui-bottom-safe) 0!important;
+}
+html[data-cd-ui="v2"] body.settings-page [data-settings-category="appearance"] .settings-pane-grid-v3{padding-bottom:var(--ui-space-5)!important;}
+
+/* Shared scrollbar. */
+html[data-cd-ui="v2"] body.cyberdeck-final *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ui-accent) 35%,transparent) transparent;}
+html[data-cd-ui="v2"] body.cyberdeck-final *::-webkit-scrollbar{width:10px;height:10px;}
+html[data-cd-ui="v2"] body.cyberdeck-final *::-webkit-scrollbar-track{background:transparent;}
+html[data-cd-ui="v2"] body.cyberdeck-final *::-webkit-scrollbar-thumb{
+  border:3px solid transparent;
+  border-radius:var(--ui-radius-pill);
+  background:color-mix(in srgb,var(--ui-accent) 30%,transparent);
+  background-clip:padding-box;
+}
+
+html[data-cd-ui="v2"] body.cyberdeck-final [hidden]{display:none!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is([aria-busy="true"],.is-loading){cursor:progress;}
+
+@media(prefers-reduced-motion:reduce){
+  html[data-cd-ui="v2"]{scroll-behavior:auto!important;}
+  html[data-cd-ui="v2"] body.cyberdeck-final *,
+  html[data-cd-ui="v2"] body.cyberdeck-final *::before,
+  html[data-cd-ui="v2"] body.cyberdeck-final *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}
+}
+
+/* CYBERDECK_UI_V2_BASE_COMPONENTS_V1
+   Shared buttons, fields, cards, badges, toolbars, sidebars, dialogs and states. */
+
+/* ---------- controls ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-btn,.med20-button,.tr-button,.media-btn,.vault-btn,.notes-button,.ft3-button,
+  .kb-btn,.cdv-action,.settings-lock-btn,.cd-home-self-test-close,.map-waypoint-dialog button,
+  .mesh-pref-dialog button,.cdref-search button,.cdref-open,.cdref-result-foot a,
+  .cdref-results>button,[data-cd-ui-button]
+){
+  appearance:none;
+  -webkit-appearance:none;
+  min-height:var(--ui-control-h);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--ui-space-2);
+  padding:0 var(--ui-space-4);
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-pill)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+  font-family:var(--ui-font-body)!important;
+  font-size:13px!important;
+  font-weight:850!important;
+  line-height:1.1!important;
+  letter-spacing:0!important;
+  text-decoration:none!important;
+  text-transform:none!important;
+  cursor:pointer;
+  transition:border-color var(--ui-transition),background-color var(--ui-transition),color var(--ui-transition),transform var(--ui-transition),opacity var(--ui-transition);
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-btn,.med20-button,.tr-button,.media-btn,.vault-btn,.notes-button,.ft3-button,
+  .kb-btn,.cdv-action,.settings-lock-btn,[data-cd-ui-button]
+):is(:hover,:focus-visible){
+  border-color:var(--ui-border-strong)!important;
+  background:var(--ui-control-hover)!important;
+  color:var(--ui-text)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-btn,.med20-button,.tr-button,.media-btn,.vault-btn,.notes-button,.ft3-button,
+  .kb-btn,.cdv-action,[data-cd-ui-button]
+):active{transform:translateY(1px);}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  button,[role="button"],.cf-btn,.med20-button,.tr-button,.media-btn,.vault-btn,.notes-button,.ft3-button,.kb-btn,.cdv-action
+):is(:disabled,[aria-disabled="true"]){opacity:.48!important;cursor:not-allowed!important;transform:none!important;}
+
+/* Primary actions. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .primary,.med20-button-primary,.tr-button-primary,.media-btn.primary,.vault-primary,
+  .notes-button.primary,.ft3-button.primary,.kb-btn.primary,.settings-pin-submit,
+  .cdref-primary,[data-cd-variant="primary"]
+){
+  border-color:var(--ui-accent)!important;
+  background:var(--ui-accent)!important;
+  color:var(--ui-on-accent)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .primary,.med20-button-primary,.tr-button-primary,.media-btn.primary,.vault-primary,
+  .notes-button.primary,.ft3-button.primary,.kb-btn.primary,.settings-pin-submit,
+  .cdref-primary,[data-cd-variant="primary"]
+):is(:hover,:focus-visible){
+  border-color:color-mix(in srgb,var(--ui-accent) 75%,white)!important;
+  background:color-mix(in srgb,var(--ui-accent) 88%,white)!important;
+  color:var(--ui-on-accent)!important;
+}
+
+/* Danger and warning actions. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .danger,.vault-danger-outline,.notes-button.danger,.settings-card.danger-zone button,
+  [data-cd-variant="danger"]
+){
+  border-color:color-mix(in srgb,var(--ui-danger) 62%,var(--ui-border))!important;
+  background:color-mix(in srgb,var(--ui-danger) 9%,var(--ui-panel-raised))!important;
+  color:var(--ui-danger)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.warn,[data-cd-variant="warning"]){
+  border-color:color-mix(in srgb,var(--ui-warning) 58%,var(--ui-border))!important;
+  background:color-mix(in srgb,var(--ui-warning) 8%,var(--ui-panel-raised))!important;
+  color:var(--ui-warning)!important;
+}
+
+/* Quiet, text and compact actions. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .tr-button-quiet,.media-text-btn,.notes-text-button,.cf-btn.subtle,.cf-btn.compact,
+  .media-btn.compact,.kb-btn.small,.ft3-button.subtle,[data-cd-variant="quiet"]
+){
+  min-height:var(--ui-control-h-compact)!important;
+  border-color:transparent!important;
+  background:transparent!important;
+  color:var(--ui-text-muted)!important;
+  padding-inline:var(--ui-space-3)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .tr-button-quiet,.media-text-btn,.notes-text-button,[data-cd-variant="quiet"]
+):is(:hover,:focus-visible){
+  border-color:var(--ui-border)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text)!important;
+}
+
+/* Icon-only controls. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-modal-close,.med20-icon-button,.tr-modal-close,.media-close,.vault-icon-btn,
+  .vault-modal-close,.notes-icon-button,.ft3-icon-button,.kb-modal-close,
+  .map-waypoint-close,.mesh-pref-close,.cdh-close-control,[data-cd-icon-only]
+){
+  width:var(--ui-control-h)!important;
+  min-width:var(--ui-control-h)!important;
+  height:var(--ui-control-h)!important;
+  min-height:var(--ui-control-h)!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  padding:0!important;
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-pill)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text-muted)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-modal-close,.tr-modal-close,.media-close,.vault-modal-close,.kb-modal-close,
+  .map-waypoint-close,.mesh-pref-close,.cdh-close-control,[data-cd-icon-only]
+):is(:hover,:focus-visible){border-color:var(--ui-accent)!important;color:var(--ui-text)!important;background:var(--ui-control-hover)!important;}
+
+/* Inputs, selects and textareas. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,textarea,.cf-input,.cf-select,.notes-input,.tr-select,.vault-field input,
+  .vault-field textarea,.vault-field select
+){
+  min-height:var(--ui-control-h);
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-md)!important;
+  background:var(--ui-control)!important;
+  background-image:none!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+  outline:none!important;
+  caret-color:var(--ui-accent);
+}
+html[data-cd-ui="v2"] body.cyberdeck-final textarea{min-height:108px;resize:vertical;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea,.cf-input,.cf-select
+):is(:focus,:focus-visible){
+  border-color:var(--ui-accent)!important;
+  box-shadow:var(--ui-focus)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--ui-text-muted) 75%,transparent)!important;opacity:1;}
+html[data-cd-ui="v2"] body.cyberdeck-final select{color-scheme:dark;}
+html[data-cd-ui="v2"] body.cyberdeck-final label{color:var(--ui-text);}
+
+/* One flat search surface everywhere. */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(input[type="search"],input[inputmode="search"],input[data-cdref-input]){
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:var(--ui-control)!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(input[type="search"],input[inputmode="search"],input[data-cdref-input])::-webkit-search-cancel-button,
+html[data-cd-ui="v2"] body.cyberdeck-final :is(input[type="search"],input[inputmode="search"],input[data-cdref-input])::-webkit-search-decoration{display:none!important;-webkit-appearance:none!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-searchbox,.med20-inline-search,.vault-search-wrap,.media-search,.ft3-search,.kb-search,[data-cd-ui-search-shell]
+){
+  min-height:var(--ui-control-h)!important;
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-md)!important;
+  background:var(--ui-control)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-searchbox,.med20-inline-search,.vault-search-wrap,.media-search,.ft3-search,.kb-search,[data-cd-ui-search-shell]
+):focus-within{border-color:var(--ui-accent)!important;box-shadow:var(--ui-focus)!important;background:var(--ui-control)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(#globalSearch,#librarySearch,#vaultSearch,#mediaSearch,#ft3Search,#kbSearch){
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:0!important;
+}
+/* Knowledge previously shipped an ID-level !important fill. Keep the outer
+   shell as the only painted surface, including hover/focus states. */
+html[data-cd-ui="v2"] body.cyberdeck-final.knowledge-page .kb-search input#kbSearch,
+html[data-cd-ui="v2"] body.cyberdeck-final.knowledge-page .kb-search input#kbSearch:is(:hover,:focus,:focus-visible,:active){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-search-clear,.vault-search-clear,.ft3-search-clear,#kbSearchClear,.media-search kbd
+){background:transparent!important;background-image:none!important;box-shadow:none!important;}
+
+/* ---------- cards and panels ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-panel,.cf-card,.settings-card,.settings-log-panel,.mesh-panel,.kfv-book-card,
+  .med20-panel,.tr-hero-copy,.tr-engine,.tr-workbench,.tr-panel,.tr-pack-strip,.tr-safety-note,
+  .media-telemetry,.media-toolbar,.media-resume-section,.media-sidebar,.media-library,
+  .vault-panel,.vault-auth-card,.vault-principles-card,.vault-warning,
+  .notes-panel,.notes-dialog-card,.ft4-dialog-card,.kb-panel,.kb-category-head,.kb-tabs,
+  .cdref-panel,.cd-home-self-test,.map-waypoint-dialog,.mesh-pref-dialog,[data-cd-ui-panel]
+){
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-lg)!important;
+  background:var(--ui-panel)!important;
+  background-image:none!important;
+  color:var(--ui-text)!important;
+  box-shadow:var(--ui-shadow)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cdref-result,.cdref-source-card,.cdref-provenance,.cd-home-self-test-summary,.cd-home-test-row,
+  .map-waypoint-row,.map-waypoint-empty,.mesh-pref-card,.ft4-status-grid>div,.ft4-dialog-section,
+  .ft4-import-preview,.ft4-method-card,.ft4-method-limit,.ft4-preview-grid,.ft4-test-output,
+  .med20-modal-section,.med20-source-link,.med20-related-visual,.kb-source-card,
+  .notes-import-choice,.notes-state,.media-side-panel,.vault-step,.vault-stat-card,
+  [data-cd-ui-subpanel]
+){
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-md)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .cf-card{
+  gap:var(--ui-space-3)!important;
+  padding:var(--ui-space-4)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.settings-card,.mesh-panel,.med20-panel,.tr-panel,.vault-panel,.kb-panel){padding:var(--ui-space-4);}
+
+/* ---------- badges and state language ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-badge,.settings-pill,.med20-badge,.tr-badge,.media-chip,.vault-state-badge,
+  .vault-pill,.kb-domain-count,.cdref-badges span,.map-data-status,.mesh-count,
+  [data-cd-ui-badge]
+){
+  min-height:28px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--ui-space-1);
+  padding:0 var(--ui-space-3)!important;
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-pill)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text-muted)!important;
+  font-size:11px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  white-space:nowrap;
+}
+html[data-cd-ui="v2"] [data-cd-state="ready"],
+html[data-cd-ui="v2"] [data-cd-state="verified"],
+html[data-cd-ui="v2"] [data-cd-state="active"]{
+  border-color:color-mix(in srgb,var(--ui-success) 55%,var(--ui-border))!important;
+  color:var(--ui-success)!important;
+  background:color-mix(in srgb,var(--ui-success) 8%,var(--ui-panel-raised))!important;
+}
+html[data-cd-ui="v2"] [data-cd-state="attention"],
+html[data-cd-ui="v2"] [data-cd-state="warning"]{
+  border-color:color-mix(in srgb,var(--ui-warning) 55%,var(--ui-border))!important;
+  color:var(--ui-warning)!important;
+  background:color-mix(in srgb,var(--ui-warning) 8%,var(--ui-panel-raised))!important;
+}
+html[data-cd-ui="v2"] [data-cd-state="failed"],
+html[data-cd-ui="v2"] [data-cd-state="danger"],
+html[data-cd-ui="v2"] [data-cd-state="emergency"]{
+  border-color:color-mix(in srgb,var(--ui-danger) 62%,var(--ui-border))!important;
+  color:var(--ui-danger)!important;
+  background:color-mix(in srgb,var(--ui-danger) 8%,var(--ui-panel-raised))!important;
+}
+html[data-cd-ui="v2"] [data-cd-state="disabled"],
+html[data-cd-ui="v2"] [data-cd-state="unavailable"],
+html[data-cd-ui="v2"] [data-cd-state="offline"]{opacity:.72;}
+
+/* ---------- toolbars ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .map-controls,.media-toolbar,.cdv-toolbar,.med20-filter-row,.med20-visual-modal-toolbar,
+  .kfv-search-row,.kfv-filters,.notes-search-row,.tr-language-bar,.tr-action-row,
+  [data-cd-ui-toolbar]
+){
+  display:flex;
+  align-items:center;
+  gap:var(--ui-space-2)!important;
+  min-width:0;
+  border-color:var(--ui-border)!important;
+  background:var(--ui-panel)!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.map-controls,.media-toolbar,.cdv-toolbar){padding:var(--ui-space-2) var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.map-controls,.media-toolbar,.cdv-toolbar) :is(button,input,select,.cf-btn,.media-btn,.cdv-action){min-height:var(--ui-control-h);}
+
+/* ---------- sidebars ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-sidebar-v3,.notes-sidebar,.ft3-sidebar,.kb-sidebar,.media-sidebar,.vault-sidebar,
+  [data-cd-ui-sidebar]
+){
+  border:1px solid var(--ui-border)!important;
+  border-radius:var(--ui-radius-lg)!important;
+  background:var(--ui-panel)!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-nav-v3 button,.notes-filter,.ft3-category-nav button,.kb-domain-main,.kb-category,
+  .media-side-item,.vault-sidebar button,[data-cd-ui-nav-item]
+){
+  border-color:var(--ui-border)!important;
+  border-radius:var(--ui-radius-sm)!important;
+  background:transparent!important;
+  color:var(--ui-text-muted)!important;
+  transition:border-color var(--ui-transition),background-color var(--ui-transition),color var(--ui-transition);
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-nav-v3 button,.notes-filter,.ft3-category-nav button,.kb-domain-main,.kb-category,
+  .media-side-item,.vault-sidebar button,[data-cd-ui-nav-item]
+):is(:hover,:focus-visible){border-color:var(--ui-border-strong)!important;background:var(--ui-control-hover)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-nav-v3 button.active,.notes-filter.active,.ft3-category-nav button.active,
+  .kb-domain.active>.kb-domain-main,.kb-category.active,.media-side-item.active,.vault-sidebar button.active,
+  [data-cd-ui-nav-item].active,[data-cd-ui-nav-item][aria-current="page"]
+){
+  border-color:var(--ui-accent)!important;
+  background:color-mix(in srgb,var(--ui-accent) 10%,var(--ui-panel))!important;
+  color:var(--ui-text)!important;
+  box-shadow:inset 3px 0 0 var(--ui-accent)!important;
+}
+
+/* ---------- dialogs ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-modal,.tr-modal,.media-modal-backdrop,.vault-modal-backdrop,.notes-dialog,
+  .ft4-dialog,.kb-modal,.mesh-pref-modal,[data-cd-ui-dialog-layer]
+){
+  padding:var(--ui-space-3)!important;
+  background:rgba(0,0,0,.72)!important;
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-modal-card,.tr-modal>.tr-modal-backdrop+*,.media-detail,.vault-modal,.notes-dialog-card,
+  .ft4-dialog-card,.kb-modal-card,.mesh-pref-dialog,.map-waypoint-dialog,[data-cd-ui-dialog]
+){
+  max-width:calc(100vw - 24px)!important;
+  max-height:calc(100dvh - 24px)!important;
+  border:1px solid var(--ui-border-strong)!important;
+  border-radius:var(--ui-radius-xl)!important;
+  background:var(--ui-panel)!important;
+  color:var(--ui-text)!important;
+  box-shadow:var(--ui-shadow-raised)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-modal-card,.notes-dialog-card,.ft4-dialog-card,.kb-modal-card,.mesh-pref-dialog,.map-waypoint-dialog
+){overflow:auto;overscroll-behavior:contain;}
+
+/* Medical dialog reserves the close-control corner and uses shared spacing. */
+html[data-cd-ui="v2"] .med20-modal-card{box-sizing:border-box!important;min-width:0!important;}
+html[data-cd-ui="v2"] .med20-modal-close{position:absolute!important;inset:16px 16px auto auto!important;float:none!important;margin:0!important;}
+html[data-cd-ui="v2"] .med20-protocol-modal-card{padding:var(--ui-space-5)!important;}
+html[data-cd-ui="v2"] .med20-modal-title-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:start!important;
+  gap:var(--ui-space-3)!important;
+  min-width:0!important;
+  padding-right:58px!important;
+}
+html[data-cd-ui="v2"] .med20-modal-status{justify-self:end!important;max-width:100%!important;text-align:center!important;white-space:normal!important;}
+html[data-cd-ui="v2"] :is(.med20-modal-grid,.med20-modal-resources){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] :is(.med20-modal-actions,.med20-visual-modal-toolbar,.cdref-badges,.map-waypoint-actions,.mesh-pref-actions){flex-wrap:wrap!important;}
+
+/* ---------- empty, loading and error states ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .med20-empty-state,.notes-empty,.ft3-empty,.tr-history-empty,.media-empty,.media-offline,
+  .vault-empty-state,.map-waypoint-empty,.mesh-pref-help,.kfv-muted,.ask-source-empty,
+  [data-cd-ui-state]
+){
+  min-height:104px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:var(--ui-space-2);
+  padding:var(--ui-space-5)!important;
+  border:1px dashed var(--ui-border)!important;
+  border-radius:var(--ui-radius-md)!important;
+  background:var(--ui-panel)!important;
+  color:var(--ui-text-muted)!important;
+  text-align:center;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final [data-cd-ui-state="error"]{border-color:color-mix(in srgb,var(--ui-danger) 55%,var(--ui-border))!important;color:var(--ui-danger)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final [data-cd-ui-state="warning"]{border-color:color-mix(in srgb,var(--ui-warning) 55%,var(--ui-border))!important;color:var(--ui-warning)!important;}
+
+/* ---------- appearance reference link ---------- */
+.cd-ui-reference-link{margin-left:auto;}
+
+/* CYBERDECK_UI_V2_BASE_ADAPTERS_V1
+   Migrations from the current application-specific class names to the shared
+   design system. Functional canvas/player/article content stays application-specific. */
+
+/* ---------- shared page rhythm ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-shell,.settings-shell,.mesh-shell,.kfv-shell,.med20-shell,.tr-shell,.media-shell
+){
+  width:min(1560px,calc(100vw - 24px))!important;
+  margin:12px auto var(--ui-bottom-safe)!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .cf-grid,.mesh-grid,.mesh-lower,.med20-card-grid,.tr-lower-grid,.media-workspace,
+  .settings-pane-grid-v3,.kb-card-grid,.kb-guide-grid,.kb-source-grid,.vault-card-grid
+){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(
+  .settings-head,.mesh-panel-head,.media-section-head,.kb-section-head,.med20-section-head,
+  .tr-panel-head,.vault-panel-heading,.notes-editor-head,.ft3-browser-head
+){gap:var(--ui-space-3)!important;}
+
+/* ---------- Home ---------- */
+html[data-cd-ui="v2"] body[data-page="home"] .cf-grid{
+  grid-auto-rows:1fr!important;
+  align-items:stretch!important;
+}
+html[data-cd-ui="v2"] body[data-page="home"] .cf-card{
+  min-height:178px!important;
+  height:100%!important;
+  border-radius:var(--ui-radius-lg)!important;
+  background:var(--ui-panel)!important;
+}
+html[data-cd-ui="v2"] body[data-page="home"] .cf-card:hover{
+  border-color:var(--ui-accent)!important;
+  background:var(--ui-control-hover)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body[data-page="home"] .cf-card :is(h2,p){margin:0!important;}
+html[data-cd-ui="v2"] body[data-page="home"] .cf-meta{margin-top:auto!important;color:var(--ui-text-muted)!important;}
+html[data-cd-ui="v2"] body[data-page="home"] :is(.cf-hero-main,.cf-system){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-xl)!important;}
+html[data-cd-ui="v2"] body[data-page="home"] .cd-home-self-test-shell{gap:var(--ui-space-3)!important;}
+
+/* ---------- Ask / disabled ---------- */
+html[data-cd-ui="v2"] body[data-page="ask"] :is(.ask-hero>div:first-child,.ad-hero>div:first-child,.cf-system,.ad-system){
+  background:var(--ui-panel)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-xl)!important;
+}
+html[data-cd-ui="v2"] body[data-page="ask"] :is(.ask-panels,.ask-form-grid,.ad-actions,.ask-answer-actions){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body[data-page="ask"] :is(.ask-output,.ad-log){background:var(--ui-control)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;color:var(--ui-text)!important;}
+
+/* ---------- Medical ---------- */
+html[data-cd-ui="v2"] body.med20-page{
+  background:var(--ui-page)!important;
+  color:var(--ui-text)!important;
+}
+html[data-cd-ui="v2"] body.med20-page :is(
+  .med20-hero,.med20-priority,.med20-region-panel,.med20-body-card,.med20-region-detail,
+  .med20-safety-note,.med20-library-grid>article,.med20-visual-grid>article,.cdref-panel
+){
+  border-color:var(--ui-border)!important;
+  background:var(--ui-panel)!important;
+  background-image:none!important;
+  color:var(--ui-text)!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.med20-page .med20-hero{border-radius:var(--ui-radius-xl)!important;gap:var(--ui-space-4)!important;}
+html[data-cd-ui="v2"] body.med20-page :is(.med20-priority-strip,.med20-tabs,.med20-filter-row){gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.med20-page :is(.med20-tab,.med20-segmented button,.med20-filter-row button){
+  min-height:var(--ui-control-h-compact)!important;border-radius:var(--ui-radius-sm)!important;border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;color:var(--ui-text-muted)!important;
+}
+html[data-cd-ui="v2"] body.med20-page :is(.med20-tab.active,.med20-segmented button.active,.med20-filter-row button.active){border-color:var(--ui-accent)!important;background:color-mix(in srgb,var(--ui-accent) 10%,var(--ui-panel))!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.med20-page :is(.med20-section-head,.med20-panel-title){margin-bottom:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.med20-page :is(.med20-source-link,.med20-related-visual){padding:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.med20-page .med20-archive-note{border-color:color-mix(in srgb,var(--ui-warning) 45%,var(--ui-border))!important;background:color-mix(in srgb,var(--ui-warning) 6%,var(--ui-panel))!important;color:var(--ui-warning)!important;}
+
+/* Source Assurance uses the same panel language as the rest of Medical/Knowledge. */
+html[data-cd-ui="v2"] body.cyberdeck-final .cdref-panel{padding:var(--ui-space-4)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final .cdref-head{gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final .cdref-search{gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.cyberdeck-final .cdref-provenance{margin-top:var(--ui-space-4)!important;}
+
+/* ---------- Maps ---------- */
+html[data-cd-ui="v2"] body.map-page .map-app{background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.map-page .map-controls{
+  min-height:64px;
+  display:grid!important;
+  grid-template-columns:minmax(320px,1fr) auto!important;
+  gap:var(--ui-space-2)!important;
+  border-bottom:1px solid var(--ui-border)!important;
+  background:var(--ui-panel)!important;
+}
+html[data-cd-ui="v2"] body.map-page :is(.cdh-map-primary,.cdh-map-secondary){display:flex!important;align-items:center!important;gap:var(--ui-space-2)!important;min-width:0;}
+html[data-cd-ui="v2"] body.map-page .search{min-width:0;gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.map-page .search input{min-width:180px!important;}
+html[data-cd-ui="v2"] body.map-page :is(.cyber-select-button,.controlbar button){min-height:var(--ui-control-h)!important;border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;color:var(--ui-text)!important;border-radius:var(--ui-radius-pill)!important;}
+html[data-cd-ui="v2"] body.map-page .cyber-select-menu{border-color:var(--ui-border-strong)!important;background:var(--ui-panel)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.map-page .cyber-select-option:hover{background:var(--ui-control-hover)!important;}
+html[data-cd-ui="v2"] body.map-page :is(.message,.search-results){border-color:var(--ui-border)!important;background:var(--ui-panel)!important;color:var(--ui-text)!important;}
+
+/* ---------- Kiwix Library ---------- */
+html[data-cd-ui="v2"] body.kiwix-v4-page :is(.kfv-hero .cf-hero-main,.kfv-system,.kfv-search-panel,.kfv-results-panel,.kfv-book-card){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.kiwix-v4-page :is(.kfv-search-row,.kfv-filters,.kfv-result-actions){gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.kiwix-v4-page .kfv-book-grid{gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.kiwix-v4-page .kfv-book-card{border-radius:var(--ui-radius-lg)!important;padding:var(--ui-space-4)!important;}
+
+/* ---------- Unified viewers ---------- */
+html[data-cd-ui="v2"] body.cd-viewer-page{background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-app{background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar{
+  min-height:68px!important;
+  display:grid!important;
+  grid-template-columns:minmax(220px,.72fr) minmax(280px,1.28fr) auto!important;
+  gap:var(--ui-space-3)!important;
+  border-bottom:1px solid var(--ui-border)!important;
+  background:var(--ui-panel)!important;
+}
+html[data-cd-ui="v2"] body.cd-viewer-page :is(.cdv-context,.cdv-status){min-width:0;}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-actions{display:flex!important;gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-frame{background:var(--ui-page)!important;}
+
+/* ---------- Mesh ---------- */
+html[data-cd-ui="v2"] body.mesh-page-v4 :is(.mesh-hero .cf-hero-main,.mesh-system,.mesh-panel){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.mesh-page-v4 :is(.mesh-grid,.mesh-lower,.mesh-send-grid,.mesh-pref-grid){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.mesh-page-v4 :is(.mesh-messages,.mesh-logbox){background:var(--ui-control)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.mesh-page-v4 .mesh-switch{border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;}
+html[data-cd-ui="v2"] body.mesh-page-v4 :is(.mesh-pref-dialog,.mesh-pref-card){background:var(--ui-panel)!important;}
+
+/* ---------- Settings ---------- */
+html[data-cd-ui="v2"] body.settings-page .settings-layout-v3{gap:var(--ui-space-3)!important;padding:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.settings-page :is(.settings-sidebar-v3,.settings-auth-strip,.settings-hero,.settings-card,.settings-log-panel){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-auth-strip{border-radius:var(--ui-radius-lg)!important;padding:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-hero{border-radius:var(--ui-radius-lg)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-pane-heading-v3{margin-bottom:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.settings-page :is(.settings-card,.settings-log-panel){padding:var(--ui-space-4)!important;}
+html[data-cd-ui="v2"] body.settings-page :is(.button-grid,.split-row,.settings-row,.settings-actions){gap:var(--ui-space-2)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-maintenance-grid-v3{align-items:start!important;gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-maintenance-stack-v3{gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-log{border-color:var(--ui-border)!important;background:var(--ui-control)!important;color:var(--ui-text)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.settings-page .settings-capability-note{border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.settings-page .cd-custom-group{border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;border-radius:var(--ui-radius-lg)!important;}
+html[data-cd-ui="v2"] body.settings-page .cd-custom-preview{border-color:var(--ui-border)!important;background:var(--ui-page)!important;border-radius:var(--ui-radius-lg)!important;}
+html[data-cd-ui="v2"] body.settings-page .cd-custom-footer{position:relative!important;z-index:1;background:var(--ui-panel)!important;border-color:var(--ui-border)!important;padding:var(--ui-space-3)!important;border-radius:var(--ui-radius-lg)!important;}
+
+/* ---------- Field Notes ---------- */
+html[data-cd-ui="v2"] body.notes-page .notes-shell{gap:var(--ui-space-3)!important;padding:var(--ui-space-3)!important;background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.notes-page :is(.notes-sidebar,.notes-editor,.notes-panel,.notes-dialog-card){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.notes-page :is(.notes-sidebar-head,.notes-editor-head,.notes-editor-foot){padding:var(--ui-space-4)!important;}
+html[data-cd-ui="v2"] body.notes-page .notes-list{padding:0 var(--ui-space-3) var(--ui-bottom-safe)!important;}
+html[data-cd-ui="v2"] body.notes-page .notes-note-card{border-color:var(--ui-border)!important;background:var(--ui-panel-raised)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.notes-page .notes-form{padding:var(--ui-space-4)!important;padding-bottom:var(--ui-bottom-safe)!important;}
+
+/* ---------- Field Tools ---------- */
+html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-shell{gap:var(--ui-space-3)!important;padding:var(--ui-space-3)!important;background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.field-tools-v3-page :is(.ft3-sidebar,.ft3-browser,.ft3-tool-view,.ft4-dialog-card){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.field-tools-v3-page :is(.ft3-tool-card,.ft4-method-card,.ft4-dialog-section){background:var(--ui-panel-raised)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.field-tools-v3-page :is(.ft3-tool-grid,.ft4-status-grid){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-tool-content{padding-bottom:var(--ui-bottom-safe)!important;}
+
+/* ---------- Translator ---------- */
+html[data-cd-ui="v2"] body.translator-page{background:var(--ui-page)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.translator-page :is(.tr-hero-copy,.tr-engine,.tr-workbench,.tr-panel,.tr-pack-strip,.tr-safety-note,.tr-pane){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.translator-page :is(.tr-hero,.tr-engine-grid,.tr-panes,.tr-lower-grid,.tr-action-row,.tr-translate-actions){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.translator-page .tr-pane textarea{background:var(--ui-control)!important;border-color:var(--ui-border)!important;}
+html[data-cd-ui="v2"] body.translator-page :is(.tr-category-row,.tr-language-bar){gap:var(--ui-space-2)!important;}
+
+/* ---------- Media ---------- */
+html[data-cd-ui="v2"] body.media-page{background:var(--ui-page)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.media-page :is(.media-hero-copy,.media-telemetry,.media-toolbar,.media-resume-section,.media-sidebar,.media-library,.media-side-panel){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.media-page :is(.media-hero,.media-workspace,.media-filters,.media-stat-grid,.media-grid){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.media-page :is(.media-card,.media-resume-card,.media-folder-strip>* ){background:var(--ui-panel-raised)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.media-page .media-library{padding-bottom:var(--ui-bottom-safe)!important;}
+
+/* ---------- Vault ---------- */
+html[data-cd-ui="v2"] body.vault-page{background:var(--ui-page)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.vault-page :is(.vault-offline-card,.vault-gate-hero,.vault-auth-card,.vault-principles-card,.vault-panel,.vault-sidebar,.vault-modal){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.vault-page :is(.vault-gate-grid,.vault-card-grid,.vault-form-grid,.vault-principles,.vault-section-actions){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.vault-page :is(.vault-stat-card,.vault-step,.vault-principle){background:var(--ui-panel-raised)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.vault-page .vault-search-wrap{background:var(--ui-control)!important;}
+
+/* ---------- Knowledge ---------- */
+html[data-cd-ui="v2"] body.knowledge-page{background:var(--ui-page)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.knowledge-page .kb-shell{gap:var(--ui-space-3)!important;padding:var(--ui-space-3)!important;background:var(--ui-page)!important;}
+html[data-cd-ui="v2"] body.knowledge-page :is(.kb-sidebar,.kb-workspace,.kb-category-head,.kb-tabs,.kb-panel,.kb-safety,.kb-danger-note,.cdref-panel){background:var(--ui-panel)!important;border-color:var(--ui-border)!important;box-shadow:none!important;}
+html[data-cd-ui="v2"] body.knowledge-page :is(.kb-domain,.kb-category,.kb-photo-panel,.kb-source-card,.kb-guide-card,.kb-sequence-panel){background:var(--ui-panel-raised)!important;border-color:var(--ui-border)!important;border-radius:var(--ui-radius-md)!important;}
+html[data-cd-ui="v2"] body.knowledge-page :is(.kb-card-grid,.kb-guide-grid,.kb-source-grid,.kb-atlas-grid,.kb-step-grid,.kb-sign-grid,.kb-component-grid){gap:var(--ui-space-3)!important;}
+html[data-cd-ui="v2"] body.knowledge-page .kb5b6-source-search{
+  width:calc(100% - 24px)!important;
+  min-height:var(--ui-control-h-compact)!important;
+  margin:0 12px var(--ui-space-3)!important;
+  border-color:var(--ui-border)!important;
+  border-radius:var(--ui-radius-sm)!important;
+  background:var(--ui-panel-raised)!important;
+  color:var(--ui-text-muted)!important;
+  font-size:11px!important;
+}
+html[data-cd-ui="v2"] body.knowledge-page .kb5b6-source-search:hover{background:var(--ui-control-hover)!important;color:var(--ui-text)!important;}
+html[data-cd-ui="v2"] body.knowledge-page .kb-scroll{padding-bottom:var(--ui-bottom-safe)!important;}
+
+/* ---------- Status and semantic notices ---------- */
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.med20-safety-note,.tr-safety-note,.vault-warning,.kb-danger-note,.cdref-warning){
+  border-color:color-mix(in srgb,var(--ui-warning) 45%,var(--ui-border))!important;
+  background:color-mix(in srgb,var(--ui-warning) 6%,var(--ui-panel))!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final :is(.med20-priority-critical,.med20-emergency-line,[data-emergency]){
+  border-color:color-mix(in srgb,var(--ui-danger) 55%,var(--ui-border))!important;
+}
+
+/* ---------- Unified viewer full-height workspace ---------- */
+html[data-cd-ui="v2"],
+html[data-cd-ui="v2"] body.cd-viewer-page{
+  width:100%;
+  height:100%;
+  min-height:100%;
+}
+html[data-cd-ui="v2"] body.cd-viewer-page{
+  margin:0!important;
+  overflow:hidden!important;
+}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-app{
+  width:100%!important;
+  height:calc(100dvh - var(--cf-header-h,72px))!important;
+  min-height:0!important;
+  display:grid!important;
+  grid-template-rows:68px minmax(0,1fr)!important;
+  overflow:hidden!important;
+}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-stage{
+  position:relative!important;
+  min-width:0!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-frame{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  border:0!important;
+}
+@media(max-width:900px), (max-height:650px){
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-app{
+    grid-template-rows:minmax(58px,auto) minmax(0,1fr)!important;
+  }
+}
+
+/* CYBERDECK_UI_V2_BASE_RESPONSIVE_V1
+   Shared 1024x600 and desktop behavior. Application canvases remain intact. */
+@media(max-width:1180px){
+  :root{--ui-page-gutter:10px;}
+  html[data-cd-ui="v2"] body.cyberdeck-final :is(.cf-shell,.settings-shell,.mesh-shell,.kfv-shell,.med20-shell,.tr-shell,.media-shell){width:calc(100vw - 20px)!important;}
+  html[data-cd-ui="v2"] body[data-page="home"] .cf-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  html[data-cd-ui="v2"] body.map-page .map-controls{grid-template-columns:minmax(300px,1fr) auto!important;}
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar{grid-template-columns:minmax(190px,.7fr) minmax(240px,1.3fr) auto!important;}
+}
+
+@media(max-width:900px){
+  :root{--ui-space-4:14px;--ui-space-5:18px;--ui-space-6:20px;}
+  html[data-cd-ui="v2"] body.cyberdeck-final :is(.cf-shell,.settings-shell,.mesh-shell,.kfv-shell,.med20-shell,.tr-shell,.media-shell){width:calc(100vw - 16px)!important;margin:8px auto var(--ui-bottom-safe)!important;}
+  html[data-cd-ui="v2"] body[data-page="home"] .cf-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;}
+  html[data-cd-ui="v2"] body[data-page="home"] .cf-card{min-height:164px!important;padding:14px!important;}
+  html[data-cd-ui="v2"] body.map-page .map-controls{grid-template-columns:minmax(260px,1fr) auto!important;padding-inline:8px!important;}
+  html[data-cd-ui="v2"] body.map-page .cdh-map-secondary{max-width:490px;overflow-x:auto;scrollbar-width:none;}
+  html[data-cd-ui="v2"] body.settings-page .settings-layout-v3,
+  html[data-cd-ui="v2"] body.notes-page .notes-shell,
+  html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-shell,
+  html[data-cd-ui="v2"] body.knowledge-page .kb-shell{gap:8px!important;padding:8px!important;}
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar{min-height:62px!important;grid-template-columns:minmax(170px,.68fr) minmax(220px,1.32fr) auto!important;gap:8px!important;padding:8px!important;}
+  html[data-cd-ui="v2"] body.cyberdeck-final :is(.med20-modal-grid,.med20-modal-resources){grid-template-columns:minmax(0,1fr)!important;}
+}
+
+@media(max-width:760px){
+  html[data-cd-ui="v2"] .med20-modal{padding:8px!important;}
+  html[data-cd-ui="v2"] .med20-modal-card{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;}
+  html[data-cd-ui="v2"] .med20-protocol-modal-card{padding:14px!important;}
+  html[data-cd-ui="v2"] .med20-modal-close{top:10px!important;right:10px!important;}
+  html[data-cd-ui="v2"] .med20-modal-title-row{grid-template-columns:minmax(0,1fr)!important;padding-right:50px!important;}
+  html[data-cd-ui="v2"] .med20-modal-status{justify-self:start!important;}
+  html[data-cd-ui="v2"] .med20-visual-modal-toolbar{align-items:flex-start!important;flex-direction:column!important;padding-right:50px!important;}
+  html[data-cd-ui="v2"] .cdref-search{grid-template-columns:minmax(0,1fr)!important;}
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar{grid-template-columns:minmax(0,1fr) auto!important;}
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status{grid-column:1/-1;grid-row:2;}
+}
+
+@media(max-height:650px){
+  html[data-cd-ui="v2"] body.settings-page.settings-layout-v3-active .settings-content-v3>.settings-pane-v3{
+    scroll-padding-bottom:76px!important;
+    padding-bottom:max(34px,env(safe-area-inset-bottom))!important;
+  }
+  html[data-cd-ui="v2"] body.cyberdeck-final :is(.settings-card,.mesh-panel,.med20-panel,.tr-panel,.vault-panel,.kb-panel){padding:14px!important;}
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar{min-height:58px!important;}
+}

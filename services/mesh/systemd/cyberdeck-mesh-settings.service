@@ -1,0 +1,22 @@
+# CYBERDECK_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Cyberdeck Mesh Settings API
+After=network.target cyberdeck-meshtastic-demo.service
+Wants=cyberdeck-meshtastic-demo.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/cyberdeck-mesh-settings
+Environment=CYBERDECK_USER=user
+Environment=CYBERDECK_HOME=/home/user
+Environment=CYBERDECK_MESH_BRIDGE_SERVICE=cyberdeck-meshtastic-demo
+Environment=CYBERDECK_MESH_SETTINGS_HOST=127.0.0.1
+Environment=CYBERDECK_MESH_SETTINGS_PORT=8096
+EnvironmentFile=/etc/cyberdeck-api-gateway/mesh-settings.env
+ExecStart=/usr/bin/python3 /opt/cyberdeck-mesh-settings/mesh-settings-api.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

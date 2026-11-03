@@ -1,0 +1,38 @@
+/* CYBERDECK_RELEASE5B1_REFERENCE_VIEWER_LAYOUT_FIX_V1
+   Make the Release 5B PDF iframe fill the available viewer area and keep
+   the viewer actions on the same toolbar row. */
+body.knowledge-pdf-viewer-page .kv-toolbar[data-cdh-split="1"]{
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+}
+body.knowledge-pdf-viewer-page .cdref-viewer-status{
+  min-width:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+body.knowledge-pdf-viewer-page .cdh-kv-actions{
+  justify-content:flex-end!important;
+  max-width:min(42vw,360px)!important;
+}
+body.knowledge-pdf-viewer-page #referencePdfFrame{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  display:block!important;
+  border:0!important;
+  background:#2b2b2f!important;
+}
+@media(max-width:760px){
+  body.knowledge-pdf-viewer-page .kv-toolbar[data-cdh-split="1"]{
+    grid-template-columns:auto minmax(0,1fr)!important;
+  }
+  body.knowledge-pdf-viewer-page .cdref-viewer-status{display:none!important}
+  body.knowledge-pdf-viewer-page .cdh-kv-actions{
+    grid-column:2!important;
+    max-width:100%!important;
+  }
+}

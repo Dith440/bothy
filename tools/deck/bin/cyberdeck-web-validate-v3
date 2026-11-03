@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Read-only static validation for the optimized Cyberdeck web tree."""
+from __future__ import annotations
+import argparse, hashlib, html.parser, json, pathlib, re, subprocess, sys
+from urllib.parse import urlsplit, parse_qs
+VERSION='3.0.0'
+LEGACY=[
+'assets/cyberdeck-ui/tokens-v1.css','assets/cyberdeck-ui/foundation-v1.css','assets/cyberdeck-ui/adapters-v1.css','assets/cyberdeck-ui/responsive-v1.css','assets/cyberdeck-ui/components-v1.css','assets/cyberdeck-ui/components-v1.js','assets/cyberdeck-ui/cyberdeck-ui-v1.css','assets/cyberdeck-ui/design-system-v1.json','assets/cyberdeck-ui/sidebar-system-v2.css','assets/cyberdeck-ui/sidebar-system-v2.js','assets/cyberdeck-ui/sidebar-v4.css','assets/cyberdeck-ui/sidebar-v4.js','knowledge/assets/knowledge-content-v2.js','knowledge/assets/knowledge-tracking-content-v1.js','ops/assets/notes-v2.css','ops/assets/notes-v2.js','settings/assets/settings-scroll-v5b1.css']
+ASSET_EXT={'.css','.js','.json','.png','.svg','.webp','.jpg','.jpeg','.ico','.webmanifest'}
+BLOCKING_ALLOWED=('first-paint-bootstrap-v1.js',)
+class Doc(html.parser.HTMLParser):
+ def __init__(self):
+  super().__init__(convert_charrefs=True);self.ids=[];self.refs=[];self.scripts=[];self.buttons=[];self.tags=[]
+ def handle_starttag(self,tag,attrs):
+  d=dict(attrs);self.tags.append((tag,d));
+  if d.get('id'):self.ids.append(d['id'])
+  if tag=='script':
+   if d.get('src'):self.scripts.append(d)
+   if d.get('src'):self.refs.append(('src',d['src']))
+  elif tag=='link' and d.get('href'):self.refs.append(('href',d['href']))
+  elif tag in ('img','source','iframe') and d.get('src'):self.refs.append(('src',d['src']))
+  if tag=='button':self.buttons.append(d)
+def sha(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for c in iter(lambda:f.read(1024*1024),b''):h.update(c)
+ return h.hexdigest()
+def target_for(root,page,url):
+ parts=urlsplit(url)
+ if parts.scheme or parts.netloc or url.startswith(('data:','blob:','#','mailto:','tel:')) or not parts.path:return None
+ target=(root/parts.path.lstrip('/')) if parts.path.startswith('/') else (page.parent/parts.path).resolve()
+ try:target.resolve().relative_to(root.resolve())
+ except Exception:return None
+ return target
+def header_blocks(text):return re.findall(r'<header\b[^>]*\bid=["\']cf-header["\'][^>]*>.*?</header>',text,flags=re.S|re.I)
+def validate(root:pathlib.Path,manifest_tool=None):
+ errors=[];warnings=[];pages=sorted(root.rglob('*.html'));headers=[];refs_checked=0;cache_checked=0
+ for page in pages:
+  rel=page.relative_to(root).as_posix();text=page.read_text(encoding='utf-8');doc=Doc()
+  try:doc.feed(text)
+  except Exception as e:errors.append(f'{rel}: HTML parser error: {e}');continue
+  dup=sorted({x for x in doc.ids if doc.ids.count(x)>1})
+  if dup:errors.append(f'{rel}: duplicate IDs {dup}')
+  blocks=header_blocks(text)
+  if blocks:
+   if len(blocks)!=1:errors.append(f'{rel}: expected one canonical header, found {len(blocks)}')
+   else:headers.append((rel,blocks[0].strip()))
+  for attrs in doc.scripts:
+   src=attrs.get('src','')
+   if 'defer' in attrs or 'async' in attrs:continue
+   if any(x in src for x in BLOCKING_ALLOWED) or 'data-cd-early-appearance' in attrs:continue
+   errors.append(f'{rel}: noncritical script blocks parsing: {src}')
+  for attrs in doc.buttons:
+   if not attrs.get('type'):errors.append(f'{rel}: button without explicit type')
+  for _,url in doc.refs:
+   target=target_for(root,page,url)
+   if target is None:continue
+   suffix=pathlib.Path(urlsplit(url).path).suffix.lower()
+   if suffix and not target.exists():errors.append(f'{rel}: missing local reference {url}');continue
+   if not target.is_file():continue
+   refs_checked+=1
+   if suffix in ASSET_EXT:
+    query=parse_qs(urlsplit(url).query);v=(query.get('v') or [''])[0]
+    expected=sha(target)[:10]
+    if not v:errors.append(f'{rel}: local cacheable asset has no content version: {url}')
+    elif v!=expected:errors.append(f'{rel}: stale content version {url}; expected v={expected}')
+    else:cache_checked+=1
+ if headers:
+  template=(root/'assets/cyberdeck-core/header-template-v3.html')
+  if not template.is_file():errors.append('header template missing')
+  else:
+   expected=template.read_text(encoding='utf-8').strip()
+   for rel,block in headers:
+    if block!=expected:errors.append(f'{rel}: canonical header differs from template')
+ else:errors.append('no canonical headers found')
+ # Release contracts.
+ ask=(root/'ask/index.html').read_text(encoding='utf-8') if (root/'ask/index.html').is_file() else ''
+ if 'CYBERDECK_OPTIMIZATION_SUITE_V1_ASK_FALLBACK' not in ask:errors.append('Ask fallback marker missing')
+ if re.search(r'(?:url|location\.replace\()[^\n]*?/ask/(?:["\']|$)',ask,re.I):errors.append('Ask fallback still points to /ask/')
+ if '/ask-disabled/' not in ask:errors.append('Ask fallback target missing')
+ maps=(root/'maps/viewer.html').read_text(encoding='utf-8') if (root/'maps/viewer.html').is_file() else ''
+ if '/maps/assets/maps-viewer-v2.css' not in maps or '/maps/assets/maps-viewer-v2.js' not in maps:errors.append('external Map viewer assets missing')
+ if re.search(r'<style\b',maps,re.I):errors.append('Map page still carries inline style')
+ if any(len(x)>500 for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',maps,flags=re.S|re.I)):errors.append('Map page still carries substantial inline JavaScript')
+ knowledge=(root/'knowledge/index.html').read_text(encoding='utf-8') if (root/'knowledge/index.html').is_file() else ''
+ if 'knowledge-lazy-v1.js' not in knowledge:errors.append('Knowledge lazy loader missing')
+ for heavy in ('knowledge-media-v1.js','knowledge-editor-v1.js','knowledge-media-v1.css','knowledge-editor-v1.css'):
+  if heavy in knowledge:errors.append(f'Knowledge eagerly loads {heavy}')
+ comp=(root/'assets/cyberdeck-ui/components-v2.js').read_text(encoding='utf-8') if (root/'assets/cyberdeck-ui/components-v2.js').is_file() else ''
+ if 'CYBERDECK_OPTIMIZED_SCOPED_ACTIVE_STATE_V1_BEGIN' not in comp:errors.append('scoped active-state observer marker missing')
+ if re.search(r'observe\(document\.documentElement,\{[^}]*attributes:true',comp):errors.append('document-wide attribute observer remains')
+ med=(root/'medical/index.html').read_text(encoding='utf-8') if (root/'medical/index.html').is_file() else ''
+ if med.count('role="tab"')!=5 or med.count('role="tabpanel"')!=5:errors.append('Medical tab/tabpanel contract is incomplete')
+ if med.count('aria-selected="true"')!=1:errors.append('Medical initial selected tab count is not one')
+ medjs=(root/'medical/assets/medical-v20.js').read_text(encoding='utf-8') if (root/'medical/assets/medical-v20.js').is_file() else ''
+ if 'cyberdeckTabChanged' not in medjs or "panel.hidden=!on" not in medjs:errors.append('Medical tab state synchronization missing')
+ for rel in LEGACY:
+  if (root/rel).exists():errors.append(f'superseded asset still active in web root: {rel}')
+ for p in root.rglob('*'):
+  if not p.is_file() or p.suffix.lower() not in ('.html','.js','.css','.json'):continue
+  try:text=p.read_text(encoding='utf-8')
+  except UnicodeDecodeError:continue
+  for rel in LEGACY:
+   if '/'+rel in text:errors.append(f'{p.relative_to(root)} references archived asset {rel}')
+ # Manifest verifier is authoritative for the complete set and hashes.
+ tool=manifest_tool or pathlib.Path('/usr/local/bin/cyberdeck-web-manifest-v3')
+ if pathlib.Path(tool).is_file():
+  r=subprocess.run([sys.executable,str(tool),'verify',str(root)],text=True,capture_output=True)
+  if r.returncode:errors.append('manifest verification failed: '+(r.stderr.strip() or r.stdout.strip()))
+ else:warnings.append('manifest tool not found; complete manifest verification skipped')
+ return errors,warnings,{'pages':len(pages),'headers':len(headers),'references':refs_checked,'cache_versions':cache_checked}
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('root');ap.add_argument('--manifest-tool');ap.add_argument('--json',action='store_true');a=ap.parse_args()
+ root=pathlib.Path(a.root).resolve();errors,warnings,stats=validate(root,a.manifest_tool)
+ result={'ok':not errors,'version':VERSION,'stats':stats,'warnings':warnings,'errors':errors}
+ if a.json:print(json.dumps(result,indent=2))
+ else:
+  for x in warnings:print('WARN ',x)
+  for x in errors:print('FAIL ',x)
+  if not errors:print(f'Web validation passed: {stats["pages"]} HTML pages, {stats["headers"]} canonical headers, {stats["cache_versions"]} content-versioned assets.')
+ sys.exit(1 if errors else 0)
+if __name__=='__main__':main()

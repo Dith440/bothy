@@ -1,0 +1,58 @@
+{
+  "i2c_bus": 1,
+  "sample_count": 20,
+  "sample_delay_ms": 25,
+  "daemon_interval_seconds": 2.0,
+  "state_max_age_seconds": 8.0,
+  "channels": {
+    "charge": {
+      "address": "0x40",
+      "label": "Battery charge path",
+      "shunt_ohms": 0.009,
+      "zero_offset_mv": -0.229,
+      "deadband_amps": 0.08
+    },
+    "output": {
+      "address": "0x41",
+      "label": "5V output",
+      "shunt_ohms": 0.0045,
+      "zero_offset_mv": 0.0,
+      "deadband_amps": 0.05
+    },
+    "discharge": {
+      "address": "0x44",
+      "label": "Battery discharge path",
+      "shunt_ohms": 0.009,
+      "zero_offset_mv": 0.0,
+      "deadband_amps": 0.05
+    }
+  },
+  "battery": {
+    "model": "2x Samsung INR21700-53G, 1S2P",
+    "parallel_cells": 2,
+    "minimum_capacity_ah_per_cell": 5.14,
+    "rated_pack_capacity_ah": 10.28,
+    "nominal_voltage": 3.63,
+    "standard_full_voltage": 4.2,
+    "board_cutoff_voltage": 2.7,
+    "soc_curve": [
+      [2.7, 0.0],
+      [3.0, 1.0],
+      [3.2, 3.0],
+      [3.35, 7.0],
+      [3.45, 12.0],
+      [3.55, 20.0],
+      [3.65, 35.0],
+      [3.72, 50.0],
+      [3.8, 65.0],
+      [3.9, 78.0],
+      [4.0, 88.0],
+      [4.1, 96.0],
+      [4.2, 100.0]
+    ]
+  },
+  "calibration": {
+    "status": "photo-derived-provisional",
+    "note": "R009 (9 milliohm) shunts inferred from the supplied PCB photo; the 5V output uses two equal shunts in parallel (4.5 milliohm effective)."
+  }
+}

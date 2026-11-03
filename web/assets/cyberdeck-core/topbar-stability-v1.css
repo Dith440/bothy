@@ -1,0 +1,165 @@
+/* CYBERDECK_TOPBAR_STABILITY_V1_1_0_CSS */
+
+/*
+ * Persistent topbar shell for the multipage Cyberdeck UI.
+ * Every page contains the final header in its HTML. Cross-document navigation
+ * keeps the old document visible until the new one is ready, then switches
+ * instantly. Only the content region is covered while page scripts and fonts
+ * settle; the header is never hidden, blurred, scaled, or rebuilt.
+ */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Do not animate or scale the page root. This prevents the Settings page from
+ * interpolating from the geometry of the previous page. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
+  mix-blend-mode: normal !important;
+}
+
+html[data-cd-persistent-topbar="1"] #cf-header {
+  view-transition-name: cyberdeck-persistent-topbar;
+}
+
+::view-transition-group(cyberdeck-persistent-topbar),
+::view-transition-image-pair(cyberdeck-persistent-topbar),
+::view-transition-old(cyberdeck-persistent-topbar),
+::view-transition-new(cyberdeck-persistent-topbar) {
+  animation: none !important;
+  mix-blend-mode: normal !important;
+}
+
+html[data-cd-persistent-topbar="1"] body > #cf-header,
+html[data-cd-persistent-topbar="1"] body > .cf-header,
+html[data-cd-persistent-topbar="1"] body.knowledge-hub-page > #cf-header {
+  position: sticky !important;
+  top: env(safe-area-inset-top, 0px) !important;
+  z-index: 2147483000 !important;
+  flex: 0 0 var(--cf-header-h, 70px) !important;
+  width: 100% !important;
+  min-height: var(--cf-header-h, 70px) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  transform: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(4, 15, 18, .985) !important;
+  isolation: isolate;
+}
+
+/* Keep all topbar geometry fixed while the document below it is booting. */
+html[data-cd-page-boot="loading"] #cf-header,
+html[data-cd-page-boot="loading"] #cf-header *,
+html[data-cd-page-boot="loading"] #cf-header *::before,
+html[data-cd-page-boot="loading"] #cf-header *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+#cf-header[data-cd-topbar-static="1"] .cf-nav,
+#cf-header[data-cd-topbar-static="1"] .cf-nav > *,
+#cf-header[data-cd-topbar-static="1"] .cf-brand,
+#cf-header[data-cd-topbar-static="1"] .cf-spacer,
+#cf-header[data-cd-topbar-static="1"] .cf-lang,
+#cf-header[data-cd-topbar-static="1"] .cf-gear,
+#cf-header[data-cd-topbar-static="1"] .cf-status {
+  flex-shrink: 0;
+}
+
+/* Reserve the exact UPS width before its JavaScript hydrates the pre-rendered
+ * battery control. This prevents the right side of the topbar from shifting. */
+#cf-header .cd-ups-v3-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 148px;
+  width: 148px;
+  min-width: 148px;
+  height: 38px;
+  min-height: 38px;
+  box-sizing: border-box;
+}
+
+#cf-header .cd-ups-v3-slot > #cd-ups-v3-button {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Opaque page boot surface. It starts below the header, so the complete topbar
+ * remains visible and usable while each page initializes behind it. */
+#cdPersistentPageBoot {
+  display: none;
+  position: fixed;
+  inset: calc(var(--cf-header-h, 70px) + env(safe-area-inset-top, 0px)) 0 0;
+  z-index: 2147482000;
+  background: #061113;
+  opacity: 1;
+  visibility: visible;
+  filter: none;
+  transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+html[data-cd-page-boot="loading"] #cdPersistentPageBoot {
+  display: block !important;
+}
+
+html[data-cd-page-boot="loading"] body > :not(#cf-header):not(.cf-header):not(#cdPersistentPageBoot):not(.cd-ui-skip-link) {
+  visibility: hidden !important;
+}
+
+html[data-cd-page-boot="loading"] #cdPersistentPageBoot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(104, 229, 197, .78), transparent);
+  animation: cd-persistent-topbar-load 1.15s ease-in-out infinite;
+}
+
+html[data-cd-page-boot="ready"] #cdPersistentPageBoot {
+  display: none !important;
+}
+
+@keyframes cd-persistent-topbar-load {
+  0% { transform: translateX(-120%); opacity: .12; }
+  45% { opacity: .85; }
+  100% { transform: translateX(460%); opacity: .12; }
+}
+
+@media (max-width: 1180px) {
+  #cf-header .cd-ups-v3-slot {
+    flex-basis: 88px;
+    width: 88px;
+    min-width: 88px;
+  }
+}
+
+@media (max-width: 760px) {
+  #cf-header .cd-ups-v3-slot {
+    flex-basis: 76px;
+    width: 76px;
+    min-width: 76px;
+    height: 35px;
+    min-height: 35px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-cd-page-boot="loading"] #cdPersistentPageBoot::before {
+    animation: none !important;
+    width: 100%;
+    opacity: .35;
+  }
+}

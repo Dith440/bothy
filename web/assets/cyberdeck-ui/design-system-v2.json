@@ -1,0 +1,97 @@
+{
+  "name": "Cyberdeck shared interface",
+  "version": "4.0.0",
+  "release": "cyberdeck-design-20260928-1",
+  "principles": [
+    "one canonical header",
+    "one component language",
+    "low visual noise",
+    "touch friendly controls",
+    "deep black first",
+    "semantic colors stay meaningful",
+    "phone access without a second header",
+    "no protected data changes",
+    "one shared application sidebar"
+  ],
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "controlHeight": 46,
+  "touchControlHeight": 46,
+  "headerHeight": 72,
+  "mobileHeaderHeight": 64,
+  "mobileBreakpoint": 1199,
+  "viewports": [
+    "390x844",
+    "800x1280",
+    "1024x600",
+    "1280x800"
+  ],
+  "sidebar": {
+    "version": "4.0.0",
+    "reference": "current Settings and Field Tools sidebar",
+    "delivery": "shared runtime decoration; current application HTML remains untouched",
+    "desktopWidth": "218px for every sidebar; 190px at 821-900px",
+    "itemHeight": 39,
+    "radius": 18,
+    "spacing": "12px page gap; 5px navigation gap",
+    "mobile": "horizontal navigation rail below 821px; Notes remains a content list",
+    "applications": [
+      "settings",
+      "notes",
+      "tools",
+      "transfer",
+      "knowledge",
+      "media",
+      "vault"
+    ],
+    "contentMode": "same shell, header, search and footer language; Notes keeps its scrollable note list"
+  },
+  "optimization": {
+    "compiledCss": "v3 minified shared bundles",
+    "cachePolicy": "content-addressed local asset query versions",
+    "knowledgeOptionalModules": "lazy-loaded media and editor",
+    "mapAssets": "external cached CSS and JavaScript",
+    "manifestSchema": 3,
+    "headerTemplate": "/assets/case-ui/header.html"
+  },
+  "header": {
+    "version": "4",
+    "layout": "primary-v1",
+    "primary": [
+      "home",
+      "ask",
+      "medical",
+      "maps",
+      "knowledge",
+      "mesh",
+      "kiwix"
+    ],
+    "utilities": [
+      "ops",
+      "translate",
+      "media",
+      "gaming",
+      "vault",
+      "tools",
+      "transfer",
+      "terminal",
+      "webbrowser"
+    ],
+    "template": "/assets/case-ui/header.html"
+  },
+  "presentationSource": "/assets/case-ui/design.css",
+  "palette": {
+    "page": "#111516",
+    "panel": "#1a2022",
+    "text": "#edf2ef",
+    "muted": "#aebbbd",
+    "accent": "#8ed8ba"
+  }
+}

@@ -1,0 +1,1217 @@
+#!/usr/bin/env python3
+"""Cyberdeck Media Vault API.
+
+Small, dependency-free media index and range-capable file server for a Raspberry Pi.
+The service is intentionally read-only with respect to the configured media root.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hashlib
+import html
+import json
+import logging
+import mimetypes
+import os
+import queue
+import re
+import shutil
+import sqlite3
+import subprocess
+import threading
+import time
+import urllib.parse
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Iterable
+
+APP_VERSION = "1.0.0"
+DEFAULT_CONFIG = "/etc/cyberdeck-media/config.json"
+LOG = logging.getLogger("cyberdeck-media")
+
+VIDEO_EXTS = {".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi", ".ts", ".m2ts", ".mts", ".mpg", ".mpeg"}
+AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac"}
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif"}
+SUBTITLE_EXTS = {".vtt", ".srt"}
+DIRECT_PLAY_EXTS = {".mp4", ".m4v", ".mov", ".webm", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+SKIP_DIRS = {".git", ".trash", ".trashes", "@eadir", "lost+found", "system volume information", "$recycle.bin"}
+CATEGORY_DIRS = {
+    "movie": {"movie", "movies", "film", "films", "filme"},
+    "series": {"series", "tv", "shows", "show", "serien"},
+    "photo": {"photo", "photos", "picture", "pictures", "bilder", "images"},
+    "music": {"music", "musik", "audio"},
+    "recording": {"recording", "recordings", "aufnahme", "aufnahmen"},
+}
+ART_NAMES = ("poster", "cover", "folder", "thumb", "thumbnail", "backdrop", "fanart")
+EPISODE_RE = re.compile(r"(?i)(?P<series>.*?)[ ._\-]+s(?P<season>\d{1,2})e(?P<episode>\d{1,3})(?:[ ._\-]+(?P<title>.*))?$")
+YEAR_RE = re.compile(r"(?:^|[ ._\-(])((?:19|20)\d{2})(?:$|[ ._\-)])")
+SEASON_DIR_RE = re.compile(r"(?i)(?:season|staffel)[ ._\-]*(\d{1,2})")
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def safe_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def safe_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def clean_title(raw: str) -> str:
+    value = raw.replace("_", " ").replace(".", " ")
+    value = re.sub(r"\s+", " ", value).strip(" -_")
+    return value or "Untitled"
+
+
+def title_sort_key(title: str) -> str:
+    lowered = title.casefold().strip()
+    for prefix in ("the ", "a ", "an ", "der ", "die ", "das ", "ein ", "eine "):
+        if lowered.startswith(prefix):
+            return lowered[len(prefix):]
+    return lowered
+
+
+def item_id(relpath: str) -> str:
+    return hashlib.sha1(relpath.encode("utf-8", "surrogateescape")).hexdigest()[:20]
+
+
+def series_id(name: str) -> str:
+    return "series-" + hashlib.sha1(name.encode("utf-8", "surrogateescape")).hexdigest()[:16]
+
+
+def format_bytes(value: int) -> str:
+    size = float(max(0, value))
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if size < 1024 or unit == "TB":
+            return f"{size:.0f} {unit}" if unit in {"B", "KB"} else f"{size:.1f} {unit}"
+        size /= 1024
+    return f"{size:.1f} TB"
+
+
+@dataclass(frozen=True)
+class Config:
+    media_root: Path
+    bind: str
+    port: int
+    database: Path
+    artwork_dir: Path
+    scan_interval_minutes: int
+    max_items_per_request: int
+    thumbnail_width: int
+
+    @classmethod
+    def load(cls, path: str) -> "Config":
+        data: dict[str, Any] = {}
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+        except FileNotFoundError:
+            LOG.warning("Config %s does not exist; using defaults", path)
+        return cls(
+            media_root=Path(data.get("media_root", "/data/media")).resolve(),
+            bind=str(data.get("bind", "0.0.0.0")),
+            port=max(1, min(65535, safe_int(data.get("port"), 8097))),
+            database=Path(data.get("database", "/var/lib/cyberdeck-media/media.db")),
+            artwork_dir=Path(data.get("artwork_dir", "/var/lib/cyberdeck-media/artwork")),
+            scan_interval_minutes=max(0, safe_int(data.get("scan_interval_minutes"), 0)),
+            max_items_per_request=max(24, min(2000, safe_int(data.get("max_items_per_request"), 500))),
+            thumbnail_width=max(320, min(1280, safe_int(data.get("thumbnail_width"), 640))),
+        )
+
+
+class MediaVault:
+    def __init__(self, config: Config):
+        self.config = config
+        self.root = config.media_root
+        self.db_path = config.database
+        self.artwork_dir = config.artwork_dir
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.artwork_dir.mkdir(parents=True, exist_ok=True)
+        self.scan_lock = threading.Lock()
+        self.scan_state: dict[str, Any] = {
+            "running": False,
+            "started_at": None,
+            "finished_at": None,
+            "current": "",
+            "seen": 0,
+            "updated": 0,
+            "error": "",
+        }
+        self.thumb_queue: queue.Queue[str] = queue.Queue(maxsize=5000)
+        self.thumb_enqueued: set[str] = set()
+        self.thumb_lock = threading.Lock()
+        self.ffprobe = shutil.which("ffprobe")
+        self.ffmpeg = shutil.which("ffmpeg")
+        self._init_db()
+        threading.Thread(target=self._thumbnail_worker, name="media-thumbnails", daemon=True).start()
+
+    def connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path, timeout=30)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def _init_db(self) -> None:
+        with self.connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS items (
+                    id TEXT PRIMARY KEY,
+                    relpath TEXT NOT NULL UNIQUE,
+                    kind TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    sort_title TEXT NOT NULL,
+                    year INTEGER,
+                    series_title TEXT,
+                    season INTEGER,
+                    episode INTEGER,
+                    episode_title TEXT,
+                    duration REAL DEFAULT 0,
+                    width INTEGER DEFAULT 0,
+                    height INTEGER DEFAULT 0,
+                    video_codec TEXT,
+                    audio_codec TEXT,
+                    container TEXT,
+                    size INTEGER DEFAULT 0,
+                    mtime REAL DEFAULT 0,
+                    art_relpath TEXT,
+                    added_at REAL NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_items_kind ON items(kind);
+                CREATE INDEX IF NOT EXISTS idx_items_series ON items(series_title, season, episode);
+                CREATE INDEX IF NOT EXISTS idx_items_title ON items(sort_title);
+                CREATE TABLE IF NOT EXISTS progress (
+                    item_id TEXT PRIMARY KEY,
+                    position REAL DEFAULT 0,
+                    duration REAL DEFAULT 0,
+                    completed INTEGER DEFAULT 0,
+                    updated_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS favorites (
+                    item_id TEXT PRIMARY KEY,
+                    created_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
+                """
+            )
+            conn.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('schema_version','1')")
+
+    def _under_root(self, path: Path) -> bool:
+        try:
+            return os.path.commonpath((str(self.root), str(path.resolve()))) == str(self.root)
+        except (OSError, ValueError):
+            return False
+
+    def path_for_row(self, row: sqlite3.Row | dict[str, Any]) -> Path:
+        relpath = str(row["relpath"])
+        candidate = (self.root / relpath).resolve()
+        if not self._under_root(candidate):
+            raise ValueError("Path escapes media root")
+        return candidate
+
+    def _kind_from_path(self, relpath: Path) -> str | None:
+        ext = relpath.suffix.lower()
+        parts = [part.casefold() for part in relpath.parts]
+        first = parts[0] if parts else ""
+        category: str | None = None
+        for name, aliases in CATEGORY_DIRS.items():
+            if first in aliases:
+                category = name
+                break
+        if ext in IMAGE_EXTS:
+            return "photo" if category in {None, "photo"} else None
+        if ext in AUDIO_EXTS:
+            return "recording" if category == "recording" else "music"
+        if ext in VIDEO_EXTS:
+            if category == "series":
+                return "episode"
+            if category == "recording":
+                return "recording"
+            return "movie" if category in {None, "movie"} else "movie"
+        return None
+
+    def _parse_names(self, relpath: Path, kind: str) -> dict[str, Any]:
+        stem = relpath.stem
+        title = clean_title(stem)
+        year_match = YEAR_RE.search(stem)
+        year = safe_int(year_match.group(1), 0) if year_match else None
+        series_title = None
+        season = None
+        episode = None
+        episode_title = None
+
+        if kind == "episode":
+            match = EPISODE_RE.match(stem)
+            if match:
+                parsed_series = clean_title(match.group("series"))
+                parsed_episode_title = clean_title(match.group("title") or "")
+                series_title = parsed_series if parsed_series != "Untitled" else None
+                season = safe_int(match.group("season"), 0)
+                episode = safe_int(match.group("episode"), 0)
+                episode_title = parsed_episode_title if parsed_episode_title != "Untitled" else f"Episode {episode}"
+            parts = relpath.parts
+            # Typical layout: series/Show Name/Season 01/file.ext
+            if not series_title and len(parts) >= 3:
+                series_title = clean_title(parts[1])
+            if season is None:
+                for part in reversed(parts[:-1]):
+                    season_match = SEASON_DIR_RE.search(part)
+                    if season_match:
+                        season = safe_int(season_match.group(1), 0)
+                        break
+            if episode is None:
+                simple_episode = re.search(r"(?i)(?:episode|ep|e)[ ._\-]*(\d{1,3})", stem)
+                episode = safe_int(simple_episode.group(1), 0) if simple_episode else 0
+            if not episode_title:
+                episode_title = title
+            title = episode_title
+
+        if kind == "movie" and year_match:
+            title = clean_title(stem[:year_match.start()] or stem)
+
+        if kind in {"photo", "recording"}:
+            # Keep sortable date-like names readable without inventing metadata.
+            title = clean_title(stem)
+
+        return {
+            "title": title,
+            "sort_title": title_sort_key(title),
+            "year": year,
+            "series_title": series_title,
+            "season": season,
+            "episode": episode,
+            "episode_title": episode_title,
+        }
+
+    def _find_art(self, file_path: Path, kind: str) -> str | None:
+        if kind == "photo":
+            return str(file_path.relative_to(self.root))
+        search_dirs: list[Path] = [file_path.parent]
+        if kind == "episode":
+            parent = file_path.parent
+            for _ in range(3):
+                if parent == self.root or not self._under_root(parent):
+                    break
+                search_dirs.append(parent)
+                parent = parent.parent
+        for directory in search_dirs:
+            try:
+                entries = list(directory.iterdir())
+            except (OSError, PermissionError):
+                continue
+            lower_map = {entry.name.casefold(): entry for entry in entries if entry.is_file()}
+            for stem in ART_NAMES:
+                for ext in IMAGE_EXTS:
+                    candidate = lower_map.get(stem + ext)
+                    if candidate and self._under_root(candidate):
+                        return str(candidate.relative_to(self.root))
+        return None
+
+    def _probe(self, file_path: Path) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "duration": 0.0,
+            "width": 0,
+            "height": 0,
+            "video_codec": "",
+            "audio_codec": "",
+            "container": file_path.suffix.lower().lstrip("."),
+            "tag_title": "",
+        }
+        if not self.ffprobe or file_path.suffix.lower() not in VIDEO_EXTS | AUDIO_EXTS | IMAGE_EXTS:
+            return result
+        cmd = [
+            self.ffprobe,
+            "-v", "error",
+            "-show_entries", "format=duration,format_name:format_tags=title:stream=codec_type,codec_name,width,height",
+            "-of", "json",
+            str(file_path),
+        ]
+        try:
+            completed = subprocess.run(cmd, capture_output=True, text=True, timeout=25, check=False)
+            if completed.returncode != 0:
+                return result
+            data = json.loads(completed.stdout or "{}")
+            fmt = data.get("format") or {}
+            result["duration"] = safe_float(fmt.get("duration"), 0.0)
+            # The filename extension is more useful to the UI than ffprobe's generic 'mov' label for MP4.
+            if not result["container"]:
+                result["container"] = str(fmt.get("format_name") or "").split(",", 1)[0]
+            result["tag_title"] = str((fmt.get("tags") or {}).get("title") or "").strip()
+            for stream in data.get("streams") or []:
+                if stream.get("codec_type") == "video" and not result["video_codec"]:
+                    result["video_codec"] = str(stream.get("codec_name") or "")
+                    result["width"] = safe_int(stream.get("width"), 0)
+                    result["height"] = safe_int(stream.get("height"), 0)
+                elif stream.get("codec_type") == "audio" and not result["audio_codec"]:
+                    result["audio_codec"] = str(stream.get("codec_name") or "")
+        except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+            LOG.debug("ffprobe failed for %s", file_path, exc_info=True)
+        return result
+
+    def _iter_media_files(self) -> Iterable[tuple[Path, Path, str]]:
+        if not self.root.is_dir():
+            return
+        for current, dirs, files in os.walk(self.root, followlinks=False):
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d.casefold() not in SKIP_DIRS]
+            current_path = Path(current)
+            for filename in files:
+                if filename.startswith("."):
+                    continue
+                path = current_path / filename
+                try:
+                    relpath = path.relative_to(self.root)
+                except ValueError:
+                    continue
+                kind = self._kind_from_path(relpath)
+                if kind:
+                    yield path, relpath, kind
+
+    def scan_async(self, reason: str = "manual") -> bool:
+        if self.scan_state.get("running"):
+            return False
+        thread = threading.Thread(target=self.scan, kwargs={"reason": reason}, name="media-scan", daemon=True)
+        thread.start()
+        return True
+
+    def scan(self, reason: str = "manual") -> None:
+        if not self.scan_lock.acquire(blocking=False):
+            return
+        self.scan_state.update({
+            "running": True,
+            "started_at": utc_now(),
+            "finished_at": None,
+            "current": "",
+            "seen": 0,
+            "updated": 0,
+            "error": "",
+            "reason": reason,
+        })
+        started = time.time()
+        seen_ids: set[str] = set()
+        try:
+            if not self.root.is_dir():
+                raise FileNotFoundError(f"Media root not found: {self.root}")
+            with self.connect() as conn:
+                existing = {
+                    row["relpath"]: row
+                    for row in conn.execute("SELECT id,relpath,size,mtime FROM items")
+                }
+                now = time.time()
+                for path, relpath, kind in self._iter_media_files():
+                    rel = relpath.as_posix()
+                    self.scan_state["current"] = rel
+                    self.scan_state["seen"] += 1
+                    try:
+                        stat = path.stat()
+                    except (OSError, PermissionError):
+                        continue
+                    ident = item_id(rel)
+                    seen_ids.add(ident)
+                    old = existing.get(rel)
+                    unchanged = old and safe_int(old["size"]) == stat.st_size and abs(safe_float(old["mtime"]) - stat.st_mtime) < 0.001
+                    if unchanged:
+                        continue
+                    naming = self._parse_names(relpath, kind)
+                    probe = self._probe(path)
+                    if probe.get("tag_title") and kind not in {"episode", "photo"}:
+                        naming["title"] = clean_title(str(probe["tag_title"]))
+                        naming["sort_title"] = title_sort_key(naming["title"])
+                    art_relpath = self._find_art(path, kind)
+                    conn.execute(
+                        """
+                        INSERT INTO items(
+                            id,relpath,kind,title,sort_title,year,series_title,season,episode,episode_title,
+                            duration,width,height,video_codec,audio_codec,container,size,mtime,art_relpath,added_at,updated_at
+                        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                        ON CONFLICT(id) DO UPDATE SET
+                            relpath=excluded.relpath,kind=excluded.kind,title=excluded.title,sort_title=excluded.sort_title,
+                            year=excluded.year,series_title=excluded.series_title,season=excluded.season,
+                            episode=excluded.episode,episode_title=excluded.episode_title,duration=excluded.duration,
+                            width=excluded.width,height=excluded.height,video_codec=excluded.video_codec,
+                            audio_codec=excluded.audio_codec,container=excluded.container,size=excluded.size,
+                            mtime=excluded.mtime,art_relpath=excluded.art_relpath,updated_at=excluded.updated_at
+                        """,
+                        (
+                            ident, rel, kind, naming["title"], naming["sort_title"], naming["year"],
+                            naming["series_title"], naming["season"], naming["episode"], naming["episode_title"],
+                            probe["duration"], probe["width"], probe["height"], probe["video_codec"],
+                            probe["audio_codec"], probe["container"], stat.st_size, stat.st_mtime,
+                            art_relpath, now, now,
+                        ),
+                    )
+                    self.scan_state["updated"] += 1
+                    self.queue_thumbnail(ident)
+                    if self.scan_state["seen"] % 50 == 0:
+                        conn.commit()
+                if seen_ids:
+                    placeholders = ",".join("?" for _ in seen_ids)
+                    conn.execute(f"DELETE FROM items WHERE id NOT IN ({placeholders})", tuple(seen_ids))
+                else:
+                    conn.execute("DELETE FROM items")
+                conn.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('last_scan',?)", (utc_now(),))
+                conn.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('last_scan_reason',?)", (reason,))
+                conn.commit()
+        except Exception as exc:  # keep the service alive and expose a useful status
+            LOG.exception("Library scan failed")
+            self.scan_state["error"] = str(exc)
+        finally:
+            self.scan_state["running"] = False
+            self.scan_state["current"] = ""
+            self.scan_state["finished_at"] = utc_now()
+            self.scan_state["elapsed_seconds"] = round(time.time() - started, 2)
+            self.scan_lock.release()
+
+    def queue_thumbnail(self, ident: str) -> None:
+        if not self.ffmpeg:
+            return
+        cache = self.artwork_dir / f"{ident}.jpg"
+        if cache.exists():
+            return
+        with self.thumb_lock:
+            if ident in self.thumb_enqueued:
+                return
+            self.thumb_enqueued.add(ident)
+        try:
+            self.thumb_queue.put_nowait(ident)
+        except queue.Full:
+            with self.thumb_lock:
+                self.thumb_enqueued.discard(ident)
+
+    def _thumbnail_worker(self) -> None:
+        while True:
+            ident = self.thumb_queue.get()
+            try:
+                self._create_thumbnail(ident)
+            except Exception:
+                LOG.debug("Thumbnail generation failed for %s", ident, exc_info=True)
+            finally:
+                with self.thumb_lock:
+                    self.thumb_enqueued.discard(ident)
+                self.thumb_queue.task_done()
+
+    def _create_thumbnail(self, ident: str) -> None:
+        if not self.ffmpeg:
+            return
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM items WHERE id=?", (ident,)).fetchone()
+        if not row:
+            return
+        cache = self.artwork_dir / f"{ident}.jpg"
+        if cache.exists():
+            return
+        try:
+            media_path = self.path_for_row(row)
+        except ValueError:
+            return
+        source = media_path
+        if row["art_relpath"]:
+            candidate = (self.root / row["art_relpath"]).resolve()
+            if self._under_root(candidate) and candidate.is_file():
+                source = candidate
+        ext = source.suffix.lower()
+        temp = cache.with_suffix(".tmp.jpg")
+        scale = f"scale='min({self.config.thumbnail_width},iw)':-2"
+        cmd = [self.ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-threads", "1"]
+        if ext in VIDEO_EXTS:
+            duration = safe_float(row["duration"], 0.0)
+            seek = min(max(3.0, duration * 0.08), max(3.0, duration - 1.0)) if duration else 4.0
+            cmd += ["-ss", f"{seek:.2f}", "-i", str(source), "-frames:v", "1"]
+        else:
+            cmd += ["-i", str(source), "-frames:v", "1"]
+        cmd += ["-vf", scale, "-q:v", "4", "-y", str(temp)]
+        completed = subprocess.run(cmd, capture_output=True, timeout=40, check=False)
+        if completed.returncode == 0 and temp.exists() and temp.stat().st_size > 0:
+            temp.replace(cache)
+        else:
+            with contextlib.suppress(FileNotFoundError):
+                temp.unlink()
+
+    def _mount_info(self) -> dict[str, str]:
+        root = str(self.root)
+        best: tuple[int, str, str] = (0, "", "")
+        try:
+            with open("/proc/self/mounts", "r", encoding="utf-8") as handle:
+                for line in handle:
+                    parts = line.split()
+                    if len(parts) < 3:
+                        continue
+                    device, mountpoint, fs_type = parts[:3]
+                    mountpoint = mountpoint.replace("\\040", " ")
+                    if root == mountpoint or root.startswith(mountpoint.rstrip("/") + "/"):
+                        if len(mountpoint) > best[0]:
+                            best = (len(mountpoint), device, fs_type)
+        except OSError:
+            pass
+        return {"device": best[1] or "--", "filesystem": best[2] or "--"}
+
+    def status(self) -> dict[str, Any]:
+        counts = {"movie": 0, "episode": 0, "photo": 0, "music": 0, "recording": 0, "series": 0, "total": 0}
+        last_scan = None
+        with self.connect() as conn:
+            for row in conn.execute("SELECT kind,COUNT(*) AS n FROM items GROUP BY kind"):
+                counts[row["kind"]] = safe_int(row["n"])
+                counts["total"] += safe_int(row["n"])
+            row = conn.execute("SELECT COUNT(DISTINCT series_title) AS n FROM items WHERE kind='episode' AND series_title IS NOT NULL").fetchone()
+            counts["series"] = safe_int(row["n"] if row else 0)
+            meta = conn.execute("SELECT value FROM meta WHERE key='last_scan'").fetchone()
+            last_scan = meta["value"] if meta else None
+        storage: dict[str, Any] = {"total": 0, "used": 0, "free": 0, "percent": 0, "free_display": "--"}
+        if self.root.exists():
+            try:
+                usage = shutil.disk_usage(self.root)
+                storage = {
+                    "total": usage.total,
+                    "used": usage.used,
+                    "free": usage.free,
+                    "percent": round((usage.used / usage.total) * 100) if usage.total else 0,
+                    "free_display": format_bytes(usage.free),
+                    "total_display": format_bytes(usage.total),
+                }
+            except OSError:
+                pass
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "service": "online",
+            "media_root": str(self.root),
+            "root_exists": self.root.is_dir(),
+            "root_readable": os.access(self.root, os.R_OK | os.X_OK) if self.root.exists() else False,
+            "read_only": True,
+            "counts": counts,
+            "storage": storage,
+            "mount": self._mount_info(),
+            "last_scan": last_scan,
+            "scan": dict(self.scan_state),
+            "ffprobe": bool(self.ffprobe),
+            "ffmpeg": bool(self.ffmpeg),
+            "time": utc_now(),
+        }
+
+    def _row_to_item(self, row: sqlite3.Row) -> dict[str, Any]:
+        ext = Path(row["relpath"]).suffix.lower()
+        progress_position = safe_float(row["progress_position"] if "progress_position" in row.keys() else 0.0)
+        progress_duration = safe_float(row["progress_duration"] if "progress_duration" in row.keys() else 0.0)
+        duration = safe_float(row["duration"])
+        denominator = progress_duration or duration
+        progress_percent = min(100, round((progress_position / denominator) * 100, 1)) if denominator > 0 else 0
+        return {
+            "id": row["id"],
+            "kind": row["kind"],
+            "title": row["title"],
+            "year": row["year"],
+            "series_title": row["series_title"],
+            "season": row["season"],
+            "episode": row["episode"],
+            "episode_title": row["episode_title"],
+            "duration": duration,
+            "width": safe_int(row["width"]),
+            "height": safe_int(row["height"]),
+            "video_codec": row["video_codec"] or "",
+            "audio_codec": row["audio_codec"] or "",
+            "container": row["container"] or ext.lstrip("."),
+            "size": safe_int(row["size"]),
+            "size_display": format_bytes(safe_int(row["size"])),
+            "mtime": safe_float(row["mtime"]),
+            "favorite": bool(row["favorite"] if "favorite" in row.keys() else 0),
+            "progress": {
+                "position": progress_position,
+                "duration": denominator,
+                "percent": progress_percent,
+                "completed": bool(row["progress_completed"] if "progress_completed" in row.keys() else 0),
+            },
+            "direct_play": ext in DIRECT_PLAY_EXTS,
+            "file_url": f"/api/file/{row['id']}",
+            "art_url": f"/api/art/{row['id']}",
+        }
+
+    def _base_select(self) -> str:
+        return """
+            SELECT i.*,
+                   CASE WHEN f.item_id IS NULL THEN 0 ELSE 1 END AS favorite,
+                   COALESCE(p.position,0) AS progress_position,
+                   COALESCE(p.duration,0) AS progress_duration,
+                   COALESCE(p.completed,0) AS progress_completed,
+                   COALESCE(p.updated_at,0) AS progress_updated
+            FROM items i
+            LEFT JOIN favorites f ON f.item_id=i.id
+            LEFT JOIN progress p ON p.item_id=i.id
+        """
+
+    def list_items(self, kind: str, query: str, limit: int, offset: int, favorites_only: bool = False) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if kind and kind not in {"all", "series"}:
+            clauses.append("i.kind=?")
+            params.append(kind)
+        if query:
+            clauses.append("(i.title LIKE ? OR i.series_title LIKE ? OR i.relpath LIKE ?)")
+            pattern = f"%{query}%"
+            params.extend([pattern, pattern, pattern])
+        if favorites_only:
+            clauses.append("f.item_id IS NOT NULL")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        sql = self._base_select() + where + " ORDER BY i.mtime DESC, i.sort_title LIMIT ? OFFSET ?"
+        params.extend([limit, offset])
+        with self.connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        return [self._row_to_item(row) for row in rows]
+
+    def list_series(self, query: str, limit: int, offset: int) -> list[dict[str, Any]]:
+        params: list[Any] = []
+        where = "WHERE i.kind='episode' AND i.series_title IS NOT NULL AND i.series_title<>''"
+        if query:
+            where += " AND (i.series_title LIKE ? OR i.title LIKE ?)"
+            pattern = f"%{query}%"
+            params.extend([pattern, pattern])
+        sql = f"""
+            SELECT i.series_title,
+                   COUNT(*) AS episode_count,
+                   COUNT(DISTINCT COALESCE(i.season,0)) AS season_count,
+                   MAX(i.mtime) AS mtime,
+                   MIN(i.year) AS year,
+                   (SELECT i2.id FROM items i2 WHERE i2.series_title=i.series_title ORDER BY CASE WHEN i2.art_relpath IS NOT NULL THEN 0 ELSE 1 END, i2.season, i2.episode LIMIT 1) AS art_item_id,
+                   SUM(CASE WHEN p.completed=1 THEN 1 ELSE 0 END) AS completed_count
+            FROM items i
+            LEFT JOIN progress p ON p.item_id=i.id
+            {where}
+            GROUP BY i.series_title
+            ORDER BY mtime DESC, i.series_title
+            LIMIT ? OFFSET ?
+        """
+        params.extend([limit, offset])
+        with self.connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        result: list[dict[str, Any]] = []
+        for row in rows:
+            episode_count = safe_int(row["episode_count"])
+            completed = safe_int(row["completed_count"])
+            result.append({
+                "id": series_id(row["series_title"]),
+                "kind": "series",
+                "title": row["series_title"],
+                "series_title": row["series_title"],
+                "year": row["year"],
+                "episode_count": episode_count,
+                "season_count": safe_int(row["season_count"]),
+                "mtime": safe_float(row["mtime"]),
+                "progress": {
+                    "position": completed,
+                    "duration": episode_count,
+                    "percent": round((completed / episode_count) * 100, 1) if episode_count else 0,
+                    "completed": episode_count > 0 and completed >= episode_count,
+                },
+                "art_url": f"/api/art/{row['art_item_id']}" if row["art_item_id"] else "",
+            })
+        return result
+
+    def mixed_items(self, query: str, limit: int) -> list[dict[str, Any]]:
+        # A deliberately compact mixed dashboard: one card per series plus non-episode media.
+        clauses = ["i.kind<>'episode'"]
+        params: list[Any] = []
+        if query:
+            clauses.append("(i.title LIKE ? OR i.relpath LIKE ?)")
+            pattern = f"%{query}%"
+            params.extend([pattern, pattern])
+        sql = self._base_select() + " WHERE " + " AND ".join(clauses) + " ORDER BY i.mtime DESC, i.sort_title LIMIT ?"
+        params.append(limit)
+        with self.connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        regular = [self._row_to_item(row) for row in rows]
+        series = self.list_series(query, limit, 0)
+        combined = regular + series
+        combined.sort(key=lambda item: (safe_float(item.get("mtime")), str(item.get("title", ""))), reverse=True)
+        return combined[:limit]
+
+    def item_detail(self, ident: str) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            row = conn.execute(self._base_select() + " WHERE i.id=?", (ident,)).fetchone()
+        if not row:
+            return None
+        item = self._row_to_item(row)
+        item["subtitles"] = self.subtitle_tracks(row)
+        item["relpath"] = row["relpath"]
+        return item
+
+    def series_detail(self, name: str) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            rows = conn.execute(
+                self._base_select() + " WHERE i.kind='episode' AND i.series_title=? ORDER BY COALESCE(i.season,0), COALESCE(i.episode,0), i.sort_title",
+                (name,),
+            ).fetchall()
+        if not rows:
+            return None
+        episodes = [self._row_to_item(row) for row in rows]
+        seasons: dict[str, list[dict[str, Any]]] = {}
+        for episode in episodes:
+            key = str(episode.get("season") or 0)
+            seasons.setdefault(key, []).append(episode)
+        return {
+            "id": series_id(name),
+            "kind": "series",
+            "title": name,
+            "episode_count": len(episodes),
+            "season_count": len(seasons),
+            "art_url": episodes[0].get("art_url", ""),
+            "seasons": seasons,
+        }
+
+    def continue_items(self, limit: int = 12) -> list[dict[str, Any]]:
+        sql = self._base_select() + """
+            WHERE p.position>5 AND p.completed=0
+            ORDER BY p.updated_at DESC
+            LIMIT ?
+        """
+        with self.connect() as conn:
+            rows = conn.execute(sql, (limit,)).fetchall()
+        return [self._row_to_item(row) for row in rows]
+
+    def subtitle_tracks(self, row: sqlite3.Row) -> list[dict[str, str]]:
+        try:
+            media_path = self.path_for_row(row)
+        except ValueError:
+            return []
+        tracks: list[dict[str, str]] = []
+        try:
+            siblings = list(media_path.parent.iterdir())
+        except OSError:
+            return tracks
+        stem = media_path.stem.casefold()
+        candidates = [p for p in siblings if p.is_file() and p.suffix.lower() in SUBTITLE_EXTS and p.stem.casefold().startswith(stem)]
+        for idx, path in enumerate(sorted(candidates, key=lambda p: p.name.casefold())):
+            suffix = path.stem[len(media_path.stem):].strip(" ._-")
+            label = clean_title(suffix) if suffix else "Subtitles"
+            tracks.append({"label": label, "srclang": self._guess_language(suffix), "url": f"/api/subtitle/{row['id']}/{idx}"})
+        return tracks
+
+    @staticmethod
+    def _guess_language(text: str) -> str:
+        value = text.casefold()
+        if any(token in value for token in ("de", "deu", "ger", "german", "deutsch")):
+            return "de"
+        if any(token in value for token in ("en", "eng", "english")):
+            return "en"
+        return "und"
+
+    def subtitle_file(self, ident: str, index: int) -> tuple[Path, bool] | None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM items WHERE id=?", (ident,)).fetchone()
+        if not row:
+            return None
+        try:
+            media_path = self.path_for_row(row)
+        except ValueError:
+            return None
+        try:
+            siblings = list(media_path.parent.iterdir())
+        except OSError:
+            return None
+        stem = media_path.stem.casefold()
+        candidates = [p for p in siblings if p.is_file() and p.suffix.lower() in SUBTITLE_EXTS and p.stem.casefold().startswith(stem)]
+        candidates.sort(key=lambda p: p.name.casefold())
+        if index < 0 or index >= len(candidates):
+            return None
+        return candidates[index], candidates[index].suffix.lower() == ".srt"
+
+    def update_progress(self, ident: str, position: float, duration: float, completed: bool) -> None:
+        with self.connect() as conn:
+            exists = conn.execute("SELECT 1 FROM items WHERE id=?", (ident,)).fetchone()
+            if not exists:
+                raise KeyError("Unknown media item")
+            conn.execute(
+                """
+                INSERT INTO progress(item_id,position,duration,completed,updated_at) VALUES(?,?,?,?,?)
+                ON CONFLICT(item_id) DO UPDATE SET position=excluded.position,duration=excluded.duration,
+                    completed=excluded.completed,updated_at=excluded.updated_at
+                """,
+                (ident, max(0.0, position), max(0.0, duration), 1 if completed else 0, time.time()),
+            )
+
+    def set_favorite(self, ident: str, enabled: bool) -> None:
+        with self.connect() as conn:
+            exists = conn.execute("SELECT 1 FROM items WHERE id=?", (ident,)).fetchone()
+            if not exists:
+                raise KeyError("Unknown media item")
+            if enabled:
+                conn.execute("INSERT OR REPLACE INTO favorites(item_id,created_at) VALUES(?,?)", (ident, time.time()))
+            else:
+                conn.execute("DELETE FROM favorites WHERE item_id=?", (ident,))
+
+    def row_for_id(self, ident: str) -> sqlite3.Row | None:
+        with self.connect() as conn:
+            return conn.execute("SELECT * FROM items WHERE id=?", (ident,)).fetchone()
+
+    def cached_art(self, ident: str) -> Path | None:
+        path = self.artwork_dir / f"{ident}.jpg"
+        return path if path.is_file() else None
+
+    def source_art(self, row: sqlite3.Row) -> Path | None:
+        if row["art_relpath"]:
+            path = (self.root / row["art_relpath"]).resolve()
+            if self._under_root(path) and path.is_file():
+                return path
+        return None
+
+    def placeholder_svg(self, row: sqlite3.Row) -> bytes:
+        ident = str(row["id"])
+        digest = hashlib.sha1(ident.encode()).digest()
+        hue = 155 + (digest[0] % 38)
+        hue2 = 175 + (digest[1] % 42)
+        title = html.escape(str(row["series_title"] or row["title"] or "MEDIA"))
+        kind = html.escape(str(row["kind"] or "media").upper())
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl({hue} 38% 13%)"/><stop offset="1" stop-color="hsl({hue2} 44% 5%)"/></linearGradient>
+          <radialGradient id="r" cx="20%" cy="0%" r="85%"><stop stop-color="hsla({hue} 80% 60% / .28)"/><stop offset="1" stop-color="hsla({hue} 80% 25% / 0)"/></radialGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="10"/></filter>
+        </defs>
+        <rect width="960" height="540" fill="url(#g)"/><rect width="960" height="540" fill="url(#r)"/>
+        <g opacity=".16" stroke="#68e5c5" fill="none"><path d="M-40 430L220 170l170 170L640 90l350 350" stroke-width="2"/><circle cx="720" cy="150" r="110"/><circle cx="720" cy="150" r="72"/><path d="M0 470h960M0 500h960M80 0v540M160 0v540M800 0v540M880 0v540"/></g>
+        <circle cx="110" cy="92" r="9" fill="#68e5c5" filter="url(#glow)"/><circle cx="110" cy="92" r="6" fill="#68e5c5"/>
+        <text x="140" y="102" fill="#68e5c5" font-family="system-ui,sans-serif" font-size="24" font-weight="800" letter-spacing="5">{kind}</text>
+        <text x="70" y="420" fill="#e5fff6" font-family="system-ui,sans-serif" font-size="52" font-weight="900">{title[:32]}</text>
+        <text x="72" y="466" fill="#9fc5bd" font-family="ui-monospace,monospace" font-size="20" letter-spacing="4">OFFLINE MEDIA VAULT</text>
+        </svg>"""
+        return svg.encode("utf-8")
+
+
+class MediaRequestHandler(BaseHTTPRequestHandler):
+    server_version = "CyberdeckMedia/1.0"
+    protocol_version = "HTTP/1.1"
+
+    @property
+    def vault(self) -> MediaVault:
+        return self.server.vault  # type: ignore[attr-defined]
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        LOG.info("%s - %s", self.address_string(), fmt % args)
+
+    def _cors(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Range")
+        self.send_header("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges")
+
+    def send_json(self, payload: Any, status: int = 200) -> None:
+        body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self._cors()
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_error_json(self, status: int, message: str) -> None:
+        self.send_json({"ok": False, "error": message}, status)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(204)
+        self._cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self._dispatch_get(head_only=True)
+
+    def do_GET(self) -> None:  # noqa: N802
+        self._dispatch_get(head_only=False)
+
+    def _dispatch_get(self, head_only: bool) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path.rstrip("/") or "/"
+        query = urllib.parse.parse_qs(parsed.query)
+        try:
+            if path in {"/", "/health", "/api/status"}:
+                self.send_json(self.vault.status())
+                return
+            if path == "/api/items":
+                kind = (query.get("kind") or ["all"])[0].casefold()
+                text = (query.get("q") or [""])[0].strip()[:200]
+                limit = max(1, min(self.vault.config.max_items_per_request, safe_int((query.get("limit") or [120])[0], 120)))
+                offset = max(0, safe_int((query.get("offset") or [0])[0], 0))
+                if kind == "series":
+                    items = self.vault.list_series(text, limit, offset)
+                elif kind == "all":
+                    items = self.vault.mixed_items(text, limit)
+                elif kind == "favorite":
+                    items = self.vault.list_items("all", text, limit, offset, favorites_only=True)
+                else:
+                    items = self.vault.list_items(kind, text, limit, offset)
+                self.send_json({"ok": True, "items": items, "count": len(items)})
+                return
+            if path == "/api/continue":
+                limit = max(1, min(40, safe_int((query.get("limit") or [12])[0], 12)))
+                items = self.vault.continue_items(limit)
+                self.send_json({"ok": True, "items": items, "count": len(items)})
+                return
+            if path == "/api/series":
+                name = (query.get("name") or [""])[0]
+                detail = self.vault.series_detail(name)
+                if not detail:
+                    self.send_error_json(404, "Series not found")
+                else:
+                    self.send_json({"ok": True, "item": detail})
+                return
+            if path.startswith("/api/item/"):
+                ident = path.rsplit("/", 1)[-1]
+                detail = self.vault.item_detail(ident)
+                if not detail:
+                    self.send_error_json(404, "Media item not found")
+                else:
+                    self.send_json({"ok": True, "item": detail})
+                return
+            if path.startswith("/api/file/"):
+                ident = path.rsplit("/", 1)[-1]
+                row = self.vault.row_for_id(ident)
+                if not row:
+                    self.send_error_json(404, "Media item not found")
+                    return
+                try:
+                    file_path = self.vault.path_for_row(row)
+                except ValueError:
+                    self.send_error_json(403, "Invalid media path")
+                    return
+                self.send_file(file_path, head_only=head_only, allow_range=True)
+                return
+            if path.startswith("/api/art/"):
+                ident = path.rsplit("/", 1)[-1]
+                row = self.vault.row_for_id(ident)
+                if not row:
+                    self.send_error_json(404, "Artwork not found")
+                    return
+                cached = self.vault.cached_art(ident)
+                if cached:
+                    self.send_file(cached, head_only=head_only, allow_range=False, cache_seconds=86400)
+                    return
+                source = self.vault.source_art(row)
+                self.vault.queue_thumbnail(ident)
+                if source:
+                    self.send_file(source, head_only=head_only, allow_range=False, cache_seconds=3600)
+                    return
+                svg = self.vault.placeholder_svg(row)
+                self.send_response(200)
+                self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=300")
+                self.send_header("Content-Length", str(len(svg)))
+                self._cors()
+                self.end_headers()
+                if not head_only:
+                    self.wfile.write(svg)
+                return
+            if path.startswith("/api/subtitle/"):
+                parts = path.split("/")
+                if len(parts) < 5:
+                    self.send_error_json(404, "Subtitle not found")
+                    return
+                ident, index_text = parts[-2], parts[-1]
+                subtitle = self.vault.subtitle_file(ident, safe_int(index_text, -1))
+                if not subtitle:
+                    self.send_error_json(404, "Subtitle not found")
+                    return
+                subtitle_path, convert_srt = subtitle
+                if convert_srt:
+                    self.send_converted_srt(subtitle_path, head_only=head_only)
+                else:
+                    self.send_file(subtitle_path, head_only=head_only, allow_range=False, content_type="text/vtt; charset=utf-8")
+                return
+            self.send_error_json(404, "Not found")
+        except BrokenPipeError:
+            return
+        except Exception as exc:
+            LOG.exception("GET failed for %s", self.path)
+            self.send_error_json(500, str(exc))
+
+    def do_POST(self) -> None:  # noqa: N802
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path.rstrip("/") or "/"
+        try:
+            data = self.read_json_body()
+            if path == "/api/scan":
+                started = self.vault.scan_async("api")
+                self.send_json({"ok": True, "started": started, "scan": dict(self.vault.scan_state)}, 202 if started else 200)
+                return
+            if path == "/api/progress":
+                ident = str(data.get("id") or "")
+                position = safe_float(data.get("position"), 0.0)
+                duration = safe_float(data.get("duration"), 0.0)
+                completed = bool(data.get("completed")) or (duration > 0 and position >= duration * 0.92)
+                self.vault.update_progress(ident, position, duration, completed)
+                self.send_json({"ok": True})
+                return
+            if path == "/api/favorite":
+                ident = str(data.get("id") or "")
+                enabled = bool(data.get("enabled"))
+                self.vault.set_favorite(ident, enabled)
+                self.send_json({"ok": True, "favorite": enabled})
+                return
+            self.send_error_json(404, "Not found")
+        except KeyError as exc:
+            self.send_error_json(404, str(exc))
+        except ValueError as exc:
+            self.send_error_json(400, str(exc))
+        except Exception as exc:
+            LOG.exception("POST failed for %s", self.path)
+            self.send_error_json(500, str(exc))
+
+    def read_json_body(self) -> dict[str, Any]:
+        length = safe_int(self.headers.get("Content-Length"), 0)
+        if length < 0 or length > 1_000_000:
+            raise ValueError("Invalid request size")
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("Invalid JSON") from exc
+        if not isinstance(data, dict):
+            raise ValueError("JSON object required")
+        return data
+
+    def send_file(
+        self,
+        file_path: Path,
+        *,
+        head_only: bool,
+        allow_range: bool,
+        content_type: str | None = None,
+        cache_seconds: int = 0,
+    ) -> None:
+        if not file_path.is_file():
+            self.send_error_json(404, "File not found")
+            return
+        size = file_path.stat().st_size
+        mime = content_type or mimetypes.guess_type(file_path.name)[0] or "application/octet-stream"
+        start, end = 0, max(0, size - 1)
+        status = 200
+        range_header = self.headers.get("Range") if allow_range else None
+        if range_header:
+            match = re.match(r"bytes=(\d*)-(\d*)$", range_header.strip())
+            if not match:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self._cors()
+                self.end_headers()
+                return
+            first, last = match.groups()
+            if first == "" and last:
+                suffix = min(size, safe_int(last, 0))
+                start = max(0, size - suffix)
+            else:
+                start = safe_int(first, 0)
+            if last:
+                end = min(size - 1, safe_int(last, size - 1))
+            if start < 0 or start >= size or end < start:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self._cors()
+                self.end_headers()
+                return
+            status = 206
+        length = max(0, end - start + 1)
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(length))
+        self.send_header("Accept-Ranges", "bytes" if allow_range else "none")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Cache-Control", f"public, max-age={cache_seconds}" if cache_seconds else "no-store")
+        self.send_header("Content-Disposition", f"inline; filename*=UTF-8''{urllib.parse.quote(file_path.name)}")
+        self._cors()
+        self.end_headers()
+        if head_only or length == 0:
+            return
+        with open(file_path, "rb") as handle:
+            handle.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = handle.read(min(512 * 1024, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
+    def send_converted_srt(self, path: Path, *, head_only: bool) -> None:
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+        body = "WEBVTT\n\n" + re.sub(r"(?m)^(\d{2}:\d{2}:\d{2}),(\d{3}) --> (\d{2}:\d{2}:\d{2}),(\d{3})$", r"\1.\2 --> \3.\4", raw)
+        encoded = body.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/vtt; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(encoded)))
+        self._cors()
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(encoded)
+
+
+class MediaHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], vault: MediaVault):
+        self.vault = vault
+        super().__init__(address, handler)
+
+
+def scheduler(vault: MediaVault) -> None:
+    interval = vault.config.scan_interval_minutes
+    if interval <= 0:
+        return
+    while True:
+        time.sleep(interval * 60)
+        vault.scan_async("scheduled")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Cyberdeck Media Vault API")
+    parser.add_argument("--config", default=DEFAULT_CONFIG)
+    parser.add_argument("--scan-only", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args()
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
+    config = Config.load(args.config)
+    vault = MediaVault(config)
+    if args.scan_only:
+        vault.scan("cli")
+        print(json.dumps(vault.status(), ensure_ascii=False, indent=2))
+        return 0 if not vault.scan_state.get("error") else 1
+
+    # Never block service startup on a potentially large library.
+    vault.scan_async("startup")
+    threading.Thread(target=scheduler, args=(vault,), name="media-scheduler", daemon=True).start()
+    server = MediaHTTPServer((config.bind, config.port), MediaRequestHandler, vault)
+    LOG.info("Cyberdeck Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
+    try:
+        server.serve_forever(poll_interval=0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

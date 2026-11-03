@@ -1,0 +1,716 @@
+<!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1 -->
+<!-- CYBERDECK_RELEASE9B_MOBILE_COMPANION_V1 -->
+<!-- CYBERDECK_SETTINGS_FIRST_PAINT_STABILITY_V1 -->
+<!DOCTYPE html>
+<!-- CYBERDECK_RELEASE9A_PROFESSIONAL_UI_V1 -->
+<!-- CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1 -->
+<!-- CYBERDECK_SETTINGS_CONTROL_PLANE_V2 -->
+<!-- CYBERDECK_RELEASE1_STABILIZATION_V1 -->
+<!-- CYBERDECK_RELEASE2A1_LAN_PIN_V1 -->
+<!-- CYBERDECK_RELEASE5B1_SETTINGS_SCROLL_FIX_V1 -->
+<!-- CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1 -->
+<!-- CYBERDECK_RELEASE7A1_OPERATIONS_RADIO_FIX_V1 -->
+<!-- CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1 -->
+<!-- CYBERDECK_RELEASE7C1_WIFI_MANAGE_BUTTON_V1 -->
+<!-- CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1 -->
+<!-- CYBERDECK_BACKUP_CENTER_V1 -->
+<html data-cd-ui="v2" data-settings-boot="loading" lang="en" data-cd-layout-system="v3" data-cd-sidebar-system="v2-1" data-cd-persistent-topbar="1" data-cd-page-boot="loading" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#061113" name="theme-color"/>
+<title>Settings · Cyberdeck</title>
+<script id="cdSettingsEarlyBoot">
+(function(){
+  var root=document.documentElement;
+  root.setAttribute('data-settings-boot','loading');
+  try{
+    var savedLang=localStorage.getItem('cyberdeck.lang');
+    if(savedLang) root.lang=String(savedLang).toLowerCase().indexOf('de')===0?'de':'en';
+  }catch(_){ }
+  window.__cdSettingsBootTimeout=window.setTimeout(function(){
+    if(root.getAttribute('data-settings-boot')==='loading') root.setAttribute('data-settings-boot','timeout');
+  },3000);
+})();
+</script>
+<style id="cdSettingsBootGuard">
+  html[data-settings-boot="loading"] body.settings-page main.settings-shell{visibility:hidden!important}
+  html[data-settings-boot="loading"] body.settings-page *,
+  html[data-settings-boot="loading"] body.settings-page *::before,
+  html[data-settings-boot="loading"] body.settings-page *::after{animation:none!important;transition:none!important}
+</style>
+<script src="/assets/cyberdeck-core/customization-v2.js?v=b2af06a8aa" data-cd-early-appearance="1"></script>
+<!-- CYBERDECK_RELEASE8A_RECOVERY_KIT_V1 -->
+<!-- CYBERDECK_GLOBAL_FIRST_PAINT_V1 -->
+<script src="/assets/cyberdeck-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
+<link href="/assets/cyberdeck-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
+<link href="/assets/cyberdeck-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
+<link href="/settings/assets/settings.css?v=ab90d07f9d" rel="stylesheet"/>
+<link href="/settings/assets/settings-feedback-v2.css?v=288603f878" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=a9123e2978" rel="stylesheet"/>
+<link href="/settings/assets/settings-sidebar-tools-v1.css?v=4fa9370051" rel="stylesheet"/>
+<link href="/settings/assets/settings-control-v2.css?v=ea0e9ec32d" rel="stylesheet"/>
+<link href="/settings/assets/settings-operations-v7.css?v=0aa9a3fdc4" rel="stylesheet"/>
+<link href="/settings/assets/settings-connectivity-v7c.css?v=7f2941032c" rel="stylesheet"/>
+<link href="/settings/assets/settings-backup-v1.css?v=bd8226cba6" rel="stylesheet"/>
+<link href="/settings/assets/settings-input-v1.css?v=2669edacb4" rel="stylesheet"/>
+<link rel="stylesheet" href="/settings/assets/settings-audio-output-v1.css?v=74c98a3ada" data-cyberdeck-audio-output-v1="style"/>
+<link rel="stylesheet" href="/assets/cyberdeck-core/core-tail-v3.min.css?v=6380a7188a">
+  <link rel="stylesheet" href="/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css?v=cc4e785d74" data-cd-ui-bundle="v2">
+  <!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
+  <link rel="stylesheet" href="/assets/cyberdeck-ui/page-rhythm-v1.css?v=c928bb8828" data-cd-settings-first-geometry="page-rhythm-v1">
+  <link rel="stylesheet" href="/assets/cyberdeck-ui/sidebar-system-v2-1.css?v=46f0672c3a" data-cd-settings-first-geometry="sidebar-system-v2-1">
+  <!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
+  <script src="/assets/cyberdeck-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
+  <link rel="manifest" href="/manifest.webmanifest?v=0947ff97e9">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/cyberdeck-ui/icons/cyberdeck-180.png?v=1ec4d96020">
+
+
+
+
+
+<!-- CYBERDECK_SETTINGS_GAMING_NAV_V13_BEGIN -->
+<style id="cyberdeckSettingsGamingNavV13">
+/* CYBERDECK_SETTINGS_GAMING_NAV_V13
+   Settings sidebar matched to Gaming Hub, with pure-white labels and counters.
+   The long selectors intentionally outrank the theme customization rules
+   that otherwise add boxes to every inactive Settings entry. */
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 12px 0 !important;
+  border-top: 0 !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] {
+  appearance: none !important;
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 22px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 39px !important;
+  margin: 0 !important;
+  padding: 7px 9px !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-align: left !important;
+  font-size: .78rem !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  cursor: pointer !important;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target]::before {
+  content: none !important;
+  display: none !important;
+  box-shadow: none !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] > svg {
+  width: 22px !important;
+  height: 22px !important;
+  padding: 2px !important;
+  color: var(--gaming-accent, var(--ui-accent, var(--cf-accent, #63d7c9))) !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5 {
+  min-width: 0 !important;
+  display: block !important;
+}
+
+/* Shared/customized themes may color the label span muted gray. Keep it white. */
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5,
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5 strong {
+  color: #ffffff !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] strong {
+  display: block !important;
+  overflow: hidden !important;
+  color: #ffffff !important;
+  font-size: .78rem !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] small {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-code-v5 {
+  display: inline-block !important;
+  min-width: 25px !important;
+  padding: 3px 6px !important;
+  border: 1px solid var(--gaming-border, var(--ui-border, var(--cf-line, #23474a))) !important;
+  border-radius: 999px !important;
+  background: var(--gaming-control, var(--ui-control, #061113)) !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  font: 700 .65rem/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* This is the crucial rule. It beats the customized-theme selector that
+   assigns --cdts-panel2 and --cdts-line to every inactive Settings button. */
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]) {
+  border-color: transparent !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]):hover {
+  border-color: transparent !important;
+  background: var(--gaming-control, var(--ui-control, #061113)) !important;
+  color: var(--gaming-text, var(--ui-text, var(--cf-text, #e7f2ef))) !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]):focus-visible {
+  border-color: transparent !important;
+  background: var(--gaming-control, var(--ui-control, #061113)) !important;
+  color: var(--gaming-text, var(--ui-text, var(--cf-text, #e7f2ef))) !important;
+  outline: 2px solid var(--gaming-accent, var(--ui-accent, var(--cf-accent, #63d7c9))) !important;
+  outline-offset: 2px !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target].active,
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"] {
+  border-color: color-mix(in srgb, var(--gaming-accent, var(--ui-accent, var(--cf-accent, #63d7c9))) 35%, var(--gaming-border, var(--ui-border, var(--cf-line, #23474a)))) !important;
+  background: var(--gaming-accent-soft, color-mix(in srgb, var(--ui-accent, var(--cf-accent, #63d7c9)) 12%, transparent)) !important;
+  color: var(--gaming-text, var(--ui-text, var(--cf-text, #e7f2ef))) !important;
+  box-shadow: none !important;
+}
+
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target].active::before,
+html body.cyberdeck-final.settings-page.settings-layout-v3-active
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: -1px !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  width: 3px !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: 0 3px 3px 0 !important;
+  background: var(--gaming-accent, var(--ui-accent, var(--cf-accent, #63d7c9))) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body.cyberdeck-final.settings-page.settings-layout-v3-active
+  .settings-sidebar-v3[data-settings-sidebar-tools="1"]
+  nav.settings-nav-v3 > button[data-settings-category-target] {
+    transition: none !important;
+  }
+}
+</style>
+<!-- CYBERDECK_SETTINGS_GAMING_NAV_V13_END -->
+
+
+
+
+
+
+<link rel="stylesheet" href="/assets/cyberdeck-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
+<script defer src="/assets/cyberdeck-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
+
+<link rel="stylesheet" href="/assets/cyberdeck-ups-v3/widget.css?v=c78c0c1908" data-cyberdeck-ups-widget-v3-css="3.3.0">
+<link href="/settings/assets/settings-no-badges-v1.css?v=2b18b4d064" rel="stylesheet" data-cy-settings-no-badges="1"/>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/cyberdeck-ui.css?v=b9b999d8e8" data-cd-ui-styles>
+<script src="/assets/case-ui/cyberdeck-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+</head>
+<body class="cyberdeck-final settings-page settings-layout-v3-active" data-page="settings">
+<header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
+<a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">C/</span><span>Cyberdeck</span></a>
+<nav aria-label="Cyberdeck navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
+<a data-cy-path="/" data-page="home" href="/" data-label-en="Home" data-label-de="Start" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</a>
+<a data-cy-path="/ask/" data-page="ask" href="/ask/" data-label-en="Ask AI" data-label-de="KI fragen">Ask AI</a>
+<a data-cy-path="/medical/" data-page="medical" href="/medical/" data-label-en="Medical" data-label-de="Medizin">Medical</a>
+<a data-cy-path="/maps/viewer.html" data-page="maps" href="/maps/viewer.html" data-label-en="Maps" data-label-de="Karten">Maps</a>
+<a data-cy-path="/knowledge/" data-page="knowledge" href="/knowledge/" data-label-en="Knowledge" data-label-de="Wissen">Knowledge</a>
+<a data-cy-path="/mesh/" data-page="mesh" href="/mesh/" data-label-en="Mesh" data-label-de="Mesh">Mesh</a>
+<a data-cy-path="/kiwix/" data-page="kiwix" href="/kiwix/" data-label-en="Library" data-label-de="Bibliothek">Library</a>
+<details class="cf-apps">
+<summary data-cd-icon="apps"><span data-cd-apps-label="">Apps</span><span aria-hidden="true" class="cf-apps-caret">&#9662;</span></summary>
+<div class="cf-apps-menu" role="menu">
+<a data-cd-icon="notes" data-cy-path="/ops/" data-label-de="Notizen" data-label-en="Notes" data-page="ops" href="/ops/" role="menuitem"><span data-cd-menu-label>Notes</span></a>
+<a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzen" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
+<a data-cd-icon="media" data-cy-path="/media/" data-label-de="Medien" data-label-en="Media" data-page="media" href="/media/" role="menuitem"><span data-cd-menu-label>Media</span></a>
+<a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Spiele" data-label-en="Games" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Gaming</span></a>
+<div aria-hidden="true" class="cf-apps-separator" role="separator"></div>
+<a data-cd-icon="vault" data-cy-path="/vault/" data-label-de="Tresor" data-label-en="Vault" data-page="vault" href="/vault/" role="menuitem"><span data-cd-menu-label>Vault</span></a>
+<a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Werkzeuge" data-label-en="Tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Field tools</span></a>
+<a data-cd-icon="media" data-cy-path="/transfer/" data-label-de="Dateien" data-label-en="Files" data-page="transfer" href="/transfer/" role="menuitem"><span data-cd-menu-label data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">File exchange</span></a>
+<a data-cd-icon="tools" data-cy-path="/terminal/" data-label-de="Terminal" data-label-en="Terminal" data-page="terminal" href="/terminal/" role="menuitem"><span data-cd-menu-label>Terminal</span></a>
+<a data-cd-icon="open" data-cy-path="/webbrowser/" data-label-de="Browser" data-label-en="Browser" data-page="webbrowser" href="/webbrowser/" role="menuitem"><span data-cd-menu-label>Web Browser</span></a>
+</div>
+</details>
+</nav>
+<div class="cf-spacer"></div>
+<div aria-label="Language" class="cf-lang" role="group" data-polish-ui-aria-label-en="Language" data-polish-ui-aria-label-de="Sprache" data-polish-ui-aria-label-source="Language"><button data-lang="en" type="button">EN</button><button data-lang="de" type="button">DE</button></div>
+<a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
+<span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
+<!-- CYBERDECK_UPS_V3_PRERENDER_START -->
+<button id="cd-ups-v3-button" type="button" data-version="3.3.0" data-prerendered="1" data-state="offline" data-external="0" aria-haspopup="dialog" aria-expanded="false" aria-label="UPS battery">
+  <svg class="ups-v3-icon" viewBox="0 0 28 16" aria-hidden="true"><rect class="ups-v3-outline" x="1" y="1" width="23" height="14" rx="3"/><rect class="ups-v3-terminal" x="25" y="5" width="3" height="6" rx="1"/><rect class="ups-v3-fill" x="4" y="4" width="0" height="8" rx="1"/><path class="ups-v3-bolt" d="M14 1 9 9h3l-1 6 6-9h-3z"/></svg>
+  <span class="ups-v3-percent">--%</span><span class="ups-v3-dot" aria-hidden="true"></span><span class="ups-v3-voltage">--.--V</span>
+</button>
+<!-- CYBERDECK_UPS_V3_PRERENDER_END -->
+</span>
+<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+</header>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_START -->
+<div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_END -->
+<main class="settings-shell"><div class="settings-layout-v3" data-settings-static="4" data-cds-shell>
+<aside class="settings-sidebar-v3" data-settings-sidebar-tools="1" data-cds-root data-cds-mode="nav" data-cds-app="settings" data-cd-ui-sidebar="1" data-case-sidebar="1">
+<header data-cds-header data-case-side-head="1"><p class="settings-sidebar-kicker-v3" data-sl4-kicker>SYSTEM CONTROL</p><h1 data-sl4-title data-polish-ui-en="Settings" data-polish-ui-de="Einstellungen" data-polish-ui-source="Settings">Settings</h1><p class="settings-sidebar-intro-v3" data-sl4-intro>Choose a category. Existing controls and behavior stay unchanged.</p></header>
+<nav class="settings-nav-v3" aria-label="Settings categories" data-settings-nav-tools="1" data-cds-nav data-case-side-nav="1">
+<button type="button" data-settings-category-target="overview" class="active" aria-current="page" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong data-polish-ui-en="Overview" data-polish-ui-de="Übersicht" data-polish-ui-source="Overview">Overview</strong><small>Status and shortcuts</small></span></button>
+<button type="button" data-settings-category-target="power" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Power + radios</strong><small>Profiles and connectivity</small></span></button>
+<button type="button" data-settings-category-target="services" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Services</strong><small>Background modules</small></span></button>
+<button type="button" data-settings-category-target="display" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Display</strong><small>Screen and kiosk</small></span></button>
+<!-- CYBERDECK_AUDIO_OUTPUT_V1_NAV_BEGIN -->
+<button type="button" data-settings-category-target="audio" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span class="settings-nav-label-v5"><strong>Audio</strong><small>Output device</small></span></button>
+<!-- CYBERDECK_AUDIO_OUTPUT_V1_NAV_END -->
+<button type="button" data-settings-category-target="appearance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M12 3a9 9 0 1 0 0 18h1.4a2.1 2.1 0 0 0 0-4.2h-1.2a1.8 1.8 0 0 1 0-3.6H15A6 6 0 0 0 15 3z"/><path d="M7.5 9h.01M9.5 6.5h.01M14.5 6.5h.01M17 9h.01"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Appearance</strong><small>Themes and layout</small></span></button>
+<button type="button" data-settings-category-target="input" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"/><path d="M12 3v6M8 13h8M8 17h5"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Input</strong><small>Trackpad speed and scrolling</small></span></button>
+<button type="button" data-settings-category-target="maintenance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M14.7 6.3a4.2 4.2 0 0 0-5.1-5.1L12 3.6 9.6 6 7.2 3.6a4.2 4.2 0 0 0 5.1 5.1L20 16.4a2.5 2.5 0 1 1-3.6 3.6l-7.7-7.7a4.2 4.2 0 0 0-5.1-5.1L6 9.6 3.6 12 1.2 9.6a4.2 4.2 0 0 0 5.1 5.1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Maintenance</strong><small>Safe actions and shutdown</small></span></button>
+<button type="button" data-settings-category-target="operations" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M4 19h16M5 16l4-4 3 3 6-8 1 1"/><circle cx="5" cy="16" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="18" cy="7" r="1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Operations</strong><small>Health and diagnostics</small></span></button>
+<button type="button" data-settings-category-target="backup" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M3 7h18v13H3z"/><path d="M2 3h20v4H2zM9 11h6"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Backup</strong><small>USB backup and restore</small></span></button>
+</nav>
+<footer class="settings-sidebar-foot-v3" data-cds-footer data-case-side-foot="1"><span></span><span id="authSidebarState">Protected controls</span></footer>
+</aside>
+<div class="settings-content-v3">
+<div class="settings-auth-strip" id="settingsAuthStrip"><div><span class="settings-auth-dot"></span><strong id="authState">Checking protection…</strong><small id="authDetail">Same-origin control plane</small></div><button class="cf-btn settings-lock-btn" id="lockSettings" type="button" data-polish-ui-en="Lock" data-polish-ui-de="Sperren" data-polish-ui-source="Lock">Lock</button></div>
+
+<section class="settings-pane-v3 active" data-settings-category="overview" aria-hidden="false">
+<header class="settings-pane-heading-v3"><div><h2 data-polish-ui-en="Overview" data-polish-ui-de="Übersicht" data-polish-ui-source="Overview">Overview</h2><p>Live system information and the most-used actions.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3 single"><section class="cf-hero settings-hero">
+<div class="cf-hero-main"><p class="cf-kicker">System configuration</p><h1 role="heading" aria-level="2" data-polish-ui-en="Settings." data-polish-ui-de="Einstellungen" data-polish-ui-source="Settings.">Settings.</h1><p class="cf-lead" data-polish-ui-en="Protected controls for power, radios, services, display, kiosk, backups and maintenance." data-polish-ui-de="Verwalte Energie, Verbindungen, Anzeige, Darstellung und Sicherungen." data-polish-ui-source="Protected controls for power, radios, services, display, kiosk, backups and maintenance.">Protected controls for power, radios, services, display, kiosk, backups and maintenance.</p><div class="settings-actions"><button type="button" class="cf-btn primary" data-cd-icon="refresh" id="refreshAll" data-polish-ui-en="Refresh status" data-polish-ui-de="Status aktualisieren" data-polish-ui-source="Refresh status">Refresh status</button><button type="button" class="cf-btn" data-cd-icon="home" id="openHome" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</button></div></div>
+<aside class="cf-system"><div class="cf-card-title">Live status</div><div class="cf-status-grid"><div><span data-polish-ui-en="Host" data-polish-ui-de="Gerät" data-polish-ui-source="Host">Host</span><strong id="statusHost">--</strong></div><div><span data-polish-ui-en="CPU temp" data-polish-ui-de="CPU-Temperatur" data-polish-ui-source="CPU temp">CPU temp</span><strong id="statusTemp">--.-°C</strong></div><div><span>Throttle</span><strong id="statusThrottle">--</strong></div><div><span>CPU</span><strong id="statusCpu">--</strong></div><div><span data-polish-ui-en="Storage" data-polish-ui-de="Speicher" data-polish-ui-source="Storage">Storage</span><strong id="statusDisk">--</strong></div></div></aside>
+</section>
+<section class="cf-panel settings-card settings-health-card"><div class="settings-head"><div><p class="cf-kicker">Control plane</p><h2 data-polish-ui-en="Protection + verification" data-polish-ui-de="Schutz und Prüfung" data-polish-ui-source="Protection + verification">Protection + verification</h2></div><span class="settings-pill ok" id="controlPlaneState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div><div class="settings-facts"><div><span>API</span><strong id="apiVersion">--</strong></div><div><span>Last action</span><strong id="lastAction" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</strong></div><div><span>Power drift</span><strong id="powerDrift">--</strong></div><div><span>Backup</span><strong id="backupSummary">--</strong></div></div></section>
+<section class="cf-panel settings-card settings-pin-card" id="settingsLanPinCard"><div class="settings-head"><div><p class="cf-kicker">LAN access</p><h2 data-polish-ui-en="Settings PIN" data-polish-ui-de="Zugriffs-PIN" data-polish-ui-source="Settings PIN">Settings PIN</h2></div><span class="settings-pill" data-polish-ui-en="remote browsers" data-polish-ui-de="Andere Geräte" data-polish-ui-source="remote browsers">remote browsers</span></div><p class="settings-muted" data-polish-ui-en="Change the PIN used to unlock Settings from another device on your local network. The Pi kiosk will still open Settings automatically." data-polish-ui-de="Ändere die PIN für andere Geräte im lokalen Netzwerk. Am Pi bleiben die Einstellungen automatisch zugänglich." data-polish-ui-source="Change the PIN used to unlock Settings from another device on your local network. The Pi kiosk will still open Settings automatically.">Change the PIN used to unlock Settings from another device on your local network. The Pi kiosk will still open Settings automatically.</p><form class="settings-pin-form" id="settingsPinChangeForm"><label class="settings-pin-field" for="settingsCurrentPin"><span data-polish-ui-en="Current PIN" data-polish-ui-de="Aktuelle PIN" data-polish-ui-source="Current PIN">Current PIN</span><input id="settingsCurrentPin" name="currentPin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><label class="settings-pin-field" for="settingsNewPin"><span data-polish-ui-en="New PIN" data-polish-ui-de="Neue PIN" data-polish-ui-source="New PIN">New PIN</span><input id="settingsNewPin" name="newPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><label class="settings-pin-field" for="settingsConfirmPin"><span data-polish-ui-en="Repeat new PIN" data-polish-ui-de="Neue PIN wiederholen" data-polish-ui-source="Repeat new PIN">Repeat new PIN</span><input id="settingsConfirmPin" name="confirmPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><button class="cf-btn primary settings-pin-submit" id="settingsPinChange" type="submit" data-polish-ui-en="Change LAN PIN" data-polish-ui-de="Zugriffs-PIN ändern" data-polish-ui-source="Change LAN PIN">Change LAN PIN</button></form><p class="settings-capability-note settings-pin-result" id="settingsPinChangeState" aria-live="polite" data-polish-ui-en="Use 4–16 digits. Other unlocked LAN browsers will be signed out after the change." data-polish-ui-de="Verwende 4–16 Ziffern. Andere freigegebene Geräte werden nach der Änderung abgemeldet." data-polish-ui-source="Use 4–16 digits. Other unlocked LAN browsers will be signed out after the change.">Use 4–16 digits. Other unlocked LAN browsers will be signed out after the change.</p></section>
+</div>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="power" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Power + radios</h2><p>Performance modes, Wi-Fi and Bluetooth controls.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Power</p><h2>Verified profiles</h2></div><span class="settings-pill" id="powerMode">--</span></div><p class="settings-muted">One authoritative controller applies and verifies service state, CPU governor and frequency limit.</p><div class="button-grid two"><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="cool">Cool mode</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="balanced">Balanced</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="mesh">Mesh only</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="maps">Maps only</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="full">Full mode</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="ai-on">AI on</button></div><div class="button-grid compact"><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="ai-off">AI off</button></div><p class="settings-capability-note" id="powerVerification">Waiting for verified profile state.</p></section>
+<section class="cf-panel settings-card" id="wirelessSettingsCard">
+<div class="settings-head"><div><p class="cf-kicker">Radios</p><h2>Wireless</h2></div><span class="settings-pill" id="wifiState">--</span></div>
+<div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
+<div class="settings-row settings-radio-row-v7c"><span>Bluetooth</span><strong id="btDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="bluetooth-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openBluetoothManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
+<p class="settings-muted warn">Changing Wi-Fi can disconnect this browser. Use Ethernet or the Pi screen when switching networks.</p>
+</section></div>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="services" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Services</h2><p>Start or stop all current Cyberdeck modules.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Services</p><h2>Current service catalog</h2></div><span class="settings-pill">verified systemd</span></div><p class="settings-muted">Critical control services are visible but cannot be stopped from this page.</p><div class="service-list" id="serviceList"><p class="settings-muted">Loading services…</p></div></section></div>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="display" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Display</h2><p>Hardware capability detection, kiosk target and active zoom.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Display</p><h2>Screen + kiosk</h2></div><span class="settings-pill" id="kioskState">kiosk</span></div>
+<div class="settings-capability" id="brightnessCapability"><div><strong>Brightness</strong><span id="brightnessReason">Detecting display backlight…</span></div><span class="settings-pill muted" id="brightnessSupport" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+<div class="range-row" id="brightnessControls"><input aria-label="Brightness" id="brightnessRange" max="100" min="5" step="5" type="range" value="60"/><span id="brightnessValue">--</span><button type="button" class="cf-btn" data-cd-icon="brightness" id="brightnessApply">Apply</button></div>
+<div class="settings-capability" id="screenCapability"><div><strong>Screen power</strong><span id="screenReason">Detecting Wayland output control…</span></div><span class="settings-pill muted" id="screenSupport" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+<div class="button-grid two compact" id="screenControls"><button type="button" class="cf-btn" data-action="screen-off" data-cd-icon="display">Screen off</button><button type="button" class="cf-btn" data-action="screen-on" data-cd-icon="display">Screen on</button></div>
+<div class="settings-kiosk-state"><div><span>Configured</span><strong id="kioskConfigured">--</strong></div><div><span>Active Chromium</span><strong id="kioskActive">--</strong></div><div><span>Restart state</span><strong id="kioskRestartState">--</strong></div></div>
+<label for="kioskTarget">Kiosk target</label><div class="split-row settings-select-only"><select class="cf-select" id="kioskTarget"><option value="home" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</option><option value="ask">Ask AI</option><option value="medical">Medical</option><option value="maps">Maps</option><option value="kiwix">Library / Kiwix</option><option value="mesh">Mesh</option><option value="notes">Field Notes</option><option value="tools">Field Tools</option><option value="translate">Translate</option><option value="media">Media</option><option value="vault">Vault</option><option value="knowledge">Knowledge</option><option value="settings" data-polish-ui-en="Settings" data-polish-ui-de="Einstellungen" data-polish-ui-source="Settings">Settings</option></select></div>
+<label for="kioskZoom">Kiosk zoom</label><div class="split-row"><select class="cf-select" id="kioskZoom"><option value="1.00">100%</option><option value="0.90">90%</option><option value="0.85">85%</option><option value="0.80">80% (project target)</option><option value="0.75">75%</option></select><button type="button" class="cf-btn primary" data-cd-icon="display" id="kioskApply">Apply + restart</button></div><p class="settings-capability-note">Chromium must restart to apply its device scale factor. Only the kiosk browser restarts; the Pi does not reboot.</p>
+</section></div>
+</section>
+
+<!-- CYBERDECK_AUDIO_OUTPUT_V1_PANE_BEGIN -->
+<section class="settings-pane-v3" data-settings-category="audio" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Audio</h2><p>Choose where Cyberdeck audio is played.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card" id="audioOutputCard">
+<div class="settings-head"><div><p class="cf-kicker" id="audioOutputKicker">Audio output</p><h2 id="audioOutputCardTitle">Playback device</h2></div><span class="settings-pill">local</span></div>
+<p class="settings-muted" id="audioOutputCopy">Select the default output used by the Cyberdeck. USB, HDMI, analog and connected Bluetooth outputs appear automatically.</p>
+<div class="settings-audio-output-facts-v1"><div><span id="audioOutputCurrentLabel">Current output</span><strong id="audioOutputCurrent">--</strong></div><div><span id="audioOutputBackendLabel">Audio backend</span><strong id="audioOutputBackend">--</strong></div></div>
+<label for="audioOutputSelect" id="audioOutputLabel">Output</label><div class="settings-audio-output-row-v1"><select class="cf-select" id="audioOutputSelect"><option>Detecting audio outputs…</option></select><button class="cf-btn primary" id="audioOutputApply" type="button">Use output</button></div>
+<div class="button-grid compact"><button class="cf-btn" id="audioOutputRefresh" type="button" data-cd-icon="refresh" data-polish-ui-en="Refresh" data-polish-ui-de="Aktualisieren" data-polish-ui-source="Refresh">Refresh</button></div>
+<p class="settings-capability-note settings-audio-state-v1" id="audioOutputState" data-state="idle" aria-live="polite">Detecting audio outputs…</p><p class="settings-muted" id="audioOutputLocalNote">This control is available on the Pi kiosk because the audio helper listens only on the local machine.</p>
+</section></div></section>
+<!-- CYBERDECK_AUDIO_OUTPUT_V1_PANE_END -->
+
+<section class="settings-pane-v3" data-settings-category="appearance" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Appearance</h2><p>Colors, spacing, contrast and interface profiles.</p></div><span class="settings-pane-badge-v3">Selected</span></header><div class="settings-pane-grid-v3 single"></div>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="input" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Input</h2><p>Trackpad pointer speed, scrolling speed and direction.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3 single">
+<section class="cf-panel settings-card settings-input-card-v1" id="trackpadSettingsCard">
+<div class="settings-head"><div><p class="cf-kicker" data-trackpad-i18n="kicker">Trackpad</p><h2 data-trackpad-i18n="title">IQS550 controls</h2></div><span class="settings-pill muted" id="trackpadSettingsState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+<p class="settings-muted" data-trackpad-i18n="intro">These controls update the local Labwc input profile and apply without rebooting.</p>
+<div class="settings-input-control-v1">
+  <div class="settings-input-control-head-v1"><label for="trackpadPointerSpeed" data-trackpad-i18n="pointerLabel">Pointer speed</label><output id="trackpadPointerSpeedValue" for="trackpadPointerSpeed">0.00</output></div>
+  <input id="trackpadPointerSpeed" type="range" min="-1" max="1" step="0.05" value="0" aria-describedby="trackpadPointerSpeedHint"/>
+  <div class="settings-input-scale-v1"><span data-trackpad-i18n="slower">Slower</span><span data-trackpad-i18n="default">Default</span><span data-trackpad-i18n="faster">Faster</span></div>
+  <p class="settings-capability-note" id="trackpadPointerSpeedHint" data-trackpad-i18n="pointerHint">Labwc pointer speed from −1.00 to +1.00.</p>
+</div>
+<div class="settings-input-control-v1">
+  <div class="settings-input-control-head-v1"><label for="trackpadScrollFactor" data-trackpad-i18n="scrollLabel">Scroll speed</label><output id="trackpadScrollFactorValue" for="trackpadScrollFactor">1.00×</output></div>
+  <input id="trackpadScrollFactor" type="range" min="0.25" max="3" step="0.05" value="1" aria-describedby="trackpadScrollFactorHint"/>
+  <div class="settings-input-scale-v1"><span data-trackpad-i18n="slower">Slower</span><span data-trackpad-i18n="default">Default</span><span data-trackpad-i18n="faster">Faster</span></div>
+  <p class="settings-capability-note" id="trackpadScrollFactorHint" data-trackpad-i18n="scrollHint">Multiplies two-finger scroll distance.</p>
+</div>
+<label class="settings-input-toggle-v1" for="trackpadNaturalScroll">
+  <input id="trackpadNaturalScroll" type="checkbox"/>
+  <span><strong data-trackpad-i18n="naturalLabel">Natural scrolling</strong><small data-trackpad-i18n="naturalHint">Move content in the same direction as your fingers.</small></span>
+</label>
+<div class="settings-input-actions-v1">
+  <button type="button" class="cf-btn primary" id="trackpadApply" data-trackpad-i18n="apply">Apply</button>
+  <button type="button" class="cf-btn" id="trackpadReset" data-trackpad-i18n="reset">Reset defaults</button>
+</div>
+<p class="settings-capability-note" id="trackpadSettingsMessage" aria-live="polite" data-trackpad-i18n="localOnly">Available from the Raspberry Pi display only.</p>
+</section>
+</div>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="maintenance" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Maintenance</h2><p>Safe maintenance actions and power control.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-pane-grid-v3">
+<section class="cf-panel settings-card" id="maintenanceSafeActions"><div class="settings-head"><div><p class="cf-kicker">Maintenance</p><h2>Safe actions</h2></div><span class="settings-pill">verified results</span></div><div class="button-grid two"><button type="button" class="cf-btn" data-action="refresh-kiwix" data-cd-icon="refresh">Refresh Kiwix index</button><button type="button" class="cf-btn" data-action="restart-web" data-cd-icon="refresh">Reload web services</button><button type="button" class="cf-btn" data-action="restart-mesh" data-cd-icon="refresh">Restart Mesh services</button></div></section>
+<section class="cf-panel settings-card danger-zone" id="maintenancePowerControl"><div class="settings-head"><div><p class="cf-kicker">Power control</p><h2>Shutdown</h2></div><span class="settings-pill danger">confirm</span></div><p class="settings-muted">These actions are scheduled only after browser confirmation.</p><div class="button-grid two"><button type="button" class="cf-btn" data-cd-icon="reboot" id="rebootBtn">Reboot Pi</button><button type="button" class="cf-btn danger" data-cd-icon="shutdown" id="shutdownBtn">Shutdown Pi</button></div></section>
+</div>
+<section class="cf-panel settings-log-panel settings-maintenance-log-v3"><div class="settings-head"><div><p class="cf-kicker">Activity</p><h2>Settings log</h2></div><button type="button" class="cf-btn" data-cd-icon="delete" id="clearLog" data-polish-ui-en="Clear" data-polish-ui-de="Leeren" data-polish-ui-source="Clear">Clear</button></div><pre class="settings-log" id="settingsLog" aria-live="polite">Ready.</pre></section>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="operations" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Operations</h2><p>Read-only health history, diagnostics and verified action history.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-operations-grid-v7">
+  <div class="settings-operations-stack-v7">
+    <section class="cf-panel settings-card" id="operationsHealthCard">
+      <div class="settings-head"><div><p class="cf-kicker">Field readiness</p><h2>System health</h2></div><span class="settings-pill" id="opsOverallState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+      <p class="settings-muted">A small snapshot is stored every ten minutes. It contains hardware and service state only, not application content.</p>
+      <div class="settings-ops-facts-v7">
+        <div><span>Last snapshot</span><strong id="opsLastSnapshot">--</strong></div>
+        <div><span>Temperature now</span><strong id="opsTempNow">--</strong></div>
+        <div><span>Temperature 24 h</span><strong id="opsTemp24">--</strong></div>
+        <div><span>Throttle events</span><strong id="opsThrottle24">--</strong></div>
+        <div><span>Data storage</span><strong id="opsStorage">--</strong></div>
+        <div><span>SSD health</span><strong id="opsSmart">--</strong></div>
+        <div><span>Service failures</span><strong id="opsServiceFailures">--</strong></div>
+        <div><span>Health timer</span><strong id="opsTimerCompact">--</strong></div>
+      </div>
+      <div class="settings-health-chart-v7" aria-label="Recent temperature history">
+        <div class="settings-health-chart-head-v7"><strong>Recent temperature</strong><span id="opsTimerState">timer --</span></div>
+        <svg id="healthChart" viewBox="0 0 720 150" role="img" aria-label="Recent temperature chart"><polyline id="healthChartLine" points=""/></svg>
+        <p class="settings-muted" id="healthChartEmpty">Waiting for recorded snapshots.</p>
+      </div>
+      <div class="button-grid two compact"><button class="cf-btn" data-cd-icon="refresh" id="opsRefresh" type="button">Refresh health</button><button class="cf-btn" data-cd-icon="save" data-action="health-snapshot" type="button">Record now</button></div>
+    </section>
+  </div>
+  <div class="settings-operations-stack-v7">
+    <section class="cf-panel settings-card" id="operationsDiagnosticsCard">
+      <div class="settings-head"><div><p class="cf-kicker">Support bundle</p><h2>Diagnostics</h2></div><span class="settings-pill" id="diagnosticsState" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</span></div>
+      <p class="settings-muted">Creates a compact archive of system, storage, service and dashboard health. It excludes notes, messages, translations, Vault records, PDFs, ZIMs, maps, media and models.</p>
+      <p class="settings-capability-note" id="diagnosticsDetail">No diagnostics bundle has been created.</p>
+      <div class="button-grid two compact"><button class="cf-btn primary" data-cd-icon="save" id="diagnosticsCreate" type="button">Create bundle</button><button class="cf-btn" data-cd-icon="download" id="diagnosticsDownload" type="button" disabled>Download latest</button></div>
+    </section>
+    <section class="cf-panel settings-card" id="operationsProfileCard">
+      <div class="settings-head"><div><p class="cf-kicker">Power history</p><h2>Previous verified profile</h2></div><span class="settings-pill" id="previousProfileState" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</span></div>
+      <p class="settings-muted">Return to the previous distinct power profile recorded by the protected Settings control plane.</p>
+      <div class="settings-row"><span>Previous profile</span><strong id="previousProfileName">--</strong><button class="cf-btn" data-cd-icon="refresh" id="previousProfileBtn" type="button" disabled>Restore</button></div>
+    </section>
+    <section class="cf-panel settings-card" id="operationsAuditCard">
+      <div class="settings-head"><div><p class="cf-kicker">Activity history</p><h2>Verified action log</h2></div><span class="settings-pill" id="auditState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+      <p class="settings-muted">The log records protected Settings actions and outcomes. PINs, passwords, tokens and private application data are never written to it.</p>
+      <div class="settings-audit-list-v7" id="auditList"><p class="settings-muted">No protected actions recorded yet.</p></div>
+    </section>
+  </div>
+</div>
+</section>
+
+<section class="settings-pane-v3 settings-backup-pane-v1" data-settings-category="backup" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2>Backup</h2><p>Plug in a USB drive, create a verified backup, or restore safely.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="settings-backup-grid-v1">
+  <div class="settings-backup-stack-v1">
+    <section class="cf-panel settings-card settings-backup-card-v1" id="operationsExternalCard">
+      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">1</span><p class="cf-kicker">Destination</p><h2>Choose where to save</h2></div><span class="settings-pill" id="externalBackupState">not configured</span></div>
+      <p class="settings-backup-copy-v1">For real protection, use a USB drive that is physically separate from the Cyberdeck SSD. Plug it in, then press Create backup—the selected drive is configured automatically.</p>
+      <div class="settings-backup-form-v1">
+        <label for="externalDeviceSelect">Detected USB drive</label>
+        <div class="settings-backup-drive-row-v1"><select class="cf-select" id="externalDeviceSelect"><option value="">No independent USB drive detected</option></select><button class="cf-btn primary" data-cd-icon="backup" id="externalConfigure" type="button">Use this USB drive</button></div>
+        <p class="settings-capability-note" id="externalDeviceDetail">Plug in a USB drive. Mounted drives appear here automatically; the Create button can configure the selected drive for you.</p>
+        <div class="settings-backup-inline-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupRefresh" type="button">Refresh drives</button><button class="cf-btn" data-cd-icon="delete" id="externalClear" type="button">Forget USB destination</button></div>
+        <label for="backupDestination">Save new backup to</label>
+        <select class="cf-select" id="backupDestination"><option value="primary">Internal SSD — temporary safety only</option><option value="external">Configured USB drive — recommended</option></select>
+        <p class="settings-capability-note" id="backupDestinationDetail">Checking destinations…</p>
+      </div>
+    </section>
+
+    <section class="cf-panel settings-card settings-backup-card-v1" id="maintenanceBackups">
+      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">2</span><p class="cf-kicker">Create</p><h2>Make a complete backup</h2></div><span class="settings-pill" id="backupCenterOverallState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
+      <p class="settings-backup-copy-v1">The recommended backup includes the dashboard, configuration, services, browser-local notes, application state and the encrypted Vault. Large maps, ZIMs and media are not duplicated.</p>
+      <button class="cf-btn primary settings-backup-primary-v1" data-cd-icon="backup" id="backupQuickCreate" type="button">Create complete backup</button>
+      <div class="settings-backup-status-v1" aria-label="Latest backup summary"><div><span>Location</span><strong id="backupLocationLabel">--</strong></div><div><span>Latest</span><strong id="backupLatestName" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</strong></div><div><span>Size</span><strong id="backupLatestSize">--</strong></div><div><span data-polish-ui-en="Status" data-polish-ui-de="Status" data-polish-ui-source="Status">Status</span><strong id="backupLatestVerified">--</strong></div></div>
+      <div class="settings-backup-inline-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupVerifyLatest" type="button">Verify latest</button><button class="cf-btn" data-cd-icon="backup" id="backupCoreCreate" type="button">System-only backup</button></div>
+      <p class="settings-backup-note-v1"><strong>Private data:</strong><span>Complete backups can contain local notes, preferences, service credentials and encrypted Vault files. Archives use mode 0600 but are not independently encrypted.</span></p>
+      <span id="backupState" hidden data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span><span id="backupLatestAge" hidden>--</span>
+    </section>
+  </div>
+
+  <div class="settings-backup-stack-v1">
+    <section class="cf-panel settings-card settings-backup-card-v1">
+      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">3</span><p class="cf-kicker">Restore</p><h2>Verify or restore a backup</h2></div><span class="settings-pill">guarded</span></div>
+      <p class="settings-backup-copy-v1">Choose a backup, verify it, test it without changing the system, or restore it. A real restore creates a fresh rollback backup first and reboots only after validation. Boot files, disk mounts and large content stores stay unchanged.</p>
+      <div class="settings-backup-form-v1">
+        <div class="settings-backup-archive-row-v1"><div><label for="backupRestoreDestination">Backup location</label><select class="cf-select" id="backupRestoreDestination"><option value="external">USB drive</option><option value="primary">Internal SSD</option></select></div><div><label for="backupArchiveSelect">Backup archive</label><select class="cf-select" id="backupArchiveSelect"><option value="">Loading backups…</option></select></div></div>
+      </div>
+      <div class="settings-backup-archive-detail-v1" id="backupArchiveDetail">Choose a backup archive to verify, test or restore.</div>
+      <div class="settings-backup-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupInspect" type="button">Inspect</button><button class="cf-btn" data-cd-icon="refresh" id="backupDrill" type="button">Test restore</button><button class="cf-btn danger" data-cd-icon="reboot" id="backupRestore" type="button">Restore</button></div>
+      <p class="settings-capability-note settings-backup-restore-state-v1" id="backupRestoreState" data-state="idle" aria-live="polite">No restore is queued.</p>
+    </section>
+
+    <details class="settings-backup-advanced-v1">
+      <summary>Advanced recovery options</summary>
+      <div class="settings-backup-advanced-body-v1">
+        <section class="cf-panel settings-card" id="operationsRecoveryCard">
+          <div class="settings-head"><div><p class="cf-kicker">Field recovery</p><h2>Offline recovery kit</h2></div><span class="settings-pill" id="recoveryKitState" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</span></div>
+          <p class="settings-muted">Build one portable archive containing a fresh verified core backup, release packages, rollback inventory, the web manifest and emergency instructions.</p>
+          <div class="settings-ops-facts-v7 settings-recovery-facts-v8"><div><span>Release packages</span><strong id="recoveryPackageCount">--</strong></div><div><span>Web release</span><strong id="recoveryWebRelease">--</strong></div><div><span>Latest kit</span><strong id="recoveryKitLatest">--</strong></div><div><span>Rollback helpers</span><strong id="recoveryRollbackCount">--</strong></div></div>
+          <label for="recoveryDestination">Kit destination</label><select class="cf-select" id="recoveryDestination"><option value="primary">Internal backup disk</option><option value="external">Independent USB drive</option></select>
+          <label class="settings-recovery-option-v8" for="recoveryIncludeState"><input id="recoveryIncludeState" type="checkbox"/> <span><strong>Include private state backup</strong><small>Add browser-local notes and application state. Leave off for a smaller core-only kit.</small></span></label>
+          <p class="settings-muted warn">Recovery kits are not independently encrypted. Keep the drive physically controlled.</p>
+          <div class="button-grid two compact"><button class="cf-btn primary" data-cd-icon="backup" id="recoveryCreate" type="button">Create recovery kit</button><button class="cf-btn" data-cd-icon="refresh" id="recoveryVerify" type="button" disabled>Verify latest</button></div>
+          <p class="settings-capability-note" id="recoveryKitPath">No recovery kit has been created.</p>
+        </section>
+      </div>
+    </details>
+  </div>
+</div>
+</section>
+</div></div></main>
+
+
+<div class="settings-connectivity-layer-v7c" id="connectivityManager" hidden data-cd-ui-dialog-layer aria-hidden="true">
+  <section class="settings-connectivity-dialog-v7c" data-cd-ui-dialog role="dialog" aria-modal="true" aria-labelledby="connectivityTitle">
+    <header class="settings-connectivity-head-v7c">
+      <div><p class="cf-kicker">Local connectivity</p><h2 id="connectivityTitle">Wi-Fi + Bluetooth</h2><p id="connectivitySubtitle">Connect the Cyberdeck to local networks and nearby devices.</p></div>
+      <button class="cf-btn settings-connectivity-close-v7c" id="connectivityClose" type="button" aria-label="Close connectivity manager">×</button>
+    </header>
+    <div class="settings-connectivity-tabs-v7c" role="tablist" aria-label="Connectivity type">
+      <button class="cf-btn active" id="connectivityTabWifi" type="button" role="tab" aria-selected="true" aria-controls="connectivityPanelWifi" data-connectivity-tab="wifi">Wi-Fi</button>
+      <button class="cf-btn" id="connectivityTabBluetooth" type="button" role="tab" aria-selected="false" aria-controls="connectivityPanelBluetooth" data-connectivity-tab="bluetooth">Bluetooth</button>
+    </div>
+    <div class="settings-connectivity-body-v7c">
+      <section class="settings-connectivity-panel-v7c active" id="connectivityPanelWifi" role="tabpanel" aria-labelledby="connectivityTabWifi" data-connectivity-panel="wifi">
+        <div class="settings-connectivity-warning-v7c"><strong>Connection warning</strong><span>Connecting, disconnecting or forgetting Wi-Fi can interrupt LAN access. The dashboard remains available after the Pi joins the selected network.</span></div>
+        <div class="settings-connectivity-facts-v7c">
+          <div><span>Radio</span><strong id="wifiManagerRadio">--</strong></div>
+          <div><span>Device</span><strong id="wifiManagerDevice">--</strong></div>
+          <div><span data-polish-ui-en="Connection" data-polish-ui-de="Verbindung" data-polish-ui-source="Connection">Connection</span><strong id="wifiManagerCurrent">--</strong></div>
+          <div><span>IPv4</span><strong id="wifiManagerIp">--</strong></div>
+        </div>
+        <section class="settings-hotspot-card-v7d" id="wifiHotspotCard">
+          <div class="settings-connectivity-section-head-v7c settings-hotspot-head-v7d">
+            <div><p class="cf-kicker">Offline LAN</p><h3>Field hotspot</h3><p>Create a local Wi-Fi network so phones and computers can open the Cyberdeck without another router.</p></div>
+            <span class="settings-pill" id="wifiHotspotState">stopped</span>
+          </div>
+          <div class="settings-hotspot-facts-v7d">
+            <div><span>Network</span><strong id="wifiHotspotSsid">--</strong></div>
+            <div><span>Dashboard</span><strong id="wifiHotspotUrl">http://10.42.0.1/</strong></div>
+            <div><span>Band</span><strong id="wifiHotspotBand">2.4 GHz</strong></div>
+            <div><span>Seen clients</span><strong id="wifiHotspotClientCount">0</strong></div>
+          </div>
+          <div class="settings-connectivity-actions-v7c settings-hotspot-actions-v7d">
+            <button class="cf-btn primary" id="wifiHotspotConfigure" type="button">Start / configure</button>
+            <button class="cf-btn danger" id="wifiHotspotStop" type="button" hidden>Stop hotspot</button>
+            <button class="cf-btn" id="wifiHotspotRefresh" type="button">Refresh clients</button>
+            <a class="cf-btn" id="wifiHotspotQr" href="/transfer/?tab=hotspot">Phone QR</a>
+          </div>
+          <form class="settings-connectivity-form-v7c settings-hotspot-form-v7d" id="wifiHotspotForm" hidden>
+            <div class="settings-connectivity-form-head-v7c"><div><p class="cf-kicker">Access point</p><h3>Field hotspot settings</h3></div><button class="cf-btn" id="wifiHotspotCancel" type="button">Cancel</button></div>
+            <label for="wifiHotspotName">Network name (SSID)</label>
+            <input id="wifiHotspotName" type="text" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}" required/>
+            <label for="wifiHotspotPassword">Hotspot password</label>
+            <div class="settings-hotspot-password-row-v7d"><input id="wifiHotspotPassword" type="password" minlength="8" maxlength="63" autocomplete="new-password" required/><button class="cf-btn" id="wifiHotspotGenerate" type="button">Generate</button></div>
+            <div class="settings-connectivity-checks-v7c"><label class="settings-connectivity-check-v7c"><input id="wifiHotspotShowPassword" type="checkbox"/> Show password</label></div>
+            <label for="wifiHotspotBandSelect">Wi-Fi band</label>
+            <select class="cf-select" id="wifiHotspotBandSelect"><option value="bg">2.4 GHz — widest compatibility</option><option value="a">5 GHz — shorter range</option></select>
+            <div class="settings-connectivity-warning-v7c"><strong>Connection switch</strong><span>Starting or stopping the hotspot disconnects the current Wi-Fi path. Use the Pi screen or Ethernet when possible. After starting, open <b>http://10.42.0.1/</b> from connected devices.</span></div>
+            <p class="settings-capability-note">The passphrase is sent only to the local privileged helper and is not written to Settings history. The hotspot never starts automatically.</p>
+            <button class="cf-btn primary" id="wifiHotspotStart" type="submit">Start field hotspot</button>
+          </form>
+          <div class="settings-hotspot-clients-v7d" id="wifiHotspotClients" hidden>
+            <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Local devices</p><h3>Clients seen by the Pi</h3></div><span class="settings-pill" id="wifiHotspotClientBadge">0</span></div>
+            <div class="settings-connectivity-list-v7c" id="wifiHotspotClientList"><div class="settings-connectivity-empty-v7c">No clients have been seen yet.</div></div>
+          </div>
+        </section>
+        <div class="settings-connectivity-actions-v7c">
+          <button class="cf-btn primary" id="wifiScan" type="button">Scan networks</button>
+          <button class="cf-btn" id="wifiOther" type="button">Other / hidden network</button>
+          <button class="cf-btn" id="wifiDisconnect" type="button">Disconnect</button>
+          <button class="cf-btn" id="wifiRadioOn" type="button">Turn Wi-Fi on</button>
+        </div>
+        <form class="settings-connectivity-form-v7c" id="wifiConnectForm" hidden>
+          <div class="settings-connectivity-form-head-v7c"><div><p class="cf-kicker">Connect</p><h3 id="wifiConnectHeading">Wi-Fi network</h3></div><button class="cf-btn" id="wifiConnectCancel" type="button">Cancel</button></div>
+          <input id="wifiConnectUuid" type="hidden"/>
+          <label for="wifiConnectSsid">Network name (SSID)</label>
+          <input id="wifiConnectSsid" type="text" maxlength="32" autocomplete="off" required/>
+          <label for="wifiConnectPassword" id="wifiPasswordLabel">Password</label>
+          <input id="wifiConnectPassword" type="password" maxlength="128" autocomplete="new-password"/>
+          <div class="settings-connectivity-checks-v7c">
+            <label class="settings-connectivity-check-v7c"><input id="wifiConnectHidden" type="checkbox"/> Hidden network</label>
+            <label class="settings-connectivity-check-v7c"><input id="wifiPasswordShow" type="checkbox"/> Show password</label>
+          </div>
+          <p class="settings-capability-note" id="wifiConnectHint">The password is sent only to the local Settings service and is not written to the Settings log.</p>
+          <button class="cf-btn primary" id="wifiConnectSubmit" type="submit">Connect</button>
+        </form>
+        <div class="settings-connectivity-section-v7c">
+          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Nearby</p><h3>Available networks</h3></div><span class="settings-pill" id="wifiNetworkCount">0</span></div>
+          <div class="settings-connectivity-list-v7c" id="wifiNetworks"><p class="settings-muted">Open the manager or scan to list networks.</p></div>
+        </div>
+        <div class="settings-connectivity-section-v7c">
+          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Remembered</p><h3>Saved Wi-Fi profiles</h3></div><span class="settings-pill" id="wifiSavedCount">0</span></div>
+          <div class="settings-connectivity-list-v7c" id="wifiSaved"><p class="settings-muted">No saved profiles loaded.</p></div>
+        </div>
+      </section>
+
+      <section class="settings-connectivity-panel-v7c" id="connectivityPanelBluetooth" role="tabpanel" aria-labelledby="connectivityTabBluetooth" data-connectivity-panel="bluetooth" hidden>
+        <div class="settings-connectivity-warning-v7c neutral"><strong>Pairing mode</strong><span>Put the device into pairing mode before scanning. Most headphones, mice and controllers pair directly; devices that require a displayed keyboard code may still need the Pi screen or bluetoothctl.</span></div>
+        <div class="settings-connectivity-facts-v7c">
+          <div><span>Radio</span><strong id="bluetoothManagerRadio">--</strong></div>
+          <div><span>Controller</span><strong id="bluetoothManagerController">--</strong></div>
+          <div><span>Powered</span><strong id="bluetoothManagerPowered">--</strong></div>
+          <div><span>Discovery</span><strong id="bluetoothManagerDiscovery">--</strong></div>
+        </div>
+        <div class="settings-connectivity-actions-v7c">
+          <button class="cf-btn primary" id="bluetoothScan" type="button">Scan for 10 seconds</button>
+          <button class="cf-btn" id="bluetoothRadioOn" type="button">Turn Bluetooth on</button>
+          <button class="cf-btn" id="bluetoothRefresh" type="button">Refresh devices</button>
+        </div>
+        <form class="settings-connectivity-form-v7c" id="bluetoothPairForm" hidden>
+          <div class="settings-connectivity-form-head-v7c"><div><p class="cf-kicker">Pair device</p><h3 id="bluetoothPairName">Bluetooth device</h3></div><button class="cf-btn" id="bluetoothPairCancel" type="button">Cancel</button></div>
+          <input id="bluetoothPairAddress" type="hidden"/>
+          <label for="bluetoothPairPin">PIN or passkey (optional)</label>
+          <input id="bluetoothPairPin" type="password" inputmode="numeric" maxlength="16" autocomplete="one-time-code"/>
+          <p class="settings-capability-note">Leave this empty for normal “Just Works” pairing. A supplied PIN is used only for the current pairing attempt and is not logged.</p>
+          <button class="cf-btn primary" id="bluetoothPairSubmit" type="submit">Pair, trust and connect</button>
+        </form>
+        <div class="settings-connectivity-section-v7c">
+          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Nearby + known</p><h3>Bluetooth devices</h3></div><span class="settings-pill" id="bluetoothDeviceCount">0</span></div>
+          <div class="settings-connectivity-list-v7c" id="bluetoothDevices"><p class="settings-muted">Open the manager or scan to list devices.</p></div>
+        </div>
+      </section>
+    </div>
+    <footer class="settings-connectivity-foot-v7c"><p id="connectivityMessage" aria-live="polite" data-polish-ui-en="Ready." data-polish-ui-de="Bereit." data-polish-ui-source="Ready.">Ready.</p><button class="cf-btn" id="connectivityDone" type="button" data-polish-ui-en="Close" data-polish-ui-de="Schließen" data-polish-ui-source="Close">Close</button></footer>
+  </section>
+</div>
+
+
+<div class="settings-backup-dialog-layer-v1" id="backupRestoreDialog" hidden aria-hidden="true" data-cd-ui-dialog-layer>
+  <section class="settings-backup-dialog-v1" role="dialog" aria-modal="true" aria-labelledby="backupRestoreDialogTitle" data-cd-ui-dialog>
+    <p class="cf-kicker">Guarded restore</p><h2 id="backupRestoreDialogTitle">Restore this backup?</h2>
+    <p class="settings-muted">A fresh rollback backup will be created first. The dashboard will disconnect while services stop, and the Pi will reboot only after the selected backup passes validation. The current boot configuration, filesystem mounts, maps, ZIMs and media files are preserved.</p>
+    <div class="settings-backup-dialog-summary-v1" id="backupRestoreDialogSummary">No backup selected.</div>
+    <p class="settings-muted warn">A complete backup can restore browser-local notes, Settings, encrypted Vault files and service configuration to their earlier state. Current boot files, drive mounts, Pi-specific power/display settings, the configured backup destination, large maps, ZIMs and media are preserved.</p>
+    <label for="backupRestoreConfirmText">Type <code>RESTORE</code> to continue</label>
+    <input id="backupRestoreConfirmText" autocomplete="off" spellcheck="false"/>
+    <div class="settings-backup-dialog-actions-v1"><button class="cf-btn" id="backupRestoreCancel" type="button">Cancel</button><button class="cf-btn danger" id="backupRestoreConfirmButton" type="button" disabled>Restore and reboot</button></div>
+  </section>
+</div>
+<div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
+<script src="/settings/assets/settings.js?v=3a38e44d24" defer></script>
+<script src="/settings/assets/settings-backup-v1.js?v=f5c2104209" defer></script>
+<script src="/settings/assets/settings-connectivity-v7c.js?v=98b9cbcab1" defer></script>
+<script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-cyberdeck-audio-output-v1="script" defer></script>
+<script src="/settings/assets/settings-static-v4.js?v=d2f1b0c01b" defer></script>
+<script src="/settings/assets/settings-input-v1.js?v=7ebceea605" defer></script>
+<script src="/assets/cyberdeck-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
+<script id="cdSettingsBootReveal">
+(function(){
+  var root=document.documentElement;
+  var revealed=false;
+  function reveal(){
+    if(revealed) return;
+    revealed=true;
+    if(window.__cdSettingsBootTimeout){window.clearTimeout(window.__cdSettingsBootTimeout);window.__cdSettingsBootTimeout=0;}
+    root.setAttribute('data-settings-boot','ready');
+  }
+  function settle(){
+    if(typeof requestAnimationFrame==='function') requestAnimationFrame(function(){requestAnimationFrame(reveal);});
+    else reveal();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',settle,{once:true});
+  else settle();
+})();
+</script>
+<script src="/assets/cyberdeck-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
+
+<script defer src="/assets/cyberdeck-ups-v3/widget.js?v=595d049170" data-cyberdeck-ups-widget-v3="3.3.0"></script>
+<script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
+</body>
+</html>

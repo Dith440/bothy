@@ -1,0 +1,44 @@
+/* Quiet field-reference cards: colour belongs to the illustration, not the chrome. */
+html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,276px),1fr))!important;gap:14px!important;
+}
+html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-card[data-cd-ui-button]{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  min-height:196px!important;gap:16px!important;padding:var(--case-control-py) var(--case-control-px)!important;
+  background:var(--case-panel)!important;transform:none!important;border-color:var(--case-line)!important;
+  transition:border-color .15s ease,background-color .15s ease!important;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-card::after,
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-visual::after{display:none!important}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-head{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:16px;min-width:0;width:100%;margin-top:4px}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-heading{min-width:0;display:block}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-group{display:block;margin-bottom:5px;color:var(--case-muted);font-size:11px;font-weight:500;line-height:1.4}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-visual{
+  width:76px;height:76px;min-height:0;align-self:center;padding:0;overflow:hidden;
+  border:0;border-radius:14px;background:transparent;box-shadow:none;flex:none;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-art{
+  display:block;width:100%;height:100%;min-height:0;aspect-ratio:1;object-fit:contain;
+  opacity:1!important;filter:none!important;transform:none!important;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-icon{display:none!important}
+html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-card .kh-card-title{
+  margin:0!important;font-size:17px!important;line-height:1.25!important;letter-spacing:-.015em!important;
+  word-break:normal!important;overflow-wrap:normal!important;font-weight:600!important;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-card .kh-card-meta{
+  display:flex;align-items:center;gap:8px;font:400 12px/1.4 var(--kh-font-ui,system-ui,sans-serif);color:var(--case-muted);margin:0;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-card .kh-card-copy{
+  width:100%;font-size:13px;line-height:1.55;margin:0;font-weight:400;color:var(--case-muted);
+  -webkit-line-clamp:2;min-height:40px;
+}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto;padding-bottom:4px}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-footer .kh-arrow{width:18px;height:18px;flex:none;color:var(--case-muted)}
+html#case-root[data-case-design] body.knowledge-hub-page .kh-category-availability{width:6px;height:6px;flex:none;border:1px solid var(--case-muted);border-radius:50%;box-sizing:border-box}
+html#case-root[data-case-design] body.knowledge-hub-page .is-populated .kh-category-availability{background:var(--case-accent);border-color:var(--case-accent)}
+html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-card:hover{border-color:#61736c!important;background:var(--case-raised)!important}
+html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-card:focus-visible{outline:2px solid var(--case-accent)!important;outline-offset:3px!important}
+html#case-root[data-case-design][data-kh-text="large"] body.knowledge-hub-page .kh-category-card .kh-card-copy{font-size:14px}
+@media(max-width:600px){html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-grid{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){html#case-root[data-case-design][data-cd-ui] body.knowledge-hub-page .kh-category-card{transition:none!important}}

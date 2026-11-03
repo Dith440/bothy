@@ -1,0 +1,3 @@
+# repo path	deck path	link target
+web/knowledge/pdfs	/var/www/html/knowledge/pdfs	/data/knowledge/pdfs
+web/knowledge/source-images	/var/www/html/knowledge/source-images	/data/knowledge/images

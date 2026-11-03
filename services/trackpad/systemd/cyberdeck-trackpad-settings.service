@@ -1,0 +1,23 @@
+[Unit]
+Description=Cyberdeck IQS550 trackpad settings helper
+After=local-fs.target
+
+[Service]
+Type=simple
+User=user
+Group=user
+Environment=HOME=/home/user
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-trackpad-settings/server.py --config /home/user/.config/labwc/rc.xml --state /home/user/.local/state/cyberdeck-trackpad-settings/original-profile.json --bind 127.0.0.1 --port 8788
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=-/home/user/.config/labwc -/home/user/.local/state/cyberdeck-trackpad-settings
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

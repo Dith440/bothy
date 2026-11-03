@@ -1,0 +1,32 @@
+[Unit]
+Description=Cyberdeck UPS header widget v3.3.0 read-only API
+After=cyberdeck-ups-monitor.service
+Wants=cyberdeck-ups-monitor.service
+
+[Service]
+Type=simple
+Environment=BATTERY_CAPACITY_WH=0
+Environment=RUNTIME_RESERVE_PERCENT=5
+Environment=PREFER_MONITOR_RUNTIME=1
+Environment=UPS_MONITOR_CLI=auto
+EnvironmentFile=-/etc/default/cyberdeck-ups-widget-v3
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-ups-widget-v3/ups_widget_api.py --host 127.0.0.1 --port 18788 --source /run/cyberdeck-ups-monitor/status.json
+Restart=on-failure
+RestartSec=2
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

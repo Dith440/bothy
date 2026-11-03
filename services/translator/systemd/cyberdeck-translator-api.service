@@ -1,0 +1,36 @@
+# CYBERDECK_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Cyberdeck Offline Translator API
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/usr/local/lib/cyberdeck-translator
+Environment=PYTHONUNBUFFERED=1
+Environment=CYBERDECK_TRANSLATOR_BIND=127.0.0.1
+Environment=CYBERDECK_TRANSLATOR_CACHE_ENABLED=0
+EnvironmentFile=/etc/cyberdeck-api-gateway/translator.env
+Environment=OMP_NUM_THREADS=2
+Environment=OPENBLAS_NUM_THREADS=2
+Environment=MKL_NUM_THREADS=2
+ExecStart=/opt/cyberdeck-translator-v2/bin/python /usr/local/lib/cyberdeck-translator/server.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+Nice=0
+IOSchedulingClass=best-effort
+IOSchedulingPriority=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/cyberdeck-translator
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

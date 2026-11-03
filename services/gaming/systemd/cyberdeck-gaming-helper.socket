@@ -1,0 +1,15 @@
+# CYBERDECK_GAMING_HUB_V1
+[Unit]
+Description=Cyberdeck Gaming privileged helper socket
+
+[Socket]
+ListenStream=/run/cyberdeck-gaming-helper.sock
+SocketUser=root
+SocketGroup=cyberdeck-gaming
+SocketMode=0660
+DirectoryMode=0750
+RemoveOnStop=yes
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

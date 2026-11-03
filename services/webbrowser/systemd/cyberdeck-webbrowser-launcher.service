@@ -1,0 +1,16 @@
+[Unit]
+Description=Cyberdeck normal web browser launcher
+After=network.target
+
+[Service]
+Type=simple
+User=user
+Environment=HOME=/home/user
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-webbrowser/launcher_api.py --host 127.0.0.1 --port 18789 --token-file /etc/cyberdeck-webbrowser/token --profile /home/user/.config/cyberdeck-webbrowser-profile
+Restart=on-failure
+RestartSec=2
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

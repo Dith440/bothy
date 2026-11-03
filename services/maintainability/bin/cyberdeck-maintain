@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+import argparse, json, pathlib, sys
+sys.path.insert(0, '/usr/local/lib/cyberdeck')
+from maintainability_lib import (
+    MARKER, archive_obsolete_assets, audit_web_tree, generate_guard, atomic_write_json,
+    load_config, refresh_all, restore_asset_archive, run_browser_tests, verify_guard,
+)
+
+
+def emit(data, as_json=False):
+    if as_json:
+        print(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True))
+        return
+    if isinstance(data, dict):
+        print(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True))
+    else:
+        print(data)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog='cyberdeck-maintain', description='Cyberdeck maintainability and quality tools')
+    parser.add_argument('--config', default='/etc/cyberdeck-maintainability.json')
+    sub = parser.add_subparsers(dest='command', required=True)
+
+    p = sub.add_parser('refresh', help='regenerate route, design, release and asset registries')
+    p.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('status', help='show the generated release manifest')
+    p.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('audit', help='run a read-only static dashboard audit')
+    p.add_argument('--root')
+    p.add_argument('--json', action='store_true')
+    p.add_argument('--save', action='store_true')
+
+    p = sub.add_parser('routes', help='show the generated route registry')
+    p.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('releases', help='show installed/legacy release inventory')
+    p.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('browser-test', help='run headless route and interaction tests')
+    p.add_argument('--screenshots', action='store_true')
+    p.add_argument('--all-routes', action='store_true')
+    p.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('assets', help='scan/archive/restore obsolete assets')
+    assets = p.add_subparsers(dest='assets_command', required=True)
+    a = assets.add_parser('scan')
+    a.add_argument('--json', action='store_true')
+    a = assets.add_parser('archive')
+    a.add_argument('--apply', action='store_true')
+    a.add_argument('--json', action='store_true')
+    a = assets.add_parser('restore')
+    a.add_argument('archive_id')
+    a.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('guard', help='generate or verify exact live-file guards')
+    guard = p.add_subparsers(dest='guard_command', required=True)
+    g = guard.add_parser('generate')
+    g.add_argument('paths', nargs='+')
+    g.add_argument('--output', required=True)
+    g = guard.add_parser('verify')
+    g.add_argument('guard_file')
+    g.add_argument('--json', action='store_true')
+
+    p = sub.add_parser('header', help='build or check the canonical header contract')
+    h = p.add_subparsers(dest='header_command', required=True)
+    h.add_parser('build')
+    h.add_parser('check')
+
+    args = parser.parse_args()
+    cfg = load_config(pathlib.Path(args.config))
+    state = pathlib.Path(cfg['state_root'])
+    web = pathlib.Path(cfg['web_root'])
+
+    if args.command == 'refresh':
+        data = refresh_all(cfg); emit(data, args.json); return 0
+    if args.command == 'status':
+        path = state / 'release-manifest.json'
+        if not path.exists(): refresh_all(cfg)
+        emit(json.loads(path.read_text()), args.json); return 0
+    if args.command == 'routes':
+        path = state / 'route-registry.json'
+        if not path.exists(): refresh_all(cfg)
+        emit(json.loads(path.read_text()), args.json); return 0
+    if args.command == 'releases':
+        path = state / 'installed-releases.json'
+        if not path.exists(): refresh_all(cfg)
+        emit(json.loads(path.read_text()), args.json); return 0
+    if args.command == 'browser-test':
+        data = run_browser_tests(cfg, screenshots=args.screenshots, all_routes=args.all_routes)
+        emit(data, args.json)
+        return 0 if data.get('ok') else 1
+    if args.command == 'audit':
+        root = pathlib.Path(args.root or cfg['web_root'])
+        data = audit_web_tree(root)
+        if args.save:
+            out = state / 'audits'
+            out.mkdir(parents=True, exist_ok=True)
+            stamp = data['generated_at'].replace(':','').replace('-','')
+            path = out / f'audit-{stamp}.json'
+            path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+            data['saved_to'] = str(path)
+            atomic_write_json(out / 'latest.json', data)
+        emit(data, args.json)
+        return 0 if data['ok'] else 1
+    if args.command == 'assets':
+        if args.assets_command == 'scan':
+            path = state / 'asset-report.json'
+            refresh_all(cfg)
+            emit(json.loads(path.read_text()), args.json); return 0
+        if args.assets_command == 'archive':
+            data = archive_obsolete_assets(cfg, apply=args.apply); emit(data, args.json); return 0
+        if args.assets_command == 'restore':
+            data = restore_asset_archive(cfg, args.archive_id); emit(data, args.json); return 0
+    if args.command == 'guard':
+        if args.guard_command == 'generate':
+            data = generate_guard([pathlib.Path(p) for p in args.paths])
+            pathlib.Path(args.output).write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+            print(args.output); return 0
+        if args.guard_command == 'verify':
+            data = json.loads(pathlib.Path(args.guard_file).read_text())
+            result = verify_guard(data); emit(result, args.json); return 0 if result['ok'] else 1
+    if args.command == 'header':
+        refresh_all(cfg)
+        routes = json.loads((state / 'route-registry.json').read_text())
+        if args.header_command == 'build':
+            print(state / 'header-current.html'); return 0
+        drift = routes.get('header_drift', [])
+        data = {'ok': not drift, 'canonical_header_hash': routes.get('canonical_header_hash',''), 'drift': drift}
+        emit(data, True)
+        return 0 if not drift else 1
+    raise AssertionError('unhandled command')
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        raise SystemExit(130)
+    except Exception as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        raise SystemExit(1)

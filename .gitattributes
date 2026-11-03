@@ -1,0 +1,6 @@
+# Everything runs on Linux: keep LF line endings, even in a Windows checkout.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.ttf binary
+*.pbf binary

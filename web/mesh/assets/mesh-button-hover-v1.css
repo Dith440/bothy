@@ -1,0 +1,54 @@
+/* CYBERDECK_MESH_BUTTON_HOVER_V1
+   Mesh-page action feedback only. Header markup and shared header styles are untouched. */
+body.mesh-page-v4 .cf-btn {
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease,
+    filter 140ms ease;
+}
+
+body.mesh-page-v4 .cf-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--cf-accent) !important;
+  background: rgba(104, 229, 197, 0.14) !important;
+  color: var(--cf-text) !important;
+  box-shadow:
+    0 0 0 2px rgba(104, 229, 197, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.22) !important;
+  transform: translateY(-1px);
+}
+
+body.mesh-page-v4 .cf-btn.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--cf-accent) !important;
+  border-color: var(--cf-accent) !important;
+  color: #05221d !important;
+  filter: brightness(1.14);
+  box-shadow:
+    0 0 0 3px rgba(104, 229, 197, 0.18),
+    0 10px 26px rgba(0, 0, 0, 0.25) !important;
+}
+
+body.mesh-page-v4 .cf-btn:focus-visible {
+  outline: 2px solid var(--cf-accent) !important;
+  outline-offset: 3px !important;
+}
+
+body.mesh-page-v4 .cf-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+body.mesh-page-v4 .cf-btn:disabled,
+body.mesh-page-v4 .cf-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.mesh-page-v4 .cf-btn {
+    transition: none;
+  }
+}

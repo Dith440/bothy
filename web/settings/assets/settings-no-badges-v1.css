@@ -1,0 +1,15 @@
+/* Cyberdeck Settings: permanently hide sidebar code badges.
+   This selector intentionally outranks the global sidebar UI rule that
+   sets .settings-nav-code-v5 to display:inline-grid!important. */
+html[data-cd-ui="v2"] body.cyberdeck-final.settings-page
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+.settings-nav-v3 > button > .settings-nav-code-v5 {
+  display: none !important;
+}
+
+/* Reclaim the third (badge) grid column. */
+html[data-cd-ui="v2"] body.cyberdeck-final.settings-page
+.settings-sidebar-v3[data-settings-sidebar-tools="1"]
+.settings-nav-v3 > button {
+  grid-template-columns: 20px minmax(0, 1fr) !important;
+}

@@ -1,0 +1,44 @@
+# CYBERDECK_RELEASE2A_API_GATEWAY_V1
+[Unit]
+Description=Cyberdeck authenticated application API gateway
+After=network.target cyberdeck-settings-api.service
+Wants=cyberdeck-settings-api.service
+
+[Service]
+Type=simple
+User=cyberdeck-settings
+Group=cyberdeck-settings
+Environment=PYTHONUNBUFFERED=1
+Environment=CYBERDECK_GATEWAY_HOST=127.0.0.1
+Environment=CYBERDECK_GATEWAY_PORT=8090
+Environment=CYBERDECK_GATEWAY_PROXY_MARKER=cyberdeck-gateway-v1
+Environment=CYBERDECK_GATEWAY_UPSTREAM_SECRETS=/etc/cyberdeck-api-gateway/upstreams.json
+ExecStart=/usr/bin/python3 /opt/cyberdeck/cyberdeck-api-gateway.py
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryMax=128M
+TasksMax=48
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

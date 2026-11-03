@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Build the Cyberdeck Knowledge Base PDF catalog from /data/knowledge/pdfs."""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+SCHEMA = "cyberdeck-knowledge-pdf-catalog-v4"
+RELEASE = "cyberdeck-knowledge-practical-guides-v4"
+
+
+def iso_utc(timestamp: float | None = None) -> str:
+    value = dt.datetime.fromtimestamp(timestamp, tz=dt.timezone.utc) if timestamp is not None else dt.datetime.now(dt.timezone.utc)
+    return value.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def title_from_name(name: str) -> str:
+    stem = re.sub(r"\.pdf$", "", name, flags=re.I)
+    stem = re.sub(r"[-_]+", " ", stem)
+    stem = re.sub(r"\s+", " ", stem).strip()
+    return stem.title() or "PDF"
+
+
+def pdf_info(path: Path) -> tuple[str, int]:
+    title = ""
+    pages = 0
+    try:
+        result = subprocess.run(
+            ["pdfinfo", str(path)], check=False, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, text=True, timeout=12
+        )
+        if result.returncode == 0:
+            for line in result.stdout.splitlines():
+                if line.startswith("Title:"):
+                    value = line.split(":", 1)[1].strip()
+                    if value and value.lower() not in {"untitled", "none"}:
+                        title = value
+                elif line.startswith("Pages:"):
+                    try:
+                        pages = max(0, int(line.split(":", 1)[1].strip()))
+                    except ValueError:
+                        pass
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return title, pages
+
+
+def load_known(path: Path) -> dict[str, dict]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(item.get("relative_path") or ""): item for item in data.get("documents", []) if item.get("relative_path")}
+
+
+def encoded_url(relative: str) -> str:
+    return "/knowledge/pdfs/" + "/".join(quote(part, safe="") for part in relative.split("/"))
+
+
+def atomic_json(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temp_name = tempfile.mkstemp(prefix=".pdf-catalog-", suffix=".json", dir=str(path.parent))
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.chmod(temp_name, 0o644)
+        os.replace(temp_name, path)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def build(args: argparse.Namespace) -> dict:
+    data_root = Path(args.data_root).expanduser().resolve()
+    web_root = Path(args.web_root).expanduser().resolve()
+    library_path = Path(args.library).expanduser().resolve() if args.library else web_root / "knowledge/assets/pdf-library-v4.json"
+    output = Path(args.output).expanduser().resolve() if args.output else web_root / "knowledge/assets/pdf-catalog.json"
+    data_root.mkdir(parents=True, exist_ok=True)
+    known = load_known(library_path)
+    documents: list[dict] = []
+
+    candidates = (path for path in data_root.rglob("*") if path.suffix.lower() == ".pdf")
+    for path in sorted(candidates, key=lambda item: item.as_posix().lower()):
+        if path.is_symlink() or not path.is_file() or any(part.startswith(".") for part in path.relative_to(data_root).parts):
+            continue
+        relative = path.relative_to(data_root).as_posix()
+        metadata = known.get(relative, {})
+        known_title = str(metadata.get("title") or "")
+        known_pages = int(metadata.get("pages") or 0)
+        info_title, info_pages = ("", 0) if known_title and known_pages else pdf_info(path)
+        stat = path.stat()
+        title = str(known_title or info_title or title_from_name(path.name))
+        pages = int(known_pages or info_pages or 0)
+        entry = {
+            "relative_path": relative,
+            "file": path.name,
+            "title": title,
+            "category": relative.split("/", 1)[0] if "/" in relative else "user",
+            "pages": pages,
+            "bytes": stat.st_size,
+            "mtime": iso_utc(stat.st_mtime),
+            "url": encoded_url(relative),
+        }
+        for key in ("id", "author", "language", "cover", "desc_en", "desc_de", "tags"):
+            if metadata.get(key) not in (None, "", []):
+                entry[key] = metadata[key]
+        documents.append(entry)
+
+    catalog = {
+        "schema": SCHEMA,
+        "release": RELEASE,
+        "generated_at": iso_utc(),
+        "data_root": str(data_root),
+        "installed_count": len(documents),
+        "documents": documents,
+    }
+    atomic_json(output, catalog)
+    return catalog
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Index PDFs for the Cyberdeck Knowledge Base")
+    p.add_argument("--data-root", default=os.environ.get("CYBERDECK_DATA_ROOT", "/data/knowledge/pdfs"))
+    p.add_argument("--web-root", default=os.environ.get("CYBERDECK_WEB_ROOT", "/var/www/html"))
+    p.add_argument("--library", default="")
+    p.add_argument("--output", default="")
+    return p
+
+
+def main() -> int:
+    args = parser().parse_args()
+    catalog = build(args)
+    print(f"Indexed {catalog['installed_count']} PDF(s) from {catalog['data_root']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

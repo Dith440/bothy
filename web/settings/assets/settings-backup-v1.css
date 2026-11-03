@@ -1,0 +1,81 @@
+/* CYBERDECK_BACKUP_CENTER_V1 */
+.settings-backup-pane-v1{min-height:0}
+.settings-backup-grid-v1{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:12px;align-items:start}
+.settings-backup-stack-v1{display:flex;flex-direction:column;gap:12px;min-width:0}
+.settings-backup-card-v1{min-width:0}
+.settings-backup-step-v1{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 9px;border:1px solid color-mix(in srgb,var(--ui-accent,#66e6cf) 55%,var(--ui-border,#174b50));border-radius:999px;background:color-mix(in srgb,var(--ui-accent,#66e6cf) 12%,var(--ui-control,#061113));color:var(--ui-accent,#66e6cf);font-size:.72rem;font-weight:900;letter-spacing:.08em}
+.settings-backup-head-v1{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.settings-backup-head-v1>div{min-width:0}
+.settings-backup-head-v1 h2,.settings-backup-head-v1 h3{margin:3px 0 0}
+.settings-backup-copy-v1{margin:0 0 14px;color:var(--ui-text-muted,#9fcac3);line-height:1.45}
+.settings-backup-form-v1{display:grid;gap:10px}
+.settings-backup-form-v1 label{font-size:.76rem;font-weight:800;color:var(--ui-text,#eefdf9)}
+.settings-backup-drive-row-v1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.settings-backup-drive-row-v1 .cf-btn{min-width:150px}
+.settings-backup-destination-v1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.settings-backup-status-v1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.settings-backup-status-v1>div{min-width:0;padding:10px 11px;border:1px solid var(--ui-border,#174b50);border-radius:12px;background:var(--ui-control,#061113)}
+.settings-backup-status-v1 span{display:block;margin-bottom:4px;color:var(--ui-text-muted,#9fcac3);font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.settings-backup-status-v1 strong{display:block;overflow:hidden;color:var(--ui-text,#eefdf9);font-size:.8rem;text-overflow:ellipsis;white-space:nowrap}
+.settings-backup-primary-v1{width:100%;min-height:50px;font-size:.92rem}
+.settings-backup-primary-v1[data-internal="1"]{background:var(--ui-panel-raised,#0a1718);color:var(--ui-text,#eefdf9);border-color:var(--ui-border,#174b50)}
+.settings-backup-note-v1{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 11px;border:1px solid color-mix(in srgb,var(--ui-warning,#ffd36a) 35%,var(--ui-border,#174b50));border-radius:12px;background:color-mix(in srgb,var(--ui-warning,#ffd36a) 7%,var(--ui-panel,#071112));color:var(--ui-text-muted,#b7d5cf);font-size:.72rem;line-height:1.4}
+.settings-backup-note-v1 strong{color:var(--ui-warning,#ffd36a)}
+.settings-backup-archive-row-v1{display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,.68fr);gap:10px}
+.settings-backup-archive-detail-v1{min-height:74px;margin-top:10px;padding:11px 12px;border:1px solid var(--ui-border,#174b50);border-radius:12px;background:var(--ui-control,#061113);color:var(--ui-text-muted,#9fcac3);font-size:.73rem;line-height:1.45}
+.settings-backup-archive-detail-v1 strong{color:var(--ui-text,#eefdf9)}
+.settings-backup-actions-v1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.settings-backup-actions-v1 .danger{border-color:color-mix(in srgb,var(--ui-danger,#ff737b) 55%,var(--ui-border,#174b50));color:var(--ui-danger,#ff8d94)}
+.settings-backup-restore-state-v1{margin-top:10px}
+.settings-backup-restore-state-v1[data-state="running"],.settings-backup-restore-state-v1[data-state="queued"]{color:var(--ui-warning,#ffd36a)}
+.settings-backup-restore-state-v1[data-state="completed"]{color:var(--ui-success,#66e6cf)}
+.settings-backup-restore-state-v1[data-state="failed"],.settings-backup-restore-state-v1[data-state="rolled_back"]{color:var(--ui-danger,#ff8d94)}
+.settings-backup-advanced-v1{border:1px solid var(--ui-border,#174b50);border-radius:14px;background:var(--ui-panel,#071112);overflow:hidden}
+.settings-backup-advanced-v1>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 13px;cursor:pointer;color:var(--ui-text,#eefdf9);font-weight:850;list-style:none}
+.settings-backup-advanced-v1>summary::-webkit-details-marker{display:none}
+.settings-backup-advanced-v1>summary::after{content:"+";color:var(--ui-accent,#66e6cf);font-size:1rem}
+.settings-backup-advanced-v1[open]>summary::after{content:"−"}
+.settings-backup-advanced-body-v1{display:grid;gap:12px;padding:0 12px 12px}
+.settings-backup-advanced-body-v1 .cf-panel{box-shadow:none}
+.settings-backup-dialog-layer-v1{position:fixed;inset:0;z-index:2400;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.74);backdrop-filter:blur(8px)}
+.settings-backup-dialog-layer-v1[hidden]{display:none!important}
+.settings-backup-dialog-v1{width:min(620px,100%);max-height:min(760px,calc(100dvh - 36px));overflow:auto;padding:18px;border:1px solid var(--ui-border-strong,var(--ui-border,#174b50));border-radius:18px;background:var(--ui-panel-raised,#081516);box-shadow:0 24px 80px rgba(0,0,0,.56)}
+.settings-backup-dialog-v1 h2{margin:4px 0 6px}
+.settings-backup-dialog-v1 code{color:var(--ui-accent,#66e6cf)}
+.settings-backup-dialog-summary-v1{margin:14px 0;padding:12px;border:1px solid var(--ui-border,#174b50);border-radius:12px;background:var(--ui-control,#061113);font-size:.76rem;line-height:1.5}
+.settings-backup-dialog-actions-v1{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.settings-backup-dialog-v1 input{width:100%}
+.settings-backup-inline-actions-v1{display:flex;gap:8px;flex-wrap:wrap}
+.settings-backup-inline-actions-v1 .cf-btn{flex:1 1 170px}
+.settings-backup-log-v1{max-height:160px;overflow:auto}
+@media(max-width:1080px){
+  .settings-backup-grid-v1{grid-template-columns:1fr}
+  .settings-backup-status-v1{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .settings-backup-drive-row-v1,.settings-backup-destination-v1,.settings-backup-archive-row-v1{grid-template-columns:1fr}
+  .settings-backup-drive-row-v1 .cf-btn{width:100%}
+  .settings-backup-actions-v1{grid-template-columns:1fr}
+  .settings-backup-status-v1{grid-template-columns:1fr 1fr}
+  .settings-backup-dialog-layer-v1{align-items:end;padding:8px}
+  .settings-backup-dialog-v1{max-height:calc(100dvh - 16px);border-radius:18px 18px 12px 12px}
+}
+@media(max-width:440px){.settings-backup-status-v1{grid-template-columns:1fr}}
+
+/* CYBERDECK_SETTINGS_MAINTENANCE_SPACING_FIX_V1
+   Keep the two Maintenance cards aligned and preserve the same visual rhythm
+   before the full-width Settings log. */
+html body.settings-page .settings-pane-v3[data-settings-category="maintenance"] > .settings-pane-grid-v3{
+  align-items:stretch!important;
+}
+html body.settings-page .settings-pane-v3[data-settings-category="maintenance"] > .settings-pane-grid-v3 > .settings-card{
+  min-height:100%!important;
+}
+html body.settings-page .settings-pane-v3[data-settings-category="maintenance"] > .settings-log-panel.settings-maintenance-log-v3{
+  margin:12px 0 34px!important;
+}
+@media(max-width:780px){
+  html body.settings-page .settings-pane-v3[data-settings-category="maintenance"] > .settings-pane-grid-v3 > .settings-card{
+    min-height:0!important;
+  }
+}

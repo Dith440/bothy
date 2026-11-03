@@ -1,0 +1,25 @@
+[Unit]
+Description=Cyberdeck local PDF knowledge index
+After=local-fs.target
+ConditionPathExists=/usr/local/bin/cyberdeck-pdf-index
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cyberdeck-pdf-index refresh --quiet
+User=root
+Group=root
+Nice=10
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+CPUWeight=20
+MemoryHigh=700M
+MemoryMax=900M
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=-/data -/home/user/Documents -/var/www/html/medical/docs -/var/www/html/knowledge/sources
+ReadWritePaths=/var/lib/cyberdeck-pdf-index /run
+
+[Install]
+WantedBy=multi-user.target

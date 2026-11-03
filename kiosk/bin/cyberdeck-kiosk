@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# CYBERDECK_GAMING_KIOSK_HANDOFF_FIX_V1
+set -u
+URL="http://127.0.0.1/"
+PROFILE="/home/user/.config/cyberdeck-kiosk/chromium-profile"
+LOG="/home/user/.local/state/cyberdeck-kiosk.log"
+mkdir -p "$(dirname "$LOG")" "$PROFILE"
+if command -v chromium >/dev/null 2>&1; then
+  BROWSER="$(command -v chromium)"
+elif command -v chromium-browser >/dev/null 2>&1; then
+  BROWSER="$(command -v chromium-browser)"
+else
+  printf 'Chromium is not installed.\n' >> "$LOG"
+  exit 1
+fi
+for _ in $(seq 1 60); do
+  if curl -fsS --max-time 2 "$URL" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+# Prevent the persistent kiosk supervisor from reopening Chromium over a native
+# emulator.  Gaming Mode stays active for the whole emulator lifetime.
+CYBERDECK_GAMING_SESSION_UNIT="${CYBERDECK_GAMING_SESSION_UNIT:-cyberdeck-gaming-session.service}"
+
+cyberdeck_gaming_session_active() {
+  /usr/bin/systemctl is-active --quiet "$CYBERDECK_GAMING_SESSION_UNIT" 2>/dev/null
+}
+
+cyberdeck_dedicated_kiosk_running() {
+  local uid output
+  uid="$(id -u)"
+  output="$(pgrep -a -u "$uid" chromium 2>/dev/null || true)"
+  if printf '%s\n' "$output" | grep -Fq -- "--user-data-dir=$PROFILE"; then
+    return 0
+  fi
+  output="$(pgrep -a -u "$uid" chromium-browser 2>/dev/null || true)"
+  printf '%s\n' "$output" | grep -Fq -- "--user-data-dir=$PROFILE"
+}
+
+cyberdeck_wait_for_gaming_session() {
+  local announced=0
+  while cyberdeck_gaming_session_active; do
+    if [ "$announced" -eq 0 ]; then
+      printf '%s  %s\n' "$(date --iso-8601=seconds)" \
+        'Gaming Mode owns the display; kiosk relaunch is paused.' >> "$LOG"
+      announced=1
+    fi
+    sleep 0.25
+  done
+  if [ "$announced" -eq 1 ]; then
+    printf '%s  %s\n' "$(date --iso-8601=seconds)" \
+      'Gaming Mode ended; kiosk relaunch may continue.' >> "$LOG"
+    # The Gaming supervisor normally starts Chromium directly on /gaming/.
+    # Give that process a short grace period before this persistent loop acts.
+    for _cyberdeck_grace in $(seq 1 40); do
+      cyberdeck_dedicated_kiosk_running && return 0
+      sleep 0.10
+    done
+  fi
+}
+
+cyberdeck_wait_for_external_kiosk() {
+  while cyberdeck_dedicated_kiosk_running; do
+    sleep 0.50
+  done
+}
+
+while true; do
+  cyberdeck_wait_for_gaming_session
+  if cyberdeck_dedicated_kiosk_running; then
+    cyberdeck_wait_for_external_kiosk
+    continue
+  fi
+  "$BROWSER" \
+    --kiosk \
+    --start-fullscreen \
+    --no-first-run \
+    --no-default-browser-check \
+    --noerrdialogs \
+    --disable-session-crashed-bubble \
+    --password-store=basic \
+    --ozone-platform=wayland \
+    --user-data-dir="$PROFILE" \
+    --force-device-scale-factor=0.80 \
+    "$URL" >> "$LOG" 2>&1
+  sleep 2
+done

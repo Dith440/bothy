@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+# CYBERDECK_RELEASE3A_WEB_VALIDATOR_V1
+"""Read-only structural checks for the Cyberdeck static dashboard."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote, urlsplit
+
+PAGES = (
+    "index.html",
+    "medical/index.html",
+    "maps/viewer.html",
+    "mesh/index.html",
+    "kiwix/index.html",
+    "kiwix/viewer.html",
+    "ops/index.html",
+    "tools/index.html",
+    "translate/index.html",
+    "media/index.html",
+    "vault/index.html",
+    "knowledge/index.html",
+    "knowledge/viewer.html",
+    "settings/index.html",
+    "ask-disabled/index.html",
+)
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+
+class PageParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: list[str] = []
+        self.header_depth = 0
+        self.header_tokens: list[tuple[Any, ...]] = []
+        self.header_count = 0
+        self.references: list[tuple[str, str]] = []
+        self.card_count = 0
+        self.has_tools_card = False
+
+    def normalize_attrs(self, attrs: list[tuple[str, str | None]]) -> tuple[tuple[str, str], ...]:
+        output: list[tuple[str, str]] = []
+        for name, raw in attrs:
+            value = raw or ""
+            if name == "class":
+                value = " ".join(sorted(token for token in value.split() if token != "active"))
+            if name == "aria-current":
+                continue
+            output.append((name, value))
+        return tuple(sorted(output))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        element_id = values.get("id")
+        if element_id:
+            self.ids.append(element_id)
+        if tag == "a" and "cf-card" in (values.get("class") or "").split():
+            self.card_count += 1
+            if values.get("href") == "/tools/":
+                self.has_tools_card = True
+        if tag == "header" and values.get("id") == "cf-header":
+            self.header_count += 1
+            self.header_depth = 1
+            self.header_tokens.append(("start", tag, self.normalize_attrs(attrs)))
+        elif self.header_depth:
+            self.header_depth += 1
+            self.header_tokens.append(("start", tag, self.normalize_attrs(attrs)))
+
+        if tag == "link" and values.get("href"):
+            self.references.append(("href", values["href"] or ""))
+        elif tag in {"script", "img", "source"} and values.get("src"):
+            self.references.append(("src", values["src"] or ""))
+
+        if tag in VOID and self.header_depth:
+            self.header_tokens.append(("end", tag))
+            self.header_depth -= 1
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.header_depth:
+            self.header_tokens.append(("end", tag))
+            self.header_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.header_depth:
+            value = " ".join(data.split())
+            if value:
+                self.header_tokens.append(("text", value))
+
+
+def resolve_reference(root: Path, value: str) -> Path | None:
+    parsed = urlsplit(value)
+    if parsed.scheme or parsed.netloc or not parsed.path.startswith("/"):
+        return None
+    path = unquote(parsed.path)
+    if path.startswith(("/api/", "/kiwix-native/", "/library/", "/maps/files/")):
+        return None
+    relative = path.lstrip("/")
+    target = root / relative
+    if path.endswith("/"):
+        target = target / "index.html"
+    return target
+
+
+def validate(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    signatures: dict[str, list[tuple[Any, ...]]] = {}
+    parsed_pages: dict[str, PageParser] = {}
+
+    for relative in PAGES:
+        path = root / relative
+        if not path.is_file():
+            errors.append(f"missing page: {relative}")
+            continue
+        parser = PageParser()
+        try:
+            parser.feed(path.read_text(encoding="utf-8", errors="replace"))
+        except Exception as exc:
+            errors.append(f"HTML parse failed for {relative}: {exc}")
+            continue
+        parsed_pages[relative] = parser
+        duplicates = sorted({item for item in parser.ids if parser.ids.count(item) > 1})
+        if duplicates:
+            errors.append(f"duplicate IDs in {relative}: {', '.join(duplicates)}")
+        if parser.header_count != 1:
+            errors.append(f"{relative} has {parser.header_count} canonical headers")
+        else:
+            signatures[relative] = parser.header_tokens
+        for _, reference in parser.references:
+            target = resolve_reference(root, reference)
+            if target is not None and not target.is_file():
+                errors.append(f"missing static reference in {relative}: {reference}")
+
+    canonical = signatures.get("index.html")
+    if canonical:
+        for relative, signature in signatures.items():
+            if signature != canonical:
+                errors.append(f"shared header structure differs: {relative}")
+    else:
+        errors.append("Home canonical header could not be read")
+
+    home = parsed_pages.get("index.html")
+    if home:
+        if home.card_count != 12:
+            errors.append(f"Home has {home.card_count} cards instead of 12")
+        if not home.has_tools_card:
+            errors.append("Home is missing the Field Tools card")
+
+    map_landing = root / "maps/index.html"
+    try:
+        map_text = map_landing.read_text(encoding="utf-8")
+        if "CYBERDECK_RELEASE3A_MAPS_LEGACY_REDIRECT_V1" not in map_text or "/maps/viewer.html" not in map_text:
+            errors.append("maps/index.html is not the intentional map-viewer redirect")
+    except OSError:
+        errors.append("maps/index.html is missing")
+
+    manifest = root / "cyberdeck-web-manifest.json"
+    if not manifest.is_file():
+        warnings.append("web manifest has not been generated")
+
+    return {
+        "ok": not errors,
+        "root": str(root),
+        "pages_checked": len(parsed_pages),
+        "canonical_header_pages": len(signatures),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate the Cyberdeck web dashboard")
+    parser.add_argument("--root", default="/var/www/html")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    result = validate(root)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    else:
+        for warning in result["warnings"]:
+            print(f"WARN  {warning}")
+        for error in result["errors"]:
+            print(f"FAIL  {error}")
+        if result["ok"]:
+            print(
+                f"PASS  {result['pages_checked']} pages parsed; "
+                f"{result['canonical_header_pages']} canonical headers match; Home has 12 cards"
+            )
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

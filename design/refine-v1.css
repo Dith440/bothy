@@ -1,0 +1,614 @@
+/* CASE / Cyberdeck — calm refinement layer, October 2026.
+   Loaded after design.css. Same palette and layout; quieter borders, clearer
+   hierarchy, depth through tone instead of lines, consistent focus and status.
+   Remove the <link> to revert. */
+html#case-root[data-case-design="1"]:root {
+  --rf-bg:#0b1011; --rf-bg-top:#131b1d;
+  --rf-panel:#161e20; --rf-raised:#1d2629; --rf-hover:#222c30;
+  --rf-line:rgb(255 255 255 / .07); --rf-line-strong:rgb(255 255 255 / .13);
+  --rf-text:#eef3f1; --rf-muted:#a7b5b6; --rf-faint:#7f8f91;
+  --rf-accent:var(--case-accent,#8ed8ba);
+  --rf-accent-soft:color-mix(in srgb,var(--rf-accent) 13%,transparent);
+  --rf-accent-line:color-mix(in srgb,var(--rf-accent) 38%,transparent);
+  --rf-warn:#e8c06a; --rf-danger:#f08a7e;
+  --rf-highlight:inset 0 1px 0 rgb(255 255 255 / .035);
+  --rf-ease:cubic-bezier(.2,.7,.2,1);
+}
+/* Surface tones apply only while no custom theme is set in Settings. */
+html#case-root[data-case-design="1"]:root:not([data-cd-customized="1"]) {
+  --case-bg:var(--rf-bg)!important; --case-panel:var(--rf-panel)!important;
+  --case-raised:var(--rf-raised)!important; --case-line:var(--rf-line-strong)!important;
+  --case-muted:var(--rf-muted)!important; --case-text:var(--rf-text)!important;
+  --ui-page:var(--rf-bg)!important; --ui-panel:var(--rf-panel)!important;
+  --ui-panel-raised:var(--rf-raised)!important; --ui-control-hover:var(--rf-hover)!important;
+  --ui-border:var(--rf-line-strong)!important; --ui-text-muted:var(--rf-muted)!important;
+  --ui-text-faint:var(--rf-faint)!important;
+}
+
+/* Page: a faint light source at the top instead of a flat fill. */
+html#case-root[data-case-design][data-cd-ui]:root:not([data-cd-customized="1"]) body.cyberdeck-final {
+  background:radial-gradient(1200px 420px at 50% -120px,var(--rf-bg-top),transparent 70%),var(--rf-bg)!important;
+  background-attachment:fixed!important;
+}
+html#case-root[data-case-design="1"] body {
+  font-feature-settings:"ss01","cv11";
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Header: one quiet bar, translucent, separated by a hairline. */
+html#case-root[data-case-design="1"] #cf-header.cf-header {
+  background:color-mix(in srgb,var(--rf-panel) 86%,transparent)!important;
+  backdrop-filter:blur(10px) saturate(1.1);
+  border-bottom:1px solid var(--rf-line)!important;
+  box-shadow:none!important;
+}
+html#case-root[data-case-design="1"] #cf-header .cf-nav > a,
+html#case-root[data-case-design="1"] #cf-header .cf-apps > summary {
+  color:var(--rf-muted)!important; background:transparent!important;
+  border-color:transparent!important; font-weight:550!important;
+  transition:color .15s,background-color .15s!important;
+}
+html#case-root[data-case-design="1"] #cf-header .cf-nav > a:hover,
+html#case-root[data-case-design="1"] #cf-header .cf-apps > summary:hover {
+  color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important;
+}
+html#case-root[data-case-design="1"] #cf-header .cf-nav > a.active,
+html#case-root[data-case-design="1"] #cf-header .cf-nav > a[aria-current="page"] {
+  color:var(--rf-text)!important; background:var(--rf-accent-soft)!important;
+  box-shadow:inset 0 -2px 0 var(--rf-accent)!important;
+}
+/* Right-hand cluster: language, gear and readouts share one control style. */
+html#case-root[data-case-design="1"] #cf-header .cf-lang,
+html#case-root[data-case-design="1"] #cf-header .cf-gear,
+html#case-root[data-case-design="1"] #cf-header .cd-ups-v3-slot > button,
+html#case-root[data-case-design="1"] #cf-header .cf-status {
+  background:rgb(255 255 255 / .025)!important;
+  border:1px solid var(--rf-line)!important; box-shadow:none!important;
+}
+html#case-root[data-case-design="1"] #cf-header .cf-lang button.active {
+  background:var(--rf-raised)!important; color:var(--rf-text)!important;
+  box-shadow:var(--rf-highlight)!important;
+}
+html#case-root[data-case-design="1"] #cf-header .cf-status,
+html#case-root[data-case-design="1"] #cf-header .cd-ups-v3-slot {
+  font-variant-numeric:tabular-nums; letter-spacing:.01em;
+}
+
+/* Type: a tighter scale with one clear title per screen. */
+html#case-root[data-case-design="1"] .cf-kicker {
+  color:var(--rf-accent)!important; font-size:11px!important;
+  font-weight:650!important; letter-spacing:.12em!important; opacity:.9;
+}
+html#case-root[data-case-design="1"] .cf-hero h1,
+html#case-root[data-case-design="1"] main h1 {
+  font-size:clamp(24px,2.2vw,30px)!important; font-weight:650!important;
+  letter-spacing:-.015em!important; line-height:1.15!important;
+}
+html#case-root[data-case-design="1"] .cf-lead { color:var(--rf-muted)!important; max-width:62ch; }
+
+/* Home hero: one compact band, actions beside the title, so the first two
+   card groups fit above the fold on the 600px panel. Side-by-side layouts in
+   this file apply from 900px up; phones keep the original stacked layout. */
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero {
+  min-height:0!important;
+  margin-bottom:18px!important; padding-bottom:18px!important;
+  border-bottom:1px solid var(--rf-line)!important; border-radius:0!important;
+}
+@media (min-width:900px) {
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero { align-items:end!important; }
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero .cf-hero-main {
+  display:grid!important; grid-template-columns:minmax(0,1fr) auto;
+  column-gap:20px; row-gap:0!important; align-items:end; align-content:start!important;
+  height:auto!important; min-height:0!important;
+}
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero .cf-hero-main > * { grid-column:1; }
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero .cf-hero-main h1 { margin:4px 0 6px!important; }
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-home-hero .case-hero-actions {
+  grid-column:2!important; grid-row:1 / span 3; margin:0!important; align-self:end;
+}
+
+/* Section headings: the description follows its title instead of drifting to the far edge. */
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-section-heading {
+  display:flex!important; flex-direction:row!important; align-items:baseline!important;
+  justify-content:flex-start!important; gap:10px!important; margin-bottom:10px!important;
+}
+}
+html#case-root[data-case-design="1"] .case-section { margin-top:18px!important; }
+html#case-root[data-case-design="1"] .case-section-heading h2 {
+  font-size:15px!important; font-weight:650!important; letter-spacing:.005em!important;
+}
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement] body .case-section-heading p {
+  color:var(--rf-faint)!important; font-size:12.5px!important; margin:0!important; text-align:left!important;
+}
+
+/* Cards: depth through tone; the accent appears only on interaction. */
+html#case-root[data-case-design="1"] .cf-card,
+html#case-root[data-case-design="1"] [data-cd-ui-panel="1"] {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important;
+  border:1px solid var(--rf-line)!important;
+  box-shadow:var(--rf-highlight),0 1px 2px rgb(0 0 0 / .25)!important;
+  transition:border-color .18s var(--rf-ease),background-color .18s var(--rf-ease),transform .18s var(--rf-ease)!important;
+}
+html#case-root[data-case-design="1"] a.cf-card:hover,
+html#case-root[data-case-design="1"] [data-cd-ui-interactive="1"]:hover {
+  border-color:var(--rf-accent-line)!important;
+  background:linear-gradient(180deg,var(--rf-hover),var(--rf-raised))!important;
+  transform:translateY(-1px);
+}
+html#case-root[data-case-design="1"] a.cf-card:active,
+html#case-root[data-case-design="1"] [data-cd-ui-interactive="1"]:active { transform:translateY(0); }
+html#case-root[data-case-design="1"] .cf-card h2 {
+  font-size:15.5px!important; font-weight:620!important; letter-spacing:-.005em!important;
+}
+html#case-root[data-case-design="1"] .cf-card p {
+  color:var(--rf-muted)!important; font-size:13.5px!important; line-height:1.45!important;
+}
+
+/* Icon tiles: tinted with the accent, outlined so they read on any surface. */
+html#case-root[data-case-design="1"] .cf-badge {
+  background:var(--rf-accent-soft)!important; color:var(--rf-accent)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important;
+  border-radius:10px!important;
+}
+
+/* Status: a small chip whose dot carries the state colour. */
+html#case-root[data-case-design="1"] .cf-meta {
+  color:var(--rf-faint)!important; font-size:12px!important; font-weight:550!important;
+  font-variant-numeric:tabular-nums;
+}
+html#case-root[data-case-design="1"] .cf-dot {
+  background:var(--rf-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--rf-accent) 18%,transparent)!important;
+}
+html#case-root[data-case-design="1"] [data-home-state="warn"] .cf-dot,
+html#case-root[data-case-design="1"] [data-home-state="warning"] .cf-dot {
+  background:var(--rf-warn)!important; box-shadow:0 0 0 3px rgb(232 192 106 / .18)!important;
+}
+html#case-root[data-case-design="1"] [data-home-state="error"] .cf-dot,
+html#case-root[data-case-design="1"] [data-home-state="offline"] .cf-dot {
+  background:var(--rf-danger)!important; box-shadow:0 0 0 3px rgb(240 138 126 / .18)!important;
+}
+
+/* Buttons: primary is solid, secondary is a quiet outline. */
+html#case-root[data-case-design="1"] .cf-btn {
+  border:1px solid var(--rf-line-strong)!important; background:rgb(255 255 255 / .03)!important;
+  color:var(--rf-text)!important; font-weight:600!important; box-shadow:var(--rf-highlight)!important;
+  transition:background-color .15s,border-color .15s,filter .15s!important;
+}
+html#case-root[data-case-design="1"] .cf-btn:hover { background:rgb(255 255 255 / .06)!important; border-color:rgb(255 255 255 / .2)!important; }
+html#case-root[data-case-design="1"] .cf-btn.primary,
+html#case-root[data-case-design="1"] [data-cd-variant="primary"] {
+  background:var(--rf-accent)!important; border-color:transparent!important;
+  color:var(--ui-on-accent,#10251d)!important;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 6px 18px -8px var(--rf-accent)!important;
+}
+html#case-root[data-case-design="1"] .cf-btn.primary:hover,
+html#case-root[data-case-design="1"] [data-cd-variant="primary"]:hover { filter:brightness(1.06); }
+
+/* Inputs: recessed rather than raised. */
+html#case-root[data-case-design="1"] input:not([type=checkbox]):not([type=radio]):not([type=range]),
+html#case-root[data-case-design="1"] select,
+html#case-root[data-case-design="1"] textarea {
+  background:rgb(0 0 0 / .22)!important; border:1px solid var(--rf-line-strong)!important;
+  box-shadow:inset 0 1px 2px rgb(0 0 0 / .3)!important;
+}
+html#case-root[data-case-design="1"] input:focus,
+html#case-root[data-case-design="1"] select:focus,
+html#case-root[data-case-design="1"] textarea:focus { border-color:var(--rf-accent-line)!important; }
+
+/* One focus ring everywhere, for keyboard, trackpad and gamepad navigation. */
+html#case-root[data-case-design="1"] :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid var(--rf-accent)!important; outline-offset:2px!important;
+}
+
+/* Dialogs and popovers float above the page with a soft shadow. */
+html#case-root[data-case-design="1"] dialog,
+html#case-root[data-case-design="1"] [popover],
+html#case-root[data-case-design="1"] .case-disclosure-body {
+  background:var(--rf-raised)!important; border:1px solid var(--rf-line-strong)!important;
+  box-shadow:0 24px 60px -12px rgb(0 0 0 / .6),var(--rf-highlight)!important;
+}
+html#case-root[data-case-design="1"] dialog::backdrop { background:rgb(5 8 9 / .6); backdrop-filter:blur(3px); }
+
+/* Scrollbars: thin and tonal. */
+html#case-root[data-case-design="1"] * { scrollbar-width:thin; scrollbar-color:rgb(255 255 255 / .14) transparent; }
+
+@media (prefers-reduced-motion:reduce) {
+  html#case-root[data-case-design="1"] * { transition:none!important; transform:none!important; }
+}
+
+/* ── App screens ─────────────────────────────────────────────────────────
+   App stylesheets use long single-id selectors; the doubled id below
+   outranks them without matching their length. */
+
+/* Medical: a compact header band, severity shown by a coloured edge, and the
+   whole primary survey visible on the first screen. */
+html#case-root#case-root body .med20-hero { margin-bottom:12px!important; }
+@media (min-width:900px) {
+  html#case-root#case-root body .med20-hero { align-items:start!important; grid-template-columns:minmax(0,1fr) minmax(320px,380px)!important; gap:20px!important; }
+}
+html#case-root#case-root body .med20-hero-copy p { max-width:62ch; color:var(--rf-muted)!important; margin-bottom:0!important; }
+html#case-root#case-root body .med20-hero-tools { gap:8px!important; }
+html#case-root#case-root body .med20-badge { background:rgb(255 255 255 / .04)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; font-weight:600!important; letter-spacing:.06em!important; }
+html#case-root#case-root body .med20-badge-ok { color:var(--rf-accent)!important; border-color:var(--rf-accent-line)!important; background:var(--rf-accent-soft)!important; }
+html#case-root#case-root body .med20-emergency-line {
+  padding:8px 12px!important; gap:12px!important; min-height:0!important; align-items:center!important; border-radius:10px!important;
+  background:linear-gradient(90deg,rgb(240 138 126 / .14),rgb(240 138 126 / .05))!important; border:1px solid rgb(240 138 126 / .3)!important;
+}
+html#case-root#case-root body .med20-emergency-number { font-size:16px!important; font-weight:750!important; padding:4px 10px!important; border-radius:8px!important; font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+html#case-root#case-root body .med20-emergency-line strong { font-size:13.5px!important; line-height:1.2!important; }
+html#case-root#case-root body .med20-emergency-line span:not(.med20-emergency-number) { font-size:12px!important; line-height:1.3!important; color:var(--rf-muted)!important; }
+
+html#case-root#case-root body .med20-priority-strip { gap:10px!important; margin-bottom:12px!important; }
+html#case-root#case-root body .med20-priority {
+  min-height:0!important; padding:12px 14px!important; border-radius:10px!important; align-items:center!important;
+  background:linear-gradient(90deg,rgb(232 192 106 / .07),transparent 60%),var(--rf-panel)!important;
+  border:1px solid var(--rf-line)!important; box-shadow:inset 3px 0 0 var(--rf-warn),var(--rf-highlight)!important;
+  transition:background-color .15s,border-color .15s!important;
+}
+html#case-root#case-root body .med20-priority.med20-priority-critical {
+  background:linear-gradient(90deg,rgb(240 138 126 / .12),transparent 65%),var(--rf-panel)!important;
+  border-color:rgb(240 138 126 / .28)!important; box-shadow:inset 3px 0 0 var(--rf-danger),var(--rf-highlight)!important;
+}
+html#case-root#case-root body .med20-priority:hover { border-color:rgb(232 192 106 / .45)!important; }
+html#case-root#case-root body .med20-priority.med20-priority-critical:hover { border-color:rgb(240 138 126 / .55)!important; }
+html#case-root#case-root body .med20-priority-icon {
+  flex:none; width:28px!important; height:28px!important; display:grid!important; place-items:center; border-radius:8px!important;
+  font-weight:700!important; font-size:13px!important; background:rgb(232 192 106 / .14)!important; color:var(--rf-warn)!important;
+}
+html#case-root#case-root body .med20-priority-critical .med20-priority-icon { background:rgb(240 138 126 / .16)!important; color:var(--rf-danger)!important; }
+html#case-root#case-root body .med20-priority strong { font-size:14px!important; font-weight:620!important; line-height:1.25!important; }
+html#case-root#case-root body .med20-priority small { color:var(--rf-muted)!important; font-size:12.5px!important; }
+
+html#case-root#case-root body .med20-tabs { gap:4px!important; padding:0!important; margin-bottom:14px!important; border-bottom:1px solid var(--rf-line)!important; }
+html#case-root#case-root body .med20-tabs > button { background:transparent!important; border:0!important; border-radius:8px 8px 0 0!important; min-height:42px!important; color:var(--rf-muted)!important; font-weight:550!important; box-shadow:none!important; }
+html#case-root#case-root body .med20-tabs > button:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .03)!important; }
+html#case-root#case-root body .med20-tabs > button.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 0 -2px 0 var(--rf-accent)!important; }
+html#case-root#case-root body .med20-panel { background:transparent!important; border:0!important; padding:0!important; box-shadow:none!important; }
+html#case-root#case-root body .med20-kicker { color:var(--rf-accent)!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body .med20-section-head h2 { font-size:18px!important; font-weight:650!important; letter-spacing:-.01em!important; }
+
+html#case-root#case-root body .med20-cabcde { gap:10px!important; }
+html#case-root#case-root body :is(.med20-cabcde-step,.med20-protocol-card) {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important;
+  box-shadow:var(--rf-highlight)!important; border-radius:12px!important; transition:border-color .15s,transform .15s!important;
+}
+html#case-root#case-root body :is(.med20-cabcde-step,.med20-protocol-card):hover { border-color:var(--rf-accent-line)!important; transform:translateY(-1px); }
+html#case-root#case-root body .med20-cabcde-letter {
+  background:var(--rf-accent-soft)!important; color:var(--rf-accent)!important; font-weight:700!important; text-transform:uppercase;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important;
+}
+html#case-root#case-root body .med20-cabcde-step:first-child .med20-cabcde-letter { background:rgb(240 138 126 / .16)!important; color:var(--rf-danger)!important; box-shadow:inset 0 0 0 1px rgb(240 138 126 / .3)!important; }
+html#case-root#case-root body :is(.med20-cabcde-step small,.med20-protocol-card p) { color:var(--rf-muted)!important; }
+html#case-root#case-root body .med20-protocol-card[data-severity="critical"] { box-shadow:inset 3px 0 0 var(--rf-danger),var(--rf-highlight)!important; }
+html#case-root#case-root body .med20-protocol-card[data-severity="critical"]:hover { border-color:rgb(240 138 126 / .5)!important; }
+html#case-root#case-root body .med20-card-status { font-weight:600!important; letter-spacing:.04em!important; }
+
+/* Knowledge: one framed workspace; sections inside it are separated by
+   hairlines instead of further nested boxes, and the light category art is
+   rendered as dark line art. */
+html#case-root#case-root body .kh-content-scroll { background:transparent!important; }
+html#case-root#case-root body .kh-workbar { background:transparent!important; border-bottom:1px solid var(--rf-line)!important; }
+html#case-root#case-root body :is(.kh-hero,.kh-section-block,.kh-page-hero,.kh-page-panel) {
+  background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0!important;
+  padding-left:4px!important; padding-right:4px!important;
+}
+html#case-root#case-root body :is(.kh-hero,.kh-page-hero) { border-bottom:1px solid var(--rf-line)!important; padding-bottom:16px!important; }
+html#case-root#case-root body .kh-hero :is(h1,h2) { font-size:22px!important; font-weight:650!important; letter-spacing:-.015em!important; }
+html#case-root#case-root body .kh-kicker { color:var(--rf-accent)!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body .kh-category-card {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important;
+  box-shadow:var(--rf-highlight)!important; border-radius:12px!important; transition:border-color .15s,transform .15s!important;
+}
+html#case-root#case-root body .kh-category-card:hover { border-color:var(--rf-accent-line)!important; transform:translateY(-1px); }
+html#case-root#case-root body .kh-category-visual { background:var(--rf-accent-soft)!important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important; border-radius:12px!important; overflow:hidden; }
+html#case-root#case-root body .kh-category-art { filter:invert(.92) hue-rotate(180deg) saturate(.7)!important; }
+html#case-root#case-root body .kh-category-group { color:var(--rf-accent)!important; opacity:.85; letter-spacing:.06em!important; }
+html#case-root#case-root body .kh-nav-item { color:var(--rf-muted)!important; }
+html#case-root#case-root body .kh-nav-item:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .kh-nav-item.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+html#case-root#case-root body .kh-tabs { background:transparent!important; border:0!important; border-bottom:1px solid var(--rf-line)!important; border-radius:0!important; padding:0 4px!important; gap:4px!important; box-shadow:none!important; }
+html#case-root#case-root body .kh-tab { background:transparent!important; border:0!important; border-radius:8px 8px 0 0!important; color:var(--rf-muted)!important; box-shadow:none!important; }
+html#case-root#case-root body .kh-tab:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .03)!important; }
+html#case-root#case-root body .kh-tab.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 0 -2px 0 var(--rf-accent)!important; }
+html#case-root#case-root body .kh-pilot-banner { background:linear-gradient(90deg,var(--rf-accent-soft),transparent 70%)!important; border:1px solid var(--rf-accent-line)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+
+/* Field tools: the favourite toggle is a quiet icon (amber when pinned), not
+   a boxed button competing with the card. Long sidebar names keep wrapping,
+   as design.css intends. */
+html#case-root#case-root body .ft3-tool-card {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important;
+  box-shadow:var(--rf-highlight)!important; border-radius:12px!important; transition:border-color .15s,transform .15s!important;
+}
+html#case-root#case-root body .ft3-tool-card:hover { border-color:var(--rf-accent-line)!important; transform:translateY(-1px); }
+html#case-root#case-root body .ft3-card-icon { background:var(--rf-accent-soft)!important; color:var(--rf-accent)!important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important; border:0!important; border-radius:10px!important; }
+html#case-root#case-root body .ft3-tool-card p { color:var(--rf-muted)!important; }
+html#case-root#case-root body .ft3-card-meta { color:var(--rf-faint)!important; letter-spacing:.08em!important; font-weight:600!important; }
+html#case-root#case-root body .ft3-pin {
+  background:transparent!important; border:1px solid transparent!important; box-shadow:none!important; color:var(--rf-faint)!important;
+  min-width:36px!important; min-height:36px!important; width:36px!important; height:36px!important; border-radius:8px!important;
+}
+html#case-root#case-root body .ft3-pin:hover { background:rgb(255 255 255 / .05)!important; color:var(--rf-text)!important; }
+html#case-root#case-root body .ft3-pin.is-pinned { color:var(--rf-warn)!important; }
+html#case-root#case-root body .ft3-category-button { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .ft3-category-button:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .ft3-category-button.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+
+/* Mesh: actions sit beside the title (the header lost a forced 164px
+   minimum), panels match the shared card, nodes and the log read as lists. */
+html#case-root#case-root body .mesh-hero { margin-bottom:16px!important; padding-bottom:16px!important; border-bottom:1px solid var(--rf-line)!important; border-radius:0!important; min-height:0!important; }
+@media (min-width:900px) {
+html#case-root#case-root body .mesh-hero { align-items:end!important; }
+html#case-root#case-root body .mesh-hero .cf-hero-main {
+  min-height:0!important; height:auto!important; display:grid!important; grid-template-columns:minmax(0,1fr) auto;
+  column-gap:20px; row-gap:0!important; align-items:end; align-content:start!important;
+}
+html#case-root#case-root body .mesh-hero .cf-hero-main > * { grid-column:1; }
+html#case-root#case-root body .mesh-hero .cf-hero-main h1 { margin:4px 0 6px!important; }
+html#case-root#case-root body .mesh-hero :is(.cf-kicker,.cf-lead) { margin:0!important; }
+html#case-root#case-root body .mesh-hero .mesh-actions { grid-column:2!important; grid-row:1 / span 3; margin:0!important; align-self:end; flex-wrap:nowrap!important; gap:8px!important; }
+}
+html#case-root#case-root body .mesh-panel { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .mesh-panel h2 { text-transform:none!important; font-size:15px!important; font-weight:650!important; letter-spacing:.005em!important; }
+html#case-root#case-root body .mesh-subline { color:var(--rf-faint)!important; }
+html#case-root#case-root body .mesh-empty { border:1px dashed var(--rf-line-strong)!important; background:rgb(0 0 0 / .14)!important; border-radius:10px!important; color:var(--rf-faint)!important; }
+html#case-root#case-root body .mesh-node { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; border-radius:10px!important; box-shadow:none!important; transition:border-color .15s!important; }
+html#case-root#case-root body .mesh-node:hover { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .mesh-node .name { font-weight:620!important; }
+html#case-root#case-root body .mesh-node .sub { color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .mesh-logbox { background:rgb(0 0 0 / .25)!important; border:1px solid var(--rf-line)!important; box-shadow:inset 0 1px 3px rgb(0 0 0 / .35)!important; border-radius:10px!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .mesh-switch { background:rgb(255 255 255 / .03)!important; border-color:var(--rf-line-strong)!important; }
+
+/* Notes: a calmer writing surface, the backup reminder as an amber callout,
+   and the pin toggle styled like the fields beside it. */
+html#case-root#case-root body .notes-panel { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .notes-backup-reminder {
+  background:linear-gradient(90deg,rgb(232 192 106 / .12),rgb(232 192 106 / .03) 70%)!important;
+  border:0!important; border-bottom:1px solid var(--rf-line)!important; box-shadow:inset 3px 0 0 var(--rf-warn)!important;
+}
+html#case-root#case-root body .note-row { border-color:transparent!important; background:transparent!important; transition:background-color .15s!important; }
+html#case-root#case-root body .note-row:hover { background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .note-row.active { background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+html#case-root#case-root body .notes-pin-toggle { background:rgb(0 0 0 / .22)!important; border:1px solid var(--rf-line-strong)!important; border-radius:9px!important; }
+html#case-root#case-root body .notes-textarea { font-size:15.5px!important; line-height:1.65!important; padding:14px 16px!important; background:rgb(0 0 0 / .16)!important; }
+html#case-root#case-root body .notes-state { background:rgb(255 255 255 / .03)!important; border:1px solid var(--rf-line)!important; color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .notes-empty { background:rgb(0 0 0 / .14)!important; border:1px dashed var(--rf-line-strong)!important; border-radius:10px!important; }
+html#case-root#case-root body .notes-empty-icon { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; border-radius:14px!important; }
+html#case-root#case-root body .notes-sidebar-foot { border-top-color:var(--rf-line)!important; color:var(--rf-faint)!important; }
+
+/* Vault: surfaces only. The unlocked vault renders solely on the Pi's own
+   screen, so these rules change colour, borders and shadows but no layout. */
+html#case-root#case-root body #vaultRoot :is(.vault-panel,.vault-card,.vault-offline-card,.vault-auth-card,.vault-principles-card) {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-color:var(--rf-line)!important;
+  box-shadow:var(--rf-highlight),0 1px 2px rgb(0 0 0 / .25)!important;
+}
+html#case-root#case-root body #vaultRoot :is(.vault-offline-card,.vault-auth-card) { box-shadow:var(--rf-highlight),0 24px 60px -24px rgb(0 0 0 / .6)!important; }
+html#case-root#case-root body #vaultRoot .vault-offline-card .vault-inline-actions { justify-content:center!important; }
+html#case-root#case-root body #vaultRoot :is(.vault-lock-mark,.vault-stat-icon,.vault-principle-icon) { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; }
+html#case-root#case-root body #vaultRoot .vault-kicker { color:var(--rf-accent)!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body #vaultRoot .vault-muted { color:var(--rf-muted)!important; }
+html#case-root#case-root body .vault-modal { background:var(--rf-raised)!important; border:1px solid var(--rf-line-strong)!important; box-shadow:0 24px 60px -12px rgb(0 0 0 / .6),var(--rf-highlight)!important; }
+html#case-root#case-root body .vault-modal-backdrop { background:rgb(5 8 9 / .6)!important; backdrop-filter:blur(3px); }
+html#case-root#case-root body #vaultRoot :is(.vault-empty-state,.vault-dropzone) { background:rgb(0 0 0 / .14)!important; border-color:var(--rf-line-strong)!important; }
+html#case-root#case-root body #vaultRoot .vault-dropzone:hover { border-color:var(--rf-accent-line)!important; }
+
+/* Media: on wide screens search, filters and view switch share one row, so
+   poster titles reach the first screen. Badges and the favourite button sit
+   on the artwork as quiet translucent labels. */
+html#case-root#case-root body .media-toolbar { background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important; margin-bottom:14px!important; }
+@media (min-width:900px) {
+  html#case-root#case-root body .media-toolbar { grid-template-columns:minmax(240px,1fr) auto auto!important; align-items:center!important; gap:10px!important; }
+  html#case-root#case-root body .media-toolbar > .media-search { grid-column:1!important; grid-row:1!important; }
+  html#case-root#case-root body .media-toolbar > .media-filters { grid-column:2!important; grid-row:1!important; width:auto!important; flex-wrap:nowrap!important; gap:6px!important; }
+  html#case-root#case-root body .media-toolbar > .media-view-switch { grid-column:3!important; grid-row:1!important; }
+}
+html#case-root#case-root body .media-chip { background:transparent!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; padding-inline:12px!important; }
+html#case-root#case-root body .media-chip:hover { color:var(--rf-text)!important; border-color:var(--rf-line-strong)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .media-chip.active { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-text)!important; }
+html#case-root#case-root body .media-view-switch button { background:transparent!important; border-color:var(--rf-line)!important; color:var(--rf-faint)!important; }
+html#case-root#case-root body .media-view-switch button.active { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; }
+html#case-root#case-root body :is(.media-resume-section,.media-sidebar) { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .media-resume-card { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; border-radius:10px!important; overflow:hidden; transition:border-color .15s!important; }
+html#case-root#case-root body .media-resume-card:hover { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .media-resume-copy > span:first-child { color:var(--rf-accent)!important; letter-spacing:.08em!important; }
+html#case-root#case-root body .media-resume-copy small { color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .media-card { border:1px solid var(--rf-line)!important; border-radius:12px!important; box-shadow:var(--rf-highlight),0 1px 2px rgb(0 0 0 / .3)!important; transition:border-color .15s,transform .15s!important; }
+html#case-root#case-root body .media-card:hover { border-color:var(--rf-accent-line)!important; transform:translateY(-1px); }
+html#case-root#case-root body :is(.media-kind-badge,.media-format-badge) {
+  background:rgb(0 0 0 / .55)!important; border:0!important; color:#fff!important; backdrop-filter:blur(6px);
+  font-size:10px!important; letter-spacing:.08em!important; font-weight:650!important; padding:3px 7px!important; border-radius:6px!important; box-shadow:none!important;
+}
+html#case-root#case-root body .media-kind-badge { color:var(--rf-accent)!important; }
+html#case-root#case-root body .media-card-favorite { background:rgb(0 0 0 / .5)!important; border:0!important; backdrop-filter:blur(6px); color:rgb(255 255 255 / .8)!important; box-shadow:none!important; }
+html#case-root#case-root body .media-live-badge { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .media-side-item { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .media-side-item:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .media-side-item.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+
+/* Gaming: the sidebar stays in view on wide screens instead of stretching to
+   the full library height; game cards and system chips match the shared set. */
+html#case-root#case-root body .gaming-kicker { color:var(--rf-accent)!important; font-size:11px!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body .gaming-hero h1 { font-size:clamp(24px,2.2vw,30px)!important; font-weight:650!important; letter-spacing:-.015em!important; }
+html#case-root#case-root body .gaming-hero-copy p:not(.gaming-kicker) { color:var(--rf-muted)!important; }
+html#case-root#case-root body .gaming-stat span { color:var(--rf-faint)!important; letter-spacing:.08em!important; }
+html#case-root#case-root body .gaming-stat strong { font-variant-numeric:tabular-nums; font-size:18px!important; font-weight:650!important; }
+html#case-root#case-root body .gaming-status-pill { background:rgb(255 255 255 / .03)!important; border-color:var(--rf-line-strong)!important; }
+html#case-root#case-root body :is(.gaming-sidebar,.gaming-content) {
+  background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel) 400px)!important; border:1px solid var(--rf-line)!important;
+  box-shadow:var(--rf-highlight)!important; border-radius:12px!important;
+}
+@media (min-width:900px) {
+  html#case-root#case-root body .gaming-sidebar { position:sticky!important; top:76px!important; align-self:start!important; height:auto!important; max-height:calc(100vh - 88px)!important; overflow:auto; }
+}
+html#case-root#case-root body .gaming-nav-item { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .gaming-nav-item:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .gaming-nav-item.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+html#case-root#case-root body .gaming-game-card {
+  background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; border-radius:12px!important;
+  box-shadow:var(--rf-highlight),0 1px 2px rgb(0 0 0 / .3)!important; overflow:hidden; transition:border-color .15s,transform .15s!important;
+}
+html#case-root#case-root body .gaming-game-card:is(:hover,:focus-within) { border-color:var(--rf-accent-line)!important; transform:translateY(-1px); }
+html#case-root#case-root body .gaming-game-art { background:rgb(0 0 0 / .25)!important; }
+html#case-root#case-root body .gaming-system-chip { background:var(--rf-accent-soft)!important; border:1px solid var(--rf-accent-line)!important; color:var(--rf-accent)!important; font-weight:650!important; letter-spacing:.06em!important; }
+html#case-root#case-root body .gaming-game-meta { color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .gaming-favorite-btn { background:rgb(0 0 0 / .5)!important; border:0!important; backdrop-filter:blur(6px); color:rgb(255 255 255 / .75)!important; box-shadow:none!important; }
+html#case-root#case-root body .gaming-favorite-btn:is(.active,.is-favorite) { color:var(--rf-warn)!important; }
+html#case-root#case-root body .gaming-btn.primary:disabled { opacity:.45!important; filter:saturate(.6); }
+html#case-root#case-root body .gaming-sidebar-footer { border-top-color:var(--rf-line)!important; color:var(--rf-faint)!important; }
+
+/* Translate: the Translate action carries the primary colour (the header's
+   "Start translating" only focuses the input), and each text pane is a single
+   recessed field rather than a box holding a second box. */
+html#case-root#case-root body :is(.tr-workbench,.tr-panel) { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .tr-pane { background:rgb(0 0 0 / .2)!important; border:1px solid var(--rf-line-strong)!important; box-shadow:inset 0 1px 2px rgb(0 0 0 / .3)!important; border-radius:10px!important; overflow:hidden; transition:border-color .15s!important; }
+html#case-root#case-root body .tr-pane:focus-within { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .tr-pane textarea { background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0!important; font-size:16px!important; line-height:1.55!important; padding:10px 14px!important; outline:none!important; }
+html#case-root#case-root body .tr-pane-head { border-bottom:1px solid var(--rf-line)!important; background:transparent!important; }
+html#case-root#case-root body .tr-pane-actions { border-top:1px solid var(--rf-line)!important; background:rgb(255 255 255 / .015)!important; }
+html#case-root#case-root body .tr-pane-index { color:var(--rf-accent)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .tr-char-count { color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body #translateButton { background:var(--rf-accent)!important; border-color:transparent!important; color:var(--ui-on-accent,#10251d)!important; box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 6px 18px -8px var(--rf-accent)!important; }
+html#case-root#case-root body #translateButton:hover { filter:brightness(1.06); }
+html#case-root#case-root body #focusInput { background:rgb(255 255 255 / .03)!important; border:1px solid var(--rf-line-strong)!important; color:var(--rf-text)!important; box-shadow:var(--rf-highlight)!important; }
+html#case-root#case-root body .tr-swap { background:transparent!important; border-color:var(--rf-line-strong)!important; color:var(--rf-muted)!important; }
+html#case-root#case-root body .tr-swap:hover { color:var(--rf-accent)!important; border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .tr-category-row { gap:4px!important; border-bottom:1px solid var(--rf-line)!important; padding:0!important; background:transparent!important; }
+html#case-root#case-root body .tr-category-row > button { background:transparent!important; border:0!important; border-radius:8px 8px 0 0!important; color:var(--rf-muted)!important; box-shadow:none!important; }
+html#case-root#case-root body .tr-category-row > button:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .03)!important; }
+html#case-root#case-root body .tr-category-row > button.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 0 -2px 0 var(--rf-accent)!important; }
+html#case-root#case-root body .tr-phrase-card { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; box-shadow:none!important; transition:border-color .15s!important; }
+html#case-root#case-root body .tr-phrase-card:hover { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .tr-phrase-card > span { color:var(--rf-accent)!important; opacity:.8; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .tr-mini-label { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; }
+
+/* File exchange: one frame per element (search field, file table, empty
+   state were double or triple boxed), the LAN address strip as a teal
+   callout, and a storage ring wide enough for its own label. */
+html#case-root#case-root body .transfer-panel { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .transfer-access-strip {
+  background:linear-gradient(90deg,var(--rf-accent-soft),transparent 60%),rgb(0 0 0 / .15)!important;
+  border:1px solid var(--rf-line)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; border-radius:12px!important;
+}
+html#case-root#case-root body .transfer-access-strip :is(code,a) { color:var(--rf-accent)!important; }
+html#case-root#case-root body .transfer-search { background:rgb(0 0 0 / .22)!important; border:1px solid var(--rf-line-strong)!important; box-shadow:inset 0 1px 2px rgb(0 0 0 / .3)!important; }
+html#case-root#case-root body .transfer-search:focus-within { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .transfer-search input { background:transparent!important; border:0!important; box-shadow:none!important; outline:none!important; }
+html#case-root#case-root body .transfer-drop { background:rgb(0 0 0 / .14)!important; border:1px dashed var(--rf-line-strong)!important; border-radius:12px!important; transition:border-color .15s,background-color .15s!important; }
+html#case-root#case-root body .transfer-drop:is(:hover,.is-dragover,.dragover) { border-color:var(--rf-accent-line)!important; background:var(--rf-accent-soft)!important; }
+html#case-root#case-root body .transfer-drop-icon { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; }
+html#case-root#case-root body .transfer-table-wrap { background:rgb(0 0 0 / .12)!important; border:1px solid var(--rf-line)!important; border-radius:10px!important; }
+html#case-root#case-root body .transfer-table { background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important; }
+html#case-root#case-root body .transfer-table th { color:var(--rf-faint)!important; letter-spacing:.08em!important; border-bottom:1px solid var(--rf-line)!important; background:rgb(255 255 255 / .02)!important; }
+html#case-root#case-root body .transfer-table td { border-color:var(--rf-line)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .transfer-empty { background:transparent!important; border:0!important; box-shadow:none!important; color:var(--rf-faint)!important; }
+html#case-root#case-root body .transfer-summary { background:rgb(255 255 255 / .03)!important; border-color:var(--rf-line)!important; color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .transfer-storage-ring { width:70px!important; height:70px!important; min-width:70px!important; }
+html#case-root#case-root body .transfer-storage-ring strong { font-size:11px!important; letter-spacing:-.01em!important; font-variant-numeric:tabular-nums; white-space:nowrap; }
+html#case-root#case-root body .transfer-storage-ring span { font-size:9px!important; letter-spacing:.1em!important; color:var(--rf-faint)!important; }
+html#case-root#case-root body .transfer-settings-sidebar-v2 [id^=transfer-tab-] { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .transfer-settings-sidebar-v2 [id^=transfer-tab-]:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .transfer-settings-sidebar-v2 [id^=transfer-tab-].active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+
+/* Terminal: the intro sits on the page, the shell reads as one window with a
+   toolbar, and the restricted-access pill is amber. The character grid and
+   terminal font are left exactly as the app sets them. */
+html#case-root#case-root body .terminal-intro { background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0!important; padding:0 4px 14px!important; margin-bottom:12px!important; border-bottom:1px solid var(--rf-line)!important; }
+html#case-root#case-root body .terminal-kicker { color:var(--rf-accent)!important; font-size:11px!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body .terminal-intro p:not(.terminal-kicker) { color:var(--rf-muted)!important; }
+html#case-root#case-root body .terminal-pill { background:rgb(255 255 255 / .03)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; }
+html#case-root#case-root body .terminal-pill.denied { background:rgb(232 192 106 / .08)!important; border-color:rgb(232 192 106 / .3)!important; }
+html#case-root#case-root body .terminal-panel { background:#050a0b!important; border:1px solid var(--rf-line-strong)!important; border-radius:12px!important; box-shadow:0 18px 40px -20px rgb(0 0 0 / .8),var(--rf-highlight)!important; overflow:hidden; }
+html#case-root#case-root body .terminal-toolbar { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-bottom:1px solid var(--rf-line)!important; }
+html#case-root#case-root body .terminal-prompt-mark { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; border-radius:10px!important; }
+html#case-root#case-root body .terminal-button { background:transparent!important; border-color:var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; }
+html#case-root#case-root body .terminal-button:not(:disabled):hover { color:var(--rf-text)!important; border-color:var(--rf-line-strong)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .terminal-screen { background:#030707!important; }
+html#case-root#case-root body .terminal-footer { background:var(--rf-panel)!important; border-top:1px solid var(--rf-line)!important; color:var(--rf-faint)!important; }
+html#case-root#case-root body #connectionStatus { font-weight:600!important; }
+
+/* Settings unlock: the PIN dialog floats over a blurred page like the other
+   dialogs, with its error line in the danger colour. */
+html#case-root#case-root body .settings-auth-overlay { background:rgb(5 8 9 / .55)!important; backdrop-filter:blur(6px); }
+html#case-root#case-root body .settings-auth-dialog {
+  background:var(--rf-raised)!important; border:1px solid var(--rf-line-strong)!important; border-radius:14px!important;
+  box-shadow:0 30px 70px -20px rgb(0 0 0 / .75),var(--rf-highlight)!important;
+}
+html#case-root#case-root body .settings-auth-error { color:var(--rf-danger)!important; }
+
+/* Settings: the active power profile and the selected appearance options
+   are now visibly marked (they matched their siblings), section headings sit
+   on the page, and the Wi-Fi disconnect note is an amber callout. */
+html#case-root#case-root body .settings-auth-strip {
+  background:linear-gradient(90deg,var(--rf-accent-soft),transparent 55%),var(--rf-panel)!important; border:1px solid var(--rf-line)!important;
+  box-shadow:inset 3px 0 0 var(--rf-accent)!important; border-radius:12px!important; padding-top:8px!important; padding-bottom:8px!important; min-height:0!important;
+}
+html#case-root#case-root body .settings-pane-heading-v3 { background:transparent!important; border:0!important; box-shadow:none!important; border-radius:0!important; border-bottom:1px solid var(--rf-line)!important; padding-left:4px!important; padding-right:4px!important; }
+html#case-root#case-root body .settings-pane-badge-v3 { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; }
+html#case-root#case-root body .settings-card { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .settings-pill { background:rgb(255 255 255 / .03)!important; border-color:var(--rf-line-strong)!important; }
+html#case-root#case-root body .settings-pill.ok { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; }
+html#case-root#case-root body .profile-btn { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; }
+html#case-root#case-root body .profile-btn:hover { color:var(--rf-text)!important; border-color:var(--rf-line-strong)!important; }
+html#case-root#case-root body .profile-btn.is-active {
+  background:var(--rf-accent-soft)!important; border-color:var(--rf-accent)!important; color:var(--rf-text)!important;
+  box-shadow:inset 0 0 0 1px var(--rf-accent-line),0 0 0 3px color-mix(in srgb,var(--rf-accent) 12%,transparent)!important;
+}
+html#case-root#case-root body :is(.cd-custom-choice,.cd-custom-profile).is-selected { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent)!important; color:var(--rf-text)!important; box-shadow:inset 0 0 0 1px var(--rf-accent-line)!important; }
+html#case-root#case-root body .settings-muted.warn { background:rgb(232 192 106 / .08)!important; border:1px solid rgb(232 192 106 / .25)!important; box-shadow:inset 3px 0 0 var(--rf-warn)!important; border-radius:8px!important; padding:8px 12px!important; color:var(--rf-muted)!important; }
+html#case-root#case-root body .settings-sidebar-v3 button { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .settings-sidebar-v3 button:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .settings-sidebar-v3 button.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }
+
+/* Library: the header loses its forced height and the search panel its box,
+   so the second row of books reaches the first screen; the active filter and
+   each book's category tag are marked in teal. */
+html#case-root#case-root body .kfv-hero { min-height:0!important; margin-bottom:14px!important; padding-bottom:14px!important; border-bottom:1px solid var(--rf-line)!important; border-radius:0!important; }
+html#case-root#case-root body .kfv-hero .cf-hero-main { min-height:0!important; height:auto!important; padding:0!important; }
+html#case-root#case-root body .kfv-hero :is(.cf-kicker,.cf-lead) { margin:0!important; }
+html#case-root#case-root body .kfv-hero h1 { margin:4px 0 6px!important; }
+html#case-root#case-root body .kfv-search-panel { background:transparent!important; border:0!important; box-shadow:none!important; padding:0!important; }
+html#case-root#case-root body .kfv-chip { background:transparent!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; }
+html#case-root#case-root body .kfv-chip:hover { color:var(--rf-text)!important; border-color:var(--rf-line-strong)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .kfv-chip.active { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-text)!important; }
+html#case-root#case-root body .kfv-book-card { border-radius:12px!important; }
+html#case-root#case-root body .kfv-cover { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; border-radius:12px!important; }
+html#case-root#case-root body .kfv-book-card p { color:var(--rf-muted)!important; }
+html#case-root#case-root body .kfv-file-note { color:var(--rf-faint)!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .kfv-tag { background:rgb(255 255 255 / .04)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; border-radius:5px!important; padding:0 5px!important; font-size:11px!important; font-variant-numeric:tabular-nums; }
+html#case-root#case-root body .kfv-tag:first-child { color:var(--rf-accent)!important; border-color:var(--rf-accent-line)!important; background:var(--rf-accent-soft)!important; }
+
+/* Ask AI (served by ask-web.py, linked separately): a full-width touch target
+   for Ask, and reading-sized text in the question and answer areas. */
+html#case-root#case-root body #askSubmit { min-width:120px!important; }
+html#case-root#case-root body #question { font-size:16px!important; line-height:1.55!important; }
+html#case-root#case-root body .ask-output {
+  font-family:var(--ui-font-body,system-ui,sans-serif)!important; font-size:15px!important; line-height:1.65!important;
+  white-space:pre-wrap!important; background:rgb(0 0 0 / .2)!important; border:1px solid var(--rf-line)!important;
+  box-shadow:inset 0 1px 2px rgb(0 0 0 / .3)!important; padding:14px 16px!important;
+}
+
+/* Web browser: matching surfaces, teal site marks, and remove buttons that
+   stay quiet until the bookmark is hovered or focused. */
+html#case-root#case-root body .browser-start { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .browser-eyebrow { color:var(--rf-accent)!important; letter-spacing:.12em!important; font-weight:650!important; }
+html#case-root#case-root body .browser-bookmark { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; border-radius:12px!important; box-shadow:none!important; transition:border-color .15s!important; }
+html#case-root#case-root body .browser-bookmark:is(:hover,:focus-within) { border-color:var(--rf-accent-line)!important; }
+html#case-root#case-root body .browser-site-mark { background:var(--rf-accent-soft)!important; color:var(--rf-accent)!important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important; border:0!important; }
+html#case-root#case-root body .browser-bookmark-label small { color:var(--rf-faint)!important; }
+html#case-root#case-root body .browser-remove { color:var(--rf-faint)!important; opacity:.55; background:transparent!important; border-color:transparent!important; box-shadow:none!important; transition:opacity .15s,color .15s!important; }
+html#case-root#case-root body .browser-bookmark:is(:hover,:focus-within) .browser-remove { opacity:1; }
+html#case-root#case-root body .browser-remove:hover { color:var(--rf-danger)!important; }
+html#case-root#case-root body .browser-local a { background:transparent!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; }
+html#case-root#case-root body .browser-local a:hover { color:var(--rf-text)!important; border-color:var(--rf-accent-line)!important; }
+
+/* Header hardening: pages that load fewer stylesheets (e.g. /system/) showed
+   browser-default outset borders on EN/DE and wrapped the temperature. */
+html#case-root#case-root body #cf-header .cf-lang button { border:0!important; box-shadow:none!important; background:transparent!important; color:var(--rf-muted)!important; }
+html#case-root#case-root body #cf-header .cf-lang button.active { background:var(--rf-raised)!important; color:var(--rf-text)!important; box-shadow:var(--rf-highlight)!important; }
+html#case-root#case-root body #cf-header .cf-status { white-space:nowrap!important; width:auto!important; min-width:max-content!important; padding:0 10px!important; gap:6px!important; }
+
+/* System / Platform: the same surfaces and sidebar as the other apps. */
+html#case-root#case-root body .cd-platform-hero { background:linear-gradient(90deg,var(--rf-accent-soft),transparent 60%),var(--rf-panel)!important; border:1px solid var(--rf-line)!important; box-shadow:inset 3px 0 0 var(--rf-accent),var(--rf-highlight)!important; border-radius:12px!important; }
+html#case-root#case-root body .cd-platform-sidebar button { color:var(--rf-muted)!important; border-color:transparent!important; }
+html#case-root#case-root body .cd-platform-sidebar button:hover { color:var(--rf-text)!important; background:rgb(255 255 255 / .04)!important; }
+html#case-root#case-root body .cd-platform-sidebar button.active { color:var(--rf-text)!important; background:var(--rf-accent-soft)!important; box-shadow:inset 3px 0 0 var(--rf-accent)!important; }

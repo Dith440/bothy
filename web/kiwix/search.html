@@ -1,0 +1,18 @@
+<!-- CYBERDECK_RELEASE3B_KIWIX_SEARCH_ROUTER_V1 -->
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiwix search redirect</title>
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const q = params.get('pattern') || params.get('q') || '';
+  const lang = params.get('books.filter.lang') || params.get('lang') || 'current';
+  const next = new URL('/kiwix/', location.origin);
+  if (q) next.searchParams.set('q', q);
+  if (lang) next.searchParams.set('lang', lang);
+  next.hash = 'kiwix-results';
+  location.replace(next.toString());
+})();
+</script>
+<a href="/kiwix/">Open Kiwix search</a>

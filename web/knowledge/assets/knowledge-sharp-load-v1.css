@@ -1,0 +1,115 @@
+/* CYBERDECK_KNOWLEDGE_SHARP_LOAD_V1_1
+   Persistent topbar + background Knowledge render for Raspberry Pi Chromium.
+   The static header is always visible. Only the Knowledge content region stays
+   behind an opaque, non-blurred surface until fonts/layout have settled and two
+   complete animation frames have rendered. */
+
+@view-transition {
+  navigation: none;
+}
+
+html[data-kh-sharp-load="v1.1"],
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page {
+  background: #061113 !important;
+}
+
+/* Keep the parser-rendered topbar sharp, opaque, and above the boot surface. */
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .cf-header,
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page #cf-header {
+  position: relative;
+  z-index: 2147482000 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: #041012 !important;
+}
+
+/* Disable real-time blur only inside Knowledge. This prevents Raspberry Pi
+   Chromium from briefly displaying a low-resolution composited layer. */
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *,
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *::before,
+html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The boot surface begins below the header. The header remains fully visible
+   and usable while Knowledge builds underneath this opaque layer. */
+html[data-kh-sharp-load="v1.1"] #khBootScreen {
+  display: none;
+  position: fixed;
+  inset: var(--cf-header-h, 72px) 0 0;
+  z-index: 2147481000;
+  background: #061113 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  contain: strict;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+/* A restrained loading line gives feedback without animating or blurring the
+   header itself. */
+html[data-kh-sharp-load="v1.1"] #khBootScreen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(93, 235, 197, .9), transparent);
+  animation: kh-sharp-load-sweep 1.15s ease-in-out infinite;
+}
+
+@keyframes kh-sharp-load-sweep {
+  0% { transform: translateX(-110%); opacity: .15; }
+  45% { opacity: .9; }
+  100% { transform: translateX(395%); opacity: .15; }
+}
+
+html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] #khBootScreen,
+html[data-kh-sharp-load="v1.1"][data-kh-boot="timeout"] #khBootScreen {
+  display: block !important;
+}
+
+/* Only Knowledge content is hidden. The topbar is never part of this rule. */
+html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] .kh-app,
+html[data-kh-sharp-load="v1.1"][data-kh-boot="timeout"] .kh-app {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] .kh-app *,
+html[data-kh-sharp-load="v1.1"][data-kh-boot="timeout"] .kh-app * {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-kh-sharp-load="v1.1"][data-kh-boot="ready"] #khBootScreen {
+  display: none !important;
+}
+
+html[data-kh-sharp-load="v1.1"][data-kh-boot="ready"] .kh-app {
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-kh-sharp-load="v1.1"] #khBootScreen::before {
+    animation: none !important;
+    width: 100%;
+    opacity: .45;
+  }
+}

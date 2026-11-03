@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "host": "127.0.0.1",
+  "port": 8104,
+  "user": "user",
+  "data_root": "/data/gaming",
+  "rom_root": "/data/gaming/roms",
+  "max_import_files": 500,
+  "max_import_bytes": 53687091200,
+  "gaming_mode": {
+    "close_kiosk": true,
+    "launch_delay_seconds": 1.4,
+    "stop_services": [
+      "ollama.service",
+      "askzim-web.service",
+      "cyberdeck-pdf-index.timer",
+      "cyberdeck-pdf-index.service",
+      "cyberdeck-translator-api.service",
+      "cyberdeck-media-api.service"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+# CYBERDECK_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Cyberdeck Kiwix Offline Library
+After=network.target
+
+[Service]
+Type=simple
+User=user
+Group=user
+WorkingDirectory=/data/kiwix
+ExecStart=/usr/local/bin/kiwix-all.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

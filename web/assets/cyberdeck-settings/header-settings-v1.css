@@ -1,0 +1,64 @@
+/* CYBERDECK_SETTINGS_HEADER_V1
+   One compact header for Home / Ask AI / Medical / Maps / Kiwix / Mesh / Settings. */
+:root{
+  --cf-bg:#061113;
+  --cf-bg2:#071719;
+  --cf-panel:#0b2024;
+  --cf-panel2:#102a2f;
+  --cf-line:#1d4a50;
+  --cf-line2:#2d6970;
+  --cf-text:#e5fff6;
+  --cf-muted:#9fc5bd;
+  --cf-accent:#68e5c5;
+  --cf-warn:#ffd083;
+  --cf-danger:#ff7676;
+  --cf-header-h:64px;
+}
+body.cyberdeck-final{background:radial-gradient(circle at 14% 0,#123b38 0,#071719 35rem,#030b0d 100%) !important;}
+.cf-header,
+#cf-header,
+#mesh-header{
+  height:var(--cf-header-h)!important;
+  min-height:var(--cf-header-h)!important;
+  width:100%!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:2147483000!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:11px!important;
+  padding:0 10px!important;
+  margin:0!important;
+  border:0!important;
+  border-bottom:1px solid var(--cf-line)!important;
+  background:rgba(4,15,18,.955)!important;
+  color:var(--cf-text)!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(14px)!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-width:none!important;
+}
+.cf-header::-webkit-scrollbar,#cf-header::-webkit-scrollbar,#mesh-header::-webkit-scrollbar{display:none!important}
+.cf-header *,#cf-header *,#mesh-header *{box-sizing:border-box!important}
+.cf-brand{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  color:var(--cf-text)!important;text-decoration:none!important;font-weight:1000!important;
+  letter-spacing:.18em!important;text-transform:uppercase!important;white-space:nowrap!important;
+  font-size:.95rem!important;line-height:1!important;padding:0!important;margin:0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.cf-dot{display:inline-block!important;width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;border-radius:999px!important;background:var(--cf-accent)!important;box-shadow:0 0 20px rgba(104,229,197,.8)!important}
+.cf-nav{display:flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0!important}
+.cf-nav a,.cf-lang,.cf-status,.cf-gear{
+  height:38px!important;min-height:38px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid var(--cf-line)!important;border-radius:999px!important;background:rgba(12,32,36,.82)!important;
+  color:var(--cf-text)!important;text-decoration:none!important;font-weight:900!important;font-size:.94rem!important;line-height:1!important;
+  padding:0 .86rem!important;margin:0!important;white-space:nowrap!important;box-shadow:none!important;letter-spacing:0!important;text-transform:none!important;
+}
+.cf-nav a:hover,.cf-nav a.active,.cf-gear:hover,.cf-gear.active{border-color:var(--cf-accent)!important;background:rgba(104,229,197,.13)!important;color:var(--cf-text)!important}
+.cf-spacer{flex:1 1 auto!important;min-width:12px!important}.cf-lang{gap:3px!important;padding:3px!important}.cf-lang button{appearance:none!important;height:30px!important;min-width:36px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--cf-muted)!important;font:inherit!important;font-size:.78rem!important;font-weight:950!important;padding:0 9px!important;margin:0!important;cursor:pointer!important;box-shadow:none!important}.cf-lang button.active{background:var(--cf-accent)!important;color:#05221d!important}.cf-status{gap:8px!important;margin-left:0!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-weight:950!important}.cf-gear{width:38px!important;min-width:38px!important;padding:0!important;font-size:1.15rem!important;line-height:1!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI Symbol",sans-serif!important}.cf-gear span{transform:translateY(-1px)}
+body.settings-page .cf-gear{border-color:var(--cf-accent)!important;background:rgba(104,229,197,.16)!important}
+@media(max-width:900px){.cf-header,#cf-header,#mesh-header{min-width:860px!important}.cf-nav a,.cf-lang,.cf-status,.cf-gear{height:38px!important;min-height:38px!important;font-size:.92rem!important;padding:0 .76rem!important}.cf-gear{width:38px!important;min-width:38px!important;padding:0!important}.cf-brand{font-size:.9rem!important}}

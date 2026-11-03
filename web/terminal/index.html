@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- CYBERDECK_TERMINAL_APP_V1_0_3_KEYBOARD_INPUT -->
+<html data-cd-ui="v2" lang="en" data-cd-persistent-topbar="1" data-cd-page-boot="loading" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#061113" name="theme-color"/>
+<title>Terminal · Cyberdeck</title>
+<script src="/assets/cyberdeck-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
+<link href="/assets/cyberdeck-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
+<link href="/assets/cyberdeck-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
+<link href="/assets/cyberdeck-core/core-tail-v3.min.css?v=6380a7188a" rel="stylesheet"/>
+<link href="/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css?v=cc4e785d74" rel="stylesheet" data-cd-ui-bundle="v2"/>
+<link href="/terminal/assets/terminal-v1.css?v=8c7f6aca4b" rel="stylesheet"/>
+<script src="/assets/cyberdeck-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
+<link rel="manifest" href="/manifest.webmanifest?v=0947ff97e9"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/cyberdeck-ui/icons/cyberdeck-180.png?v=1ec4d96020"/>
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/assets/cyberdeck-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
+<script defer src="/assets/cyberdeck-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
+<link rel="stylesheet" href="/assets/cyberdeck-ups-v3/widget.css?v=c78c0c1908" data-cyberdeck-ups-widget-v3-css="3.3.0">
+  <link rel="stylesheet" href="/assets/cyberdeck-core/apps-active-v14.css?v=fb00d15a21" data-cd-apps-active="v14">
+  <script src="/assets/cyberdeck-core/apps-active-v14.js?v=e9d6fd539c" data-cd-apps-active="v14" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/cyberdeck-ui.css?v=b9b999d8e8" data-cd-ui-styles>
+<script src="/assets/case-ui/cyberdeck-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+</head>
+<body class="cyberdeck-final terminal-page" data-page="terminal" data-terminal-release="1.0.3" data-terminal-auth="local-auto">
+<header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
+<a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">C/</span><span>Cyberdeck</span></a>
+<nav aria-label="Cyberdeck navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
+<a data-cy-path="/" data-page="home" href="/" data-label-en="Home" data-label-de="Start" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</a>
+<a data-cy-path="/ask/" data-page="ask" href="/ask/" data-label-en="Ask AI" data-label-de="KI fragen">Ask AI</a>
+<a data-cy-path="/medical/" data-page="medical" href="/medical/" data-label-en="Medical" data-label-de="Medizin">Medical</a>
+<a data-cy-path="/maps/viewer.html" data-page="maps" href="/maps/viewer.html" data-label-en="Maps" data-label-de="Karten">Maps</a>
+<a data-cy-path="/knowledge/" data-page="knowledge" href="/knowledge/" data-label-en="Knowledge" data-label-de="Wissen">Knowledge</a>
+<a data-cy-path="/mesh/" data-page="mesh" href="/mesh/" data-label-en="Mesh" data-label-de="Mesh">Mesh</a>
+<a data-cy-path="/kiwix/" data-page="kiwix" href="/kiwix/" data-label-en="Library" data-label-de="Bibliothek">Library</a>
+<details class="cf-apps">
+<summary data-cd-icon="apps"><span data-cd-apps-label="">Apps</span><span aria-hidden="true" class="cf-apps-caret">&#9662;</span></summary>
+<div class="cf-apps-menu" role="menu">
+<a data-cd-icon="notes" data-cy-path="/ops/" data-label-de="Notizen" data-label-en="Notes" data-page="ops" href="/ops/" role="menuitem"><span data-cd-menu-label>Notes</span></a>
+<a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzen" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
+<a data-cd-icon="media" data-cy-path="/media/" data-label-de="Medien" data-label-en="Media" data-page="media" href="/media/" role="menuitem"><span data-cd-menu-label>Media</span></a>
+<a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Spiele" data-label-en="Games" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Gaming</span></a>
+<div aria-hidden="true" class="cf-apps-separator" role="separator"></div>
+<a data-cd-icon="vault" data-cy-path="/vault/" data-label-de="Tresor" data-label-en="Vault" data-page="vault" href="/vault/" role="menuitem"><span data-cd-menu-label>Vault</span></a>
+<a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Werkzeuge" data-label-en="Tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Field tools</span></a>
+<a data-cd-icon="media" data-cy-path="/transfer/" data-label-de="Dateien" data-label-en="Files" data-page="transfer" href="/transfer/" role="menuitem"><span data-cd-menu-label data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">File exchange</span></a>
+<a data-cd-icon="tools" data-cy-path="/terminal/" data-label-de="Terminal" data-label-en="Terminal" data-page="terminal" href="/terminal/" role="menuitem" class="active" aria-current="page"><span data-cd-menu-label>Terminal</span></a>
+<a data-cd-icon="open" data-cy-path="/webbrowser/" data-label-de="Browser" data-label-en="Browser" data-page="webbrowser" href="/webbrowser/" role="menuitem"><span data-cd-menu-label>Web Browser</span></a>
+</div>
+</details>
+</nav>
+<div class="cf-spacer"></div>
+<div aria-label="Language" class="cf-lang" role="group" data-polish-ui-aria-label-en="Language" data-polish-ui-aria-label-de="Sprache" data-polish-ui-aria-label-source="Language"><button data-lang="en" type="button">EN</button><button data-lang="de" type="button">DE</button></div>
+<a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
+<span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
+<!-- CYBERDECK_UPS_V3_PRERENDER_START -->
+<button id="cd-ups-v3-button" type="button" data-version="3.3.0" data-prerendered="1" data-state="offline" data-external="0" aria-haspopup="dialog" aria-expanded="false" aria-label="UPS battery">
+  <svg class="ups-v3-icon" viewBox="0 0 28 16" aria-hidden="true"><rect class="ups-v3-outline" x="1" y="1" width="23" height="14" rx="3"/><rect class="ups-v3-terminal" x="25" y="5" width="3" height="6" rx="1"/><rect class="ups-v3-fill" x="4" y="4" width="0" height="8" rx="1"/><path class="ups-v3-bolt" d="M14 1 9 9h3l-1 6 6-9h-3z"/></svg>
+  <span class="ups-v3-percent">--%</span><span class="ups-v3-dot" aria-hidden="true"></span><span class="ups-v3-voltage">--.--V</span>
+</button>
+<!-- CYBERDECK_UPS_V3_PRERENDER_END -->
+</span>
+<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+</header>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_START -->
+<div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
+<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_END -->
+<main class="terminal-shell">
+  <section class="terminal-intro">
+    <div>
+      <p class="terminal-kicker" data-i18n="kicker">LOCAL SYSTEM CONSOLE</p>
+      <h1 data-i18n="title">Terminal</h1>
+      <p data-i18n="intro">A real Raspberry Pi shell in the Cyberdeck interface. Commands run as <strong>user</strong>; use <code>sudo</code> when needed.</p>
+    </div>
+    <div class="terminal-summary" aria-label="Terminal status">
+      <span class="terminal-pill" id="accessPill"><span class="terminal-dot"></span><span id="accessText">Checking</span></span>
+      <span class="terminal-pill"><span data-i18n="account">Account</span><strong id="accountName">user</strong></span>
+      <span class="terminal-pill"><span data-i18n="session">Session</span><strong id="sessionText">Locked</strong></span>
+    </div>
+  </section>
+
+  <section class="terminal-panel" aria-labelledby="terminalPanelTitle">
+    <header class="terminal-toolbar">
+      <div class="terminal-toolbar-title">
+        <span class="terminal-prompt-mark" aria-hidden="true">&gt;_</span>
+        <div><p class="terminal-kicker" data-i18n="shell">SHELL</p><h2 id="terminalPanelTitle" data-i18n="raspberryShell">Raspberry Pi terminal</h2></div>
+      </div>
+      <div class="terminal-actions">
+        <button class="terminal-button" id="reconnectBtn" type="button" disabled data-i18n="newSession">New session</button>
+        <button class="terminal-button" id="interruptBtn" type="button" disabled>Ctrl+C</button>
+        <button class="terminal-button" id="clearBtn" type="button" disabled data-i18n="clear">Clear</button>
+        <button class="terminal-button danger" id="logoutBtn" type="button" hidden data-i18n="lock">Lock</button>
+      </div>
+    </header>
+
+    <div class="terminal-stage" id="terminalStage">
+      <div class="terminal-screen" id="terminalScreen" role="application" aria-label="Interactive terminal output" tabindex="0"></div>
+      <textarea id="terminalInput" class="terminal-hidden-input" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Terminal keyboard input"></textarea>
+      <div class="terminal-disconnected" id="terminalDisconnected" hidden>
+        <strong data-i18n="disconnected">Terminal disconnected</strong>
+        <span data-i18n="reconnectHint">Start a new session to reconnect.</span>
+      </div>
+
+      <form class="terminal-login" id="loginForm" autocomplete="off" hidden>
+        <div class="terminal-login-card">
+          <p class="terminal-kicker" data-i18n="unlockKicker">AUTHENTICATION REQUIRED</p>
+          <h2 data-i18n="unlockTitle">Unlock the local terminal</h2>
+          <p data-i18n="unlockCopy">This form is only used when password-protected remote access is explicitly enabled. Local use on this Raspberry Pi signs in automatically.</p>
+          <label><span data-i18n="username">Username</span><input id="username" value="user" readonly autocomplete="username"/></label>
+          <label><span data-i18n="password">Password</span><input id="password" type="password" autocomplete="current-password" required/></label>
+          <p class="terminal-login-error" id="loginError" aria-live="polite"></p>
+          <button class="terminal-button primary" id="loginBtn" type="submit" data-i18n="unlock">Unlock terminal</button>
+          <div class="terminal-safety">
+            <span class="terminal-dot"></span>
+            <span data-i18n="safety">Automatic sign-in on this Pi · remote devices remain blocked by default</span>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <footer class="terminal-footer">
+      <span id="connectionStatus" data-i18n="lockedStatus">Locked · authenticate to start a shell</span>
+      <span data-i18n="sudoHint">Administrative commands still use normal sudo confirmation.</span>
+    </footer>
+  </section>
+</main>
+
+<script src="/terminal/assets/terminal-v1.js?v=7fa72ed0d7" defer></script>
+<script src="/assets/cyberdeck-core/customization-v2.js?v=b2af06a8aa" defer></script>
+<script src="/assets/cyberdeck-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
+<script src="/assets/cyberdeck-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
+
+<script defer src="/assets/cyberdeck-ups-v3/widget.js?v=595d049170" data-cyberdeck-ups-widget-v3="3.3.0"></script>
+<script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
+</body>
+</html>

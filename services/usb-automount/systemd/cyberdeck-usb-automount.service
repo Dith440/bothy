@@ -1,0 +1,16 @@
+# CYBERDECK_USB_AUTOSHOW_V1
+[Unit]
+Description=Cyberdeck automatic USB media discovery and mounting
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=CYBERDECK_USB_MOUNT_BASE=/media/user
+Environment=CYBERDECK_USB_USER=user
+ExecStart=/usr/local/sbin/cyberdeck-usb-automount --scan
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE CAP_CHOWN CAP_FOWNER

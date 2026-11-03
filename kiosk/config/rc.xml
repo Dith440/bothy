@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <theme>
+    <font place="ActiveWindow">
+      <name>Nunito Sans</name>
+      <size>8</size>
+      <weight>Light</weight>
+      <slant>Normal</slant>
+    </font>
+    <font place="InactiveWindow">
+      <name>Nunito Sans</name>
+      <size>8</size>
+      <weight>Light</weight>
+      <slant>Normal</slant>
+    </font>
+    <name>PiXonyx</name>
+  </theme>
+  <touch deviceName="QDTECH̐MPI700 MPI7002 (USB 1-1.4)" mapToOutput="HDMI-A-2" mouseEmulation="no" />
+  <libinput>
+    <device category="iqs550">
+      <naturalScroll>yes</naturalScroll>
+      <scrollMethod>twofinger</scrollMethod>
+      <pointerSpeed>0.00</pointerSpeed>
+      <scrollFactor>0.25</scrollFactor>
+      <tap>yes</tap>
+    </device>
+  </libinput>
+</openbox_config>

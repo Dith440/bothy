@@ -1,0 +1,973 @@
+#!/usr/bin/env python3
+# CYBERDECK_SETTINGS_CONTROL_PLANE_V2
+# CYBERDECK_BACKUP_CENTER_V1
+"""Cyberdeck backup and verification tool v4.
+
+Modes:
+- core: dashboard, configuration, service units, backend source and recovery tools;
+- state: core plus small application state and selected Chromium local app state;
+- full: state plus protected/large content stores (explicit CLI only).
+
+The tool never modifies the protected content stores. It records manifests,
+creates a checksum sidecar, verifies each completed archive, and can target a
+separate external filesystem.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import grp
+import os
+import re
+import shutil
+import socket
+import sqlite3
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Iterable
+
+VERSION = "4.2.1"
+os.umask(0o077)
+CONFIG_PATH = Path(os.environ.get("CYBERDECK_BACKUP_CONFIG", "/etc/cyberdeck-backup.json"))
+DEFAULT_CONFIG: dict[str, Any] = {
+    "version": 1,
+    "primary_destination": "/data/backups/cyberdeck",
+    "external_destination": "",
+    "retention": {"core": 8, "state": 6, "full": 2},
+    "user": "user",
+}
+ARCHIVE_RE = re.compile(r"^cyberdeck-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
+
+# Paths are intentionally explicit. Missing paths are recorded rather than fatal.
+CORE_PATHS = (
+    "/var/www/html",
+    "/etc/nginx/nginx.conf",
+    "/etc/nginx/sites-available",
+    "/etc/nginx/sites-enabled",
+    "/etc/nginx/conf.d",
+    "/etc/systemd/system",
+    "/etc/lightdm",
+    "/etc/labwc",
+    "/etc/udev/rules.d",
+    "/etc/cyberdeck-settings",
+    "/etc/cyberdeck-backup.json",
+    "/etc/cyberdeck-media",
+    "/etc/cyberdeck-translator",
+    "/etc/cyberdeck-api-gateway",
+    "/etc/cyberdeck-transfer",
+    "/etc/cyberdeck-vault",
+    "/etc/default/cyberdeck-meshtastic-demo",
+    "/etc/fstab",
+    "/boot/firmware/config.txt",
+    "/boot/firmware/cmdline.txt",
+    "/opt/cyberdeck",
+    "/opt/cyberdeck-status-api",
+    "/opt/cyberdeck-settings",
+    "/opt/cyberdeck-meshtastic-demo",
+    "/opt/cyberdeck-mesh-settings",
+    "/opt/cyberdeck-power-dashboard",
+    "/opt/cyberdeck-transfer",
+    "/usr/local/lib/cyberdeck-media",
+    "/usr/local/lib/cyberdeck-translator",
+    "/usr/local/lib/cyberdeck-vault",
+    "/usr/local/share/cyberdeck",
+    "/usr/local/bin/cyberdeck-media-scan",
+    "/usr/local/bin/cyberdeck-meshtastic-cli",
+    "/usr/local/bin/meshtastic",
+    "/usr/local/sbin/cyberdeck-translator-models",
+    "/usr/local/sbin/cyberdeck-vault-restore",
+    "/usr/local/sbin/cyberdeck-usb-automount",
+    "/usr/local/bin/cyberdeck-backup-center",
+    "/usr/local/bin/cyberdeck-operations",
+    "/usr/local/bin/cyberdeck-recovery-kit",
+    "/usr/local/bin/cyberdeck-web-manifest",
+    "/usr/local/bin/cyberdeck-web-manifest-v3",
+    "/usr/local/bin/cyberdeck-web-validate-v3",
+    "/usr/local/bin/cyberdeck-header-v3",
+    "/usr/local/bin/cyberdeck-ui-audit",
+    "/etc/systemd/system/cyberdeck-backup-restore.service",
+    "/usr/local/bin/cyberdeck-kiosk",
+    "/usr/local/bin/cyberdeck-restart-kiosk",
+    "/usr/local/bin/cyberdeck-power",
+    "/usr/local/bin/cyberdeck-backup",
+    "/usr/local/bin/cyberdeck-refresh-kiwix-index",
+    "/usr/local/bin/kiwix-all.sh",
+    "/usr/local/bin/askzim",
+    "/usr/local/libexec/cyberdeck-settings-helper",
+    "/usr/local/sbin/cyberdeck-settings-set-pin",
+)
+STATE_PATHS = (
+    "/var/lib/cyberdeck-settings",
+    "/var/lib/cyberdeck-power",
+    "/var/lib/cyberdeck-media",
+    "/var/lib/cyberdeck-translator",
+    "/var/lib/cyberdeck-vault",
+    "/var/lib/cyberdeck-operations",
+    "/var/lib/cyberdeck-transfer",
+    "/var/lib/cyberdeck-backup-center",
+)
+FULL_PATHS = (
+    "/data/library",
+    "/data/kiwix",
+    "/data/maps",
+    "/data/media",
+    "/usr/share/ollama/.ollama/models",
+    "/var/lib/ollama",
+    "/opt/cyberdeck-translator-v2",
+)
+
+
+class BackupError(RuntimeError):
+    pass
+
+
+def run(cmd: list[str], timeout: float = 1800.0) -> tuple[int, str, str]:
+    try:
+        completed = subprocess.run(
+            cmd,
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+            env={
+                "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG": "C.UTF-8",
+                "LC_ALL": "C.UTF-8",
+            },
+        )
+        return completed.returncode, completed.stdout.strip(), completed.stderr.strip()
+    except subprocess.TimeoutExpired:
+        return 124, "", f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return 1, "", str(exc)
+
+
+def load_config() -> dict[str, Any]:
+    value: dict[str, Any] = {}
+    try:
+        parsed = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        if isinstance(parsed, dict):
+            value = parsed
+    except (OSError, ValueError):
+        pass
+    merged = json.loads(json.dumps(DEFAULT_CONFIG))
+    merged.update({key: item for key, item in value.items() if key != "retention"})
+    retention = dict(DEFAULT_CONFIG["retention"])
+    if isinstance(value.get("retention"), dict):
+        retention.update(value["retention"])
+    merged["retention"] = retention
+    return merged
+
+
+def atomic_json(path: Path, value: Any, mode: int = 0o600) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(temporary, mode)
+    os.replace(temporary, path)
+
+
+def settings_group_id() -> int | None:
+    try:
+        return grp.getgrnam("cyberdeck-settings").gr_gid
+    except KeyError:
+        return None
+
+
+def grant_settings_group(path: Path, mode: int = 0o640) -> None:
+    group_id = settings_group_id()
+    if group_id is not None:
+        try:
+            os.chown(path, 0, group_id)
+        except OSError:
+            pass
+    try:
+        os.chmod(path, mode if group_id is not None else (mode & ~0o040))
+    except OSError:
+        pass
+
+
+def require_root() -> None:
+    if os.geteuid() != 0:
+        raise BackupError("Run backup-changing commands as root")
+
+
+def real_user(config: dict[str, Any]) -> tuple[str, Path]:
+    name = str(os.environ.get("CYBERDECK_USER") or config.get("user") or os.environ.get("SUDO_USER") or "user")
+    try:
+        import pwd
+
+        account = pwd.getpwnam(name)
+        return name, Path(account.pw_dir)
+    except (KeyError, ImportError):
+        return name, Path(f"/home/{name}")
+
+
+def mount_device(path: Path) -> tuple[int, str]:
+    try:
+        stat_value = path.stat()
+        dev = stat_value.st_dev
+    except OSError:
+        return -1, ""
+    rc, out, _ = run(["findmnt", "-no", "SOURCE", "--target", str(path)], 10)
+    return dev, out if rc == 0 else ""
+
+
+def physical_device(source: str) -> str:
+    source = source.strip()
+    if not source:
+        return ""
+    if source.startswith("/dev/"):
+        rc, out, _ = run(["lsblk", "-ndo", "PKNAME", source], 10)
+        parent = next((line.strip() for line in out.splitlines() if line.strip()), "") if rc == 0 else ""
+        return f"/dev/{parent}" if parent else source
+    # Network, tmpfs and other non-block mounts are identified by source.
+    return source
+
+
+def destination_info(config: dict[str, Any], key: str, create: bool = False) -> dict[str, Any]:
+    if key == "primary":
+        raw = str(config.get("primary_destination") or DEFAULT_CONFIG["primary_destination"])
+    elif key == "external":
+        raw = str(config.get("external_destination") or "")
+    else:
+        raise BackupError("Destination must be primary or external")
+    path = Path(raw) if raw else None
+    if path and create:
+        path.mkdir(parents=True, exist_ok=True)
+        grant_settings_group(path, 0o750)
+    exists = bool(path and path.is_dir())
+    root_dev, root_source = mount_device(Path("/"))
+    dest_dev, dest_source = mount_device(path) if exists and path else (-1, "")
+    separate = bool(exists and dest_dev != -1 and root_dev != -1 and dest_dev != root_dev)
+    # Status is normally queried by the unprivileged Settings API, while actual
+    # backup creation is performed by the root helper. Report whether the
+    # filesystem is writable in principle rather than whether the API account
+    # itself can create files in the root-owned destination. The create path
+    # still performs an authoritative write-access check as root.
+    process_writable = bool(exists and os.access(path, os.W_OK)) if path else False
+    filesystem_read_only = False
+    free_gb = None
+    if exists and path:
+        try:
+            vfs = os.statvfs(path)
+            filesystem_read_only = bool(vfs.f_flag & getattr(os, "ST_RDONLY", 1))
+            free_gb = round(shutil.disk_usage(path).free / 1024**3, 1)
+        except OSError:
+            filesystem_read_only = True
+    writable = bool(exists and not filesystem_read_only)
+    return {
+        "key": key,
+        "path": str(path) if path else "",
+        "configured": bool(path),
+        "exists": exists,
+        "writable": writable,
+        "process_writable": process_writable,
+        "filesystem_read_only": filesystem_read_only,
+        "separate_filesystem": separate,
+        "mount_source": dest_source,
+        "physical_device": physical_device(dest_source),
+        "root_mount_source": root_source,
+        "root_physical_device": physical_device(root_source),
+        "device_id": dest_dev,
+        "free_gb": free_gb,
+    }
+
+
+def external_independence(external: dict[str, Any], primary: dict[str, Any]) -> tuple[bool, str]:
+    if not external.get("exists"):
+        return False, "external destination is unavailable"
+    if not external.get("separate_filesystem"):
+        return False, "external destination shares the root filesystem"
+    if primary.get("exists") and external.get("device_id") == primary.get("device_id"):
+        return False, "external destination shares the primary backup filesystem"
+    external_physical = str(external.get("physical_device") or "")
+    primary_physical = str(primary.get("physical_device") or "")
+    root_physical = str(external.get("root_physical_device") or "")
+    if external_physical and primary_physical and external_physical == primary_physical:
+        return False, "external destination is another partition on the same physical device as primary backups"
+    if external_physical and root_physical and external_physical == root_physical:
+        return False, "external destination is on the same physical device as the operating system"
+    return True, "external destination is on an independent filesystem/device"
+
+
+def state_browser_paths(home: Path) -> list[str]:
+    profile = home / ".config/cyberdeck-kiosk/chromium-profile/Default"
+    candidates = (
+        home / ".config/cyberdeck-kiosk/config.json",
+        home / ".config/cyberdeck-kiosk/config",
+        home / ".config/labwc",
+        home / ".config/autostart",
+        profile / "Local Storage",
+        profile / "IndexedDB",
+        profile / "Preferences",
+    )
+    return [str(path) for path in candidates]
+
+
+def selected_paths(mode: str, home: Path) -> tuple[list[Path], list[str]]:
+    raw: list[str] = list(CORE_PATHS)
+    # Current Ask source is part of the deployment even when not under /opt.
+    raw.extend((
+        str(home / "kiwix-ai"),
+        str(home / ".config/cyberdeck-kiosk/config.json"),
+        str(home / ".config/cyberdeck-kiosk/config"),
+        str(home / ".config/labwc"),
+        str(home / ".config/autostart"),
+    ))
+    if mode in {"state", "full"}:
+        raw.extend(STATE_PATHS)
+        raw.extend(state_browser_paths(home))
+    if mode == "full":
+        raw.extend(FULL_PATHS)
+    deduped: list[Path] = []
+    missing: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        path = Path(item)
+        normalized = str(path)
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        if path.exists() or path.is_symlink():
+            deduped.append(path)
+        else:
+            missing.append(normalized)
+    return deduped, missing
+
+
+def file_sha256(path: Path, chunk: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            block = handle.read(chunk)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 * 1024 * 1024) -> dict[str, int]:
+    counts = {"files": 0, "dirs": 0, "symlinks": 0, "bytes": 0, "hashed_files": 0, "errors": 0}
+    with output.open("w", encoding="utf-8") as handle:
+        handle.write("type\tmode\tuid\tgid\tsize\tsha256\tpath\n")
+        for root in paths:
+            candidates = [root]
+            if root.is_dir() and not root.is_symlink():
+                try:
+                    candidates = [root, *root.rglob("*")]
+                except OSError:
+                    candidates = [root]
+            for path in candidates:
+                try:
+                    info = path.lstat()
+                    mode = stat.S_IMODE(info.st_mode)
+                    if path.is_symlink():
+                        kind, sha = "l", ""
+                        counts["symlinks"] += 1
+                    elif path.is_dir():
+                        kind, sha = "d", ""
+                        counts["dirs"] += 1
+                    elif path.is_file():
+                        kind = "f"
+                        counts["files"] += 1
+                        counts["bytes"] += info.st_size
+                        sha = file_sha256(path) if info.st_size <= hash_limit else "SKIPPED-LARGE"
+                        if sha != "SKIPPED-LARGE":
+                            counts["hashed_files"] += 1
+                    else:
+                        kind, sha = "o", ""
+                    handle.write(f"{kind}\t{mode:04o}\t{info.st_uid}\t{info.st_gid}\t{info.st_size}\t{sha}\t{path}\n")
+                except (OSError, PermissionError) as exc:
+                    counts["errors"] += 1
+                    handle.write(f"e\t----\t-\t-\t0\t\t{path}\t{exc}\n")
+    return counts
+
+
+def sqlite_snapshots(stage: Path) -> list[dict[str, Any]]:
+    roots = [Path(item) for item in STATE_PATHS if Path(item).is_dir()]
+    result: list[dict[str, Any]] = []
+    output_root = stage / "sqlite-snapshots"
+    for root in roots:
+        try:
+            candidates = [path for path in root.rglob("*") if path.is_file() and path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}]
+        except OSError:
+            continue
+        for source in candidates:
+            try:
+                if source.stat().st_size > 2 * 1024**3:
+                    result.append({"source": str(source), "ok": False, "error": "database exceeds 2 GiB snapshot limit"})
+                    continue
+                relative = source.relative_to("/")
+                destination = output_root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                source_db = sqlite3.connect(f"file:{source}?mode=ro", uri=True, timeout=10)
+                destination_db = sqlite3.connect(destination)
+                try:
+                    source_db.backup(destination_db)
+                finally:
+                    destination_db.close()
+                    source_db.close()
+                os.chmod(destination, 0o600)
+                result.append({"source": str(source), "snapshot": str(Path("meta") / "sqlite-snapshots" / relative), "ok": True, "size": destination.stat().st_size, "sha256": file_sha256(destination)})
+            except Exception as exc:
+                result.append({"source": str(source), "ok": False, "error": str(exc)})
+    return result
+
+
+def system_metadata(stage: Path, mode: str, destination: dict[str, Any], included: list[Path], missing: list[str]) -> None:
+    meta = stage / "meta"
+    meta.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    overview = {
+        "backup_tool_version": VERSION,
+        "created_utc": stamp,
+        "hostname": socket.gethostname(),
+        "mode": mode,
+        "destination": destination,
+        "included_paths": [str(path) for path in included],
+        "missing_paths": missing,
+        "privacy_note": "State backups can contain private browser application data. Archives are mode 0600 and are not independently encrypted.",
+    }
+    atomic_json(meta / "overview.json", overview)
+    commands = {
+        "uname.txt": ["uname", "-a"],
+        "os-release.txt": ["sh", "-c", "cat /etc/os-release"],
+        "mounts.txt": ["findmnt", "-R"],
+        "disk.txt": ["df", "-hT"],
+        "services.txt": ["systemctl", "list-units", "--type=service", "--all", "--no-pager", "--no-legend"],
+        "sockets.txt": ["systemctl", "list-units", "--type=socket", "--all", "--no-pager", "--no-legend"],
+        "listeners.txt": ["ss", "-lntup"],
+    }
+    for name, command in commands.items():
+        rc, out, err = run(command, 45)
+        (meta / name).write_text(f"returncode={rc}\n{out}\n{err}\n", encoding="utf-8")
+    inventory_counts = write_inventory(included, meta / "file-inventory.tsv")
+    atomic_json(meta / "inventory-summary.json", inventory_counts)
+    if mode in {"state", "full"}:
+        atomic_json(meta / "sqlite-snapshots.json", sqlite_snapshots(meta))
+
+
+def tar_command(archive: Path, paths: list[Path], stage: Path) -> list[str]:
+    command = [
+        "tar", "--create", "--gzip", "--file", str(archive),
+        "--numeric-owner", "--acls", "--xattrs",
+        "--warning=no-file-changed",
+        "--exclude=data/backups", "--exclude=data/backups/**",
+        "--exclude=*/Cache", "--exclude=*/Code Cache", "--exclude=*/GPUCache",
+        "--exclude=*/Cookies", "--exclude=*/Cookies-journal",
+        "--exclude=*/History", "--exclude=*/History-journal",
+        "--exclude=*/Login Data", "--exclude=*/Login Data-journal",
+        "--exclude=*/Web Data", "--exclude=*/Web Data-journal",
+        "--exclude=*/Network/Cookies", "--exclude=*/Sessions",
+        "--exclude=*/SingletonLock", "--exclude=*/SingletonSocket", "--exclude=*/SingletonCookie",
+        "-C", "/",
+    ]
+    command.extend(str(path).lstrip("/") for path in paths)
+    command.extend(["-C", str(stage), "meta"])
+    return command
+
+
+def safe_tar_members(archive: Path) -> tuple[bool, list[str]]:
+    errors: list[str] = []
+    try:
+        with tarfile.open(archive, "r:gz") as handle:
+            for member in handle:
+                name = member.name
+                path = Path(name)
+                if path.is_absolute() or ".." in path.parts:
+                    errors.append(f"unsafe member path: {name}")
+                    if len(errors) >= 20:
+                        break
+    except (tarfile.TarError, OSError) as exc:
+        errors.append(str(exc))
+    return not errors, errors
+
+
+def verify_archive(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise BackupError(f"Backup archive not found: {path}")
+    checksum_file = Path(str(path) + ".sha256")
+    expected = ""
+    if checksum_file.is_file():
+        expected = checksum_file.read_text(errors="ignore").split()[0] if checksum_file.read_text(errors="ignore").split() else ""
+    actual = file_sha256(path)
+    gzip_rc, _, gzip_error = run(["gzip", "-t", str(path)], 1800)
+    tar_rc, listing, tar_error = run(["tar", "-tzf", str(path)], 1800)
+    safe, path_errors = safe_tar_members(path)
+    names = listing.splitlines() if listing else []
+    has_meta = any(name.rstrip("/") == "meta/overview.json" for name in names)
+    checksum_ok = not expected or hmac_compare(expected, actual)
+    ok = checksum_ok and gzip_rc == 0 and tar_rc == 0 and safe and has_meta
+    return {
+        "ok": ok,
+        "archive": str(path),
+        "size_bytes": path.stat().st_size,
+        "sha256": actual,
+        "expected_sha256": expected,
+        "checksum_ok": checksum_ok,
+        "gzip_ok": gzip_rc == 0,
+        "tar_ok": tar_rc == 0,
+        "safe_paths": safe,
+        "metadata_present": has_meta,
+        "member_count": len(names),
+        "errors": [item for item in [gzip_error if gzip_rc else "", tar_error if tar_rc else "", *path_errors] if item],
+        "verified_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
+def hmac_compare(left: str, right: str) -> bool:
+    import hmac
+
+    return hmac.compare_digest(left.lower(), right.lower())
+
+
+def archive_inventory_summary(archive: Path) -> dict[str, Any]:
+    try:
+        with tarfile.open(archive, "r:gz") as handle:
+            member = handle.getmember("meta/inventory-summary.json")
+            source = handle.extractfile(member)
+            if source is None:
+                return {}
+            value = json.loads(source.read().decode("utf-8"))
+            return value if isinstance(value, dict) else {}
+    except (KeyError, OSError, tarfile.TarError, ValueError, UnicodeDecodeError):
+        return {}
+
+
+def read_inventory_rows(path: Path) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if not path.is_file():
+        return rows
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        header = handle.readline()
+        if not header.startswith("type\t"):
+            return rows
+        for raw in handle:
+            fields = raw.rstrip("\n").split("\t", 6)
+            if len(fields) != 7:
+                continue
+            kind, mode, uid, gid, size, digest, source_path = fields
+            if kind != "f":
+                continue
+            try:
+                parsed_size = int(size)
+            except ValueError:
+                continue
+            rows.append({"mode": mode, "uid": uid, "gid": gid, "size": parsed_size, "sha256": digest, "path": source_path})
+    return rows
+
+
+def restore_drill(archive: Path, drill_directory: Path | None, keep: bool, assume_yes: bool) -> dict[str, Any]:
+    """Extract every regular file into an isolated directory and validate it.
+
+    Symlinks and special files are deliberately not materialized during the
+    drill, so a backup can never redirect writes outside the isolated tree.
+    They remain present in the archive and are counted in the result.
+    """
+    require_root()
+    if not assume_yes:
+        raise BackupError("Restore drill requires --yes because it can consume substantial disk space")
+    verification = verify_archive(archive)
+    if not verification["ok"]:
+        raise BackupError(f"Archive verification failed before restore drill: {verification['errors']}")
+
+    base = (drill_directory or Path("/var/tmp")).expanduser().resolve()
+    base.mkdir(parents=True, exist_ok=True)
+    if not base.is_dir():
+        raise BackupError(f"Restore-drill directory is unavailable: {base}")
+    summary = archive_inventory_summary(archive)
+    expected_bytes = int(summary.get("bytes") or 0)
+    try:
+        free_bytes = shutil.disk_usage(base).free
+    except OSError as exc:
+        raise BackupError(f"Could not inspect restore-drill free space: {exc}") from exc
+    minimum = expected_bytes + max(256 * 1024**2, expected_bytes // 10)
+    if expected_bytes and free_bytes < minimum:
+        raise BackupError(
+            f"Restore drill needs approximately {round(minimum / 1024**3, 1)} GiB free; "
+            f"only {round(free_bytes / 1024**3, 1)} GiB is available in {base}"
+        )
+
+    stage = Path(tempfile.mkdtemp(prefix="cyberdeck-restore-drill-", dir=base))
+    extracted_files = 0
+    extracted_bytes = 0
+    skipped_links = 0
+    skipped_special = 0
+    try:
+        with tarfile.open(archive, "r:gz") as handle:
+            for member in handle:
+                relative = Path(member.name)
+                if relative.is_absolute() or ".." in relative.parts:
+                    raise BackupError(f"Unsafe archive member encountered during drill: {member.name}")
+                destination = stage.joinpath(*relative.parts)
+                resolved_parent = destination.parent.resolve()
+                if stage != resolved_parent and stage not in resolved_parent.parents:
+                    raise BackupError(f"Archive member escaped the drill directory: {member.name}")
+                if member.isdir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                    continue
+                if member.isfile():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    source = handle.extractfile(member)
+                    if source is None:
+                        raise BackupError(f"Could not read archive member: {member.name}")
+                    with source, destination.open("wb") as output:
+                        shutil.copyfileobj(source, output, 1024 * 1024)
+                    extracted_files += 1
+                    extracted_bytes += destination.stat().st_size
+                    continue
+                if member.issym() or member.islnk():
+                    skipped_links += 1
+                else:
+                    skipped_special += 1
+
+        inventory_rows = read_inventory_rows(stage / "meta/file-inventory.tsv")
+        checked_hashes = 0
+        checked_sizes = 0
+        validation_errors: list[str] = []
+        for row in inventory_rows:
+            source_path = Path(str(row["path"]))
+            if not source_path.is_absolute():
+                validation_errors.append(f"inventory path is not absolute: {source_path}")
+                continue
+            restored = stage.joinpath(*source_path.parts[1:])
+            if not restored.is_file():
+                validation_errors.append(f"missing restored file: {source_path}")
+                if len(validation_errors) >= 50:
+                    break
+                continue
+            actual_size = restored.stat().st_size
+            if actual_size != row["size"]:
+                validation_errors.append(f"size mismatch for {source_path}: {actual_size} != {row['size']}")
+                if len(validation_errors) >= 50:
+                    break
+                continue
+            checked_sizes += 1
+            digest = str(row["sha256"])
+            if digest and digest != "SKIPPED-LARGE":
+                actual_digest = file_sha256(restored)
+                if not hmac_compare(digest, actual_digest):
+                    validation_errors.append(f"hash mismatch for {source_path}")
+                    if len(validation_errors) >= 50:
+                        break
+                checked_hashes += 1
+        if validation_errors:
+            raise BackupError("Restore drill validation failed: " + "; ".join(validation_errors[:10]))
+
+        result = {
+            "ok": True,
+            "archive": str(archive),
+            "archive_sha256": verification["sha256"],
+            "drill_directory": str(stage) if keep else "removed after successful drill",
+            "kept": keep,
+            "extracted_files": extracted_files,
+            "extracted_bytes": extracted_bytes,
+            "inventory_files_checked": checked_sizes,
+            "inventory_hashes_checked": checked_hashes,
+            "skipped_links": skipped_links,
+            "skipped_special": skipped_special,
+            "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "message": f"Restore drill passed for {archive.name}: {extracted_files} regular files extracted and validated.",
+        }
+        if not keep:
+            shutil.rmtree(stage)
+        return result
+    except Exception:
+        if not keep:
+            shutil.rmtree(stage, ignore_errors=True)
+        raise
+
+
+def latest_archive(directory: Path, mode: str | None = None) -> Path | None:
+    candidates: list[Path] = []
+    if directory.is_dir():
+        for path in directory.glob("cyberdeck-backup-*.tar.gz"):
+            match = ARCHIVE_RE.match(path.name)
+            if match and (mode is None or match.group(1) == mode):
+                candidates.append(path)
+    return max(candidates, key=lambda item: item.stat().st_mtime, default=None)
+
+
+def status(config: dict[str, Any]) -> dict[str, Any]:
+    destinations: dict[str, Any] = {}
+    for key in ("primary", "external"):
+        info = destination_info(config, key)
+        latest = latest_archive(Path(info["path"])) if info["exists"] else None
+        info["latest"] = str(latest) if latest else ""
+        info["latest_size_bytes"] = latest.stat().st_size if latest else None
+        info["latest_verified"] = False
+        if latest:
+            sidecar = Path(str(latest) + ".verify.json")
+            checksum = Path(str(latest) + ".sha256")
+            try:
+                verified = json.loads(sidecar.read_text())
+                expected = checksum.read_text(errors="ignore").split()[0]
+                info["latest_verified"] = bool(
+                    verified.get("ok")
+                    and int(verified.get("size_bytes", -1)) == latest.stat().st_size
+                    and hmac_compare(str(verified.get("sha256", "")), expected)
+                )
+            except (OSError, ValueError, TypeError, IndexError):
+                pass
+        destinations[key] = info
+    independent, reason = external_independence(destinations["external"], destinations["primary"])
+    destinations["external"]["independent_device"] = independent
+    destinations["external"]["independence_reason"] = reason
+    return {"ok": True, "version": VERSION, "destinations": destinations, "config_path": str(CONFIG_PATH)}
+
+
+def prune(directory: Path, mode: str, keep: int) -> list[str]:
+    if keep < 1:
+        return []
+    candidates = sorted(
+        [path for path in directory.glob("cyberdeck-backup-*.tar.gz") if (match := ARCHIVE_RE.match(path.name)) and match.group(1) == mode],
+        key=lambda item: item.stat().st_mtime,
+        reverse=True,
+    )
+    removed: list[str] = []
+    for archive in candidates[keep:]:
+        for path in (archive, Path(str(archive) + ".sha256"), Path(str(archive) + ".verify.json"), Path(str(archive) + ".meta.json")):
+            try:
+                path.unlink()
+                removed.append(str(path))
+            except FileNotFoundError:
+                pass
+    return removed
+
+
+def create_backup(config: dict[str, Any], mode: str, destination_key: str, assume_yes: bool, dry_run: bool) -> dict[str, Any]:
+    require_root()
+    if mode not in {"core", "state", "full"}:
+        raise BackupError("Mode must be core, state or full")
+    if mode == "full" and not assume_yes and not dry_run:
+        raise BackupError("Full backup requires --yes because it reads protected large data stores")
+    if destination_key == "external":
+        raw_external = str(config.get("external_destination") or "")
+        if not raw_external:
+            raise BackupError("External backup destination is not configured")
+        external_path = Path(raw_external).expanduser().resolve()
+        if not external_path.exists():
+            probe = external_path.parent
+            if not probe.is_dir():
+                raise BackupError("The configured external destination parent is unavailable")
+            probe_config = {**config, "external_destination": str(probe)}
+            probe_info = destination_info(probe_config, "external")
+            primary = destination_info(probe_config, "primary")
+            independent, reason = external_independence(probe_info, primary)
+            if not independent:
+                raise BackupError(reason)
+            external_path.mkdir(parents=False, exist_ok=True)
+        destination = destination_info(config, destination_key, create=False)
+    else:
+        destination = destination_info(config, destination_key, create=True)
+    if not destination["writable"]:
+        raise BackupError(f"Backup destination is not writable: {destination['path'] or '(not configured)'}")
+    if destination_key == "external":
+        primary = destination_info(config, "primary")
+        independent, reason = external_independence(destination, primary)
+        destination["independent_device"] = independent
+        destination["independence_reason"] = reason
+        if not independent:
+            raise BackupError(reason)
+    user_name, home = real_user(config)
+    included, missing = selected_paths(mode, home)
+    if dry_run:
+        return {
+            "ok": True,
+            "dry_run": True,
+            "mode": mode,
+            "destination": destination,
+            "included_paths": [str(path) for path in included],
+            "missing_paths": missing,
+            "user": user_name,
+        }
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    hostname = re.sub(r"[^A-Za-z0-9_.-]+", "-", socket.gethostname()) or "pi"
+    output = Path(destination["path"])
+    archive = output / f"cyberdeck-backup-{hostname}-{stamp}-{mode}.tar.gz"
+    metadata_cache: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory(prefix="cyberdeck-backup-") as temporary:
+        stage = Path(temporary)
+        system_metadata(stage, mode, destination, included, missing)
+        try:
+            metadata_cache = {
+                "version": 1,
+                "overview": json.loads((stage / "meta/overview.json").read_text(encoding="utf-8")),
+                "inventory": json.loads((stage / "meta/inventory-summary.json").read_text(encoding="utf-8")),
+            }
+        except (OSError, ValueError, TypeError):
+            metadata_cache = {}
+        rc, out, err = run(tar_command(archive, included, stage), 24 * 3600)
+        if rc != 0 or not archive.is_file():
+            try:
+                archive.unlink()
+            except FileNotFoundError:
+                pass
+            raise BackupError(f"tar failed ({rc}): {err or out}")
+    os.chmod(archive, 0o600)
+    digest = file_sha256(archive)
+    checksum = Path(str(archive) + ".sha256")
+    checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    grant_settings_group(checksum, 0o640)
+    verification = verify_archive(archive)
+    verify_sidecar = Path(str(archive) + ".verify.json")
+    atomic_json(verify_sidecar, verification)
+    grant_settings_group(verify_sidecar, 0o640)
+    if not verification["ok"]:
+        raise BackupError(f"Backup was created but verification failed: {verification['errors']}")
+    metadata_sidecar = Path(str(archive) + ".meta.json")
+    if metadata_cache:
+        metadata_cache["archive"] = {
+            "name": archive.name,
+            "size_bytes": archive.stat().st_size,
+            "sha256": digest,
+        }
+        atomic_json(metadata_sidecar, metadata_cache)
+        grant_settings_group(metadata_sidecar, 0o640)
+    keep = int(config.get("retention", {}).get(mode, DEFAULT_CONFIG["retention"][mode]))
+    removed = prune(output, mode, keep)
+    return {
+        "ok": True,
+        "mode": mode,
+        "destination": destination_key,
+        "archive": str(archive),
+        "checksum_file": str(checksum),
+        "verification_file": str(verify_sidecar),
+        "metadata_file": str(metadata_sidecar) if metadata_cache else "",
+        "sha256": digest,
+        "size_bytes": archive.stat().st_size,
+        "verified": True,
+        "missing_paths": missing,
+        "pruned": removed,
+        "message": f"{mode.title()} backup created and verified: {archive.name}",
+    }
+
+
+def set_external(config: dict[str, Any], raw_path: str) -> dict[str, Any]:
+    require_root()
+    path = Path(raw_path).expanduser().resolve()
+    if str(path) in {"/", "/data", "/data/backups", str(Path(config.get("primary_destination", "")).resolve())}:
+        raise BackupError("Choose a dedicated directory on an external filesystem")
+    # Validate the already-mounted parent before creating anything. This keeps a
+    # mistyped path from creating arbitrary directories on the root filesystem.
+    probe = path if path.exists() else path.parent
+    if not probe.is_dir():
+        raise BackupError("The destination parent must already exist on the mounted external filesystem")
+    probe_config = {**config, "external_destination": str(probe)}
+    probe_info = destination_info(probe_config, "external")
+    primary = destination_info(probe_config, "primary")
+    independent, reason = external_independence(probe_info, primary)
+    if not independent:
+        raise BackupError(reason)
+    path.mkdir(parents=False, exist_ok=True)
+    candidate = {**config, "external_destination": str(path)}
+    info = destination_info(candidate, "external")
+    primary = destination_info(candidate, "primary")
+    independent, reason = external_independence(info, primary)
+    if not independent:
+        raise BackupError(reason)
+    config["external_destination"] = str(path)
+    atomic_json(CONFIG_PATH, config)
+    grant_settings_group(CONFIG_PATH, 0o640)
+    return {"ok": True, "external_destination": str(path), "message": f"External backup destination set to {path}"}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Cyberdeck backup and verification tool v4")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--core", action="store_true")
+    modes.add_argument("--state", action="store_true")
+    modes.add_argument("--full", action="store_true")
+    parser.add_argument("--destination", choices=("primary", "external"), default="primary")
+    parser.add_argument("--status", action="store_true")
+    parser.add_argument("--verify", metavar="ARCHIVE")
+    parser.add_argument("--verify-latest", action="store_true")
+    parser.add_argument("--restore-drill", metavar="ARCHIVE", help="non-destructively extract and validate an archive")
+    parser.add_argument("--restore-drill-latest", action="store_true", help="drill the latest archive in the selected destination")
+    parser.add_argument("--drill-directory", metavar="PATH", help="filesystem used for temporary restore-drill extraction")
+    parser.add_argument("--keep-drill", action="store_true", help="retain the isolated extracted drill tree")
+    parser.add_argument("--set-external", metavar="PATH")
+    parser.add_argument("--yes", "-y", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--version", action="store_true")
+    return parser.parse_args()
+
+
+def emit(value: dict[str, Any], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+        return
+    if value.get("message"):
+        print(value["message"])
+    else:
+        print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        if args.version:
+            emit({"ok": True, "version": VERSION}, args.json)
+            return 0
+        config = load_config()
+        if args.set_external:
+            emit(set_external(config, args.set_external), args.json)
+            return 0
+        if args.status:
+            emit(status(config), args.json)
+            return 0
+        if args.verify:
+            result = verify_archive(Path(args.verify))
+            emit(result, args.json)
+            return 0 if result["ok"] else 1
+        if args.verify_latest:
+            info = destination_info(config, args.destination)
+            if not info["exists"]:
+                raise BackupError(f"Backup destination is unavailable: {info['path'] or '(not configured)'}")
+            latest = latest_archive(Path(info["path"]))
+            if latest is None:
+                raise BackupError("No Cyberdeck backup archive was found in that destination")
+            result = verify_archive(latest)
+            verify_sidecar = Path(str(latest) + ".verify.json")
+            atomic_json(verify_sidecar, result)
+            grant_settings_group(verify_sidecar, 0o640)
+            result["message"] = f"Latest backup {'verified' if result['ok'] else 'failed verification'}: {latest.name}"
+            emit(result, args.json)
+            return 0 if result["ok"] else 1
+        if args.restore_drill or args.restore_drill_latest:
+            if args.restore_drill:
+                archive = Path(args.restore_drill).expanduser().resolve()
+            else:
+                info = destination_info(config, args.destination)
+                if not info["exists"]:
+                    raise BackupError(f"Backup destination is unavailable: {info['path'] or '(not configured)'}")
+                archive = latest_archive(Path(info["path"]))
+                if archive is None:
+                    raise BackupError("No Cyberdeck backup archive was found in that destination")
+            drill_root = Path(args.drill_directory).expanduser() if args.drill_directory else None
+            result = restore_drill(archive, drill_root, args.keep_drill, args.yes)
+            emit(result, args.json)
+            return 0
+        mode = "full" if args.full else "state" if args.state else "core"
+        result = create_backup(config, mode, args.destination, args.yes, args.dry_run)
+        emit(result, args.json)
+        return 0
+    except BackupError as exc:
+        emit({"ok": False, "error": str(exc)}, args.json)
+        return 1
+    except Exception as exc:
+        emit({"ok": False, "error": f"Unexpected backup error: {exc}"}, args.json)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

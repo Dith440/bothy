@@ -1,0 +1,185 @@
+/* CYBERDECK_KNOWLEDGE_MEDIA_CARD_POLISH_V1
+   Focused video-card layout refinement for Knowledge Media Library v1.5.
+*/
+
+/*
+ * The shared Cyberdeck UI decorates every dynamically created button. These
+ * card controls are structural, so explicitly neutralize the generic pill
+ * treatment and let the thumbnail/title use the complete card width.
+ */
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb,
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-button]{
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  display:block!important;
+  gap:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  white-space:normal!important;
+  transform:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-button]:is(:hover,:focus-visible){
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.kh-media-thumb-frame{
+  width:100%;
+  background:transparent!important;
+  box-shadow:none;
+}
+.kh-media-thumb-fallback{
+  background:transparent;
+}
+.kh-media-thumb-shade{
+  display:none;
+}
+
+/* A quieter play marker lets the actual preview remain the visual focus. */
+.kh-media-play-mark{
+  width:38px;
+  height:38px;
+  border-color:rgba(255,255,255,.2);
+  background:rgba(2,13,14,.48);
+  box-shadow:0 2px 10px rgba(0,0,0,.22);
+  backdrop-filter:none;
+}
+.kh-media-play-mark .kh-icon{
+  width:18px;
+  height:18px;
+}
+
+/* The information block now uses exactly the same width as the thumbnail. */
+.kh-media-card-copy{
+  position:relative;
+  width:100%;
+  min-width:0;
+  padding:0;
+}
+.kh-media-card-title-row{
+  display:block;
+  width:100%;
+  min-width:0;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+  appearance:none!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:3.84em!important;
+  height:auto!important;
+  display:-webkit-box!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:var(--kh-text)!important;
+  font:900 .78rem/1.28 var(--kh-sans)!important;
+  letter-spacing:0!important;
+  text-align:left!important;
+  text-transform:none!important;
+  white-space:normal!important;
+  overflow:hidden!important;
+  overflow-wrap:anywhere;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3!important;
+  justify-content:flex-start!important;
+  align-items:flex-start!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]:is(:hover,:focus-visible){
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--kh-accent)!important;
+  transform:none!important;
+}
+.kh-media-card-byline{
+  margin-top:5px;
+}
+
+/* Put the compact delete control immediately after the file-size badge. */
+.kh-media-card-tags{
+  width:100%;
+  min-width:0;
+  flex-wrap:nowrap;
+  padding-right:27px;
+  margin-top:7px;
+}
+.kh-media-card-tags span:first-child{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.kh-media-card-tags span:last-child{
+  flex:0 0 auto;
+  margin-left:auto;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove,
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-button]{
+  position:absolute!important;
+  right:0!important;
+  bottom:0!important;
+  width:22px!important;
+  min-width:22px!important;
+  height:22px!important;
+  min-height:22px!important;
+  display:grid!important;
+  place-items:center!important;
+  gap:0!important;
+  padding:0!important;
+  border:1px solid transparent!important;
+  border-radius:6px!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:var(--kh-soft)!important;
+  opacity:.58;
+  transform:none!important;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card:hover .kh-media-card-remove,
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove:focus-visible{
+  opacity:1;
+}
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-button]:is(:hover,:focus-visible){
+  border-color:rgba(255,129,102,.36)!important;
+  background:rgba(255,129,102,.07)!important;
+  box-shadow:none!important;
+  color:#ffad89!important;
+  transform:none!important;
+}
+.kh-media-card-remove .kh-icon{
+  width:11px;
+  height:11px;
+}
+
+html[data-kh-text="large"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
+html[data-kh-text="large"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+  min-height:3.84em!important;
+  font-size:.88rem!important;
+}
+
+@media (max-width:700px){
+  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
+  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+    min-height:auto!important;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "roots": [
+    "/data",
+    "/home/user/Documents",
+    "/var/www/html/medical/docs",
+    "/var/www/html/knowledge/sources"
+  ],
+  "exclude_prefixes": [
+    "/data/backups",
+    "/data/kiwix",
+    "/data/maps",
+    "/data/media",
+    "/data/cyberdeck-transfer",
+    "/data/cyberdeck-imports",
+    "/data/knowledge/media",
+    "/data/vault",
+    "/var/lib/cyberdeck-vault"
+  ],
+  "exclude_names": [
+    ".Trash-1000",
+    ".Trashes",
+    "lost+found",
+    "node_modules",
+    "__pycache__"
+  ],
+  "max_file_bytes": 1073741824,
+  "chunk_chars": 1600,
+  "chunk_overlap": 240,
+  "extract_timeout_seconds": 900
+}

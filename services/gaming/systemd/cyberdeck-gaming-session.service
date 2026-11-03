@@ -1,0 +1,20 @@
+# CYBERDECK_GAMING_HUB_V1
+[Unit]
+Description=Cyberdeck native Gaming Mode session
+After=graphical.target cyberdeck-gaming-helper.socket
+Conflicts=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/cyberdeck-gaming-session
+User=root
+Group=root
+Restart=no
+KillMode=mixed
+TimeoutStartSec=30s
+TimeoutStopSec=25s
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+/* CYBERDECK_KNOWLEDGE_SHELTER_V1 */
+.kh-guide-figure img[src*="/knowledge/source-images/shelter/"]{
+  width:100%;height:auto;max-height:560px;object-fit:contain;padding:7px;background:#f5f3ee;image-rendering:auto;
+}
+.kh-guide-figure img[src*="/knowledge/source-images/shelter/debris/"]{background:#0a1213;padding:4px;}
+@media(max-width:1040px){.kh-guide-figure img[src*="/knowledge/source-images/shelter/"]{max-height:470px}}
+@media(max-height:680px) and (min-width:761px){.kh-guide-figure img[src*="/knowledge/source-images/shelter/"]{max-height:380px}}

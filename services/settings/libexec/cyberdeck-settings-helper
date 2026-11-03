@@ -1,0 +1,1956 @@
+#!/usr/bin/env python3
+# CYBERDECK_SETTINGS_CONTROL_PLANE_V2
+# CYBERDECK_RELEASE1_STABILIZATION_V1
+# CYBERDECK_RELEASE2A1_LAN_PIN_V1
+# CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1
+# CYBERDECK_RELEASE7A1_OPERATIONS_RADIO_FIX_V1
+# CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1
+# CYBERDECK_RELEASE8A_RECOVERY_KIT_V1
+# CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1
+# CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1
+# CYBERDECK_RELEASE8C2_HOTSPOT_UI_FIX_V1
+# CYBERDECK_BACKUP_CENTER_V1
+"""Short-lived privileged helper for Cyberdeck Settings v2.
+
+The helper is started by an Accept=yes systemd Unix socket. It reads one JSON
+request from stdin, validates every argument against fixed allowlists, performs
+one operation, writes one JSON response, and exits.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pwd
+import fcntl
+import select
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator
+
+VERSION = "2.5.0"
+USER_NAME = os.environ.get("CYBERDECK_USER", "user")
+USER_HOME = Path(os.environ.get("CYBERDECK_HOME", f"/home/{USER_NAME}"))
+CONFIG_JSON = USER_HOME / ".config/cyberdeck-kiosk/config.json"
+KIOSK_RESTART = Path("/usr/local/bin/cyberdeck-restart-kiosk")
+POWER_TOOL = Path("/usr/local/bin/cyberdeck-power")
+BACKUP_TOOL = Path("/usr/local/bin/cyberdeck-backup")
+BACKUP_CENTER_TOOL = Path("/usr/local/bin/cyberdeck-backup-center")
+KIWIX_REFRESH = Path("/usr/local/bin/cyberdeck-refresh-kiwix-index")
+SET_PIN_TOOL = Path("/usr/local/sbin/cyberdeck-settings-set-pin")
+SETTINGS_SECURITY = Path("/etc/cyberdeck-settings/security.json")
+OPS_TOOL = Path("/usr/local/bin/cyberdeck-operations")
+MAX_REQUEST = 64 * 1024
+CONNECTIVITY_LOCK = Path("/run/lock/cyberdeck-connectivity.lock")
+MAC_PATTERN = re.compile(r"^[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}$")
+UUID_PATTERN = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+ANSI_PATTERN = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+HOTSPOT_CONNECTION_ID = "Cyberdeck Field Hotspot"
+HOTSPOT_STATE = Path(os.environ.get("CYBERDECK_HOTSPOT_STATE", "/var/lib/cyberdeck-settings/field-hotspot-state.json"))
+HOTSPOT_RUNTIME = Path(os.environ.get("CYBERDECK_HOTSPOT_RUNTIME", "/run/cyberdeck-settings"))
+HOTSPOT_PROFILE_PATH = Path(os.environ.get("CYBERDECK_HOTSPOT_PROFILE", "/etc/NetworkManager/system-connections/cyberdeck-field-hotspot.nmconnection"))
+HOTSPOT_ADDRESS = "10.42.0.1/24"
+HOTSPOT_SSID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$")
+HOTSPOT_PASSWORD_PATTERN = re.compile(r"^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{}:,.?]{8,63}$")
+HOTSPOT_BANDS = {"bg": "2.4 GHz", "a": "5 GHz"}
+
+KIOSK_ZOOMS = {"1.00", "0.90", "0.85", "0.80", "0.75"}
+KIOSK_TARGETS: dict[str, str] = {
+    "home": "http://127.0.0.1/",
+    "ask": "http://127.0.0.1/ask/",
+    "medical": "http://127.0.0.1/medical/",
+    "maps": "http://127.0.0.1/maps/viewer.html",
+    "kiwix": "http://127.0.0.1/kiwix/",
+    "mesh": "http://127.0.0.1/mesh/",
+    "notes": "http://127.0.0.1/ops/",
+    "tools": "http://127.0.0.1/tools/",
+    "translate": "http://127.0.0.1/translate/",
+    "media": "http://127.0.0.1/media/",
+    "vault": "http://127.0.0.1/vault/",
+    "knowledge": "http://127.0.0.1/knowledge/",
+    "settings": "http://127.0.0.1/settings/",
+}
+POWER_MODES = {"full", "balanced", "cool", "mesh", "maps", "ai-on", "ai-off"}
+SERVICE_UNITS = {
+    "cyberdeck-status-api": "cyberdeck-status-api.service",
+    "kiwix-medical": "kiwix-medical.service",
+    "ollama": "ollama.service",
+    "askzim-web": "askzim-web.service",
+    "cyberdeck-meshtastic-demo": "cyberdeck-meshtastic-demo.service",
+    "cyberdeck-mesh-settings": "cyberdeck-mesh-settings.service",
+    "cyberdeck-media-api": "cyberdeck-media-api.service",
+    "cyberdeck-translator-api": "cyberdeck-translator-api.service",
+    "cyberdeck-vault": "cyberdeck-vault.socket",
+}
+
+
+class ActionError(RuntimeError):
+    def __init__(self, message: str, details: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.details = details or {}
+
+
+def run(cmd: list[str], timeout: float = 60.0) -> tuple[int, str, str]:
+    try:
+        completed = subprocess.run(
+            cmd,
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+            env={
+                "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG": os.environ.get("LANG", "C.UTF-8"),
+                "LC_ALL": "C.UTF-8",
+            },
+        )
+        return completed.returncode, completed.stdout.strip(), completed.stderr.strip()
+    except subprocess.TimeoutExpired as exc:
+        return 124, (exc.stdout or "").strip() if isinstance(exc.stdout, str) else "", f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return 1, "", str(exc)
+
+
+def run_with_input(cmd: list[str], input_text: str, timeout: float = 60.0) -> tuple[int, str, str]:
+    """Run a command with private stdin; the supplied text is never added to argv."""
+    try:
+        completed = subprocess.run(
+            cmd,
+            check=False,
+            input=input_text,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+            env={
+                "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG": os.environ.get("LANG", "C.UTF-8"),
+                "LC_ALL": "C.UTF-8",
+            },
+        )
+        return completed.returncode, completed.stdout.strip(), completed.stderr.strip()
+    except subprocess.TimeoutExpired as exc:
+        return 124, (exc.stdout or "").strip() if isinstance(exc.stdout, str) else "", f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return 1, "", str(exc)
+
+
+def require_ok(cmd: list[str], timeout: float = 60.0, label: str | None = None) -> str:
+    rc, out, err = run(cmd, timeout)
+    if rc != 0:
+        raise ActionError(f"{label or Path(cmd[0]).name} failed: {err or out or f'exit {rc}'}", {"command": cmd, "returncode": rc, "stdout": out[-1000:], "stderr": err[-1000:]})
+    return out
+
+
+def parse_command_json(cmd: list[str], timeout: float) -> dict[str, Any]:
+    output = require_ok(cmd, timeout, Path(cmd[0]).name)
+    try:
+        value = json.loads(output)
+    except ValueError as exc:
+        raise ActionError(f"{Path(cmd[0]).name} returned invalid JSON", {"output": output[-2000:]}) from exc
+    if not isinstance(value, dict):
+        raise ActionError(f"{Path(cmd[0]).name} returned an invalid response")
+    if value.get("ok") is False:
+        raise ActionError(str(value.get("error") or value.get("message") or "operation failed"), value)
+    return value
+
+
+def unit_present(unit: str) -> bool:
+    rc, out, _ = run(["systemctl", "show", "-p", "LoadState", "--value", unit], 8)
+    return rc == 0 and out not in {"", "not-found"}
+
+
+def unit_active(unit: str) -> str:
+    rc, out, _ = run(["systemctl", "is-active", unit], 8)
+    return out or ("active" if rc == 0 else "inactive")
+
+
+def manage_service(key: str, enable: bool) -> dict[str, Any]:
+    unit = SERVICE_UNITS.get(key)
+    if not unit:
+        raise ActionError("Service is not allowlisted")
+    if not unit_present(unit):
+        raise ActionError(f"Service unit is not installed: {unit}")
+    if key == "cyberdeck-vault":
+        if enable:
+            require_ok(["systemctl", "start", "cyberdeck-vault.socket"], 40, "Vault socket start")
+            desired = "active"
+        else:
+            run(["systemctl", "stop", "cyberdeck-vault.service"], 30)
+            require_ok(["systemctl", "stop", "cyberdeck-vault.socket"], 40, "Vault socket stop")
+            desired = "inactive"
+    else:
+        verb = "start" if enable else "stop"
+        require_ok(["systemctl", verb, unit], 60, f"{unit} {verb}")
+        desired = "active" if enable else "inactive"
+    actual = unit_active(unit)
+    if (enable and actual != "active") or (not enable and actual not in {"inactive", "failed", "deactivating"}):
+        raise ActionError(f"{unit} did not reach the requested state", {"requested": desired, "actual": actual})
+    return {
+        "ok": True,
+        "service": key,
+        "unit": unit,
+        "active": actual,
+        "message": f"{key} {'started' if enable else 'stopped'} and verified ({actual}).",
+    }
+
+
+def _radio_kind(value: Any) -> str | None:
+    text = str(value or "").strip().lower().replace("_", " ")
+    if any(token in text for token in ("wireless lan", "wlan", "wifi", "wi-fi", "wireless")):
+        return "wifi"
+    if "bluetooth" in text or text == "bt":
+        return "bluetooth"
+    return None
+
+
+def _blocked_value(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    text = str(value or "").strip().lower()
+    return text in {"1", "yes", "true", "on", "blocked"}
+
+
+def _radio_summary(devices: list[dict[str, Any]], source: str) -> dict[str, Any]:
+    grouped: dict[str, list[dict[str, Any]]] = {"wifi": [], "bluetooth": []}
+    for device in devices:
+        if not isinstance(device, dict):
+            continue
+        kind = _radio_kind(device.get("type") or device.get("kind") or device.get("category") or device.get("description"))
+        if kind is None:
+            continue
+        soft = _blocked_value(device.get("soft"))
+        hard = _blocked_value(device.get("hard"))
+        name = str(device.get("device") or device.get("name") or device.get("id") or kind)
+        grouped[kind].append({"name": name, "soft": soft, "hard": hard, "blocked": bool(soft or hard)})
+
+    result: dict[str, Any] = {}
+    for kind in ("wifi", "bluetooth"):
+        entries = grouped[kind]
+        any_blocked = any(entry["blocked"] for entry in entries)
+        all_blocked = bool(entries) and all(entry["blocked"] for entry in entries)
+        result[kind] = {
+            "present": bool(entries),
+            "blocked": all_blocked,
+            "partially_blocked": bool(entries) and any_blocked and not all_blocked,
+            "soft_blocked": any(entry["soft"] for entry in entries),
+            "hard_blocked": any(entry["hard"] for entry in entries),
+            "devices": [entry["name"] for entry in entries],
+            "source": source,
+        }
+    return result
+
+
+def _radio_devices_from_sysfs() -> list[dict[str, Any]]:
+    devices: list[dict[str, Any]] = []
+    root = Path("/sys/class/rfkill")
+    if not root.is_dir():
+        return devices
+    for entry in sorted(root.glob("rfkill*")):
+        try:
+            devices.append({
+                "id": entry.name,
+                "name": (entry / "name").read_text(encoding="utf-8", errors="replace").strip(),
+                "type": (entry / "type").read_text(encoding="utf-8", errors="replace").strip(),
+                "soft": (entry / "soft").read_text(encoding="utf-8", errors="replace").strip(),
+                "hard": (entry / "hard").read_text(encoding="utf-8", errors="replace").strip(),
+            })
+        except OSError:
+            continue
+    return devices
+
+
+def _radio_devices_from_json() -> list[dict[str, Any]]:
+    for command in (["rfkill", "--json"], ["rfkill", "-J"]):
+        rc, out, _ = run(command, 10)
+        if rc != 0 or not out:
+            continue
+        try:
+            payload = json.loads(out)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            devices = payload.get("rfkilldevices") or payload.get("rfkill") or payload.get("devices") or []
+        elif isinstance(payload, list):
+            devices = payload
+        else:
+            devices = []
+        if isinstance(devices, list):
+            return [item for item in devices if isinstance(item, dict)]
+    return []
+
+
+def _radio_devices_from_text() -> list[dict[str, Any]]:
+    rc, out, _ = run(["rfkill", "list"], 10)
+    if rc != 0 or not out:
+        return []
+    devices: list[dict[str, Any]] = []
+    for block in re.split(r"(?m)(?=^\d+:\s)", out):
+        block = block.strip()
+        if not block:
+            continue
+        lines = block.splitlines()
+        header = lines[0]
+        soft_match = re.search(r"Soft\s+blocked:\s*(yes|no)", block, re.I)
+        hard_match = re.search(r"Hard\s+blocked:\s*(yes|no)", block, re.I)
+        devices.append({
+            "name": header,
+            "type": header,
+            "soft": bool(soft_match and soft_match.group(1).lower() == "yes"),
+            "hard": bool(hard_match and hard_match.group(1).lower() == "yes"),
+        })
+    return devices
+
+
+def radio_status() -> dict[str, Any]:
+    devices = _radio_devices_from_sysfs()
+    source = "sysfs-rfkill"
+    if not devices:
+        devices = _radio_devices_from_json()
+        source = "rfkill-json"
+    if not devices:
+        devices = _radio_devices_from_text()
+        source = "rfkill-text"
+    radios = _radio_summary(devices, source)
+
+    # A missing rfkill entry should not make installed hardware look absent.
+    # The blocked state is unknown in this fallback, but presence remains honest.
+    wifi_fallback = Path("/sys/class/ieee80211").is_dir() and any(Path("/sys/class/ieee80211").iterdir())
+    if not wifi_fallback:
+        wifi_fallback = any(path.is_dir() for path in Path("/sys/class/net").glob("wlan*"))
+    bluetooth_root = Path("/sys/class/bluetooth")
+    bluetooth_fallback = bluetooth_root.is_dir() and any(bluetooth_root.glob("hci*"))
+    if not radios["wifi"]["present"] and wifi_fallback:
+        radios["wifi"].update({"present": True, "blocked": False, "devices": ["wifi-hardware"], "source": "sysfs-hardware-fallback", "state_limited": True})
+    if not radios["bluetooth"]["present"] and bluetooth_fallback:
+        radios["bluetooth"].update({"present": True, "blocked": False, "devices": ["bluetooth-hardware"], "source": "sysfs-hardware-fallback", "state_limited": True})
+    return {
+        "ok": True,
+        "radios": radios,
+        "source": source,
+        "message": "Wi-Fi and Bluetooth presence and block state read successfully.",
+    }
+
+
+def manage_radio(radio: str, blocked: bool) -> dict[str, Any]:
+    if radio not in {"wifi", "bluetooth"}:
+        raise ActionError("Unknown radio")
+    verb = "block" if blocked else "unblock"
+    require_ok(["rfkill", verb, radio], 20, f"rfkill {verb} {radio}")
+    current = radio_status().get("radios", {}).get(radio, {})
+    if not current.get("present"):
+        raise ActionError(f"{radio} radio was not detected after the rfkill action")
+    actual = bool(current.get("blocked"))
+    if actual != blocked:
+        raise ActionError(
+            f"{radio} did not reach the requested {'blocked' if blocked else 'unblocked'} state",
+            {"requested_blocked": blocked, "actual_blocked": actual, "radio": current},
+        )
+    return {
+        "ok": True,
+        "radio": radio,
+        "blocked": actual,
+        "present": True,
+        "message": f"{radio} {'blocked' if blocked else 'unblocked'} and verified.",
+    }
+
+
+
+@contextmanager
+def connectivity_lock() -> Iterator[None]:
+    CONNECTIVITY_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with CONNECTIVITY_LOCK.open("a+", encoding="utf-8") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _terse_fields(line: str) -> list[str]:
+    fields: list[str] = []
+    current: list[str] = []
+    escaped = False
+    for character in line.rstrip("\r\n"):
+        if escaped:
+            current.append(character)
+            escaped = False
+        elif character == "\\":
+            escaped = True
+        elif character == ":":
+            fields.append("".join(current))
+            current = []
+        else:
+            current.append(character)
+    if escaped:
+        current.append("\\")
+    fields.append("".join(current))
+    return fields
+
+
+def _nmcli_rows(fields: str, command: list[str], timeout: float = 30.0) -> list[list[str]]:
+    rc, out, err = run(["nmcli", "-t", "--escape", "yes", "-f", fields, *command], timeout)
+    if rc != 0:
+        raise ActionError(f"NetworkManager query failed: {err or out or f'exit {rc}'}")
+    return [_terse_fields(line) for line in out.splitlines() if line.strip()]
+
+
+def _nmcli_value(fields: str, command: list[str], timeout: float = 20.0) -> list[str]:
+    rc, out, _ = run(["nmcli", "-g", fields, "--escape", "yes", *command], timeout)
+    if rc != 0:
+        return []
+    values: list[str] = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        parsed = _terse_fields(line)
+        values.append(":".join(parsed).strip())
+    return values
+
+
+def _wifi_device() -> dict[str, str]:
+    rows = _nmcli_rows("DEVICE,TYPE,STATE,CONNECTION", ["device", "status"], 15)
+    candidates: list[dict[str, str]] = []
+    for row in rows:
+        if len(row) < 4:
+            continue
+        device, kind, state, connection = row[:4]
+        if kind.lower() not in {"wifi", "802-11-wireless", "wireless"}:
+            continue
+        candidates.append({"device": device, "state": state, "connection": connection if connection != "--" else ""})
+    if not candidates:
+        return {}
+    candidates.sort(key=lambda item: (not item["state"].lower().startswith("connected"), item["device"]))
+    return candidates[0]
+
+
+def _wifi_saved_profiles(active_uuid: str = "") -> list[dict[str, Any]]:
+    profiles: list[dict[str, Any]] = []
+    rows = _nmcli_rows("NAME,UUID,TYPE,AUTOCONNECT", ["connection", "show"], 20)
+    for row in rows:
+        if len(row) < 4:
+            continue
+        name, uuid, kind, autoconnect = row[:4]
+        if name == HOTSPOT_CONNECTION_ID:
+            continue
+        if kind.lower() not in {"wifi", "802-11-wireless", "wireless"} or not UUID_PATTERN.fullmatch(uuid):
+            continue
+        ssid_values = _nmcli_value("802-11-wireless.ssid", ["connection", "show", "uuid", uuid], 10)
+        ssid = ssid_values[0] if ssid_values else name
+        profiles.append({
+            "name": name[:128],
+            "ssid": ssid[:128],
+            "uuid": uuid.lower(),
+            "autoconnect": autoconnect.lower() in {"yes", "true", "1"},
+            "active": uuid.lower() == active_uuid.lower(),
+        })
+        if len(profiles) >= 40:
+            break
+    profiles.sort(key=lambda item: (not item["active"], item["ssid"].casefold(), item["name"].casefold()))
+    return profiles
+
+
+def _wifi_networks(interface: str, rescan: bool, saved: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    command = ["device", "wifi", "list", "ifname", interface, "--rescan", "yes" if rescan else "no"]
+    rows = _nmcli_rows("IN-USE,SSID,BSSID,CHAN,SIGNAL,SECURITY", command, 45 if rescan else 20)
+    saved_by_ssid = {str(item.get("ssid") or ""): item for item in saved if item.get("ssid")}
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in rows:
+        if len(row) < 6:
+            continue
+        in_use, ssid, bssid, channel, signal_text, security = row[:6]
+        ssid = ssid.strip()
+        if not ssid:
+            continue
+        try:
+            signal = max(0, min(100, int(signal_text)))
+        except ValueError:
+            signal = 0
+        normalized_security = "Open" if security.strip() in {"", "--"} else security.strip()
+        key = (ssid, normalized_security)
+        profile = saved_by_ssid.get(ssid, {})
+        item = {
+            "ssid": ssid[:128],
+            "bssid": bssid.upper() if MAC_PATTERN.fullmatch(bssid) else "",
+            "channel": channel[:16],
+            "signal": signal,
+            "security": normalized_security[:128],
+            "active": in_use.strip() in {"*", "yes"},
+            "saved_uuid": str(profile.get("uuid") or ""),
+            "saved_name": str(profile.get("name") or ""),
+        }
+        previous = merged.get(key)
+        if previous is None or item["active"] or item["signal"] > previous["signal"]:
+            merged[key] = item
+    networks = list(merged.values())
+    networks.sort(key=lambda item: (not item["active"], -int(item["signal"]), item["ssid"].casefold()))
+    return networks[:60]
+
+
+def wifi_status(rescan: bool = False) -> dict[str, Any]:
+    radios = radio_status().get("radios", {})
+    radio = radios.get("wifi", {})
+    if not shutil.which("nmcli"):
+        return {"ok": True, "available": False, "error": "nmcli is not installed", "radio": radio, "networks": [], "saved": []}
+    device = _wifi_device()
+    if not device:
+        return {"ok": True, "available": False, "error": "NetworkManager found no Wi-Fi device", "radio": radio, "networks": [], "saved": []}
+    interface = device["device"]
+    active_rows = _nmcli_rows("NAME,UUID,TYPE,DEVICE", ["connection", "show", "--active"], 15)
+    active_uuid = ""
+    active_name = device.get("connection", "")
+    for row in active_rows:
+        if len(row) >= 4 and row[3] == interface and row[2].lower() in {"wifi", "802-11-wireless", "wireless"}:
+            active_name, active_uuid = row[0], row[1]
+            break
+    hotspot_active = active_name == HOTSPOT_CONNECTION_ID
+    saved = _wifi_saved_profiles(active_uuid)
+    networks: list[dict[str, Any]] = []
+    if not bool(radio.get("blocked")) and not hotspot_active:
+        try:
+            networks = _wifi_networks(interface, rescan, saved)
+        except ActionError:
+            if rescan:
+                raise
+    active_network = next((item for item in networks if item.get("active")), {})
+    active_profile = next((item for item in saved if item.get("uuid") == active_uuid.lower()), {}) if active_uuid else {}
+    hotspot_ssid_values = _nmcli_value("802-11-wireless.ssid", ["connection", "show", "id", HOTSPOT_CONNECTION_ID], 10) if hotspot_active else []
+    ip_values = _nmcli_value("IP4.ADDRESS", ["device", "show", interface], 10)
+    current = {
+        "connected": device.get("state", "").lower().startswith("connected") or bool(active_network),
+        "profile": active_name,
+        "uuid": active_uuid,
+        "mode": "hotspot" if hotspot_active else "client",
+        "ssid": str((hotspot_ssid_values[0] if hotspot_ssid_values else "") or active_network.get("ssid") or active_profile.get("ssid") or active_name or ""),
+        "bssid": str(active_network.get("bssid") or ""),
+        "signal": active_network.get("signal"),
+        "security": str(active_network.get("security") or ("WPA2 Personal" if hotspot_active else "")),
+        "ip4": ip_values[0] if ip_values else "",
+    }
+    return {
+        "ok": True,
+        "available": True,
+        "manager": "NetworkManager",
+        "device": interface,
+        "state": device.get("state", "unknown"),
+        "radio": radio,
+        "current": current,
+        "networks": networks,
+        "saved": saved,
+        "rescanned": bool(rescan),
+    }
+
+
+def _wifi_profile(uuid: str) -> dict[str, Any]:
+    if not UUID_PATTERN.fullmatch(uuid):
+        raise ActionError("Invalid saved Wi-Fi profile identifier")
+    status = wifi_status(False)
+    profile = next((item for item in status.get("saved", []) if item.get("uuid") == uuid.lower()), None)
+    if not profile:
+        raise ActionError("Saved Wi-Fi profile was not found")
+    return profile
+
+
+def _wait_wifi(interface: str, expected_ssid: str = "", connected: bool = True, seconds: float = 25.0) -> dict[str, Any]:
+    deadline = time.monotonic() + seconds
+    latest: dict[str, Any] = {}
+    while time.monotonic() < deadline:
+        latest = wifi_status(False)
+        current = latest.get("current") or {}
+        actual_connected = bool(current.get("connected"))
+        ssid_ok = not expected_ssid or str(current.get("ssid") or "") == expected_ssid
+        if actual_connected == connected and (not connected or ssid_ok):
+            return latest
+        time.sleep(1)
+    return latest or wifi_status(False)
+
+
+def _ensure_wifi_enabled() -> None:
+    if radio_status().get("radios", {}).get("wifi", {}).get("blocked"):
+        manage_radio("wifi", False)
+    require_ok(["nmcli", "radio", "wifi", "on"], 20, "NetworkManager Wi-Fi enable")
+
+
+def _hotspot_suggested_ssid() -> str:
+    hostname = re.sub(r"[^A-Za-z0-9_-]+", "-", socket.gethostname().strip()).strip("-") or "PI"
+    value = f"CYBERDECK-{hostname.upper()}"
+    return value[:32]
+
+
+def _hotspot_state_read() -> dict[str, Any]:
+    try:
+        value = json.loads(HOTSPOT_STATE.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _hotspot_state_write(value: dict[str, Any]) -> None:
+    HOTSPOT_STATE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = HOTSPOT_STATE.with_name(f".{HOTSPOT_STATE.name}.tmp.{os.getpid()}")
+    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(temporary, 0o600)
+    os.replace(temporary, HOTSPOT_STATE)
+
+
+def _hotspot_profile() -> dict[str, Any]:
+    if not shutil.which("nmcli"):
+        return {}
+    try:
+        rows = _nmcli_rows("NAME,UUID,TYPE,AUTOCONNECT", ["connection", "show"], 20)
+    except ActionError:
+        return {}
+    for row in rows:
+        if len(row) < 4 or row[0] != HOTSPOT_CONNECTION_ID:
+            continue
+        connection_uuid = row[1] if UUID_PATTERN.fullmatch(row[1]) else ""
+        ssid_values = _nmcli_value("802-11-wireless.ssid", ["connection", "show", "id", HOTSPOT_CONNECTION_ID], 10)
+        band_values = _nmcli_value("802-11-wireless.band", ["connection", "show", "id", HOTSPOT_CONNECTION_ID], 10)
+        return {
+            "name": HOTSPOT_CONNECTION_ID,
+            "uuid": connection_uuid.lower(),
+            "ssid": (ssid_values[0] if ssid_values else HOTSPOT_CONNECTION_ID)[:32],
+            "band": band_values[0] if band_values and band_values[0] in HOTSPOT_BANDS else "bg",
+            "autoconnect": row[3].lower() in {"yes", "true", "1"},
+        }
+    return {}
+
+
+def _hotspot_clients(interface: str) -> list[dict[str, str]]:
+    if not interface or not shutil.which("ip"):
+        return []
+    rc, out, _ = run(["ip", "-j", "neigh", "show", "dev", interface], 12)
+    if rc != 0 or not out:
+        return []
+    try:
+        rows = json.loads(out)
+    except ValueError:
+        return []
+    clients: list[dict[str, str]] = []
+    if not isinstance(rows, list):
+        return clients
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        address = str(item.get("dst") or "")
+        mac = str(item.get("lladdr") or "").upper()
+        state_value = item.get("state") or []
+        if isinstance(state_value, str):
+            states = [state_value]
+        elif isinstance(state_value, list):
+            states = [str(value) for value in state_value]
+        else:
+            states = []
+        if not address or address == HOTSPOT_ADDRESS.split("/", 1)[0] or not MAC_PATTERN.fullmatch(mac):
+            continue
+        if any(value.upper() in {"FAILED", "INCOMPLETE", "NOARP"} for value in states):
+            continue
+        clients.append({"ip": address[:64], "mac": mac, "state": ", ".join(states)[:80]})
+        if len(clients) >= 32:
+            break
+    clients.sort(key=lambda item: item["ip"])
+    return clients
+
+
+def wifi_hotspot_status() -> dict[str, Any]:
+    radio = radio_status().get("radios", {}).get("wifi", {})
+    suggested = _hotspot_suggested_ssid()
+    if not shutil.which("nmcli"):
+        return {
+            "ok": True, "available": False, "active": False, "configured": False,
+            "error": "nmcli is not installed", "radio": radio, "suggested_ssid": suggested,
+            "address": HOTSPOT_ADDRESS, "url": f"http://{HOTSPOT_ADDRESS.split('/', 1)[0]}/", "clients": [],
+        }
+    device = _wifi_device()
+    profile = _hotspot_profile()
+    state = _hotspot_state_read()
+    expected_uuid = str(profile.get("uuid") or state.get("hotspot_uuid") or "")
+    active = False
+    active_uuid = ""
+    interface = str(device.get("device") or "")
+    try:
+        active_rows = _nmcli_rows("NAME,UUID,TYPE,DEVICE", ["connection", "show", "--active"], 15)
+    except ActionError:
+        active_rows = []
+    for row in active_rows:
+        if len(row) < 4:
+            continue
+        row_uuid = row[1] if UUID_PATTERN.fullmatch(row[1]) else ""
+        if row[0] == HOTSPOT_CONNECTION_ID or (UUID_PATTERN.fullmatch(expected_uuid) and row_uuid == expected_uuid):
+            active = True
+            active_uuid = row_uuid
+            interface = row[3] or interface
+            break
+    address_values = _nmcli_value("IP4.ADDRESS", ["device", "show", interface], 10) if active and interface else []
+    address = address_values[0] if address_values else HOTSPOT_ADDRESS
+    clients = _hotspot_clients(interface) if active else []
+    previous_uuid = str(state.get("previous_uuid") or "")
+    restore_pending = bool(UUID_PATTERN.fullmatch(previous_uuid)) and not active
+    resolved_ssid = str(profile.get("ssid") or state.get("ssid") or suggested)
+    resolved_band = str(profile.get("band") or state.get("band") or "bg")
+    return {
+        "ok": True,
+        "available": bool(device),
+        "active": active,
+        "configured": bool(profile),
+        "radio": radio,
+        "device": interface,
+        "uuid": active_uuid or str(profile.get("uuid") or state.get("hotspot_uuid") or ""),
+        "ssid": resolved_ssid,
+        "band": resolved_band,
+        "band_label": HOTSPOT_BANDS.get(resolved_band, "2.4 GHz"),
+        "address": address,
+        "url": f"http://{address.split('/', 1)[0]}/",
+        "clients": clients,
+        "client_count": len(clients),
+        "previous_profile": str(state.get("previous_name") or ""),
+        "restore_pending": restore_pending,
+        "suggested_ssid": suggested,
+        "message": "Field hotspot is active." if active else "Field hotspot is stopped.",
+    }
+
+
+def _validate_hotspot_settings(ssid: str, password: str, band: str) -> tuple[str, str, str]:
+    ssid = ssid.strip()
+    if not HOTSPOT_SSID_PATTERN.fullmatch(ssid) or len(ssid.encode("utf-8")) > 32:
+        raise ActionError("Hotspot name must be 1–32 characters using letters, numbers, spaces, dots, dashes or underscores")
+    if not HOTSPOT_PASSWORD_PATTERN.fullmatch(password):
+        raise ActionError("Hotspot password must be 8–63 characters using letters, numbers or common punctuation")
+    if band not in HOTSPOT_BANDS:
+        raise ActionError("Hotspot band must be 2.4 GHz or 5 GHz")
+    return ssid, password, band
+
+
+def _hotspot_keyfile(ssid: str, password: str, band: str, interface: str, connection_uuid: str) -> str:
+    # Inputs are deliberately constrained above. The passphrase is written only
+    # to a root-owned NetworkManager keyfile (0600), never to process arguments,
+    # state JSON, browser storage or action logs.
+    return "\n".join([
+        "[connection]",
+        f"id={HOTSPOT_CONNECTION_ID}",
+        f"uuid={connection_uuid}",
+        "type=wifi",
+        f"interface-name={interface}",
+        "autoconnect=false",
+        "autoconnect-priority=-999",
+        "",
+        "[wifi]",
+        "mode=ap",
+        f"band={band}",
+        f"ssid={ssid}",
+        "",
+        "[wifi-security]",
+        "key-mgmt=wpa-psk",
+        f"psk={password}",
+        "",
+        "[ipv4]",
+        f"address1={HOTSPOT_ADDRESS}",
+        "method=shared",
+        "",
+        "[ipv6]",
+        "method=ignore",
+        "",
+    ])
+
+
+def _hotspot_profile_registered(connection_uuid: str) -> bool:
+    if not UUID_PATTERN.fullmatch(connection_uuid):
+        return False
+    rc, out, _err = run([
+        "nmcli", "-g", "connection.id", "connection", "show", "uuid", connection_uuid,
+    ], 12)
+    return rc == 0 and HOTSPOT_CONNECTION_ID in [line.strip() for line in out.splitlines()]
+
+
+def _hotspot_remove_profile(connection_uuid: str = "") -> dict[str, Any]:
+    """Remove a stopped/stale AP profile and its credential-bearing keyfile."""
+    errors: list[str] = []
+    primary = ("uuid", connection_uuid) if UUID_PATTERN.fullmatch(connection_uuid) else ("id", HOTSPOT_CONNECTION_ID)
+    run(["nmcli", "--wait", "10", "connection", "down", primary[0], primary[1]], 15)
+    rc, out, err = run(["nmcli", "connection", "delete", primary[0], primary[1]], 15)
+    if rc not in {0, 10}:
+        errors.append(err or out or f"delete {primary[0]} failed with exit {rc}")
+    try:
+        HOTSPOT_PROFILE_PATH.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        errors.append(str(exc))
+    run(["nmcli", "connection", "reload"], 12)
+
+    deadline = time.monotonic() + 2.0
+    loaded: dict[str, Any] = {}
+    while time.monotonic() < deadline:
+        loaded = _hotspot_profile()
+        if not loaded and not HOTSPOT_PROFILE_PATH.exists():
+            return {"removed": True, "errors": errors[:8]}
+        time.sleep(0.2)
+
+    # If UUID deletion did not clear a name-addressable stale profile, make one
+    # bounded name-based cleanup attempt. This is a fallback, not the activation
+    # path that caused Release 8C.1's unknown-connection error.
+    if primary[0] == "uuid" and loaded:
+        rc, out, err = run(["nmcli", "connection", "delete", "id", HOTSPOT_CONNECTION_ID], 15)
+        if rc not in {0, 10}:
+            errors.append(err or out or f"delete id failed with exit {rc}")
+        try:
+            HOTSPOT_PROFILE_PATH.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            errors.append(str(exc))
+        run(["nmcli", "connection", "reload"], 12)
+        loaded = _hotspot_profile()
+    return {"removed": not loaded and not HOTSPOT_PROFILE_PATH.exists(), "errors": errors[:8]}
+
+def _hotspot_install_profile(ssid: str, password: str, band: str, interface: str, connection_uuid: str) -> None:
+    """Atomically install and register a NetworkManager AP profile.
+
+    Release 8C.1 loaded a temporary keyfile from /run and then activated it by
+    connection name. Some NetworkManager versions acknowledged that load but did
+    not register a reusable profile, producing "unknown connection". This version
+    installs the keyfile in NetworkManager's system-connections directory and
+    activates the exact UUID, avoiding name lookup and version-specific behavior.
+    """
+    HOTSPOT_PROFILE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    temporary = HOTSPOT_PROFILE_PATH.with_name(f".{HOTSPOT_PROFILE_PATH.name}.tmp.{os.getpid()}")
+    try:
+        temporary.write_text(
+            _hotspot_keyfile(ssid, password, band, interface, connection_uuid),
+            encoding="utf-8",
+        )
+        os.chmod(temporary, 0o600)
+        try:
+            os.chown(temporary, 0, 0)
+        except PermissionError:
+            # Unit tests may run unprivileged with an overridden temporary path.
+            pass
+        os.replace(temporary, HOTSPOT_PROFILE_PATH)
+        os.chmod(HOTSPOT_PROFILE_PATH, 0o600)
+        try:
+            os.chown(HOTSPOT_PROFILE_PATH, 0, 0)
+        except PermissionError:
+            pass
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+
+    # Load from NetworkManager's canonical directory, then verify the exact UUID.
+    # A bounded reload fallback handles builds that prefer a full profile rescan.
+    load_rc, load_out, load_err = run(["nmcli", "connection", "load", str(HOTSPOT_PROFILE_PATH)], 18)
+    deadline = time.monotonic() + 3.0
+    while time.monotonic() < deadline:
+        if _hotspot_profile_registered(connection_uuid):
+            return
+        time.sleep(0.25)
+
+    reload_rc, reload_out, reload_err = run(["nmcli", "connection", "reload"], 12)
+    deadline = time.monotonic() + 3.0
+    while time.monotonic() < deadline:
+        if _hotspot_profile_registered(connection_uuid):
+            return
+        time.sleep(0.25)
+    raise ActionError(
+        "NetworkManager could not register the field hotspot profile",
+        {
+            "profile_uuid": connection_uuid,
+            "profile_path": str(HOTSPOT_PROFILE_PATH),
+            "load_returncode": load_rc,
+            "load_stdout": load_out[-500:],
+            "load_stderr": load_err[-500:],
+            "reload_returncode": reload_rc,
+            "reload_stdout": reload_out[-500:],
+            "reload_stderr": reload_err[-500:],
+        },
+    )
+
+
+def wifi_hotspot_start(ssid: str, password: str, band: str) -> dict[str, Any]:
+    ssid, password, band = _validate_hotspot_settings(ssid, password, band)
+    with connectivity_lock():
+        _ensure_wifi_enabled()
+        device = _wifi_device()
+        if not device:
+            raise ActionError("No NetworkManager Wi-Fi device is available")
+        interface = device["device"]
+        current = wifi_status(False).get("current") or {}
+        previous_uuid = str(current.get("uuid") or "") if current.get("mode") != "hotspot" else ""
+        previous_name = str(current.get("profile") or "") if current.get("mode") != "hotspot" else ""
+        existing_state = _hotspot_state_read()
+        if not previous_uuid and UUID_PATTERN.fullmatch(str(existing_state.get("previous_uuid") or "")):
+            previous_uuid = str(existing_state.get("previous_uuid"))
+            previous_name = str(existing_state.get("previous_name") or "")
+
+        stale_profile = _hotspot_profile()
+        stale_uuid = str(stale_profile.get("uuid") or "")
+        _hotspot_remove_profile(stale_uuid)
+        connection_uuid = str(uuid.uuid4())
+        state_payload = {
+            "previous_uuid": previous_uuid,
+            "previous_name": previous_name,
+            "hotspot_uuid": connection_uuid,
+            "ssid": ssid,
+            "band": band,
+            "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        # Record the previous client profile before changing the radio. If this
+        # write fails, no connection is interrupted and the action stops safely.
+        _hotspot_state_write(state_payload)
+        restored_after_failure = False
+        try:
+            _hotspot_install_profile(ssid, password, band, interface, connection_uuid)
+            require_ok(
+                ["nmcli", "--wait", "35", "connection", "up", "uuid", connection_uuid, "ifname", interface],
+                50,
+                "start field hotspot",
+            )
+            status = wifi_hotspot_status()
+            if not status.get("active"):
+                raise ActionError(
+                    "NetworkManager created the profile but did not report the field hotspot as active",
+                    {"profile_uuid": connection_uuid, "device": interface},
+                )
+        except Exception:
+            _hotspot_remove_profile(connection_uuid)
+            if previous_uuid and UUID_PATTERN.fullmatch(previous_uuid):
+                rc, _out, _err = run([
+                    "nmcli", "--wait", "30", "connection", "up", "uuid", previous_uuid, "ifname", interface,
+                ], 40)
+                restored_after_failure = rc == 0
+            if not previous_uuid or restored_after_failure:
+                try:
+                    HOTSPOT_STATE.unlink()
+                except FileNotFoundError:
+                    pass
+            raise
+        return {
+            "ok": True,
+            "hotspot": status,
+            "wifi": wifi_status(False),
+            "message": f"Field hotspot {ssid} started at {status.get('url') or '10.42.0.1'}.",
+        }
+
+
+def wifi_hotspot_stop(restore_previous: bool = True) -> dict[str, Any]:
+    with connectivity_lock():
+        status_before = wifi_hotspot_status()
+        state = _hotspot_state_read()
+        device = _wifi_device()
+        interface = str(status_before.get("device") or device.get("device") or "")
+        profile = _hotspot_profile()
+        hotspot_uuid = str(
+            status_before.get("uuid")
+            or profile.get("uuid")
+            or state.get("hotspot_uuid")
+            or ""
+        )
+        if status_before.get("active"):
+            selector = ["uuid", hotspot_uuid] if UUID_PATTERN.fullmatch(hotspot_uuid) else ["id", HOTSPOT_CONNECTION_ID]
+            require_ok(
+                ["nmcli", "--wait", "25", "connection", "down", *selector],
+                40,
+                "stop field hotspot",
+            )
+
+        cleanup = _hotspot_remove_profile(hotspot_uuid)
+        profile_removed = bool(cleanup.get("removed"))
+        cleanup_error = "; ".join(str(value) for value in cleanup.get("errors") or [])
+
+        previous_uuid = str(state.get("previous_uuid") or "")
+        previous_name = str(state.get("previous_name") or "")
+        restored = False
+        restore_error = ""
+        if restore_previous and interface and UUID_PATTERN.fullmatch(previous_uuid):
+            rc, out, err = run([
+                "nmcli", "--wait", "30", "connection", "up", "uuid", previous_uuid, "ifname", interface,
+            ], 40)
+            restored = rc == 0
+            if not restored:
+                restore_error = err or out or f"exit {rc}"
+
+        # Keep the previous-profile pointer only when restoration was requested
+        # but failed. A later Stop/Restore action can retry safely.
+        retain_state = bool(restore_previous and previous_uuid and not restored)
+        if not retain_state:
+            try:
+                HOTSPOT_STATE.unlink()
+            except FileNotFoundError:
+                pass
+
+        hotspot = wifi_hotspot_status()
+        wifi = wifi_status(False)
+        message = "Field hotspot stopped."
+        if restored:
+            message += f" Restored {previous_name or 'the previous Wi-Fi profile'}."
+        elif restore_previous and previous_uuid:
+            message += " The previous Wi-Fi profile could not be restored automatically; the restore pointer was retained for another attempt."
+        if not profile_removed:
+            message += " NetworkManager could not completely remove the stopped hotspot profile."
+        return {
+            "ok": True,
+            "hotspot": hotspot,
+            "wifi": wifi,
+            "restored_previous": restored,
+            "restore_pending": retain_state,
+            "restore_error": restore_error[:500],
+            "profile_removed": profile_removed,
+            "cleanup_error": cleanup_error[:500],
+            "message": message,
+        }
+
+def wifi_scan() -> dict[str, Any]:
+    with connectivity_lock():
+        if wifi_hotspot_status().get("active"):
+            raise ActionError("Stop the field hotspot before scanning for Wi-Fi networks")
+        _ensure_wifi_enabled()
+        wifi = wifi_status(True)
+        return {"ok": True, "wifi": wifi, "message": f"Wi-Fi scan completed: {len(wifi.get('networks') or [])} network(s) listed."}
+
+
+def wifi_connect_saved(uuid: str) -> dict[str, Any]:
+    with connectivity_lock():
+        if wifi_hotspot_status().get("active"):
+            raise ActionError("Stop the field hotspot before connecting to a saved Wi-Fi network")
+        profile = _wifi_profile(uuid)
+        _ensure_wifi_enabled()
+        device = _wifi_device()
+        if not device:
+            raise ActionError("No NetworkManager Wi-Fi device is available")
+        require_ok(["nmcli", "--wait", "45", "connection", "up", "uuid", uuid, "ifname", device["device"]], 60, "saved Wi-Fi connection")
+        wifi = _wait_wifi(device["device"], str(profile.get("ssid") or ""), True)
+        if not (wifi.get("current") or {}).get("connected"):
+            raise ActionError("The saved Wi-Fi profile did not become active")
+        return {"ok": True, "wifi": wifi, "message": f"Connected using saved Wi-Fi profile {profile.get('ssid') or profile.get('name')}."}
+
+
+def _clean_secret(text: str, secret: str) -> str:
+    return text.replace(secret, "<redacted>") if secret else text
+
+
+def wifi_connect(ssid: str, password: str, hidden: bool, security: str, bssid: str) -> dict[str, Any]:
+    ssid = ssid.strip()
+    if not ssid or len(ssid.encode("utf-8")) > 32 or any(character in ssid for character in ("\x00", "\n", "\r")):
+        raise ActionError("Wi-Fi network name must be 1–32 UTF-8 bytes")
+    if len(password) > 128 or any(character in password for character in ("\x00", "\n", "\r")):
+        raise ActionError("Wi-Fi password is invalid")
+    normalized_security = security.strip().lower()
+    if any(token in normalized_security for token in ("802.1x", "enterprise", "eap")):
+        raise ActionError("Enterprise Wi-Fi is not supported by this compact popup")
+    secured = normalized_security not in {"", "--", "none", "open"}
+    if secured and not password:
+        raise ActionError("This secured Wi-Fi network requires a password")
+    if password:
+        if "wep" in normalized_security:
+            valid_wep = len(password) in {5, 10, 13, 26} or 8 <= len(password) <= 64
+            if not valid_wep:
+                raise ActionError("WEP keys must use a standard 5/10/13/26-character form")
+        elif not (8 <= len(password) <= 64):
+            raise ActionError("Wi-Fi passwords must contain 8–64 characters")
+    if bssid and not MAC_PATTERN.fullmatch(bssid):
+        raise ActionError("Invalid Wi-Fi access-point address")
+    with connectivity_lock():
+        if wifi_hotspot_status().get("active"):
+            raise ActionError("Stop the field hotspot before connecting to another Wi-Fi network")
+        _ensure_wifi_enabled()
+        device = _wifi_device()
+        if not device:
+            raise ActionError("No NetworkManager Wi-Fi device is available")
+        command = ["nmcli"]
+        if password:
+            command.append("--ask")
+        command.extend(["--wait", "45", "device", "wifi", "connect", ssid, "ifname", device["device"]])
+        if bssid:
+            command.extend(["bssid", bssid.upper()])
+        if hidden:
+            command.extend(["hidden", "yes"])
+        if password:
+            # nmcli reads the PSK from its secret-agent prompt on stdin, not from
+            # the process command line where it would be visible in `ps`.
+            rc, out, err = run_with_input(command, password + "\n", 65)
+        else:
+            rc, out, err = run(command, 65)
+        if rc != 0:
+            detail = _clean_secret(err or out or f"exit {rc}", password)
+            raise ActionError(f"Wi-Fi connection failed: {detail}", {"returncode": rc, "ssid": ssid})
+        wifi = _wait_wifi(device["device"], ssid, True)
+        current = wifi.get("current") or {}
+        if not current.get("connected"):
+            raise ActionError("NetworkManager did not report an active Wi-Fi connection", {"ssid": ssid, "state": wifi.get("state")})
+        return {"ok": True, "wifi": wifi, "message": f"Connected to Wi-Fi network {ssid}."}
+
+
+def wifi_disconnect() -> dict[str, Any]:
+    with connectivity_lock():
+        if wifi_hotspot_status().get("active"):
+            raise ActionError("Use Stop field hotspot instead of the normal Wi-Fi disconnect action")
+        device = _wifi_device()
+        if not device:
+            raise ActionError("No NetworkManager Wi-Fi device is available")
+        require_ok(["nmcli", "--wait", "20", "device", "disconnect", device["device"]], 35, "Wi-Fi disconnect")
+        wifi = _wait_wifi(device["device"], connected=False, seconds=15)
+        return {"ok": True, "wifi": wifi, "message": "Wi-Fi disconnected."}
+
+
+def wifi_forget(uuid: str) -> dict[str, Any]:
+    with connectivity_lock():
+        profile = _wifi_profile(uuid)
+        require_ok(["nmcli", "connection", "delete", "uuid", uuid], 30, "forget Wi-Fi profile")
+        wifi = wifi_status(False)
+        return {"ok": True, "wifi": wifi, "message": f"Forgot Wi-Fi profile {profile.get('ssid') or profile.get('name')}."}
+
+
+def _strip_ansi(value: str) -> str:
+    return ANSI_PATTERN.sub("", value).replace("\r", "")
+
+
+def _bluetooth_bool(value: str) -> bool:
+    return value.strip().lower() in {"yes", "true", "1", "on"}
+
+
+def _bluetooth_controller() -> dict[str, Any]:
+    rc, out, err = run(["bluetoothctl", "show"], 15)
+    if rc != 0:
+        return {"available": False, "error": err or out or "No Bluetooth controller"}
+    text = _strip_ansi(out)
+    controller: dict[str, Any] = {"available": True}
+    match = re.search(r"(?m)^Controller\s+([0-9A-Fa-f:]{17})(?:\s+\([^)]*\))?", text)
+    if match:
+        controller["address"] = match.group(1).upper()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip().lower().replace(" ", "_")
+        value = value.strip()
+        if key in {"powered", "discoverable", "pairable", "discovering"}:
+            controller[key] = _bluetooth_bool(value)
+        elif key in {"name", "alias", "powerstate"}:
+            controller[key] = value[:160]
+    return controller
+
+
+def _bluetooth_info(address: str) -> dict[str, Any]:
+    rc, out, _ = run(["bluetoothctl", "info", address], 12)
+    text = _strip_ansi(out)
+    item: dict[str, Any] = {"address": address.upper()}
+    if rc != 0 or not text:
+        return item
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("Device "):
+            continue
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip().lower().replace(" ", "_")
+        value = value.strip()
+        if key in {"paired", "bonded", "trusted", "blocked", "connected", "legacypairing"}:
+            item[key.replace("legacypairing", "legacy_pairing")] = _bluetooth_bool(value)
+        elif key in {"name", "alias", "icon", "modalias"}:
+            item[key] = value[:200]
+        elif key == "rssi":
+            try:
+                item["rssi"] = int(value)
+            except ValueError:
+                pass
+    return item
+
+
+def _bluetooth_devices() -> list[dict[str, Any]]:
+    rc, out, _ = run(["bluetoothctl", "devices"], 15)
+    addresses: dict[str, str] = {}
+    if rc == 0:
+        for raw in _strip_ansi(out).splitlines():
+            match = re.match(r"^Device\s+([0-9A-Fa-f:]{17})\s*(.*)$", raw.strip())
+            if match:
+                addresses[match.group(1).upper()] = match.group(2).strip()[:200]
+    devices: list[dict[str, Any]] = []
+    for address, fallback_name in list(addresses.items())[:40]:
+        item = _bluetooth_info(address)
+        if fallback_name and not item.get("name"):
+            item["name"] = fallback_name
+        devices.append(item)
+    devices.sort(key=lambda item: (not bool(item.get("connected")), not bool(item.get("paired") or item.get("bonded")), str(item.get("alias") or item.get("name") or item.get("address")).casefold()))
+    return devices
+
+
+def bluetooth_status() -> dict[str, Any]:
+    radio = radio_status().get("radios", {}).get("bluetooth", {})
+    if not shutil.which("bluetoothctl"):
+        return {"ok": True, "available": False, "error": "bluetoothctl is not installed", "radio": radio, "controller": {}, "devices": []}
+    controller = _bluetooth_controller()
+    available = bool(controller.get("available"))
+    devices = _bluetooth_devices() if available else []
+    return {"ok": True, "available": available, "error": controller.get("error", ""), "radio": radio, "controller": controller, "devices": devices}
+
+
+def connectivity_status() -> dict[str, Any]:
+    return {
+        "ok": True,
+        "wifi": wifi_status(False),
+        "hotspot": wifi_hotspot_status(),
+        "bluetooth": bluetooth_status(),
+        "message": "Connectivity status read successfully.",
+    }
+
+
+def bluetooth_scan() -> dict[str, Any]:
+    with connectivity_lock():
+        if radio_status().get("radios", {}).get("bluetooth", {}).get("blocked"):
+            manage_radio("bluetooth", False)
+        require_ok(["systemctl", "start", "bluetooth.service"], 30, "Bluetooth service start")
+        require_ok(["bluetoothctl", "power", "on"], 20, "Bluetooth power on")
+        rc, out, err = run(["bluetoothctl", "--timeout", "10", "scan", "on"], 16)
+        run(["bluetoothctl", "scan", "off"], 10)
+        if rc not in {0, 124} and "Discovery started" not in out:
+            raise ActionError(f"Bluetooth scan failed: {err or out or f'exit {rc}'}")
+        bluetooth = bluetooth_status()
+        return {"ok": True, "bluetooth": bluetooth, "message": f"Bluetooth scan completed: {len(bluetooth.get('devices') or [])} device(s) listed."}
+
+
+def _validate_address(address: str) -> str:
+    normalized = address.strip().upper()
+    if not MAC_PATTERN.fullmatch(normalized):
+        raise ActionError("Invalid Bluetooth device address")
+    return normalized
+
+
+def _bluetooth_simple(command: str, address: str, verify_key: str, desired: bool, label: str) -> dict[str, Any]:
+    address = _validate_address(address)
+    with connectivity_lock():
+        if radio_status().get("radios", {}).get("bluetooth", {}).get("blocked"):
+            manage_radio("bluetooth", False)
+        require_ok(["systemctl", "start", "bluetooth.service"], 30, "Bluetooth service start")
+        require_ok(["bluetoothctl", "power", "on"], 20, "Bluetooth power on")
+        require_ok(["bluetoothctl", command, address], 45, label)
+        time.sleep(1)
+        item = _bluetooth_info(address)
+        if bool(item.get(verify_key)) != desired:
+            raise ActionError(f"Bluetooth device did not reach the requested {verify_key} state", {"address": address, "device": item})
+        bluetooth = bluetooth_status()
+        return {"ok": True, "bluetooth": bluetooth, "message": f"Bluetooth device {label.lower()} and verified."}
+
+
+def bluetooth_connect(address: str) -> dict[str, Any]:
+    return _bluetooth_simple("connect", address, "connected", True, "Connected")
+
+
+def bluetooth_disconnect(address: str) -> dict[str, Any]:
+    return _bluetooth_simple("disconnect", address, "connected", False, "Disconnected")
+
+
+def bluetooth_remove(address: str) -> dict[str, Any]:
+    address = _validate_address(address)
+    with connectivity_lock():
+        require_ok(["bluetoothctl", "remove", address], 30, "remove Bluetooth device")
+        time.sleep(1)
+        bluetooth = bluetooth_status()
+        if any(item.get("address") == address for item in bluetooth.get("devices", [])):
+            info = _bluetooth_info(address)
+            if info.get("paired") or info.get("bonded"):
+                raise ActionError("Bluetooth device is still paired after removal", {"address": address})
+        return {"ok": True, "bluetooth": bluetooth, "message": f"Removed Bluetooth device {address}."}
+
+
+def _bluetooth_pair_session(address: str, pin: str, timeout: float = 65.0) -> tuple[bool, str, str]:
+    master, slave = os.openpty()
+    process = subprocess.Popen(
+        ["bluetoothctl"], stdin=slave, stdout=slave, stderr=slave, close_fds=True,
+        env={"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"},
+    )
+    os.close(slave)
+    flags = fcntl.fcntl(master, fcntl.F_GETFL)
+    fcntl.fcntl(master, fcntl.F_SETFL, flags | os.O_NONBLOCK)
+    output = ""
+    sent_confirm = False
+    sent_pin = False
+    sent_authorize = False
+    paired = False
+    displayed_passkey = ""
+
+    def send(command: str) -> None:
+        os.write(master, (command + "\n").encode("utf-8"))
+
+    send("power on")
+    send("agent KeyboardDisplay")
+    send("default-agent")
+    send(f"pair {address}")
+    deadline = time.monotonic() + timeout
+    try:
+        while time.monotonic() < deadline:
+            ready, _, _ = select.select([master], [], [], 0.35)
+            if ready:
+                try:
+                    chunk = os.read(master, 8192)
+                except BlockingIOError:
+                    chunk = b""
+                except OSError:
+                    break
+                if not chunk:
+                    if process.poll() is not None:
+                        break
+                else:
+                    output += _strip_ansi(chunk.decode("utf-8", "replace"))
+                    tail = output[-5000:]
+                    passkey_match = re.search(r"Passkey:\s*([0-9]{4,8})", tail, re.I)
+                    if passkey_match:
+                        displayed_passkey = passkey_match.group(1)
+                    if not sent_confirm and re.search(r"Confirm passkey[\s\S]{0,160}\(yes/no\)", tail, re.I):
+                        send("yes")
+                        sent_confirm = True
+                    if not sent_authorize and re.search(r"Authorize service[\s\S]{0,160}\(yes/no\)", tail, re.I):
+                        send("yes")
+                        sent_authorize = True
+                    if not sent_pin and re.search(r"Enter (?:PIN code|passkey)", tail, re.I):
+                        if not pin:
+                            send("cancel")
+                            break
+                        send(pin)
+                        sent_pin = True
+                    if re.search(r"Pairing successful|Paired:\s*yes", tail, re.I):
+                        paired = True
+                        break
+                    if re.search(r"Failed to pair|AuthenticationFailed|AuthenticationCanceled|AuthenticationRejected|not available", tail, re.I):
+                        break
+            if process.poll() is not None:
+                break
+        if paired:
+            send(f"trust {address}")
+            time.sleep(0.4)
+            send(f"connect {address}")
+            time.sleep(2)
+        send("quit")
+        try:
+            process.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+    finally:
+        try:
+            os.close(master)
+        except OSError:
+            pass
+        if process.poll() is None:
+            process.kill()
+    clean = output[-6000:]
+    if pin:
+        clean = clean.replace(pin, "<redacted>")
+    return paired, clean, displayed_passkey
+
+
+def bluetooth_pair(address: str, pin: str) -> dict[str, Any]:
+    address = _validate_address(address)
+    if pin and (not pin.isdigit() or len(pin) > 16):
+        raise ActionError("Bluetooth PIN/passkey must contain at most 16 digits")
+    with connectivity_lock():
+        if radio_status().get("radios", {}).get("bluetooth", {}).get("blocked"):
+            manage_radio("bluetooth", False)
+        require_ok(["systemctl", "start", "bluetooth.service"], 30, "Bluetooth service start")
+        require_ok(["bluetoothctl", "power", "on"], 20, "Bluetooth power on")
+        existing = _bluetooth_info(address)
+        if not (existing.get("paired") or existing.get("bonded")):
+            paired, transcript, displayed_passkey = _bluetooth_pair_session(address, pin)
+            if not paired:
+                if displayed_passkey:
+                    raise ActionError(f"This device requested passkey {displayed_passkey}. Type it on the Bluetooth device, then retry pairing from the Pi screen if needed.", {"address": address})
+                hint = " Supply its PIN/passkey and retry." if not pin else " Check the PIN and pairing mode."
+                raise ActionError("Bluetooth pairing did not complete." + hint, {"address": address, "transcript": transcript[-1200:]})
+        require_ok(["bluetoothctl", "trust", address], 25, "trust Bluetooth device")
+        rc, _, _ = run(["bluetoothctl", "connect", address], 35)
+        time.sleep(1)
+        info = _bluetooth_info(address)
+        if not (info.get("paired") or info.get("bonded")):
+            raise ActionError("Bluetooth device did not remain paired", {"address": address, "device": info})
+        bluetooth = bluetooth_status()
+        connected_note = " and connected" if info.get("connected") or rc == 0 else " (paired and trusted; connection can be retried)"
+        return {"ok": True, "bluetooth": bluetooth, "message": f"Bluetooth device paired, trusted{connected_note}."}
+
+def apply_profile(mode: str) -> dict[str, Any]:
+    if mode not in POWER_MODES:
+        raise ActionError("Unknown power profile")
+    if not POWER_TOOL.is_file():
+        raise ActionError(f"Power tool missing: {POWER_TOOL}")
+    result = parse_command_json([str(POWER_TOOL), mode, "--json"], 180)
+    result.setdefault("message", f"{mode} profile applied and verified.")
+    return result
+
+
+def set_brightness(percent: int) -> dict[str, Any]:
+    if not 1 <= percent <= 100:
+        raise ActionError("Brightness must be between 1 and 100")
+    root = Path("/sys/class/backlight")
+    if not root.is_dir():
+        raise ActionError("No Linux backlight device is available")
+    for device in root.iterdir():
+        try:
+            maximum = int((device / "max_brightness").read_text().strip())
+            value = max(1, round(maximum * percent / 100))
+            (device / "brightness").write_text(str(value))
+            actual = int((device / "brightness").read_text().strip())
+            return {"ok": True, "device": device.name, "percent": round(actual / maximum * 100), "message": f"Brightness set to {round(actual / maximum * 100)}% on {device.name}."}
+        except (OSError, ValueError):
+            continue
+    raise ActionError("No writable Linux backlight device was found")
+
+
+def session_environment() -> tuple[dict[str, str], str]:
+    try:
+        account = pwd.getpwnam(USER_NAME)
+    except KeyError as exc:
+        raise ActionError(f"Kiosk user does not exist: {USER_NAME}") from exc
+    runtime = Path(f"/run/user/{account.pw_uid}")
+    wayland_path = next((candidate for candidate in sorted(runtime.glob("wayland-*")) if candidate.is_socket()), None)
+    if wayland_path is None:
+        raise ActionError("No active Wayland session was found")
+    labwc_pid = None
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if proc.stat().st_uid == account.pw_uid and (proc / "comm").read_text(errors="ignore").strip() == "labwc":
+                labwc_pid = proc.name
+                break
+        except OSError:
+            continue
+    environment = {
+        "HOME": str(USER_HOME),
+        "USER": USER_NAME,
+        "LOGNAME": USER_NAME,
+        "XDG_RUNTIME_DIR": str(runtime),
+        "WAYLAND_DISPLAY": wayland_path.name,
+        "DISPLAY": ":0",
+        "DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime}/bus",
+        "XDG_SESSION_TYPE": "wayland",
+        "XDG_CURRENT_DESKTOP": "labwc",
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG": "C.UTF-8",
+    }
+    if labwc_pid:
+        try:
+            entries = (Path("/proc") / labwc_pid / "environ").read_bytes().split(b"\0")
+            for entry in entries:
+                key, separator, value = entry.partition(b"=")
+                if separator and key.decode(errors="ignore") in {"DISPLAY", "DBUS_SESSION_BUS_ADDRESS", "XAUTHORITY", "LANG"}:
+                    environment[key.decode()] = value.decode(errors="replace")
+        except OSError:
+            pass
+    return environment, USER_NAME
+
+
+def run_as_kiosk_user(command: list[str], timeout: float = 30.0) -> tuple[int, str, str]:
+    environment, user = session_environment()
+    env_args = [f"{key}={value}" for key, value in environment.items()]
+    return run(["runuser", "-u", user, "--", "env", *env_args, *command], timeout)
+
+
+def screen_power(state: str) -> dict[str, Any]:
+    if state not in {"on", "off"}:
+        raise ActionError("Unknown screen state")
+    tool = shutil.which("wlr-randr")
+    if not tool:
+        raise ActionError("wlr-randr is not installed; screen power is unsupported")
+    rc, out, err = run_as_kiosk_user([tool], 20)
+    if rc != 0:
+        raise ActionError(f"Could not query Wayland outputs: {err or out}")
+    output = ""
+    for line in out.splitlines():
+        if line and not line[0].isspace():
+            output = line.split()[0]
+            break
+    if not output or not re.fullmatch(r"[A-Za-z0-9_.:-]+", output):
+        raise ActionError("No controllable Wayland output was detected")
+    args = [tool, "--output", output, "--on" if state == "on" else "--off"]
+    rc, out, err = run_as_kiosk_user(args, 30)
+    if rc != 0:
+        raise ActionError(f"Could not turn screen {state}: {err or out}")
+    return {"ok": True, "state": state, "output": output, "message": f"Screen {state} requested through wlr-randr on {output}."}
+
+
+def read_kiosk_config() -> dict[str, str]:
+    try:
+        value = json.loads(CONFIG_JSON.read_text(encoding="utf-8"))
+    except Exception:
+        value = {}
+    target = str(value.get("target", "home")) if isinstance(value, dict) else "home"
+    zoom = str(value.get("zoom", "0.80")) if isinstance(value, dict) else "0.80"
+    if target not in KIOSK_TARGETS:
+        target = "home"
+    if zoom not in KIOSK_ZOOMS:
+        zoom = "0.80"
+    return {"target": target, "zoom": zoom, "url": KIOSK_TARGETS[target]}
+
+
+def write_kiosk_config(target: str, zoom: str) -> dict[str, Any]:
+    if target not in KIOSK_TARGETS:
+        raise ActionError("Unknown kiosk target")
+    if zoom not in KIOSK_ZOOMS:
+        raise ActionError("Unsupported kiosk zoom")
+    try:
+        account = pwd.getpwnam(USER_NAME)
+    except KeyError as exc:
+        raise ActionError(f"Kiosk user does not exist: {USER_NAME}") from exc
+    try:
+        settings_group = __import__("grp").getgrnam("cyberdeck-settings").gr_gid
+    except KeyError:
+        settings_group = account.pw_gid
+    CONFIG_JSON.parent.mkdir(parents=True, exist_ok=True)
+    os.chown(CONFIG_JSON.parent, account.pw_uid, settings_group)
+    os.chmod(CONFIG_JSON.parent, 0o750)
+    value = {
+        "version": 1,
+        "target": target,
+        "url": KIOSK_TARGETS[target],
+        "zoom": zoom,
+        "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    temporary = CONFIG_JSON.with_name(f".{CONFIG_JSON.name}.tmp.{os.getpid()}")
+    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chown(temporary, account.pw_uid, settings_group)
+    os.chmod(temporary, 0o640)
+    os.replace(temporary, CONFIG_JSON)
+    return value
+
+
+def kiosk_session_available() -> bool:
+    try:
+        uid = pwd.getpwnam(USER_NAME).pw_uid
+    except KeyError:
+        return False
+    runtime = Path(f"/run/user/{uid}")
+    return runtime.is_dir() and any(candidate.is_socket() for candidate in runtime.glob("wayland-*"))
+
+
+def configure_kiosk(target: str, zoom: str, restart: bool) -> dict[str, Any]:
+    config = write_kiosk_config(target, zoom)
+    scheduled = False
+    detail = "The change is saved for the next kiosk login or reboot."
+    if restart:
+        if not KIOSK_RESTART.is_file() or not os.access(KIOSK_RESTART, os.X_OK):
+            detail = f"Restart helper is missing: {KIOSK_RESTART}. The change is saved."
+        elif not kiosk_session_available():
+            detail = "No active Wayland kiosk session was found. The change is saved for the next login or reboot."
+        else:
+            unit = f"cyberdeck-kiosk-restart-{int(time.time())}-{os.getpid()}"
+            require_ok([
+                "systemd-run", "--quiet", "--collect", f"--unit={unit}",
+                "--on-active=2s", "--timer-property=AccuracySec=1s",
+                f"--setenv=CYBERDECK_USER={USER_NAME}",
+                f"--setenv=CYBERDECK_HOME={USER_HOME}",
+                str(KIOSK_RESTART), "--delay", "0",
+            ], 20, "schedule kiosk restart")
+            scheduled = True
+            detail = "Chromium will restart in about two seconds; the display may briefly go blank."
+    percent = round(float(zoom) * 100)
+    return {
+        "ok": True,
+        "target": target,
+        "zoom": zoom,
+        "url": config["url"],
+        "restart_scheduled": scheduled,
+        "message": f"Kiosk saved as {target} at {percent}%. {detail}",
+    }
+
+
+def refresh_kiwix() -> dict[str, Any]:
+    if not KIWIX_REFRESH.is_file():
+        raise ActionError(f"Kiwix refresh tool is missing: {KIWIX_REFRESH}")
+    output = require_ok([str(KIWIX_REFRESH)], 360, "Kiwix refresh")
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    summary = next((line for line in reversed(lines) if line.startswith("Kiwix index refreshed:")), lines[-1] if lines else "done")
+    return {"ok": True, "summary": summary, "message": f"Kiwix index refreshed. {summary}"}
+
+
+def backup_status() -> dict[str, Any]:
+    """Return destination state from the privileged boundary.
+
+    The long-running Settings API is intentionally unprivileged and may not be
+    able to traverse a pre-existing root-owned backup directory. Status is
+    read-only, but running it here makes the UI independent of those directory
+    permissions while backup creation remains separately allowlisted.
+    """
+    if not BACKUP_TOOL.is_file():
+        raise ActionError(f"Backup tool is missing: {BACKUP_TOOL}")
+    result = parse_command_json([str(BACKUP_TOOL), "--status", "--json"], 30)
+    result["status_source"] = "privileged-helper"
+    return result
+
+
+def run_backup(mode: str, destination: str) -> dict[str, Any]:
+    if mode not in {"core", "state"}:
+        raise ActionError("Dashboard backup mode must be core or state")
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if not BACKUP_TOOL.is_file():
+        raise ActionError(f"Backup tool is missing: {BACKUP_TOOL}")
+    result = parse_command_json([str(BACKUP_TOOL), f"--{mode}", "--destination", destination, "--yes", "--json"], 1800)
+    result.setdefault("message", f"{mode.title()} backup completed and verified.")
+    return result
+
+
+def verify_backup(destination: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if not BACKUP_TOOL.is_file():
+        raise ActionError(f"Backup tool is missing: {BACKUP_TOOL}")
+    result = parse_command_json([str(BACKUP_TOOL), "--verify-latest", "--destination", destination, "--json"], 900)
+    result.setdefault("message", "Latest backup verified.")
+    return result
+
+
+def backup_center_call(command: str, *arguments: str, timeout: float = 120.0) -> dict[str, Any]:
+    if not BACKUP_CENTER_TOOL.is_file() or not os.access(BACKUP_CENTER_TOOL, os.X_OK):
+        raise ActionError(f"Backup Center tool is missing: {BACKUP_CENTER_TOOL}")
+    return parse_command_json([str(BACKUP_CENTER_TOOL), "--json", command, *arguments], timeout)
+
+
+def backup_center_status() -> dict[str, Any]:
+    return backup_center_call("status", timeout=90)
+
+
+def backup_center_inspect(destination: str, name: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if not re.fullmatch(r"cyberdeck-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(?:core|state|full)\.tar\.gz", name):
+        raise ActionError("Backup filename was rejected")
+    return backup_center_call("inspect", "--destination", destination, "--name", name, timeout=1900)
+
+
+def backup_center_drill(destination: str, name: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if not re.fullmatch(r"cyberdeck-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(?:core|state|full)\.tar\.gz", name):
+        raise ActionError("Backup filename was rejected")
+    return backup_center_call("drill", "--destination", destination, "--name", name, timeout=3700)
+
+
+def backup_center_restore(destination: str, name: str, confirmation: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if confirmation != "RESTORE":
+        raise ActionError("Type RESTORE exactly to confirm")
+    if not re.fullmatch(r"cyberdeck-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(?:core|state|full)\.tar\.gz", name):
+        raise ActionError("Backup filename was rejected")
+    return backup_center_call(
+        "schedule-restore", "--destination", destination, "--name", name, "--confirmation", confirmation, timeout=7600
+    )
+
+
+def change_settings_pin(pin: str) -> dict[str, Any]:
+    if not re.fullmatch(r"[0-9]{4,16}", pin):
+        raise ActionError("The new PIN must contain 4–16 digits")
+    if not SET_PIN_TOOL.is_file() or not os.access(SET_PIN_TOOL, os.X_OK):
+        raise ActionError(f"Settings PIN tool is missing: {SET_PIN_TOOL}")
+    session_seconds = 3600
+    try:
+        existing = json.loads(SETTINGS_SECURITY.read_text(encoding="utf-8"))
+        session_seconds = max(300, min(86400, int(existing.get("session_seconds", 3600)))) if isinstance(existing, dict) else 3600
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        completed = subprocess.run(
+            [str(SET_PIN_TOOL), "--pin-stdin", "--no-restart", "--json", "--session-seconds", str(session_seconds)],
+            input=pin + "\n",
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=30,
+            env={
+                "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG": os.environ.get("LANG", "C.UTF-8"),
+                "LC_ALL": "C.UTF-8",
+            },
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ActionError("Settings PIN update timed out") from exc
+    except OSError as exc:
+        raise ActionError(f"Could not run the Settings PIN tool: {exc}") from exc
+    if completed.returncode != 0:
+        raise ActionError(f"Settings PIN update failed: {completed.stderr.strip() or 'unknown error'}")
+    try:
+        result = json.loads(completed.stdout)
+    except ValueError as exc:
+        raise ActionError("Settings PIN tool returned invalid JSON") from exc
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        raise ActionError(str(result.get("error") if isinstance(result, dict) else "Settings PIN update failed"))
+    return {
+        "ok": True,
+        "sessions_invalidated": True,
+        "message": "LAN Settings PIN changed. Other unlocked LAN browsers were signed out.",
+    }
+
+
+
+def operations_call(command: str, *arguments: str, timeout: float = 120.0) -> dict[str, Any]:
+    if not OPS_TOOL.is_file() or not os.access(OPS_TOOL, os.X_OK):
+        raise ActionError(f"Operations tool is missing: {OPS_TOOL}")
+    return parse_command_json([str(OPS_TOOL), "--json", command, *arguments], timeout)
+
+
+def operations_status() -> dict[str, Any]:
+    return operations_call("status", timeout=45)
+
+
+def operations_snapshot() -> dict[str, Any]:
+    return operations_call("snapshot", timeout=180)
+
+
+def operations_devices() -> dict[str, Any]:
+    return operations_call("devices", timeout=30)
+
+
+def operations_set_external(mountpoint: str) -> dict[str, Any]:
+    if not mountpoint.startswith("/") or len(mountpoint) > 512:
+        raise ActionError("Invalid external-device mountpoint")
+    return operations_call("set-external", "--mount", mountpoint, timeout=60)
+
+
+def operations_clear_external() -> dict[str, Any]:
+    return operations_call("clear-external", timeout=30)
+
+
+def operations_restore_drill(destination: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    return operations_call("restore-drill", "--destination", destination, timeout=1900)
+
+
+def operations_diagnostics() -> dict[str, Any]:
+    return operations_call("diagnostics", timeout=600)
+
+
+def operations_latest_diagnostics() -> dict[str, Any]:
+    return operations_call("latest-diagnostics", timeout=30)
+
+
+def operations_release_inventory() -> dict[str, Any]:
+    return operations_call("release-inventory", timeout=90)
+
+
+def operations_create_recovery(destination: str, include_state: bool) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown recovery-kit destination")
+    arguments = ["--destination", destination]
+    if include_state:
+        arguments.append("--include-state")
+    return operations_call("create-recovery-kit", *arguments, timeout=3900)
+
+
+def operations_verify_recovery(destination: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown recovery-kit destination")
+    return operations_call("verify-recovery-kit", "--destination", destination, timeout=2400)
+
+
+def operations_latest_recovery(destination: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown recovery-kit destination")
+    return operations_call("latest-recovery-kit", "--destination", destination, timeout=60)
+
+def restart_web() -> dict[str, Any]:
+    require_ok(["nginx", "-t"], 30, "nginx configuration test")
+    require_ok(["systemctl", "reload", "nginx.service"], 45, "nginx reload")
+    if unit_present("cyberdeck-status-api.service"):
+        require_ok(["systemctl", "restart", "cyberdeck-status-api.service"], 60, "Status API restart")
+    if unit_active("nginx.service") != "active":
+        raise ActionError("Nginx was not active after reload")
+    return {"ok": True, "message": "Nginx reloaded and the Status API restarted successfully."}
+
+
+def restart_mesh() -> dict[str, Any]:
+    require_ok(["systemctl", "restart", "cyberdeck-meshtastic-demo.service"], 90, "Mesh bridge restart")
+    if unit_present("cyberdeck-mesh-settings.service"):
+        require_ok(["systemctl", "restart", "cyberdeck-mesh-settings.service"], 60, "Mesh settings restart")
+    actual = unit_active("cyberdeck-meshtastic-demo.service")
+    if actual != "active":
+        raise ActionError("Mesh bridge did not return to active state", {"active": actual})
+    return {"ok": True, "active": actual, "message": "Mesh bridge and Mesh Settings restarted and verified."}
+
+
+def schedule_power_action(action: str) -> dict[str, Any]:
+    if action not in {"reboot", "poweroff"}:
+        raise ActionError("Unknown power action")
+    stamp = int(time.time())
+    unit = f"cyberdeck-{action}-{stamp}"
+    require_ok([
+        "systemd-run", "--quiet", "--collect", f"--unit={unit}", "--on-active=3s",
+        "--timer-property=AccuracySec=1s", "/usr/bin/systemctl", action,
+    ], 15, f"schedule {action}")
+    label = "Reboot" if action == "reboot" else "Shutdown"
+    return {"ok": True, "scheduled": True, "unit": unit, "message": f"{label} scheduled in about three seconds."}
+
+
+def self_test() -> dict[str, Any]:
+    checks = {
+        "root": os.geteuid() == 0,
+        "power_tool": POWER_TOOL.is_file(),
+        "backup_tool": BACKUP_TOOL.is_file(),
+        "backup_center_tool": BACKUP_CENTER_TOOL.is_file() and os.access(BACKUP_CENTER_TOOL, os.X_OK),
+        "set_pin_tool": SET_PIN_TOOL.is_file() and os.access(SET_PIN_TOOL, os.X_OK),
+        "kiosk_restart": KIOSK_RESTART.is_file(),
+        "operations_tool": OPS_TOOL.is_file() and os.access(OPS_TOOL, os.X_OK),
+        "recovery_tool_marker": OPS_TOOL.is_file() and "CYBERDECK_RELEASE8A_RECOVERY_KIT_V1" in OPS_TOOL.read_text(encoding="utf-8", errors="ignore"),
+        "systemctl": bool(shutil.which("systemctl")),
+        "rfkill": bool(shutil.which("rfkill")),
+        "nmcli": bool(shutil.which("nmcli")),
+        "ip": bool(shutil.which("ip")),
+        "bluetoothctl": bool(shutil.which("bluetoothctl")),
+    }
+    return {"ok": all(checks.values()), "version": VERSION, "checks": checks, "message": "Privileged helper self-test completed."}
+
+
+def dispatch(request: dict[str, Any]) -> dict[str, Any]:
+    command = str(request.get("command", ""))
+    args = request.get("args", {})
+    if not isinstance(args, dict):
+        raise ActionError("args must be an object")
+    if command == "self-test":
+        return self_test()
+    if command == "service":
+        return manage_service(str(args.get("service", "")), bool(args.get("enable")))
+    if command == "radio-status":
+        return radio_status()
+    if command == "radio":
+        return manage_radio(str(args.get("radio", "")), bool(args.get("blocked")))
+    if command == "connectivity-status":
+        return connectivity_status()
+    if command == "wifi-scan":
+        return wifi_scan()
+    if command == "wifi-connect":
+        return wifi_connect(str(args.get("ssid", "")), str(args.get("password", "")), bool(args.get("hidden")), str(args.get("security", "")), str(args.get("bssid", "")))
+    if command == "wifi-connect-saved":
+        return wifi_connect_saved(str(args.get("uuid", "")))
+    if command == "wifi-disconnect":
+        return wifi_disconnect()
+    if command == "wifi-forget":
+        return wifi_forget(str(args.get("uuid", "")))
+    if command == "wifi-hotspot-start":
+        return wifi_hotspot_start(str(args.get("ssid", "")), str(args.get("password", "")), str(args.get("band", "bg")))
+    if command == "wifi-hotspot-stop":
+        return wifi_hotspot_stop(bool(args.get("restore_previous", True)))
+    if command == "bluetooth-scan":
+        return bluetooth_scan()
+    if command == "bluetooth-pair":
+        return bluetooth_pair(str(args.get("address", "")), str(args.get("pin", "")))
+    if command == "bluetooth-connect":
+        return bluetooth_connect(str(args.get("address", "")))
+    if command == "bluetooth-disconnect":
+        return bluetooth_disconnect(str(args.get("address", "")))
+    if command == "bluetooth-remove":
+        return bluetooth_remove(str(args.get("address", "")))
+    if command == "profile":
+        return apply_profile(str(args.get("mode", "")))
+    if command == "brightness":
+        try:
+            percent = int(args.get("percent"))
+        except (TypeError, ValueError) as exc:
+            raise ActionError("Brightness must be a number") from exc
+        return set_brightness(percent)
+    if command == "screen":
+        return screen_power(str(args.get("state", "")))
+    if command == "kiosk":
+        return configure_kiosk(str(args.get("target", "")), str(args.get("zoom", "")), bool(args.get("restart")))
+    if command == "refresh-kiwix":
+        return refresh_kiwix()
+    if command == "backup-status":
+        return backup_status()
+    if command == "backup":
+        return run_backup(str(args.get("mode", "")), str(args.get("destination", "")))
+    if command == "verify-backup":
+        return verify_backup(str(args.get("destination", "")))
+    if command == "backup-center-status":
+        return backup_center_status()
+    if command == "backup-center-inspect":
+        return backup_center_inspect(str(args.get("destination", "")), str(args.get("name", "")))
+    if command == "backup-center-drill":
+        return backup_center_drill(str(args.get("destination", "")), str(args.get("name", "")))
+    if command == "backup-center-restore":
+        return backup_center_restore(
+            str(args.get("destination", "")), str(args.get("name", "")), str(args.get("confirmation", ""))
+        )
+    if command == "change-pin":
+        return change_settings_pin(str(args.get("pin", "")))
+    if command == "operations-status":
+        return operations_status()
+    if command == "operations-snapshot":
+        return operations_snapshot()
+    if command == "operations-devices":
+        return operations_devices()
+    if command == "operations-set-external":
+        return operations_set_external(str(args.get("mountpoint", "")))
+    if command == "operations-clear-external":
+        return operations_clear_external()
+    if command == "operations-restore-drill":
+        return operations_restore_drill(str(args.get("destination", "primary")))
+    if command == "operations-diagnostics":
+        return operations_diagnostics()
+    if command == "operations-latest-diagnostics":
+        return operations_latest_diagnostics()
+    if command == "operations-release-inventory":
+        return operations_release_inventory()
+    if command == "operations-create-recovery":
+        return operations_create_recovery(str(args.get("destination", "primary")), bool(args.get("include_state")))
+    if command == "operations-verify-recovery":
+        return operations_verify_recovery(str(args.get("destination", "primary")))
+    if command == "operations-latest-recovery":
+        return operations_latest_recovery(str(args.get("destination", "primary")))
+    if command == "restart-web":
+        return restart_web()
+    if command == "restart-mesh":
+        return restart_mesh()
+    if command == "reboot":
+        return schedule_power_action("reboot")
+    if command == "shutdown":
+        return schedule_power_action("poweroff")
+    raise ActionError("Unknown privileged command")
+
+
+def read_request() -> dict[str, Any]:
+    raw = sys.stdin.buffer.readline(MAX_REQUEST + 1)
+    if len(raw) > MAX_REQUEST:
+        raise ActionError("Request was too large")
+    if not raw:
+        raise ActionError("Empty request")
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ActionError("Invalid JSON request") from exc
+    if not isinstance(value, dict):
+        raise ActionError("Request must be an object")
+    return value
+
+
+def write_response(value: dict[str, Any]) -> None:
+    sys.stdout.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        write_response({"ok": False, "error": "Privileged helper must run as root"})
+        return 1
+    try:
+        request = read_request()
+        response = dispatch(request)
+        write_response(response)
+        return 0 if response.get("ok", True) else 1
+    except ActionError as exc:
+        write_response({"ok": False, "error": str(exc), "details": exc.details})
+        return 1
+    except Exception as exc:  # pragma: no cover - last-resort boundary
+        write_response({"ok": False, "error": f"Unexpected privileged-helper error: {exc}"})
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

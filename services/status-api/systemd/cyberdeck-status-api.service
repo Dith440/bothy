@@ -1,0 +1,16 @@
+# CYBERDECK_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Cyberdeck Status API
+After=network.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+Environment=CYBERDECK_STATUS_HOST=127.0.0.1
+Environment=CYBERDECK_STATUS_PORT=8092
+ExecStart=/usr/bin/python3 /opt/cyberdeck/cyberdeck-status-api.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

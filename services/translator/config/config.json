@@ -1,0 +1,18 @@
+{
+  "bind": "0.0.0.0",
+  "port": 8098,
+  "max_chars": 3000,
+  "free_text_enabled": true,
+  "packages_dir": "/var/lib/cyberdeck-translator/packages",
+  "cache_db": "/var/lib/cyberdeck-translator/cache.sqlite3",
+  "phrasebook_path": "/etc/cyberdeck-translator/phrasebook.json",
+  "pivot_language": "en",
+  "worker_idle_seconds": 300,
+  "request_timeout_seconds": 120,
+  "compute_type": "int8",
+  "inter_threads": 1,
+  "intra_threads": 2,
+  "beam_size": 2,
+  "max_batch_size": 8,
+  "package_index_url": "https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json"
+}

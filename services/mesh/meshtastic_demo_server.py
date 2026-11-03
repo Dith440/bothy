@@ -1,0 +1,584 @@
+#!/usr/bin/env python3
+# CYBERDECK_MESH_HIDE_POSITION_APP_V6
+# CYBERDECK_RELEASE2A_GATEWAY_GUARD_V1
+# CYBERDECK_RELEASE5A_MESH_RELIABILITY_V1
+"""Local Meshtastic bridge with bounded, non-persistent message state.
+
+Outgoing messages move through queued -> sent/failed states.  "sent" means the
+message was accepted by the local Meshtastic interface; it is not an end-to-end
+acknowledgement from another node.  Message bodies exist only in RAM and are
+lost when this service restarts.
+"""
+from __future__ import annotations
+
+import argparse
+import hmac
+import json
+import os
+import queue
+import re
+import sys
+import threading
+import time
+import traceback
+import uuid
+from collections import OrderedDict
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Dict, List
+
+VERSION = "2.0.0-release5a"
+GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
+MODE = os.environ.get("MESH_MODE", "demo").strip().lower()
+SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
+MAX_MESSAGES = max(20, min(int(os.environ.get("CYBERDECK_MESH_MESSAGE_LIMIT", "240")), 1000))
+MAX_QUEUE = max(1, min(int(os.environ.get("CYBERDECK_MESH_QUEUE_LIMIT", "20")), 100))
+MAX_DEDUP = max(50, min(int(os.environ.get("CYBERDECK_MESH_DEDUP_LIMIT", "512")), 5000))
+RECONNECT_MIN = max(1, int(os.environ.get("CYBERDECK_MESH_RECONNECT_MIN", "3")))
+RECONNECT_MAX = max(RECONNECT_MIN, int(os.environ.get("CYBERDECK_MESH_RECONNECT_MAX", "30")))
+
+LOCK = threading.RLock()
+INTERFACE = None
+STOP_EVENT = threading.Event()
+SEND_QUEUE: queue.Queue[Dict[str, Any]] = queue.Queue(maxsize=MAX_QUEUE)
+SEEN_PACKET_IDS: OrderedDict[str, float] = OrderedDict()
+STATE: Dict[str, Any] = {
+    "version": VERSION,
+    "mode": MODE,
+    "api": "online",
+    "serial": SERIAL_PORT or "auto",
+    "connected": False,
+    "device_name": "Cyberdeck Demo Node",
+    "battery": "--",
+    "channel": "0",
+    "last_packet": None,
+    "last_snr": "--",
+    "last_rssi": "--",
+    "error": "",
+    "connected_since": None,
+    "last_error_at": None,
+    "connection_attempts": 0,
+    "reconnect_attempts": 0,
+    "next_reconnect_at": None,
+}
+NODES: Dict[str, Dict[str, Any]] = {}
+MESSAGES: List[Dict[str, Any]] = []
+
+
+def now_hms() -> str:
+    return datetime.now().strftime("%H:%M:%S")
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def by_id_ports() -> List[Path]:
+    root = Path("/dev/serial/by-id")
+    try:
+        return sorted(item for item in root.iterdir() if item.is_symlink()) if root.exists() else []
+    except OSError:
+        return []
+
+
+def selected_serial_path() -> str:
+    if SERIAL_PORT and SERIAL_PORT.lower() not in {"auto", "none", "demo"}:
+        return SERIAL_PORT
+    ports = by_id_ports()
+    if ports:
+        return str(ports[0])
+    for pattern in ("ttyACM*", "ttyUSB*"):
+        matches = sorted(Path("/dev").glob(pattern))
+        if matches:
+            return str(matches[0])
+    return "auto"
+
+
+def serial_health() -> Dict[str, Any]:
+    selected = selected_serial_path()
+    ports = []
+    for item in by_id_ports():
+        try:
+            ports.append({"path": str(item), "target": os.readlink(item)})
+        except OSError:
+            ports.append({"path": str(item), "target": "unknown"})
+    resolved = ""
+    exists = selected == "auto"
+    if selected != "auto":
+        path = Path(selected)
+        exists = path.exists()
+        try:
+            resolved = str(path.resolve(strict=False))
+        except OSError:
+            resolved = ""
+    return {
+        "configured": SERIAL_PORT or "auto",
+        "selected": selected,
+        "resolved": resolved,
+        "exists": bool(exists),
+        "stable_by_id": selected.startswith("/dev/serial/by-id/"),
+        "available_by_id": ports,
+    }
+
+
+def message_id() -> str:
+    return uuid.uuid4().hex[:20]
+
+
+def add_message(
+    direction: str,
+    text: str,
+    sender: str = "mesh",
+    snr: Any = "--",
+    rssi: Any = "--",
+    to: str = "",
+    app: str = "",
+    system: bool = False,
+    delivery: str = "received",
+    delivery_detail: str = "",
+    ident: str | None = None,
+    packet_id: str = "",
+) -> Dict[str, Any]:
+    record = {
+        "id": ident or message_id(),
+        "direction": direction,
+        "from": sender,
+        "to": to,
+        "text": str(text or ""),
+        "snr": snr,
+        "rssi": rssi,
+        "time": now_hms(),
+        "ts": time.time(),
+        "updated_ts": time.time(),
+        "app": app,
+        "portnum": app,
+        "system": bool(system),
+        "delivery": delivery,
+        "delivery_detail": delivery_detail,
+        "packet_id": packet_id,
+    }
+    with LOCK:
+        MESSAGES.append(record)
+        del MESSAGES[:-MAX_MESSAGES]
+        STATE["last_packet"] = record["ts"]
+        STATE["last_snr"] = snr
+        STATE["last_rssi"] = rssi
+    return record
+
+
+def update_message(ident: str, **changes: Any) -> Dict[str, Any] | None:
+    with LOCK:
+        for item in reversed(MESSAGES):
+            if item.get("id") == ident:
+                item.update(changes)
+                item["updated_ts"] = time.time()
+                return dict(item)
+    return None
+
+
+def init_demo() -> None:
+    with LOCK:
+        STATE.update({
+            "mode": "demo",
+            "api": "online",
+            "serial": "demo",
+            "connected": True,
+            "device_name": "Cyberdeck Demo Node",
+            "battery": "87%",
+            "channel": "0 / LongFast",
+            "last_packet": time.time(),
+            "last_snr": "8.5",
+            "last_rssi": "-72",
+            "error": "",
+            "connected_since": time.time(),
+            "next_reconnect_at": None,
+        })
+        NODES.clear()
+        NODES.update({
+            "!a1b2c3d4": {"id": "!a1b2c3d4", "longName": "Cyberdeck Base", "shortName": "BASE", "role": "CLIENT", "lastHeard": "now", "snr": "8.5"},
+            "!b5c6d7e8": {"id": "!b5c6d7e8", "longName": "Hill Relay", "shortName": "HILL", "role": "ROUTER", "lastHeard": "4m", "snr": "5.2"},
+            "!c9d0e1f2": {"id": "!c9d0e1f2", "longName": "Field Pack", "shortName": "PACK", "role": "CLIENT", "lastHeard": "17m", "snr": "2.0"},
+        })
+        MESSAGES.clear()
+    add_message("in", "Demo packet received. Serial mode is not enabled yet.", "Hill Relay", "5.2", "-84")
+    add_message("in", "Mesh demo online.", "Field Pack", "2.0", "-93")
+
+
+def packet_payload(packet: Dict[str, Any]) -> tuple[str, str, bool]:
+    decoded = packet.get("decoded") if isinstance(packet, dict) else None
+    if isinstance(decoded, dict):
+        portnum = str(decoded.get("portnum") or decoded.get("portNum") or "")
+        if decoded.get("text"):
+            return str(decoded.get("text")), portnum, False
+        if portnum:
+            system = portnum.upper() in {"TELEMETRY_APP", "ROUTING_APP", "POSITION_APP"}
+            return portnum, portnum, system
+    return "", "", False
+
+
+def remember_packet(packet: Dict[str, Any]) -> tuple[bool, str]:
+    ident = str(packet.get("id") or packet.get("packetId") or "").strip()
+    if not ident:
+        return True, ""
+    with LOCK:
+        if ident in SEEN_PACKET_IDS:
+            return False, ident
+        SEEN_PACKET_IDS[ident] = time.time()
+        while len(SEEN_PACKET_IDS) > MAX_DEDUP:
+            SEEN_PACKET_IDS.popitem(last=False)
+    return True, ident
+
+
+def node_card(node_id: str, info: Any) -> Dict[str, Any]:
+    if not isinstance(info, dict):
+        return {"id": node_id, "longName": node_id, "shortName": "NODE", "role": "node", "lastHeard": "--", "snr": "--"}
+    user = info.get("user") if isinstance(info.get("user"), dict) else {}
+    last = info.get("lastHeard") or info.get("last_heard")
+    if isinstance(last, (int, float)):
+        age = max(0, time.time() - float(last))
+        last = f"{int(age)}s" if age < 60 else f"{int(age / 60)}m" if age < 3600 else f"{int(age / 3600)}h"
+    else:
+        last = "--"
+    return {
+        "id": node_id,
+        "longName": user.get("longName") or user.get("long_name") or info.get("longName") or node_id,
+        "shortName": user.get("shortName") or user.get("short_name") or "NODE",
+        "role": user.get("role") or info.get("role") or "node",
+        "lastHeard": last,
+        "snr": info.get("snr") or "--",
+    }
+
+
+def update_nodes(raise_errors: bool = False) -> None:
+    global INTERFACE
+    if INTERFACE is None:
+        return
+    try:
+        nodes = getattr(INTERFACE, "nodes", {}) or {}
+        with LOCK:
+            NODES.clear()
+            for key, value in nodes.items():
+                NODES[str(key)] = node_card(str(key), value)
+    except Exception as exc:
+        with LOCK:
+            STATE["error"] = str(exc)
+        if raise_errors:
+            raise
+
+
+def on_receive(packet: Dict[str, Any], interface: Any = None) -> None:
+    try:
+        if not isinstance(packet, dict):
+            return
+        fresh, packet_ident = remember_packet(packet)
+        if not fresh:
+            return
+        text, app, system = packet_payload(packet)
+        if text:
+            add_message(
+                "system" if system else "in",
+                text,
+                str(packet.get("fromId") or packet.get("from") or "mesh"),
+                packet.get("rxSnr", "--"),
+                packet.get("rxRssi", "--"),
+                to=str(packet.get("toId") or packet.get("to") or ""),
+                app=app,
+                system=system,
+                packet_id=packet_ident,
+            )
+        update_nodes()
+    except Exception:
+        traceback.print_exc()
+
+
+def close_interface(interface: Any) -> None:
+    try:
+        if interface is not None and hasattr(interface, "close"):
+            interface.close()
+    except Exception:
+        pass
+
+
+def serial_worker() -> None:
+    global INTERFACE
+    try:
+        from pubsub import pub  # type: ignore
+        import meshtastic.serial_interface  # type: ignore
+        pub.subscribe(on_receive, "meshtastic.receive")
+    except Exception as exc:
+        with LOCK:
+            STATE.update({"mode": "serial", "connected": False, "error": str(exc), "last_error_at": time.time()})
+        add_message("system", "Meshtastic modules unavailable: " + str(exc), "cyberdeck", system=True)
+        return
+
+    backoff = RECONNECT_MIN
+    first_attempt = True
+    while not STOP_EVENT.is_set():
+        selected = selected_serial_path()
+        with LOCK:
+            STATE["connection_attempts"] += 1
+            if not first_attempt:
+                STATE["reconnect_attempts"] += 1
+            STATE.update({
+                "mode": "serial",
+                "serial": selected,
+                "connected": False,
+                "error": "connecting",
+                "next_reconnect_at": None,
+            })
+        first_attempt = False
+        local_interface = None
+        try:
+            local_interface = meshtastic.serial_interface.SerialInterface(devPath=None if selected == "auto" else selected)
+            INTERFACE = local_interface
+            with LOCK:
+                STATE.update({
+                    "connected": True,
+                    "error": "",
+                    "device_name": "Meshtastic serial node",
+                    "connected_since": time.time(),
+                    "next_reconnect_at": None,
+                })
+            add_message("system", "Serial connection opened.", "cyberdeck", system=True)
+            backoff = RECONNECT_MIN
+            while not STOP_EVENT.wait(5):
+                if selected != "auto" and not Path(selected).exists():
+                    raise RuntimeError(f"serial device disappeared: {selected}")
+                update_nodes(raise_errors=True)
+        except Exception as exc:
+            with LOCK:
+                STATE.update({
+                    "connected": False,
+                    "error": str(exc),
+                    "last_error_at": time.time(),
+                    "connected_since": None,
+                })
+            add_message("system", "Serial bridge error: " + str(exc), "cyberdeck", system=True)
+            traceback.print_exc()
+        finally:
+            close_interface(local_interface)
+            INTERFACE = None
+        if STOP_EVENT.is_set():
+            break
+        with LOCK:
+            STATE["next_reconnect_at"] = time.time() + backoff
+        STOP_EVENT.wait(backoff)
+        backoff = min(RECONNECT_MAX, max(RECONNECT_MIN, backoff * 2))
+
+
+def normalize_destination(destination: Any) -> str:
+    dest = str(destination or "").strip()
+    if not dest or dest.lower() in {"all", "^all", "broadcast"}:
+        return "^all"
+    if not re.fullmatch(r"[A-Za-z0-9_!^.-]{1,64}", dest):
+        raise ValueError("invalid destination")
+    return dest
+
+
+def deliver_job(job: Dict[str, Any]) -> None:
+    global INTERFACE
+    ident = str(job["message_id"])
+    text = str(job["text"])
+    destination = str(job["destination"])
+    channel = int(job["channel"])
+    try:
+        if MODE != "serial":
+            time.sleep(0.08)
+            update_message(ident, delivery="sent", delivery_detail="accepted by demo radio", accepted_at=now_iso())
+            return
+        interface = INTERFACE
+        with LOCK:
+            connected = bool(STATE.get("connected"))
+        if interface is None or not connected:
+            raise RuntimeError("serial interface is not connected")
+        if destination != "^all":
+            try:
+                interface.sendText(text, destinationId=destination, channelIndex=channel)
+            except TypeError:
+                try:
+                    interface.sendText(text, destinationId=destination)
+                except TypeError:
+                    interface.sendText(text, channelIndex=channel)
+        else:
+            try:
+                interface.sendText(text, channelIndex=channel)
+            except TypeError:
+                interface.sendText(text)
+        update_message(ident, delivery="sent", delivery_detail="accepted by local radio", accepted_at=now_iso())
+    except Exception as exc:
+        update_message(ident, delivery="failed", delivery_detail=str(exc)[:300], failed_at=now_iso())
+
+
+def send_worker() -> None:
+    while not STOP_EVENT.is_set():
+        try:
+            job = SEND_QUEUE.get(timeout=0.5)
+        except queue.Empty:
+            continue
+        try:
+            deliver_job(job)
+        finally:
+            SEND_QUEUE.task_done()
+
+
+def queue_text(text: str, channel: int = 0, destination: str = "all") -> Dict[str, Any]:
+    text = str(text or "").strip()
+    destination = normalize_destination(destination)
+    if not text:
+        return {"ok": False, "error": "empty message"}
+    ident = message_id()
+    record = add_message(
+        "out",
+        text,
+        "you/demo" if MODE != "serial" else "you",
+        to=destination,
+        delivery="pending",
+        delivery_detail="queued for local radio",
+        ident=ident,
+    )
+    job = {"message_id": ident, "text": text, "channel": int(channel), "destination": destination}
+    try:
+        SEND_QUEUE.put_nowait(job)
+    except queue.Full:
+        update_message(ident, delivery="failed", delivery_detail="outbound queue is full", failed_at=now_iso())
+        return {"ok": False, "error": "outbound queue is full", "message": record, "message_id": ident}
+    return {
+        "ok": True,
+        "accepted": True,
+        "message_id": ident,
+        "delivery": "pending",
+        "queue_depth": SEND_QUEUE.qsize(),
+        "destination": destination,
+    }
+
+
+def start() -> None:
+    if MODE == "serial":
+        threading.Thread(target=serial_worker, daemon=True, name="mesh-serial").start()
+    else:
+        init_demo()
+    threading.Thread(target=send_worker, daemon=True, name="mesh-send").start()
+
+
+def status() -> Dict[str, Any]:
+    with LOCK:
+        payload = dict(STATE)
+        payload.update({
+            "version": VERSION,
+            "node_count": len(NODES),
+            "message_count": len(MESSAGES),
+            "queue_depth": SEND_QUEUE.qsize(),
+            "queue_capacity": MAX_QUEUE,
+            "serial_health": serial_health(),
+            "retention": {"message_limit": MAX_MESSAGES, "persistent": False, "dedup_limit": MAX_DEDUP},
+            "delivery_semantics": "sent means accepted by the local radio, not end-to-end delivered",
+        })
+        return payload
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CyberdeckMesh/2"
+
+    def log_message(self, fmt: str, *args: Any) -> None:
+        sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+    def reply(self, obj: Any, code: int = 200) -> None:
+        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def gateway_ok(self) -> bool:
+        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Cyberdeck-Gateway", ""), GATEWAY_MARKER)
+
+    def read_json(self) -> Dict[str, Any]:
+        try:
+            length = int(self.headers.get("Content-Length", "0") or 0)
+        except ValueError as exc:
+            raise ValueError("invalid Content-Length") from exc
+        if length < 0 or length > 4096:
+            raise ValueError("request body is too large")
+        raw = self.rfile.read(length).decode("utf-8", "replace") if length else "{}"
+        value = json.loads(raw or "{}")
+        if not isinstance(value, dict):
+            raise ValueError("JSON body must be an object")
+        return value
+
+    def do_OPTIONS(self) -> None:
+        self.reply({"ok": False, "error": "authenticated gateway required"}, 403)
+
+    def do_HEAD(self) -> None:
+        self.do_GET()
+
+    def do_GET(self) -> None:
+        path = self.path.split("?", 1)[0]
+        if path == "/api/status":
+            self.reply(status())
+        elif path == "/api/nodes":
+            with LOCK:
+                self.reply({"nodes": list(NODES.values())})
+        elif path == "/api/messages":
+            with LOCK:
+                self.reply({"messages": list(MESSAGES)})
+        else:
+            self.reply({"error": "not found"}, 404)
+
+    def do_POST(self) -> None:
+        if not self.gateway_ok():
+            self.reply({"ok": False, "error": "authenticated gateway required"}, 403)
+            return
+        try:
+            payload = self.read_json()
+        except (ValueError, json.JSONDecodeError) as exc:
+            self.reply({"ok": False, "error": str(exc)}, 400)
+            return
+        path = self.path.split("?", 1)[0]
+        if path == "/api/send":
+            text = str(payload.get("text", "")).strip()
+            if not text or len(text.encode("utf-8")) > 240:
+                self.reply({"ok": False, "error": "message text must contain 1-240 UTF-8 bytes"}, 400)
+                return
+            try:
+                channel = int(payload.get("channel", 0) or 0)
+            except (TypeError, ValueError):
+                self.reply({"ok": False, "error": "channel must be an integer"}, 400)
+                return
+            if not 0 <= channel <= 7:
+                self.reply({"ok": False, "error": "channel must be between 0 and 7"}, 400)
+                return
+            try:
+                result = queue_text(text, channel, str(payload.get("destination", "all")))
+            except ValueError as exc:
+                self.reply({"ok": False, "error": str(exc)}, 400)
+                return
+            self.reply(result, 202 if result.get("ok") else 503)
+        elif path == "/api/reconnect":
+            self.reply({"ok": True, "note": "use the Mesh Settings bridge restart for a hard reconnect"})
+        else:
+            self.reply({"error": "not found"}, 404)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("MESH_API_PORT", "8093")))
+    args = parser.parse_args()
+    start()
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server.daemon_threads = True
+    print(f"Cyberdeck Meshtastic API {VERSION} on {args.host}:{args.port} mode={MODE} serial={selected_serial_path()}")
+    try:
+        server.serve_forever()
+    finally:
+        STOP_EVENT.set()
+        close_interface(INTERFACE)
+
+
+if __name__ == "__main__":
+    main()

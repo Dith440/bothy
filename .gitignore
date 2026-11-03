@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.bak*
+*.orig
+venv/
+.venv/
+# Secrets are made at install time and must never be committed.
+*.env
+security.json
+audit.key
+token

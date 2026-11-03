@@ -1,0 +1,1279 @@
+#!/usr/bin/env python3
+# CYBERDECK_BACKUP_CENTER_V1
+"""Cyberdeck Backup Center.
+
+Provides a small, authenticated Settings-facing control surface around the
+existing verified Cyberdeck backup tool.  It can list and inspect archives,
+configure an independent USB destination through the Operations helper, and
+schedule a guarded restore through a dedicated systemd oneshot worker.
+
+Dashboard restores intentionally support only core and state archives.  Full
+archives contain protected large data stores and remain a command-line/manual
+recovery workflow.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Iterable
+
+VERSION = "1.0.1"
+os.umask(0o077)
+
+BACKUP_TOOL = Path(os.environ.get("CYBERDECK_BACKUP_TOOL", "/usr/local/bin/cyberdeck-backup"))
+OPERATIONS_TOOL = Path(os.environ.get("CYBERDECK_OPERATIONS_TOOL", "/usr/local/bin/cyberdeck-operations"))
+STATE_ROOT = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_STATE", "/var/lib/cyberdeck-backup-center"))
+ROLLBACK_ROOT = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_ROLLBACK", "/var/backups/cyberdeck-backup-center"))
+REQUEST_PATH = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_REQUEST", str(STATE_ROOT / "restore-request.json")))
+STATUS_PATH = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_STATUS", str(STATE_ROOT / "restore-status.json")))
+LOG_PATH = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_LOG", str(STATE_ROOT / "restore.log")))
+RESTORE_SERVICE = os.environ.get("CYBERDECK_BACKUP_CENTER_SERVICE", "cyberdeck-backup-restore.service")
+SYSTEMCTL = os.environ.get("CYBERDECK_SYSTEMCTL", "systemctl")
+TARGET_ROOT = Path(os.environ.get("CYBERDECK_BACKUP_CENTER_TARGET_ROOT", "/")).resolve()
+NO_SYSTEMD = os.environ.get("CYBERDECK_BACKUP_CENTER_NO_SYSTEMD", "") == "1"
+NO_REBOOT = os.environ.get("CYBERDECK_BACKUP_CENTER_NO_REBOOT", "") == "1"
+
+ARCHIVE_RE = re.compile(r"^cyberdeck-backup-[A-Za-z0-9_.-]+-(\d{8}T\d{6}Z)-(core|state|full)\.tar\.gz$")
+NAME_RE = re.compile(r"^[A-Za-z0-9_.-]{1,240}\.tar\.gz$")
+METADATA_SUFFIX = ".meta.json"
+
+SERVICE_UNITS = (
+    "lightdm.service",
+    "nginx.service",
+    "askzim-web.service",
+    "ollama.service",
+    "kiwix-medical.service",
+    "cyberdeck-status-api.service",
+    "cyberdeck-api-gateway.service",
+    "cyberdeck-settings-api.service",
+    "cyberdeck-settings-helper.socket",
+    "cyberdeck-meshtastic-demo.service",
+    "cyberdeck-mesh-settings.service",
+    "cyberdeck-media-api.service",
+    "cyberdeck-translator-api.service",
+    "cyberdeck-transfer.service",
+    "cyberdeck-vault.socket",
+    "cyberdeck-vault.service",
+)
+
+# Restores from the dashboard are restricted to the deployment/config/state
+# roots that cyberdeck-backup v4 records.  Large protected stores are excluded.
+# Hardware/boot files are recorded in backups for manual disaster recovery,
+# but the browser-guided restore deliberately preserves the current machine's
+# boot chain, filesystem mounts, and Pi-specific power/display configuration.
+EXCLUDED_RESTORE_EXACT = {
+    "/etc/fstab",
+    "/boot/firmware/config.txt",
+    "/boot/firmware/cmdline.txt",
+    # Preserve the current USB destination and retention policy. An older
+    # archive may refer to a drive that is not connected to this machine.
+    "/etc/cyberdeck-backup.json",
+}
+HARDWARE_RESTORE_EXCLUSIONS = {
+    "/etc/fstab",
+    "/boot/firmware/config.txt",
+    "/boot/firmware/cmdline.txt",
+}
+
+EXCLUDED_RESTORE_PREFIXES = (
+    # Recovery requests/history describe the current restore operation and
+    # must never be replaced by metadata from the archive being restored.
+    "/var/lib/cyberdeck-backup-center",
+)
+
+ALLOWED_EXACT = {
+    "/etc/default/cyberdeck-meshtastic-demo",
+    "/usr/local/bin/kiwix-all.sh",
+    "/usr/local/bin/askzim",
+    "/usr/local/bin/meshtastic",
+    "/usr/local/bin/cyberdeck-media-scan",
+    "/usr/local/bin/cyberdeck-meshtastic-cli",
+    "/usr/local/bin/cyberdeck-kiosk",
+    "/usr/local/bin/cyberdeck-restart-kiosk",
+    "/usr/local/bin/cyberdeck-power",
+    "/usr/local/bin/cyberdeck-backup",
+    "/usr/local/bin/cyberdeck-refresh-kiwix-index",
+    "/usr/local/bin/cyberdeck-backup-center",
+    "/usr/local/bin/cyberdeck-operations",
+    "/usr/local/bin/cyberdeck-recovery-kit",
+    "/usr/local/bin/cyberdeck-web-manifest",
+    "/usr/local/bin/cyberdeck-web-manifest-v3",
+    "/usr/local/bin/cyberdeck-web-validate-v3",
+    "/usr/local/bin/cyberdeck-header-v3",
+    "/usr/local/bin/cyberdeck-ui-audit",
+    "/usr/local/libexec/cyberdeck-settings-helper",
+    "/usr/local/sbin/cyberdeck-settings-set-pin",
+    "/usr/local/sbin/cyberdeck-translator-models",
+    "/usr/local/sbin/cyberdeck-vault-restore",
+    "/usr/local/sbin/cyberdeck-usb-automount",
+    "/etc/systemd/system/cyberdeck-backup-restore.service",
+}
+ALLOWED_PREFIXES = (
+    "/var/www/html",
+    "/etc/nginx",
+    "/etc/systemd/system",
+    "/etc/lightdm",
+    "/etc/labwc",
+    "/etc/udev/rules.d",
+    "/etc/cyberdeck-settings",
+    "/etc/cyberdeck-media",
+    "/etc/cyberdeck-translator",
+    "/etc/cyberdeck-api-gateway",
+    "/etc/cyberdeck-transfer",
+    "/etc/cyberdeck-vault",
+    "/opt/cyberdeck",
+    "/opt/cyberdeck-status-api",
+    "/opt/cyberdeck-settings",
+    "/opt/cyberdeck-meshtastic-demo",
+    "/opt/cyberdeck-mesh-settings",
+    "/opt/cyberdeck-power-dashboard",
+    "/opt/cyberdeck-transfer",
+    "/usr/local/lib/cyberdeck-media",
+    "/usr/local/lib/cyberdeck-translator",
+    "/usr/local/lib/cyberdeck-vault",
+    "/usr/local/share/cyberdeck",
+    "/home/user/kiwix-ai",
+    "/home/user/.config/cyberdeck-kiosk",
+    "/home/user/.config/labwc",
+    "/home/user/.config/autostart",
+    "/var/lib/cyberdeck-settings",
+    "/var/lib/cyberdeck-power",
+    "/var/lib/cyberdeck-media",
+    "/var/lib/cyberdeck-translator",
+    "/var/lib/cyberdeck-vault",
+    "/var/lib/cyberdeck-operations",
+    "/var/lib/cyberdeck-transfer",
+)
+
+
+
+class BackupCenterError(RuntimeError):
+    pass
+
+
+def now_utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def stamp_utc() -> str:
+    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+
+
+def atomic_json(path: Path, value: Any, mode: int = 0o600) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    temp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(temp, mode)
+    os.replace(temp, path)
+
+
+def read_json(path: Path, default: Any = None) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return default
+
+
+def append_log(message: str) -> None:
+    STATE_ROOT.mkdir(parents=True, exist_ok=True)
+    with LOG_PATH.open("a", encoding="utf-8") as handle:
+        handle.write(f"{now_utc()} {message}\n")
+    try:
+        os.chmod(LOG_PATH, 0o600)
+    except OSError:
+        pass
+
+
+def run(
+    command: list[str],
+    timeout: float = 120.0,
+    *,
+    env: dict[str, str] | None = None,
+    input_text: str | None = None,
+) -> tuple[int, str, str]:
+    process_env = os.environ.copy()
+    process_env.update({
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+    })
+    if env:
+        process_env.update(env)
+    try:
+        completed = subprocess.run(
+            command,
+            input=input_text,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+            timeout=timeout,
+            env=process_env,
+        )
+        return completed.returncode, completed.stdout.strip(), completed.stderr.strip()
+    except subprocess.TimeoutExpired:
+        return 124, "", f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return 1, "", str(exc)
+
+
+def command_json(command: list[str], timeout: float = 120.0, *, env: dict[str, str] | None = None) -> dict[str, Any]:
+    rc, out, err = run(command, timeout, env=env)
+    if rc != 0:
+        raise BackupCenterError(err or out or f"command exited {rc}: {' '.join(command)}")
+    try:
+        value = json.loads(out)
+    except ValueError as exc:
+        raise BackupCenterError(f"command returned invalid JSON: {' '.join(command)}") from exc
+    if not isinstance(value, dict):
+        raise BackupCenterError("command returned an unexpected JSON value")
+    if value.get("ok") is False:
+        raise BackupCenterError(str(value.get("error") or value.get("message") or "command failed"))
+    return value
+
+
+def sha256(path: Path, chunk: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            block = handle.read(chunk)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def backup_status() -> dict[str, Any]:
+    if not BACKUP_TOOL.is_file():
+        raise BackupCenterError(f"Backup tool is missing: {BACKUP_TOOL}")
+    return command_json([str(BACKUP_TOOL), "--status", "--json"], 45)
+
+
+def operations_status() -> dict[str, Any]:
+    if not OPERATIONS_TOOL.is_file():
+        return {"ok": False, "external_devices": [], "error": f"Operations tool is missing: {OPERATIONS_TOOL}"}
+    try:
+        return command_json([str(OPERATIONS_TOOL), "--json", "status"], 60)
+    except BackupCenterError as exc:
+        return {"ok": False, "external_devices": [], "error": str(exc)}
+
+
+def destination_path(destination: str, status: dict[str, Any]) -> Path:
+    if destination not in {"primary", "external"}:
+        raise BackupCenterError("Unknown backup destination")
+    info = (status.get("destinations") or {}).get(destination) or {}
+    raw = str(info.get("path") or "")
+    if not raw:
+        raise BackupCenterError(f"{destination.title()} backup destination is not configured")
+    path = Path(raw).expanduser().resolve()
+    if not path.is_dir():
+        raise BackupCenterError(f"Backup destination is unavailable: {path}")
+    return path
+
+
+def archive_metadata(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read detailed metadata from one selected archive.
+
+    Backup metadata is stored at the end of the gzip tar stream. Reading it can
+    therefore require decompressing the complete archive. This function is only
+    used for explicit Inspect/Restore operations, never for the status list.
+    """
+    overview: dict[str, Any] = {}
+    inventory: dict[str, Any] = {}
+    try:
+        with tarfile.open(path, "r:gz") as handle:
+            for name, target in (("meta/overview.json", overview), ("meta/inventory-summary.json", inventory)):
+                try:
+                    member = handle.getmember(name)
+                    stream = handle.extractfile(member)
+                    if stream is None:
+                        continue
+                    value = json.loads(stream.read().decode("utf-8"))
+                    if isinstance(value, dict):
+                        target.update(value)
+                except (KeyError, OSError, tarfile.TarError, ValueError, UnicodeDecodeError):
+                    continue
+    except (OSError, tarfile.TarError):
+        pass
+    return overview, inventory
+
+
+def metadata_sidecar(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    value = read_json(Path(str(path) + METADATA_SUFFIX), {})
+    if not isinstance(value, dict):
+        return {}, {}
+    overview = value.get("overview")
+    inventory = value.get("inventory")
+    return (
+        dict(overview) if isinstance(overview, dict) else {},
+        dict(inventory) if isinstance(inventory, dict) else {},
+    )
+
+
+def cache_archive_metadata(path: Path, overview: dict[str, Any], inventory: dict[str, Any]) -> None:
+    """Best-effort metadata cache for future instant status refreshes."""
+    if not overview and not inventory:
+        return
+    sidecar = Path(str(path) + METADATA_SUFFIX)
+    try:
+        atomic_json(sidecar, {
+            "version": 1,
+            "archive": path.name,
+            "size_bytes": path.stat().st_size,
+            "overview": overview,
+            "inventory": inventory,
+        }, 0o640)
+    except OSError:
+        # Read-only USB drives remain usable; Inspect simply will not cache.
+        return
+
+
+def sidecar_verified(path: Path) -> bool:
+    verify = read_json(Path(str(path) + ".verify.json"), {})
+    checksum_path = Path(str(path) + ".sha256")
+    try:
+        expected = checksum_path.read_text(encoding="utf-8", errors="ignore").split()[0]
+        size = path.stat().st_size
+    except (OSError, IndexError):
+        return False
+    return bool(
+        isinstance(verify, dict)
+        and verify.get("ok")
+        and int(verify.get("size_bytes", -1)) == size
+        and str(verify.get("sha256") or "").lower() == expected.lower()
+    )
+
+
+def archive_timestamp(raw: str, fallback: float) -> str:
+    try:
+        parsed = time.strptime(raw, "%Y%m%dT%H%M%SZ")
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", parsed)
+    except (TypeError, ValueError):
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(fallback))
+
+
+def archive_hostname(name: str, stamp: str, mode: str) -> str:
+    prefix = "cyberdeck-backup-"
+    suffix = f"-{stamp}-{mode}.tar.gz"
+    if name.startswith(prefix) and name.endswith(suffix):
+        return name[len(prefix):-len(suffix)]
+    return ""
+
+
+def archive_record(
+    path: Path,
+    destination: str,
+    overview: dict[str, Any] | None = None,
+    inventory: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Build a lightweight list record without opening the gzip archive."""
+    match = ARCHIVE_RE.fullmatch(path.name)
+    try:
+        stat_value = path.stat()
+    except OSError:
+        return None
+    if not match or not path.is_file():
+        return None
+    if overview is None or inventory is None:
+        cached_overview, cached_inventory = metadata_sidecar(path)
+        overview = cached_overview if overview is None else overview
+        inventory = cached_inventory if inventory is None else inventory
+    overview = overview or {}
+    inventory = inventory or {}
+    stamp, filename_mode = match.group(1), match.group(2)
+    mode = str(overview.get("mode") or filename_mode)
+    included_paths = [str(item) for item in (overview.get("included_paths") or [])]
+    unexpected_paths = [
+        item for item in included_paths
+        if not excluded_restore_path(item) and not allowed_restore_path(item)
+    ]
+    created = str(overview.get("created_utc") or archive_timestamp(stamp, stat_value.st_mtime))
+    hostname = str(overview.get("hostname") or archive_hostname(path.name, stamp, filename_mode))
+    metadata_cached = bool(overview or inventory)
+    return {
+        "name": path.name,
+        "destination": destination,
+        "mode": mode,
+        "created_utc": created,
+        "size_bytes": stat_value.st_size,
+        "verified": sidecar_verified(path),
+        "hostname": hostname,
+        "backup_tool_version": str(overview.get("backup_tool_version") or ""),
+        "files": int(inventory.get("files") or 0),
+        "bytes": int(inventory.get("bytes") or 0),
+        "missing_paths": list(overview.get("missing_paths") or [])[:50],
+        "preserved_current_paths": [item for item in included_paths if excluded_restore_path(item)],
+        "unexpected_paths": unexpected_paths[:50],
+        # Old archives without a metadata sidecar are still listed instantly.
+        # The authoritative Inspect/Restore path reopens and validates exactly
+        # one selected archive before any restore is accepted.
+        "dashboard_restore_supported": mode in {"core", "state"} and not unexpected_paths,
+        "metadata_cached": metadata_cached,
+    }
+
+
+def list_archives(destination: str, status_value: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    status_value = status_value or backup_status()
+    try:
+        directory = destination_path(destination, status_value)
+    except BackupCenterError:
+        return []
+    records: list[dict[str, Any]] = []
+    try:
+        candidates = list(directory.glob("cyberdeck-backup-*.tar.gz"))
+    except OSError:
+        return []
+    for path in candidates:
+        try:
+            record = archive_record(path, destination)
+        except Exception as exc:
+            append_log(f"archive list skipped {path.name}: {exc}")
+            continue
+        if record:
+            records.append(record)
+    records.sort(key=lambda item: (str(item.get("created_utc") or ""), str(item.get("name") or "")), reverse=True)
+    return records[:80]
+
+
+def resolve_archive(destination: str, name: str, status_value: dict[str, Any] | None = None) -> Path:
+    if not NAME_RE.fullmatch(name) or not ARCHIVE_RE.fullmatch(name):
+        raise BackupCenterError("Backup filename was rejected")
+    status_value = status_value or backup_status()
+    directory = destination_path(destination, status_value)
+    candidate = (directory / name).resolve()
+    try:
+        candidate.relative_to(directory)
+    except ValueError as exc:
+        raise BackupCenterError("Backup path escaped its destination") from exc
+    if not candidate.is_file():
+        raise BackupCenterError("Selected backup archive was not found")
+    return candidate
+
+
+def verify_archive_internal(path: Path) -> dict[str, Any]:
+    """Verify an archive without depending on the currently installed tool.
+
+    A restore can replace /usr/local/bin/cyberdeck-backup before a later
+    validation failure triggers rollback.  The Recovery Center therefore has
+    a small independent verifier so both the selected archive and the saved
+    rollback archive remain verifiable even if that executable changed.
+    """
+    if not path.is_file():
+        raise BackupCenterError(f"Backup archive is missing: {path}")
+    checksum_path = Path(str(path) + ".sha256")
+    if not checksum_path.is_file():
+        raise BackupCenterError(f"Backup checksum sidecar is missing: {checksum_path.name}")
+    try:
+        fields = checksum_path.read_text(encoding="utf-8", errors="strict").strip().split()
+        expected = fields[0].lower()
+    except (OSError, UnicodeError, IndexError) as exc:
+        raise BackupCenterError("Backup checksum sidecar could not be read") from exc
+    if not re.fullmatch(r"[0-9a-f]{64}", expected):
+        raise BackupCenterError("Backup checksum sidecar is malformed")
+    actual = sha256(path).lower()
+    if actual != expected:
+        raise BackupCenterError("Backup archive checksum does not match its sidecar")
+
+    metadata_present = False
+    member_count = 0
+    unsafe_member = ""
+    try:
+        with tarfile.open(path, "r:gz") as handle:
+            names: set[str] = set()
+            for member in handle:
+                member_count += 1
+                if not safe_member(member):
+                    unsafe_member = member.name
+                    break
+                names.add(member.name.rstrip("/"))
+            metadata_present = "meta/overview.json" in names and "meta/inventory-summary.json" in names
+    except (OSError, tarfile.TarError) as exc:
+        raise BackupCenterError(f"Backup archive is not a readable gzip tar archive: {exc}") from exc
+    if unsafe_member:
+        raise BackupCenterError(f"Backup archive contains an unsafe member: {unsafe_member}")
+    if not metadata_present:
+        raise BackupCenterError("Backup archive is missing required metadata")
+
+    verify_sidecar = read_json(Path(str(path) + ".verify.json"), {})
+    if isinstance(verify_sidecar, dict) and verify_sidecar:
+        sidecar_sha = str(verify_sidecar.get("sha256") or "").lower()
+        sidecar_size = int(verify_sidecar.get("size_bytes", -1))
+        if verify_sidecar.get("ok") is False or (sidecar_sha and sidecar_sha != actual) or (sidecar_size >= 0 and sidecar_size != path.stat().st_size):
+            raise BackupCenterError("Backup verification sidecar does not match the archive")
+
+    return {
+        "ok": True,
+        "archive": str(path),
+        "size_bytes": path.stat().st_size,
+        "sha256": actual,
+        "checksum_ok": True,
+        "gzip_ok": True,
+        "tar_ok": True,
+        "safe_paths": True,
+        "metadata_present": True,
+        "member_count": member_count,
+        "verifier": "backup-center-internal",
+    }
+
+
+def verify_archive(path: Path) -> dict[str, Any]:
+    if BACKUP_TOOL.is_file() and os.access(BACKUP_TOOL, os.X_OK):
+        try:
+            return command_json([str(BACKUP_TOOL), "--verify", str(path), "--json"], 1800)
+        except BackupCenterError as exc:
+            append_log(f"external archive verification unavailable; using internal verifier: {exc}")
+    return verify_archive_internal(path)
+
+
+def inspect_archive(destination: str, name: str) -> dict[str, Any]:
+    status_value = backup_status()
+    path = resolve_archive(destination, name, status_value)
+    verification = verify_archive(path)
+    overview, inventory = archive_metadata(path)
+    cache_archive_metadata(path, overview, inventory)
+    mode = str(overview.get("mode") or ARCHIVE_RE.fullmatch(path.name).group(2))
+    included_paths = [str(item) for item in (overview.get("included_paths") or [])]
+    preserved_current = [item for item in included_paths if excluded_restore_path(item)]
+    preserved_hardware = [item for item in included_paths if item in HARDWARE_RESTORE_EXCLUSIONS]
+    unexpected_paths = [
+        item for item in included_paths
+        if not excluded_restore_path(item) and not allowed_restore_path(item)
+    ]
+    return {
+        "ok": True,
+        "archive": archive_record(path, destination, overview, inventory),
+        "verification": verification,
+        "overview": {
+            "created_utc": overview.get("created_utc"),
+            "hostname": overview.get("hostname"),
+            "mode": mode,
+            "backup_tool_version": overview.get("backup_tool_version"),
+            "included_paths": included_paths,
+            "missing_paths": overview.get("missing_paths") or [],
+            "privacy_note": overview.get("privacy_note") or "",
+            "preserved_hardware_paths": preserved_hardware,
+            "preserved_current_paths": preserved_current,
+            "unexpected_paths": unexpected_paths,
+        },
+        "inventory": inventory,
+        "restore_supported": mode in {"core", "state"} and not unexpected_paths,
+        "message": f"Backup verified and inspected: {path.name}",
+    }
+
+
+def drill_archive(destination: str, name: str) -> dict[str, Any]:
+    status_value = backup_status()
+    path = resolve_archive(destination, name, status_value)
+    result = command_json([
+        str(BACKUP_TOOL), "--restore-drill", str(path),
+        "--drill-directory", "/var/tmp/cyberdeck-restore-drills",
+        "--yes", "--json",
+    ], 3600)
+    result.setdefault("message", f"Restore test passed: {path.name}")
+    return result
+
+
+def restore_state() -> dict[str, Any]:
+    pending = read_json(REQUEST_PATH, {})
+    status = read_json(STATUS_PATH, {})
+    service_state = "unknown"
+    if not NO_SYSTEMD:
+        rc, out, _ = run([SYSTEMCTL, "is-active", RESTORE_SERVICE], 10)
+        service_state = out if rc == 0 else "inactive"
+    return {
+        "request": pending if isinstance(pending, dict) else {},
+        "status": status if isinstance(status, dict) else {},
+        "service_state": service_state,
+        "pending": bool(isinstance(pending, dict) and pending.get("state") in {"queued", "running"}),
+    }
+
+
+def center_status() -> dict[str, Any]:
+    warnings: list[str] = []
+    try:
+        backups = backup_status()
+    except BackupCenterError as exc:
+        backups = {"ok": False, "version": "", "destinations": {}, "error": str(exc)}
+        warnings.append(str(exc))
+    operations = operations_status()
+    if not operations.get("ok") and operations.get("error"):
+        warnings.append(str(operations.get("error")))
+    archives = {"primary": [], "external": []}
+    if isinstance(backups.get("destinations"), dict):
+        archives = {
+            "primary": list_archives("primary", backups),
+            "external": list_archives("external", backups),
+        }
+    return {
+        "ok": True,
+        "version": VERSION,
+        "backups": backups,
+        "external_devices": list(operations.get("external_devices") or []),
+        "configured_external": operations.get("configured_external") or {},
+        "archives": archives,
+        "restore": restore_state(),
+        "recommended_mode": "state",
+        "warnings": warnings,
+        "message": "Backup Center status loaded." if not warnings else "Backup Center loaded with limited status information.",
+    }
+
+
+def create_dedicated_pre_restore_backup(rollback_dir: Path) -> dict[str, Any]:
+    rollback_dir.mkdir(parents=True, exist_ok=True)
+    config = {
+        "version": 1,
+        "primary_destination": str(rollback_dir),
+        "external_destination": "",
+        "retention": {"core": 3, "state": 3, "full": 1},
+        "user": "user",
+    }
+    config_path = rollback_dir / "backup-config.json"
+    atomic_json(config_path, config, 0o600)
+    result = command_json(
+        [str(BACKUP_TOOL), "--state", "--destination", "primary", "--yes", "--json"],
+        7200,
+        env={"CYBERDECK_BACKUP_CONFIG": str(config_path)},
+    )
+    if not result.get("verified"):
+        raise BackupCenterError("Pre-restore rollback backup was not verified")
+    return result
+
+
+def copy_with_sidecars(source: Path, destination_dir: Path) -> Path:
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    target = destination_dir / source.name
+    shutil.copy2(source, target)
+    for suffix in (".sha256", ".verify.json", METADATA_SUFFIX):
+        side = Path(str(source) + suffix)
+        if side.is_file():
+            shutil.copy2(side, Path(str(target) + suffix))
+    if sha256(target) != sha256(source):
+        raise BackupCenterError("Copied restore archive failed its checksum comparison")
+    return target
+
+
+def prune_restore_points(keep: int = 4) -> None:
+    try:
+        directories = sorted(
+            [item for item in ROLLBACK_ROOT.iterdir() if item.is_dir()],
+            key=lambda item: item.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError:
+        return
+    for directory in directories[keep:]:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+def schedule_restore(destination: str, name: str, confirmation: str) -> dict[str, Any]:
+    if confirmation != "RESTORE":
+        raise BackupCenterError("Type RESTORE exactly to confirm")
+    current = restore_state()
+    if current.get("pending"):
+        raise BackupCenterError("Another restore is already queued or running")
+    inspected = inspect_archive(destination, name)
+    record = inspected.get("archive") or {}
+    mode = str(record.get("mode") or "")
+    if mode not in {"core", "state"}:
+        raise BackupCenterError("Dashboard restore supports only core and state backups")
+    if not bool(inspected.get("restore_supported")):
+        unexpected = list((inspected.get("overview") or {}).get("unexpected_paths") or [])
+        detail = f": {unexpected[0]}" if unexpected else ""
+        raise BackupCenterError("The selected backup contains paths outside the guarded dashboard restore policy" + detail)
+    if not bool((inspected.get("verification") or {}).get("ok")):
+        raise BackupCenterError("The selected backup did not pass verification")
+
+    stamp = stamp_utc()
+    rollback_dir = ROLLBACK_ROOT / stamp
+    rollback_result = create_dedicated_pre_restore_backup(rollback_dir / "pre-restore")
+    source = resolve_archive(destination, name)
+    staged = copy_with_sidecars(source, rollback_dir / "selected")
+    pre_restore_archive = Path(str(rollback_result.get("archive") or ""))
+    if not pre_restore_archive.is_file():
+        raise BackupCenterError("Pre-restore backup archive could not be located")
+
+    request = {
+        "version": 1,
+        "state": "queued",
+        "queued_utc": now_utc(),
+        "destination": destination,
+        "original_archive": str(source),
+        "archive": str(staged),
+        "archive_sha256": sha256(staged),
+        "archive_name": staged.name,
+        "mode": mode,
+        "pre_restore_archive": str(pre_restore_archive),
+        "rollback_directory": str(rollback_dir),
+        "request_host": socket.gethostname(),
+    }
+    atomic_json(REQUEST_PATH, request, 0o600)
+    atomic_json(STATUS_PATH, {
+        "ok": True,
+        "state": "queued",
+        "queued_utc": request["queued_utc"],
+        "archive_name": staged.name,
+        "mode": mode,
+        "message": "Restore queued. Services will stop briefly and the Pi will reboot after a successful restore.",
+    }, 0o600)
+    append_log(f"restore queued archive={staged.name} mode={mode}")
+    if not NO_SYSTEMD:
+        rc, out, err = run([SYSTEMCTL, "--no-block", "start", RESTORE_SERVICE], 30)
+        if rc != 0:
+            request["state"] = "failed"
+            atomic_json(REQUEST_PATH, request, 0o600)
+            raise BackupCenterError(err or out or "Could not start the restore service")
+    prune_restore_points()
+    return {
+        "ok": True,
+        "scheduled": True,
+        "archive": staged.name,
+        "mode": mode,
+        "rollback_archive": pre_restore_archive.name,
+        "message": "Restore scheduled. The dashboard will disconnect while files are restored, then the Pi will reboot.",
+    }
+
+
+def safe_member(member: tarfile.TarInfo) -> bool:
+    name = Path(member.name)
+    if name.is_absolute() or ".." in name.parts:
+        return False
+    # Backups are expected to contain regular files, directories and links.
+    # Reject device nodes, FIFOs and other special entries before extraction.
+    if member.ischr() or member.isblk() or member.isfifo():
+        return False
+    if member.issym() or member.islnk():
+        link = Path(member.linkname)
+        if link.is_absolute():
+            return False
+        # Resolve the link relative to its archive parent and reject escapes.
+        depth = 0
+        for part in (name.parent / link).parts:
+            if part in {"", "."}:
+                continue
+            if part == "..":
+                depth -= 1
+            else:
+                depth += 1
+            if depth < 0:
+                return False
+    return True
+
+
+def extract_archive(archive: Path, stage: Path) -> dict[str, int]:
+    """Extract regular files and directories into an isolated staging tree.
+
+    Dashboard restore intentionally preserves the live machine's current
+    symlink topology.  Archive links and special files are counted but not
+    materialized, which prevents a removable-drive archive from redirecting a
+    restore write outside the staging directory.  A bare-metal/manual restore
+    can still use the original archive when link recreation is required.
+    """
+    stage.mkdir(parents=True, exist_ok=True)
+    stage_resolved = stage.resolve()
+    directory_metadata: list[tuple[Path, tarfile.TarInfo]] = []
+    extracted_files = 0
+    extracted_bytes = 0
+    skipped_links = 0
+    skipped_special = 0
+
+    def destination_for(member: tarfile.TarInfo) -> Path:
+        relative = Path(member.name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise BackupCenterError(f"Unsafe archive member: {member.name}")
+        destination = stage.joinpath(*relative.parts)
+        parent = destination.parent.resolve()
+        if parent != stage_resolved and stage_resolved not in parent.parents:
+            raise BackupCenterError(f"Archive member escaped staging: {member.name}")
+        return destination
+
+    def apply_metadata(path: Path, member: tarfile.TarInfo) -> None:
+        try:
+            os.chmod(path, member.mode & 0o7777, follow_symlinks=False)
+        except (OSError, NotImplementedError):
+            pass
+        try:
+            os.chown(path, int(member.uid), int(member.gid), follow_symlinks=False)
+        except (OSError, OverflowError, NotImplementedError):
+            pass
+        try:
+            os.utime(path, (member.mtime, member.mtime), follow_symlinks=False)
+        except (OSError, OverflowError, NotImplementedError):
+            pass
+
+    try:
+        with tarfile.open(archive, "r:gz") as handle:
+            for member in handle:
+                destination = destination_for(member)
+                if member.isdir():
+                    if destination.exists() and not destination.is_dir():
+                        raise BackupCenterError(f"Archive path type conflict: {member.name}")
+                    destination.mkdir(parents=True, exist_ok=True)
+                    directory_metadata.append((destination, member))
+                    continue
+                if member.isfile():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    if destination.exists() and destination.is_dir():
+                        raise BackupCenterError(f"Archive path type conflict: {member.name}")
+                    source = handle.extractfile(member)
+                    if source is None:
+                        raise BackupCenterError(f"Could not read archive member: {member.name}")
+                    temporary = destination.with_name(f".{destination.name}.restore-{os.getpid()}")
+                    with source, temporary.open("wb") as output:
+                        shutil.copyfileobj(source, output, 1024 * 1024)
+                    apply_metadata(temporary, member)
+                    os.replace(temporary, destination)
+                    extracted_files += 1
+                    extracted_bytes += destination.stat().st_size
+                    continue
+                if member.issym() or member.islnk():
+                    skipped_links += 1
+                else:
+                    skipped_special += 1
+    except (OSError, tarfile.TarError) as exc:
+        raise BackupCenterError(f"Archive extraction failed: {exc}") from exc
+
+    # Directory metadata is applied last so writing children does not change
+    # the backed-up directory timestamps and modes.
+    for directory, member in reversed(directory_metadata):
+        apply_metadata(directory, member)
+    return {
+        "extracted_files": extracted_files,
+        "extracted_bytes": extracted_bytes,
+        "skipped_links": skipped_links,
+        "skipped_special": skipped_special,
+    }
+
+
+def file_inventory(stage: Path) -> list[dict[str, Any]]:
+    path = stage / "meta/file-inventory.tsv"
+    rows: list[dict[str, Any]] = []
+    if not path.is_file():
+        return rows
+    with path.open("r", encoding="utf-8", errors="replace") as handle:
+        header = handle.readline()
+        if not header.startswith("type\t"):
+            return rows
+        for raw in handle:
+            fields = raw.rstrip("\n").split("\t", 6)
+            if len(fields) != 7 or fields[0] != "f":
+                continue
+            try:
+                size = int(fields[4])
+            except ValueError:
+                continue
+            rows.append({"size": size, "sha256": fields[5], "path": fields[6]})
+    return rows
+
+
+def validate_extracted(stage: Path) -> dict[str, int]:
+    checked = 0
+    hashed = 0
+    for row in file_inventory(stage):
+        source = Path(str(row["path"]))
+        if not source.is_absolute():
+            raise BackupCenterError(f"Inventory path is not absolute: {source}")
+        candidate = stage.joinpath(*source.parts[1:])
+        if not candidate.is_file():
+            raise BackupCenterError(f"Restored file is missing from staging: {source}")
+        if candidate.stat().st_size != int(row["size"]):
+            raise BackupCenterError(f"Size mismatch in staged file: {source}")
+        checked += 1
+        digest = str(row.get("sha256") or "")
+        if digest and digest != "SKIPPED-LARGE":
+            if sha256(candidate).lower() != digest.lower():
+                raise BackupCenterError(f"Hash mismatch in staged file: {source}")
+            hashed += 1
+    return {"files_checked": checked, "hashes_checked": hashed}
+
+
+def excluded_restore_path(raw: str) -> bool:
+    path = str(Path(raw))
+    if path in EXCLUDED_RESTORE_EXACT:
+        return True
+    return any(path == prefix or path.startswith(prefix.rstrip("/") + "/") for prefix in EXCLUDED_RESTORE_PREFIXES)
+
+
+def allowed_restore_path(raw: str) -> bool:
+    path = str(Path(raw))
+    if not path.startswith("/"):
+        return False
+    if path in ALLOWED_EXACT:
+        return True
+    return any(path == prefix or path.startswith(prefix.rstrip("/") + "/") for prefix in ALLOWED_PREFIXES)
+
+
+def target_path(path: Path) -> Path:
+    if TARGET_ROOT == Path("/"):
+        return path
+    return TARGET_ROOT.joinpath(*path.parts[1:])
+
+
+def apply_stage(stage: Path) -> dict[str, Any]:
+    overview = read_json(stage / "meta/overview.json", {})
+    if not isinstance(overview, dict):
+        raise BackupCenterError("Backup overview metadata is missing")
+    mode = str(overview.get("mode") or "")
+    if mode not in {"core", "state"}:
+        raise BackupCenterError("Only core and state archives can be restored from Settings")
+    included = [str(item) for item in (overview.get("included_paths") or [])]
+    if not included:
+        raise BackupCenterError("Backup does not declare any included paths")
+    preserved_current = [item for item in included if excluded_restore_path(item)]
+    preserved_hardware = [item for item in included if item in HARDWARE_RESTORE_EXCLUSIONS]
+    restore_paths = [item for item in included if not excluded_restore_path(item)]
+    rejected = [item for item in restore_paths if not allowed_restore_path(item)]
+    if rejected:
+        raise BackupCenterError(f"Backup contains a path outside the dashboard restore allowlist: {rejected[0]}")
+
+    restored: list[str] = []
+    missing: list[str] = []
+    for raw in restore_paths:
+        absolute = Path(raw)
+        source = stage.joinpath(*absolute.parts[1:])
+        destination = target_path(absolute)
+        if not source.exists() and not source.is_symlink():
+            missing.append(raw)
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if shutil.which("rsync"):
+            if source.is_dir() and not source.is_symlink():
+                destination.mkdir(parents=True, exist_ok=True)
+                command = ["rsync", "-aHAX", "--numeric-ids", "--", str(source) + "/", str(destination) + "/"]
+            else:
+                command = ["rsync", "-aHAX", "--numeric-ids", "--", str(source), str(destination.parent) + "/"]
+        else:
+            if source.is_dir() and not source.is_symlink():
+                destination.mkdir(parents=True, exist_ok=True)
+                command = ["cp", "-a", "--preserve=all", str(source) + "/.", str(destination) + "/"]
+            else:
+                command = ["cp", "-a", "--preserve=all", str(source), str(destination.parent) + "/"]
+        rc, out, err = run(command, 3600)
+        if rc != 0:
+            raise BackupCenterError(f"Could not restore {raw}: {err or out}")
+        restored.append(raw)
+
+    snapshots = read_json(stage / "meta/sqlite-snapshots.json", [])
+    snapshot_count = 0
+    if isinstance(snapshots, list):
+        for item in snapshots:
+            if not isinstance(item, dict) or not item.get("ok"):
+                continue
+            source_raw = str(item.get("snapshot") or "")
+            destination_raw = str(item.get("source") or "")
+            if not source_raw or not destination_raw or not allowed_restore_path(destination_raw):
+                continue
+            source = stage / source_raw
+            destination = target_path(Path(destination_raw))
+            if not source.is_file():
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            previous = None
+            try:
+                previous = destination.stat()
+            except OSError:
+                previous = None
+            temporary = destination.with_name(f".{destination.name}.restore-{os.getpid()}")
+            shutil.copy2(source, temporary)
+            if previous is not None:
+                try:
+                    os.chown(temporary, previous.st_uid, previous.st_gid)
+                    os.chmod(temporary, stat.S_IMODE(previous.st_mode))
+                except OSError:
+                    pass
+            else:
+                try:
+                    os.chmod(temporary, 0o600)
+                except OSError:
+                    pass
+            os.replace(temporary, destination)
+            snapshot_count += 1
+
+    return {
+        "mode": mode,
+        "restored_paths": restored,
+        "missing_paths": missing,
+        "preserved_hardware_paths": preserved_hardware,
+        "preserved_current_paths": preserved_current,
+        "sqlite_snapshots": snapshot_count,
+    }
+
+
+def active_units() -> list[str]:
+    if NO_SYSTEMD:
+        return []
+    active: list[str] = []
+    for unit in SERVICE_UNITS:
+        rc, out, _ = run([SYSTEMCTL, "is-active", unit], 10)
+        if rc == 0 and out == "active":
+            active.append(unit)
+    return active
+
+
+def stop_units(units: Iterable[str]) -> None:
+    if NO_SYSTEMD:
+        return
+    ordered = [unit for unit in units if unit not in {"lightdm.service", "nginx.service"}]
+    ordered.extend([unit for unit in ("lightdm.service", "nginx.service") if unit in units])
+    for unit in ordered:
+        rc, out, err = run([SYSTEMCTL, "stop", unit], 180)
+        if rc != 0:
+            raise BackupCenterError(f"Could not stop {unit}: {err or out or f'exit {rc}'}")
+
+
+def start_units(units: Iterable[str]) -> None:
+    if NO_SYSTEMD:
+        return
+    rc, out, err = run([SYSTEMCTL, "daemon-reload"], 60)
+    if rc != 0:
+        raise BackupCenterError(f"systemd daemon-reload failed: {err or out or f'exit {rc}'}")
+    ordered = [unit for unit in units if unit not in {"nginx.service", "lightdm.service"}]
+    ordered.extend([unit for unit in ("nginx.service", "lightdm.service") if unit in units])
+    critical = {"cyberdeck-settings-helper.socket", "cyberdeck-settings-api.service", "nginx.service", "lightdm.service"}
+    failures: list[str] = []
+    for unit in ordered:
+        rc, out, err = run([SYSTEMCTL, "start", unit], 120)
+        if rc != 0 and unit in critical:
+            failures.append(f"{unit}: {err or out or f'exit {rc}'}")
+    if failures:
+        raise BackupCenterError("Critical services did not restart: " + "; ".join(failures))
+
+
+def post_restore_checks() -> dict[str, Any]:
+    checks: dict[str, Any] = {}
+    if TARGET_ROOT != Path("/"):
+        checks["target_root"] = str(TARGET_ROOT)
+        return checks
+    rc, out, err = run(["nginx", "-t"], 45)
+    checks["nginx"] = {"ok": rc == 0, "detail": err or out}
+    if rc != 0:
+        raise BackupCenterError(f"nginx configuration failed after restore: {err or out}")
+    compile_paths = [
+        Path("/opt/cyberdeck-settings/settings-api.py"),
+        Path("/opt/cyberdeck/cyberdeck-status-api.py"),
+    ]
+    compiled = []
+    for path in compile_paths:
+        if path.is_file():
+            rc, _, err = run(["python3", "-m", "py_compile", str(path)], 60)
+            if rc != 0:
+                raise BackupCenterError(f"Python validation failed for {path}: {err}")
+            compiled.append(str(path))
+    checks["python_compiled"] = compiled
+    manifest_tool = shutil.which("cyberdeck-web-manifest-v3") or shutil.which("cyberdeck-web-manifest")
+    if manifest_tool:
+        if Path(manifest_tool).name == "cyberdeck-web-manifest-v3":
+            command = [manifest_tool, "verify", "/var/www/html"]
+        else:
+            command = [manifest_tool, "--verify"]
+        rc, out, err = run(command, 180)
+        checks["web_manifest"] = {"ok": rc == 0, "detail": err or out}
+        # A historical archive may carry an older manifest. This is recorded as
+        # attention, but nginx validity is the hard post-restore gate.
+    return checks
+
+
+def restore_from_archive(archive: Path) -> tuple[dict[str, Any], Path]:
+    verification = verify_archive(archive)
+    if not verification.get("ok"):
+        raise BackupCenterError("Restore archive verification failed")
+    stage = Path(tempfile.mkdtemp(prefix="cyberdeck-restore-", dir="/var/tmp"))
+    extraction = extract_archive(archive, stage)
+    validation = validate_extracted(stage)
+    result = apply_stage(stage)
+    result["validation"] = {**validation, **extraction}
+    return result, stage
+
+
+def perform_restore(request_path: Path) -> dict[str, Any]:
+    request = read_json(request_path, {})
+    if not isinstance(request, dict) or request.get("state") not in {"queued", "running"}:
+        raise BackupCenterError("No queued restore request is available")
+    archive = Path(str(request.get("archive") or ""))
+    rollback_archive = Path(str(request.get("pre_restore_archive") or ""))
+    if not archive.is_file() or not rollback_archive.is_file():
+        raise BackupCenterError("Restore or rollback archive is missing")
+    if sha256(archive).lower() != str(request.get("archive_sha256") or "").lower():
+        raise BackupCenterError("Queued restore archive checksum changed")
+
+    request["state"] = "running"
+    request["started_utc"] = now_utc()
+    atomic_json(request_path, request, 0o600)
+    atomic_json(STATUS_PATH, {
+        "ok": True,
+        "state": "running",
+        "started_utc": request["started_utc"],
+        "archive_name": archive.name,
+        "mode": request.get("mode"),
+        "message": "Restore is running. The dashboard may be unavailable temporarily.",
+    }, 0o600)
+    append_log(f"restore started archive={archive.name}")
+
+    units = active_units()
+    selected_stage: Path | None = None
+    rollback_stage: Path | None = None
+    rollback_applied = False
+    try:
+        stop_units(units)
+        selected_result, selected_stage = restore_from_archive(archive)
+        if not NO_SYSTEMD:
+            run([SYSTEMCTL, "daemon-reload"], 60)
+        checks = post_restore_checks()
+        start_units(units)
+        result = {
+            "ok": True,
+            "state": "completed",
+            "completed_utc": now_utc(),
+            "archive_name": archive.name,
+            "mode": request.get("mode"),
+            "result": selected_result,
+            "checks": checks,
+            "rollback_applied": False,
+            "reboot_scheduled": not NO_REBOOT,
+            "message": "Backup restored successfully. A reboot was scheduled.",
+        }
+        atomic_json(STATUS_PATH, result, 0o600)
+        request["state"] = "completed"
+        request["completed_utc"] = result["completed_utc"]
+        atomic_json(request_path, request, 0o600)
+        append_log(f"restore completed archive={archive.name}")
+        if not NO_REBOOT and not NO_SYSTEMD:
+            run([SYSTEMCTL, "--no-block", "reboot"], 20)
+        return result
+    except Exception as exc:
+        append_log(f"restore failed archive={archive.name} error={exc}")
+        try:
+            rollback_result, rollback_stage = restore_from_archive(rollback_archive)
+            rollback_applied = True
+            if not NO_SYSTEMD:
+                run([SYSTEMCTL, "daemon-reload"], 60)
+            post_restore_checks()
+            start_units(units)
+            append_log(f"automatic rollback completed archive={rollback_archive.name}")
+        except Exception as rollback_exc:
+            append_log(f"automatic rollback failed error={rollback_exc}")
+            start_units(units)
+            status = {
+                "ok": False,
+                "state": "failed",
+                "failed_utc": now_utc(),
+                "archive_name": archive.name,
+                "error": str(exc),
+                "rollback_applied": rollback_applied,
+                "rollback_error": str(rollback_exc),
+                "message": "Restore failed and automatic rollback also needs attention. Use the saved rollback archive.",
+            }
+            atomic_json(STATUS_PATH, status, 0o600)
+            request["state"] = "failed"
+            atomic_json(request_path, request, 0o600)
+            raise BackupCenterError(status["message"]) from exc
+        status = {
+            "ok": False,
+            "state": "rolled_back",
+            "failed_utc": now_utc(),
+            "archive_name": archive.name,
+            "error": str(exc),
+            "rollback_applied": True,
+            "message": "Restore failed, but the pre-restore rollback backup was applied successfully.",
+        }
+        atomic_json(STATUS_PATH, status, 0o600)
+        request["state"] = "rolled_back"
+        atomic_json(request_path, request, 0o600)
+        raise BackupCenterError(status["message"]) from exc
+    finally:
+        if selected_stage:
+            shutil.rmtree(selected_stage, ignore_errors=True)
+        if rollback_stage:
+            shutil.rmtree(rollback_stage, ignore_errors=True)
+        try:
+            os.sync()
+        except AttributeError:
+            pass
+
+
+def self_test() -> dict[str, Any]:
+    checks = {
+        "root": os.geteuid() == 0,
+        "backup_tool": BACKUP_TOOL.is_file() and os.access(BACKUP_TOOL, os.X_OK),
+        "operations_tool": OPERATIONS_TOOL.is_file() and os.access(OPERATIONS_TOOL, os.X_OK),
+        "copy_tool": bool(shutil.which("rsync") or shutil.which("cp")),
+        "tar": bool(shutil.which("tar")),
+        "systemctl": bool(shutil.which(SYSTEMCTL)) if not NO_SYSTEMD else True,
+        "state_parent": STATE_ROOT.parent.is_dir(),
+    }
+    return {
+        "ok": all(checks.values()),
+        "version": VERSION,
+        "checks": checks,
+        "message": "Backup Center self-test passed." if all(checks.values()) else "Backup Center self-test needs attention.",
+    }
+
+
+def emit(value: dict[str, Any], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(value.get("message") or json.dumps(value, indent=2, ensure_ascii=False))
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Cyberdeck Backup Center")
+    parser.add_argument("--json", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("status")
+    inspect = sub.add_parser("inspect")
+    inspect.add_argument("--destination", choices=("primary", "external"), required=True)
+    inspect.add_argument("--name", required=True)
+    drill = sub.add_parser("drill")
+    drill.add_argument("--destination", choices=("primary", "external"), required=True)
+    drill.add_argument("--name", required=True)
+    restore = sub.add_parser("schedule-restore")
+    restore.add_argument("--destination", choices=("primary", "external"), required=True)
+    restore.add_argument("--name", required=True)
+    restore.add_argument("--confirmation", required=True)
+    perform = sub.add_parser("perform-restore")
+    perform.add_argument("--request", default=str(REQUEST_PATH))
+    sub.add_parser("self-test")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        if args.command == "status":
+            result = center_status()
+        elif args.command == "inspect":
+            result = inspect_archive(args.destination, args.name)
+        elif args.command == "drill":
+            result = drill_archive(args.destination, args.name)
+        elif args.command == "schedule-restore":
+            result = schedule_restore(args.destination, args.name, args.confirmation)
+        elif args.command == "perform-restore":
+            result = perform_restore(Path(args.request))
+        elif args.command == "self-test":
+            result = self_test()
+        else:
+            raise BackupCenterError("Unknown command")
+        emit(result, args.json)
+        return 0 if result.get("ok") is not False else 1
+    except BackupCenterError as exc:
+        emit({"ok": False, "error": str(exc), "version": VERSION}, args.json)
+        return 1
+    except Exception as exc:
+        emit({"ok": False, "error": f"Unexpected Backup Center error: {exc}", "version": VERSION}, args.json)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,27 @@
+[Unit]
+Description=Cyberdeck maintainability and release inventory API
+After=network.target nginx.service
+Wants=nginx.service
+
+[Service]
+Type=simple
+User=user
+Group=user
+ExecStart=/usr/local/libexec/cyberdeck-maintainability-server --config /etc/cyberdeck-maintainability.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/cyberdeck-maintainability /var/cache/cyberdeck-maintainability /var/www/html/system/data
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

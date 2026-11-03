@@ -1,0 +1,11 @@
+[Unit]
+Description=Cyberdeck Secure Vault local socket
+Documentation=file:/usr/local/lib/cyberdeck-vault/README.txt
+
+[Socket]
+ListenStream=127.0.0.1:8100
+NoDelay=true
+Service=cyberdeck-vault.service
+
+[Install]
+WantedBy=sockets.target

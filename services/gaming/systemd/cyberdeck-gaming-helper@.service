@@ -1,0 +1,26 @@
+# CYBERDECK_GAMING_HUB_V1
+[Unit]
+Description=Cyberdeck Gaming privileged helper connection
+After=cyberdeck-gaming-helper.socket
+
+[Service]
+Type=exec
+ExecStart=/usr/local/libexec/cyberdeck-gaming-helper
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+User=root
+Group=root
+NoNewPrivileges=no
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=-/run/cyberdeck-gaming
+UMask=0077

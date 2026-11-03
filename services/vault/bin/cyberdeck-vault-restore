@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import grp
+import os
+import pwd
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import zipfile
+from pathlib import Path, PurePosixPath
+
+DATA_DIR = Path('/var/lib/cyberdeck-vault')
+BACKUP_ROOT = Path('/var/backups/cyberdeck/vault-restore')
+USER = 'cyberdeck-vault'
+GROUP = 'cyberdeck-vault'
+
+
+def run(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(args, check=check, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+
+def safe_members(archive: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
+    allowed = []
+    has_db = False
+    for info in archive.infolist():
+        path = PurePosixPath(info.filename)
+        if path.is_absolute() or '..' in path.parts:
+            raise RuntimeError(f'Unsafe archive path: {info.filename}')
+        if info.is_dir():
+            continue
+        if info.filename == 'vault.db':
+            has_db = True
+        elif info.filename == 'README.txt':
+            pass
+        elif len(path.parts) == 2 and path.parts[0] == 'blobs' and path.suffix == '.cvblob':
+            pass
+        else:
+            raise RuntimeError(f'Unexpected archive member: {info.filename}')
+        mode = (info.external_attr >> 16) & 0o170000
+        if mode == 0o120000:
+            raise RuntimeError(f'Symbolic links are not allowed: {info.filename}')
+        allowed.append(info)
+    if not has_db:
+        raise RuntimeError('Archive does not contain vault.db')
+    return allowed
+
+
+def write_rollback(directory: Path) -> None:
+    script = directory / 'rollback.sh'
+    script.write_text(f'''#!/usr/bin/env bash
+set -euo pipefail
+if [[ $EUID -ne 0 ]]; then echo "Run with sudo." >&2; exit 1; fi
+systemctl stop cyberdeck-vault.service 2>/dev/null || true
+systemctl stop cyberdeck-vault.socket 2>/dev/null || true
+rm -rf {DATA_DIR}
+mkdir -p {DATA_DIR}
+tar -xzf "$(dirname "$0")/data-before-restore.tar.gz" -C /
+chown -R {USER}:{GROUP} {DATA_DIR}
+find {DATA_DIR} -type d -exec chmod 700 {{}} +
+find {DATA_DIR} -type f -exec chmod 600 {{}} +
+systemctl start cyberdeck-vault.socket
+echo "Previous encrypted vault data restored."
+''', encoding='utf-8')
+    script.chmod(0o700)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='Restore an encrypted Cyberdeck Vault backup.')
+    parser.add_argument('archive', type=Path)
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        print('Run with sudo.', file=sys.stderr)
+        return 1
+    archive_path = args.archive.resolve()
+    if not archive_path.is_file():
+        print(f'Backup not found: {archive_path}', file=sys.stderr)
+        return 1
+    try:
+        uid = pwd.getpwnam(USER).pw_uid
+        gid = grp.getgrnam(GROUP).gr_gid
+    except KeyError:
+        print('cyberdeck-vault service account is missing.', file=sys.stderr)
+        return 1
+
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    backup_dir = BACKUP_ROOT / stamp
+    backup_dir.mkdir(parents=True, mode=0o700)
+    if DATA_DIR.exists():
+        with tarfile.open(backup_dir / 'data-before-restore.tar.gz', 'w:gz') as tar:
+            tar.add(DATA_DIR, arcname=str(DATA_DIR).lstrip('/'))
+    else:
+        with tarfile.open(backup_dir / 'data-before-restore.tar.gz', 'w:gz'):
+            pass
+    write_rollback(backup_dir)
+
+    run('systemctl', 'stop', 'cyberdeck-vault.service', check=False)
+    run('systemctl', 'stop', 'cyberdeck-vault.socket', check=False)
+
+    temp_root = Path(tempfile.mkdtemp(prefix='.cyberdeck-vault-restore-', dir='/var/lib'))
+    try:
+        with zipfile.ZipFile(archive_path, 'r') as archive:
+            members = safe_members(archive)
+            for info in members:
+                target = temp_root / info.filename
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(info, 'r') as src, target.open('wb') as dst:
+                    shutil.copyfileobj(src, dst)
+        readme = temp_root / 'README.txt'
+        if readme.exists():
+            readme.unlink()
+        for path in temp_root.rglob('*'):
+            if path.is_dir():
+                path.chmod(0o700)
+            elif path.is_file():
+                path.chmod(0o600)
+            os.chown(path, uid, gid)
+        os.chown(temp_root, uid, gid)
+        if DATA_DIR.exists():
+            shutil.rmtree(DATA_DIR)
+        temp_root.rename(DATA_DIR)
+        temp_root = Path()
+        run('systemctl', 'start', 'cyberdeck-vault.socket')
+    except Exception as exc:
+        print(f'Restore failed: {exc}', file=sys.stderr)
+        print(f'Original data backup: {backup_dir}', file=sys.stderr)
+        return 1
+    finally:
+        if temp_root and temp_root.exists():
+            shutil.rmtree(temp_root, ignore_errors=True)
+
+    print('Encrypted vault backup restored.')
+    print(f'Pre-restore data backup: {backup_dir}')
+    print(f'Rollback: sudo {backup_dir / "rollback.sh"}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

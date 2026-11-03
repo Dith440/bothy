@@ -1,0 +1,236 @@
+/* CYBERDECK_RELEASE7B_VAULT_RECOVERY_V1 */
+.vault-backup-grid{
+  align-items:start;
+}
+.vault-backup-grid .vault-panel{
+  min-height:0;
+}
+.vault-recovery-card .vault-btn,
+.vault-integrity-card .vault-btn{
+  width:100%;
+}
+.vault-clipboard-status,
+.vault-integrity-result,
+.vault-recovery-status{
+  margin-top:10px;
+  padding:10px 11px;
+  border:1px solid var(--ui-border,var(--vault-line));
+  border-radius:12px;
+  background:var(--ui-control,var(--vault-panel-3));
+  color:var(--ui-text-muted,var(--vault-muted));
+  font-size:10px;
+  line-height:1.45;
+}
+.vault-clipboard-status[data-state="scheduled"],
+.vault-integrity-result[data-state="working"],
+.vault-recovery-status[data-state="working"]{
+  border-color:var(--ui-warning,var(--vault-warn));
+  color:var(--ui-warning,var(--vault-warn));
+}
+.vault-clipboard-status[data-state="cleared"],
+.vault-integrity-result[data-state="verified"],
+.vault-recovery-status[data-state="verified"]{
+  border-color:var(--ui-success,var(--vault-accent));
+  color:var(--ui-success,var(--vault-accent));
+}
+.vault-clipboard-status[data-state="warning"],
+.vault-integrity-result[data-state="failed"],
+.vault-recovery-status[data-state="failed"]{
+  border-color:var(--ui-danger,var(--vault-danger));
+  color:var(--ui-danger,var(--vault-danger));
+}
+.vault-security-format,
+.vault-recovery-summary{
+  display:grid;
+  gap:7px;
+  margin:12px 0 0;
+}
+.vault-security-format>div,
+.vault-recovery-summary>div{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 9px;
+  border:1px solid var(--ui-border,var(--vault-line));
+  border-radius:10px;
+  background:var(--ui-control,var(--vault-panel-3));
+}
+.vault-security-format dt,
+.vault-recovery-summary dt{
+  color:var(--ui-text-muted,var(--vault-muted));
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.vault-security-format dd,
+.vault-recovery-summary dd{
+  margin:0;
+  color:var(--ui-text,var(--vault-text));
+  font:800 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+  text-align:right;
+}
+.vault-recovery-modal{
+  width:min(820px,calc(100vw - 28px));
+}
+.vault-recovery-scroll{
+  gap:12px;
+}
+.vault-recovery-step{
+  display:grid;
+  gap:11px;
+  padding:13px;
+  border:1px solid var(--ui-border,var(--vault-line));
+  border-radius:15px;
+  background:var(--ui-panel-raised,var(--vault-panel-2));
+}
+.vault-recovery-step-head{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+}
+.vault-recovery-step-head>span{
+  flex:0 0 auto;
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--ui-accent,var(--vault-accent));
+  border-radius:50%;
+  color:var(--ui-accent,var(--vault-accent));
+  font:900 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.vault-recovery-step-head div{
+  min-width:0;
+  display:grid;
+  gap:3px;
+}
+.vault-recovery-step-head strong{
+  color:var(--ui-text,var(--vault-text));
+  font-size:12px;
+}
+.vault-recovery-step-head small{
+  color:var(--ui-text-muted,var(--vault-muted));
+  font-size:9px;
+  line-height:1.4;
+}
+.vault-recovery-file{
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:6px 8px 6px 11px;
+  border:1px dashed var(--ui-border-strong,var(--vault-line-2));
+  border-radius:12px;
+  background:var(--ui-control,var(--vault-panel-3));
+  cursor:pointer;
+}
+.vault-recovery-file input{
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip:rect(0 0 0 0);
+  white-space:nowrap;
+}
+.vault-recovery-file span{
+  min-width:0;
+  flex:1;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--ui-text-muted,var(--vault-muted));
+  font-size:10px;
+}
+.vault-recovery-file b{
+  flex:0 0 auto;
+  min-height:30px;
+  display:inline-flex;
+  align-items:center;
+  padding:0 11px;
+  border:1px solid var(--ui-border,var(--vault-line));
+  border-radius:999px;
+  color:var(--ui-text,var(--vault-text));
+  background:var(--ui-panel,var(--vault-panel));
+  font-size:10px;
+}
+.vault-recovery-file:focus-within,
+.vault-recovery-file:hover{
+  border-color:var(--ui-accent,var(--vault-accent));
+}
+.vault-recovery-summary{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0;
+}
+.vault-recovery-summary>div{
+  display:grid;
+  gap:4px;
+  align-content:start;
+}
+.vault-recovery-summary dd{
+  text-align:left;
+  font-size:12px;
+}
+.vault-recovery-ok{
+  color:var(--ui-success,var(--vault-accent))!important;
+}
+.vault-recovery-mode{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.vault-recovery-mode label{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:11px;
+  border:1px solid var(--ui-border,var(--vault-line));
+  border-radius:12px;
+  background:var(--ui-control,var(--vault-panel-3));
+  cursor:pointer;
+}
+.vault-recovery-mode label:has(input:checked){
+  border-color:var(--ui-accent,var(--vault-accent));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ui-accent,var(--vault-accent)) 35%,transparent);
+}
+.vault-recovery-mode input{
+  margin-top:2px;
+  accent-color:var(--ui-accent,var(--vault-accent));
+}
+.vault-recovery-mode span{
+  min-width:0;
+  display:grid;
+  gap:3px;
+}
+.vault-recovery-mode b{
+  color:var(--ui-text,var(--vault-text));
+  font-size:11px;
+}
+.vault-recovery-mode small{
+  color:var(--ui-text-muted,var(--vault-muted));
+  font-size:9px;
+  line-height:1.4;
+}
+.vault-replace-confirm input{
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+#applyRecovery:disabled,
+#inspectRecovery:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+}
+@media(max-width:1050px){
+  .vault-backup-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .vault-backup-grid .vault-security-explainer{grid-column:1/-1;}
+}
+@media(max-width:760px){
+  .vault-recovery-summary,
+  .vault-recovery-mode{grid-template-columns:1fr;}
+}
+@media(max-width:620px){
+  .vault-backup-grid{grid-template-columns:1fr;}
+  .vault-backup-grid .vault-security-explainer{grid-column:auto;}
+}

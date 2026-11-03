@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+# CYBERDECK_RELEASE2A_API_GATEWAY_V1
+# CYBERDECK_RELEASE4B_MEDIA_SCAN_CANCEL_V1
+"""Authenticated same-origin gateway for Cyberdeck application actions.
+
+The browser reaches this service only through nginx at
+/api/settings/gateway/. It reuses the signed Settings session, verifies the
+browser address, same-origin metadata and CSRF token, validates each request,
+and forwards only an explicit allowlist to loopback services.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import math
+import os
+import re
+import socket
+import threading
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from http import cookies
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable
+from urllib.parse import urlsplit
+
+VERSION = "1.1.0-release4b"
+HOST = os.environ.get("CYBERDECK_GATEWAY_HOST", "127.0.0.1")
+PORT = int(os.environ.get("CYBERDECK_GATEWAY_PORT", "8090"))
+PROXY_MARKER = os.environ.get("CYBERDECK_GATEWAY_PROXY_MARKER", "cyberdeck-gateway-v1")
+UPSTREAM_SECRETS_PATH = Path(os.environ.get("CYBERDECK_GATEWAY_UPSTREAM_SECRETS", "/etc/cyberdeck-api-gateway/upstreams.json"))
+SECURITY_PATH = Path(os.environ.get("CYBERDECK_SETTINGS_SECURITY", "/etc/cyberdeck-settings/security.json"))
+SESSION_COOKIE = "cyberdeck_settings_session"
+MAX_BODY = 64 * 1024
+MAX_RESPONSE = 2 * 1024 * 1024
+
+
+@dataclass(frozen=True)
+class SecurityConfig:
+    session_secret: bytes
+
+
+class SecurityStore:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._lock = threading.RLock()
+        self._mtime_ns = -1
+        self._config: SecurityConfig | None = None
+
+    def load(self) -> SecurityConfig:
+        with self._lock:
+            stat_result = self.path.stat()
+            if self._config is not None and stat_result.st_mtime_ns == self._mtime_ns:
+                return self._config
+            payload = json.loads(self.path.read_text(encoding="utf-8"))
+            secret_text = str(payload["session_secret"])
+            secret = base64.urlsafe_b64decode(secret_text + "=" * (-len(secret_text) % 4))
+            config = SecurityConfig(session_secret=secret)
+            self._mtime_ns = stat_result.st_mtime_ns
+            self._config = config
+            return config
+
+
+SECURITY = SecurityStore(SECURITY_PATH)
+
+
+class UpstreamSecretStore:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._lock = threading.RLock()
+        self._mtime_ns = -1
+        self._tokens: dict[str, str] | None = None
+
+    def load(self) -> dict[str, str]:
+        with self._lock:
+            stat_result = self.path.stat()
+            if self._tokens is not None and stat_result.st_mtime_ns == self._mtime_ns:
+                return self._tokens
+            payload = json.loads(self.path.read_text(encoding="utf-8"))
+            if payload.get("marker") != "CYBERDECK_RELEASE2A_UPSTREAM_SECRETS_V1":
+                raise ValueError("invalid upstream-secret marker")
+            raw = payload.get("tokens")
+            if not isinstance(raw, dict):
+                raise ValueError("upstream tokens are missing")
+            required = {"mesh_bridge", "mesh_settings", "media", "translator"}
+            tokens = {str(key): str(value) for key, value in raw.items()}
+            if not required.issubset(tokens):
+                raise ValueError("one or more upstream tokens are missing")
+            if any(len(tokens[key]) < 32 for key in required):
+                raise ValueError("one or more upstream tokens are too short")
+            self._tokens = tokens
+            self._mtime_ns = stat_result.st_mtime_ns
+            return tokens
+
+    def get(self, name: str) -> str:
+        return self.load()[name]
+
+
+UPSTREAM_SECRETS = UpstreamSecretStore(UPSTREAM_SECRETS_PATH)
+
+
+def b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def b64url_decode(value: str) -> bytes:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+
+def decode_session(token: str, client_ip: str) -> dict[str, Any] | None:
+    try:
+        encoded, signature = token.split(".", 1)
+        expected = b64url(hmac.new(SECURITY.load().session_secret, encoded.encode("ascii"), hashlib.sha256).digest())
+        if not hmac.compare_digest(expected, signature):
+            return None
+        payload = json.loads(b64url_decode(encoded).decode("utf-8"))
+        if not isinstance(payload, dict):
+            return None
+        if int(payload.get("exp", 0)) <= int(time.time()):
+            return None
+        if not hmac.compare_digest(str(payload.get("ip", "")), client_ip):
+            return None
+        return payload
+    except Exception:
+        return None
+
+
+def require_object(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError("JSON body must be an object")
+    return value
+
+
+def empty_body(value: Any) -> dict[str, Any]:
+    require_object(value)
+    return {}
+
+
+def mesh_send(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    text = str(body.get("text", "")).strip()
+    if not text:
+        raise ValueError("message text is required")
+    if len(text.encode("utf-8")) > 240:
+        raise ValueError("message text exceeds 240 UTF-8 bytes")
+    destination = str(body.get("destination", "all")).strip() or "all"
+    if len(destination) > 64 or not re.fullmatch(r"[A-Za-z0-9_!^.-]+", destination):
+        raise ValueError("invalid destination")
+    try:
+        channel = int(body.get("channel", 0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("channel must be an integer") from exc
+    if not 0 <= channel <= 7:
+        raise ValueError("channel must be between 0 and 7")
+    return {"text": text, "destination": destination, "channel": channel}
+
+
+def mesh_owner(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    long_name = str(body.get("longName", "")).strip()
+    short_name = str(body.get("shortName", "")).strip()
+    if not 1 <= len(long_name) <= 40:
+        raise ValueError("long name must contain 1-40 characters")
+    if len(short_name) > 4:
+        raise ValueError("short name must contain at most 4 characters")
+    return {"longName": long_name, "shortName": short_name}
+
+
+def mesh_bluetooth(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    if not isinstance(body.get("enabled"), bool):
+        raise ValueError("enabled must be true or false")
+    return {"enabled": body["enabled"]}
+
+
+def mesh_lora(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    if body.get("confirmed") is not True:
+        raise ValueError("radio-region change was not explicitly confirmed")
+    region = str(body.get("region", "")).strip().upper()
+    preset = str(body.get("preset", "")).strip().upper()
+    hop = str(body.get("hopLimit", "")).strip()
+    if not any((region, preset, hop)):
+        raise ValueError("no LoRa changes selected")
+    if region and not re.fullmatch(r"[A-Z0-9_]{2,24}", region):
+        raise ValueError("invalid region")
+    if preset and not re.fullmatch(r"[A-Z0-9_]{2,40}", preset):
+        raise ValueError("invalid preset")
+    if hop:
+        try:
+            hop_value = int(hop)
+        except ValueError as exc:
+            raise ValueError("hop limit must be 0-7") from exc
+        if not 0 <= hop_value <= 7:
+            raise ValueError("hop limit must be 0-7")
+    return {"region": region, "preset": preset, "hopLimit": hop}
+
+
+def media_progress(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    ident = str(body.get("id", "")).strip()
+    if not re.fullmatch(r"[0-9a-f]{20}", ident):
+        raise ValueError("invalid media item id")
+    try:
+        position = float(body.get("position", 0))
+        duration = float(body.get("duration", 0))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("position and duration must be numbers") from exc
+    if not all(math.isfinite(item) and 0 <= item <= 31_536_000 for item in (position, duration)):
+        raise ValueError("position or duration is outside the accepted range")
+    completed_value = body.get("completed", False)
+    if not isinstance(completed_value, bool):
+        raise ValueError("completed must be true or false")
+    return {"id": ident, "position": position, "duration": duration, "completed": completed_value}
+
+
+def media_favorite(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    ident = str(body.get("id", "")).strip()
+    if not re.fullmatch(r"[0-9a-f]{20}", ident):
+        raise ValueError("invalid media item id")
+    if not isinstance(body.get("enabled"), bool):
+        raise ValueError("enabled must be true or false")
+    return {"id": ident, "enabled": body["enabled"]}
+
+
+Validator = Callable[[Any], dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    upstream: str | None
+    validator: Validator
+    secret_name: str
+    timeout: float = 30.0
+    rate: int = 30
+    sanitize_backup: bool = False
+
+
+ROUTES: dict[str, Route] = {
+    "/api/mesh/send": Route("POST", "http://127.0.0.1:8093/api/send", mesh_send, "mesh_bridge", 20, 10),
+    "/api/mesh/reconnect": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),
+    "/api/mesh-settings/status": Route("GET", "http://127.0.0.1:8096/api/status", empty_body, "mesh_settings", 8, 60),
+    "/api/mesh-settings/ports": Route("GET", "http://127.0.0.1:8096/api/ports", empty_body, "mesh_settings", 8, 60),
+    "/api/mesh-settings/read-info": Route("POST", "http://127.0.0.1:8096/api/read-info", empty_body, "mesh_settings", 75, 8),
+    "/api/mesh-settings/backup-config": Route("POST", "http://127.0.0.1:8096/api/backup-config", empty_body, "mesh_settings", 110, 4, True),
+    "/api/mesh-settings/restart-bridge": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),
+    "/api/mesh-settings/apply-owner": Route("POST", "http://127.0.0.1:8096/api/apply-owner", mesh_owner, "mesh_settings", 110, 8),
+    "/api/mesh-settings/apply-bluetooth": Route("POST", "http://127.0.0.1:8096/api/apply-bluetooth", mesh_bluetooth, "mesh_settings", 110, 8),
+    "/api/mesh-settings/apply-lora": Route("POST", "http://127.0.0.1:8096/api/apply-lora", mesh_lora, "mesh_settings", 140, 6),
+    "/api/media/scan": Route("POST", "http://127.0.0.1:8097/api/scan", empty_body, "media", 15, 4),
+    "/api/media/scan/cancel": Route("POST", "http://127.0.0.1:8097/api/scan/cancel", empty_body, "media", 15, 12),
+    "/api/media/progress": Route("POST", "http://127.0.0.1:8097/api/progress", media_progress, "media", 15, 180),
+    "/api/media/favorite": Route("POST", "http://127.0.0.1:8097/api/favorite", media_favorite, "media", 15, 60),
+    "/api/translator/worker/stop": Route("POST", "http://127.0.0.1:8098/api/worker/stop", empty_body, "translator", 20, 8),
+    "/api/translator/cache/clear": Route("POST", "http://127.0.0.1:8098/api/cache/clear", empty_body, "translator", 30, 4),
+}
+
+
+class RateLimiter:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._events: dict[tuple[str, str], list[float]] = {}
+
+    def allow(self, client_ip: str, path: str, maximum: int) -> tuple[bool, int]:
+        now = time.monotonic()
+        key = (client_ip, path)
+        with self._lock:
+            events = [stamp for stamp in self._events.get(key, []) if now - stamp < 60]
+            if len(events) >= maximum:
+                wait = max(1, int(60 - (now - events[0])))
+                self._events[key] = events
+                return False, wait
+            events.append(now)
+            self._events[key] = events
+            return True, 0
+
+
+LIMITER = RateLimiter()
+
+
+class GatewayServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CyberdeckGateway/1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt: str, *args: object) -> None:
+        # Deliberately omit request bodies and query strings.
+        print(f"gateway {self.client_address[0]} {fmt % args}", flush=True)
+
+    def client_ip(self) -> str:
+        value = self.headers.get("X-Cyberdeck-Client-IP", "").strip()
+        return value or self.client_address[0]
+
+    def proxy_ok(self) -> bool:
+        peer = self.client_address[0]
+        local = peer == "::1" or peer.startswith("127.")
+        return local and hmac.compare_digest(self.headers.get("X-Cyberdeck-Proxy", ""), PROXY_MARKER)
+
+    def cookie_token(self) -> str:
+        jar = cookies.SimpleCookie()
+        try:
+            jar.load(self.headers.get("Cookie", ""))
+            morsel = jar.get(SESSION_COOKIE)
+            return morsel.value if morsel else ""
+        except cookies.CookieError:
+            return ""
+
+    def session(self) -> dict[str, Any] | None:
+        token = self.cookie_token()
+        return decode_session(token, self.client_ip()) if token else None
+
+    def origin_ok(self) -> bool:
+        if self.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
+            return False
+        host = self.headers.get("Host", "").lower()
+        for value in (self.headers.get("Origin", ""), self.headers.get("Referer", "")):
+            if value:
+                parsed = urlsplit(value)
+                return parsed.scheme in {"http", "https"} and parsed.netloc.lower() == host
+        return False
+
+    def end_json(self, value: Any, code: int = 200, extra: list[tuple[str, str]] | None = None) -> None:
+        body = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        # Close each internal gateway request. This prevents an unread rejected
+        # POST body from being interpreted as a second HTTP request by
+        # BaseHTTPRequestHandler and keeps the control channel simple.
+        self.send_header("Connection", "close")
+        self.close_connection = True
+        for name, item in extra or []:
+            self.send_header(name, item)
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def read_json(self) -> dict[str, Any]:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as exc:
+            raise ValueError("invalid Content-Length") from exc
+        if length < 0 or length > MAX_BODY:
+            raise ValueError("request body is too large")
+        if length and not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+            raise ValueError("Content-Type must be application/json")
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            value = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
+            raise ValueError("invalid JSON body") from exc
+        return require_object(value)
+
+    def authenticate(self, csrf: bool) -> dict[str, Any] | None:
+        session = self.session()
+        if session is None:
+            self.end_json({"ok": False, "error": "administrator session required", "authentication_required": True}, 401)
+            return None
+        if csrf:
+            supplied = self.headers.get("X-Cyberdeck-CSRF", "")
+            expected = str(session.get("csrf", ""))
+            if not supplied or not hmac.compare_digest(supplied, expected):
+                self.end_json({"ok": False, "error": "invalid CSRF token"}, 403)
+                return None
+            if not self.origin_ok():
+                self.end_json({"ok": False, "error": "request origin was rejected"}, 403)
+                return None
+        return session
+
+    def forward(self, route: Route, body: dict[str, Any]) -> None:
+        assert route.upstream is not None
+        data = None if route.method == "GET" else json.dumps(body, separators=(",", ":")).encode("utf-8")
+        headers = {
+            "Accept": "application/json",
+            "X-Cyberdeck-Gateway": UPSTREAM_SECRETS.get(route.secret_name),
+        }
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(route.upstream, data=data, headers=headers, method=route.method)
+        try:
+            with urllib.request.urlopen(request, timeout=route.timeout) as response:
+                status = int(response.status)
+                raw = response.read(MAX_RESPONSE + 1)
+        except urllib.error.HTTPError as exc:
+            status = int(exc.code)
+            raw = exc.read(MAX_RESPONSE + 1)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            self.end_json({"ok": False, "error": f"upstream service unavailable: {exc}"}, 502)
+            return
+        if len(raw) > MAX_RESPONSE:
+            self.end_json({"ok": False, "error": "upstream response was too large"}, 502)
+            return
+        try:
+            payload = json.loads(raw.decode("utf-8")) if raw else {"ok": 200 <= status < 300}
+        except (UnicodeDecodeError, ValueError):
+            payload = {"ok": 200 <= status < 300, "message": raw.decode("utf-8", "replace")[:1000]}
+        if not isinstance(payload, dict):
+            payload = {"ok": 200 <= status < 300, "result": payload}
+        if route.sanitize_backup:
+            payload.pop("stdout", None)
+            if payload.get("ok") is not False:
+                payload.pop("stderr", None)
+            elif isinstance(payload.get("stderr"), str):
+                payload["stderr"] = payload["stderr"][-500:]
+        self.end_json(payload, status)
+
+    def dispatch(self, method: str) -> None:
+        if not self.proxy_ok():
+            self.end_json({"ok": False, "error": "dashboard proxy required"}, 403)
+            return
+        path = urlsplit(self.path).path.rstrip("/") or "/"
+        if path == "/api/health" and method in {"GET", "HEAD"}:
+            self.end_json({"ok": True, "version": VERSION, "marker": "CYBERDECK_RELEASE2A_API_GATEWAY_V1"})
+            return
+        if path == "/api/auth-check" and method in {"GET", "HEAD", "POST"}:
+            session = self.authenticate(csrf=method == "POST")
+            if session is not None:
+                self.end_json({"ok": True, "authenticated": True, "local_client": bool(session.get("local")), "expires_at": session.get("exp")})
+            return
+        route = ROUTES.get(path)
+        if route is None or route.method != method:
+            self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
+            return
+        if self.authenticate(csrf=method == "POST") is None:
+            return
+        allowed, wait = LIMITER.allow(self.client_ip(), path, route.rate)
+        if not allowed:
+            self.end_json({"ok": False, "error": f"rate limit exceeded; retry in {wait} seconds", "retry_after": wait}, 429, [("Retry-After", str(wait))])
+            return
+        try:
+            supplied = {} if method == "GET" else self.read_json()
+            body = route.validator(supplied)
+        except ValueError as exc:
+            self.end_json({"ok": False, "error": str(exc)}, 400)
+            return
+        self.forward(route, body)
+
+    def do_OPTIONS(self) -> None:
+        if not self.proxy_ok():
+            self.end_json({"ok": False, "error": "dashboard proxy required"}, 403)
+            return
+        self.end_json({"ok": True}, 204)
+
+    def do_HEAD(self) -> None:
+        self.dispatch("GET")
+
+    def do_GET(self) -> None:
+        self.dispatch("GET")
+
+    def do_POST(self) -> None:
+        self.dispatch("POST")
+
+
+if __name__ == "__main__":
+    if not SECURITY_PATH.is_file():
+        raise SystemExit(f"Settings security configuration is missing: {SECURITY_PATH}")
+    if not UPSTREAM_SECRETS_PATH.is_file():
+        raise SystemExit(f"Upstream secret configuration is missing: {UPSTREAM_SECRETS_PATH}")
+    UPSTREAM_SECRETS.load()
+    server = GatewayServer((HOST, PORT), Handler)
+    print(f"Cyberdeck API gateway v{VERSION} listening on {HOST}:{PORT}", flush=True)
+    server.serve_forever()
