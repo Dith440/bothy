@@ -72,6 +72,8 @@ services/knowledge-media/install-youtube-cookies.sh	/usr/local/lib/bothy-knowled
 services/knowledge-media/remove-youtube-cookies.sh	/usr/local/lib/bothy-knowledge-media/remove-youtube-cookies.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/remove-youtube-cookies.sh
 services/knowledge-media/server.py	/usr/local/lib/bothy-knowledge-media/server.py	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/server.py
 services/knowledge-media/systemd/bothy-knowledge-media.service	/etc/systemd/system/bothy-knowledge-media.service	644	root:root	/etc/systemd/system/cyberdeck-knowledge-media.service
+services/knowledge-packs/bin/bothy-knowledge-pack	/usr/local/bin/bothy-knowledge-pack	755	root:root	-
+services/knowledge-packs/bothy_packs.py	/usr/local/lib/bothy/bothy_packs.py	644	root:root	-
 services/maintainability/bin/bothy-maintain	/usr/local/bin/bothy-maintain	755	root:root	/usr/local/bin/cyberdeck-maintain
 services/maintainability/config/bothy-maintainability.json	/etc/bothy-maintainability.json	644	root:root	/etc/cyberdeck-maintainability.json
 services/maintainability/libexec/bothy-maintainability-server	/usr/local/libexec/bothy-maintainability-server	755	root:root	/usr/local/libexec/cyberdeck-maintainability-server

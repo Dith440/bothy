@@ -34,6 +34,8 @@ jobs:
           python3 tools/release/check-settings.py . "$orig"
       - name: Test install into a throwaway folder
         run: python3 tools/release/check-install.py .
+      - name: Knowledge pack format round trip
+        run: python3 tools/release/check-packs.py .
 
   secrets:
     name: Secret scan

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Knowledge packs on the command line.
+
+    bothy-knowledge-pack convert CONTENT.js OUT_DIR --id ID --title TITLE [--web-root DIR] [--shareable]
+        turn existing Knowledge content (the KNOWLEDGE_HUB_CONTENT data file) into a pack, copying its pictures
+    bothy-knowledge-pack check CONTENT.js PACK_DIR
+        prove that PACK_DIR compiles back to exactly the same content
+    bothy-knowledge-pack compile PACK_DIR... [--out FILE]
+        merge packs into the content the Knowledge pages read (prints JSON, or writes FILE)
+    bothy-knowledge-pack convert-medical MEDICAL.js OUT_DIR --id ID --title TITLE [--web-root DIR]
+        turn the Medical page's protocols, documents and figures into a medical pack, and check the round trip
+"""
+import argparse
+import json
+import os
+import shutil
+import sys
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+import bothy_packs  # noqa: E402
+
+DRAWN = "/knowledge/assets/"            # pictures drawn for the guides
+CROPPED = "/knowledge/source-images/"   # crops from source books: private use only
+
+
+def load_content(path):
+    text = open(path, encoding="utf-8").read()
+    if path.endswith(".js"):
+        text = text[text.index("=") + 1:].strip().rstrip(";")
+    return json.loads(text)
+
+
+def convert(args):
+    content = load_content(args.content)
+
+    def local(src):
+        path = src.split("?")[0]
+        if path.startswith(CROPPED):
+            return os.path.join(os.path.realpath(os.path.join(args.web_root, "knowledge/source-images")),
+                                path[len(CROPPED):])
+        return os.path.join(args.web_root, path.lstrip("/"))
+
+    def copy_image(src, dest):
+        shutil.copyfile(local(src), dest)
+
+
+    def image_info(src):
+        if src.startswith(CROPPED):
+            return {"author": "", "source": "Cropped from a source book in this pack's sources",
+                    "licence": "unknown: private use only, not shareable"}
+        return {"author": args.drawn_author, "source": "Drawn for this guide", "licence": args.drawn_licence}
+
+    meta = {"id": args.id, "title": {"en": args.title, "de": args.title}, "version": "1.0.0",
+            "licence": args.drawn_licence, "authors": [args.drawn_author], "private": not args.shareable}
+    bothy_packs.pack_from_content(content, args.out, meta, copy_image, image_info)
+    guides = sum(len(c.get("guides", [])) for c in content["categories"].values())
+    print(f"Wrote {args.out}: {len(content['categories'])} categories, {guides} guides")
+    return check(argparse.Namespace(content=args.content, pack=args.out))
+
+
+def check(args):
+    content = load_content(args.content)
+    problems = bothy_packs.check_round_trip(content, args.pack)
+    if problems:
+        print(f"{len(problems)} difference(s) between the content and the pack:")
+        for p in problems[:40]:
+            print("  " + p)
+        return 1
+    print("Round trip exact: the pack compiles back to the same content.")
+    return 0
+
+
+def convert_medical(args):
+    content = bothy_packs.medical_from_js(args.script)
+
+    def copy_image(src, dest):
+        shutil.copyfile(os.path.join(args.web_root, "medical", src), dest)
+
+    def image_info(src):
+        return {"author": "", "source": "Figure from a guideline document in docs.json",
+                "licence": "unknown: private use only, not shareable"}
+
+    meta = {"id": args.id, "title": {"en": args.title, "de": args.title}, "version": "1.0.0", "licence": "private",
+            "authors": [], "private": True, "review": "not medically reviewed"}
+    bothy_packs.medical_pack_from_content(content, args.out, meta, copy_image, image_info)
+    print(f"Wrote {args.out}: {len(content['protocols'])} protocols, {len(content['docs'])} documents, "
+          f"{len(content['visuals'])} figures")
+    problems = bothy_packs.diff(content, bothy_packs.read_medical_pack(args.out))
+    if problems:
+        print(f"{len(problems)} difference(s):")
+        for p in problems[:40]:
+            print("  " + p)
+        return 1
+    print("Round trip exact: the pack compiles back to the same Medical content.")
+    return 0
+
+
+def compile_(args):
+    merged = bothy_packs.compile_packs(args.packs)
+    text = json.dumps(merged, ensure_ascii=False, separators=(",", ":"))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    else:
+        print(text)
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("convert")
+    c.add_argument("content")
+    c.add_argument("out")
+    c.add_argument("--id", required=True)
+    c.add_argument("--title", required=True)
+    c.add_argument("--web-root", default="/var/www/html")
+    c.add_argument("--shareable", action="store_true", help="mark the pack shareable (default: private)")
+    c.add_argument("--drawn-author", default="Made with ChatGPT")
+    c.add_argument("--drawn-licence", default="CC BY-SA 4.0")
+    c.set_defaults(func=convert)
+    k = sub.add_parser("check")
+    k.add_argument("content")
+    k.add_argument("pack")
+    k.set_defaults(func=check)
+    m = sub.add_parser("compile")
+    m.add_argument("packs", nargs="+")
+    m.add_argument("--out")
+    m.set_defaults(func=compile_)
+    d = sub.add_parser("convert-medical")
+    d.add_argument("script")
+    d.add_argument("out")
+    d.add_argument("--id", required=True)
+    d.add_argument("--title", required=True)
+    d.add_argument("--web-root", default="/var/www/html")
+    d.set_defaults(func=convert_medical)
+    args = p.parse_args()
+    try:
+        return args.func(args)
+    except bothy_packs.PackError as exc:
+        print(f"Pack problem: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
