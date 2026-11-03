@@ -6,15 +6,15 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=user
-Group=user
-WorkingDirectory=/data/cyberdeck-transfer
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
+WorkingDirectory=@CYBERDECK_CONTENT@/cyberdeck-transfer
 Environment=PYTHONUNBUFFERED=1
 Environment=CYBERDECK_TRANSFER_HOST=127.0.0.1
 Environment=CYBERDECK_TRANSFER_PORT=8102
 Environment=CYBERDECK_TRANSFER_PROXY_MARKER=cyberdeck-transfer-v1
-Environment=CYBERDECK_TRANSFER_ROOT=/data/cyberdeck-transfer
-Environment=CYBERDECK_IMPORT_ROOT=/data/cyberdeck-imports
+Environment=CYBERDECK_TRANSFER_ROOT=@CYBERDECK_CONTENT@/cyberdeck-transfer
+Environment=CYBERDECK_IMPORT_ROOT=@CYBERDECK_CONTENT@/cyberdeck-imports
 ExecStart=/usr/bin/python3 /opt/cyberdeck-transfer/transfer-api.py
 Restart=on-failure
 RestartSec=3
@@ -31,7 +31,7 @@ RestrictSUIDSGID=true
 RestrictRealtime=true
 LockPersonality=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-ReadWritePaths=/data/cyberdeck-transfer /data/cyberdeck-imports -/media/user -/run/media/user -/mnt
+ReadWritePaths=@CYBERDECK_CONTENT@/cyberdeck-transfer @CYBERDECK_CONTENT@/cyberdeck-imports -/media/@CYBERDECK_USER@ -/run/media/@CYBERDECK_USER@ -/mnt
 UMask=0077
 MemoryMax=256M
 TasksMax=64

@@ -25,11 +25,14 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "5.0.1"
 MARKER = "CYBERDECK_RELEASE3B_KIWIX_CATALOG_V1"
-DEFAULT_ZIM_ROOT = Path(os.environ.get("ZIM_ROOT", "/data/kiwix"))
+DEFAULT_ZIM_ROOT = Path(os.environ.get("ZIM_ROOT", cyberdeck_conf.content("kiwix")))
 DEFAULT_WEB_ASSETS = Path(os.environ.get("WEB_ASSETS", "/var/www/html/kiwix/assets"))
-DEFAULT_BACKUP_ROOT = Path(os.environ.get("BACKUP_ROOT", "/data/backups/cyberdeck-kiwix-refresh-index"))
+DEFAULT_BACKUP_ROOT = Path(os.environ.get("BACKUP_ROOT", cyberdeck_conf.content("backups/cyberdeck-kiwix-refresh-index")))
 # Release 2A starts kiwix-serve with --urlRootLocation=/kiwix-native.
 # Direct loopback probes must therefore include that prefix too.
 DEFAULT_BASE = os.environ.get("KIWIX_BASE", "http://127.0.0.1:8080/kiwix-native").rstrip("/")

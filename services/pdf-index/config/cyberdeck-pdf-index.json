@@ -1,19 +1,19 @@
 {
   "roots": [
-    "/data",
-    "/home/user/Documents",
+    "@CYBERDECK_CONTENT@",
+    "@CYBERDECK_HOME@/Documents",
     "/var/www/html/medical/docs",
     "/var/www/html/knowledge/sources"
   ],
   "exclude_prefixes": [
-    "/data/backups",
-    "/data/kiwix",
-    "/data/maps",
-    "/data/media",
-    "/data/cyberdeck-transfer",
-    "/data/cyberdeck-imports",
-    "/data/knowledge/media",
-    "/data/vault",
+    "@CYBERDECK_CONTENT@/backups",
+    "@CYBERDECK_CONTENT@/kiwix",
+    "@CYBERDECK_CONTENT@/maps",
+    "@CYBERDECK_CONTENT@/media",
+    "@CYBERDECK_CONTENT@/cyberdeck-transfer",
+    "@CYBERDECK_CONTENT@/cyberdeck-imports",
+    "@CYBERDECK_CONTENT@/knowledge/media",
+    "@CYBERDECK_CONTENT@/vault",
     "/var/lib/cyberdeck-vault"
   ],
   "exclude_names": [

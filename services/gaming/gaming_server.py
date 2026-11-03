@@ -54,10 +54,11 @@ from gaming_common import (  # noqa: E402
     supported_file,
     utc_now,
 )
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 MARKER = "CYBERDECK_GAMING_HUB_V1"
 HELPER_SOCKET = Path("/run/cyberdeck-gaming-helper.sock")
-SESSION_RESULT = Path("/data/gaming/metadata/session-result.json")
+SESSION_RESULT = Path(cyberdeck_conf.content("gaming/metadata/session-result.json"))
 MAX_BODY = 256 * 1024
 MAX_RESPONSE = 2 * 1024 * 1024
 

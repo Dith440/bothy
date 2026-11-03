@@ -36,6 +36,9 @@ services/backup/bin/cyberdeck-backup	/usr/local/bin/cyberdeck-backup	755	root:ro
 services/backup/bin/cyberdeck-backup-center	/usr/local/bin/cyberdeck-backup-center	755	root:root
 services/backup/config/cyberdeck-backup.json	/etc/cyberdeck-backup.json	640	root:cyberdeck-settings
 services/backup/systemd/cyberdeck-backup-restore.service	/etc/systemd/system/cyberdeck-backup-restore.service	644	root:root
+services/common/config/cyberdeck.conf	/etc/cyberdeck/cyberdeck.conf	644	root:root
+services/common/cyberdeck-conf.sh	/usr/local/lib/cyberdeck/cyberdeck-conf.sh	644	root:root
+services/common/cyberdeck_conf.py	/usr/local/lib/cyberdeck/cyberdeck_conf.py	644	root:root
 services/gaming/bin/cyberdeck-gaming-install-emulators	/usr/local/bin/cyberdeck-gaming-install-emulators	755	root:root
 services/gaming/bin/cyberdeck-gaming-install-gamecube	/usr/local/bin/cyberdeck-gaming-install-gamecube	755	root:root
 services/gaming/bin/cyberdeck-gaming-install-n64-core	/usr/local/bin/cyberdeck-gaming-install-n64-core	755	root:root

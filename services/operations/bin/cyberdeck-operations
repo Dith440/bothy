@@ -27,6 +27,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "2.0.0"
 MARKER = "CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1"
 RECOVERY_MARKER = "CYBERDECK_RELEASE8A_RECOVERY_KIT_V1"
@@ -35,12 +38,12 @@ HISTORY_PATH = STATE_DIR / "health-history.jsonl"
 LATEST_DIAGNOSTICS = STATE_DIR / "latest-diagnostics.json"
 DRILL_HISTORY = STATE_DIR / "restore-drills.jsonl"
 LATEST_RECOVERY = STATE_DIR / "latest-recovery-kits.json"
-USER_NAME = os.environ.get("CYBERDECK_USER", "user")
+USER_NAME = cyberdeck_conf.USER
 USER_HOME = Path(os.environ.get("CYBERDECK_HOME", f"/home/{USER_NAME}"))
 WEB_ROOT = Path(os.environ.get("CYBERDECK_WEB_ROOT", "/var/www/html"))
 ROLLBACK_BASE = Path(os.environ.get("CYBERDECK_ROLLBACK_BASE", "/var/backups"))
 ROLLBACK_HELPER_ROOT = Path(os.environ.get("CYBERDECK_ROLLBACK_HELPER_ROOT", "/usr/local/sbin"))
-PRIMARY_BACKUP_ROOT = Path(os.environ.get("CYBERDECK_PRIMARY_BACKUP_ROOT", "/data/backups/cyberdeck"))
+PRIMARY_BACKUP_ROOT = Path(os.environ.get("CYBERDECK_PRIMARY_BACKUP_ROOT", cyberdeck_conf.content("backups/cyberdeck")))
 MAX_RELEASE_PACKAGE_BYTES = 64 * 1024 * 1024
 MAX_RELEASE_PACKAGE_TOTAL = 512 * 1024 * 1024
 MAX_RECOVERY_MEMBERS = 5000
@@ -234,7 +237,7 @@ def smart_summary() -> dict[str, Any]:
     smartctl = shutil.which("smartctl")
     if not smartctl:
         return {"available": False, "reason": "smartmontools is not installed"}
-    target = "/data" if Path("/data").exists() else "/"
+    target = cyberdeck_conf.CONTENT if Path(cyberdeck_conf.CONTENT).exists() else "/"
     source = findmnt(target, "SOURCE") or findmnt("/", "SOURCE")
     device = physical_device(source)
     if not device.startswith("/dev/"):
@@ -325,7 +328,7 @@ def collect_snapshot() -> dict[str, Any]:
         "temperature_c": temp_c(),
         "throttle": throttle(),
         "root_disk": disk_usage("/"),
-        "data_disk": disk_usage("/data"),
+        "data_disk": disk_usage(cyberdeck_conf.CONTENT),
         "smart": smart_summary(),
         "services": service_summary(),
         "backup_age_hours": latest_backup_age_hours(backups),
@@ -411,7 +414,7 @@ def external_devices() -> list[dict[str, Any]]:
     blocks = flatten_blocks(payload.get("blockdevices") or [])
     by_name = {str(item.get("name")): item for item in blocks if item.get("name")}
     root_source = findmnt("/", "SOURCE")
-    data_source = findmnt("/data", "SOURCE") if Path("/data").exists() else ""
+    data_source = findmnt(cyberdeck_conf.CONTENT, "SOURCE") if Path(cyberdeck_conf.CONTENT).exists() else ""
     root_physical = physical_device(root_source)
     data_physical = physical_device(data_source) if data_source else ""
     config = read_json(BACKUP_CONFIG, {})
@@ -431,7 +434,7 @@ def external_devices() -> list[dict[str, Any]]:
                 resolved = str(Path(mountpoint).resolve())
             except OSError:
                 continue
-            if resolved in seen_mounts or resolved in {"/", "/data", "/boot", "/boot/firmware"}:
+            if resolved in seen_mounts or resolved in {"/", cyberdeck_conf.CONTENT, "/boot", "/boot/firmware"}:
                 continue
             seen_mounts.add(resolved)
             top = top_block_name(block, by_name)

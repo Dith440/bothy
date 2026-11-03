@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
 SERVICE_NAME="cyberdeck-knowledge-media.service"
 SERVICE_SCRIPT="${CYBERDECK_KNOWLEDGE_MEDIA_SERVER:-/usr/local/lib/cyberdeck-knowledge-media/server.py}"
 MEDIA_ROOT="${CYBERDECK_MEDIA_ROOT:-/data/knowledge/media}"
 COOKIE_PATH="${CYBERDECK_YOUTUBE_COOKIES:-$MEDIA_ROOT/auth/youtube-cookies.txt}"
-MEDIA_USER="${CYBERDECK_MEDIA_USER:-user}"
+MEDIA_USER="${CYBERDECK_MEDIA_USER:-$CYBERDECK_USER}"
 MEDIA_GROUP="${CYBERDECK_MEDIA_GROUP:-$(id -gn "$MEDIA_USER" 2>/dev/null || echo "$MEDIA_USER")}"
 ACTION="${1:-status}"
-SOURCE="${2:-/home/user/youtube-cookies.txt}"
+SOURCE="${2:-$CYBERDECK_HOME/youtube-cookies.txt}"
 
 fail(){ echo "YOUTUBE COOKIE ERROR: $*" >&2; exit 1; }
 [[ "${EUID:-$(id -u)}" -eq 0 ]] || fail "Run with sudo."
@@ -72,7 +73,7 @@ PY
     cat >&2 <<USAGE
 Usage:
   sudo cyberdeck-youtube-cookies status
-  sudo cyberdeck-youtube-cookies import /home/user/youtube-cookies.txt
+  sudo cyberdeck-youtube-cookies import $CYBERDECK_HOME/youtube-cookies.txt
   sudo cyberdeck-youtube-cookies remove
 USAGE
     exit 2

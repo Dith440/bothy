@@ -18,9 +18,12 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "1.0.0"
 DEFAULT_BASE = Path(os.environ.get("CYBERDECK_USB_MOUNT_BASE", "/media/user"))
-DEFAULT_USER = os.environ.get("CYBERDECK_USB_USER", "user")
+DEFAULT_USER = os.environ.get("CYBERDECK_USB_USER", cyberdeck_conf.USER)
 STATE_FILE = Path(os.environ.get("CYBERDECK_USB_STATE_FILE", "/run/cyberdeck-usb-automount/state.json"))
 PREFIX = "CYBERDECK-USB-"
 SKIP_FILESYSTEMS = {

@@ -11,6 +11,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 SCHEMA = "cyberdeck-knowledge-pdf-catalog-v4"
 RELEASE = "cyberdeck-knowledge-practical-guides-v4"
@@ -130,7 +134,7 @@ def build(args: argparse.Namespace) -> dict:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Index PDFs for the Cyberdeck Knowledge Base")
-    p.add_argument("--data-root", default=os.environ.get("CYBERDECK_DATA_ROOT", "/data/knowledge/pdfs"))
+    p.add_argument("--data-root", default=os.environ.get("CYBERDECK_DATA_ROOT", cyberdeck_conf.content("knowledge/pdfs")))
     p.add_argument("--web-root", default=os.environ.get("CYBERDECK_WEB_ROOT", "/var/www/html"))
     p.add_argument("--library", default="")
     p.add_argument("--output", default="")

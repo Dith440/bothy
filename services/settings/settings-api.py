@@ -42,9 +42,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 API_VERSION = "2.6.0"
-USER_NAME = os.environ.get("CYBERDECK_USER", "user")
+USER_NAME = cyberdeck_conf.USER
 USER_HOME = Path(os.environ.get("CYBERDECK_HOME", f"/home/{USER_NAME}"))
 CONFIG_JSON = Path(os.environ.get("CYBERDECK_KIOSK_CONFIG_JSON", str(USER_HOME / ".config/cyberdeck-kiosk/config.json")))
 LEGACY_CONFIG = Path(os.environ.get("CYBERDECK_KIOSK_CONFIG_LEGACY", str(USER_HOME / ".config/cyberdeck-kiosk/config")))
@@ -218,7 +222,7 @@ def cpu_info() -> dict[str, Any]:
     }
 
 
-def disk_info(path: str = "/data") -> dict[str, Any]:
+def disk_info(path: str = cyberdeck_conf.CONTENT) -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(path)
         percent = round(usage.used / usage.total * 100) if usage.total else 0
@@ -521,7 +525,7 @@ def status_payload() -> dict[str, Any]:
         "temp_display": f"{temperature:.1f}°C" if isinstance(temperature, (int, float)) else "--.-°C",
         "throttle_short": throttle(),
         "cpu": cpu_info(),
-        "data_disk": disk_info("/data"),
+        "data_disk": disk_info(cyberdeck_conf.CONTENT),
         "services": services,
         "service_catalog": service_values,
         "radios": rfkill_status(),

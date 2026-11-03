@@ -14,6 +14,10 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 from typing import Any, Iterable
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 CONFIG_PATH = Path(os.environ.get("CYBERDECK_PDF_INDEX_CONFIG", "/etc/cyberdeck-pdf-index.json"))
 STATE_DIR = Path(os.environ.get("CYBERDECK_PDF_INDEX_STATE", "/var/lib/cyberdeck-pdf-index"))
@@ -75,8 +79,8 @@ def _safe_int(value: Any, default: int, minimum: int, maximum: int) -> int:
 
 def load_config() -> dict[str, Any]:
     default = {
-        "roots": ["/data", "/home/user/Documents", "/var/www/html/medical/docs", "/var/www/html/knowledge/sources"],
-        "exclude_prefixes": ["/data/backups", "/data/kiwix", "/data/maps", "/data/media", "/data/cyberdeck-transfer", "/data/cyberdeck-imports", "/data/knowledge/media", "/data/vault", "/var/lib/cyberdeck-vault"],
+        "roots": [cyberdeck_conf.CONTENT, cyberdeck_conf.home("Documents"), "/var/www/html/medical/docs", "/var/www/html/knowledge/sources"],
+        "exclude_prefixes": [cyberdeck_conf.content("backups"), cyberdeck_conf.content("kiwix"), cyberdeck_conf.content("maps"), cyberdeck_conf.content("media"), cyberdeck_conf.content("cyberdeck-transfer"), cyberdeck_conf.content("cyberdeck-imports"), cyberdeck_conf.content("knowledge/media"), cyberdeck_conf.content("vault"), "/var/lib/cyberdeck-vault"],
         "exclude_names": [".Trash-1000", ".Trashes", "lost+found", "node_modules", "__pycache__"],
         "max_file_bytes": 1024 * 1024 * 1024,
         "chunk_chars": 1600,

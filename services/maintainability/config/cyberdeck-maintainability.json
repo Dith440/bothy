@@ -3,7 +3,7 @@
   "marker": "CYBERDECK_MAINTAINABILITY_FOUNDATION_V1",
   "host": "127.0.0.1",
   "port": 8106,
-  "service_user": "user",
+  "service_user": "@CYBERDECK_USER@",
   "web_root": "/var/www/html",
   "state_root": "/var/lib/cyberdeck-maintainability",
   "cache_root": "/var/cache/cyberdeck-maintainability",
@@ -25,12 +25,12 @@
     "/system/"
   ],
   "protected_paths": [
-    "/data/kiwix",
-    "/data/maps",
-    "/data/library",
-    "/data/media",
-    "/data/knowledge",
+    "@CYBERDECK_CONTENT@/kiwix",
+    "@CYBERDECK_CONTENT@/maps",
+    "@CYBERDECK_CONTENT@/library",
+    "@CYBERDECK_CONTENT@/media",
+    "@CYBERDECK_CONTENT@/knowledge",
     "/var/lib/cyberdeck-vault",
-    "/data/vault"
+    "@CYBERDECK_CONTENT@/vault"
   ]
 }

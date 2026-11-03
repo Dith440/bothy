@@ -13,12 +13,12 @@ NAME=$1 VERSION=$2 TITLE=$3
 shift 3
 [ $# -gt 0 ] || set -- cyberdeck-ds.css
 
-PREV=$(ls -td /home/user/rf-bundles/"$NAME"-*/ 2>/dev/null | head -1)
+PREV=$(ls -td $HOME/rf-bundles/"$NAME"-*/ 2>/dev/null | head -1)
 [ -n "$PREV" ] || { echo "no previous $NAME bundle to copy settings from"; exit 1; }
 case " $* " in *cyberdeck-icons.js*) node --check cyberdeck-icons.js ;; esac
 
 TS=$(date -u +%Y%m%dT%H%M%SZ)
-B=/home/user/rf-bundles/$NAME-$TS
+B=$HOME/rf-bundles/$NAME-$TS
 P=$B/payload
 mkdir -p $P/var/www/html/assets/case-ui
 cp "$@" $P/var/www/html/assets/case-ui/

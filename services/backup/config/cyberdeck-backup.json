@@ -1,11 +1,11 @@
 {
-  "external_destination": "/media/user/CYBERDECK-USB-VOLUME-705F-A7F6/cyberdeck-backups",
-  "primary_destination": "/data/backups/cyberdeck",
+  "external_destination": "",
+  "primary_destination": "@CYBERDECK_CONTENT@/backups/cyberdeck",
   "retention": {
     "core": 8,
     "full": 2,
     "state": 6
   },
-  "user": "user",
+  "user": "@CYBERDECK_USER@",
   "version": 1
 }

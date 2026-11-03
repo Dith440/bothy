@@ -7,8 +7,8 @@ After=local-fs.target
 Type=oneshot
 User=root
 Group=root
-Environment=CYBERDECK_USB_MOUNT_BASE=/media/user
-Environment=CYBERDECK_USB_USER=user
+Environment=CYBERDECK_USB_MOUNT_BASE=/media/@CYBERDECK_USER@
+Environment=CYBERDECK_USB_USER=@CYBERDECK_USER@
 ExecStart=/usr/local/sbin/cyberdeck-usb-automount --scan
 Nice=10
 IOSchedulingClass=idle

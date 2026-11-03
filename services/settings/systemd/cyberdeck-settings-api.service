@@ -9,8 +9,8 @@ Type=simple
 User=cyberdeck-settings
 Group=cyberdeck-settings
 Environment=PYTHONUNBUFFERED=1
-Environment=CYBERDECK_USER=user
-Environment=CYBERDECK_HOME=/home/user
+Environment=CYBERDECK_USER=@CYBERDECK_USER@
+Environment=CYBERDECK_HOME=@CYBERDECK_HOME@
 Environment=CYBERDECK_SETTINGS_HOST=127.0.0.1
 Environment=CYBERDECK_SETTINGS_PORT=8095
 Environment=CYBERDECK_SETTINGS_PROXY_MARKER=cyberdeck-settings-v2

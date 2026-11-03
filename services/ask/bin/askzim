@@ -1,2 +1,3 @@
 #!/usr/bin/env bash
-python3 /home/user/kiwix-ai/ask-kiwix-ai.py "$@"
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
+python3 "$CYBERDECK_HOME/kiwix-ai/ask-kiwix-ai.py" "$@"

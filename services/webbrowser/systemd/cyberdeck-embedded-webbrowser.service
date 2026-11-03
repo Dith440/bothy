@@ -5,9 +5,9 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=user
-Group=user
-Environment=HOME=/home/user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
+Environment=HOME=@CYBERDECK_HOME@
 ExecStart=/usr/local/lib/cyberdeck-embedded-webbrowser/session.sh
 Restart=always
 RestartSec=3

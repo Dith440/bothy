@@ -5,14 +5,14 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=user
-Group=user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 Environment=HOME=/tmp
 Environment=DENO_DIR=/tmp/cyberdeck-deno-cache
 EnvironmentFile=-/etc/default/cyberdeck-knowledge-media
-WorkingDirectory=/data/knowledge/media
+WorkingDirectory=@CYBERDECK_CONTENT@/knowledge/media
 ExecStart=/usr/bin/python3 -u /usr/local/lib/cyberdeck-knowledge-media/server.py
 Restart=on-failure
 RestartSec=2
@@ -28,7 +28,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
-ReadWritePaths=/data/knowledge/media
+ReadWritePaths=@CYBERDECK_CONTENT@/knowledge/media
 
 [Install]
 WantedBy=multi-user.target

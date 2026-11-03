@@ -6,8 +6,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=user
-Group=user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
 WorkingDirectory=/opt/cyberdeck-meshtastic-demo
 EnvironmentFile=-/etc/default/cyberdeck-meshtastic-demo
 EnvironmentFile=/etc/cyberdeck-api-gateway/mesh-bridge.env

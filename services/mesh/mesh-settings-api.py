@@ -19,14 +19,18 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 API_HOST = os.environ.get("CYBERDECK_MESH_SETTINGS_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("CYBERDECK_MESH_SETTINGS_PORT", "8096"))
 GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
 BRIDGE_SERVICE = os.environ.get("CYBERDECK_MESH_BRIDGE_SERVICE", "cyberdeck-meshtastic-demo")
-REAL_USER = os.environ.get("CYBERDECK_USER") or os.environ.get("SUDO_USER") or "user"
+REAL_USER = os.environ.get("CYBERDECK_USER") or os.environ.get("SUDO_USER") or cyberdeck_conf.USER
 REAL_HOME = Path(os.environ.get("CYBERDECK_HOME") or f"/home/{REAL_USER}")
-BACKUP_DIR = Path("/data/backups/meshtastic-config")
+BACKUP_DIR = Path(cyberdeck_conf.content("backups/meshtastic-config"))
 STATE_FILE = Path("/var/lib/cyberdeck-mesh-settings/state.json")
 LOCK_FILE = Path("/run/cyberdeck-mesh-settings.lock")
 

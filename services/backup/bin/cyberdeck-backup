@@ -32,15 +32,18 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "4.2.1"
 os.umask(0o077)
 CONFIG_PATH = Path(os.environ.get("CYBERDECK_BACKUP_CONFIG", "/etc/cyberdeck-backup.json"))
 DEFAULT_CONFIG: dict[str, Any] = {
     "version": 1,
-    "primary_destination": "/data/backups/cyberdeck",
+    "primary_destination": cyberdeck_conf.content("backups/cyberdeck"),
     "external_destination": "",
     "retention": {"core": 8, "state": 6, "full": 2},
-    "user": "user",
+    "user": cyberdeck_conf.USER,
 }
 ARCHIVE_RE = re.compile(r"^cyberdeck-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
 
@@ -113,10 +116,10 @@ STATE_PATHS = (
     "/var/lib/cyberdeck-backup-center",
 )
 FULL_PATHS = (
-    "/data/library",
-    "/data/kiwix",
-    "/data/maps",
-    "/data/media",
+    cyberdeck_conf.content("library"),
+    cyberdeck_conf.content("kiwix"),
+    cyberdeck_conf.content("maps"),
+    cyberdeck_conf.content("media"),
     "/usr/share/ollama/.ollama/models",
     "/var/lib/ollama",
     "/opt/cyberdeck-translator-v2",
@@ -200,7 +203,7 @@ def require_root() -> None:
 
 
 def real_user(config: dict[str, Any]) -> tuple[str, Path]:
-    name = str(os.environ.get("CYBERDECK_USER") or config.get("user") or os.environ.get("SUDO_USER") or "user")
+    name = str(os.environ.get("CYBERDECK_USER") or config.get("user") or os.environ.get("SUDO_USER") or cyberdeck_conf.USER)
     try:
         import pwd
 
@@ -854,7 +857,7 @@ def create_backup(config: dict[str, Any], mode: str, destination_key: str, assum
 def set_external(config: dict[str, Any], raw_path: str) -> dict[str, Any]:
     require_root()
     path = Path(raw_path).expanduser().resolve()
-    if str(path) in {"/", "/data", "/data/backups", str(Path(config.get("primary_destination", "")).resolve())}:
+    if str(path) in {"/", cyberdeck_conf.CONTENT, cyberdeck_conf.content("backups"), str(Path(config.get("primary_destination", "")).resolve())}:
         raise BackupError("Choose a dedicated directory on an external filesystem")
     # Validate the already-mounted parent before creating anything. This keeps a
     # mistyped path from creating arbitrary directories on the root filesystem.

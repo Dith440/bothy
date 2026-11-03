@@ -5,10 +5,10 @@ Wants=network.target
 
 [Service]
 Type=simple
-User=user
-Group=user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
 EnvironmentFile=/etc/default/cyberdeck-knowledge-editor
-WorkingDirectory=/data/knowledge/editor
+WorkingDirectory=@CYBERDECK_CONTENT@/knowledge/editor
 ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-knowledge-editor/server.py
 Restart=on-failure
 RestartSec=2

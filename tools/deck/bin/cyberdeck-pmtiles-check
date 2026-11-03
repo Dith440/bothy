@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "1.0.0"
 HEADER_LENGTH = 127
 COMPRESSION = {0: "unknown", 1: "none", 2: "gzip", 3: "brotli", 4: "zstd"}
@@ -115,7 +118,7 @@ def human(result: dict[str, Any]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate PMTiles v3 headers without modifying map data")
-    parser.add_argument("path", nargs="?", type=Path, default=Path("/data/maps/pmtiles/basemap.pmtiles"))
+    parser.add_argument("path", nargs="?", type=Path, default=Path(cyberdeck_conf.content("maps/pmtiles/basemap.pmtiles")))
     parser.add_argument("--all", action="store_true", help="inspect every .pmtiles file in the selected directory")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()

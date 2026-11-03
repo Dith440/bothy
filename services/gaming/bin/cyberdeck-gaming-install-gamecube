@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # CYBERDECK_GAMING_GAMECUBE_V1_0_2
 set -Eeuo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
 YES=0
 UPDATE=1
 DRY=0
 VALIDATE_ONLY=""
-TARGET_USER="${CYBERDECK_GAMING_USER:-user}"
+TARGET_USER="${CYBERDECK_GAMING_USER:-$CYBERDECK_USER}"
 TEST_MODE="${CYBERDECK_GAMING_TEST_MODE:-0}"
 
 usage() {
@@ -203,14 +204,14 @@ validate_binary "$binary" >/dev/null
 uid="$(id -u "$TARGET_USER")"
 gid="$(id -g "$TARGET_USER")"
 for path in \
-  /data/gaming/roms/gamecube \
-  /data/gaming/artwork/gamecube \
-  /data/gaming/screenshots/gamecube \
-  /data/gaming/config/dolphin-user \
-  /data/gaming/config/dolphin-home \
-  /data/gaming/config/dolphin-xdg/config \
-  /data/gaming/config/dolphin-xdg/data \
-  /data/gaming/config/dolphin-xdg/cache; do
+  "$CYBERDECK_CONTENT/gaming/roms/gamecube" \
+  "$CYBERDECK_CONTENT/gaming/artwork/gamecube" \
+  "$CYBERDECK_CONTENT/gaming/screenshots/gamecube" \
+  "$CYBERDECK_CONTENT/gaming/config/dolphin-user" \
+  "$CYBERDECK_CONTENT/gaming/config/dolphin-home" \
+  "$CYBERDECK_CONTENT/gaming/config/dolphin-xdg/config" \
+  "$CYBERDECK_CONTENT/gaming/config/dolphin-xdg/data" \
+  "$CYBERDECK_CONTENT/gaming/config/dolphin-xdg/cache"; do
   install -d -m 0750 -o "$uid" -g "$gid" "$path"
 done
 
@@ -225,7 +226,7 @@ cat <<DONE
 Dolphin Emulator is installed and validated.
 Binary: $binary
 Mode: full Dolphin executable in batch mode
-GameCube ROM folder: /data/gaming/roms/gamecube/
-Artwork folder: /data/gaming/artwork/gamecube/
+GameCube ROM folder: $CYBERDECK_CONTENT/gaming/roms/gamecube/
+Artwork folder: $CYBERDECK_CONTENT/gaming/artwork/gamecube/
 The Gaming Hub launches Dolphin with OpenGL, native resolution and fullscreen.
 DONE

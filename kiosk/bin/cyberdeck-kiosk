@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # CYBERDECK_GAMING_KIOSK_HANDOFF_FIX_V1
 set -u
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 URL="http://127.0.0.1/"
-PROFILE="/home/user/.config/cyberdeck-kiosk/chromium-profile"
-LOG="/home/user/.local/state/cyberdeck-kiosk.log"
+PROFILE="$CYBERDECK_HOME/.config/cyberdeck-kiosk/chromium-profile"
+LOG="$CYBERDECK_HOME/.local/state/cyberdeck-kiosk.log"
 mkdir -p "$(dirname "$LOG")" "$PROFILE"
 if command -v chromium >/dev/null 2>&1; then
   BROWSER="$(command -v chromium)"

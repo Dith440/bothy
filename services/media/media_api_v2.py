@@ -31,6 +31,10 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Iterable
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 APP_VERSION = "1.2.0-release4b"
 DEFAULT_CONFIG = "/etc/cyberdeck-media/config.json"
@@ -183,7 +187,7 @@ class Config:
         except FileNotFoundError:
             LOG.warning("Config %s does not exist; using defaults", path)
         return cls(
-            media_root=Path(data.get("media_root", "/data/media")).resolve(),
+            media_root=Path(data.get("media_root", cyberdeck_conf.content("media"))).resolve(),
             bind=str(os.environ.get("CYBERDECK_MEDIA_BIND") or data.get("bind", "127.0.0.1")),
             port=max(1, min(65535, safe_int(data.get("port"), 8097))),
             database=Path(data.get("database", "/var/lib/cyberdeck-media/media.db")),

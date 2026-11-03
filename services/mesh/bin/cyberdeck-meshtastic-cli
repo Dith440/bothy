@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10_WRAPPER
 set -euo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
 CANDIDATES=(
   "/opt/cyberdeck-mesh-settings/venv/bin/meshtastic"
   "/opt/cyberdeck-meshtastic-demo/venv/bin/meshtastic"
   "/opt/cyberdeck-meshtastic-demo/.venv/bin/meshtastic"
-  "/home/user/.local/bin/meshtastic"
+  "$CYBERDECK_HOME/.local/bin/meshtastic"
   "/usr/local/bin/meshtastic-real"
   "/usr/bin/meshtastic"
 )

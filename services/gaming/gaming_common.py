@@ -23,6 +23,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Iterator
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.0.0"
 DEFAULT_CONFIG = Path("/etc/cyberdeck-gaming.json")
@@ -32,7 +36,7 @@ CORE_SEARCH_ROOTS = (
     Path("/usr/lib/x86_64-linux-gnu/libretro"),
     Path("/usr/lib/libretro"),
     Path("/usr/local/lib/libretro"),
-    Path("/home/user/.config/retroarch/cores"),
+    Path(cyberdeck_conf.home(".config/retroarch/cores")),
 )
 
 SYSTEMS: dict[str, dict[str, Any]] = {
@@ -165,7 +169,7 @@ class GamingConfig:
 
     @property
     def user(self) -> str:
-        return str(self.raw.get("user") or "user")
+        return str(self.raw.get("user") or cyberdeck_conf.USER)
 
     @property
     def host(self) -> str:
@@ -180,7 +184,7 @@ class GamingConfig:
 
     @property
     def data_root(self) -> Path:
-        return Path(str(self.raw.get("data_root") or "/data/gaming")).resolve()
+        return Path(str(self.raw.get("data_root") or cyberdeck_conf.content("gaming"))).resolve()
 
     @property
     def rom_root(self) -> Path:
@@ -259,11 +263,11 @@ def load_config(path: Path = DEFAULT_CONFIG) -> GamingConfig:
     config = GamingConfig(data)
     data_root = config.data_root
     test_root_raw = os.environ.get("CYBERDECK_GAMING_TEST_ROOT", "").strip()
-    allowed_root = Path(test_root_raw).resolve() if test_root_raw else Path("/data/gaming").resolve()
+    allowed_root = Path(test_root_raw).resolve() if test_root_raw else Path(cyberdeck_conf.content("gaming")).resolve()
     try:
         data_root.relative_to(allowed_root)
     except ValueError as exc:
-        label = str(allowed_root) if test_root_raw else "/data/gaming"
+        label = str(allowed_root) if test_root_raw else cyberdeck_conf.content("gaming")
         raise GamingError(f"Gaming data_root must remain under {label}") from exc
     try:
         config.rom_root.relative_to(data_root)
@@ -762,7 +766,7 @@ def detect_controllers() -> list[dict[str, Any]]:
 
 
 def disk_status(config: GamingConfig) -> dict[str, Any]:
-    usage = shutil.disk_usage(config.data_root if config.data_root.exists() else "/data")
+    usage = shutil.disk_usage(config.data_root if config.data_root.exists() else cyberdeck_conf.CONTENT)
     return {
         "total": usage.total,
         "used": usage.used,

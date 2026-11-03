@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # CYBERDECK_RELEASE2A_LOOPBACK_V1
 set -euo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
-KIWIX_ROOT="/data/kiwix"
+KIWIX_ROOT="$CYBERDECK_CONTENT/kiwix"
 PORT="8080"
 ADDRESS="127.0.0.1"
 URL_ROOT="/kiwix-native"

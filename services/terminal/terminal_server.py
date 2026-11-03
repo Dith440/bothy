@@ -33,6 +33,10 @@ import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.0.3"
 DEFAULT_CONFIG = "/etc/cyberdeck-terminal.json"
@@ -47,7 +51,7 @@ class ConfigError(RuntimeError):
 
 @dataclass(frozen=True)
 class Config:
-    user: str = "user"
+    user: str = cyberdeck_conf.USER
     host: str = "127.0.0.1"
     port: int = 8107
     allow_remote: bool = False

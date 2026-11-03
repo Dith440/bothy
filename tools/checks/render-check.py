@@ -4,7 +4,7 @@
 Renders every page in headless Chromium (normal, scrolled, German, phone width,
 main tabs and dialogs), records layout shift, console errors and sideways
 overflow, runs the web validator, and compares the screenshots with the
-previous run. Writes /home/user/rf-checks/<run>/index.html.
+previous run. Writes ~/rf-checks/<run>/index.html.
 
 Only views things: it clicks tabs and dialog openers, never forms or actions.
 
@@ -15,7 +15,7 @@ import subprocess, sys, time, urllib.request
 
 W, H = 1280, 750   # the kiosk: 1024x600 panel at device scale 0.8
 PORT = 9333
-OUT_ROOT = '/home/user/rf-checks'
+OUT_ROOT = os.path.expanduser('~/rf-checks')
 PROFILE = '/tmp/rf-check-profile'
 NOISE = 0.1   # % of pixels; the live temperature, clock and UPS readouts change about 0.01-0.05 %
 
@@ -490,7 +490,7 @@ def main():
     try:
         release = json.load(open('/var/lib/cyberdeck-release/active.json')).get('id', '?')
     except Exception:
-        release = subprocess.run("ls -td /home/user/rf-bundles/*/ | head -1 | xargs basename", shell=True,
+        release = subprocess.run("ls -td ~/rf-bundles/*/ | head -1 | xargs basename", shell=True,
                                  capture_output=True, text=True).stdout.strip()
     ck = Checker(a.base, out)
     ck.run(pages)

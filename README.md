@@ -25,10 +25,25 @@ services/<name> one folder per service: code, systemd units (systemd/), default 
 kiosk/          kiosk launcher and labwc session files
 nginx/          web server site
 design/         design-system sources and build scripts
+services/common shared settings helpers (Python and shell) and the default cyberdeck.conf
 tools/checks/   render-check and motion-check (headless browser checks)
 tools/deck/     release, validation and audit tools
-install/        files.tsv: where each repo file lives on a deck today (path, mode, owner)
+tools/release/  repo checks (check-settings.py)
+install/        files.tsv: where each repo file lives on a deck today (path, mode, owner);
+                render.py: fills the settings into unit files, configs and the nginx site
 ```
+
+## Settings
+
+Everything specific to one deck lives in `/etc/cyberdeck/cyberdeck.conf`, as plain `KEY=value` lines:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CYBERDECK_CONTENT` | `/data` | Folder holding ZIMs, maps, media, games, PDFs and backups |
+| `CYBERDECK_USER` | `user` | Desktop user the kiosk session runs as |
+| `CYBERDECK_HOME` | that user's home | Only needed if the home folder is somewhere unusual |
+
+Python code reads them through `cyberdeck_conf` and shell scripts through `cyberdeck-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@CYBERDECK_…@` placeholders that `install/render.py` fills in at install time.
 
 ## Roadmap
 

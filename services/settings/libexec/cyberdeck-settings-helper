@@ -35,8 +35,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "2.5.0"
-USER_NAME = os.environ.get("CYBERDECK_USER", "user")
+USER_NAME = cyberdeck_conf.USER
 USER_HOME = Path(os.environ.get("CYBERDECK_HOME", f"/home/{USER_NAME}"))
 CONFIG_JSON = USER_HOME / ".config/cyberdeck-kiosk/config.json"
 KIOSK_RESTART = Path("/usr/local/bin/cyberdeck-restart-kiosk")

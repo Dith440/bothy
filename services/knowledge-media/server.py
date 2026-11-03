@@ -23,10 +23,13 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Set, Tuple
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "1.5.0"
 BIND = os.environ.get("KNOWLEDGE_MEDIA_BIND", "0.0.0.0")
 PORT = int(os.environ.get("KNOWLEDGE_MEDIA_PORT", "8097"))
-ROOT = Path(os.environ.get("KNOWLEDGE_MEDIA_ROOT", "/data/knowledge/media")).resolve()
+ROOT = Path(os.environ.get("KNOWLEDGE_MEDIA_ROOT", cyberdeck_conf.content("knowledge/media"))).resolve()
 VIDEOS = ROOT / "videos"
 INDEX = ROOT / "index.json"
 MAX_BYTES = int(os.environ.get("KNOWLEDGE_MEDIA_MAX_BYTES", str(8 * 1024**3)))

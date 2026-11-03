@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
-SOURCE="${1:-/home/user/youtube-cookies.txt}"
+SOURCE="${1:-$CYBERDECK_HOME/youtube-cookies.txt}"
 SERVICE_ENV="${CYBERDECK_KNOWLEDGE_MEDIA_ENV:-/etc/default/cyberdeck-knowledge-media}"
 
 fail(){ echo "COOKIE INSTALL FAILED: $*" >&2; exit 1; }
@@ -40,5 +41,5 @@ status=payload.get('cookies') or {}
 if not status.get('valid'):
     raise SystemExit(status.get('error') or 'The service did not accept the cookie file')
 print('YouTube session installed locally: %s cookies' % int(status.get('cookieCount') or 0))
-print('Stored under /data/knowledge/media/auth/ with mode 0600.')
+print('Stored in the Knowledge media auth folder with mode 0600.')
 PY

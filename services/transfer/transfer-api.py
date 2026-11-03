@@ -29,12 +29,15 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "1.2.1"
 HOST = os.environ.get("CYBERDECK_TRANSFER_HOST", "127.0.0.1")
 PORT = int(os.environ.get("CYBERDECK_TRANSFER_PORT", "8102"))
 PROXY_MARKER = os.environ.get("CYBERDECK_TRANSFER_PROXY_MARKER", "cyberdeck-transfer-v1")
-DATA_ROOT = Path(os.environ.get("CYBERDECK_TRANSFER_ROOT", "/data/cyberdeck-transfer"))
-IMPORT_ROOT = Path(os.environ.get("CYBERDECK_IMPORT_ROOT", "/data/cyberdeck-imports"))
+DATA_ROOT = Path(os.environ.get("CYBERDECK_TRANSFER_ROOT", cyberdeck_conf.content("cyberdeck-transfer")))
+IMPORT_ROOT = Path(os.environ.get("CYBERDECK_IMPORT_ROOT", cyberdeck_conf.content("cyberdeck-imports")))
 INBOX_ROOT = DATA_ROOT / "inbox"
 TRASH_ROOT = DATA_ROOT / "trash"
 JOBS_ROOT = DATA_ROOT / "jobs"
@@ -275,7 +278,7 @@ def _unescape_mount(value: str) -> str:
 def discover_mounts() -> list[Mount]:
     root_dev = os.stat("/").st_dev
     try:
-        data_dev = os.stat("/data").st_dev
+        data_dev = os.stat(cyberdeck_conf.CONTENT).st_dev
     except OSError:
         data_dev = root_dev
     candidates: dict[str, tuple[Path, str, bool]] = {}

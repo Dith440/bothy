@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import json, os, re, socket, subprocess, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import sys
+
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 HOST='0.0.0.0'; PORT=8092
 
@@ -54,7 +58,7 @@ def status():
             'askzim-web': service('askzim-web'),
             'ollama': service('ollama')
         },
-        'data_disk': disk('/data') if os.path.exists('/data') else disk('/')
+        'data_disk': disk(cyberdeck_conf.CONTENT) if os.path.exists(cyberdeck_conf.CONTENT) else disk('/')
     }
 
 class Handler(BaseHTTPRequestHandler):

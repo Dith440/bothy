@@ -29,6 +29,9 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 VERSION = "1.0.1"
 os.umask(0o077)
 
@@ -144,10 +147,10 @@ ALLOWED_PREFIXES = (
     "/usr/local/lib/cyberdeck-translator",
     "/usr/local/lib/cyberdeck-vault",
     "/usr/local/share/cyberdeck",
-    "/home/user/kiwix-ai",
-    "/home/user/.config/cyberdeck-kiosk",
-    "/home/user/.config/labwc",
-    "/home/user/.config/autostart",
+    cyberdeck_conf.home("kiwix-ai"),
+    cyberdeck_conf.home(".config/cyberdeck-kiosk"),
+    cyberdeck_conf.home(".config/labwc"),
+    cyberdeck_conf.home(".config/autostart"),
     "/var/lib/cyberdeck-settings",
     "/var/lib/cyberdeck-power",
     "/var/lib/cyberdeck-media",
@@ -637,7 +640,7 @@ def create_dedicated_pre_restore_backup(rollback_dir: Path) -> dict[str, Any]:
         "primary_destination": str(rollback_dir),
         "external_destination": "",
         "retention": {"core": 3, "state": 3, "full": 1},
-        "user": "user",
+        "user": cyberdeck_conf.USER,
     }
     config_path = rollback_dir / "backup-config.json"
     atomic_json(config_path, config, 0o600)

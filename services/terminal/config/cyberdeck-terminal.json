@@ -1,5 +1,5 @@
 {
-  "user": "user",
+  "user": "@CYBERDECK_USER@",
   "host": "127.0.0.1",
   "port": 8107,
   "allow_remote": false,

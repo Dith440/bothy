@@ -4,8 +4,8 @@ After=local-fs.target
 
 [Service]
 Type=oneshot
-User=user
-Group=user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
 ExecStart=/usr/local/bin/cyberdeck-maintain refresh --json
 NoNewPrivileges=yes
 PrivateTmp=yes

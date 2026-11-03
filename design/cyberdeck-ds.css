@@ -1437,7 +1437,7 @@ html#case-root#case-root#case-root body .notes-empty-icon[data-cd-icon]::before 
 html#case-root#case-root#case-root body #messages:has(> .mesh-empty:only-child):not(#cd-o-x) { display: grid !important; place-items: center !important; }
 html#case-root#case-root#case-root body #messages > .mesh-empty:not(#cd-o-x) { border: 0 !important; background: none !important; width: auto !important; }
 /* No second Home button (the top bar already has Home). */
-html#case-root#case-root#case-root body :is(.mesh-actions > a[href="/"], .mesh-actions > a[href$="192.168.10.20/"], main.settings-shell #openHome):not(#cd-o-x) { display: none !important; }
+html#case-root#case-root#case-root body :is(.mesh-actions > a[href="/"], main.settings-shell #openHome):not(#cd-o-x) { display: none !important; }
 /* Maps: Display shows its icon like the other toolbar buttons. */
 html#case-root#case-root#case-root body .map-controls details.case-map-options > summary:not(#cd-o-x) { display: inline-flex !important; align-items: center !important; gap: 8px !important; height: 44px !important; }
 /* Files: Copy link outlined like the buttons next to it. */

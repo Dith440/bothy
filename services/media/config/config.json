@@ -1,5 +1,5 @@
 {
-  "media_root": "/data/media",
+  "media_root": "@CYBERDECK_CONTENT@/media",
   "bind": "0.0.0.0",
   "port": 8097,
   "database": "/var/lib/cyberdeck-media/media.db",

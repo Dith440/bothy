@@ -4,10 +4,10 @@ After=network.target
 
 [Service]
 Type=simple
-User=user
-Environment=HOME=/home/user
+User=@CYBERDECK_USER@
+Environment=HOME=@CYBERDECK_HOME@
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-webbrowser/launcher_api.py --host 127.0.0.1 --port 18789 --token-file /etc/cyberdeck-webbrowser/token --profile /home/user/.config/cyberdeck-webbrowser-profile
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberdeck-webbrowser/launcher_api.py --host 127.0.0.1 --port 18789 --token-file /etc/cyberdeck-webbrowser/token --profile @CYBERDECK_HOME@/.config/cyberdeck-webbrowser-profile
 Restart=on-failure
 RestartSec=2
 KillMode=process

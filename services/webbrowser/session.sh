@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
 
-export HOME=/home/user
-export USER=user
-export LOGNAME=user
+export HOME=$CYBERDECK_HOME
+export USER=$CYBERDECK_USER
+export LOGNAME=$CYBERDECK_USER
 export DISPLAY=:98
 export XDG_RUNTIME_DIR=/tmp/cyberdeck-embedded-browser-runtime
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}"
 
-PROFILE=/home/user/.config/cyberdeck-embedded-browser-profile
+PROFILE=$CYBERDECK_HOME/.config/cyberdeck-embedded-browser-profile
 RUNTIME="$XDG_RUNTIME_DIR"
 NOVNC_WEB=/usr/share/novnc
 CHROMIUM="$(command -v chromium || command -v chromium-browser)"

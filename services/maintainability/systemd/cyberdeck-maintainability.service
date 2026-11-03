@@ -5,8 +5,8 @@ Wants=nginx.service
 
 [Service]
 Type=simple
-User=user
-Group=user
+User=@CYBERDECK_USER@
+Group=@CYBERDECK_USER@
 ExecStart=/usr/local/libexec/cyberdeck-maintainability-server --config /etc/cyberdeck-maintainability.json
 Restart=on-failure
 RestartSec=3

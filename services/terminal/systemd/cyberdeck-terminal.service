@@ -7,7 +7,7 @@ Type=simple
 ExecStart=/usr/local/libexec/cyberdeck-terminal-server --config /etc/cyberdeck-terminal.json
 Restart=on-failure
 RestartSec=2
-User=user
+User=@CYBERDECK_USER@
 UMask=0077
 
 [Install]

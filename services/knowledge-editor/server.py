@@ -21,6 +21,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 SERVICE_NAME = "cyberdeck-knowledge-editor"
 VERSION = "1.0"
 ENTITY_RE = re.compile(r"^[A-Za-z0-9:_./-]{1,180}$")
@@ -530,7 +533,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    root = Path(os.environ.get("KNOWLEDGE_EDITOR_ROOT", "/data/knowledge/editor"))
+    root = Path(os.environ.get("KNOWLEDGE_EDITOR_ROOT", cyberdeck_conf.content("knowledge/editor")))
     bind = os.environ.get("KNOWLEDGE_EDITOR_BIND", "0.0.0.0")
     try:
         port = int(os.environ.get("KNOWLEDGE_EDITOR_PORT", "8100"))

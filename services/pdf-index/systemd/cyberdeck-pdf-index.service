@@ -18,7 +18,7 @@ PrivateTmp=true
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadOnlyPaths=-/data -/home/user/Documents -/var/www/html/medical/docs -/var/www/html/knowledge/sources
+ReadOnlyPaths=-/data -@CYBERDECK_HOME@/Documents -/var/www/html/medical/docs -/var/www/html/knowledge/sources
 ReadWritePaths=/var/lib/cyberdeck-pdf-index /run
 
 [Install]

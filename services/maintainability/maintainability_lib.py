@@ -30,6 +30,9 @@ import zipfile
 from html.parser import HTMLParser
 from typing import Any, Iterable
 
+sys.path.insert(0, "/usr/local/lib/cyberdeck")
+import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
 MARKER = "CYBERDECK_MAINTAINABILITY_FOUNDATION_V1"
 SCHEMA = 1
 DEFAULT_CONFIG = {
@@ -41,15 +44,15 @@ DEFAULT_CONFIG = {
     "release_root": "/var/www/cyberdeck-releases",
     "public_data_root": "/var/www/html/system/data",
     "dashboard_origin": "http://127.0.0.1",
-    "service_user": "user",
+    "service_user": cyberdeck_conf.USER,
     "critical_routes": [
         "/", "/settings/", "/medical/", "/maps/viewer.html", "/kiwix/",
         "/mesh/", "/knowledge/", "/transfer/", "/gaming/", "/terminal/",
         "/system/"
     ],
     "protected_paths": [
-        "/data/kiwix", "/data/maps", "/data/library", "/data/media",
-        "/data/knowledge", "/var/lib/cyberdeck-vault", "/data/vault"
+        cyberdeck_conf.content("kiwix"), cyberdeck_conf.content("maps"), cyberdeck_conf.content("library"), cyberdeck_conf.content("media"),
+        cyberdeck_conf.content("knowledge"), "/var/lib/cyberdeck-vault", cyberdeck_conf.content("vault")
     ],
 }
 CONFIG_PATH = pathlib.Path("/etc/cyberdeck-maintainability.json")
@@ -381,7 +384,7 @@ def inventory_releases(cfg: dict[str, Any]) -> dict[str, Any]:
                 "rollback_helper": str(helper) if helper.exists() else "",
             })
     packages: list[dict[str, Any]] = []
-    home = pathlib.Path("/home/user")
+    home = pathlib.Path(cyberdeck_conf.HOME)
     if home.exists():
         for path in sorted(home.glob("cyberdeck*.zip"), key=lambda p: p.name):
             try:
@@ -739,7 +742,7 @@ def stage_release(cfg: dict[str, Any], bundle: pathlib.Path) -> dict[str, Any]:
                 if not payload_file.is_file():
                     continue
                 target = pathlib.Path("/") / payload_file.relative_to(payload)
-                if str(target).startswith("/data/") or target == pathlib.Path("/data"):
+                if str(target).startswith(cyberdeck_conf.CONTENT + "/") or target == pathlib.Path(cyberdeck_conf.CONTENT):
                     raise ValueError(f"release payload targets protected data space: {target}")
                 for protected_root in protected:
                     try:
@@ -1018,7 +1021,7 @@ def run_browser_tests(cfg: dict[str, Any], *, screenshots: bool = False, all_rou
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output_root = state_root / "browser-tests" / stamp
     output_root.mkdir(parents=True, exist_ok=False)
-    user = str(cfg.get("service_user", "user"))
+    user = str(cfg.get("service_user", cyberdeck_conf.USER))
     results = []
     viewports = [(1024, 600), (390, 844)]
     for route in routes:

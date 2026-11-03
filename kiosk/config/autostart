@@ -1,3 +1,3 @@
 #!/bin/sh
 /usr/local/bin/cyberdeck-kiosk \
-  >/home/user/.local/state/cyberdeck-kiosk-autostart.log 2>&1 &
+  >@CYBERDECK_HOME@/.local/state/cyberdeck-kiosk-autostart.log 2>&1 &
