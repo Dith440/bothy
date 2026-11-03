@@ -8,10 +8,10 @@
   // Card status: short words, in the interface language.
   const LABELS = {
     en: { active: 'Running', disabled: 'Off', inactive: 'Not running', failed: 'Error', unknown: 'Unknown',
-          libraries: (n) => `${n} libraries`, noZims: 'No ZIM files yet', mapSize: (gb) => `${gb} GB`, mapReady: 'Ready', mapMissing: 'No map data',
+          libraries: (n) => n === 1 ? '1 library' : `${n} libraries`, noZims: 'No ZIM files yet', mapSize: (gb) => `${gb} GB`, mapReady: 'Ready', mapMissing: 'No map data',
           mapInvalid: 'Map data damaged' },
     de: { active: 'Läuft', disabled: 'Aus', inactive: 'Nicht aktiv', failed: 'Fehler', unknown: 'Unbekannt',
-          libraries: (n) => `${n} Bibliotheken`, noZims: 'Noch keine ZIM-Dateien', mapSize: (gb) => `${gb} GB`, mapReady: 'Bereit', mapMissing: 'Keine Kartendaten',
+          libraries: (n) => n === 1 ? '1 Bibliothek' : `${n} Bibliotheken`, noZims: 'Noch keine ZIM-Dateien', mapSize: (gb) => `${gb} GB`, mapReady: 'Bereit', mapMissing: 'Keine Kartendaten',
           mapInvalid: 'Kartendaten beschädigt' }
   };
   const L = () => LABELS[String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'];

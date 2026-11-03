@@ -19,6 +19,18 @@ None of the content ships with the software. You add it yourself:
 | Library | PDFs |
 | Ask AI, Translate | Models, downloaded when you turn the app on |
 
+For free official content, `bothy content` downloads it on the device. Downloads resume after an interruption, are checked against the publisher's checksum, and stop early when the disk is too full.
+
+| Command | Does |
+|---|---|
+| `bothy content status` | Shows what's there: ZIM files, map, Ask AI models, Translate languages, free space |
+| `bothy content zim search wikipedia` | Searches the official Kiwix catalogue |
+| `sudo bothy content zim add NAME --flavour mini` | Downloads a ZIM file and adds it to the Library |
+| `sudo bothy content refresh` | Updates the Library after you copied ZIM files yourself |
+| `sudo bothy content map germany` | Cuts a country from the Protomaps world map (`--list` for names, `--bbox` for any area) |
+| `sudo bothy content ai` | Installs Ollama and a small model for Ask AI (about 2 GB) |
+| `sudo bothy content translate core` | Adds German, Spanish and French to Translate |
+
 ## Installing
 
 On Raspberry Pi OS (Debian 13, 64-bit), from a clone of this repo or an unpacked release:
@@ -39,6 +51,7 @@ Afterwards, the `bothy` command checks and manages the install:
 | `bothy status` | Shows every Bothy service and timer |
 | `bothy version` | Shows the installed release |
 | `sudo bothy rollback` | Switches back to the previous release |
+| `bothy content …` | Adds content (see *Bring your own content*) |
 
 ## Layout
 
@@ -53,7 +66,7 @@ tools/checks/   render-check and motion-check (headless browser checks)
 tools/deck/     release, validation and audit tools
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
 install.sh      the installer (runs install/bothy-install.py)
-tools/bothy/    the bothy command
+tools/bothy/    the bothy command, with bothy_content.py for downloads
 tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
 .github/        automatic checks on every push: syntax, settings, templates, test install, secret scan
 install/        files.tsv: where each repo file is installed (path, mode, owner), and where it

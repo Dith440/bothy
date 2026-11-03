@@ -29,6 +29,7 @@ services/ask/ask-web.py	/usr/local/lib/bothy-ask/ask-web.py	644	root:root	/home/
 services/ask/ask_pdf_knowledge.py	/usr/local/lib/bothy/ask_pdf_knowledge.py	644	root:root	/usr/local/lib/cyberdeck/ask_pdf_knowledge.py
 services/ask/bin/bothy-ask	/usr/local/bin/bothy-ask	755	root:root	/usr/local/bin/askzim
 services/ask/systemd/bothy-ask.service	/etc/systemd/system/bothy-ask.service	644	root:root	/etc/systemd/system/askzim-web.service
+services/ask/systemd/ollama.service	/etc/systemd/system/ollama.service	644	root:root	/etc/systemd/system/ollama.service
 services/audio-output/audio_helper.py	@BOTHY_HOME@/.local/lib/bothy-audio-output/audio_helper.py	755	user:user	/home/user/.local/lib/cyberdeck-audio-output/audio_helper.py
 services/audio-output/config/bothy-audio-output-install.conf	/etc/bothy-audio-output-install.conf	644	root:root	/etc/cyberdeck-audio-output-install.conf
 services/audio-output/systemd/bothy-audio-output.service	@BOTHY_HOME@/.config/systemd/user/bothy-audio-output.service	644	user:user	/home/user/.config/systemd/user/cyberdeck-audio-output.service
@@ -178,6 +179,7 @@ services/webbrowser/systemd/bothy-embedded-webbrowser.service	/etc/systemd/syste
 services/webbrowser/systemd/bothy-native-webbrowser.service	/etc/systemd/system/bothy-native-webbrowser.service	644	root:root	/etc/systemd/system/cyberdeck-native-webbrowser.service
 services/webbrowser/systemd/bothy-webbrowser-launcher.service	/etc/systemd/system/bothy-webbrowser-launcher.service	644	root:root	/etc/systemd/system/cyberdeck-webbrowser-launcher.service
 tools/bothy/bothy	/usr/local/bin/bothy	755	root:root	-
+tools/bothy/bothy_content.py	/usr/local/lib/bothy/bothy_content.py	644	root:root	-
 tools/checks/motion-check.py	-	664	user:user	/home/user/rf-design/motion-check.py
 tools/checks/render-check.py	-	664	user:user	/home/user/rf-design/render-check.py
 tools/deck/bin/bothy-header-v3	/usr/local/bin/bothy-header-v3	755	root:root	/usr/local/bin/cyberdeck-header-v3

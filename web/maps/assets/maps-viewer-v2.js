@@ -257,8 +257,8 @@ const VERSION = 'bothy-ui-v3-map';
       const where = path ? '<code>' + esc(path) + '</code>' : 'maps/pmtiles/basemap.pmtiles in your content folder';
       const de = document.documentElement.lang === 'de';
       show(de
-        ? '<h2>Noch keine Karte</h2><p>Bothy zeigt Karten aus einer PMTiles-Datei, die du selbst hinzufügst. Lege sie unter ' + where + ' ab, zum Beispiel ein Land oder eine Region aus der freien Protomaps-Weltkarte, und lade die Seite neu.</p><p>Weltkarten gibt es unter maps.protomaps.com/builds. Eine Region schneidest du mit <code>pmtiles extract WELTKARTE.pmtiles basemap.pmtiles --bbox=WEST,SÜD,OST,NORD</code> aus.</p>'
-        : '<h2>No map yet</h2><p>Bothy shows maps from a PMTiles file you add yourself. Put it at ' + where + ', for example a country or region cut from the free Protomaps world map, then reload this page.</p><p>World maps are at maps.protomaps.com/builds. Cut a region with <code>pmtiles extract WORLD.pmtiles basemap.pmtiles --bbox=WEST,SOUTH,EAST,NORTH</code>.</p>');
+        ? '<h2>Noch keine Karte</h2><p>Bothy zeigt Karten aus einer PMTiles-Datei, die du selbst hinzufügst. Am einfachsten schneidest du im Terminal ein Land aus der freien Protomaps-Weltkarte aus: <code>sudo bothy content map germany</code> (alle Namen: <code>bothy content map --list</code>). Oder kopiere eine Karte nach ' + where + ' und lade die Seite neu.</p>'
+        : '<h2>No map yet</h2><p>Bothy shows maps from a PMTiles file you add yourself. The easiest way is to cut a country from the free Protomaps world map in the Terminal: <code>sudo bothy content map germany</code> (all names: <code>bothy content map --list</code>). Or copy a map to ' + where + ' and reload this page.</p>');
     }
 
     async function boot(){
@@ -266,7 +266,10 @@ const VERSION = 'bothy-ui-v3-map';
       if (file === DEFAULT_FILE) {
         // Ask the deck first, so a missing map isn't requested (and logged as an error) at all.
         try {
-          const mapData = (await (await fetch('/api/status', {cache: 'no-store'})).json()).map_data || {};
+          const status = async q => (await (await fetch('/api/status' + q, {cache: 'no-store'})).json()).map_data || {};
+          let mapData = await status('');
+          // The status is cached for a few minutes; confirm with a fresh check before saying there's no map.
+          if (mapData.exists === false) mapData = await status('?fresh=1');
           if (mapData.exists === false) { showNoMap(mapData.path); return; }
         } catch (e) {}
       }

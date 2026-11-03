@@ -179,8 +179,8 @@
       const root = esc((state.catalog && state.catalog.root) || 'the kiwix folder');
       const de = document.documentElement.lang === 'de';
       grid.innerHTML = de
-        ? `<div class="kfv-empty"><strong>Noch keine ZIM-Dateien.</strong> Lege .zim-Dateien in <code>${root}</code> ab, zum Beispiel Wikipedia, MDwiki oder iFixit von library.kiwix.org, über Dateien oder einen USB-Stick. Aktualisiere danach die Liste mit <code>sudo bothy-refresh-kiwix-index</code>.</div>`
-        : `<div class="kfv-empty"><strong>No ZIM files yet.</strong> Put .zim files into <code>${root}</code>, for example Wikipedia, MDwiki or iFixit from library.kiwix.org, using Files or a USB stick. Then update the list with <code>sudo bothy-refresh-kiwix-index</code>.</div>`;
+        ? `<div class="kfv-empty"><strong>Noch keine ZIM-Dateien.</strong> Lade eine im Terminal herunter, zum Beispiel Wikipedia, MDwiki oder iFixit: <code>bothy content zim search wikipedia</code> zeigt die Namen, <code>sudo bothy content zim add NAME</code> lädt sie. Oder kopiere .zim-Dateien über Dateien oder einen USB-Stick nach <code>${root}</code> und aktualisiere die Liste mit <code>sudo bothy content refresh</code>.</div>`
+        : `<div class="kfv-empty"><strong>No ZIM files yet.</strong> Download one in the Terminal, for example Wikipedia, MDwiki or iFixit: <code>bothy content zim search wikipedia</code> lists the names, <code>sudo bothy content zim add NAME</code> downloads one. Or copy .zim files into <code>${root}</code> with Files or a USB stick, then update the list with <code>sudo bothy content refresh</code>.</div>`;
       return;
     }
     if(!items.length){

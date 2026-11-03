@@ -23,6 +23,7 @@ iproute2
 util-linux
 
 # Content: Kiwix ZIM server, PDF indexing, media thumbnails, USB drives
+zstd
 kiwix-tools
 poppler-utils
 ffmpeg
