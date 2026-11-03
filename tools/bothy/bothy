@@ -119,7 +119,7 @@ class Doctor:
                         f"{content}: {usage.free / 1e9:.1f} GB free of {usage.total / 1e9:.1f} GB")
             zims = [f for root, _, fs in os.walk(os.path.join(content, "kiwix")) for f in fs if f.endswith(".zim")]
             self.report(OK if zims else WARN, f"{len(zims)} ZIM files" + ("" if zims else
-                        f"; Knowledge, Medical and Wikipedia stay empty until you add some to {content}/kiwix"))
+                        f"; the Library (Wikipedia and other ZIM files) stays empty until you add some: bothy content zim search wikipedia"))
         else:
             self.report(FAIL, f"content folder {content} doesn't exist")
         self.section("Services")
@@ -138,7 +138,12 @@ class Doctor:
                 self.report(WARN, f"{name} skipped: the hardware or file it needs isn't there "
                                   f"(systemctl cat {name} shows its Condition lines)")
             elif name.endswith((".service",)) and active not in ("active", "activating"):
-                self.report(FAIL, f"{name} is {active}. Details: journalctl -u {name} -n 30")
+                kind, result = (subprocess.run(["systemctl", "show", name, "--property=Type,Result", "--value"],
+                                               capture_output=True, text=True).stdout.split() + ["", ""])[:2]
+                if kind == "oneshot" and result == "success":
+                    self.report(OK, f"{name} last run succeeded")  # run-once jobs are inactive between runs
+                else:
+                    self.report(FAIL, f"{name} is {active}. Details: journalctl -u {name} -n 30")
             elif active in ("active", "activating"):
                 self.report(OK, f"{name} {active}")
         nginx = subprocess.run(["nginx", "-t"], capture_output=True, text=True) if shutil.which("nginx") else None

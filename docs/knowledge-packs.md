@@ -121,4 +121,6 @@ bothy-knowledge-pack convert CONTENT.js OUT ...    # existing Knowledge content 
 bothy-knowledge-pack convert-medical MEDICAL.js OUT ...
 ```
 
+On a device, packs live in `knowledge/packs` in the content folder (one folder per pack, named after its id). `bothy-knowledge-build.service` compiles them into the files the Knowledge and Medical pages load; it runs at boot and whenever a pack folder is added or removed. A pack with a problem is reported and left out, and the others still load.
+
 `tools/release/check-packs.py` checks that writing and reading a pack loses nothing.

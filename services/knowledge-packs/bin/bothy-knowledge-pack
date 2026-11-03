@@ -9,6 +9,9 @@
         merge packs into the content the Knowledge pages read (prints JSON, or writes FILE)
     bothy-knowledge-pack convert-medical MEDICAL.js OUT_DIR --id ID --title TITLE [--web-root DIR]
         turn the Medical page's protocols, documents and figures into a medical pack, and check the round trip
+    bothy-knowledge-pack build [--packs DIR] [--out DIR]
+        compile the device's packs (content folder/knowledge/packs) into the files the Knowledge and Medical
+        pages load (/var/lib/bothy-knowledge); bothy-knowledge-build.service runs this when packs change
 """
 import argparse
 import json
@@ -18,6 +21,7 @@ import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
+sys.path.insert(2, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../common"))
 import bothy_packs  # noqa: E402
 
 DRAWN = "/knowledge/assets/"            # pictures drawn for the guides
@@ -96,6 +100,14 @@ def convert_medical(args):
     return 0
 
 
+def build(args):
+    report = bothy_packs.build(args.packs, args.out)
+    for pack in report["packs"]:
+        print(f"  {'ok  ' if pack['ok'] else 'FAIL'}  {pack['id']}" + ("" if pack["ok"] else f": {pack['error']}"))
+    print(f"Built {report['guides']} guides and {report['protocols']} protocols from {args.packs} into {args.out}")
+    return 0 if all(p["ok"] for p in report["packs"]) else 1
+
+
 def compile_(args):
     merged = bothy_packs.compile_packs(args.packs)
     text = json.dumps(merged, ensure_ascii=False, separators=(",", ":"))
@@ -135,6 +147,11 @@ def main():
     d.add_argument("--title", required=True)
     d.add_argument("--web-root", default="/var/www/html")
     d.set_defaults(func=convert_medical)
+    import bothy_conf
+    b = sub.add_parser("build")
+    b.add_argument("--packs", default=bothy_conf.content("knowledge/packs"))
+    b.add_argument("--out", default="/var/lib/bothy-knowledge")
+    b.set_defaults(func=build)
     args = p.parse_args()
     try:
         return args.func(args)

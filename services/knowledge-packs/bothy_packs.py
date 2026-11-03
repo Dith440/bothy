@@ -553,6 +553,61 @@ def read_medical_pack(pack_dir):
             "visuals": _read_json(os.path.join(pack_dir, "visuals.json")), "protocols": protocols}
 
 
+def compile_medical_packs(pack_dirs, url_base=lambda pack_id: f"/knowledge/packs/{pack_id}"):
+    """Merge medical packs into the content the Medical page reads; figure files get the URLs they're served at."""
+    merged = {"docs": [], "visuals": [], "protocols": []}
+    for pack_dir in pack_dirs:
+        pack_id = _read_json(os.path.join(pack_dir, "pack.json"))["id"]
+        content = read_medical_pack(pack_dir)
+        for visual in content["visuals"]:
+            for key in ("image", "thumb"):
+                if visual.get(key):
+                    visual[key] = f"{url_base(pack_id)}/images/{visual[key]}"
+        for key in merged:
+            known = {item["id"] for item in merged[key]}
+            merged[key].extend(item for item in content[key] if item["id"] not in known)
+    return merged
+
+
+def build(packs_root, out_dir):
+    """Compile every pack under packs_root into out_dir/knowledge.js and out_dir/medical.js, the files the
+    Knowledge and Medical pages load. A pack that fails is reported and left out; the others still build.
+    Returns the report that is also written to out_dir/build.json."""
+    found = {"knowledge": [], "medical": []}
+    report = {"packs": []}
+    for name in sorted(os.listdir(packs_root)) if os.path.isdir(packs_root) else []:
+        pack_dir = os.path.join(packs_root, name)
+        try:
+            meta = _read_json(os.path.join(pack_dir, "pack.json"))
+            kind = meta.get("kind")
+            if kind not in found or meta.get("format") != FORMAT:
+                raise PackError(f"not a {FORMAT} knowledge or medical pack")
+            if meta.get("id") != name:
+                raise PackError(f"the folder name must match the pack id ({meta.get('id')})")
+            (read_pack if kind == "knowledge" else read_medical_pack)(pack_dir)  # parses everything once
+            found[kind].append(pack_dir)
+            report["packs"].append({"id": name, "kind": kind, "ok": True})
+        except (OSError, ValueError, KeyError, PackError) as exc:
+            if not os.path.isfile(os.path.join(pack_dir, "pack.json")):
+                continue  # not a pack at all (a stray file or folder)
+            report["packs"].append({"id": name, "ok": False, "error": str(exc)})
+    knowledge = compile_packs(found["knowledge"])
+    medical = compile_medical_packs(found["medical"])
+    os.makedirs(out_dir, exist_ok=True)
+    for name, var, value in (("knowledge.js", "KNOWLEDGE_HUB_CONTENT", knowledge),
+                             ("medical.js", "BOTHY_MEDICAL_CONTENT", medical)):
+        tmp = os.path.join(out_dir, name + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(f"window.{var}=" + json.dumps(value, ensure_ascii=False, separators=(",", ":")) + ";\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, os.path.join(out_dir, name))
+    report["guides"] = sum(len(c.get("guides", [])) for c in knowledge["categories"].values())
+    report["protocols"] = len(medical["protocols"])
+    _write_json(os.path.join(out_dir, "build.json"), report)
+    os.chmod(os.path.join(out_dir, "build.json"), 0o644)
+    return report
+
+
 def js_literal(text):
     """Parse a JavaScript array or object literal (unquoted keys, single or double quotes) into Python values."""
     pos = 0

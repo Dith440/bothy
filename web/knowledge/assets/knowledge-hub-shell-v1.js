@@ -78,7 +78,7 @@
       dashboardKicker:'OFFLINE FIELD KNOWLEDGE',dashboardTitle:'Knowledge',dashboardLead:'Practical skills for life outdoors. Explore field guides, illustrated references and the original source books.',
       categories:'Categories',sections:'Sections',guides:'Guides',sources:'Sources',references:'References',terms:'Terms',offline:'Offline',ready:'Ready',
       quickAccess:'Quick access',quickNote:'Animal Tracking, Water, Fire & Heat, Knots & Rope, Shelter, and Food & Preservation are live. Other shortcuts open prepared category structures.',
-      browseCategories:'Browse categories',browseLead:'Nine categories are populated and reviewed. The remaining category shells stay clean until their sources are curated.',
+      browseCategories:'Browse categories',browseLead:'Pick a topic to find guides and references. Empty topics are marked.',emptyHub:'No guides yet. Knowledge starts empty and is filled with knowledge packs: copy a pack into knowledge/packs in your content folder, using Files or a USB stick.',
       contentFormats:'Content formats',contentFormatsLead:'The same readable format will be reused as each category is filled.',
       formatGuides:'Practical guides',formatGuidesCopy:'Large numbered actions, original diagrams, checks, cautions, and source pages.',
       formatLexicons:'Identification lexicons',formatLexiconsCopy:'Regional track atlases, visual terminology, and comparison cards.',
@@ -125,7 +125,7 @@
       dashboardKicker:'OFFLINE-FELDWISSEN',dashboardTitle:'Wissen',dashboardLead:'Praktisches Wissen für draußen. Entdecke Anleitungen, Bildreferenzen und die ursprünglichen Quellenbücher.',
       categories:'Kategorien',sections:'Bereiche',guides:'Anleitungen',sources:'Quellen',references:'Referenzen',terms:'Begriffe',offline:'Offline',ready:'Bereit',
       quickAccess:'Schnellzugriff',quickNote:'Tierspuren, Wasser, Feuer & Wärme, Knoten & Seiltechnik, Unterkunft sowie Nahrung & Konservierung sind verfügbar. Andere Verknüpfungen öffnen vorbereitete Kategorien.',
-      browseCategories:'Kategorien durchsuchen',browseLead:'Wähle ein Thema, um Anleitungen und Referenzen zu entdecken. Leere Themen sind gekennzeichnet.',
+      browseCategories:'Kategorien durchsuchen',browseLead:'Wähle ein Thema, um Anleitungen und Referenzen zu entdecken. Leere Themen sind gekennzeichnet.',emptyHub:'Noch keine Anleitungen. Wissen startet leer und wird mit Wissenspaketen gefüllt: Kopiere ein Paket über Dateien oder einen USB-Stick nach knowledge/packs in deinem Inhaltsordner.',
       contentFormats:'Inhaltsformate',contentFormatsLead:'Dasselbe gut lesbare Format wird für jede weitere Kategorie wiederverwendet.',
       formatGuides:'Praktische Anleitungen',formatGuidesCopy:'Große nummerierte Handlungen, eigene Diagramme, Prüfungen, Warnungen und Quellseiten.',
       formatLexicons:'Bestimmungslexika',formatLexiconsCopy:'Regionale Spurenatlanten, visuelle Begriffe und Vergleichskarten.',
@@ -336,6 +336,7 @@
           <p class="kh-quick-note">${escapeHtml(tr('quickNote'))}</p>
         </aside>
       </section>
+      ${allGuides.length?'':`<section class="kh-section-block"><p class="kh-hero-lead">${escapeHtml(tr('emptyHub'))}</p></section>`}
       <section class="kh-section-block">
         <header class="kh-section-heading"><div><h2>${escapeHtml(tr('browseCategories'))}</h2><p>${escapeHtml(tr('browseLead'))}</p></div><span class="kh-count">${data.categories.length} ${escapeHtml(tr('categories').toLowerCase())}</span></header>
         <div class="kh-category-grid">${cards}</div>

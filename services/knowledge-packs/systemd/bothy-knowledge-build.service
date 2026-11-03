@@ -1,0 +1,13 @@
+# Compiles the knowledge packs into the files the Knowledge and Medical pages load.
+# Started at boot, by bothy-knowledge-build.path when packs are added or removed, and by the editor after a save.
+[Unit]
+Description=Bothy knowledge packs build
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bothy-knowledge-pack build
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -33,7 +33,7 @@ SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root hel
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
 CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
                 "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
-                "knowledge/media", "knowledge/editor", "backups", "bothy-transfer", "bothy-imports")
+                "knowledge/media", "knowledge/editor", "knowledge/packs", "backups", "bothy-transfer", "bothy-imports")
 VENVS = (("/opt/bothy-meshtastic-demo/venv", "install/requirements-mesh.txt"),
          ("/opt/bothy-translator-v2", "install/requirements-translator.txt"))
 
@@ -432,7 +432,7 @@ class Installer:
             self.run("raspi-config", "nonint", "do_boot_behaviour", "B4", check=False)
         self.run("nginx", "-t")
         self.run("systemctl", "reload-or-restart", "nginx")
-        self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket"))], check=False)
+        self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket", ".path"))], check=False)
         self.run("systemctl", "restart", *[u for u in enable if u.endswith(".service")], check=False)
         print(f"  {len(enable)} units enabled")
 

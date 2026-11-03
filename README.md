@@ -12,7 +12,8 @@ None of the content ships with the software. You add it yourself:
 
 | App | What you add |
 |---|---|
-| Knowledge, Medical, Wikipedia | ZIM files from the Kiwix catalogue, your own guides or guideline PDFs |
+| Knowledge, Medical | Knowledge packs: guides and protocols as plain files in `knowledge/packs` (see [docs/knowledge-packs.md](docs/knowledge-packs.md)) |
+| Library (Wikipedia and more) | ZIM files from the Kiwix catalogue |
 | Maps | `.pmtiles` map files |
 | Media | Movies, series, music, photos |
 | Games | Your own ROMs and BIOS files |

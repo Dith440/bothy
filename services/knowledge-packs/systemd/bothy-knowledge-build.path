@@ -1,0 +1,10 @@
+# Rebuilds the Knowledge and Medical content when a pack folder is added, removed or renamed.
+[Unit]
+Description=Watch the knowledge packs folder
+
+[Path]
+PathChanged=@BOTHY_CONTENT@/knowledge/packs
+Unit=bothy-knowledge-build.service
+
+[Install]
+WantedBy=paths.target
