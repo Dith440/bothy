@@ -1,0 +1,8 @@
+/* BOTHY_KNOWLEDGE_COMMUNICATIONS_V1 */
+#khContent .kh-visual-guide-card[data-route*="/communications/"] .kh-visual-guide-image{background:#071719}
+#khContent .kh-guide-figure img[src*="/communications/"]{object-position:center}
+#khContent .kh-reference-table td{vertical-align:top}
+#khContent .kh-guide-figure img[src*="/communications/radio/"],
+#khContent .kh-guide-figure img[src*="/communications/signaling/"],
+#khContent .kh-visual-guide-image img[src*="/communications/radio/"],
+#khContent .kh-visual-guide-image img[src*="/communications/signaling/"]{background:#f3f1e8}

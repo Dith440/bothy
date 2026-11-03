@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+# BOTHY_USB_AUTOSHOW_V1
+"""Safely auto-mount non-root USB filesystems for Bothy File Exchange.
+
+The system SSD is explicitly excluded even when it is itself connected over USB.
+Mounted media is exposed under /media/user so the existing transfer API can list it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+from typing import Any, Iterable
+
+VERSION = "1.0.0"
+DEFAULT_BASE = Path(os.environ.get("BOTHY_USB_MOUNT_BASE", "/media/user"))
+DEFAULT_USER = os.environ.get("BOTHY_USB_USER", "user")
+STATE_FILE = Path(os.environ.get("BOTHY_USB_STATE_FILE", "/run/bothy-usb-automount/state.json"))
+PREFIX = "BOTHY-USB-"
+SKIP_FILESYSTEMS = {
+    "", "swap", "crypto_luks", "lvm2_member", "linux_raid_member",
+    "zfs_member", "bcache", "isw_raid_member",
+}
+UID_MAPPED_FILESYSTEMS = {
+    "vfat", "fat", "msdos", "exfat", "ntfs", "ntfs3", "fuseblk", "udf",
+}
+READ_ONLY_FILESYSTEMS = {"iso9660", "squashfs"}
+
+
+def run(command: list[str], *, check: bool = False) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        command,
+        check=check,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+
+
+def load_lsblk() -> dict[str, Any]:
+    result = run([
+        "lsblk", "--json", "--paths", "--bytes",
+        "--output", "PATH,NAME,KNAME,PKNAME,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS,RM,TRAN",
+    ], check=True)
+    data = json.loads(result.stdout)
+    if not isinstance(data, dict) or not isinstance(data.get("blockdevices"), list):
+        raise RuntimeError("lsblk returned an unexpected response")
+    return data
+
+
+def flatten_devices(devices: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for raw in devices:
+        row = dict(raw)
+        children = row.pop("children", None) or []
+        rows.append(row)
+        rows.extend(flatten_devices(children))
+    return rows
+
+
+def device_path(row: dict[str, Any]) -> str:
+    value = str(row.get("path") or "")
+    if value:
+        return os.path.realpath(value)
+    kname = str(row.get("kname") or row.get("name") or "")
+    return os.path.realpath(f"/dev/{kname}") if kname else ""
+
+
+def index_devices(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    index: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        path = device_path(row)
+        if path:
+            index[path] = row
+        for field in ("path", "name", "kname"):
+            value = str(row.get(field) or "")
+            if value:
+                index[value] = row
+                if not value.startswith("/dev/"):
+                    index[f"/dev/{value}"] = row
+    return index
+
+
+def parent_row(row: dict[str, Any], index: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    value = str(row.get("pkname") or "")
+    if not value:
+        return None
+    return index.get(value) or index.get(f"/dev/{value}") or index.get(os.path.realpath(value))
+
+
+def top_device(row: dict[str, Any], index: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    current = row
+    seen: set[int] = set()
+    while id(current) not in seen:
+        seen.add(id(current))
+        parent = parent_row(current, index)
+        if parent is None:
+            break
+        current = parent
+    return current
+
+
+def root_source() -> str:
+    result = run(["findmnt", "-n", "-o", "SOURCE", "/"], check=True)
+    value = result.stdout.strip()
+    return os.path.realpath(value) if value else ""
+
+
+def has_mount(row: dict[str, Any]) -> bool:
+    values = row.get("mountpoints")
+    if isinstance(values, list):
+        return any(str(value or "").strip() for value in values)
+    return bool(str(values or "").strip())
+
+
+def candidate_devices(data: dict[str, Any], root: str, *, include_mounted: bool = False) -> list[dict[str, Any]]:
+    rows = flatten_devices(data.get("blockdevices") or [])
+    index = index_devices(rows)
+    root_row = index.get(root) or index.get(os.path.realpath(root))
+    root_top_path = device_path(top_device(root_row, index)) if root_row else root
+    candidates: list[dict[str, Any]] = []
+
+    for row in rows:
+        path = device_path(row)
+        fs_type = str(row.get("fstype") or "").strip().lower()
+        kind = str(row.get("type") or "").strip().lower()
+        if not path or kind not in {"part", "disk"} or fs_type in SKIP_FILESYSTEMS:
+            continue
+        if has_mount(row) and not include_mounted:
+            continue
+        top = top_device(row, index)
+        top_path = device_path(top)
+        if root_top_path and top_path == root_top_path:
+            continue
+        transport = str(top.get("tran") or row.get("tran") or "").strip().lower()
+        removable = bool(int(top.get("rm") or row.get("rm") or 0))
+        if transport != "usb" and not removable:
+            continue
+        if kind == "disk":
+            # A filesystem directly on the whole disk ("superfloppy") is valid.
+            child_paths = {
+                device_path(item) for item in rows if parent_row(item, index) is row
+            }
+            if child_paths:
+                continue
+        candidates.append(row)
+
+    candidates.sort(key=lambda item: device_path(item))
+    return candidates
+
+
+
+
+def device_identity(row: dict[str, Any]) -> str:
+    uuid = str(row.get("uuid") or "").strip().lower()
+    return f"uuid:{uuid}" if uuid else f"path:{device_path(row)}"
+
+
+def load_seen(path: Path = STATE_FILE) -> set[str]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    values = raw.get("seen") if isinstance(raw, dict) else None
+    return {str(value) for value in values} if isinstance(values, list) else set()
+
+
+def save_seen(values: set[str], path: Path = STATE_FILE) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps({"seen": sorted(values)}, indent=2) + "\n", encoding="utf-8")
+    os.replace(temp, path)
+
+
+def safe_token(value: str, fallback: str) -> str:
+    normalized = unicodedata.normalize("NFKD", str(value or ""))
+    ascii_value = normalized.encode("ascii", "ignore").decode("ascii")
+    token = re.sub(r"[^A-Za-z0-9._-]+", "-", ascii_value).strip("-._")
+    return (token or fallback)[:40]
+
+
+def mountpoint_for(row: dict[str, Any], base: Path) -> Path:
+    path = device_path(row)
+    label = safe_token(str(row.get("label") or ""), Path(path).name or "USB")
+    unique = safe_token(str(row.get("uuid") or ""), Path(path).name or "device")[:12]
+    return base / f"{PREFIX}{label}-{unique}"
+
+
+def mount_options(fs_type: str, uid: int, gid: int, *, read_only: bool = False) -> list[str]:
+    fs = fs_type.lower()
+    options = ["ro" if read_only else "rw", "nosuid", "nodev", "noexec"]
+    if fs in UID_MAPPED_FILESYSTEMS:
+        options.extend([f"uid={uid}", f"gid={gid}", "umask=0022"])
+        if fs in {"vfat", "fat", "msdos"}:
+            options.append("utf8=1")
+    return options
+
+
+def current_managed_mounts(base: Path) -> list[tuple[str, Path]]:
+    result = run(["findmnt", "-rn", "-o", "SOURCE,TARGET"])
+    rows: list[tuple[str, Path]] = []
+    if result.returncode != 0:
+        return rows
+    for line in result.stdout.splitlines():
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            continue
+        source, target_raw = parts
+        try:
+            target = Path(target_raw).resolve()
+        except OSError:
+            continue
+        if target.parent == base.resolve() and target.name.startswith(PREFIX):
+            rows.append((os.path.realpath(source), target))
+    return rows
+
+
+def cleanup_removed(base: Path, present_paths: set[str], *, dry_run: bool = False) -> list[dict[str, str]]:
+    actions: list[dict[str, str]] = []
+    for source, target in current_managed_mounts(base):
+        if source in present_paths and Path(source).exists():
+            continue
+        actions.append({"action": "unmount", "source": source, "target": str(target)})
+        if dry_run:
+            continue
+        run(["umount", "-l", str(target)])
+        try:
+            target.rmdir()
+        except OSError:
+            pass
+    return actions
+
+
+def grant_posix_root_access(mountpoint: Path, username: str) -> None:
+    if shutil_which("setfacl"):
+        run(["setfacl", "-m", f"u:{username}:rwx", str(mountpoint)])
+        run(["setfacl", "-m", f"d:u:{username}:rwx", str(mountpoint)])
+
+
+def shutil_which(program: str) -> str | None:
+    for directory in os.environ.get("PATH", "").split(os.pathsep):
+        candidate = Path(directory) / program
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def mount_candidate(
+    row: dict[str, Any], base: Path, username: str, uid: int, gid: int, *, dry_run: bool = False
+) -> dict[str, str]:
+    source = device_path(row)
+    fs_type = str(row.get("fstype") or "").lower()
+    target = mountpoint_for(row, base)
+    action = {"action": "mount", "source": source, "target": str(target), "fstype": fs_type}
+    if dry_run:
+        return action
+
+    base.mkdir(parents=True, exist_ok=True)
+    target.mkdir(mode=0o755, exist_ok=True)
+    read_only = fs_type in READ_ONLY_FILESYSTEMS
+    attempts = [read_only] if read_only else [False, True]
+    errors: list[str] = []
+    for use_ro in attempts:
+        options = mount_options(fs_type, uid, gid, read_only=use_ro)
+        result = run(["mount", "-o", ",".join(options), source, str(target)])
+        if result.returncode == 0:
+            if fs_type not in UID_MAPPED_FILESYSTEMS and not use_ro:
+                grant_posix_root_access(target, username)
+            action["mode"] = "ro" if use_ro else "rw"
+            return action
+        errors.append(result.stderr.strip() or f"mount exited {result.returncode}")
+    try:
+        target.rmdir()
+    except OSError:
+        pass
+    raise RuntimeError(f"{source}: {'; '.join(errors)}")
+
+
+def scan(base: Path, username: str, *, dry_run: bool = False, data: dict[str, Any] | None = None, root: str | None = None) -> dict[str, Any]:
+    info = data if data is not None else load_lsblk()
+    root_device = root if root is not None else root_source()
+    rows = flatten_devices(info.get("blockdevices") or [])
+    present = {device_path(row) for row in rows if device_path(row)}
+    actions = cleanup_removed(base, present, dry_run=dry_run)
+    account = pwd.getpwnam(username)
+    errors: list[str] = []
+    eligible = candidate_devices(info, root_device, include_mounted=True)
+    present_identities = {device_identity(row) for row in eligible}
+    seen = set() if dry_run else load_seen()
+    seen.intersection_update(present_identities)
+
+    for row in eligible:
+        identity = device_identity(row)
+        if has_mount(row):
+            seen.add(identity)
+            continue
+        if identity in seen:
+            # A manually unmounted device stays unmounted until it is unplugged/reinserted.
+            continue
+        try:
+            actions.append(mount_candidate(row, base, username, account.pw_uid, account.pw_gid, dry_run=dry_run))
+            seen.add(identity)
+        except Exception as exc:  # continue scanning other partitions
+            errors.append(str(exc))
+    if not dry_run:
+        save_seen(seen)
+    return {"ok": not errors, "version": VERSION, "root": root_device, "actions": actions, "errors": errors}
+
+
+def unmount_all(base: Path, *, dry_run: bool = False) -> dict[str, Any]:
+    actions: list[dict[str, str]] = []
+    for source, target in current_managed_mounts(base):
+        actions.append({"action": "unmount", "source": source, "target": str(target)})
+        if not dry_run:
+            run(["umount", "-l", str(target)])
+            try:
+                target.rmdir()
+            except OSError:
+                pass
+    if not dry_run:
+        try:
+            STATE_FILE.unlink()
+        except FileNotFoundError:
+            pass
+    return {"ok": True, "version": VERSION, "actions": actions, "errors": []}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scan", action="store_true", help="scan and mount eligible USB filesystems")
+    parser.add_argument("--unmount-managed", action="store_true", help="unmount filesystems mounted by this helper")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--base", type=Path, default=DEFAULT_BASE)
+    parser.add_argument("--user", default=DEFAULT_USER)
+    parser.add_argument("--fixture", type=Path, help="use lsblk JSON fixture (tests only)")
+    parser.add_argument("--root-source", help="override root source (tests only)")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    if os.geteuid() != 0 and not args.dry_run:
+        print("This helper must run as root unless --dry-run is used.", file=sys.stderr)
+        return 1
+    try:
+        data = json.loads(args.fixture.read_text(encoding="utf-8")) if args.fixture else None
+        if args.unmount_managed:
+            result = unmount_all(args.base, dry_run=args.dry_run)
+        else:
+            result = scan(args.base, args.user, dry_run=args.dry_run, data=data, root=args.root_source)
+    except Exception as exc:
+        result = {"ok": False, "version": VERSION, "actions": [], "errors": [str(exc)]}
+
+    if args.json or args.dry_run:
+        print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
+    else:
+        for action in result.get("actions", []):
+            print(f"{action.get('action')}: {action.get('source')} -> {action.get('target')}")
+        for error in result.get("errors", []):
+            print(f"warning: {error}", file=sys.stderr)
+    # Unsupported or dirty media is logged as a warning, but must not make the
+    # recurring systemd scanner fail. Other eligible partitions are still usable.
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

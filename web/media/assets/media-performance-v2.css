@@ -1,0 +1,143 @@
+/* BOTHY_MEDIA_PERFORMANCE_V2
+   Raspberry Pi 4 tuning: keeps the Media Vault design while reducing expensive
+   blur, paint, animation, and off-screen layout work. Shared header untouched. */
+
+.media-page.media-performance-v2 {
+  --mv-shadow: 0 14px 36px rgba(0,0,0,.26);
+}
+
+/* Sticky backdrop blur is one of the most expensive effects while scrolling. */
+.media-page.media-performance-v2 .media-toolbar {
+  background: #061518;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 9px 25px rgba(0,0,0,.22);
+  contain: paint;
+}
+
+.media-page.media-performance-v2 .media-hero {
+  box-shadow: 0 14px 36px rgba(0,0,0,.26);
+}
+.media-page.media-performance-v2 .media-hero::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: .09;
+}
+.media-page.media-performance-v2 .media-hero::after {
+  box-shadow: none;
+  opacity: .72;
+}
+.media-page.media-performance-v2 .media-resume-section,
+.media-page.media-performance-v2 .media-library {
+  box-shadow: 0 10px 28px rgba(0,0,0,.14);
+}
+
+/* Paint and lay out only cards that are close to the viewport. */
+.media-page.media-performance-v2 .media-card {
+  content-visibility: auto;
+  contain: layout paint style;
+  contain-intrinsic-size: 250px;
+  backface-visibility: hidden;
+  transition: border-color .14s ease, background .14s ease, transform .14s ease;
+}
+.media-page.media-performance-v2 .media-card-art,
+.media-page.media-performance-v2 .media-resume-card {
+  contain: layout paint;
+}
+.media-page.media-performance-v2 .media-card:hover,
+.media-page.media-performance-v2 .media-card:focus-visible {
+  box-shadow: 0 10px 28px rgba(104,229,197,.065);
+}
+.media-page.media-performance-v2 .media-card-art img {
+  transition: transform .18s ease;
+}
+.media-page.media-performance-v2 .media-card:hover .media-card-art img {
+  filter: none;
+  transform: scale(1.012);
+}
+.media-page.media-performance-v2 .media-resume-card {
+  transition: border-color .14s ease, transform .14s ease;
+}
+.media-page.media-performance-v2 .media-resume-card:hover,
+.media-page.media-performance-v2 .media-resume-card:focus-visible {
+  box-shadow: 0 9px 24px rgba(104,229,197,.055);
+}
+
+/* Opaque chips and controls keep the same appearance without live blur. */
+.media-page.media-performance-v2 .media-kind-badge,
+.media-page.media-performance-v2 .media-format-badge,
+.media-page.media-performance-v2 .media-play-mark,
+.media-page.media-performance-v2 .media-close {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.media-page.media-performance-v2 .media-kind-badge,
+.media-page.media-performance-v2 .media-format-badge {
+  background: rgba(4,17,20,.94);
+}
+.media-page.media-performance-v2 .media-play-mark,
+.media-page.media-performance-v2 .media-close {
+  background: rgba(3,15,18,.94);
+}
+
+/* Modals no longer blur the entire live page behind them. */
+.media-page.media-performance-v2 .media-modal-backdrop,
+.media-page.media-performance-v2 .media-player-layer,
+.media-page.media-performance-v2 .media-folder-modal {
+  background: rgba(0,7,9,.91);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.media-page.media-performance-v2 .media-detail,
+.media-page.media-performance-v2 .media-player,
+.media-page.media-performance-v2 .media-folder-modal > section {
+  box-shadow: 0 24px 70px rgba(0,0,0,.58);
+}
+
+/* Hide the page below the player so Chromium only composites the player. */
+.media-page.media-playing > .cf-header,
+.media-page.media-playing > .media-shell {
+  visibility: hidden;
+}
+.media-page.media-playing .media-player-layer {
+  visibility: visible;
+}
+
+/* Static loading placeholders avoid a continuous full-grid animation. */
+.media-page.media-performance-v2 .media-loading div {
+  animation: none;
+  background: linear-gradient(145deg,rgba(104,229,197,.04),rgba(104,229,197,.085));
+}
+
+/* Progressive rendering control inserted by media-v2.js. */
+.media-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 2px;
+}
+.media-load-more-wrap[hidden] {
+  display: none !important;
+}
+.media-load-more {
+  min-width: 220px;
+  background: rgba(12,32,36,.92);
+}
+
+/* Reduce paint area of frequently updated status elements. */
+.media-page.media-performance-v2 .media-live-badge,
+.media-page.media-performance-v2 .media-scan-state,
+.media-page.media-performance-v2 .media-storage-ring {
+  contain: layout paint;
+}
+
+@media (hover: none) {
+  .media-page.media-performance-v2 .media-card:hover .media-card-art img {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-page.media-performance-v2 .media-card-art img {
+    transition: none;
+  }
+}

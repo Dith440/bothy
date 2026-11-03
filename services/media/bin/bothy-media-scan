@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+HOST="${BOTHY_MEDIA_HOST:-127.0.0.1}"
+PORT="${BOTHY_MEDIA_PORT:-8097}"
+exec curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "http://${HOST}:${PORT}/api/scan"

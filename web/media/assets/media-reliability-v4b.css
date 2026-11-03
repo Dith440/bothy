@@ -1,0 +1,61 @@
+/* BOTHY_RELEASE4B_MEDIA_RELIABILITY_V1 */
+.media-reliability-stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+.media-reliability-stats>div{
+  min-width:0;
+  padding:8px 9px;
+  border:1px solid var(--cf-line,rgba(88,224,203,.24));
+  border-radius:12px;
+  background:rgba(5,21,23,.44);
+}
+.media-reliability-stats span,
+.media-reliability-stats strong{
+  display:block;
+  min-width:0;
+}
+.media-reliability-stats span{
+  color:var(--cf-muted,#8cb8b2);
+  font-size:.68rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.media-reliability-stats strong{
+  margin-top:3px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:.82rem;
+}
+.media-scan-summary{
+  min-height:0;
+  margin-top:8px;
+  color:var(--cf-muted,#8cb8b2);
+  font-size:.74rem;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.media-scan-summary:empty{display:none}
+.media-scan-summary.is-active{color:var(--cf-accent,#69e6cf)}
+.media-scan-summary.is-error{color:#ffb45f}
+#scanLibrary.is-cancel{
+  border-color:rgba(255,107,120,.55);
+  color:#ff8c96;
+}
+#scanLibrary.is-cancel .media-icon{animation:media-cancel-pulse 1.1s ease-in-out infinite}
+@keyframes media-cancel-pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#scanLibrary.is-cancel .media-icon{animation:none}}
+@media(max-width:900px){
+  .media-reliability-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .media-reliability-stats{grid-template-columns:1fr}
+}
+@media(max-height:650px){
+  .media-reliability-stats{margin-top:7px;gap:6px}
+  .media-reliability-stats>div{padding:6px 8px}
+  .media-scan-summary{margin-top:6px}
+}

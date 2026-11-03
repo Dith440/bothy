@@ -1,0 +1,15 @@
+# BOTHY_GAMING_HUB_V1
+[Unit]
+Description=Bothy Gaming privileged helper socket
+
+[Socket]
+ListenStream=/run/bothy-gaming-helper.sock
+SocketUser=root
+SocketGroup=bothy-gaming
+SocketMode=0660
+DirectoryMode=0750
+RemoveOnStop=yes
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,160 @@
+/* BOTHY_KNOWLEDGE_FOOD_VISUAL_V2
+   Picture-led Food & Preservation gallery. The stable #/category/food/lexicon
+   route is retained for backwards compatibility, but is presented as
+   Illustrated guides / Bildanleitungen. */
+
+.kh-visual-guides-panel{overflow:hidden}
+.kh-visual-guide-note{
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr);
+  gap:9px;
+  align-items:start;
+  margin:10px 0 13px;
+  padding:11px 12px;
+  border:1px solid rgba(241,201,107,.3);
+  border-radius:12px;
+  background:rgba(241,201,107,.055);
+}
+.kh-visual-guide-note .kh-icon{width:20px;height:20px;margin-top:1px;color:var(--kh-warn)}
+.kh-visual-guide-note p{margin:0;color:var(--kh-muted);font-size:.72rem;line-height:1.5}
+
+.kh-visual-guide-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+}
+.kh-visual-guide-card,
+html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-button]{
+  appearance:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  padding:0!important;
+  border:1px solid var(--kh-line)!important;
+  border-radius:14px!important;
+  background:var(--kh-panel-2)!important;
+  color:var(--kh-text)!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  transition:border-color .14s ease,background-color .14s ease,transform .14s ease!important;
+}
+.kh-visual-guide-card:hover,
+.kh-visual-guide-card:focus-visible,
+html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-button]:is(:hover,:focus-visible){
+  border-color:var(--kh-accent)!important;
+  background:color-mix(in srgb,var(--kh-panel-2) 90%,var(--kh-accent) 10%)!important;
+  transform:translateY(-1px)!important;
+  outline:0!important;
+}
+.kh-visual-guide-image{
+  min-width:0;
+  width:100%;
+  aspect-ratio:16/10;
+  display:grid;
+  place-items:center;
+  padding:8px;
+  border-bottom:1px solid var(--kh-line);
+  background:#f4f4ef;
+  overflow:hidden;
+}
+.kh-visual-guide-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.kh-visual-guide-body{
+  min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:12px 13px 13px;
+}
+.kh-visual-guide-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:9px;
+}
+.kh-visual-guide-meta small{
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:0 7px;
+  border:1px solid var(--kh-line);
+  border-radius:999px;
+  color:var(--kh-soft);
+  font:760 .54rem/1 var(--kh-mono);
+}
+.kh-visual-guide-meta small:first-child{
+  border-color:rgba(var(--kh-accent-rgb),.35);
+  background:rgba(var(--kh-accent-rgb),.07);
+  color:var(--kh-accent);
+}
+.kh-visual-guide-body > strong{
+  display:block;
+  max-width:100%;
+  color:var(--kh-text);
+  font-size:.88rem;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.kh-visual-guide-body > span:not(.kh-visual-guide-meta){
+  display:block;
+  margin-top:7px;
+  color:var(--kh-muted);
+  font-size:.7rem;
+  line-height:1.48;
+  overflow-wrap:anywhere;
+}
+.kh-visual-guide-body > em{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:auto;
+  padding-top:12px;
+  color:var(--kh-accent);
+  font:800 .61rem/1.2 var(--kh-mono);
+  font-style:normal;
+}
+.kh-visual-guide-body > em .kh-arrow{width:16px;height:16px;flex:0 0 16px}
+
+html[data-kh-text="large"] .kh-visual-guide-body > strong{font-size:1rem}
+html[data-kh-text="large"] .kh-visual-guide-body > span:not(.kh-visual-guide-meta){font-size:.8rem}
+html[data-kh-text="large"] .kh-visual-guide-note p{font-size:.8rem}
+
+@media (max-width:1180px){
+  .kh-visual-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kh-visual-guide-image{aspect-ratio:16/9}
+}
+@media (max-width:690px){
+  .kh-visual-guide-grid{grid-template-columns:1fr}
+  .kh-visual-guide-card,
+  html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-button]{
+    display:grid!important;
+    grid-template-columns:150px minmax(0,1fr)!important;
+    grid-template-rows:1fr!important;
+  }
+  .kh-visual-guide-image{height:100%;min-height:154px;aspect-ratio:auto;border-right:1px solid var(--kh-line);border-bottom:0}
+  .kh-visual-guide-body{min-height:154px;padding:11px}
+}
+@media (max-width:460px){
+  .kh-visual-guide-card,
+  html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-button]{display:flex!important}
+  .kh-visual-guide-image{min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:1px solid var(--kh-line)}
+}

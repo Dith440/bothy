@@ -1,0 +1,25 @@
+/* Bothy Maps popup close-button fix v1.0.0
+ *
+ * MapLibre creates a real multiplication-sign character (×) inside
+ * .maplibregl-popup-close-button.
+ *
+ * Bothy's shared core CSS also adds another × through ::before and
+ * hides/restyles the original text. This Maps-only override keeps the
+ * native MapLibre character and disables generated pseudo-element glyphs.
+ */
+
+html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button {
+  color: var(--cd-ui-text, var(--cf-text, #e5fff6)) !important;
+  font-family: var(--cd-ui-font, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif) !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-indent: 0 !important;
+  letter-spacing: 0 !important;
+}
+
+html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button::before,
+html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button::after {
+  content: none !important;
+  display: none !important;
+}

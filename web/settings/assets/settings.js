@@ -1,0 +1,798 @@
+// BOTHY_SETTINGS_CONTROL_PLANE_V2
+(() => {
+  'use strict';
+  // BOTHY_RELEASE1_STABILIZATION_V1
+  // BOTHY_RELEASE2A1_LAN_PIN_V1
+  // BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1
+  // BOTHY_RELEASE8A_RECOVERY_KIT_V1
+  const API = '/api/settings';
+  const $ = id => document.getElementById(id);
+  const $$ = selector => Array.from(document.querySelectorAll(selector));
+  const logEl = $('settingsLog');
+  const DEFAULT_TEXT = new WeakMap();
+  let lastStatus = null;
+  let lastOperations = null;
+  let csrfToken = '';
+  let authenticated = false;
+  let refreshTimer = null;
+
+  const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
+  const now = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  function log(message, outcome='') {
+    if (!logEl) return;
+    const prefix = outcome ? `[${outcome.toUpperCase()}] ` : '';
+    logEl.textContent = `${now()}  ${prefix}${message}\n` + (logEl.textContent || '');
+  }
+
+  function toast(message, outcome='active') {
+    let box = $('settingsToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'settingsToast';
+      document.body.appendChild(box);
+    }
+    box.className = `settings-toast outcome-${outcome}`;
+    box.textContent = message;
+    requestAnimationFrame(() => box.classList.add('show'));
+    clearTimeout(box._timer);
+    box._timer = setTimeout(() => box.classList.remove('show'), outcome === 'failed' ? 4800 : 3200);
+  }
+
+  function rememberText(button) {
+    if (button && !DEFAULT_TEXT.has(button)) DEFAULT_TEXT.set(button, button.textContent.trim());
+  }
+
+  function setButtonBusy(button, busy=true, label='Working…') {
+    if (!button) return;
+    rememberText(button);
+    button.classList.toggle('is-busy', busy);
+    button.disabled = busy;
+    button.setAttribute('aria-busy', busy ? 'true' : 'false');
+    button.textContent = busy ? label : DEFAULT_TEXT.get(button);
+  }
+
+  function markButtonResult(button, outcome='active', message='Done') {
+    if (!button) return;
+    const failed = ['failed', 'unsupported'].includes(outcome);
+    button.classList.remove('is-busy');
+    button.classList.add(failed ? 'is-error' : 'is-success');
+    button.disabled = false;
+    button.setAttribute('aria-busy', 'false');
+    button.textContent = failed ? (outcome === 'unsupported' ? 'Unsupported' : 'Failed') : outcome === 'scheduled' ? 'Scheduled' : outcome === 'verified' ? 'Verified' : 'Done';
+    toast(message, outcome);
+    setTimeout(() => {
+      button.classList.remove('is-success', 'is-error');
+      button.textContent = DEFAULT_TEXT.get(button) || button.textContent;
+    }, failed ? 2600 : 1700);
+  }
+
+  function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value ?? '--';
+  }
+
+  function showAuth(message='Enter the Bothy Settings administrator PIN.') {
+    authenticated = false;
+    csrfToken = '';
+    document.body.classList.add('settings-locked');
+    const overlay = $('settingsAuthOverlay');
+    if (overlay) overlay.hidden = false;
+    setText('settingsAuthError', message);
+    setText('authState', 'Controls locked');
+    setText('authDetail', 'Remote PIN required');
+    setText('authSidebarState', 'Controls locked');
+    setTimeout(() => $('settingsPin')?.focus(), 40);
+  }
+
+  function hideAuth(auth) {
+    authenticated = true;
+    csrfToken = String(auth.csrf_token || '');
+    document.body.classList.remove('settings-locked');
+    const overlay = $('settingsAuthOverlay');
+    if (overlay) overlay.hidden = true;
+    const local = Boolean(auth.local_client);
+    setText('authState', local ? 'Local kiosk paired' : 'Remote session unlocked');
+    setText('authDetail', local ? 'Loopback client · no PIN prompt' : 'Signed session · CSRF protected');
+    setText('authSidebarState', local ? 'Local protected controls' : 'Remote protected controls');
+    if ($('lockSettings')) $('lockSettings').hidden = local;
+    if ($('settingsPin')) $('settingsPin').value = '';
+    setText('settingsAuthError', '');
+  }
+
+  async function request(path, options={}) {
+    const headers = new Headers(options.headers || {});
+    const method = String(options.method || 'GET').toUpperCase();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken && path !== '/auth/login') {
+      headers.set('X-Bothy-CSRF', csrfToken);
+    }
+    const response = await fetch(API + path, {
+      ...options,
+      method,
+      headers,
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+    const text = await response.text();
+    let data;
+    try { data = text ? JSON.parse(text) : {}; }
+    catch (_) { data = {ok: response.ok, error: text || `HTTP ${response.status}`}; }
+    if (response.status === 401 && path !== '/auth/login') {
+      showAuth(data.message || data.error || 'Settings session expired.');
+    }
+    if (!response.ok || data.ok === false) {
+      const error = new Error(data.error || data.message || `HTTP ${response.status}`);
+      error.status = response.status;
+      error.outcome = data.outcome || 'failed';
+      error.payload = data;
+      throw error;
+    }
+    return data;
+  }
+
+  async function ensureAuth() {
+    try {
+      const auth = await request('/auth/status');
+      hideAuth(auth);
+      return true;
+    } catch (error) {
+      if (error.status !== 401) showAuth(`Settings protection check failed: ${error.message}`);
+      return false;
+    }
+  }
+
+  async function login(event) {
+    event.preventDefault();
+    const button = $('settingsUnlock');
+    setButtonBusy(button, true, 'Unlocking…');
+    setText('settingsAuthError', '');
+    try {
+      const auth = await request('/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({pin: $('settingsPin')?.value || ''}),
+      });
+      hideAuth(auth);
+      markButtonResult(button, 'active', 'Settings controls unlocked.');
+      await refresh(false);
+    } catch (error) {
+      setText('settingsAuthError', error.message);
+      markButtonResult(button, 'failed', error.message);
+      $('settingsPin')?.select();
+    }
+  }
+
+  async function logout() {
+    const button = $('lockSettings');
+    setButtonBusy(button, true, 'Locking…');
+    try {
+      await request('/auth/logout', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    } catch (_) {
+      // The local browser may be immediately auto-paired again; clear local state regardless.
+    }
+    showAuth('Settings controls were locked. Enter the administrator PIN to continue.');
+    if (button) setButtonBusy(button, false);
+  }
+
+  async function changeLanPin(event) {
+    event.preventDefault();
+    const button = $('settingsPinChange');
+    const currentPin = $('settingsCurrentPin')?.value || '';
+    const newPin = $('settingsNewPin')?.value || '';
+    const confirmPin = $('settingsConfirmPin')?.value || '';
+    const result = $('settingsPinChangeState');
+    const setResult = (message, state='') => {
+      if (!result) return;
+      result.textContent = message;
+      result.classList.toggle('ok', state === 'ok');
+      result.classList.toggle('error', state === 'error');
+    };
+
+    if (!/^\d{4,16}$/.test(currentPin)) {
+      setResult('Enter the current 4–16 digit PIN.', 'error');
+      $('settingsCurrentPin')?.focus();
+      return;
+    }
+    if (!/^\d{4,16}$/.test(newPin)) {
+      setResult('The new PIN must contain 4–16 digits.', 'error');
+      $('settingsNewPin')?.focus();
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setResult('The two new PIN entries do not match.', 'error');
+      $('settingsConfirmPin')?.focus();
+      return;
+    }
+    if (newPin === currentPin) {
+      setResult('Choose a different PIN.', 'error');
+      $('settingsNewPin')?.focus();
+      return;
+    }
+
+    setButtonBusy(button, true, 'Changing…');
+    setResult('Updating the LAN Settings PIN…');
+    try {
+      const data = await request('/auth/change-pin', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({current_pin:currentPin, new_pin:newPin, confirm_pin:confirmPin}),
+      });
+      csrfToken = String(data.csrf_token || csrfToken);
+      for (const id of ['settingsCurrentPin','settingsNewPin','settingsConfirmPin']) {
+        if ($(id)) $(id).value = '';
+      }
+      const message = data.message || 'LAN Settings PIN changed.';
+      setResult(message, 'ok');
+      log(message, 'completed');
+      markButtonResult(button, 'completed', message);
+    } catch (error) {
+      setResult(error.message, 'error');
+      log(`PIN change: ${error.message}`, 'failed');
+      markButtonResult(button, 'failed', error.message);
+      $('settingsCurrentPin')?.select();
+    }
+  }
+
+  function isActive(service) {
+    return Boolean(service && service.present !== false && String(service.active || '').trim() === 'active');
+  }
+
+  function normalizeProfileButtons() {
+    $$('[data-action="profile"]').forEach(button => {
+      rememberText(button);
+      button.classList.add('profile-btn');
+      button.classList.remove('primary');
+    });
+  }
+
+  function setActiveProfile(mode, drift=false) {
+    normalizeProfileButtons();
+    setText('powerMode', mode || 'manual');
+    const pill = $('powerMode');
+    pill?.classList.toggle('pending', Boolean(drift));
+    $$('[data-action="profile"]').forEach(button => {
+      const active = button.dataset.mode === mode && !drift;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function renderServices(catalog) {
+    const container = $('serviceList');
+    if (!container) return;
+    if (!Array.isArray(catalog) || !catalog.length) {
+      container.innerHTML = '<p class="settings-muted">No service catalog was returned.</p>';
+      return;
+    }
+    container.innerHTML = catalog.map(service => {
+      const active = isActive(service);
+      const present = service.present !== false;
+      const manageable = Boolean(service.manageable && present);
+      const state = present ? (service.active || 'unknown') : 'not installed';
+      const enabled = present ? (service.enabled || 'unknown') : 'missing';
+      const classes = [active ? 'service-active' : 'service-inactive', present ? '' : 'service-missing'].filter(Boolean).join(' ');
+      const button = manageable
+        ? `<button class="cf-btn" data-cd-icon="${active ? 'stop' : 'play'}" data-service="${escapeHtml(service.key)}" data-enable="${active ? '0' : '1'}">${active ? 'Stop' : 'Start'}</button>`
+        : `<button class="cf-btn" disabled title="${service.critical ? 'Protected critical service' : 'Not manageable'}">${service.critical ? 'Protected' : 'Unavailable'}</button>`;
+      return `<div class="service-item ${classes}"><div class="service-copy"><strong>${escapeHtml(service.label || service.key)}</strong><small>${escapeHtml(service.description || '')} · ${escapeHtml(service.unit || '')} · ${escapeHtml(enabled)}</small></div><span class="settings-pill ${active ? 'ok' : 'muted'}">${escapeHtml(state)}</span>${button}</div>`;
+    }).join('');
+  }
+
+  function setCapability(kind, capability) {
+    const available = Boolean(capability?.available);
+    const wrapper = $(`${kind}Capability`);
+    wrapper?.classList.toggle('unsupported', !available);
+    setText(`${kind}Support`, available ? 'supported' : 'unsupported');
+    const pill = $(`${kind}Support`);
+    pill?.classList.toggle('ok', available);
+    pill?.classList.toggle('muted', !available);
+    setText(`${kind}Reason`, available ? (kind === 'brightness' ? `Backlight device: ${capability.device || 'detected'}` : `Method: ${capability.method || 'detected'}`) : (capability?.reason || 'Not supported by this hardware stack.'));
+    const controls = $(`${kind}Controls`);
+    controls?.classList.toggle('settings-controls-disabled', !available);
+    controls?.querySelectorAll('button,input,select').forEach(element => { element.disabled = !available; });
+  }
+
+  function formatTarget(value) {
+    return ({home:'Home', ask:'Ask AI', medical:'Medical', maps:'Maps', kiwix:'Library', mesh:'Mesh', notes:'Notes', tools:'Field Tools', translate:'Translate', media:'Media', vault:'Vault', knowledge:'Knowledge', settings:'Settings'})[value] || value || '--';
+  }
+
+  function renderKiosk(kiosk) {
+    if (!kiosk) return;
+    if ($('kioskTarget') && kiosk.target_key) $('kioskTarget').value = kiosk.target_key;
+    if ($('kioskZoom') && kiosk.zoom) $('kioskZoom').value = kiosk.zoom;
+    setText('kioskState', formatTarget(kiosk.target_key || kiosk.target));
+    setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${Math.round(Number(kiosk.zoom || 0) * 100)}%`);
+    const active = kiosk.active || {};
+    setText('kioskActive', active.running ? `${Math.round(Number(active.zoom || 0) * 100)}% · PID ${active.pid || '--'}` : 'not running');
+    const pending = Boolean(kiosk.restart_required);
+    setText('kioskRestartState', pending ? 'restart required' : active.running ? 'configured = active' : 'saved for next login');
+    $('kioskRestartState')?.classList.toggle('settings-result-scheduled', pending);
+  }
+
+  function renderBackups(backups) {
+    const controllerOk = Boolean(backups && backups.ok !== false);
+    const destinations = backups?.destinations || {};
+    const primary = destinations.primary || {key:'primary'};
+    const external = destinations.external || {key:'external'};
+    // Backup Center v1 owns the dedicated Backup pane. Keep only the compact
+    // Overview summary here so the legacy renderer cannot disable or relabel
+    // the guided USB controls while their controller is refreshing.
+    if (document.querySelector('.settings-backup-pane-v1')) {
+      setText('backupSummary', !controllerOk ? 'status unavailable' : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : 'no backup yet');
+      return;
+    }
+    const select = $('backupDestination');
+    const externalReady = Boolean(controllerOk && external.configured && external.exists && external.writable && (external.independent_device ?? external.separate_filesystem));
+    const externalOption = select?.querySelector('option[value="external"]');
+    if (externalOption) externalOption.disabled = !externalReady;
+    if (select?.value === 'external' && !externalReady) select.value = 'primary';
+    const selectedKey = select?.value || 'primary';
+    const selected = destinations[selectedKey] || (selectedKey === 'external' ? external : primary);
+    const independent = selected.key !== 'external' || Boolean(selected.independent_device ?? selected.separate_filesystem);
+    const ready = Boolean(controllerOk && selected.exists && selected.writable && independent);
+
+    let detail;
+    if (!controllerOk) {
+      detail = `Backup status error: ${backups?.error || 'controller unavailable'}`;
+    } else {
+      detail = selected.path || (selected.key === 'external' ? 'No independent external destination configured' : 'not configured');
+      if (selected.exists) detail += ` · ${selected.free_gb ?? '--'} GB free`;
+      if (selected.key === 'external') detail += independent ? ' · independent device' : ` · ${selected.independence_reason || 'not independent'}`;
+      if (selected.latest) detail += ` · latest ${String(selected.latest).split('/').pop()}${selected.latest_verified ? ' (verified)' : ''}`;
+    }
+    setText('backupDestinationDetail', detail);
+
+    let state = 'unavailable';
+    if (!controllerOk) state = 'status error';
+    else if (ready) state = selected.latest_verified ? 'verified' : 'ready';
+    else if (selected.key === 'external' && !selected.configured) state = 'not configured';
+    setText('backupState', state);
+    const stateNode = $('backupState');
+    stateNode?.classList.toggle('ok', ready);
+    stateNode?.classList.toggle('failed', !ready && state !== 'not configured');
+    stateNode?.classList.toggle('muted', state === 'not configured');
+
+    document.querySelectorAll('[data-action="backup-core"],[data-action="backup-state"]').forEach((button) => {
+      button.disabled = !ready;
+      button.setAttribute('aria-disabled', String(!ready));
+      button.title = ready ? '' : detail;
+    });
+    const verifyButton = document.querySelector('[data-action="verify-backup"]');
+    if (verifyButton) {
+      const canVerify = Boolean(ready && selected.latest);
+      verifyButton.disabled = !canVerify;
+      verifyButton.setAttribute('aria-disabled', String(!canVerify));
+      verifyButton.title = canVerify ? '' : ready ? 'No backup archive is available to verify.' : detail;
+    }
+    setText('backupSummary', !controllerOk ? 'status unavailable' : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : 'no backup yet');
+  }
+
+  function relativeTime(value) {
+    if (!value) return '--';
+    const stamp = new Date(value);
+    if (Number.isNaN(stamp.getTime())) return String(value);
+    const seconds = Math.max(0, Math.round((Date.now() - stamp.getTime()) / 1000));
+    if (seconds < 60) return `${seconds}s ago`;
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 48) return `${hours}h ago`;
+    return `${Math.round(hours / 24)}d ago`;
+  }
+
+  function renderHealthChart(points) {
+    const line = $('healthChartLine');
+    const empty = $('healthChartEmpty');
+    if (!line) return;
+    const usable = (Array.isArray(points) ? points : []).filter(item => Number.isFinite(Number(item?.temperature_c)));
+    if (usable.length < 2) {
+      line.setAttribute('points', '');
+      if (empty) empty.hidden = false;
+      return;
+    }
+    const values = usable.map(item => Number(item.temperature_c));
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const range = Math.max(4, high - low);
+    const xStep = 700 / Math.max(1, usable.length - 1);
+    const coords = usable.map((item, index) => {
+      const x = 10 + index * xStep;
+      const y = 135 - ((Number(item.temperature_c) - low) / range) * 120;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    line.setAttribute('points', coords.join(' '));
+    if (empty) empty.hidden = true;
+  }
+
+  function renderExternalDevices(operations) {
+    const select = $('externalDeviceSelect');
+    if (!select) return;
+    const devices = Array.isArray(operations?.external_devices) ? operations.external_devices : [];
+    const previous = select.value;
+    select.innerHTML = devices.length
+      ? devices.map(device => `<option value="${escapeHtml(device.mountpoint)}">${escapeHtml(device.label || device.mountpoint)} · ${escapeHtml(device.free_gb ?? '--')} GB free${device.configured ? ' · current' : ''}</option>`).join('')
+      : '<option value="">No independent drive detected</option>';
+    if (previous && devices.some(device => device.mountpoint === previous)) select.value = previous;
+    const chosen = devices.find(device => device.mountpoint === select.value) || devices[0];
+    if (chosen && !select.value) select.value = chosen.mountpoint;
+    const detail = chosen
+      ? `${chosen.mountpoint} · ${chosen.filesystem || 'filesystem'} · ${chosen.transport || 'device'} · ${chosen.writable ? 'writable' : 'not writable'} · backups will use ${chosen.recommended_path}`
+      : 'Connect and mount an independent USB drive, then refresh health.';
+    setText('externalDeviceDetail', detail);
+    if ($('externalConfigure')) $('externalConfigure').disabled = !chosen || !chosen.writable || !chosen.independent;
+
+    const configured = operations?.configured_external || {};
+    const ready = Boolean(configured.configured && configured.exists && configured.writable && configured.independent_device);
+    setText('externalBackupState', ready ? 'verified' : configured.configured ? 'attention' : 'not configured');
+    $('externalBackupState')?.classList.toggle('ok', ready);
+    $('externalBackupState')?.classList.toggle('muted', !configured.configured);
+    $('externalBackupState')?.classList.toggle('failed', Boolean(configured.configured && !ready));
+    if ($('externalClear')) $('externalClear').disabled = !configured.configured;
+    const extOption = $('restoreDestination')?.querySelector('option[value="external"]');
+    if (extOption) extOption.disabled = !ready || !configured.latest;
+    if ($('restoreDestination')?.value === 'external' && extOption?.disabled) $('restoreDestination').value = 'primary';
+
+    const drills = Array.isArray(operations?.restore_drills) ? operations.restore_drills : [];
+    const latestDrill = drills.length ? drills[drills.length - 1] : null;
+    setText('restoreDrillState', latestDrill
+      ? `${latestDrill.ok ? 'Passed' : 'Failed'} ${relativeTime(latestDrill.time_utc)} · ${latestDrill.destination || '--'} · ${latestDrill.message || ''}`
+      : 'A restore drill extracts the latest archive into an isolated temporary directory, verifies it, then removes the drill copy.');
+  }
+
+  function formatBytes(value) {
+    const bytes = Number(value || 0);
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+    if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+    if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${Math.round(bytes)} B`;
+  }
+
+  function renderRecovery(operations) {
+    const recovery = operations?.recovery || {};
+    const packages = recovery.packages || {};
+    const rollback = recovery.rollback || {};
+    const manifest = rollback.web_manifest || {};
+    const latestByDestination = recovery.latest || {};
+    const select = $('recoveryDestination');
+    const configured = operations?.configured_external || {};
+    const externalReady = Boolean(configured.configured && configured.exists && configured.writable && configured.independent_device);
+    const externalOption = select?.querySelector('option[value="external"]');
+    if (externalOption) externalOption.disabled = !externalReady;
+    if (select?.value === 'external' && !externalReady) select.value = 'primary';
+    const destination = select?.value || 'primary';
+    const latest = latestByDestination[destination] || {available:false, destination};
+
+    setText('recoveryPackageCount', `${Number(packages.count || 0)} ZIP${Number(packages.count || 0) === 1 ? '' : 's'} · ${formatBytes(packages.total_bytes)}`);
+    setText('recoveryWebRelease', manifest.release || 'manifest unknown');
+    setText('recoveryRollbackCount', `${Array.isArray(rollback.rollback_helpers) ? rollback.rollback_helpers.length : 0} installed`);
+    setText('recoveryKitLatest', latest.available ? `${latest.verified ? 'verified' : 'not verified'} · ${relativeTime(latest.created_utc)}` : 'none');
+    setText('recoveryKitPath', latest.available
+      ? `${latest.filename || String(latest.archive || '').split('/').pop()} · ${formatBytes(latest.size_bytes)} · ${latest.include_state ? 'core + private state' : 'core only'} · ${latest.archive || ''}`
+      : destination === 'external' && !externalReady
+        ? 'Configure an independent external backup drive above before creating a kit there.'
+        : 'No recovery kit has been created for this destination.');
+
+    const state = latest.available ? latest.verified ? 'verified' : 'attention' : 'none';
+    setText('recoveryKitState', state);
+    $('recoveryKitState')?.classList.toggle('ok', state === 'verified');
+    $('recoveryKitState')?.classList.toggle('pending', state === 'attention');
+    $('recoveryKitState')?.classList.toggle('muted', state === 'none');
+    if ($('recoveryCreate')) {
+      $('recoveryCreate').disabled = destination === 'external' && !externalReady;
+      $('recoveryCreate').title = destination === 'external' && !externalReady ? 'Configure an independent external backup destination first.' : '';
+    }
+    if ($('recoveryVerify')) {
+      $('recoveryVerify').disabled = !latest.available;
+      $('recoveryVerify').title = latest.available ? '' : 'No recovery kit is available for this destination.';
+    }
+  }
+
+  function renderAudit(audit) {
+    const valid = Boolean(audit?.valid);
+    setText('auditState', valid ? `${audit?.records || 0} verified` : 'chain error');
+    $('auditState')?.classList.toggle('ok', valid);
+    $('auditState')?.classList.toggle('failed', !valid);
+    const list = $('auditList');
+    if (!list) return;
+    const entries = Array.isArray(audit?.entries) ? audit.entries.slice().reverse().slice(0, 40) : [];
+    if (!entries.length) {
+      list.innerHTML = `<p class="settings-muted">${valid ? 'No protected actions recorded yet.' : escapeHtml(audit?.error || 'Audit chain could not be verified.')}</p>`;
+      return;
+    }
+    list.innerHTML = entries.map(entry => {
+      const outcome = String(entry.outcome || 'completed');
+      const pillClass = ['failed','unsupported'].includes(outcome) ? 'failed' : ['verified','active','completed'].includes(outcome) ? 'ok' : 'muted';
+      return `<div class="settings-audit-item-v7"><span>${escapeHtml(relativeTime(entry.time_utc))}</span><div><strong>${escapeHtml(entry.action || 'action')}</strong><small>${escapeHtml(entry.message || '')} · ${escapeHtml(entry.client || '')}</small></div><span class="settings-pill ${pillClass}">${escapeHtml(outcome)}</span></div>`;
+    }).join('');
+  }
+
+  function renderOperations(payload) {
+    lastOperations = payload;
+    const operations = payload?.operations || {};
+    const latest = operations.latest || {};
+    const summary = operations.summary || {};
+    const tempSummary = summary.temperature_24h || {};
+    const dataDisk = latest.data_disk || {};
+    const smart = latest.smart || {};
+    const services = latest.services || {};
+    const throttleEvents = Number(summary.throttle_events_24h || 0);
+    const attention = operations.ok === false || !latest.time_utc || throttleEvents > 0 || smart.passed === false || Number(services.failed_count || 0) > 0 || (Number.isFinite(Number(dataDisk.free_gb)) && Number(dataDisk.free_gb) < 20);
+    setText('opsOverallState', operations.ok === false ? 'unavailable' : attention ? 'attention' : 'ready');
+    $('opsOverallState')?.classList.toggle('ok', operations.ok !== false && !attention);
+    $('opsOverallState')?.classList.toggle('failed', operations.ok === false);
+    $('opsOverallState')?.classList.toggle('pending', operations.ok !== false && attention);
+    setText('opsLastSnapshot', latest.time_utc ? relativeTime(latest.time_utc) : '--');
+    setText('opsTempNow', Number.isFinite(Number(latest.temperature_c)) ? `${Number(latest.temperature_c).toFixed(1)}°C` : '--');
+    setText('opsTemp24', Number.isFinite(Number(tempSummary.min)) && Number.isFinite(Number(tempSummary.max)) ? `${Number(tempSummary.min).toFixed(1)}–${Number(tempSummary.max).toFixed(1)}°C` : '--');
+    setText('opsThrottle24', `${throttleEvents} / 24 h`);
+    setText('opsStorage', dataDisk.available ? `${dataDisk.free_gb} GB free · ${dataDisk.percent_used}% used` : 'unavailable');
+    setText('opsSmart', smart.available ? smart.passed === true ? `passed${smart.temperature_c ? ` · ${smart.temperature_c}°C` : ''}` : smart.passed === false ? 'attention required' : 'available · unknown result' : (smart.reason || 'not available'));
+    setText('opsServiceFailures', `${Number(services.failed_count || 0)} failed`);
+    const timer = operations.timer || {};
+    const timerLabel = timer.active ? 'active' : timer.installed ? 'inactive' : 'missing';
+    setText('opsTimerState', `timer ${timerLabel}`);
+    setText('opsTimerCompact', timerLabel);
+    renderHealthChart(operations.recent || []);
+    renderExternalDevices(operations);
+    renderRecovery(operations);
+
+    const diagnostics = operations.latest_diagnostics || {};
+    setText('diagnosticsState', diagnostics.available ? 'ready' : 'none');
+    $('diagnosticsState')?.classList.toggle('ok', Boolean(diagnostics.available));
+    setText('diagnosticsDetail', diagnostics.available ? `${diagnostics.filename} · ${Math.max(1, Math.round(Number(diagnostics.size_bytes || 0) / 1024))} KB · ${relativeTime(diagnostics.created_utc)}` : 'No diagnostics bundle has been created.');
+    if ($('diagnosticsDownload')) $('diagnosticsDownload').disabled = !diagnostics.available;
+
+    const previous = String(payload?.previous_profile || '');
+    setText('previousProfileName', previous || 'none recorded');
+    setText('previousProfileState', previous || 'none');
+    $('previousProfileState')?.classList.toggle('ok', Boolean(previous));
+    if ($('previousProfileBtn')) $('previousProfileBtn').disabled = !previous;
+    renderAudit(payload?.audit || {});
+  }
+
+  async function refreshOperations(showFeedback=false) {
+    const button = showFeedback ? $('opsRefresh') : null;
+    if (button) setButtonBusy(button, true, 'Refreshing…');
+    try {
+      const payload = await request('/operations');
+      renderOperations(payload);
+      if (button) markButtonResult(button, 'active', 'Operations status refreshed.');
+      return payload;
+    } catch (error) {
+      setText('opsOverallState', 'unavailable');
+      $('opsOverallState')?.classList.add('failed');
+      if (button) markButtonResult(button, error.outcome || 'failed', error.message);
+      log(`Operations status: ${error.message}`, error.outcome || 'failed');
+      return null;
+    }
+  }
+
+  function renderStatus(status) {
+    lastStatus = status;
+    setText('statusHost', status.primary_ip || status.hostname || location.hostname);
+    setText('statusTemp', status.temp_display || '--.-°C');
+    setText('statusThrottle', status.throttle_short || '--');
+    setText('statusCpu', status.cpu ? `${status.cpu.current_mhz || '--'} / ${status.cpu.max_mhz || '--'} MHz` : '--');
+    setText('statusDisk', status.data_disk ? `${status.data_disk.percent || '--'} used` : '--');
+    setText('apiVersion', `v${status.api_version || '--'}`);
+    const last = status.last_action;
+    setText('lastAction', last ? `${last.action || 'action'} · ${last.outcome || '--'}` : 'none');
+
+    const power = status.power || {};
+    const inferred = power.inferred_profile || status.power_mode || 'manual';
+    setActiveProfile(inferred, Boolean(power.drift));
+    setText('powerDrift', power.drift ? `selected ${power.selected_profile || '--'} / actual ${inferred}` : 'none');
+    const driftReasons = Array.isArray(power.drift_reasons) ? power.drift_reasons.filter(Boolean) : [];
+    setText('powerVerification', power.ok === false
+      ? (power.error || 'Power status unavailable')
+      : power.drift
+        ? `Profile drift: ${driftReasons.slice(0, 3).join('; ') || 'the selected service/CPU plan no longer matches runtime state.'}`
+        : `Verified profile: ${power.selected_profile || inferred}.`);
+    $('powerVerification')?.classList.toggle('warn', Boolean(power.drift || power.ok === false));
+    $('powerVerification')?.classList.toggle('ok', Boolean(power.ok !== false && !power.drift));
+
+    const radios = status.radios || {};
+    setText('wifiState', radios.wifi?.present === false ? 'not detected' : radios.wifi?.blocked ? 'wifi off' : 'wifi on');
+    setText('wifiDetail', radios.wifi?.present === false ? 'missing' : radios.wifi?.blocked ? 'blocked' : 'unblocked');
+    setText('btDetail', radios.bluetooth?.present === false ? 'missing' : radios.bluetooth?.blocked ? 'blocked' : 'unblocked');
+    const wifiButton = document.querySelector('[data-action="wifi-toggle"]');
+    const bluetoothButton = document.querySelector('[data-action="bluetooth-toggle"]');
+    if (wifiButton) {
+      wifiButton.disabled = radios.wifi?.present === false;
+      wifiButton.title = radios.wifi?.present === false ? 'No Wi-Fi radio was detected.' : '';
+    }
+    if (bluetoothButton) {
+      bluetoothButton.disabled = radios.bluetooth?.present === false;
+      bluetoothButton.title = radios.bluetooth?.present === false ? 'No Bluetooth radio was detected.' : '';
+    }
+
+    const display = status.display || {};
+    setCapability('brightness', display.brightness || status.brightness || {});
+    setCapability('screen', display.screen_power || {});
+    const brightness = display.brightness || status.brightness || {};
+    if (brightness.available && Number.isFinite(Number(brightness.percent))) {
+      $('brightnessRange').value = brightness.percent;
+      setText('brightnessValue', `${brightness.percent}%`);
+    } else {
+      setText('brightnessValue', 'n/a');
+    }
+
+    renderKiosk(status.kiosk);
+    renderServices(status.service_catalog || Object.values(status.services || {}));
+    renderBackups(status.backups || {});
+    setText('controlPlaneState', 'protected');
+  }
+
+  async function refresh(showFeedback=false) {
+    if (!authenticated) return;
+    const button = showFeedback ? $('refreshAll') : null;
+    if (button) setButtonBusy(button, true, 'Refreshing…');
+    try {
+      const status = await request('/status');
+      renderStatus(status);
+      await refreshOperations(false);
+      if (showFeedback) {
+        log('Status refreshed.', 'active');
+        markButtonResult(button, 'active', 'Status refreshed.');
+      }
+    } catch (error) {
+      if (error.status !== 401) {
+        log(`Status error: ${error.message}`, error.outcome || 'failed');
+        if (button) markButtonResult(button, error.outcome || 'failed', error.message);
+        setText('controlPlaneState', 'error');
+      }
+    }
+  }
+
+  function actionBusyLabel(action, payload) {
+    if (action === 'profile') return `Applying ${payload.mode || ''}…`;
+    if (action === 'service') return payload.enable ? 'Starting…' : 'Stopping…';
+    if (action === 'radio') return 'Switching…';
+    if (action === 'kiosk') return 'Saving…';
+    if (action === 'backup') return 'Backing up…';
+    if (action === 'verify-backup' || action === 'restore-drill') return 'Verifying…';
+    if (action === 'health-snapshot') return 'Recording…';
+    if (action === 'set-external-backup') return 'Configuring…';
+    if (action === 'clear-external-backup') return 'Clearing…';
+    if (action === 'diagnostics') return 'Collecting…';
+    if (action === 'recovery-kit') return 'Building kit…';
+    if (action === 'verify-recovery-kit') return 'Verifying kit…';
+    if (action === 'previous-profile') return 'Restoring…';
+    if (action.includes('restart')) return 'Restarting…';
+    if (action.includes('refresh')) return 'Refreshing…';
+    return 'Working…';
+  }
+
+  async function act(action, payload={}, button=null) {
+    if (button) setButtonBusy(button, true, actionBusyLabel(action, payload));
+    try {
+      log(`Running ${action}${payload.mode ? ` (${payload.mode})` : ''}…`, 'scheduled');
+      const data = await request('/action', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action, ...payload}),
+      });
+      const outcome = data.outcome || 'active';
+      const message = data.message || `${action} completed.`;
+      log(message, outcome);
+      if (button) markButtonResult(button, outcome, message);
+      if (action !== 'reboot' && action !== 'shutdown') await refresh(false);
+      if (['health-snapshot','set-external-backup','clear-external-backup','restore-drill','diagnostics','recovery-kit','verify-recovery-kit','previous-profile'].includes(action)) await refreshOperations(false);
+      return data;
+    } catch (error) {
+      const outcome = error.outcome || (error.status === 409 ? 'unsupported' : 'failed');
+      log(`${action}: ${error.message}`, outcome);
+      if (button) markButtonResult(button, outcome, error.message);
+      if (error.status !== 401) await refresh(false).catch(() => {});
+      return null;
+    }
+  }
+
+  function selectedBackupDestination() {
+    return $('backupDestination')?.value || 'primary';
+  }
+
+  function wireEvents() {
+    $('settingsAuthForm')?.addEventListener('submit', login);
+    $('settingsPinChangeForm')?.addEventListener('submit', changeLanPin);
+    $('lockSettings')?.addEventListener('click', logout);
+    $('refreshAll')?.addEventListener('click', () => refresh(true));
+    $('openHome')?.addEventListener('click', () => { location.href = '/'; });
+    $('brightnessRange')?.addEventListener('input', () => setText('brightnessValue', `${$('brightnessRange').value}%`));
+    $('brightnessApply')?.addEventListener('click', event => act('brightness', {percent:Number($('brightnessRange').value)}, event.currentTarget));
+    $('kioskApply')?.addEventListener('click', event => act('kiosk', {target:$('kioskTarget').value, zoom:$('kioskZoom').value}, event.currentTarget));
+    $('backupDestination')?.addEventListener('change', () => renderBackups(lastStatus?.backups || {}));
+    $('rebootBtn')?.addEventListener('click', event => {
+      if (confirm('Reboot the Raspberry Pi in about three seconds?')) act('reboot', {}, event.currentTarget);
+    });
+    $('shutdownBtn')?.addEventListener('click', event => {
+      if (confirm('Shutdown the Raspberry Pi? Physical access will be required to power it on again.')) act('shutdown', {}, event.currentTarget);
+    });
+    $('opsRefresh')?.addEventListener('click', () => refreshOperations(true));
+    $('externalDeviceSelect')?.addEventListener('change', () => renderExternalDevices(lastOperations?.operations || {}));
+    $('externalConfigure')?.addEventListener('click', async event => {
+      const mountpoint = $('externalDeviceSelect')?.value || '';
+      if (!mountpoint) return toast('No independent external drive is selected.', 'failed');
+      if (confirm(`Use ${mountpoint}/bothy-backups as the external backup destination? Existing files on the drive will not be removed.`)) {
+        await act('set-external-backup', {mountpoint}, event.currentTarget);
+      }
+    });
+    $('externalClear')?.addEventListener('click', async event => {
+      if (confirm('Clear the configured external backup destination? Existing backup files will remain on the drive.')) {
+        await act('clear-external-backup', {}, event.currentTarget);
+      }
+    });
+    $('restoreDrill')?.addEventListener('click', async event => {
+      const destination = $('restoreDestination')?.value || 'primary';
+      if (confirm(`Run a non-destructive restore drill using the latest ${destination} backup? This can take several minutes and use temporary disk space.`)) {
+        await act('restore-drill', {destination}, event.currentTarget);
+      }
+    });
+    $('diagnosticsCreate')?.addEventListener('click', async event => {
+      const data = await act('diagnostics', {}, event.currentTarget);
+      if (data?.details?.download_url && $('diagnosticsDownload')) $('diagnosticsDownload').disabled = false;
+    });
+    $('diagnosticsDownload')?.addEventListener('click', () => { location.href = `${API}/diagnostics/latest`; });
+    $('recoveryDestination')?.addEventListener('change', () => renderRecovery(lastOperations?.operations || {}));
+    $('recoveryCreate')?.addEventListener('click', async event => {
+      const destination = $('recoveryDestination')?.value || 'primary';
+      const includeState = Boolean($('recoveryIncludeState')?.checked);
+      const privacy = includeState
+        ? ' This will include a private state backup containing browser-local notes and application state.'
+        : '';
+      const locationNote = destination === 'external'
+        ? 'The kit will be written to the configured independent drive.'
+        : 'The kit will be written to the primary Bothy backup disk, so copy it off the Pi afterward.';
+      if (confirm(`Create a verified ${includeState ? 'core + state' : 'core-only'} recovery kit? ${locationNote}${privacy} The kit is not independently encrypted.`)) {
+        await act('recovery-kit', {destination, include_state:includeState}, event.currentTarget);
+      }
+    });
+    $('recoveryVerify')?.addEventListener('click', async event => {
+      const destination = $('recoveryDestination')?.value || 'primary';
+      await act('verify-recovery-kit', {destination}, event.currentTarget);
+    });
+    $('previousProfileBtn')?.addEventListener('click', async event => {
+      const mode = lastOperations?.previous_profile || '';
+      if (mode && confirm(`Return to the previous verified power profile: ${mode}?`)) await act('previous-profile', {mode}, event.currentTarget);
+    });
+    $('clearLog')?.addEventListener('click', () => { if (logEl) logEl.textContent = 'Ready.'; toast('Log cleared.', 'active'); });
+
+    document.addEventListener('click', event => {
+      const serviceButton = event.target.closest('[data-service]');
+      if (serviceButton) {
+        act('service', {service:serviceButton.dataset.service, enable:serviceButton.dataset.enable === '1'}, serviceButton);
+        return;
+      }
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === 'profile') act('profile', {mode:button.dataset.mode}, button);
+      else if (action === 'wifi-toggle') act('radio', {radio:'wifi', blocked:!Boolean(lastStatus?.radios?.wifi?.blocked)}, button);
+      else if (action === 'bluetooth-toggle') act('radio', {radio:'bluetooth', blocked:!Boolean(lastStatus?.radios?.bluetooth?.blocked)}, button);
+      else if (action === 'screen-off') act('screen', {state:'off'}, button);
+      else if (action === 'screen-on') act('screen', {state:'on'}, button);
+      else if (action === 'refresh-kiwix') act('refresh-kiwix', {}, button);
+      else if (action === 'restart-web') act('restart-web', {}, button);
+      else if (action === 'restart-mesh') act('restart-mesh', {}, button);
+      else if (action === 'backup-core') act('backup', {mode:'core', destination:selectedBackupDestination()}, button);
+      else if (action === 'backup-state') {
+        if (confirm('State backup may contain private local notes and application state. Continue?')) act('backup', {mode:'state', destination:selectedBackupDestination()}, button);
+      }
+      else if (action === 'verify-backup') act('verify-backup', {destination:selectedBackupDestination()}, button);
+      else if (action === 'health-snapshot') act('health-snapshot', {}, button);
+    });
+  }
+
+  async function boot() {
+    normalizeProfileButtons();
+    wireEvents();
+    const ok = await ensureAuth();
+    if (ok) await refresh(false);
+    refreshTimer = setInterval(() => { if (!document.hidden && authenticated) refresh(false); }, 20000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && authenticated) refresh(false); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+  else boot();
+})();

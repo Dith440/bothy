@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+import argparse, json, os, pathlib, sys
+sys.path.insert(0, '/usr/local/lib/bothy')
+from maintainability_lib import (
+    activate_stage, atomic_exchange_supported, inventory_releases, list_stages,
+    load_config, register_release, rollback_managed_release, safe_id, stage_release,
+    validate_release_manifest,
+)
+
+
+def print_json(data):
+    print(json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog='bothy-release', description='Bothy staged and atomic release manager')
+    parser.add_argument('--config', default='/etc/bothy-maintainability.json')
+    sub = parser.add_subparsers(dest='command', required=True)
+
+    p = sub.add_parser('doctor', help='check release-manager capability')
+    p.add_argument('--json', action='store_true')
+    p = sub.add_parser('inventory', help='show managed releases, rollback points and release ZIPs')
+    p.add_argument('--json', action='store_true')
+    p = sub.add_parser('list', help='show staged releases')
+    p.add_argument('--json', action='store_true')
+    p = sub.add_parser('validate', help='validate a standardized release bundle without changing the system')
+    p.add_argument('bundle')
+    p = sub.add_parser('stage', help='stage and audit a standardized release bundle')
+    p.add_argument('bundle')
+    p = sub.add_parser('activate', help='atomically activate a staged release')
+    p.add_argument('stage_id')
+    p = sub.add_parser('rollback', help='roll back a managed staged release')
+    p.add_argument('stage_id')
+    p = sub.add_parser('register', help='register a release manifest already installed by a legacy installer')
+    p.add_argument('manifest')
+    p = sub.add_parser('init', help='create a future-release template directory')
+    p.add_argument('directory')
+    p.add_argument('--id', required=True)
+    p.add_argument('--version', default='1.0.0')
+
+    args = parser.parse_args()
+    cfg = load_config(pathlib.Path(args.config))
+    if args.command == 'doctor':
+        data = {
+            'ok': atomic_exchange_supported(pathlib.Path(cfg['staging_root'])),
+            'atomic_exchange': atomic_exchange_supported(pathlib.Path(cfg['staging_root'])),
+            'web_root': cfg['web_root'],
+            'staging_root': cfg['staging_root'],
+            'release_root': cfg['release_root'],
+            'same_filesystem': pathlib.Path(cfg['web_root']).stat().st_dev == pathlib.Path(cfg['staging_root']).stat().st_dev,
+        }
+        if args.json: print_json(data)
+        else:
+            for k,v in data.items(): print(f'{k}: {v}')
+        return 0 if data['ok'] and data['same_filesystem'] else 1
+    if args.command == 'inventory':
+        data = inventory_releases(cfg)
+        print_json(data) if args.json else print_json(data)
+        return 0
+    if args.command == 'list':
+        data = list_stages(cfg)
+        print_json(data) if args.json else print_json(data)
+        return 0
+    if args.command == 'validate':
+        # Staging performs all bundle validation and a candidate-tree audit; remove stage afterward.
+        data = stage_release(cfg, pathlib.Path(args.bundle))
+        stage_dir = pathlib.Path(cfg['staging_root']) / data['stage_id']
+        import shutil
+        shutil.rmtree(stage_dir)
+        print_json({'ok': True, 'validated': args.bundle, 'audit': data['audit']})
+        return 0
+    if args.command == 'stage':
+        data = stage_release(cfg, pathlib.Path(args.bundle)); print_json(data); return 0
+    if args.command == 'activate':
+        data = activate_stage(cfg, args.stage_id); print_json(data); return 0
+    if args.command == 'rollback':
+        data = rollback_managed_release(cfg, args.stage_id); print_json(data); return 0
+    if args.command == 'register':
+        manifest = json.loads(pathlib.Path(args.manifest).read_text(encoding='utf-8'))
+        validate_release_manifest(manifest)
+        data = register_release(cfg, manifest); print_json(data); return 0
+    if args.command == 'init':
+        target = pathlib.Path(args.directory)
+        if target.exists() and any(target.iterdir()):
+            raise ValueError('target directory is not empty')
+        target.mkdir(parents=True, exist_ok=True)
+        (target / 'payload/var/www/html').mkdir(parents=True, exist_ok=True)
+        manifest = {
+            'schema': 1,
+            'id': safe_id(args.id),
+            'version': args.version,
+            'title': safe_id(args.id).replace('-', ' ').title(),
+            'description': '',
+            'requires': {'commands': [], 'paths': [], 'releases': []},
+            'provides': [],
+            'conflicts': [],
+            'services': {'daemon_reload': False, 'restart': []},
+            'checks': {'routes': ['/']},
+        }
+        (target / 'bothy-release.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        (target / 'README.md').write_text('# Bothy release\n\nAdd files below `payload/`, then generate `SHA256SUMS`.\n')
+        print(target)
+        return 0
+    return 1
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        raise SystemExit(130)
+    except Exception as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        raise SystemExit(1)

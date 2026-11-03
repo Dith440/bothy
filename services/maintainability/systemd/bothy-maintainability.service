@@ -1,0 +1,27 @@
+[Unit]
+Description=Bothy maintainability and release inventory API
+After=network.target nginx.service
+Wants=nginx.service
+
+[Service]
+Type=simple
+User=user
+Group=user
+ExecStart=/usr/local/libexec/bothy-maintainability-server --config /etc/bothy-maintainability.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/bothy-maintainability /var/cache/bothy-maintainability /var/www/html/system/data
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

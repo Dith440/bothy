@@ -1,0 +1,3 @@
+#!/bin/sh
+/usr/local/bin/bothy-kiosk \
+  >/home/user/.local/state/bothy-kiosk-autostart.log 2>&1 &

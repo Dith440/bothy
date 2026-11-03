@@ -1,0 +1,70 @@
+/* BOTHY_RELEASE4B_TRANSLATOR_RELIABILITY_V1 */
+.tr-translate-actions,
+.tr-history-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tr-cancel-button{
+  min-width:116px;
+  border-color:rgba(255,107,120,.55);
+  color:#ff8c96;
+}
+.tr-cancel-button:hover,
+.tr-cancel-button:focus-visible{
+  border-color:#ff8c96;
+}
+.tr-cancel-button[disabled]{
+  opacity:.65;
+  cursor:wait;
+}
+.tr-history-scope{
+  margin:10px 0 0;
+  color:var(--cf-muted,#8cb8b2);
+  font-size:.78rem;
+  line-height:1.45;
+}
+.tr-pack-row{
+  align-items:start;
+}
+.tr-pack-meta{
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin-top:3px;
+  color:var(--cf-muted,#8cb8b2);
+  font-size:.72rem;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.tr-pack-meta code{
+  font:inherit;
+  color:inherit;
+}
+.tr-pack-memory{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.tr-pack-memory::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:currentColor;
+  opacity:.65;
+}
+@media(max-width:760px){
+  .tr-action-row{align-items:stretch}
+  .tr-translate-actions{width:100%}
+  .tr-translate-actions .tr-button{flex:1 1 140px}
+  .tr-panel-head{align-items:flex-start}
+  .tr-history-actions{justify-content:flex-start}
+}
+@media(max-height:650px){
+  .tr-history-scope{margin-top:6px}
+  .tr-translate-actions{gap:6px}
+}

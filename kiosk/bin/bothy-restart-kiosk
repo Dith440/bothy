@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# BOTHY_GAMING_KIOSK_HANDOFF_FIX_V1
+# BOTHY_SETTINGS_CONTROL_PLANE_V2
+# Restart only the Chromium kiosk inside the existing Labwc/Wayland session.
+set -euo pipefail
+umask 077
+
+DELAY="2.0"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --delay)
+      [ "$#" -ge 2 ] || { echo 'Missing value for --delay' >&2; exit 2; }
+      DELAY="$2"; shift 2 ;;
+    --help|-h)
+      cat <<'USAGE'
+Usage: bothy-restart-kiosk [--delay SECONDS]
+
+Restarts only the Bothy Chromium kiosk in the active Labwc/Wayland session.
+Must be run as root; normally invoked by bothy-settings-api.
+USAGE
+      exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+[[ "$DELAY" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo 'Invalid delay' >&2; exit 2; }
+[ "$(id -u)" -eq 0 ] || { echo 'Must be run as root.' >&2; exit 1; }
+
+USER_NAME="${BOTHY_USER:-user}"
+USER_HOME="${BOTHY_HOME:-$(getent passwd "$USER_NAME" | cut -d: -f6)}"
+[ -n "$USER_HOME" ] || { echo "No home directory for $USER_NAME" >&2; exit 1; }
+USER_UID="$(id -u "$USER_NAME")"
+USER_GID="$(id -g "$USER_NAME")"
+USER_GROUP="$(id -gn "$USER_NAME")"
+RUNTIME_DIR="/run/user/$USER_UID"
+PROFILE="$USER_HOME/.config/bothy-kiosk/chromium-profile"
+LOG_DIR="$USER_HOME/.cache/bothy-kiosk"
+LOG_FILE="$LOG_DIR/restart.log"
+LOCK_FILE="/run/lock/bothy-kiosk-restart.lock"
+
+install -d -m 0700 -o "$USER_UID" -g "$USER_GID" "$LOG_DIR"
+touch "$LOG_FILE"
+chown "$USER_UID:$USER_GID" "$LOG_FILE"
+chmod 0600 "$LOG_FILE"
+
+log() {
+  printf '%s  %s\n' "$(date --iso-8601=seconds)" "$*" >> "$LOG_FILE"
+}
+
+recover_display_session() {
+  log 'Direct kiosk relaunch failed; restarting LightDM as the recovery path.'
+  if systemctl restart lightdm; then
+    log 'LightDM restart requested successfully. Autologin should relaunch the kiosk.'
+    exit 0
+  fi
+  log 'LightDM recovery also failed. Use SSH and run: sudo systemctl restart lightdm'
+  exit 1
+}
+
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  log 'A kiosk restart is already in progress; ignoring duplicate request.'
+  exit 0
+fi
+
+sleep "$DELAY"
+
+if /usr/bin/systemctl is-active --quiet bothy-gaming-session.service 2>/dev/null; then
+  log 'Gaming Mode owns the display; ignoring this kiosk restart request. The persistent kiosk supervisor will restore Chromium after the emulator exits.'
+  exit 0
+fi
+
+[ -d "$RUNTIME_DIR" ] || { log "No runtime directory: $RUNTIME_DIR"; exit 1; }
+WAYLAND_DISPLAY=""
+for candidate in "$RUNTIME_DIR"/wayland-*; do
+  [ -S "$candidate" ] || continue
+  WAYLAND_DISPLAY="${candidate##*/}"
+  break
+done
+[ -n "$WAYLAND_DISPLAY" ] || { log 'No active Wayland socket found.'; exit 1; }
+
+LABWC_PID="$(pgrep -u "$USER_UID" -x labwc | head -n 1 || true)"
+read_session_env() {
+  local key="$1" entry
+  [ -n "$LABWC_PID" ] && [ -r "/proc/$LABWC_PID/environ" ] || return 1
+  while IFS= read -r -d '' entry; do
+    case "$entry" in
+      "$key="*) printf '%s' "${entry#*=}"; return 0 ;;
+    esac
+  done < "/proc/$LABWC_PID/environ"
+  return 1
+}
+
+DISPLAY_VALUE="$(read_session_env DISPLAY || true)"
+DBUS_VALUE="$(read_session_env DBUS_SESSION_BUS_ADDRESS || true)"
+XAUTHORITY_VALUE="$(read_session_env XAUTHORITY || true)"
+LANG_VALUE="$(read_session_env LANG || true)"
+[ -n "$DISPLAY_VALUE" ] || DISPLAY_VALUE=":0"
+[ -n "$DBUS_VALUE" ] || DBUS_VALUE="unix:path=$RUNTIME_DIR/bus"
+[ -n "$LANG_VALUE" ] || LANG_VALUE="C.UTF-8"
+
+kiosk_pids() {
+  local proc pid owner cmdline
+  for proc in /proc/[0-9]*; do
+    [ -r "$proc/cmdline" ] || continue
+    pid="${proc##*/}"
+    owner="$(stat -c '%u' "$proc" 2>/dev/null || true)"
+    [ "$owner" = "$USER_UID" ] || continue
+    cmdline="$(tr '\0' '\n' < "$proc/cmdline" 2>/dev/null || true)"
+    grep -Fxq -- "--user-data-dir=$PROFILE" <<< "$cmdline" || continue
+    printf '%s\n' "$pid"
+  done
+}
+
+kiosk_main_pid() {
+  local pid cmdline first=""
+  while IFS= read -r pid; do
+    [ -n "$pid" ] || continue
+    [ -n "$first" ] || first="$pid"
+    cmdline="$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null || true)"
+    if grep -Fxq -- '--kiosk' <<< "$cmdline" && grep -q '^--force-device-scale-factor=' <<< "$cmdline"; then
+      printf '%s\n' "$pid"
+      return 0
+    fi
+  done < <(kiosk_pids)
+  [ -n "$first" ] && printf '%s\n' "$first"
+}
+
+mapfile -t OLD_PIDS < <(kiosk_pids)
+if [ "${#OLD_PIDS[@]}" -gt 0 ]; then
+  log "Stopping kiosk processes: ${OLD_PIDS[*]}"
+  kill -TERM "${OLD_PIDS[@]}" 2>/dev/null || true
+  for _attempt in $(seq 1 80); do
+    mapfile -t REMAINING < <(kiosk_pids)
+    [ "${#REMAINING[@]}" -eq 0 ] && break
+    sleep 0.10
+  done
+  mapfile -t REMAINING < <(kiosk_pids)
+  if [ "${#REMAINING[@]}" -gt 0 ]; then
+    log "Force-stopping remaining kiosk processes: ${REMAINING[*]}"
+    kill -KILL "${REMAINING[@]}" 2>/dev/null || true
+    sleep 0.25
+  fi
+else
+  log 'No existing kiosk process found; starting a new one.'
+fi
+
+# Remove Chromium singleton files only after every process using this dedicated
+# kiosk profile has stopped.
+rm -f -- "$PROFILE/SingletonLock" "$PROFILE/SingletonSocket" "$PROFILE/SingletonCookie"
+
+UNIT="bothy-kiosk-relaunch-$(date +%s)-$$"
+RUN=(
+  systemd-run
+  --quiet
+  --collect
+  --service-type=exec
+  --unit="$UNIT"
+  --description='Bothy Chromium kiosk relaunch'
+  --uid="$USER_NAME"
+  --gid="$USER_GROUP"
+  --working-directory="$USER_HOME"
+  --property=KillMode=mixed
+  --property=TimeoutStopSec=10s
+  --setenv="HOME=$USER_HOME"
+  --setenv="USER=$USER_NAME"
+  --setenv="LOGNAME=$USER_NAME"
+  --setenv="XDG_RUNTIME_DIR=$RUNTIME_DIR"
+  --setenv="WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
+  --setenv="DISPLAY=$DISPLAY_VALUE"
+  --setenv="DBUS_SESSION_BUS_ADDRESS=$DBUS_VALUE"
+  --setenv='XDG_SESSION_TYPE=wayland'
+  --setenv='XDG_CURRENT_DESKTOP=labwc'
+  --setenv='XDG_SESSION_DESKTOP=labwc'
+  --setenv='DESKTOP_SESSION=labwc-pi'
+  --setenv="LANG=$LANG_VALUE"
+  --setenv='PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+)
+if [ -n "$XAUTHORITY_VALUE" ]; then
+  RUN+=(--setenv="XAUTHORITY=$XAUTHORITY_VALUE")
+fi
+RUN+=(/usr/local/bin/bothy-kiosk)
+
+log "Starting kiosk in transient unit $UNIT on $WAYLAND_DISPLAY."
+if ! "${RUN[@]}"; then
+  log "systemd-run failed for $UNIT."
+  recover_display_session
+fi
+
+NEW_PID=""
+for _attempt in $(seq 1 150); do
+  NEW_PID="$(kiosk_main_pid || true)"
+  if [ -n "$NEW_PID" ]; then
+    break
+  fi
+  sleep 0.10
+done
+
+if [ -z "$NEW_PID" ]; then
+  log "Kiosk did not appear after restart. Inspect: journalctl -u $UNIT"
+  recover_display_session
+fi
+
+ACTIVE_ZOOM="$(tr '\0' '\n' < "/proc/$NEW_PID/cmdline" | sed -n 's/^--force-device-scale-factor=//p' | head -n 1)"
+log "Kiosk restarted successfully: pid=$NEW_PID zoom=${ACTIVE_ZOOM:-unknown} unit=$UNIT"

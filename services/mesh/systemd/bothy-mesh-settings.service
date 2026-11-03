@@ -1,0 +1,22 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Bothy Mesh Settings API
+After=network.target bothy-meshtastic-demo.service
+Wants=bothy-meshtastic-demo.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/bothy-mesh-settings
+Environment=BOTHY_USER=user
+Environment=BOTHY_HOME=/home/user
+Environment=BOTHY_MESH_BRIDGE_SERVICE=bothy-meshtastic-demo
+Environment=BOTHY_MESH_SETTINGS_HOST=127.0.0.1
+Environment=BOTHY_MESH_SETTINGS_PORT=8096
+EnvironmentFile=/etc/bothy-api-gateway/mesh-settings.env
+ExecStart=/usr/bin/python3 /opt/bothy-mesh-settings/mesh-settings-api.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PYTHON=/opt/bothy-translator-v2/bin/python
+[[ -x "$PYTHON" ]] || PYTHON=/usr/bin/python3
+exec "$PYTHON" /usr/local/lib/bothy-translator/model_manager.py "$@"

@@ -1,0 +1,13 @@
+{
+  "media_root": "/data/media",
+  "bind": "0.0.0.0",
+  "port": 8097,
+  "database": "/var/lib/bothy-media/media.db",
+  "artwork_dir": "/var/lib/bothy-media/artwork",
+  "scan_interval_minutes": 0,
+  "max_items_per_request": 500,
+  "thumbnail_width": 384,
+  "scan_on_startup": false,
+  "thumbnail_on_scan": false,
+  "thumbnail_delay_ms": 140
+}

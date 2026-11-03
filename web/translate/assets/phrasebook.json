@@ -1,0 +1,504 @@
+{
+  "version": 1,
+  "languages": {
+    "en": "English",
+    "zh": "Mandarin Chinese",
+    "hi": "Hindi",
+    "es": "Spanish",
+    "ar": "Standard Arabic",
+    "fr": "French",
+    "bn": "Bengali",
+    "pt": "Portuguese",
+    "id": "Indonesian",
+    "ur": "Urdu",
+    "de": "German"
+  },
+  "categories": [
+    "emergency",
+    "medical",
+    "field",
+    "conversation"
+  ],
+  "phrases": [
+    {
+      "id": "call_ambulance",
+      "category": "emergency",
+      "translations": {
+        "en": "Call an ambulance.",
+        "zh": "请叫救护车。",
+        "hi": "एम्बुलेंस बुलाइए।",
+        "es": "Llame a una ambulancia.",
+        "ar": "اتصل بالإسعاف.",
+        "fr": "Appelez une ambulance.",
+        "bn": "অ্যাম্বুলেন্স ডাকুন।",
+        "pt": "Chame uma ambulância.",
+        "id": "Panggil ambulans.",
+        "ur": "ایمبولینس بلائیں۔",
+        "de": "Rufen Sie einen Krankenwagen."
+      }
+    },
+    {
+      "id": "need_help",
+      "category": "emergency",
+      "translations": {
+        "en": "I need help.",
+        "zh": "我需要帮助。",
+        "hi": "मुझे मदद चाहिए।",
+        "es": "Necesito ayuda.",
+        "ar": "أحتاج إلى المساعدة.",
+        "fr": "J’ai besoin d’aide.",
+        "bn": "আমার সাহায্য দরকার।",
+        "pt": "Preciso de ajuda.",
+        "id": "Saya butuh bantuan.",
+        "ur": "مجھے مدد چاہیے۔",
+        "de": "Ich brauche Hilfe."
+      }
+    },
+    {
+      "id": "emergency",
+      "category": "emergency",
+      "translations": {
+        "en": "This is an emergency.",
+        "zh": "这是紧急情况。",
+        "hi": "यह आपातकाल है।",
+        "es": "Esto es una emergencia.",
+        "ar": "هذه حالة طارئة.",
+        "fr": "C’est une urgence.",
+        "bn": "এটি একটি জরুরি অবস্থা।",
+        "pt": "Isto é uma emergência.",
+        "id": "Ini keadaan darurat.",
+        "ur": "یہ ایک ہنگامی صورتِ حال ہے۔",
+        "de": "Das ist ein Notfall."
+      }
+    },
+    {
+      "id": "missing_person",
+      "category": "emergency",
+      "translations": {
+        "en": "Is anyone missing?",
+        "zh": "有人失踪吗？",
+        "hi": "क्या कोई लापता है?",
+        "es": "¿Falta alguien?",
+        "ar": "هل هناك شخص مفقود؟",
+        "fr": "Quelqu’un manque-t-il ?",
+        "bn": "কেউ কি নিখোঁজ আছে?",
+        "pt": "Está alguém desaparecido?",
+        "id": "Apakah ada orang yang hilang?",
+        "ur": "کیا کوئی لاپتہ ہے؟",
+        "de": "Wird jemand vermisst?"
+      }
+    },
+    {
+      "id": "stay_here",
+      "category": "emergency",
+      "translations": {
+        "en": "Stay here.",
+        "zh": "请留在这里。",
+        "hi": "यहीं रहें।",
+        "es": "Quédese aquí.",
+        "ar": "ابق هنا.",
+        "fr": "Restez ici.",
+        "bn": "এখানে থাকুন।",
+        "pt": "Fique aqui.",
+        "id": "Tetap di sini.",
+        "ur": "یہیں رہیں۔",
+        "de": "Bleiben Sie hier."
+      }
+    },
+    {
+      "id": "stay_still",
+      "category": "emergency",
+      "translations": {
+        "en": "Please stay still.",
+        "zh": "请不要动。",
+        "hi": "कृपया हिलिए मत।",
+        "es": "Por favor, no se mueva.",
+        "ar": "من فضلك لا تتحرك.",
+        "fr": "Veuillez ne pas bouger.",
+        "bn": "দয়া করে নড়বেন না।",
+        "pt": "Por favor, não se mexa.",
+        "id": "Tolong jangan bergerak.",
+        "ur": "براہِ کرم حرکت نہ کریں۔",
+        "de": "Bitte bewegen Sie sich nicht."
+      }
+    },
+    {
+      "id": "where_hurt",
+      "category": "medical",
+      "translations": {
+        "en": "Where does it hurt?",
+        "zh": "哪里疼？",
+        "hi": "दर्द कहाँ हो रहा है?",
+        "es": "¿Dónde le duele?",
+        "ar": "أين يؤلمك؟",
+        "fr": "Où avez-vous mal ?",
+        "bn": "কোথায় ব্যথা করছে?",
+        "pt": "Onde dói?",
+        "id": "Di mana terasa sakit?",
+        "ur": "درد کہاں ہے؟",
+        "de": "Wo tut es weh?"
+      }
+    },
+    {
+      "id": "breathing",
+      "category": "medical",
+      "translations": {
+        "en": "Are you having trouble breathing?",
+        "zh": "你呼吸困难吗？",
+        "hi": "क्या आपको साँस लेने में दिक्कत हो रही है?",
+        "es": "¿Tiene dificultad para respirar?",
+        "ar": "هل تجد صعوبة في التنفس؟",
+        "fr": "Avez-vous du mal à respirer ?",
+        "bn": "আপনার কি শ্বাস নিতে কষ্ট হচ্ছে?",
+        "pt": "Está com dificuldade em respirar?",
+        "id": "Apakah Anda kesulitan bernapas?",
+        "ur": "کیا آپ کو سانس لینے میں دشواری ہو رہی ہے؟",
+        "de": "Haben Sie Atemprobleme?"
+      }
+    },
+    {
+      "id": "allergies",
+      "category": "medical",
+      "translations": {
+        "en": "Do you have any allergies?",
+        "zh": "你有过敏吗？",
+        "hi": "क्या आपको कोई एलर्जी है?",
+        "es": "¿Tiene alguna alergia?",
+        "ar": "هل لديك أي حساسية؟",
+        "fr": "Avez-vous des allergies ?",
+        "bn": "আপনার কি কোনো অ্যালার্জি আছে?",
+        "pt": "Tem alguma alergia?",
+        "id": "Apakah Anda memiliki alergi?",
+        "ur": "کیا آپ کو کوئی الرجی ہے؟",
+        "de": "Haben Sie Allergien?"
+      }
+    },
+    {
+      "id": "medication",
+      "category": "medical",
+      "translations": {
+        "en": "Are you taking any medication?",
+        "zh": "你正在服用药物吗？",
+        "hi": "क्या आप कोई दवा ले रहे हैं?",
+        "es": "¿Está tomando algún medicamento?",
+        "ar": "هل تتناول أي أدوية؟",
+        "fr": "Prenez-vous des médicaments ?",
+        "bn": "আপনি কি কোনো ওষুধ খাচ্ছেন?",
+        "pt": "Toma algum medicamento?",
+        "id": "Apakah Anda sedang minum obat?",
+        "ur": "کیا آپ کوئی دوا لے رہے ہیں؟",
+        "de": "Nehmen Sie Medikamente ein?"
+      }
+    },
+    {
+      "id": "pregnant",
+      "category": "medical",
+      "translations": {
+        "en": "Are you pregnant?",
+        "zh": "你怀孕了吗？",
+        "hi": "क्या आप गर्भवती हैं?",
+        "es": "¿Está embarazada?",
+        "ar": "هل أنتِ حامل؟",
+        "fr": "Êtes-vous enceinte ?",
+        "bn": "আপনি কি গর্ভবতী?",
+        "pt": "Está grávida?",
+        "id": "Apakah Anda sedang hamil?",
+        "ur": "کیا آپ حاملہ ہیں؟",
+        "de": "Sind Sie schwanger?"
+      }
+    },
+    {
+      "id": "no_food_drink",
+      "category": "medical",
+      "translations": {
+        "en": "Do not eat or drink.",
+        "zh": "不要吃喝。",
+        "hi": "कुछ खाएँ या पिएँ नहीं।",
+        "es": "No coma ni beba.",
+        "ar": "لا تأكل أو تشرب.",
+        "fr": "Ne mangez ni ne buvez.",
+        "bn": "কিছু খাবেন বা পান করবেন না।",
+        "pt": "Não coma nem beba.",
+        "id": "Jangan makan atau minum.",
+        "ur": "کچھ نہ کھائیں اور نہ پئیں۔",
+        "de": "Essen oder trinken Sie nichts."
+      }
+    },
+    {
+      "id": "slow_breaths",
+      "category": "medical",
+      "translations": {
+        "en": "Take slow breaths.",
+        "zh": "慢慢呼吸。",
+        "hi": "धीरे-धीरे साँस लें।",
+        "es": "Respire despacio.",
+        "ar": "تنفّس ببطء.",
+        "fr": "Respirez lentement.",
+        "bn": "ধীরে ধীরে শ্বাস নিন।",
+        "pt": "Respire devagar.",
+        "id": "Bernapaslah perlahan.",
+        "ur": "آہستہ آہستہ سانس لیں۔",
+        "de": "Atmen Sie langsam."
+      }
+    },
+    {
+      "id": "examine",
+      "category": "medical",
+      "translations": {
+        "en": "I am going to examine you.",
+        "zh": "我要给你检查一下。",
+        "hi": "मैं आपकी जाँच करूँगा।",
+        "es": "Voy a examinarle.",
+        "ar": "سأفحصك.",
+        "fr": "Je vais vous examiner.",
+        "bn": "আমি আপনাকে পরীক্ষা করব।",
+        "pt": "Vou examiná-lo(a).",
+        "id": "Saya akan memeriksa Anda.",
+        "ur": "میں آپ کا معائنہ کروں گا۔",
+        "de": "Ich werde Sie untersuchen."
+      }
+    },
+    {
+      "id": "hospital",
+      "category": "medical",
+      "translations": {
+        "en": "We need to go to a hospital.",
+        "zh": "我们需要去医院。",
+        "hi": "हमें अस्पताल जाना होगा।",
+        "es": "Tenemos que ir a un hospital.",
+        "ar": "يجب أن نذهب إلى المستشفى.",
+        "fr": "Nous devons aller à l’hôpital.",
+        "bn": "আমাদের হাসপাতালে যেতে হবে।",
+        "pt": "Precisamos ir a um hospital.",
+        "id": "Kita perlu pergi ke rumah sakit.",
+        "ur": "ہمیں ہسپتال جانا ہوگا۔",
+        "de": "Wir müssen in ein Krankenhaus."
+      }
+    },
+    {
+      "id": "nearest_hospital",
+      "category": "field",
+      "translations": {
+        "en": "Where is the nearest hospital?",
+        "zh": "最近的医院在哪里？",
+        "hi": "सबसे नज़दीकी अस्पताल कहाँ है?",
+        "es": "¿Dónde está el hospital más cercano?",
+        "ar": "أين أقرب مستشفى؟",
+        "fr": "Où est l’hôpital le plus proche ?",
+        "bn": "সবচেয়ে কাছের হাসপাতাল কোথায়?",
+        "pt": "Onde fica o hospital mais próximo?",
+        "id": "Di mana rumah sakit terdekat?",
+        "ur": "قریب ترین ہسپتال کہاں ہے؟",
+        "de": "Wo ist das nächste Krankenhaus?"
+      }
+    },
+    {
+      "id": "clean_water",
+      "category": "field",
+      "translations": {
+        "en": "Where can I find clean drinking water?",
+        "zh": "哪里可以找到干净的饮用水？",
+        "hi": "मुझे साफ़ पीने का पानी कहाँ मिल सकता है?",
+        "es": "¿Dónde puedo encontrar agua potable?",
+        "ar": "أين يمكنني العثور على مياه شرب نظيفة؟",
+        "fr": "Où puis-je trouver de l’eau potable ?",
+        "bn": "পরিষ্কার পানীয় জল কোথায় পাওয়া যাবে?",
+        "pt": "Onde posso encontrar água potável?",
+        "id": "Di mana saya bisa mendapatkan air minum yang bersih?",
+        "ur": "مجھے پینے کا صاف پانی کہاں مل سکتا ہے؟",
+        "de": "Wo finde ich sauberes Trinkwasser?"
+      }
+    },
+    {
+      "id": "road_safe",
+      "category": "field",
+      "translations": {
+        "en": "Is this road safe?",
+        "zh": "这条路安全吗？",
+        "hi": "क्या यह सड़क सुरक्षित है?",
+        "es": "¿Es segura esta carretera?",
+        "ar": "هل هذا الطريق آمن؟",
+        "fr": "Cette route est-elle sûre ?",
+        "bn": "এই রাস্তা কি নিরাপদ?",
+        "pt": "Esta estrada é segura?",
+        "id": "Apakah jalan ini aman?",
+        "ur": "کیا یہ سڑک محفوظ ہے؟",
+        "de": "Ist diese Straße sicher?"
+      }
+    },
+    {
+      "id": "town_direction",
+      "category": "field",
+      "translations": {
+        "en": "Which way is the town?",
+        "zh": "去城镇怎么走？",
+        "hi": "शहर किस दिशा में है?",
+        "es": "¿Por dónde se va al pueblo?",
+        "ar": "في أي اتجاه تقع البلدة؟",
+        "fr": "Dans quelle direction se trouve la ville ?",
+        "bn": "শহরটি কোন দিকে?",
+        "pt": "Qual é o caminho para a cidade?",
+        "id": "Ke arah mana kota itu?",
+        "ur": "شہر کس طرف ہے؟",
+        "de": "In welcher Richtung liegt die Stadt?"
+      }
+    },
+    {
+      "id": "lost",
+      "category": "field",
+      "translations": {
+        "en": "I am lost.",
+        "zh": "我迷路了。",
+        "hi": "मैं रास्ता भटक गया हूँ।",
+        "es": "Me he perdido.",
+        "ar": "لقد ضللت الطريق.",
+        "fr": "Je suis perdu(e).",
+        "bn": "আমি পথ হারিয়েছি।",
+        "pt": "Estou perdido(a).",
+        "id": "Saya tersesat.",
+        "ur": "میں راستہ بھول گیا ہوں۔",
+        "de": "Ich habe mich verirrt."
+      }
+    },
+    {
+      "id": "show_map",
+      "category": "field",
+      "translations": {
+        "en": "Can you show me on the map?",
+        "zh": "你能在地图上指给我看吗？",
+        "hi": "क्या आप मुझे नक्शे पर दिखा सकते हैं?",
+        "es": "¿Puede mostrármelo en el mapa?",
+        "ar": "هل يمكنك أن تريني على الخريطة؟",
+        "fr": "Pouvez-vous me le montrer sur la carte ?",
+        "bn": "আপনি কি আমাকে মানচিত্রে দেখাতে পারেন?",
+        "pt": "Pode mostrar-me no mapa?",
+        "id": "Bisakah Anda menunjukkannya di peta?",
+        "ur": "کیا آپ مجھے نقشے پر دکھا سکتے ہیں؟",
+        "de": "Können Sie es mir auf der Karte zeigen?"
+      }
+    },
+    {
+      "id": "not_understand",
+      "category": "conversation",
+      "translations": {
+        "en": "I do not understand.",
+        "zh": "我不明白。",
+        "hi": "मुझे समझ नहीं आया।",
+        "es": "No entiendo.",
+        "ar": "لا أفهم.",
+        "fr": "Je ne comprends pas.",
+        "bn": "আমি বুঝতে পারছি না।",
+        "pt": "Não compreendo.",
+        "id": "Saya tidak mengerti.",
+        "ur": "مجھے سمجھ نہیں آئی۔",
+        "de": "Ich verstehe nicht."
+      }
+    },
+    {
+      "id": "speak_slowly",
+      "category": "conversation",
+      "translations": {
+        "en": "Please speak slowly.",
+        "zh": "请慢一点说。",
+        "hi": "कृपया धीरे बोलिए।",
+        "es": "Por favor, hable despacio.",
+        "ar": "من فضلك تكلم ببطء.",
+        "fr": "Parlez lentement, s’il vous plaît.",
+        "bn": "দয়া করে ধীরে কথা বলুন।",
+        "pt": "Por favor, fale devagar.",
+        "id": "Tolong bicara perlahan.",
+        "ur": "براہِ کرم آہستہ بولیں۔",
+        "de": "Bitte sprechen Sie langsam."
+      }
+    },
+    {
+      "id": "write_down",
+      "category": "conversation",
+      "translations": {
+        "en": "Please write it down.",
+        "zh": "请写下来。",
+        "hi": "कृपया इसे लिख दीजिए।",
+        "es": "Por favor, escríbalo.",
+        "ar": "من فضلك اكتب ذلك.",
+        "fr": "Veuillez l’écrire.",
+        "bn": "দয়া করে এটি লিখে দিন।",
+        "pt": "Por favor, escreva.",
+        "id": "Tolong tuliskan.",
+        "ur": "براہِ کرم اسے لکھ دیں۔",
+        "de": "Bitte schreiben Sie es auf."
+      }
+    },
+    {
+      "id": "repeat",
+      "category": "conversation",
+      "translations": {
+        "en": "Please repeat that.",
+        "zh": "请再说一遍。",
+        "hi": "कृपया फिर से कहिए।",
+        "es": "Por favor, repítalo.",
+        "ar": "من فضلك أعد ذلك.",
+        "fr": "Veuillez répéter.",
+        "bn": "দয়া করে আবার বলুন।",
+        "pt": "Por favor, repita.",
+        "id": "Tolong ulangi.",
+        "ur": "براہِ کرم دوبارہ کہیں۔",
+        "de": "Bitte wiederholen Sie das."
+      }
+    },
+    {
+      "id": "thanks",
+      "category": "conversation",
+      "translations": {
+        "en": "Thank you.",
+        "zh": "谢谢。",
+        "hi": "धन्यवाद।",
+        "es": "Gracias.",
+        "ar": "شكرًا لك.",
+        "fr": "Merci.",
+        "bn": "ধন্যবাদ।",
+        "pt": "Obrigado(a).",
+        "id": "Terima kasih.",
+        "ur": "شکریہ۔",
+        "de": "Danke."
+      }
+    },
+    {
+      "id": "yes",
+      "category": "conversation",
+      "translations": {
+        "en": "Yes.",
+        "zh": "是的。",
+        "hi": "हाँ।",
+        "es": "Sí.",
+        "ar": "نعم.",
+        "fr": "Oui.",
+        "bn": "হ্যাঁ।",
+        "pt": "Sim.",
+        "id": "Ya.",
+        "ur": "جی ہاں۔",
+        "de": "Ja."
+      }
+    },
+    {
+      "id": "no",
+      "category": "conversation",
+      "translations": {
+        "en": "No.",
+        "zh": "不是。",
+        "hi": "नहीं।",
+        "es": "No.",
+        "ar": "لا.",
+        "fr": "Non.",
+        "bn": "না।",
+        "pt": "Não.",
+        "id": "Tidak.",
+        "ur": "نہیں۔",
+        "de": "Nein."
+      }
+    }
+  ],
+  "notice": {
+    "en": "Fixed phrases are a convenience aid, not a substitute for a qualified interpreter or local clinical protocols.",
+    "de": "Feste Phrasen sind eine Verständigungshilfe und kein Ersatz für qualifizierte Dolmetscher oder lokale medizinische Vorgaben."
+  }
+}

@@ -1,0 +1,44 @@
+# BOTHY_RELEASE2A_API_GATEWAY_V1
+[Unit]
+Description=Bothy authenticated application API gateway
+After=network.target bothy-settings-api.service
+Wants=bothy-settings-api.service
+
+[Service]
+Type=simple
+User=bothy-settings
+Group=bothy-settings
+Environment=PYTHONUNBUFFERED=1
+Environment=BOTHY_GATEWAY_HOST=127.0.0.1
+Environment=BOTHY_GATEWAY_PORT=8090
+Environment=BOTHY_GATEWAY_PROXY_MARKER=bothy-gateway-v1
+Environment=BOTHY_GATEWAY_UPSTREAM_SECRETS=/etc/bothy-api-gateway/upstreams.json
+ExecStart=/usr/bin/python3 /opt/bothy/bothy-api-gateway.py
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryMax=128M
+TasksMax=48
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1255 @@
+#!/usr/bin/env python3
+# BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1
+# BOTHY_RELEASE8A_RECOVERY_KIT_V1
+"""Read-mostly operations and recovery helper for the Bothy.
+
+This tool deliberately avoids touching protected content stores. It records small
+health snapshots, enumerates currently mounted external backup devices, delegates
+verified backups/restore drills to bothy-backup, and creates privacy-filtered
+support bundles containing system state rather than user content.
+"""
+from __future__ import annotations
+
+import argparse
+import grp
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import stat
+import subprocess
+import tarfile
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable
+
+VERSION = "2.0.0"
+MARKER = "BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1"
+RECOVERY_MARKER = "BOTHY_RELEASE8A_RECOVERY_KIT_V1"
+STATE_DIR = Path(os.environ.get("BOTHY_OPERATIONS_STATE", "/var/lib/bothy-operations"))
+HISTORY_PATH = STATE_DIR / "health-history.jsonl"
+LATEST_DIAGNOSTICS = STATE_DIR / "latest-diagnostics.json"
+DRILL_HISTORY = STATE_DIR / "restore-drills.jsonl"
+LATEST_RECOVERY = STATE_DIR / "latest-recovery-kits.json"
+USER_NAME = os.environ.get("BOTHY_USER", "user")
+USER_HOME = Path(os.environ.get("BOTHY_HOME", f"/home/{USER_NAME}"))
+WEB_ROOT = Path(os.environ.get("BOTHY_WEB_ROOT", "/var/www/html"))
+ROLLBACK_BASE = Path(os.environ.get("BOTHY_ROLLBACK_BASE", "/var/backups"))
+ROLLBACK_HELPER_ROOT = Path(os.environ.get("BOTHY_ROLLBACK_HELPER_ROOT", "/usr/local/sbin"))
+PRIMARY_BACKUP_ROOT = Path(os.environ.get("BOTHY_PRIMARY_BACKUP_ROOT", "/data/backups/bothy"))
+MAX_RELEASE_PACKAGE_BYTES = 64 * 1024 * 1024
+MAX_RELEASE_PACKAGE_TOTAL = 512 * 1024 * 1024
+MAX_RECOVERY_MEMBERS = 5000
+MAX_RECOVERY_UNCOMPRESSED = 8 * 1024 * 1024 * 1024
+BACKUP_TOOL = Path(os.environ.get("BOTHY_BACKUP_TOOL", "/usr/local/bin/bothy-backup"))
+BACKUP_CONFIG = Path(os.environ.get("BOTHY_BACKUP_CONFIG", "/etc/bothy-backup.json"))
+PRIMARY_DIAG = Path("/var/lib/bothy-settings/diagnostics")
+FALLBACK_DIAG = Path("/var/backups/bothy-diagnostics")
+MAX_HISTORY = 1008  # seven days at ten-minute intervals
+RECENT_POINTS = 144
+SETTINGS_GROUP = "bothy-settings"
+SERVICE_UNITS = (
+    "nginx.service",
+    "bothy-settings-api.service",
+    "bothy-api-gateway.service",
+    "bothy-status-api.service",
+    "bothy-kiwix.service",
+    "ollama.service",
+    "bothy-ask.service",
+    "bothy-meshtastic-demo.service",
+    "bothy-mesh-settings.service",
+    "bothy-media-api.service",
+    "bothy-translator-api.service",
+    "bothy-vault.socket",
+)
+
+
+class OpsError(RuntimeError):
+    pass
+
+
+def now_utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def run(cmd: list[str], timeout: float = 30.0) -> tuple[int, str, str]:
+    env = {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+    }
+    try:
+        completed = subprocess.run(
+            cmd,
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+        return completed.returncode, completed.stdout.strip(), completed.stderr.strip()
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout if isinstance(exc.stdout, str) else ""
+        return 124, out.strip(), f"timeout after {timeout:g}s"
+    except OSError as exc:
+        return 127, "", str(exc)
+
+
+def require_json(cmd: list[str], timeout: float = 30.0) -> dict[str, Any]:
+    rc, out, err = run(cmd, timeout)
+    if rc != 0:
+        raise OpsError(err or out or f"command exited {rc}: {' '.join(cmd)}")
+    try:
+        value = json.loads(out)
+    except ValueError as exc:
+        raise OpsError(f"invalid JSON from {cmd[0]}") from exc
+    if not isinstance(value, dict):
+        raise OpsError(f"invalid response from {cmd[0]}")
+    if value.get("ok") is False:
+        raise OpsError(str(value.get("error") or value.get("message") or "operation failed"))
+    return value
+
+
+def read_json(path: Path, default: Any) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def write_json(path: Path, value: Any, mode: int = 0o640) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.chmod(temporary, mode)
+    try:
+        group_id = grp.getgrnam(SETTINGS_GROUP).gr_gid
+        os.chown(temporary, 0, group_id)
+    except (KeyError, PermissionError):
+        pass
+    os.replace(temporary, path)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def append_jsonl(path: Path, value: dict[str, Any], limit: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    records: list[str] = []
+    try:
+        records = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except OSError:
+        pass
+    records.append(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+    records = records[-limit:]
+    temporary = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    temporary.write_text("\n".join(records) + "\n", encoding="utf-8")
+    os.chmod(temporary, 0o640)
+    try:
+        os.chown(temporary, 0, grp.getgrnam(SETTINGS_GROUP).gr_gid)
+    except (KeyError, PermissionError):
+        pass
+    os.replace(temporary, path)
+
+
+def read_jsonl(path: Path, limit: int | None = None) -> list[dict[str, Any]]:
+    values: list[dict[str, Any]] = []
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return values
+    if limit is not None:
+        lines = lines[-limit:]
+    for line in lines:
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict):
+            values.append(item)
+    return values
+
+
+def temp_c() -> float | None:
+    for path in (Path("/sys/class/thermal/thermal_zone0/temp"), Path("/sys/class/hwmon/hwmon0/temp1_input")):
+        try:
+            value = float(path.read_text().strip())
+            return round(value / 1000 if value > 1000 else value, 1)
+        except (OSError, ValueError):
+            continue
+    rc, out, _ = run(["vcgencmd", "measure_temp"], 4)
+    match = re.search(r"temp=([0-9.]+)", out) if rc == 0 else None
+    return float(match.group(1)) if match else None
+
+
+def throttle() -> dict[str, Any]:
+    rc, out, err = run(["vcgencmd", "get_throttled"], 4)
+    if rc != 0 or not out:
+        return {"available": False, "raw": "", "ok": None, "error": err or "vcgencmd unavailable"}
+    raw = out.split("=", 1)[-1].strip()
+    return {"available": True, "raw": raw, "ok": raw.lower() in {"0x0", "0"}}
+
+
+def disk_usage(path: str) -> dict[str, Any]:
+    try:
+        usage = shutil.disk_usage(path)
+    except OSError as exc:
+        return {"path": path, "available": False, "error": str(exc)}
+    return {
+        "path": path,
+        "available": True,
+        "total_gb": round(usage.total / 1024**3, 1),
+        "used_gb": round(usage.used / 1024**3, 1),
+        "free_gb": round(usage.free / 1024**3, 1),
+        "percent_used": round(usage.used / usage.total * 100, 1) if usage.total else 0,
+    }
+
+
+def findmnt(target: str, field: str) -> str:
+    rc, out, _ = run(["findmnt", "-n", "-o", field, "--target", target], 8)
+    return out.splitlines()[0].strip() if rc == 0 and out else ""
+
+
+def physical_device(source: str) -> str:
+    if not source.startswith("/dev/"):
+        return source
+    rc, out, _ = run(["lsblk", "-n", "-o", "PKNAME", source], 8)
+    parent = next((line.strip() for line in out.splitlines() if line.strip()), "") if rc == 0 else ""
+    if parent:
+        return f"/dev/{parent}"
+    return source
+
+
+def smart_summary() -> dict[str, Any]:
+    smartctl = shutil.which("smartctl")
+    if not smartctl:
+        return {"available": False, "reason": "smartmontools is not installed"}
+    target = "/data" if Path("/data").exists() else "/"
+    source = findmnt(target, "SOURCE") or findmnt("/", "SOURCE")
+    device = physical_device(source)
+    if not device.startswith("/dev/"):
+        return {"available": False, "reason": f"storage source is not a block device: {source}"}
+    attempts = ([smartctl, "-H", "-A", "-j", device], [smartctl, "-d", "sat", "-H", "-A", "-j", device])
+    last_error = ""
+    for cmd in attempts:
+        rc, out, err = run(list(cmd), 15)
+        if not out:
+            last_error = err or f"smartctl exited {rc}"
+            continue
+        try:
+            data = json.loads(out)
+        except ValueError:
+            last_error = err or "smartctl returned non-JSON output"
+            continue
+        if not isinstance(data, dict):
+            continue
+        passed = (data.get("smart_status") or {}).get("passed")
+        temperature = None
+        temp = data.get("temperature")
+        if isinstance(temp, dict):
+            temperature = temp.get("current")
+        model = str(data.get("model_name") or data.get("device", {}).get("name") or Path(device).name)
+        messages = data.get("messages") or []
+        warning = "; ".join(str(item.get("string", "")) for item in messages[:3] if isinstance(item, dict) and item.get("string"))
+        return {
+            "available": True,
+            "device": device,
+            "model": model[:120],
+            "passed": passed if isinstance(passed, bool) else None,
+            "temperature_c": temperature if isinstance(temperature, (int, float)) else None,
+            "exit_status": rc,
+            "warning": warning[:300],
+        }
+    return {"available": False, "device": device, "reason": last_error or "SMART query failed"}
+
+
+def service_summary() -> dict[str, Any]:
+    values: dict[str, str] = {}
+    failures: list[str] = []
+    for unit in SERVICE_UNITS:
+        rc, out, _ = run(["systemctl", "is-active", unit], 3)
+        state = out or ("active" if rc == 0 else "inactive")
+        values[unit] = state
+        if state == "failed":
+            failures.append(unit)
+    return {"states": values, "failed": failures, "failed_count": len(failures)}
+
+
+def backup_status() -> dict[str, Any]:
+    if not BACKUP_TOOL.is_file():
+        return {"ok": False, "error": f"missing {BACKUP_TOOL}", "destinations": {}}
+    try:
+        return require_json([str(BACKUP_TOOL), "--status", "--json"], 20)
+    except OpsError as exc:
+        return {"ok": False, "error": str(exc), "destinations": {}}
+
+
+def latest_backup_age_hours(backups: dict[str, Any]) -> float | None:
+    latest = ((backups.get("destinations") or {}).get("primary") or {}).get("latest")
+    if not latest:
+        return None
+    try:
+        age = max(0.0, time.time() - Path(str(latest)).stat().st_mtime)
+        return round(age / 3600, 1)
+    except OSError:
+        return None
+
+
+def kernel_storage_errors() -> int | None:
+    if not shutil.which("journalctl"):
+        return None
+    rc, out, _ = run(["journalctl", "-k", "--since", "24 hours ago", "-p", "err..alert", "--no-pager", "-o", "cat"], 15)
+    if rc not in (0, 1):
+        return None
+    pattern = re.compile(r"(?:I/O error|EXT4-fs error|Buffer I/O|blk_update_request|nvme.*error|mmc.*error|sd[a-z].*error|usb-storage.*error)", re.I)
+    return sum(1 for line in out.splitlines() if pattern.search(line))
+
+
+def collect_snapshot() -> dict[str, Any]:
+    backups = backup_status()
+    snapshot = {
+        "marker": MARKER,
+        "version": VERSION,
+        "time_utc": now_utc(),
+        "hostname": socket.gethostname(),
+        "temperature_c": temp_c(),
+        "throttle": throttle(),
+        "root_disk": disk_usage("/"),
+        "data_disk": disk_usage("/data"),
+        "smart": smart_summary(),
+        "services": service_summary(),
+        "backup_age_hours": latest_backup_age_hours(backups),
+        "backup_primary_verified": bool((((backups.get("destinations") or {}).get("primary") or {}).get("latest_verified"))),
+        "kernel_storage_errors_24h": kernel_storage_errors(),
+    }
+    return snapshot
+
+
+def snapshot_command() -> dict[str, Any]:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    snapshot = collect_snapshot()
+    append_jsonl(HISTORY_PATH, snapshot, MAX_HISTORY)
+    return {"ok": True, "version": VERSION, "snapshot": snapshot, "history_path": str(HISTORY_PATH), "message": "Health snapshot recorded."}
+
+
+def parse_timestamp(value: str) -> datetime | None:
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def history_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
+    now = datetime.now(timezone.utc)
+    last_24 = []
+    for record in records:
+        stamp = parse_timestamp(str(record.get("time_utc", "")))
+        if stamp is not None and (now - stamp).total_seconds() <= 86400:
+            last_24.append(record)
+    temps = [float(item["temperature_c"]) for item in last_24 if isinstance(item.get("temperature_c"), (int, float))]
+    data_free = [float((item.get("data_disk") or {}).get("free_gb")) for item in last_24 if isinstance((item.get("data_disk") or {}).get("free_gb"), (int, float))]
+    throttle_events = sum(1 for item in last_24 if (item.get("throttle") or {}).get("ok") is False)
+    smart_failures = sum(1 for item in last_24 if (item.get("smart") or {}).get("passed") is False)
+    return {
+        "records": len(records),
+        "records_24h": len(last_24),
+        "temperature_24h": {
+            "min": round(min(temps), 1) if temps else None,
+            "max": round(max(temps), 1) if temps else None,
+            "average": round(sum(temps) / len(temps), 1) if temps else None,
+        },
+        "minimum_data_free_gb_24h": round(min(data_free), 1) if data_free else None,
+        "throttle_events_24h": throttle_events,
+        "smart_failures_24h": smart_failures,
+    }
+
+
+def flatten_blocks(items: Iterable[dict[str, Any]], parents: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for item in items:
+        copy = dict(item)
+        children = copy.pop("children", []) or []
+        result.append(copy)
+        result.extend(flatten_blocks(children))
+    return result
+
+
+def top_block_name(block: dict[str, Any], by_name: dict[str, dict[str, Any]]) -> str:
+    current = block
+    seen: set[str] = set()
+    while current.get("pkname") and str(current.get("pkname")) not in seen:
+        seen.add(str(current.get("name", "")))
+        parent = by_name.get(str(current.get("pkname")))
+        if not parent:
+            break
+        current = parent
+    return str(current.get("path") or (f"/dev/{current.get('name')}" if current.get("name") else ""))
+
+
+def mount_options(path: str) -> str:
+    return findmnt(path, "OPTIONS")
+
+
+def external_devices() -> list[dict[str, Any]]:
+    rc, out, _ = run(["lsblk", "-J", "-b", "-o", "NAME,PATH,TYPE,FSTYPE,LABEL,UUID,SIZE,RM,RO,MOUNTPOINTS,PKNAME,TRAN,MODEL"], 15)
+    if rc != 0 or not out:
+        return []
+    try:
+        payload = json.loads(out)
+    except ValueError:
+        return []
+    blocks = flatten_blocks(payload.get("blockdevices") or [])
+    by_name = {str(item.get("name")): item for item in blocks if item.get("name")}
+    root_source = findmnt("/", "SOURCE")
+    data_source = findmnt("/data", "SOURCE") if Path("/data").exists() else ""
+    root_physical = physical_device(root_source)
+    data_physical = physical_device(data_source) if data_source else ""
+    config = read_json(BACKUP_CONFIG, {})
+    configured_path = str(config.get("external_destination") or "") if isinstance(config, dict) else ""
+    result: list[dict[str, Any]] = []
+    seen_mounts: set[str] = set()
+    for block in blocks:
+        raw_mounts = block.get("mountpoints")
+        if isinstance(raw_mounts, str):
+            mountpoints = [raw_mounts]
+        elif isinstance(raw_mounts, list):
+            mountpoints = [str(item) for item in raw_mounts if item]
+        else:
+            mountpoints = []
+        for mountpoint in mountpoints:
+            try:
+                resolved = str(Path(mountpoint).resolve())
+            except OSError:
+                continue
+            if resolved in seen_mounts or resolved in {"/", "/data", "/boot", "/boot/firmware"}:
+                continue
+            seen_mounts.add(resolved)
+            top = top_block_name(block, by_name)
+            transport = str(block.get("tran") or "").lower()
+            removable = bool(int(block.get("rm") or 0))
+            external_bus = transport in {"usb", "mmc", "firewire", "sdio"}
+            independent = bool(top and top not in {root_physical, data_physical})
+            options = mount_options(resolved)
+            read_only = bool(int(block.get("ro") or 0)) or "ro" in {item.strip() for item in options.split(",")}
+            writable = Path(resolved).is_dir() and os.access(resolved, os.W_OK) and not read_only
+            if not independent or not (removable or external_bus or resolved.startswith(("/media/", "/run/media/", "/mnt/"))):
+                continue
+            usage = disk_usage(resolved)
+            recommended = str(Path(resolved) / "bothy-backups")
+            configured = bool(configured_path and (configured_path == recommended or configured_path.startswith(resolved.rstrip("/") + "/")))
+            result.append({
+                "id": str(block.get("uuid") or block.get("path") or resolved),
+                "mountpoint": resolved,
+                "recommended_path": recommended,
+                "label": str(block.get("label") or Path(resolved).name or "External drive"),
+                "filesystem": str(block.get("fstype") or "unknown"),
+                "device": str(block.get("path") or ""),
+                "physical_device": top,
+                "transport": transport or ("removable" if removable else "unknown"),
+                "model": str(block.get("model") or "").strip()[:100],
+                "size_gb": round(float(block.get("size") or 0) / 1024**3, 1),
+                "free_gb": usage.get("free_gb"),
+                "writable": writable,
+                "independent": independent,
+                "configured": configured,
+                "reason": "independent mounted filesystem" if writable else "mounted read-only or not writable",
+            })
+    result.sort(key=lambda item: (not item["configured"], not item["writable"], item["label"].lower()))
+    return result
+
+
+def set_external(mountpoint: str) -> dict[str, Any]:
+    candidates = {item["mountpoint"]: item for item in external_devices()}
+    candidate = candidates.get(str(Path(mountpoint).resolve()))
+    if not candidate:
+        raise OpsError("Choose one of the currently detected independent mounted devices")
+    if not candidate.get("writable") or not candidate.get("independent"):
+        raise OpsError("The selected device is not a writable independent backup destination")
+    if not BACKUP_TOOL.is_file():
+        raise OpsError(f"missing {BACKUP_TOOL}")
+    result = require_json([str(BACKUP_TOOL), "--set-external", str(candidate["recommended_path"]), "--json"], 40)
+    result["device"] = candidate
+    return result
+
+
+def clear_external() -> dict[str, Any]:
+    config = read_json(BACKUP_CONFIG, {})
+    if not isinstance(config, dict):
+        raise OpsError(f"invalid backup configuration: {BACKUP_CONFIG}")
+    previous = str(config.get("external_destination") or "")
+    config["external_destination"] = ""
+    write_json(BACKUP_CONFIG, config, 0o640)
+    return {"ok": True, "previous": previous, "external_destination": "", "message": "External backup destination cleared. Existing backup files were not removed."}
+
+
+def restore_drill(destination: str) -> dict[str, Any]:
+    if destination not in {"primary", "external"}:
+        raise OpsError("destination must be primary or external")
+    result = require_json([
+        str(BACKUP_TOOL), "--restore-drill-latest", "--destination", destination,
+        "--drill-directory", "/var/tmp/bothy-restore-drills", "--yes", "--json",
+    ], 1800)
+    append_jsonl(DRILL_HISTORY, {
+        "time_utc": now_utc(),
+        "destination": destination,
+        "archive": result.get("archive"),
+        "ok": bool(result.get("ok")),
+        "message": result.get("message"),
+    }, 100)
+    return result
+
+
+def redact_text(text: str) -> str:
+    value = re.sub(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]+", "Bearer <redacted>", text)
+    key_pattern = re.compile(
+        r"(?i)\b(password|passwd|passphrase|secret|token|api[_-]?key|authorization|cookie)\b"
+        r"\s*[:=]\s*[^\r\n,;]+"
+    )
+    return key_pattern.sub(lambda match: f"{match.group(1)}=<redacted>", value)
+
+
+def command_report(cmd: list[str], timeout: float = 30.0) -> str:
+    rc, out, err = run(cmd, timeout)
+    return f"$ {' '.join(cmd)}\nexit={rc}\n{redact_text(out)}\n{redact_text(err)}\n"
+
+
+def diagnostics_directory() -> Path:
+    for path in (PRIMARY_DIAG, FALLBACK_DIAG):
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            try:
+                group_id = grp.getgrnam(SETTINGS_GROUP).gr_gid
+                os.chown(path, 0, group_id)
+                os.chmod(path, 0o750)
+            except (KeyError, PermissionError, OSError):
+                pass
+            test = path / f".write-test-{os.getpid()}"
+            test.write_text("ok", encoding="utf-8")
+            test.unlink()
+            return path
+        except OSError:
+            continue
+    raise OpsError("No writable diagnostics destination is available")
+
+
+def diagnostics_bundle() -> dict[str, Any]:
+    output_dir = diagnostics_directory()
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    name = f"bothy-diagnostics-{socket.gethostname()}-{stamp}"
+    with tempfile.TemporaryDirectory(prefix="bothy-diagnostics-", dir="/var/tmp") as tmp:
+        stage = Path(tmp) / name
+        stage.mkdir(parents=True)
+        status_value = status_command()
+        write_json(stage / "operations-status.json", status_value, 0o600)
+        write_json(stage / "backup-status.json", backup_status(), 0o600)
+        power = {"ok": False, "error": "bothy-power unavailable"}
+        if Path("/usr/local/bin/bothy-power").is_file():
+            try:
+                power = require_json(["/usr/local/bin/bothy-power", "status", "--json"], 15)
+            except OpsError as exc:
+                power = {"ok": False, "error": str(exc)}
+        write_json(stage / "power-status.json", power, 0o600)
+        safe_commands = {
+            "system.txt": ["uname", "-a"],
+            "storage-lsblk.txt": ["lsblk", "-o", "NAME,TYPE,FSTYPE,SIZE,RO,RM,TRAN,MOUNTPOINTS,MODEL"],
+            "storage-findmnt.txt": ["findmnt", "-o", "TARGET,SOURCE,FSTYPE,OPTIONS"],
+            "storage-df.txt": ["df", "-hT"],
+            "listeners.txt": ["ss", "-ltn"],
+            "services.txt": ["systemctl", "--no-pager", "--plain", "list-units", "--type=service", "--state=running,failed"],
+            "timers.txt": ["systemctl", "--no-pager", "--plain", "list-timers", "--all"],
+            "nginx-check.txt": ["nginx", "-t"],
+        }
+        for filename, cmd in safe_commands.items():
+            (stage / filename).write_text(command_report(cmd, 30), encoding="utf-8")
+        validation_parts = []
+        for cmd in (
+            ["bothy-validate-web", "--root", "/var/www/html"],
+            ["bothy-ui-audit", "--root", "/var/www/html"],
+            ["bothy-web-manifest", "--root", "/var/www/html", "--verify"],
+        ):
+            if shutil.which(cmd[0]):
+                validation_parts.append(command_report(cmd, 120))
+        (stage / "dashboard-validation.txt").write_text("\n".join(validation_parts), encoding="utf-8")
+        history_tail = read_jsonl(HISTORY_PATH, RECENT_POINTS)
+        (stage / "health-history-tail.jsonl").write_text("\n".join(json.dumps(item, sort_keys=True) for item in history_tail) + ("\n" if history_tail else ""), encoding="utf-8")
+        (stage / "PRIVACY.txt").write_text(
+            "This diagnostics bundle intentionally excludes browser profiles, cookies, notes, translation history, Mesh message bodies, Vault records, passwords, PIN hashes, private keys, Kiwix ZIMs, PMTiles, media files, models and application content.\n",
+            encoding="utf-8",
+        )
+        manifest_lines = []
+        for path in sorted(item for item in stage.rglob("*") if item.is_file()):
+            manifest_lines.append(f"{sha256(path)}  {path.relative_to(stage)}")
+        (stage / "SHA256SUMS.txt").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
+        archive = output_dir / f"{name}.tar.gz"
+        with tarfile.open(archive, "w:gz", format=tarfile.PAX_FORMAT) as tar:
+            tar.add(stage, arcname=name, recursive=True)
+    digest = sha256(archive)
+    sidecar = Path(str(archive) + ".sha256")
+    sidecar.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    group_id = None
+    try:
+        group_id = grp.getgrnam(SETTINGS_GROUP).gr_gid
+    except KeyError:
+        pass
+    for path in (archive, sidecar):
+        os.chmod(path, 0o640)
+        if group_id is not None:
+            try:
+                os.chown(path, 0, group_id)
+            except PermissionError:
+                pass
+    result = {
+        "ok": True,
+        "archive": str(archive),
+        "filename": archive.name,
+        "checksum": digest,
+        "checksum_file": str(sidecar),
+        "size_bytes": archive.stat().st_size,
+        "created_utc": now_utc(),
+        "message": f"Diagnostics bundle created: {archive.name}",
+    }
+    write_json(LATEST_DIAGNOSTICS, result, 0o640)
+    return result
+
+
+def latest_diagnostics() -> dict[str, Any]:
+    value = read_json(LATEST_DIAGNOSTICS, {})
+    if not isinstance(value, dict):
+        return {"ok": True, "available": False}
+    path = Path(str(value.get("archive") or ""))
+    if not path.is_file():
+        return {"ok": True, "available": False}
+    return {**value, "ok": True, "available": True, "size_bytes": path.stat().st_size}
+
+
+
+def _safe_file(path: Path, root: Path, max_bytes: int | None = None) -> Path | None:
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        resolved = path.resolve(strict=True)
+        resolved.relative_to(root.resolve(strict=True))
+        if max_bytes is not None and resolved.stat().st_size > max_bytes:
+            return None
+        return resolved
+    except (OSError, ValueError):
+        return None
+
+
+def release_package_inventory(include_hashes: bool = False) -> dict[str, Any]:
+    patterns = (
+        "bothy_release*.zip",
+        "bothy_settings_control_plane*.zip",
+        "bothy_settings_zoom_fix*.zip",
+    )
+    files: list[dict[str, Any]] = []
+    seen: set[Path] = set()
+    total = 0
+    if USER_HOME.is_dir():
+        for pattern in patterns:
+            for candidate in sorted(USER_HOME.glob(pattern)):
+                safe = _safe_file(candidate, USER_HOME, MAX_RELEASE_PACKAGE_BYTES)
+                if safe is None or safe in seen:
+                    continue
+                size = safe.stat().st_size
+                if total + size > MAX_RELEASE_PACKAGE_TOTAL:
+                    continue
+                seen.add(safe)
+                total += size
+                item = {
+                    "name": safe.name,
+                    "path": str(safe),
+                    "size_bytes": size,
+                }
+                if include_hashes:
+                    item["sha256"] = sha256(safe)
+                files.append(item)
+    return {
+        "count": len(files),
+        "total_bytes": total,
+        "files": files,
+        "source": str(USER_HOME),
+        "limits": {"per_file_bytes": MAX_RELEASE_PACKAGE_BYTES, "total_bytes": MAX_RELEASE_PACKAGE_TOTAL},
+    }
+
+
+def rollback_inventory() -> dict[str, Any]:
+    helpers: list[str] = []
+    if ROLLBACK_HELPER_ROOT.is_dir():
+        for path in sorted(ROLLBACK_HELPER_ROOT.glob("bothy-release*-rollback")):
+            if path.is_file() and not path.is_symlink():
+                helpers.append(path.name)
+    points: list[dict[str, Any]] = []
+    if ROLLBACK_BASE.is_dir():
+        for directory in sorted(ROLLBACK_BASE.glob("bothy-release*")):
+            if not directory.is_dir() or directory.is_symlink():
+                continue
+            children = sorted((item for item in directory.iterdir() if item.is_dir() and not item.is_symlink()), reverse=True)
+            points.append({
+                "release": directory.name,
+                "count": len(children),
+                "latest": children[0].name if children else "",
+            })
+    manifest: dict[str, Any] = {}
+    manifest_path = WEB_ROOT / "bothy-web-manifest.json"
+    raw = read_json(manifest_path, {})
+    if isinstance(raw, dict):
+        manifest = {
+            "path": str(manifest_path),
+            "release": str(raw.get("release") or ""),
+            "generated_utc": str(raw.get("generated_utc") or raw.get("generated_at") or ""),
+            "file_count": int(raw.get("file_count") or len(raw.get("files") or [])) if isinstance(raw.get("files"), (list, dict)) else int(raw.get("file_count") or 0),
+        }
+    return {"rollback_helpers": helpers, "rollback_points": points, "web_manifest": manifest}
+
+
+def release_inventory(include_hashes: bool = False) -> dict[str, Any]:
+    packages = release_package_inventory(include_hashes)
+    rollback = rollback_inventory()
+    return {
+        "ok": True,
+        "marker": RECOVERY_MARKER,
+        "time_utc": now_utc(),
+        "packages": packages,
+        "rollback": rollback,
+        "message": f"Found {packages['count']} release package(s) and {len(rollback['rollback_helpers'])} rollback helper(s).",
+    }
+
+
+def recovery_destination(destination: str) -> tuple[Path, dict[str, Any]]:
+    if destination not in {"primary", "external"}:
+        raise OpsError("recovery destination must be primary or external")
+    backups = backup_status()
+    item = ((backups.get("destinations") or {}).get(destination) or {})
+    configured = bool(item.get("configured"))
+    exists = bool(item.get("exists"))
+    writable = bool(item.get("writable"))
+    if not (configured and exists and writable):
+        raise OpsError(f"{destination} backup destination is not ready")
+    if destination == "external" and not bool(item.get("independent_device") or item.get("separate_filesystem")):
+        raise OpsError("external destination is not independent from the Bothy system disk")
+    raw = str(item.get("path") or "")
+    if not raw.startswith("/"):
+        raise OpsError(f"invalid {destination} backup path")
+    base = Path(raw).resolve(strict=True)
+    target = base / "recovery-kits"
+    target.mkdir(parents=True, exist_ok=True)
+    os.chmod(target, 0o700)
+    return target, item
+
+
+def _recovery_state() -> dict[str, Any]:
+    value = read_json(LATEST_RECOVERY, {})
+    return value if isinstance(value, dict) else {}
+
+
+def _write_recovery_state(destination: str, value: dict[str, Any]) -> None:
+    state = _recovery_state()
+    state[destination] = value
+    write_json(LATEST_RECOVERY, state, 0o640)
+
+
+def _latest_recovery_entry(destination: str) -> dict[str, Any]:
+    state = _recovery_state()
+    entry = state.get(destination) if isinstance(state.get(destination), dict) else {}
+    raw = str(entry.get("archive") or "")
+    if raw:
+        path = Path(raw)
+        try:
+            if path.is_file() and not path.is_symlink():
+                return {**entry, "available": True, "size_bytes": path.stat().st_size}
+        except OSError:
+            pass
+    try:
+        root, _ = recovery_destination(destination)
+    except OpsError:
+        return {"available": False, "destination": destination}
+    candidates = sorted(root.glob("bothy-recovery-kit-*.tar.gz"), key=lambda item: item.stat().st_mtime if item.is_file() else 0, reverse=True)
+    if not candidates:
+        return {"available": False, "destination": destination}
+    path = candidates[0]
+    return {
+        "available": True,
+        "destination": destination,
+        "archive": str(path),
+        "filename": path.name,
+        "size_bytes": path.stat().st_size,
+        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(path.stat().st_mtime)),
+        "verified": False,
+    }
+
+
+def recovery_status() -> dict[str, Any]:
+    inventory = release_inventory()
+    latest = {name: _latest_recovery_entry(name) for name in ("primary", "external")}
+    return {
+        "ok": True,
+        "marker": RECOVERY_MARKER,
+        "packages": inventory["packages"],
+        "rollback": inventory["rollback"],
+        "latest": latest,
+    }
+
+
+def _backup_file_set(result: dict[str, Any], destination_root: Path) -> list[tuple[Path, str]]:
+    values: list[tuple[Path, str]] = []
+    for key in ("archive", "checksum_file", "verification_file"):
+        raw = str(result.get(key) or "")
+        if not raw:
+            continue
+        candidate = Path(raw)
+        safe = _safe_file(candidate, destination_root)
+        if safe is None:
+            raise OpsError(f"backup tool returned an unsafe {key} path")
+        values.append((safe, f"backups/{safe.name}"))
+    if not any(name.endswith(".tar.gz") for _, name in values):
+        raise OpsError("backup tool did not return a recovery archive")
+    return values
+
+
+def _text_file(path: Path, text: str, mode: int = 0o600) -> Path:
+    path.write_text(text, encoding="utf-8")
+    os.chmod(path, mode)
+    return path
+
+
+def _json_file(path: Path, value: Any) -> Path:
+    return _text_file(path, json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+
+def _recovery_readme(include_state: bool) -> str:
+    privacy = (
+        "This kit includes a private state backup. It may contain browser-local notes and application state.\n"
+        if include_state else
+        "This kit does not include the optional private state backup.\n"
+    )
+    return f"""BOTHY OFFLINE RECOVERY KIT
+================================
+
+Created: {now_utc()}
+Host: {socket.gethostname()}
+
+This archive is intended for offline disaster recovery. It contains a verified
+core backup, release packages found in {USER_HOME}, release/rollback inventory,
+web manifest and read-only system reports.
+
+{privacy}
+IMPORTANT: the core backup may contain local configuration secrets, signed-session
+keys and service tokens. The recovery kit is mode 0600 but is not independently
+encrypted. Store it on a physically controlled drive and do not publish it.
+
+No Kiwix ZIMs, PMTiles map archives, media, Ollama model blobs, Medical PDFs,
+Knowledge PDFs, decrypted Vault records or Mesh message bodies are copied by the
+recovery-kit builder itself.
+"""
+
+
+def _recovery_steps() -> str:
+    return """BOTHY RECOVERY ORDER
+========================
+
+1. Verify the outer archive with its adjacent .sha256 file.
+2. Extract the recovery kit on a trusted Linux machine or replacement Pi.
+3. Run: python3 VERIFY_AFTER_EXTRACT.py
+4. Read release-inventory.json and system/web-manifest.json.
+5. Restore the verified core backup using the Bothy backup/recovery tooling
+   available in the included release packages.
+6. Reboot and run the dashboard's Settings and Operations checks.
+7. Restore the optional state backup only after the base system is working.
+8. Reconnect the large protected data stores separately; they are not duplicated
+   into this routine recovery kit.
+
+Never overwrite a working installation without first keeping a copy of its
+current root/configuration and testing the candidate backup in an isolated path.
+"""
+
+
+def _verify_script() -> str:
+    return r"""#!/usr/bin/env python3
+from pathlib import Path
+import hashlib, sys
+root=Path(__file__).resolve().parent
+manifest=root/'SHA256SUMS.txt'
+if not manifest.is_file():
+    raise SystemExit('SHA256SUMS.txt is missing')
+failed=[]
+for line in manifest.read_text(encoding='utf-8').splitlines():
+    if not line.strip(): continue
+    digest, sep, name=line.partition('  ')
+    path=root/name
+    if not sep or not path.is_file():
+        failed.append(name or line); continue
+    h=hashlib.sha256()
+    with path.open('rb') as handle:
+        for chunk in iter(lambda: handle.read(1024*1024), b''): h.update(chunk)
+    if h.hexdigest()!=digest: failed.append(name)
+if failed:
+    print('FAILED:', *failed, sep='\n  '); raise SystemExit(1)
+print('Recovery kit contents verified.')
+"""
+
+
+def create_recovery_kit(destination: str, include_state: bool = False) -> dict[str, Any]:
+    target_dir, destination_info = recovery_destination(destination)
+    backup_args = [str(BACKUP_TOOL), "--core", "--destination", destination, "--yes", "--json"]
+    core = require_json(backup_args, 1900)
+    if not core.get("verified"):
+        raise OpsError("core backup did not verify")
+    state_result: dict[str, Any] | None = None
+    if include_state:
+        state_result = require_json([str(BACKUP_TOOL), "--state", "--destination", destination, "--yes", "--json"], 1900)
+        if not state_result.get("verified"):
+            raise OpsError("state backup did not verify")
+
+    destination_root = Path(str(destination_info.get("path"))).resolve(strict=True)
+    inventory = release_inventory(True)
+    package_items: list[tuple[Path, str]] = []
+    for item in inventory["packages"]["files"]:
+        safe = _safe_file(Path(str(item["path"])), USER_HOME, MAX_RELEASE_PACKAGE_BYTES)
+        if safe is not None:
+            package_items.append((safe, f"release-packages/{safe.name}"))
+
+    backup_items = _backup_file_set(core, destination_root)
+    if state_result:
+        backup_items.extend(_backup_file_set(state_result, destination_root))
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    kit_name = f"bothy-recovery-kit-{socket.gethostname()}-{stamp}"
+    final_path = target_dir / f"{kit_name}.tar.gz"
+    temporary_path = target_dir / f".{kit_name}.tmp.{os.getpid()}"
+    if final_path.exists() or temporary_path.exists():
+        raise OpsError("recovery-kit filename collision")
+
+    with tempfile.TemporaryDirectory(prefix="bothy-recovery-meta-", dir="/var/tmp") as temporary:
+        meta = Path(temporary)
+        metadata: list[tuple[Path, str]] = []
+        metadata.append((_text_file(meta / "README.txt", _recovery_readme(include_state)), "README.txt"))
+        metadata.append((_text_file(meta / "RECOVERY_STEPS.txt", _recovery_steps()), "RECOVERY_STEPS.txt"))
+        metadata.append((_text_file(meta / "VERIFY_AFTER_EXTRACT.py", _verify_script(), 0o700), "VERIFY_AFTER_EXTRACT.py"))
+        metadata.append((_json_file(meta / "release-inventory.json", inventory), "release-inventory.json"))
+        metadata.append((_json_file(meta / "system-backup-status.json", backup_status()), "system/backup-status.json"))
+        metadata.append((_text_file(meta / "system-services.txt", command_report(["systemctl", "--no-pager", "--plain", "list-units", "--type=service", "--state=running,failed"], 45)), "system/services.txt"))
+        metadata.append((_text_file(meta / "system-storage.txt", command_report(["lsblk", "-o", "NAME,TYPE,FSTYPE,SIZE,RO,RM,TRAN,MOUNTPOINTS,MODEL"], 30) + "\n" + command_report(["df", "-hT"], 30)), "system/storage.txt"))
+        metadata.append((_text_file(meta / "system-nginx.txt", command_report(["nginx", "-t"], 30)), "system/nginx-check.txt"))
+        web_manifest = WEB_ROOT / "bothy-web-manifest.json"
+        if web_manifest.is_file() and not web_manifest.is_symlink():
+            metadata.append((web_manifest, "system/bothy-web-manifest.json"))
+        hardware_template = """# Bothy physical build notes\n\n- Battery / UPS / BMS:\n- Charger and DC converter:\n- Display and touch controller:\n- Cooling and airflow:\n- Meshtastic radio / firmware / antenna:\n- GPS / RTC / SDR:\n- GPIO buttons, relays and LEDs:\n- Wiring and fuse notes:\n- Field power expectations:\n- Emergency recovery notes:\n"""
+        metadata.append((_text_file(meta / "physical-build-notes-template.md", hardware_template), "hardware/physical-build-notes-template.md"))
+
+        all_items = metadata + package_items + backup_items
+        manifest_lines: list[str] = []
+        total_source_bytes = 0
+        for source, arcname in all_items:
+            total_source_bytes += source.stat().st_size
+            manifest_lines.append(f"{sha256(source)}  {arcname}")
+        manifest = _text_file(meta / "SHA256SUMS.txt", "\n".join(manifest_lines) + "\n")
+        all_items.append((manifest, "SHA256SUMS.txt"))
+
+        free = shutil.disk_usage(target_dir).free
+        required = int(total_source_bytes * 1.12) + 128 * 1024 * 1024
+        if free < required:
+            raise OpsError(f"not enough free space for recovery kit: need about {round(required/1024**3,1)} GB")
+
+        try:
+            with tarfile.open(temporary_path, "w:gz", format=tarfile.PAX_FORMAT, compresslevel=1) as archive:
+                for source, arcname in all_items:
+                    archive.add(source, arcname=f"{kit_name}/{arcname}", recursive=False)
+            os.chmod(temporary_path, 0o600)
+            os.replace(temporary_path, final_path)
+        finally:
+            try:
+                temporary_path.unlink()
+            except FileNotFoundError:
+                pass
+
+    checksum = sha256(final_path)
+    sidecar = Path(str(final_path) + ".sha256")
+    sidecar.write_text(f"{checksum}  {final_path.name}\n", encoding="utf-8")
+    os.chmod(sidecar, 0o600)
+    verification = verify_recovery_archive(final_path)
+    result = {
+        "ok": True,
+        "available": True,
+        "destination": destination,
+        "archive": str(final_path),
+        "filename": final_path.name,
+        "checksum": checksum,
+        "checksum_file": str(sidecar),
+        "size_bytes": final_path.stat().st_size,
+        "created_utc": now_utc(),
+        "verified": bool(verification.get("verified")),
+        "include_state": bool(include_state),
+        "release_package_count": inventory["packages"]["count"],
+        "verified_files": verification.get("verified_files", 0),
+        "message": f"Recovery kit created and verified: {final_path.name}",
+    }
+    _write_recovery_state(destination, result)
+    return result
+
+
+def _safe_tar_name(name: str) -> bool:
+    path = Path(name)
+    return (
+        bool(name)
+        and not path.is_absolute()
+        and ".." not in path.parts
+        and "\x00" not in name
+        and "\\" not in name
+    )
+
+
+def verify_recovery_archive(path: Path) -> dict[str, Any]:
+    if path.is_symlink() or not path.is_file():
+        raise OpsError("recovery-kit archive is unavailable")
+    sidecar = Path(str(path) + ".sha256")
+    if not sidecar.is_file() or sidecar.is_symlink():
+        raise OpsError("recovery-kit checksum file is missing")
+    checksum_parts = sidecar.read_text(encoding="utf-8").strip().split()
+    if len(checksum_parts) != 2 or checksum_parts[1].lstrip("*") != path.name:
+        raise OpsError("recovery-kit checksum file does not name this archive")
+    expected = checksum_parts[0]
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
+        raise OpsError("recovery-kit checksum file is invalid")
+    actual = sha256(path)
+    if actual.lower() != expected.lower():
+        raise OpsError("recovery-kit outer checksum failed")
+
+    with tarfile.open(path, "r:gz") as archive:
+        members = archive.getmembers()
+        if not members or len(members) > MAX_RECOVERY_MEMBERS:
+            raise OpsError("recovery-kit member count is invalid")
+        total = 0
+        by_name: dict[str, tarfile.TarInfo] = {}
+        for member in members:
+            if not _safe_tar_name(member.name) or member.issym() or member.islnk() or member.isdev():
+                raise OpsError("recovery-kit contains an unsafe member")
+            if member.isfile():
+                total += member.size
+                if total > MAX_RECOVERY_UNCOMPRESSED:
+                    raise OpsError("recovery-kit is too large when expanded")
+                by_name[member.name] = member
+        manifest_names = [name for name in by_name if name.endswith("/SHA256SUMS.txt")]
+        if len(manifest_names) != 1:
+            raise OpsError("recovery-kit internal manifest is missing or ambiguous")
+        manifest_name = manifest_names[0]
+        prefix = manifest_name[: -len("SHA256SUMS.txt")]
+        handle = archive.extractfile(by_name[manifest_name])
+        if handle is None:
+            raise OpsError("recovery-kit manifest could not be read")
+        try:
+            manifest_text = handle.read(2 * 1024 * 1024 + 1).decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise OpsError("recovery-kit manifest is not UTF-8") from exc
+        if len(manifest_text) > 2 * 1024 * 1024:
+            raise OpsError("recovery-kit manifest is too large")
+        verified = 0
+        listed: set[str] = set()
+        for line in manifest_text.splitlines():
+            if not line.strip():
+                continue
+            digest, separator, relative = line.partition("  ")
+            if not separator or not re.fullmatch(r"[0-9a-f]{64}", digest) or not _safe_tar_name(relative):
+                raise OpsError("recovery-kit manifest contains an invalid line")
+            if relative in listed:
+                raise OpsError(f"recovery-kit manifest contains a duplicate member: {relative}")
+            listed.add(relative)
+            member = by_name.get(prefix + relative)
+            if member is None:
+                raise OpsError(f"recovery-kit member is missing: {relative}")
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise OpsError(f"recovery-kit member could not be read: {relative}")
+            h = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                h.update(chunk)
+            if h.hexdigest() != digest:
+                raise OpsError(f"recovery-kit member failed verification: {relative}")
+            verified += 1
+        expected_members = {name[len(prefix):] for name in by_name if name.startswith(prefix) and name != manifest_name}
+        if set(by_name) != {manifest_name, *(prefix + name for name in expected_members)}:
+            raise OpsError("recovery-kit contains files outside its declared root")
+        if listed != expected_members:
+            missing = sorted(expected_members - listed)
+            extra = sorted(listed - expected_members)
+            detail = (missing or extra or ["unknown member mismatch"])[0]
+            raise OpsError(f"recovery-kit manifest does not exactly cover the archive: {detail}")
+    return {
+        "ok": True,
+        "verified": True,
+        "archive": str(path),
+        "filename": path.name,
+        "checksum": actual,
+        "size_bytes": path.stat().st_size,
+        "verified_files": verified,
+        "message": f"Recovery kit verified: {path.name}",
+    }
+
+
+def verify_latest_recovery(destination: str) -> dict[str, Any]:
+    latest = _latest_recovery_entry(destination)
+    if not latest.get("available"):
+        raise OpsError(f"no {destination} recovery kit is available")
+    result = verify_recovery_archive(Path(str(latest["archive"])))
+    value = {**latest, **result, "destination": destination, "created_utc": latest.get("created_utc") or now_utc()}
+    _write_recovery_state(destination, value)
+    return value
+
+
+def latest_recovery_kit(destination: str) -> dict[str, Any]:
+    value = _latest_recovery_entry(destination)
+    return {"ok": True, **value, "destination": destination}
+
+
+def status_command() -> dict[str, Any]:
+    records = read_jsonl(HISTORY_PATH, MAX_HISTORY)
+    latest = records[-1] if records else None
+    backups = backup_status()
+    devices = external_devices()
+    drills = read_jsonl(DRILL_HISTORY, 20)
+    configured_external = ((backups.get("destinations") or {}).get("external") or {})
+    return {
+        "ok": True,
+        "marker": MARKER,
+        "version": VERSION,
+        "latest": latest,
+        "summary": history_summary(records),
+        "recent": [
+            {
+                "time_utc": item.get("time_utc"),
+                "temperature_c": item.get("temperature_c"),
+                "data_free_gb": (item.get("data_disk") or {}).get("free_gb"),
+                "root_free_gb": (item.get("root_disk") or {}).get("free_gb"),
+            }
+            for item in records[-RECENT_POINTS:]
+        ],
+        "external_devices": devices,
+        "configured_external": configured_external,
+        "restore_drills": drills,
+        "latest_diagnostics": latest_diagnostics(),
+        "recovery": recovery_status(),
+        "timer": timer_status(),
+    }
+
+
+def timer_status() -> dict[str, Any]:
+    result: dict[str, Any] = {"installed": False, "active": False, "enabled": False, "next": ""}
+    rc, out, _ = run([
+        "systemctl", "show", "bothy-health-snapshot.timer",
+        "-p", "LoadState", "-p", "ActiveState", "-p", "UnitFileState", "-p", "NextElapseUSecRealtime",
+    ], 8)
+    if rc != 0:
+        return result
+    values = {}
+    for line in out.splitlines():
+        key, separator, value = line.partition("=")
+        if separator:
+            values[key] = value
+    result["installed"] = values.get("LoadState") not in {None, "", "not-found"}
+    result["active"] = values.get("ActiveState") == "active"
+    result["enabled"] = values.get("UnitFileState") in {"enabled", "enabled-runtime"}
+    result["next"] = values.get("NextElapseUSecRealtime", "")
+    return result
+
+
+def self_test() -> dict[str, Any]:
+    checks = {
+        "backup_tool": BACKUP_TOOL.is_file() and os.access(BACKUP_TOOL, os.X_OK),
+        "backup_config": BACKUP_CONFIG.is_file(),
+        "state_parent": STATE_DIR.parent.is_dir(),
+        "python_tar": True,
+        "systemctl": bool(shutil.which("systemctl")),
+        "findmnt": bool(shutil.which("findmnt")),
+        "lsblk": bool(shutil.which("lsblk")),
+        "recovery_state_parent": LATEST_RECOVERY.parent.is_dir() or LATEST_RECOVERY.parent.parent.is_dir(),
+        "user_home": USER_HOME.is_dir(),
+    }
+    return {"ok": all(checks.values()), "version": VERSION, "checks": checks, "devices_detected": len(external_devices()), "message": "Operations helper self-test passed." if all(checks.values()) else "Operations helper self-test needs attention."}
+
+
+def emit(value: dict[str, Any], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(value.get("message") or json.dumps(value, indent=2, ensure_ascii=False))
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Bothy operations and recovery helper")
+    parser.add_argument("--json", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("status")
+    sub.add_parser("snapshot")
+    sub.add_parser("devices")
+    set_ext = sub.add_parser("set-external")
+    set_ext.add_argument("--mount", required=True)
+    sub.add_parser("clear-external")
+    drill = sub.add_parser("restore-drill")
+    drill.add_argument("--destination", choices=("primary", "external"), default="primary")
+    sub.add_parser("diagnostics")
+    sub.add_parser("latest-diagnostics")
+    sub.add_parser("release-inventory")
+    create_kit = sub.add_parser("create-recovery-kit")
+    create_kit.add_argument("--destination", choices=("primary", "external"), default="primary")
+    create_kit.add_argument("--include-state", action="store_true")
+    verify_kit = sub.add_parser("verify-recovery-kit")
+    verify_kit.add_argument("--destination", choices=("primary", "external"), default="primary")
+    latest_kit = sub.add_parser("latest-recovery-kit")
+    latest_kit.add_argument("--destination", choices=("primary", "external"), default="primary")
+    sub.add_parser("self-test")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        if args.command == "status":
+            result = status_command()
+        elif args.command == "snapshot":
+            result = snapshot_command()
+        elif args.command == "devices":
+            result = {"ok": True, "devices": external_devices()}
+        elif args.command == "set-external":
+            result = set_external(args.mount)
+        elif args.command == "clear-external":
+            result = clear_external()
+        elif args.command == "restore-drill":
+            result = restore_drill(args.destination)
+        elif args.command == "diagnostics":
+            result = diagnostics_bundle()
+        elif args.command == "latest-diagnostics":
+            result = latest_diagnostics()
+        elif args.command == "release-inventory":
+            result = release_inventory(True)
+        elif args.command == "create-recovery-kit":
+            result = create_recovery_kit(args.destination, bool(args.include_state))
+        elif args.command == "verify-recovery-kit":
+            result = verify_latest_recovery(args.destination)
+        elif args.command == "latest-recovery-kit":
+            result = latest_recovery_kit(args.destination)
+        elif args.command == "self-test":
+            result = self_test()
+        else:
+            raise OpsError("unknown command")
+        emit(result, args.json)
+        return 0 if result.get("ok") is not False else 1
+    except OpsError as exc:
+        emit({"ok": False, "error": str(exc), "version": VERSION}, args.json)
+        return 1
+    except Exception as exc:
+        emit({"ok": False, "error": f"unexpected operations error: {exc}", "version": VERSION}, args.json)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

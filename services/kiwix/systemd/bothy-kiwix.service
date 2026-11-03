@@ -1,0 +1,16 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Bothy Kiwix Offline Library
+After=network.target
+
+[Service]
+Type=simple
+User=user
+Group=user
+WorkingDirectory=/data/kiwix
+ExecStart=/usr/local/bin/bothy-kiwix-serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

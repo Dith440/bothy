@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# BOTHY_RELEASE5B_REFERENCE_VERIFY_V1
+from __future__ import annotations
+import argparse, hashlib, json, sys
+from pathlib import Path
+
+CORPORA={
+ 'medical':('medical/reference-manifest-v5b.json','medical/reference-index-v5b.json'),
+ 'knowledge':('knowledge/reference-manifest-v5b.json','knowledge/reference-index-v5b.json'),
+}
+
+def digest(path:Path)->str:
+    h=hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda:f.read(1024*1024),b''): h.update(chunk)
+    return h.hexdigest()
+
+def load(path:Path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def verify_corpus(name:str, web_root:Path, manifest_root:Path, quick:bool=False)->dict:
+    manifest_rel,index_rel=CORPORA[name]
+    mp=manifest_root/manifest_rel; ip=manifest_root/index_rel
+    errors=[]; warnings=[]; checked=[]
+    if not mp.is_file(): return {'ok':False,'corpus':name,'errors':[f'missing manifest: {mp}']}
+    if not ip.is_file(): return {'ok':False,'corpus':name,'errors':[f'missing index: {ip}']}
+    try: m=load(mp); idx=load(ip)
+    except Exception as exc: return {'ok':False,'corpus':name,'errors':[f'JSON parse failed: {exc}']}
+    docs=m.get('documents') if isinstance(m,dict) else None
+    pages=idx.get('pages') if isinstance(idx,dict) else None
+    if m.get('schema')!=1 or not isinstance(docs,list): errors.append('unsupported manifest structure'); docs=[]
+    if idx.get('schema')!=1 or not isinstance(pages,list): errors.append('unsupported index structure'); pages=[]
+    if m.get('corpus')!=name or idx.get('corpus')!=name: errors.append('corpus name mismatch')
+    if int(m.get('document_count',-1))!=len(docs) or int(idx.get('document_count',-1))!=len(docs): errors.append('document count mismatch')
+    expected_pages=sum(int(d.get('pages',0) or 0) for d in docs)
+    if int(m.get('page_count',-1))!=expected_pages or int(idx.get('page_count',-1))!=expected_pages: errors.append('page count metadata mismatch')
+    if len(pages)!=expected_pages: errors.append(f'index row count mismatch: {len(pages)} != {expected_pages}')
+    seen=set()
+    for row in pages:
+        if not isinstance(row,list) or len(row)!=3: errors.append('malformed page row'); continue
+        try: di=int(row[0]); page=int(row[1])
+        except Exception: errors.append('non-numeric page row'); continue
+        if di<0 or di>=len(docs): errors.append(f'invalid document index: {di}'); continue
+        if page<1 or page>int(docs[di].get('pages',0)): errors.append(f'invalid page {page} for {docs[di].get("file")}'); continue
+        key=(di,page)
+        if key in seen: errors.append(f'duplicate page row {key}')
+        seen.add(key)
+        if not isinstance(row[2],str): errors.append(f'non-text page row {key}')
+    for doc in docs:
+        rel=str(doc.get('url','')).lstrip('/')
+        path=web_root/rel
+        item={'file':doc.get('file'),'path':str(path),'expected_sha256':doc.get('sha256'),'pages':doc.get('pages')}
+        if not path.is_file(): errors.append(f'missing source PDF: {path}'); item['ok']=False; checked.append(item); continue
+        size=path.stat().st_size
+        if size!=int(doc.get('bytes',-1)): errors.append(f'size mismatch: {path.name}'); item['ok']=False; checked.append(item); continue
+        with path.open('rb') as f: header=f.read(5)
+        if header!=b'%PDF-': errors.append(f'invalid PDF header: {path.name}'); item['ok']=False; checked.append(item); continue
+        if quick:
+            item['sha256']='skipped'; item['ok']=True
+        else:
+            actual=digest(path); item['sha256']=actual; item['ok']=actual==doc.get('sha256')
+            if not item['ok']: errors.append(f'SHA-256 mismatch: {path.name}')
+        checked.append(item)
+    if len(seen)!=expected_pages: errors.append(f'indexed page coverage mismatch: {len(seen)} != {expected_pages}')
+    return {'ok':not errors,'corpus':name,'documents':len(docs),'pages':expected_pages,'checked':checked,'warnings':warnings,'errors':errors,'quick':quick}
+
+def main()->int:
+    ap=argparse.ArgumentParser(description='Verify Bothy Medical and Knowledge source manifests, indexes, and PDF identity')
+    ap.add_argument('--root',default='/var/www/html',help='live web root containing PDFs')
+    ap.add_argument('--manifest-root',help='root containing manifests/indexes; defaults to --root')
+    ap.add_argument('--corpus',choices=['all','medical','knowledge'],default='all')
+    ap.add_argument('--quick',action='store_true',help='check size/header/index structure without reading full PDF hashes')
+    ap.add_argument('--json',action='store_true')
+    a=ap.parse_args();root=Path(a.root);mr=Path(a.manifest_root) if a.manifest_root else root
+    names=list(CORPORA) if a.corpus=='all' else [a.corpus]
+    results=[verify_corpus(n,root,mr,a.quick) for n in names]
+    out={'ok':all(r['ok'] for r in results),'results':results}
+    if a.json: print(json.dumps(out,ensure_ascii=False,separators=(',',':')))
+    else:
+        for r in results:
+            prefix='PASS' if r['ok'] else 'FAIL'
+            print(f"{prefix}  {r['corpus']}: {r.get('documents',0)} document(s), {r.get('pages',0)} page(s){' (quick)' if r.get('quick') else ''}")
+            for e in r.get('errors',[]): print(f'  ERROR {e}')
+        print('Reference assurance verification passed.' if out['ok'] else 'Reference assurance verification failed.')
+    return 0 if out['ok'] else 1
+if __name__=='__main__': raise SystemExit(main())

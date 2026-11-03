@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "Bothy Offline Console",
+  "short_name": "Bothy",
+  "description": "Local offline field console for maps, medical references, Kiwix, Mesh, AI, media, tools and system control.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020405",
+  "theme_color": "#061113",
+  "icons": [
+    {
+      "src": "/assets/bothy-ui/icons/bothy-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/bothy-ui/icons/bothy-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/bothy-ui/icons/bothy-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {"name": "Medical", "short_name": "Medical", "url": "/medical/", "icons": [{"src": "/assets/bothy-ui/icons/bothy-192.png", "sizes": "192x192"}]},
+    {"name": "Offline maps", "short_name": "Maps", "url": "/maps/viewer.html", "icons": [{"src": "/assets/bothy-ui/icons/bothy-192.png", "sizes": "192x192"}]},
+    {"name": "Library", "short_name": "Library", "url": "/kiwix/", "icons": [{"src": "/assets/bothy-ui/icons/bothy-192.png", "sizes": "192x192"}]},
+    {"name": "Mesh", "short_name": "Mesh", "url": "/mesh/", "icons": [{"src": "/assets/bothy-ui/icons/bothy-192.png", "sizes": "192x192"}]},
+    {"name": "Settings", "short_name": "Settings", "url": "/settings/", "icons": [{"src": "/assets/bothy-ui/icons/bothy-192.png", "sizes": "192x192"}]}
+  ]
+}

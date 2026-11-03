@@ -1,0 +1,221 @@
+/* BOTHY_SETTINGS_STATIC_V4
+   The category shell is present in HTML before first paint. No DOM re-parenting is used. */
+/* BOTHY_SETTINGS_LAYOUT_V3
+   Category-based Settings layout for a 1024x600 display. */
+:root{
+  --sl3-line:var(--cf-line,#1d4a50);
+  --sl3-line2:var(--cf-line2,#2d6970);
+  --sl3-accent:var(--cf-accent,#68e5c5);
+  --sl3-text:var(--cf-text,#e5fff6);
+  --sl3-muted:var(--cf-muted,#9fc5bd);
+  --sl3-panel:var(--cd-panel,rgba(7,25,29,.97));
+  --sl3-panel2:var(--cd-panel2,rgba(10,34,38,.96));
+}
+body.settings-page.settings-layout-v3-active{margin:0!important;overflow:hidden!important}
+body.settings-page.settings-layout-v3-active main.settings-shell{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:calc(100vh - var(--cf-header-h,72px))!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:10px!important;
+  overflow:hidden!important;
+}
+.settings-layout-v3{
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  display:grid;
+  grid-template-columns:198px minmax(0,1fr);
+  gap:10px;
+}
+.settings-sidebar-v3,
+.settings-content-v3{
+  min-width:0;
+  min-height:0;
+  border:1px solid var(--sl3-line);
+  border-radius:20px;
+  background:var(--sl3-panel);
+  overflow:hidden;
+}
+.settings-sidebar-v3{
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:15px 12px 11px;
+}
+.settings-sidebar-v3 .settings-sidebar-kicker-v3{
+  margin:0 0 5px;
+  color:var(--sl3-accent);
+  font-size:.65rem;
+  font-weight:1000;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+}
+.settings-sidebar-v3 h1{margin:0;font-size:1.42rem;line-height:1;letter-spacing:-.035em}
+.settings-sidebar-v3 .settings-sidebar-intro-v3{margin:7px 0 0;color:var(--sl3-muted);font-size:.7rem;line-height:1.4}
+.settings-nav-v3{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:15px;
+  padding-top:13px;
+  border-top:1px solid color-mix(in srgb,var(--sl3-line) 78%,transparent);
+  overflow:auto;
+}
+.settings-nav-v3 button{
+  appearance:none;
+  position:relative;
+  width:100%;
+  min-height:43px;
+  display:grid;
+  grid-template-columns:8px minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  padding:7px 10px;
+  border:1px solid var(--sl3-line);
+  border-radius:14px;
+  background:rgba(12,32,36,.82);
+  color:var(--sl3-text);
+  text-align:left;
+  cursor:pointer;
+  box-shadow:none;
+}
+.settings-nav-v3 button::before{
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--sl3-muted);
+  opacity:.5;
+}
+.settings-nav-v3 button strong{display:block;font-size:.75rem;line-height:1.05}
+.settings-nav-v3 button small{display:block;margin-top:3px;color:var(--sl3-muted);font-size:.59rem;line-height:1.15}
+.settings-nav-v3 button:hover,
+.settings-nav-v3 button:focus-visible,
+.settings-nav-v3 button.active{
+  border-color:var(--sl3-accent);
+  background:color-mix(in srgb,var(--sl3-accent) 12%,transparent);
+  outline:0;
+}
+.settings-nav-v3 button.active{box-shadow:inset 3px 0 0 var(--sl3-accent)}
+.settings-nav-v3 button.active::before{background:var(--sl3-accent);opacity:1;box-shadow:0 0 9px color-mix(in srgb,var(--sl3-accent) 65%,transparent)}
+.settings-sidebar-foot-v3{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:34px;
+  margin-top:9px;
+  padding-top:9px;
+  border-top:1px solid color-mix(in srgb,var(--sl3-line) 78%,transparent);
+  color:var(--sl3-muted);
+  font-size:.62rem;
+}
+.settings-sidebar-foot-v3 span:first-child{width:7px;height:7px;border-radius:50%;background:var(--sl3-accent);box-shadow:0 0 9px color-mix(in srgb,var(--sl3-accent) 55%,transparent)}
+.settings-content-v3{position:relative;background:transparent;border:0;border-radius:0;overflow:hidden}
+.settings-pane-v3{
+  display:none;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  padding:0 2px 10px 0;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--sl3-accent) 32%,transparent) transparent;
+}
+.settings-pane-v3.active{display:block}
+.settings-pane-heading-v3{
+  min-height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:0 0 10px;
+  padding:12px 15px;
+  border:1px solid var(--sl3-line);
+  border-radius:19px;
+  background:var(--sl3-panel);
+}
+.settings-pane-heading-v3 h2{margin:0;font-size:1.2rem;line-height:1.05}
+.settings-pane-heading-v3 p{margin:5px 0 0;color:var(--sl3-muted);font-size:.7rem;line-height:1.3}
+.settings-pane-badge-v3{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border:1px solid var(--sl3-line2);border-radius:999px;color:var(--sl3-accent);font-size:.64rem;font-weight:950;white-space:nowrap}
+.settings-pane-grid-v3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.settings-pane-grid-v3.single{grid-template-columns:minmax(0,1fr)}
+.settings-pane-grid-v3 > .settings-card,
+.settings-pane-grid-v3 > .settings-log-panel,
+.settings-pane-v3 > .settings-hero{
+  min-width:0!important;
+  margin:0!important;
+}
+.settings-grid.settings-grid-staging-v3{display:none!important}
+
+/* Compact overview: preserve all content but use the available height better. */
+body.settings-page.settings-layout-v3-active .settings-hero{
+  width:100%!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 292px!important;
+  gap:10px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-hero-main,
+body.settings-page.settings-layout-v3-active .settings-hero .cf-system{
+  min-width:0!important;
+  border:1px solid var(--sl3-line)!important;
+  border-radius:19px!important;
+  background:var(--sl3-panel)!important;
+  box-shadow:none!important;
+}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-hero-main{padding:20px 21px!important}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-system{padding:15px 16px!important}
+body.settings-page.settings-layout-v3-active .settings-hero h1{margin:0 0 9px!important;font-size:2.5rem!important;line-height:.96!important;letter-spacing:-.055em!important}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-lead{margin:0!important;max-width:680px!important;font-size:.88rem!important;line-height:1.42!important}
+body.settings-page.settings-layout-v3-active .settings-actions{margin-top:14px!important;gap:7px!important}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-status-grid{gap:0 14px!important}
+body.settings-page.settings-layout-v3-active .settings-hero .cf-status-grid div{padding:8px 0!important}
+
+body.settings-page.settings-layout-v3-active .settings-card,
+body.settings-page.settings-layout-v3-active .settings-log-panel{
+  min-height:0!important;
+  padding:16px!important;
+  border-radius:19px!important;
+  background:var(--sl3-panel)!important;
+}
+body.settings-page.settings-layout-v3-active .settings-card h2{font-size:1.12rem!important}
+body.settings-page.settings-layout-v3-active .settings-head{margin-bottom:9px!important}
+body.settings-page.settings-layout-v3-active .settings-muted{margin:.25rem 0 .75rem!important;font-size:.76rem!important}
+body.settings-page.settings-layout-v3-active .button-grid{gap:8px!important;margin-top:9px!important}
+body.settings-page.settings-layout-v3-active .settings-row{padding:9px 0!important}
+body.settings-page.settings-layout-v3-active .service-list{gap:7px!important}
+body.settings-page.settings-layout-v3-active .service-item{padding:9px 10px!important}
+body.settings-page.settings-layout-v3-active .range-row,
+body.settings-page.settings-layout-v3-active .split-row{gap:8px!important;margin:7px 0 11px!important}
+body.settings-page.settings-layout-v3-active .settings-log-panel{grid-column:1/-1}
+body.settings-page.settings-layout-v3-active .settings-log{min-height:118px!important;max-height:190px!important;padding:12px!important;border-radius:14px!important;font-size:.7rem!important}
+body.settings-page.settings-layout-v3-active .cd-customization-card{grid-column:1/-1}
+
+@media(max-height:650px){
+  body.settings-page.settings-layout-v3-active main.settings-shell{padding:8px!important}
+  .settings-layout-v3{grid-template-columns:184px minmax(0,1fr);gap:8px}
+  .settings-sidebar-v3{padding:12px 10px 9px}.settings-sidebar-v3 h1{font-size:1.25rem}.settings-sidebar-v3 .settings-sidebar-intro-v3{font-size:.64rem}
+  .settings-nav-v3{margin-top:11px;padding-top:10px;gap:5px}.settings-nav-v3 button{min-height:39px;padding:6px 9px}.settings-nav-v3 button small{display:none}
+  .settings-pane-heading-v3{min-height:56px;margin-bottom:8px;padding:10px 13px}.settings-pane-grid-v3{gap:8px}
+  body.settings-page.settings-layout-v3-active .settings-card,body.settings-page.settings-layout-v3-active .settings-log-panel{padding:13px!important}
+  body.settings-page.settings-layout-v3-active .settings-hero .cf-hero-main{padding:17px 18px!important}
+  body.settings-page.settings-layout-v3-active .settings-hero .cf-system{padding:13px 14px!important}
+}
+@media(max-width:780px){
+  .settings-layout-v3{grid-template-columns:166px minmax(0,1fr)}
+  .settings-nav-v3 button{padding-inline:8px}.settings-pane-grid-v3{grid-template-columns:1fr}
+  body.settings-page.settings-layout-v3-active .settings-hero{grid-template-columns:1fr!important}
+}
+@media(prefers-reduced-motion:reduce){.settings-nav-v3 button{transition:none!important}}
+
+/* The static page has no legacy staging grid. */
+body.settings-page.settings-layout-v3-active .settings-layout-v3{visibility:visible!important;opacity:1!important}

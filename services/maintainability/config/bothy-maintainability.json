@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "marker": "BOTHY_MAINTAINABILITY_FOUNDATION_V1",
+  "host": "127.0.0.1",
+  "port": 8106,
+  "service_user": "user",
+  "web_root": "/var/www/html",
+  "state_root": "/var/lib/bothy-maintainability",
+  "cache_root": "/var/cache/bothy-maintainability",
+  "staging_root": "/var/www/bothy-staging",
+  "release_root": "/var/www/bothy-releases",
+  "public_data_root": "/var/www/html/system/data",
+  "dashboard_origin": "http://127.0.0.1",
+  "critical_routes": [
+    "/",
+    "/settings/",
+    "/medical/",
+    "/maps/viewer.html",
+    "/kiwix/",
+    "/mesh/",
+    "/knowledge/",
+    "/transfer/",
+    "/gaming/",
+    "/terminal/",
+    "/system/"
+  ],
+  "protected_paths": [
+    "/data/kiwix",
+    "/data/maps",
+    "/data/library",
+    "/data/media",
+    "/data/knowledge",
+    "/var/lib/bothy-vault",
+    "/data/vault"
+  ]
+}

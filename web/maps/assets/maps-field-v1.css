@@ -1,0 +1,35 @@
+/* BOTHY_RELEASE3B_MAP_FIELD_TOOLS_V1 */
+.map-data-status{display:inline-flex;align-items:center;min-height:28px;margin-left:8px;padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:900;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.map-data-status[data-level="ready"]{border-color:rgba(104,229,197,.42);background:rgba(104,229,197,.10);color:var(--accent)}
+.map-data-status[data-level="capture"]{border-color:rgba(255,208,131,.5);background:rgba(255,208,131,.10);color:var(--warn)}
+.map-data-status[data-level="error"]{border-color:rgba(255,127,127,.55);background:rgba(255,127,127,.10);color:var(--danger)}
+#waypointBtn{min-width:112px}
+.map-waypoint-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 36px);padding:0;border:1px solid rgba(104,229,197,.36);border-radius:20px;background:rgba(7,19,22,.99);color:var(--text);box-shadow:0 24px 90px rgba(0,0,0,.72);overflow:hidden}
+.map-waypoint-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
+.map-waypoint-shell{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 40px);padding:18px;overflow:hidden}
+.map-waypoint-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.map-waypoint-head h2{margin:2px 0 0;font-size:1.45rem}
+.map-waypoint-kicker{color:var(--accent);font-size:.72rem;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.map-waypoint-close{width:40px;min-width:40px;padding:0;font-size:1.35rem}
+.map-waypoint-help{margin:0;color:var(--muted);line-height:1.4}
+.map-waypoint-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-waypoint-actions button,.map-waypoint-footer button,.map-waypoint-row-actions button{min-height:38px;padding:0 12px}
+.map-waypoint-actions label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.82rem;font-weight:850}
+.map-waypoint-actions select{min-height:38px;padding:0 30px 0 12px}
+.map-waypoint-dialog-status{min-height:22px;color:var(--muted);font-size:.84rem;line-height:1.35}
+.map-waypoint-dialog-status[data-level="ready"]{color:var(--accent)}
+.map-waypoint-dialog-status[data-level="error"]{color:var(--danger)}
+.map-waypoint-list{display:flex;flex-direction:column;gap:8px;min-height:90px;max-height:min(360px,44vh);overflow:auto;padding-right:3px}
+.map-waypoint-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.map-waypoint-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.map-waypoint-row strong{overflow-wrap:anywhere}
+.map-waypoint-row span,.map-waypoint-row small{color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.map-waypoint-row-actions{display:flex;gap:6px;flex:0 0 auto}
+.map-waypoint-empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.map-waypoint-footer{display:flex;justify-content:space-between;gap:10px;padding-top:2px}
+@media(max-width:760px){
+  .map-data-status{display:none}
+  .map-waypoint-shell{padding:14px}
+  .map-waypoint-row{align-items:flex-start;flex-direction:column}
+  .map-waypoint-row-actions{width:100%;flex-wrap:wrap}
+}

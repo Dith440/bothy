@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+python3 /usr/local/lib/bothy-ask/ask-kiwix-ai.py "$@"

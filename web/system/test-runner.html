@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bothy browser test</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    iframe { display: block; border: 0; }
+    pre { position: fixed; left: -10000px; }
+  </style>
+</head>
+<body>
+  <iframe id="target" title="Page under test"></iframe>
+  <pre id="result">{"ok":false,"error":"not started"}</pre>
+  <script>
+    (async () => {
+      const output = document.getElementById('result');
+      const query = new URLSearchParams(location.search);
+      const route = query.get('route') || '/';
+      const done = value => {
+        output.textContent = JSON.stringify(value);
+        output.dataset.ready = '1';
+      };
+      const dimension = (name, fallback, max) => {
+        const raw = query.get(name);
+        const value = raw === null ? fallback : Number(raw);
+        if (!Number.isInteger(value) || value < 240 || value > max) {
+          throw new Error(`Invalid ${name}`);
+        }
+        return value;
+      };
+      try {
+        const width = dimension('width', 1024, 3840);
+        const height = dimension('height', 600, 2160);
+        const target = new URL(route, location.origin);
+        if (target.origin !== location.origin || target.pathname === location.pathname) {
+          throw new Error('Test route must be another local page');
+        }
+        const frame = document.getElementById('target');
+        // Chromium may clamp the outer headless window on a small display.
+        // Give the document under test the exact requested CSS viewport.
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('load timeout')), 5000);
+          frame.addEventListener('load', () => {
+            clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+          frame.src = target.href;
+        });
+        await new Promise(resolve => setTimeout(resolve, 700));
+        const doc = frame.contentDocument;
+        const win = frame.contentWindow;
+        if (!doc || !win) throw new Error('frame unavailable');
+        const root = doc.documentElement;
+        const result = {
+          ok: true, route, title: doc.title,
+          header: !!doc.getElementById('cf-header'),
+          requested_viewport: [width, height],
+          viewport: [win.innerWidth, win.innerHeight],
+          horizontal_overflow: Math.max(root.scrollWidth, doc.body?.scrollWidth || 0) > win.innerWidth + 2,
+          interaction: 'none'
+        };
+        const apps = doc.querySelector('.cf-apps > summary');
+        if (apps) {
+          apps.click();
+          result.interaction = 'apps-menu';
+          result.apps_open = !!apps.parentElement.open;
+          if (!result.apps_open) result.ok = false;
+        }
+        if (route.startsWith('/settings')) {
+          const button = doc.querySelector('[data-settings-category-target="appearance"]');
+          if (button && !button.disabled) {
+            button.click();
+            result.settings_selected = button.classList.contains('active') || button.getAttribute('aria-current') === 'page';
+            if (!result.settings_selected) result.ok = false;
+          }
+        }
+        if (route.startsWith('/medical')) {
+          const tabs = [...doc.querySelectorAll('[role="tab"]')];
+          if (tabs[1]) {
+            tabs[1].click();
+            result.selected_tabs = doc.querySelectorAll('[role="tab"][aria-selected="true"]').length;
+            if (result.selected_tabs !== 1) result.ok = false;
+          }
+        }
+        if (result.horizontal_overflow || win.innerWidth !== width || win.innerHeight !== height) result.ok = false;
+        done(result);
+      } catch (error) {
+        done({ ok: false, route, error: error.message || String(error) });
+      }
+    })();
+  </script>
+</body>
+</html>

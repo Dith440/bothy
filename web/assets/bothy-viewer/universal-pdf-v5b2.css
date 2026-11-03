@@ -1,0 +1,37 @@
+/* BOTHY_RELEASE5B2_UNIVERSAL_PDF_VIEWER_STYLE_V1 */
+body.universal-pdf-viewer-page .kv-toolbar[data-cdh-split="1"]{
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+}
+body.universal-pdf-viewer-page .cd-universal-status{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--cf-muted,#9fc5bd);
+  font-size:.76rem;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+body.universal-pdf-viewer-page .cd-universal-status strong{
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  color:var(--cf-text,#e5fff6);
+}
+body.universal-pdf-viewer-page #referencePdfFrame{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  display:block!important;
+  border:0!important;
+  background:#2b2b2f!important;
+}
+@media(max-width:760px){
+  body.universal-pdf-viewer-page .kv-toolbar[data-cdh-split="1"]{grid-template-columns:auto minmax(0,1fr)!important}
+  body.universal-pdf-viewer-page .cd-universal-status{display:none!important}
+  body.universal-pdf-viewer-page .cdh-kv-actions{grid-column:2!important;max-width:100%!important}
+}

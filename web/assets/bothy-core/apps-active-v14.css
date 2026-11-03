@@ -1,0 +1,25 @@
+/* BOTHY_APPS_ACTIVE_HEADER_V14_CSS
+   Same active appearance used by the stock Gaming page.
+   Kept in an external file so Vault's style-src 'self' CSP permits it. */
+
+html body[data-page="ops"] .cd-lite-header .cf-apps > summary,
+html body[data-page="translate"] .cd-lite-header .cf-apps > summary,
+html body[data-page="media"] .cd-lite-header .cf-apps > summary,
+html body[data-page="gaming"] .cd-lite-header .cf-apps > summary,
+html body[data-page="vault"] .cd-lite-header .cf-apps > summary,
+html body[data-page="tools"] .cd-lite-header .cf-apps > summary,
+html body[data-page="transfer"] .cd-lite-header .cf-apps > summary,
+html body[data-page="terminal"] .cd-lite-header .cf-apps > summary,
+html body.vault-page .cd-lite-header .cf-apps > summary,
+html body .cd-lite-header .cf-apps[data-app-active="1"] > summary,
+html body .cd-lite-header .cf-apps.active > summary {
+  border-color: var(--cf-accent, #68e5c5) !important;
+  background: color-mix(
+    in srgb,
+    var(--cf-accent, #68e5c5) 13%,
+    var(--cd-panel, rgba(12, 32, 36, .88))
+  ) !important;
+  color: var(--cf-text, #e5fff6) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}

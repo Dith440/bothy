@@ -1,0 +1,373 @@
+/* BOTHY_KNOWLEDGE_EDITOR_V1 */
+:root{
+  --khe-accent:var(--kh-accent,#63e6c3);
+  --khe-accent-rgb:var(--kh-accent-rgb,99,230,195);
+  --khe-danger:#ff8e95;
+}
+
+/* Workbar toggle: deliberately compact for the 10.1-inch display. */
+#khEditToggle{
+  position:relative;
+  isolation:isolate;
+}
+#khEditToggle::after{
+  content:"";
+  position:absolute;
+  right:5px;
+  top:5px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--kh-muted,#7f9b98);
+  box-shadow:0 0 0 2px var(--kh-panel,#091719);
+}
+#khEditToggle.is-online::after{background:var(--khe-accent);box-shadow:0 0 8px rgba(var(--khe-accent-rgb),.55),0 0 0 2px var(--kh-panel,#091719)}
+#khEditToggle.is-offline{opacity:.58}
+#khEditToggle[aria-pressed="true"]{
+  color:#061113!important;
+  background:var(--khe-accent)!important;
+  border-color:var(--khe-accent)!important;
+  box-shadow:0 0 0 1px rgba(var(--khe-accent-rgb),.12),0 0 18px rgba(var(--khe-accent-rgb),.12)!important;
+}
+#khEditToggle[aria-pressed="true"]::after{background:#061113;box-shadow:0 0 0 2px var(--khe-accent)}
+
+html.kh-edit-mode .kh-content-scroll{scroll-padding-bottom:78px}
+
+/* Editable text stays in normal document flow. */
+.kh-editor-editable{
+  position:relative!important;
+  outline:1px dashed rgba(var(--khe-accent-rgb),.42);
+  outline-offset:4px;
+  border-radius:4px;
+  transition:outline-color .14s ease,background-color .14s ease;
+}
+.kh-editor-editable:hover,
+.kh-editor-editable:focus-within{
+  outline-color:var(--khe-accent);
+  background:rgba(var(--khe-accent-rgb),.035);
+}
+.kh-editor-field-button{
+  appearance:none!important;
+  position:absolute!important;
+  z-index:8!important;
+  top:-8px!important;
+  right:-8px!important;
+  width:26px!important;
+  min-width:26px!important;
+  height:26px!important;
+  min-height:26px!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(var(--khe-accent-rgb),.5)!important;
+  border-radius:8px!important;
+  background:#071214!important;
+  color:var(--khe-accent)!important;
+  cursor:pointer!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.35)!important;
+  opacity:.86;
+}
+.kh-editor-field-button:hover,
+.kh-editor-field-button:focus-visible{opacity:1;outline:0!important;border-color:var(--khe-accent)!important;background:#0b1d1f!important}
+.kh-editor-field-button svg{width:13px!important;height:13px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.kh-editor-overridden::before{
+  content:"";
+  position:absolute;
+  left:-7px;
+  top:4px;
+  width:3px;
+  height:calc(100% - 8px);
+  max-height:34px;
+  border-radius:4px;
+  background:var(--khe-accent);
+}
+
+/* Image drop zones. The stage isolates controls from captions and legends. */
+.kh-editor-image-stage{position:relative;min-width:0;overflow:hidden;border-radius:inherit}
+.kh-editor-image-stage>img{display:block}
+.kh-editor-image-stage.is-cover>img{object-fit:cover!important;width:100%!important;height:100%!important;min-height:220px}
+.kh-editor-image-stage.is-contain>img{object-fit:contain!important}
+.kh-editor-image-stage.kh-editor-dragging::after{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:2px solid var(--khe-accent);
+  border-radius:10px;
+  background:rgba(var(--khe-accent-rgb),.1);
+  pointer-events:none;
+}
+.kh-editor-image-overlay{
+  appearance:none!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:5!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:14px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:linear-gradient(180deg,rgba(3,10,11,.15),rgba(3,10,11,.78))!important;
+  color:#effffb!important;
+  cursor:pointer!important;
+  opacity:0;
+  transition:opacity .14s ease!important;
+  box-shadow:none!important;
+}
+.kh-edit-mode .kh-editor-image-stage:hover .kh-editor-image-overlay,
+.kh-edit-mode .kh-editor-image-overlay:focus-visible,
+.kh-edit-mode .kh-editor-empty-image .kh-editor-image-overlay{opacity:1}
+.kh-editor-image-overlay svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
+.kh-editor-image-overlay span{font:700 .72rem/1.25 var(--kh-font-ui,system-ui,sans-serif);letter-spacing:.015em;text-align:center}
+.kh-editor-image-tools{
+  position:absolute;
+  z-index:7;
+  right:8px;
+  bottom:8px;
+  display:flex;
+  gap:5px;
+  opacity:0;
+  transform:translateY(3px);
+  transition:opacity .14s ease,transform .14s ease;
+}
+.kh-edit-mode .kh-editor-image-stage:hover .kh-editor-image-tools,
+.kh-edit-mode .kh-editor-image-tools:focus-within{opacity:1;transform:none}
+.kh-editor-image-tools button{
+  appearance:none!important;
+  width:28px!important;
+  min-width:28px!important;
+  height:28px!important;
+  min-height:28px!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:8px!important;
+  background:rgba(5,14,16,.9)!important;
+  color:#e9fff9!important;
+  cursor:pointer!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.28)!important;
+}
+.kh-editor-image-tools button:hover,.kh-editor-image-tools button:focus-visible{border-color:var(--khe-accent)!important;color:var(--khe-accent)!important;outline:0!important}
+.kh-editor-image-tools button.is-danger:hover{border-color:var(--khe-danger)!important;color:var(--khe-danger)!important}
+.kh-editor-image-tools svg{width:13px!important;height:13px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.kh-editor-empty-image{
+  min-height:230px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px dashed rgba(var(--khe-accent-rgb),.55)!important;
+  background:rgba(var(--khe-accent-rgb),.025)!important;
+}
+.kh-editor-empty-image .kh-editor-image-stage{width:100%;height:100%;min-height:230px}
+.kh-editor-empty-image .kh-editor-image-overlay{background:transparent!important;color:var(--kh-soft,#b9ceca)!important}
+.kh-editor-upload-progress{
+  position:absolute;
+  z-index:9;
+  left:10px;
+  right:10px;
+  bottom:10px;
+  height:6px;
+  border-radius:999px;
+  overflow:hidden;
+  background:rgba(255,255,255,.14);
+}
+.kh-editor-upload-progress>span{display:block;height:100%;width:0;background:var(--khe-accent);transition:width .1s linear}
+
+/* Floating edit status. */
+.kh-editor-bar{
+  position:fixed;
+  z-index:88;
+  right:18px;
+  bottom:16px;
+  max-width:min(520px,calc(100vw - 28px));
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 8px 7px 12px;
+  border:1px solid rgba(var(--khe-accent-rgb),.38);
+  border-radius:14px;
+  background:rgba(5,15,17,.96);
+  color:var(--kh-text,#effffb);
+  box-shadow:0 12px 40px rgba(0,0,0,.46);
+  backdrop-filter:blur(12px);
+}
+.kh-editor-bar[hidden]{display:none!important}
+.kh-editor-bar-status{display:flex;align-items:center;gap:8px;min-width:0;margin-right:auto}
+.kh-editor-bar-status>span:first-child{width:8px;height:8px;border-radius:50%;background:var(--khe-accent);box-shadow:0 0 10px rgba(var(--khe-accent-rgb),.55);flex:0 0 auto}
+.kh-editor-bar-status strong{display:block;font-size:.72rem;line-height:1.15}
+.kh-editor-bar-status small{display:block;margin-top:2px;color:var(--kh-muted,#8ea5a1);font-size:.57rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.kh-editor-bar button,
+.kh-editor-bar a{
+  appearance:none!important;
+  min-width:0!important;
+  height:34px!important;
+  min-height:34px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:0 10px!important;
+  border:1px solid var(--kh-line,#17373a)!important;
+  border-radius:10px!important;
+  background:var(--kh-panel-2,#0b191b)!important;
+  color:var(--kh-text,#effffb)!important;
+  font:700 .62rem/1 var(--kh-font-ui,system-ui,sans-serif)!important;
+  text-decoration:none!important;
+  cursor:pointer!important;
+}
+.kh-editor-bar button:hover,.kh-editor-bar button:focus-visible,.kh-editor-bar a:hover,.kh-editor-bar a:focus-visible{border-color:var(--khe-accent)!important;color:var(--khe-accent)!important;outline:0!important}
+.kh-editor-bar .is-danger:hover{border-color:var(--khe-danger)!important;color:var(--khe-danger)!important}
+.kh-editor-bar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Text editor / management dialogs. */
+.kh-editor-modal{
+  position:fixed;
+  inset:0;
+  z-index:110;
+  display:grid;
+  place-items:center;
+  padding:82px 16px 18px;
+  background:rgba(1,7,8,.78);
+  backdrop-filter:blur(8px);
+}
+.kh-editor-modal[hidden]{display:none!important}
+.kh-editor-dialog{
+  width:min(720px,100%);
+  max-height:calc(100vh - 105px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid rgba(var(--khe-accent-rgb),.32);
+  border-radius:16px;
+  background:#071214;
+  color:var(--kh-text,#effffb);
+  box-shadow:0 24px 70px rgba(0,0,0,.58);
+}
+.kh-editor-dialog-head{display:flex;align-items:flex-start;gap:12px;padding:14px 15px 12px;border-bottom:1px solid var(--kh-line,#17373a)}
+.kh-editor-dialog-head>div{min-width:0;flex:1}
+.kh-editor-dialog-head p{margin:0 0 4px;color:var(--khe-accent);font-size:.56rem;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.kh-editor-dialog-head h2{margin:0;font-size:1rem;line-height:1.22}
+.kh-editor-close{
+  appearance:none!important;
+  width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+  border:1px solid var(--kh-line,#17373a)!important;border-radius:9px!important;
+  background:var(--kh-panel-2,#0b191b)!important;color:var(--kh-soft,#b9ceca)!important;cursor:pointer!important;
+}
+.kh-editor-close:hover,.kh-editor-close:focus-visible{border-color:var(--khe-accent)!important;color:var(--khe-accent)!important;outline:0!important}
+.kh-editor-close svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.kh-editor-dialog-body{padding:15px;overflow:auto}
+.kh-editor-field-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:var(--kh-muted,#8ea5a1);font-size:.62rem}
+.kh-editor-language-badge{padding:4px 7px;border:1px solid var(--kh-line,#17373a);border-radius:999px;color:var(--khe-accent);font-weight:800}
+.kh-editor-dialog input[type="text"],
+.kh-editor-dialog textarea{
+  appearance:none;
+  width:100%;
+  margin:0;
+  padding:12px 13px;
+  border:1px solid var(--kh-line,#17373a);
+  border-radius:11px;
+  background:#040c0d;
+  color:var(--kh-text,#effffb);
+  font:600 .82rem/1.55 var(--kh-font-body,system-ui,sans-serif);
+  resize:vertical;
+}
+.kh-editor-dialog textarea{min-height:170px;max-height:48vh}
+.kh-editor-dialog input[type="text"]:focus,.kh-editor-dialog textarea:focus{outline:0;border-color:var(--khe-accent);box-shadow:0 0 0 3px rgba(var(--khe-accent-rgb),.08)}
+.kh-editor-dialog-note{margin:10px 0 0;color:var(--kh-muted,#8ea5a1);font-size:.62rem;line-height:1.45}
+.kh-editor-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:11px 15px 14px;border-top:1px solid var(--kh-line,#17373a)}
+.kh-editor-dialog-actions button{
+  appearance:none!important;
+  height:38px!important;min-height:38px!important;min-width:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  padding:0 13px!important;border:1px solid var(--kh-line,#17373a)!important;border-radius:10px!important;
+  background:var(--kh-panel-2,#0b191b)!important;color:var(--kh-text,#effffb)!important;
+  font:800 .66rem/1 var(--kh-font-ui,system-ui,sans-serif)!important;cursor:pointer!important;
+}
+.kh-editor-dialog-actions button:hover,.kh-editor-dialog-actions button:focus-visible{border-color:var(--khe-accent)!important;color:var(--khe-accent)!important;outline:0!important}
+.kh-editor-dialog-actions .kh-editor-save{background:var(--khe-accent)!important;color:#061113!important;border-color:var(--khe-accent)!important}
+.kh-editor-dialog-actions .is-danger{margin-right:auto}
+.kh-editor-dialog-actions .is-danger:hover{border-color:var(--khe-danger)!important;color:var(--khe-danger)!important}
+.kh-editor-manage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kh-editor-manage-stat{padding:12px;border:1px solid var(--kh-line,#17373a);border-radius:11px;background:var(--kh-panel-2,#0b191b)}
+.kh-editor-manage-stat strong{display:block;font-size:1rem;color:var(--khe-accent)}
+.kh-editor-manage-stat span{display:block;margin-top:3px;color:var(--kh-muted,#8ea5a1);font-size:.58rem}
+.kh-editor-storage{padding:11px 12px;border:1px solid var(--kh-line,#17373a);border-radius:11px;background:#040c0d;color:var(--kh-muted,#8ea5a1);font-size:.62rem;line-height:1.45}
+.kh-editor-storage code{display:block;margin-top:5px;color:var(--khe-accent);white-space:normal;overflow-wrap:anywhere}
+
+.kh-editor-toast{
+  position:fixed;
+  z-index:130;
+  left:50%;
+  bottom:82px;
+  transform:translateX(-50%);
+  max-width:min(560px,calc(100vw - 30px));
+  padding:9px 12px;
+  border:1px solid rgba(var(--khe-accent-rgb),.35);
+  border-radius:10px;
+  background:#071214;
+  color:var(--kh-text,#effffb);
+  box-shadow:0 10px 28px rgba(0,0,0,.42);
+  font:700 .64rem/1.35 var(--kh-font-ui,system-ui,sans-serif);
+  text-align:center;
+}
+.kh-editor-toast[hidden]{display:none!important}
+.kh-editor-toast.is-error{border-color:rgba(255,142,149,.55);color:#ffd8dc}
+
+@media(max-width:820px){
+  .kh-editor-bar{left:12px;right:12px;bottom:10px;max-width:none}
+  .kh-editor-bar-status small{max-width:160px}
+  .kh-editor-bar .kh-editor-backup span,.kh-editor-bar .kh-editor-manage span{display:none}
+  .kh-editor-bar .kh-editor-backup,.kh-editor-bar .kh-editor-manage{width:34px!important;padding:0!important}
+  .kh-editor-modal{padding:76px 10px 10px}
+  .kh-editor-dialog{max-height:calc(100vh - 88px)}
+  .kh-editor-dialog-body{padding:12px}
+}
+@media(max-width:620px){
+  .kh-editor-manage-grid{grid-template-columns:1fr 1fr}
+  .kh-editor-bar-status small{max-width:120px}
+  .kh-editor-bar .kh-editor-reset{display:none!important}
+}
+@media(max-height:650px){
+  .kh-editor-modal{padding-top:72px}
+  .kh-editor-dialog{max-height:calc(100vh - 80px)}
+  .kh-editor-dialog textarea{min-height:120px;max-height:37vh}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .kh-editor-image-overlay,.kh-editor-image-tools,.kh-editor-editable{transition:none!important}
+}
+.kh-guide-outcome [data-khe-outcome-value].kh-editor-editable{display:inline-block;min-width:120px;padding-right:26px}
+.kh-guide-outcome [data-khe-outcome-value] .kh-editor-field-button{top:-5px!important;right:-5px!important}
+.kh-editor-dialog-actions a{
+  appearance:none!important;
+  height:38px!important;min-height:38px!important;min-width:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  padding:0 13px!important;border:1px solid var(--kh-line,#17373a)!important;border-radius:10px!important;
+  background:var(--kh-panel-2,#0b191b)!important;color:var(--kh-text,#effffb)!important;
+  font:800 .66rem/1 var(--kh-font-ui,system-ui,sans-serif)!important;cursor:pointer!important;text-decoration:none!important;
+}
+.kh-editor-dialog-actions a:hover,.kh-editor-dialog-actions a:focus-visible{border-color:var(--khe-accent)!important;color:var(--khe-accent)!important;outline:0!important}
+.kh-editor-dialog-actions svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Compact lexicon cards contain two independently editable fields. Keep their
+   controls in separate corners so the definition button never covers the title. */
+.kh-term-card h3.kh-editor-editable,
+.kh-term-card p.kh-editor-editable{padding-right:30px}
+.kh-term-card h3.kh-editor-editable>.kh-editor-field-button{
+  top:-5px!important;
+  right:-5px!important;
+  z-index:10!important;
+}
+.kh-term-card p.kh-editor-editable>.kh-editor-field-button{
+  top:auto!important;
+  right:-5px!important;
+  bottom:-5px!important;
+  z-index:9!important;
+}

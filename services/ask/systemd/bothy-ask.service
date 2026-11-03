@@ -1,0 +1,32 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+# BOTHY_RELEASE5A_ASK_RELIABILITY_V1
+[Unit]
+Description=Bothy Ask Kiwix AI Web
+After=network.target ollama.service bothy-kiwix.service
+Wants=ollama.service bothy-kiwix.service
+
+[Service]
+Type=simple
+User=user
+Group=user
+WorkingDirectory=/home/user/kiwix-ai
+Environment=ASK_MODEL=tinyllama
+Environment=ASK_ALLOWED_MODELS=tinyllama,qwen2.5:1.5b,smollm2:1.7b
+Environment=ASK_MAX_REQUEST_BYTES=16384
+Environment=ASK_MAX_QUESTION_CHARS=2000
+Environment=ASK_MAX_CONTEXT_CHARS=3000
+Environment=ASK_MAX_RESPONSE_TOKENS=320
+Environment=ASK_MAX_SOURCES=4
+Environment=ASK_REQUEST_TIMEOUT=480
+Environment=ASK_MAX_CONCURRENT=1
+Environment=KIWIX_URL=http://127.0.0.1:8080/kiwix-native
+Environment=OLLAMA_URL=http://127.0.0.1:11434/api/generate
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy-ask/ask-web.py --host 127.0.0.1 --port 8091
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

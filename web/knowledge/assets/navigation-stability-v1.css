@@ -1,0 +1,5 @@
+/* Breadcrumbs must appear fully styled on the first frame of every route. */
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.knowledge-hub-page #khBreadcrumb>.kh-breadcrumb-link{
+  transition:none!important;
+  animation:none!important;
+}

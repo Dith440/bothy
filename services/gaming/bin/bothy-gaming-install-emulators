@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# BOTHY_GAMING_GAMECUBE_V1_0_2
+# BOTHY_GAMING_EMULATOR_INSTALLER_FIX_V1
+# Installs only packages that have a real candidate for this machine and
+# whose dependencies can be resolved by the currently configured APT sources.
+set -Eeuo pipefail
+
+YES=0
+UPDATE=1
+DRY=0
+
+usage() {
+  cat <<'USAGE'
+Usage: sudo bothy-gaming-install-emulators [--yes] [--no-update] [--dry-run]
+
+Installs available native emulator packages for the Bothy Gaming Hub.
+The helper skips packages that are listed in APT metadata but have no
+installable candidate for this architecture or repository configuration.
+No games, BIOS files, or copyrighted content are downloaded.
+USAGE
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --yes|-y) YES=1 ;;
+    --no-update) UPDATE=0 ;;
+    --dry-run) DRY=1 ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+[ "$(id -u)" -eq 0 ] || { echo "Run this command with sudo." >&2; exit 1; }
+for cmd in apt-get apt-cache dpkg-query; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "$cmd is not installed." >&2; exit 1; }
+done
+
+if [ "$UPDATE" -eq 1 ]; then
+  echo "Refreshing APT package lists..."
+  apt-get update
+fi
+
+# Packages are intentionally listed individually. Optional packages without a
+# candidate are skipped rather than causing the complete installation to fail.
+candidates=(
+  retroarch
+  retroarch-assets
+  libretro-core-info
+  libretro-nestopia
+  libretro-fceumm
+  libretro-gambatte
+  libretro-mgba
+  libretro-snes9x
+  libretro-bsnes-mercury-performance
+  libretro-genesisplusgx
+  libretro-picodrive
+  libretro-pcsx-rearmed
+  libretro-beetle-psx
+  pcsxr
+  dolphin-emu
+  libretro-mupen64plus
+  libretro-mupen64plus-next
+  mupen64plus-ui-console
+)
+
+candidate_version() {
+  apt-cache policy "$1" 2>/dev/null | awk '$1 == "Candidate:" { print $2; exit }'
+}
+
+is_installed() {
+  dpkg-query -W -f='${db:Status-Abbrev}' "$1" 2>/dev/null | grep -q '^ii '
+}
+
+installable=()
+already=()
+skipped_no_candidate=()
+skipped_unresolvable=()
+
+for pkg in "${candidates[@]}"; do
+  if is_installed "$pkg"; then
+    already+=("$pkg")
+    continue
+  fi
+
+  version="$(candidate_version "$pkg")"
+  if [ -z "$version" ] || [ "$version" = "(none)" ]; then
+    skipped_no_candidate+=("$pkg")
+    continue
+  fi
+
+  if apt-get -s -o Debug::NoLocking=1 install -y --no-install-recommends "$pkg" >/dev/null 2>&1; then
+    installable+=("$pkg")
+  else
+    skipped_unresolvable+=("$pkg")
+  fi
+done
+
+if [ "${#already[@]}" -gt 0 ]; then
+  printf 'Already installed:\n'
+  printf '  %s\n' "${already[@]}"
+  echo
+fi
+
+if [ "${#installable[@]}" -gt 0 ]; then
+  printf 'Installable emulator packages:\n'
+  printf '  %s\n' "${installable[@]}"
+else
+  echo "No additional supported emulator packages are currently installable."
+fi
+
+if [ "${#skipped_no_candidate[@]}" -gt 0 ]; then
+  echo
+  echo "Skipped because this machine has no install candidate:"
+  printf '  %s\n' "${skipped_no_candidate[@]}"
+fi
+
+if [ "${#skipped_unresolvable[@]}" -gt 0 ]; then
+  echo
+  echo "Skipped because APT could not resolve the package dependencies:"
+  printf '  %s\n' "${skipped_unresolvable[@]}"
+fi
+
+echo
+echo "Games and BIOS files are not included. Use dumps you are legally entitled to use."
+
+if [ "$DRY" -eq 1 ]; then
+  echo "Dry run complete; nothing was installed."
+  exit 0
+fi
+
+if [ "${#installable[@]}" -eq 0 ]; then
+  if [ "${#already[@]}" -gt 0 ]; then
+    echo "Supported emulator packages are already installed."
+  else
+    echo "No supported emulator frontend can be installed from the configured APT repositories." >&2
+    exit 1
+  fi
+else
+  if [ "$YES" -ne 1 ]; then
+    read -r -p "Install the packages listed above now? [y/N] " answer
+    case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0 ;; esac
+  fi
+
+  # The complete set has already been checked package-by-package. Install it in
+  # one transaction first. In the unlikely event repository metadata changes
+  # between the checks and installation, retry packages individually so one
+  # optional package cannot block all working emulators.
+  if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${installable[@]}"; then
+    echo
+    echo "The combined APT transaction failed. Retrying packages individually..." >&2
+    failed=()
+    installed_now=()
+    for pkg in "${installable[@]}"; do
+      if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$pkg"; then
+        installed_now+=("$pkg")
+      else
+        failed+=("$pkg")
+      fi
+    done
+    if [ "${#failed[@]}" -gt 0 ]; then
+      echo
+      echo "Optional packages that could not be installed:" >&2
+      printf '  %s\n' "${failed[@]}" >&2
+    fi
+  fi
+fi
+
+# A usable frontend must exist after installation. Cores alone are not useful.
+frontends=()
+for pkg in retroarch pcsxr dolphin-emu mupen64plus-ui-console; do
+  if is_installed "$pkg"; then
+    frontends+=("$pkg")
+  fi
+done
+if [ "${#frontends[@]}" -eq 0 ]; then
+  echo "No emulator frontend was installed successfully." >&2
+  exit 1
+fi
+
+# Ensure the Gaming Hub user can access ordinary controllers and graphics devices.
+for group in input render video audio; do
+  if getent group "$group" >/dev/null 2>&1; then
+    usermod -a -G "$group" user || true
+  fi
+done
+
+systemctl restart bothy-gaming.service 2>/dev/null || true
+/usr/local/bin/bothy-gaming-scan 2>/dev/null || true
+
+cat <<'DONE'
+
+Emulator installation finished.
+Packages without a valid candidate were skipped and did not block the installation.
+Reboot once if controller or graphics group membership was changed.
+Open Apps -> Gaming -> Setup to review the detected cores and controller.
+DONE

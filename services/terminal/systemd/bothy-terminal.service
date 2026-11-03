@@ -1,0 +1,14 @@
+[Unit]
+Description=Bothy Browser Terminal
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/bothy-terminal-server --config /etc/bothy-terminal.json
+Restart=on-failure
+RestartSec=2
+User=user
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+/* BOTHY_KNOWLEDGE_CONSTRUCTION_V1 */
+.kh-guide[data-category="construction"] .kh-figure-card img,
+.kh-visual-library[data-category="construction"] img{object-fit:contain;object-position:center;background:var(--cd-page-bg,#071214)}
+.kh-guide[data-category="construction"] .kh-figure-card{min-width:0}
+.kh-guide[data-category="construction"] code,.kh-category[data-category="construction"] code{overflow-wrap:anywhere}
+.kh-guide[data-category="construction"] .kh-warning-card{border-color:color-mix(in srgb,var(--cd-warning,#e2b95c) 55%,transparent)}
+@media (max-height:700px){.kh-guide[data-category="construction"] .kh-figure-card img{max-height:48vh}}

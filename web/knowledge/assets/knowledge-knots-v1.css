@@ -1,0 +1,206 @@
+/* BOTHY_KNOWLEDGE_KNOTS_V1
+   Visual knot atlas and 10-inch field-guide refinements. */
+
+.kh-knot-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.kh-knot-card{
+  appearance:none;
+  min-width:0;
+  display:grid;
+  grid-template-rows:auto 1fr;
+  padding:0;
+  border:1px solid var(--kh-line);
+  border-radius:14px;
+  background:var(--kh-panel-2);
+  color:var(--kh-text);
+  text-align:left;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:none;
+  transition:border-color .14s ease,background-color .14s ease,transform .14s ease;
+}
+.kh-knot-card:hover,
+.kh-knot-card:focus-visible{
+  border-color:var(--kh-accent);
+  background:color-mix(in srgb,var(--kh-panel-2) 90%,var(--kh-accent) 10%);
+  transform:translateY(-1px);
+  outline:0;
+}
+.kh-knot-card-visual{
+  min-width:0;
+  aspect-ratio:16/6.7;
+  display:grid;
+  place-items:center;
+  padding:8px;
+  border-bottom:1px solid var(--kh-line);
+  background:var(--kh-bg);
+  overflow:hidden;
+}
+.kh-knot-card-visual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.kh-knot-card-body{
+  min-width:0;
+  min-height:128px;
+  display:flex;
+  flex-direction:column;
+  padding:13px;
+}
+.kh-knot-card-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.kh-knot-card-head > span{min-width:0;display:grid;gap:3px}
+.kh-knot-card-head strong{
+  min-width:0;
+  font-size:.86rem;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.kh-knot-card-head em{
+  color:var(--kh-accent);
+  font:760 .57rem/1.25 var(--kh-mono);
+  font-style:normal;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.kh-knot-card-head .kh-arrow{
+  width:17px;
+  height:17px;
+  flex:0 0 17px;
+  color:var(--kh-accent);
+}
+.kh-knot-card-copy{
+  margin-top:8px;
+  color:var(--kh-muted);
+  font-size:.7rem;
+  line-height:1.45;
+}
+.kh-knot-card-facts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:auto;
+  padding-top:11px;
+}
+.kh-knot-card-facts small{
+  max-width:100%;
+  padding:5px 7px;
+  border:1px solid var(--kh-line);
+  border-radius:999px;
+  color:var(--kh-soft);
+  font:760 .55rem/1.2 var(--kh-mono);
+}
+.kh-knot-card-facts small:first-child{
+  border-color:rgba(var(--kh-accent-rgb),.28);
+  color:var(--kh-accent);
+}
+
+/* The knot diagrams contain four wide panels. Give them more vertical room
+   than compact reference graphics without disturbing other categories. */
+.kh-guide-figure img[src*="/knowledge/assets/knots/"]{
+  max-height:430px;
+  padding:0;
+}
+
+html[data-kh-text="large"] .kh-knot-card-copy{font-size:.8rem}
+html[data-kh-text="large"] .kh-knot-card-head strong{font-size:.94rem}
+
+/* Shared UI v2 turns buttons into generic centered pills. Keep atlas cards
+   structural and left aligned. */
+html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]{
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  display:grid!important;
+  grid-template-rows:auto 1fr!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  padding:0!important;
+  border:1px solid var(--kh-line)!important;
+  border-radius:14px!important;
+  background:var(--kh-panel-2)!important;
+  color:var(--kh-text)!important;
+  text-align:left!important;
+  white-space:normal!important;
+  box-shadow:none!important;
+}
+html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]:is(:hover,:focus-visible){
+  border-color:var(--kh-accent)!important;
+  background:color-mix(in srgb,var(--kh-panel-2) 90%,var(--kh-accent) 10%)!important;
+}
+
+@media(max-width:1080px){
+  .kh-knot-card-visual{aspect-ratio:16/7.3}
+  .kh-guide-figure img[src*="/knowledge/assets/knots/"]{max-height:360px}
+}
+@media(max-width:900px){
+  .kh-knot-grid{grid-template-columns:1fr}
+  .kh-knot-card{grid-template-columns:190px minmax(0,1fr);grid-template-rows:1fr}
+  .kh-knot-card-visual{aspect-ratio:auto;min-height:150px;border-right:1px solid var(--kh-line);border-bottom:0}
+  html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]{grid-template-columns:190px minmax(0,1fr)!important;grid-template-rows:1fr!important}
+}
+@media(max-width:620px){
+  .kh-knot-card{grid-template-columns:124px minmax(0,1fr)}
+  .kh-knot-card-visual{min-height:138px;padding:5px}
+  .kh-knot-card-body{min-height:138px;padding:11px}
+  .kh-knot-card-facts small:last-child{display:none}
+  html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]{grid-template-columns:124px minmax(0,1fr)!important}
+}
+
+/* BOTHY_KNOWLEDGE_KNOTS_SOURCE_IMAGES_V1
+   Locally extracted artwork from the user's installed knot PDF. */
+.kh-source-figures{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+}
+.kh-source-figures .kh-source-crop{
+  background:#f6f5f1;
+  border-color:rgba(var(--kh-accent-rgb),.28);
+}
+.kh-source-figures .kh-source-crop img{
+  width:100%;
+  max-height:640px;
+  aspect-ratio:auto;
+  object-fit:contain;
+  padding:8px;
+  background:#f6f5f1;
+  image-rendering:auto;
+}
+.kh-source-figures .kh-source-crop figcaption{
+  background:var(--kh-panel-2);
+  color:var(--kh-soft);
+}
+.kh-knot-card-visual img[src*="/knowledge/source-images/knots/"]{
+  width:100%;
+  height:100%;
+  padding:5px;
+  border:1px solid rgba(var(--kh-accent-rgb),.14);
+  border-radius:9px;
+  background:#f6f5f1;
+  object-fit:contain;
+}
+.kh-guide-figure img[src*="/knowledge/source-images/knots/"]{
+  max-height:640px;
+  padding:8px;
+  background:#f6f5f1;
+}
+@media(max-width:1040px){
+  .kh-source-figures{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .kh-source-figures .kh-source-crop img{max-height:520px;}
+}
+@media(max-width:760px){
+  .kh-source-figures{grid-template-columns:1fr;}
+  .kh-source-figures .kh-source-crop img{max-height:620px;}
+}
+@media(max-height:680px) and (min-width:761px){
+  .kh-source-figures .kh-source-crop img{max-height:430px;}
+}

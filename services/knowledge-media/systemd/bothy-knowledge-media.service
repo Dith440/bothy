@@ -1,0 +1,34 @@
+[Unit]
+Description=Bothy Knowledge Hub media upload and streaming API
+After=local-fs.target network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=user
+Group=user
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=HOME=/tmp
+Environment=DENO_DIR=/tmp/bothy-deno-cache
+EnvironmentFile=-/etc/default/bothy-knowledge-media
+WorkingDirectory=/data/knowledge/media
+ExecStart=/usr/bin/python3 -u /usr/local/lib/bothy-knowledge-media/server.py
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=30
+TimeoutStopSec=15
+UMask=0022
+
+# Conservative hardening compatible with Raspberry Pi OS Bookworm/Bullseye.
+# The v1 unit used additional seccomp restrictions that can prevent startup on
+# some Pi/kernel combinations. The service still runs unprivileged and can
+# write only to the persistent media directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/data/knowledge/media
+
+[Install]
+WantedBy=multi-user.target
