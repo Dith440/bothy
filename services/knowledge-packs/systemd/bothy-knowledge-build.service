@@ -3,6 +3,8 @@
 [Unit]
 Description=Bothy knowledge packs build
 After=local-fs.target
+# Imports and removals can start it several times in a row; builds are quick and take turns, so never lock it out.
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot

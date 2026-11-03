@@ -151,7 +151,15 @@ The file goes to the **Files** app, where any phone or laptop on the network can
 
 A new pack is simply added. If a pack with the same id is installed, you choose: replace it (the old one is kept aside in `knowledge/.replaced`, the last three per pack) or import it as a copy under a new id. **Remove** takes a pack off the device the same way, kept aside rather than deleted.
 
-When two packs have the same guide on the same shelf, the Knowledge pages show the first pack's (packs are read in name order) and the build reports the others.
+When two packs have the same guide on the same shelf, the Knowledge pages show one and the build reports the others: your own packs come before packs from the community collection, and otherwise packs are read in name order.
+
+## The community collection
+
+Shared packs live in a separate repository, [bothy-knowledge](https://github.com/Dith440/bothy-knowledge). Each pack is a folder there, so changes read like any other pull request. GitHub checks every contribution: the format, open licences for texts and pictures, real pictures, sizes, a higher version when a pack changes, and, for medical protocols, a named qualified reviewer. After a merge it publishes the pack files and `catalogue.json` (version, size and SHA-256 of each).
+
+On a deck, **Import** in the editor lists the collection under *Community collection*, with Install and Update buttons; on the command line, `bothy content knowledge list`, `sudo bothy content knowledge add ID` and `sudo bothy content knowledge update`. Every download is checked against the catalogue's size and SHA-256, then like any pack file.
+
+Packs from the collection are installed read-only and remember their origin and version (`"origin"` in `pack.json`), so an update can replace them. A pack of your own is never replaced, even with the same id. To change a community pack for yourself, use **Make an editable copy**; your own packs come first when both have the same guide. The catalogue address is the `BOTHY_KNOWLEDGE_CATALOGUE` setting.
 
 ## Tools
 

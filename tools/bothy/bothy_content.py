@@ -73,7 +73,7 @@ def need_root(what):
 
 
 def gb(n):
-    return f"{n / 1e9:.1f} GB" if n >= 1e8 else f"{n / 1e6:.0f} MB"
+    return f"{n / 1e9:.1f} GB" if n >= 1e8 else f"{n / 1e6:.0f} MB" if n >= 1e6 else f"{max(1, round(n / 1e3))} kB"
 
 
 def fetch(url, timeout=60):
@@ -160,6 +160,103 @@ def pinned(entry, what):
     if machine() not in builds:
         raise Problem(f"{what} {version} isn't available for this processor ({machine()}).")
     return version, builds[machine()]
+
+
+# Knowledge packs from the community collection ----------------------------------------------------------------
+
+def knowledge():
+    import bothy_pack_files  # installed next to bothy_conf
+    url = bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE", bothy_pack_files.DEFAULT_CATALOGUE)
+    packs = bothy_conf.content("knowledge", "packs")
+    return bothy_pack_files, url, packs
+
+
+def knowledge_catalogue():
+    files, url, packs = knowledge()
+    try:
+        return files, url, packs, files.catalogue_status(files.read_catalogue(url), packs)
+    except (OSError, urllib.error.URLError) as exc:
+        raise Problem(f"Can't reach the community collection ({url}): {exc}")
+    except files.PackError as exc:
+        raise Problem(f"The community collection at {url} can't be read: {exc}")
+
+
+def knowledge_install(entries):
+    files, url, packs = knowledge()
+    stage = os.path.join(os.path.dirname(packs), ".imports")
+    kept = os.path.join(os.path.dirname(packs), ".replaced")
+    for path in (packs, stage, os.path.join(stage, "downloads"), kept):
+        os.makedirs(path, exist_ok=True)
+        own(path)
+    done = 0
+    for entry in entries:
+        check_space(packs, entry["size"] * 3)
+        print(f"{entry['id']} {entry['version']} ({gb(entry['size'])})…", flush=True)
+        try:
+            result = files.install_entry(url, entry, packs, stage, keep_root=kept)
+        except (OSError, urllib.error.URLError, files.PackError) as exc:
+            print(f"  not installed: {exc}")
+            continue
+        for top in (os.path.join(packs, result["id"]), stage, kept):  # the apps run as the desktop user
+            for root, dirs, names in os.walk(top):
+                own(root)
+                for name in names:
+                    own(os.path.join(root, name))
+        print(f"  {'updated' if result['updated'] else 'installed'}")
+        done += 1
+    if done:
+        subprocess.run(["systemctl", "start", "bothy-knowledge-build.service"], check=False)
+        print("The Knowledge and Medical apps now include it." if done == 1 else
+              f"The Knowledge and Medical apps now include these {done} packs.")
+    return 0 if done == len(entries) else 1
+
+
+def label(value):
+    return (value or {}).get("en") or (value or {}).get("de") or ""
+
+
+def cmd_knowledge_list(args):
+    _, url, _, entries = knowledge_catalogue()
+    print(f"Community collection: {url}")
+    if not entries:
+        print("  It doesn't offer any packs yet.")
+    state_text = {"new": "", "installed": "installed", "update": "update available", "taken": "id used by your own pack"}
+    for e in entries:
+        n = e["guides"] if e["kind"] == "knowledge" else e.get("protocols", 0)
+        count = f"{n} {'guide' if e['kind'] == 'knowledge' else 'protocol'}{'' if n == 1 else 's'}"
+        extra = state_text[e["state"]] + (f" (you have {e['installedVersion']})" if e["state"] == "update" else "")
+        print(f"  {e['id']:<28} {e['version']:<8} {count:<14} {gb(e['size']):>7}  {label(e.get('title'))}"
+              + (f"   [{extra}]" if extra else ""))
+    return 0
+
+
+def cmd_knowledge_add(args):
+    need_root("Adding knowledge packs")
+    _, _, _, entries = knowledge_catalogue()
+    by_id = {e["id"]: e for e in entries}
+    missing = [i for i in args.ids if i not in by_id]
+    if missing:
+        raise Problem(f"The community collection has no pack called {', '.join(missing)}. See: bothy content knowledge list")
+    wanted = []
+    for i in args.ids:
+        e = by_id[i]
+        if e["state"] == "installed":
+            print(f"{i} {e['version']} is already installed.")
+        elif e["state"] == "taken":
+            raise Problem(f"One of your own packs is called {i}; rename or remove it first.")
+        else:
+            wanted.append(e)
+    return knowledge_install(wanted) if wanted else 0
+
+
+def cmd_knowledge_update(args):
+    need_root("Updating knowledge packs")
+    _, _, _, entries = knowledge_catalogue()
+    wanted = [e for e in entries if e["state"] == "update"]
+    if not wanted:
+        print("All packs from the community collection are up to date.")
+        return 0
+    return knowledge_install(wanted)
 
 
 # Status ------------------------------------------------------------------------------------------------------
@@ -421,6 +518,13 @@ def add_parser(sub):
     i = c.add_parser("ai", help="install Ollama and a model for Ask AI (sudo)")
     i.add_argument("model", nargs="?", default="tinyllama", help=f"one of {', '.join(ASK_MODELS)} (default tinyllama)")
     i.set_defaults(func=cmd_ai)
+    k = c.add_parser("knowledge", help="guides and protocols from the community collection").add_subparsers(
+        dest="knowledge_cmd", required=True)
+    k.add_parser("list", help="what the collection offers, and what's installed").set_defaults(func=cmd_knowledge_list)
+    ka = k.add_parser("add", help="install packs (sudo)")
+    ka.add_argument("ids", nargs="+", metavar="ID")
+    ka.set_defaults(func=cmd_knowledge_add)
+    k.add_parser("update", help="install newer versions of installed packs (sudo)").set_defaults(func=cmd_knowledge_update)
     t = c.add_parser("translate", help="add Translate languages (sudo)")
     t.add_argument("what", nargs="?", default="core", help="core (German, Spanish, French), all, or a direction like en-de")
     t.set_defaults(func=cmd_translate)

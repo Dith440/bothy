@@ -37,6 +37,7 @@ STAGING = os.path.join(KNOWLEDGE_DIR, ".imports")    # same disk as the packs, s
 KEPT = os.path.join(KNOWLEDGE_DIR, ".replaced")       # packs replaced or removed, kept until the next few
 INBOX = os.environ.get("BOTHY_TRANSFER_INBOX", os.path.join(bothy_conf.content("bothy-transfer"), "inbox"))
 DRIVE_FOLDER = "Bothy packs"
+CATALOGUE = bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE", bothy_pack_files.DEFAULT_CATALOGUE)
 STRUCTURE = os.environ.get("KNOWLEDGE_STRUCTURE", "/var/www/html/knowledge/assets/knowledge-structure-v1.js")
 MAX_BODY = int(os.environ.get("KNOWLEDGE_EDITOR_MAX_IMAGE_BYTES", str(20 * 1024 * 1024))) * 4 // 3 + 65536
 MAX_IMAGE_SIDE = 1600
@@ -741,15 +742,60 @@ def export_pack(body):
     return out
 
 
+def community(_):
+    """The community collection's packs, with what's installed here."""
+    try:
+        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
+    except (OSError, ValueError) as exc:
+        return {"reachable": False, "url": CATALOGUE, "error": str(getattr(exc, "reason", exc))}
+    except bothy_packs.PackError as exc:
+        return {"reachable": False, "url": CATALOGUE, "error": str(exc)}
+    return {"reachable": True, "url": CATALOGUE, "name": catalogue["name"], "updated": catalogue["updated"],
+            "packs": bothy_pack_files.catalogue_status(catalogue, PACKS)}
+
+
+def community_install(body):
+    pack_id = slug(body.get("id"), "pack")
+    try:
+        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
+    except (OSError, ValueError, bothy_packs.PackError) as exc:
+        raise Problem(f"Can't reach the community collection: {getattr(exc, 'reason', exc)}")
+    entry = next((e for e in catalogue["packs"] if e["id"] == pack_id), None)
+    if not entry:
+        raise Problem(f"The community collection has no pack called {pack_id}.")
+    mine = bothy_pack_files.installed(PACKS).get(pack_id)
+    if mine and bothy_pack_files.version_key(mine.get("version")) >= bothy_pack_files.version_key(entry["version"]):
+        raise Problem(f"{pack_id} {mine.get('version')} is already installed.")
+    with LOCK:
+        try:
+            result = bothy_pack_files.install_entry(CATALOGUE, entry, PACKS, STAGING, keep_root=KEPT)
+        except (OSError, ValueError, bothy_packs.PackError) as exc:
+            raise Problem(f"The pack wasn't installed: {getattr(exc, 'reason', exc)}")
+        report = rebuild(result["id"])
+    return {"installed": result["id"], "updated": result["updated"], "version": entry["version"], "build": report}
+
+
+def copy_pack(body):
+    pack_id = slug(body.get("pack"), "pack")
+    with LOCK:
+        try:
+            new_id = bothy_pack_files.copy_pack(PACKS, pack_id, body.get("newId"), tidy(body.get("title") or "") or None)
+        except bothy_packs.PackError as exc:
+            raise Problem(str(exc))
+        report = rebuild(new_id)
+    return {"pack": new_id, "build": report}
+
+
 # HTTP --------------------------------------------------------------------------------------------------------
 
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history,
-              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources,
+              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community,
               "/structure": lambda q: {"structure": structure()}}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
                "/guide/move": move_guide, "/history/restore": restore, "/image/upload": upload_image,
                "/protocol/save": save_protocol, "/protocol/delete": delete_protocol, "/packs/remove": remove_pack,
-               "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install}
+               "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install,
+               "/community/install": community_install, "/packs/copy": copy_pack}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -701,12 +701,15 @@ def _build(packs_root, out_dir):
             if meta.get("id") != name:
                 raise PackError(f"the folder name must match the pack id ({meta.get('id')})")
             (read_pack if kind == "knowledge" else read_medical_pack)(pack_dir)  # parses everything once
-            found[kind].append(pack_dir)
+            # Your own packs come first, so where a community pack has the same guide, yours is shown.
+            found[kind].append((bool((meta.get("origin") or {}).get("catalogue")), name, pack_dir))
             report["packs"].append({"id": name, "kind": kind, "ok": True})
         except (OSError, ValueError, KeyError, PackError) as exc:
             if not os.path.isfile(os.path.join(pack_dir, "pack.json")):
                 continue  # not a pack at all (a stray file or folder)
             report["packs"].append({"id": name, "ok": False, "error": str(exc)})
+    for kind in found:
+        found[kind] = [path for _, _, path in sorted(found[kind])]
     duplicates = []
     knowledge = compile_packs(found["knowledge"], duplicates=duplicates)
     medical = compile_medical_packs(found["medical"])

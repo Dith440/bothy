@@ -169,6 +169,15 @@ with tempfile.TemporaryDirectory() as tmp:
     merged = bothy_packs.compile_packs([os.path.join(root, n) for n in sorted(os.listdir(root))], duplicates=dups)
     ids = [g["id"] for g in merged["categories"]["water"]["guides"]]
     check("a guide in two packs is shown once, and reported", len(ids) == len(set(ids)) and len(dups) > 0, (ids, dups))
+    community = os.path.join(root, "aaa-community")  # sorts first by name, but is from the community collection
+    import shutil
+    shutil.copytree(os.path.join(root, "test"), community)
+    meta = json.load(open(os.path.join(community, "pack.json")))
+    meta.update({"id": "aaa-community", "readOnly": True, "origin": {"catalogue": "https://example.org/catalogue.json"}})
+    json.dump(meta, open(os.path.join(community, "pack.json"), "w"))
+    report = bothy_packs.build(root, os.path.join(tmp, "build"))
+    shown = {d["shown"] for d in report.get("duplicates", []) if d["guide"] == "water/boil-water"}
+    check("your own pack wins over a community pack with the same guide", "aaa-community" not in shown and shown, report.get("duplicates"))
 
     bothy_packs.medical_pack_from_content(MEDICAL, os.path.join(tmp, "m"), {"id": "med"}, copy, lambda src: {})
     problems = bothy_packs.diff(MEDICAL, bothy_packs.read_medical_pack(os.path.join(tmp, "m")))

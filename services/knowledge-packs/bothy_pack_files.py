@@ -298,6 +298,7 @@ def export(pack_dir, out_dir, *, categories=None, guides=None, shareable=False, 
             new_meta["authors"] = authors
         new_meta["licence"] = licence
         new_meta.pop("readOnly", None)
+        new_meta.pop("origin", None)
         new_meta["exported"] = _now()
         if shareable:
             new_meta["private"] = False
@@ -508,3 +509,139 @@ def removable_drives(user):
             out.append({"id": hashlib.sha256(path.encode()).hexdigest()[:16], "label": name, "path": path,
                         "writable": os.access(path, os.W_OK)})
     return out
+
+
+# The community collection -------------------------------------------------------------------------------------
+#
+# A catalogue (catalogue.json, built by the bothy-knowledge repo) lists pack files with their version, size and
+# SHA-256. Packs installed from it are read-only and remember where they came from, so updates can replace them.
+
+CATALOGUE_FORMAT = "bothy-catalogue/1"
+DEFAULT_CATALOGUE = "https://dith440.github.io/bothy-knowledge/catalogue.json"
+MAX_CATALOGUE = 4 * 1024 ** 2
+MAX_DOWNLOAD = 500 * 1024 ** 2
+USER_AGENT = "Bothy knowledge packs"
+_VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+
+def version_key(text):
+    m = _VERSION.match(str(text or ""))
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def read_catalogue(url, timeout=30):
+    """The packs a catalogue offers, each with an absolute "url". Entries that don't look right are skipped."""
+    import urllib.parse
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        raw = response.read(MAX_CATALOGUE + 1)
+    if len(raw) > MAX_CATALOGUE:
+        raise PackError("the catalogue is implausibly large")
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise PackError("the catalogue isn't valid JSON")
+    if not isinstance(data, dict) or data.get("format") != CATALOGUE_FORMAT:
+        raise PackError(f"not a {CATALOGUE_FORMAT} catalogue")
+    packs = []
+    for entry in data.get("packs", []):
+        if not isinstance(entry, dict):
+            continue
+        ok = (SLUG.match(str(entry.get("id", ""))) and entry.get("kind") in ("knowledge", "medical")
+              and _VERSION.match(str(entry.get("version", "")))
+              and re.fullmatch(r"packs/[A-Za-z0-9._-]+\.zip", str(entry.get("file", "")))
+              and re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256", "")))
+              and isinstance(entry.get("size"), int) and 0 < entry["size"] <= MAX_DOWNLOAD)
+        if ok:
+            packs.append(dict(entry, url=urllib.parse.urljoin(url, entry["file"])))
+    return {"name": data.get("name", ""), "updated": data.get("updated", ""), "url": url, "packs": packs}
+
+
+def installed(packs_root):
+    """{pack id: {"version", "kind", "origin"}} for the packs on the device."""
+    out = {}
+    for name in sorted(os.listdir(packs_root)) if os.path.isdir(packs_root) else []:
+        meta = _read(os.path.join(packs_root, name, "pack.json"), {})
+        if meta:
+            out[name] = {"version": meta.get("version"), "kind": meta.get("kind"), "origin": meta.get("origin")}
+    return out
+
+
+def catalogue_status(catalogue, packs_root):
+    """Each catalogue entry with "state": new, installed, update (a newer version), or taken (one of your own
+    packs uses the id), and "installedVersion"."""
+    have = installed(packs_root)
+    out = []
+    for entry in catalogue["packs"]:
+        mine = have.get(entry["id"])
+        if not mine:
+            state = "new"
+        elif not (mine.get("origin") or {}).get("catalogue"):
+            state = "taken"
+        elif version_key(entry["version"]) > version_key(mine.get("version")):
+            state = "update"
+        else:
+            state = "installed"
+        out.append(dict(entry, state=state, installedVersion=(mine or {}).get("version")))
+    return out
+
+
+def download_entry(entry, dest_dir):
+    """Download one catalogue entry into dest_dir and check its size and SHA-256; returns the file's path."""
+    import hashlib
+    import urllib.request
+    os.makedirs(dest_dir, exist_ok=True)
+    target = os.path.join(dest_dir, f"{entry['id']}-{entry['version']}{SUFFIX}")
+    req = urllib.request.Request(entry["url"], headers={"User-Agent": USER_AGENT})
+    digest, done = hashlib.sha256(), 0
+    with urllib.request.urlopen(req, timeout=60) as response, open(target + ".part", "wb") as out:
+        for block in iter(lambda: response.read(1 << 20), b""):
+            done += len(block)
+            if done > entry["size"]:
+                break
+            digest.update(block)
+            out.write(block)
+    if done != entry["size"] or digest.hexdigest() != entry["sha256"]:
+        os.remove(target + ".part")
+        raise PackError(f"the download of {entry['id']} doesn't match the catalogue (size or checksum); try again")
+    os.replace(target + ".part", target)
+    return target
+
+
+def install_entry(catalogue_url, entry, packs_root, staging_root, keep_root=None):
+    """Install or update one pack from the community collection. A pack of your own with the same id is never
+    replaced. Returns install()'s result plus "updated"."""
+    mine = installed(packs_root).get(entry["id"])
+    if mine and not (mine.get("origin") or {}).get("catalogue"):
+        raise PackError(f"one of your own packs is called {entry['id']}; rename it or remove it first")
+    path = download_entry(entry, os.path.join(staging_root, "downloads"))
+    try:
+        result = install(path, packs_root, staging_root, mode="replace" if mine else "new", keep_root=keep_root)
+    finally:
+        os.remove(path)
+    meta_path = os.path.join(packs_root, result["id"], "pack.json")
+    meta = _read(meta_path)
+    meta["readOnly"] = True
+    meta["origin"] = {"catalogue": catalogue_url, "version": entry["version"], "installed": _now()}
+    _write(meta_path, meta)
+    result["updated"] = bool(mine)
+    return result
+
+
+def copy_pack(packs_root, pack_id, new_id, title=None):
+    """An editable copy of a pack (for changing a community pack for yourself)."""
+    if not SLUG.match(str(new_id or "")):
+        raise PackError("give the copy an id: lowercase letters, digits and hyphens")
+    src, dest = os.path.join(packs_root, pack_id), os.path.join(packs_root, new_id)
+    if os.path.exists(dest):
+        raise PackError(f"a pack called {new_id} already exists")
+    shutil.copytree(src, dest, ignore=shutil.ignore_patterns("*.tmp", ".*"))
+    meta = _read(os.path.join(dest, "pack.json"))
+    meta.update({"id": new_id, "private": True})
+    for key in ("readOnly", "origin", "exported"):
+        meta.pop(key, None)
+    if title:
+        meta["title"] = {"en": title, "de": title}
+    _write(os.path.join(dest, "pack.json"), meta)
+    return new_id

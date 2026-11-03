@@ -31,6 +31,8 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `sudo bothy content map germany` | Cuts a country from the Protomaps world map (`--list` for names, `--bbox` for any area) |
 | `sudo bothy content ai` | Installs Ollama and a small model for Ask AI (about 2 GB) |
 | `sudo bothy content translate core` | Adds German, Spanish and French to Translate |
+| `bothy content knowledge list` | Lists guide and protocol packs in the [community collection](https://github.com/Dith440/bothy-knowledge) |
+| `sudo bothy content knowledge add ID` | Installs a pack from it (`update` installs newer versions) |
 
 ## Installing
 
@@ -86,6 +88,7 @@ Everything specific to one deck lives in `/etc/bothy/bothy.conf`, as plain `KEY=
 | `BOTHY_CONTENT` | `/data` | Folder holding ZIMs, maps, media, games, PDFs and backups |
 | `BOTHY_USER` | `user` | Desktop user the kiosk session runs as |
 | `BOTHY_HOME` | that user's home | Only needed if the home folder is somewhere unusual |
+| `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |
 
 Python code reads them through `bothy_conf` and shell scripts through `bothy-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@BOTHY_…@` placeholders that `install/render.py` fills in at install time.
 
@@ -94,7 +97,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
 2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; next are a test run on a spare microSD card, a parity report against the original deck, and a separate service user.
 3. **Content:** empty states, services that start without content, download helpers.
-4. **Knowledge editor:** guides as files, a built-in editor, and pack files to import and export with a licence check (done); next, a community guide repository.
+4. **Knowledge editor:** guides as files, a built-in editor, pack files with a licence check, and the community collection (done; the collection goes public with the release).
 5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.
 6. **Public release 0.1.0.**
 

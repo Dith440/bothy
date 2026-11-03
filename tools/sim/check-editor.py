@@ -304,6 +304,38 @@ def main():
     status, res = call("/import/inspect", {"source": "files", "id": "../../etc"})
     check("file outside the inbox: refused", status == 400, res)
 
+    print("Community collection")
+    status, res = call("/community")
+    entry = next((e for e in res.get("packs", []) if e.get("state") == "new"), None) if res.get("reachable") else None
+    if not entry:
+        print("  (skipped: no catalogue reachable with a pack that isn't installed; set BOTHY_KNOWLEDGE_CATALOGUE)")
+    else:
+        pid = entry["id"]
+        status, res = call("/community/install", {"id": pid})
+        meta = json.load(open(os.path.join(PACKS, pid, "pack.json"))) if status == 200 else {}
+        check("install a pack from the collection", status == 200 and meta.get("readOnly") is True
+              and (meta.get("origin") or {}).get("version") == entry["version"], res)
+        status, res = call("/community")
+        check("the collection shows it as installed", {e["id"]: e for e in res.get("packs", [])}.get(pid, {}).get("state") == "installed")
+        pack = call("/pack", query=f"id={pid}")[1]
+        cat_id = next(iter(pack.get("categories", {})), None)
+        if cat_id:
+            gid = pack["categories"][cat_id]["guides"][0]["id"]
+            g = call("/guide", query=f"pack={pid}&category={cat_id}&id={gid}")[1]["guide"]
+            status, res = call("/guide/save", {"pack": pid, "category": cat_id, "guide": g})
+            check("a community pack can't be changed in place", status == 400, res)
+            status, res = call("/packs/copy", {"pack": pid, "newId": "zz-community-copy", "title": "Mine"})
+            check("make an editable copy", status == 200, res)
+            status, res = call("/guide/save", {"pack": "zz-community-copy", "category": cat_id, "guide": g})
+            check("the copy can be changed", status == 200, res)
+            copy_meta = json.load(open(os.path.join(PACKS, "zz-community-copy", "pack.json")))
+            check("the copy is your own pack", "origin" not in copy_meta and not copy_meta.get("readOnly") and copy_meta["private"] is True)
+            call("/packs/remove", {"pack": "zz-community-copy"})
+        status, res = call("/community/install", {"id": pid})
+        check("installing the same version again: refused", status == 400, res)
+        call("/packs/remove", {"pack": pid})
+        check("removed again", not os.path.exists(os.path.join(PACKS, pid)))
+
     print("Medical")
     pair = lambda en, de: {"en": en, "de": de}
     protocol = {"id": "editor-check", "title": pair("Test protocol", "Testprotokoll"), "summary": pair("Short.", "Kurz."),

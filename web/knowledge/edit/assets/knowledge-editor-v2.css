@@ -110,6 +110,8 @@
 .ke-choice small { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; }
 .ke-choice select { flex: 1; }
 .ke-result:empty { display: none; }
+.ke-dialog-card h3 { margin: 6px 0 0; font-size: 16px; }
+.ke-warn-note .cf-btn { margin-left: 8px; }
 .ke-result { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--ui-accent, #4fbfb4); border-radius: var(--ui-radius-md, 8px); }
 .ke-result h3, .ke-result p { margin: 0; }
 

@@ -54,6 +54,12 @@
       red: 'Red flags', addRed: 'Add red flag', avoid: 'Avoid', addAvoid: 'Add item', protocolId: 'Protocol id',
       medicalReviewed: 'A protocol counts as medically reviewed only with the name of the qualified person who checked it.',
       notFound: 'Not found.', up: 'Move up', down: 'Move down', remove: 'Remove', locked: 'Locked. Enter the PIN again.',
+      community: 'Community collection', communityLead: 'Guides and protocols shared by other Bothy users. Installed packs are read-only and can be updated here.',
+      offline: 'Can’t reach the community collection right now (no internet?).', communityEmpty: 'The collection doesn’t offer any packs yet.',
+      install: 'Install', update: 'Update to {version}', installedV: 'Installed', taken: 'Your own pack uses this id',
+      installing: 'Installing…', communityDone: '{name} is installed.', yourFiles: 'Your pack files',
+      communityPack: 'This pack comes from the community collection and is updated from there, so it can’t be changed here.',
+      makeCopy: 'Make an editable copy', copyTitle: 'Make an editable copy', copyDone: 'Copy made. You can change it now.',
       export: 'Export', import: 'Import', removePack: 'Remove', duplicates: '{n} guides in two packs (the first pack’s shown)', packName: 'Name',
       exportTitle: 'Export a pack file', exportWhat: 'What', wholePack: 'The whole pack', thisShelf: 'This shelf: {name}',
       thisGuide: 'This guide: {name}', exportKind: 'Kind', backup: 'Backup', backupHint: 'Everything, as it is, for your own decks.',
@@ -70,7 +76,7 @@
       replace: 'Replace it', replaceHint: 'The installed pack is kept aside, not deleted.', asCopy: 'Import as a copy',
       copyId: 'Id for the copy', importBtn: 'Import', imported: 'Pack imported.', notShareable: '{n} reasons it can’t be shared as it is',
       removeTitle: 'Remove this pack?', removeText: 'Its guides disappear from the Knowledge app. The pack is kept aside on the device, not deleted.',
-      removed: 'Pack removed.', back: 'Back', guidesN: '{n} guides', protocolsN: '{n} protocols',
+      removed: 'Pack removed.', back: 'Back', guidesN: '{n} guides', protocolsN: '{n} protocols', guide1: '1 guide', protocol1: '1 protocol',
       helpTitle: 'How to write a guide',
       help: [
         'One task per guide. The title says what you do: “Boil water to make it safe”.',
@@ -126,6 +132,12 @@
       red: 'Warnzeichen', addRed: 'Warnzeichen hinzufügen', avoid: 'Vermeiden', addAvoid: 'Eintrag hinzufügen', protocolId: 'Protokoll-ID',
       medicalReviewed: 'Ein Protokoll gilt nur dann als medizinisch geprüft, wenn die qualifizierte Person, die es geprüft hat, namentlich genannt ist.',
       notFound: 'Nicht gefunden.', up: 'Nach oben', down: 'Nach unten', remove: 'Entfernen', locked: 'Gesperrt. Gib die PIN erneut ein.',
+      community: 'Community-Sammlung', communityLead: 'Anleitungen und Protokolle, die andere Bothy-Nutzer teilen. Installierte Pakete sind schreibgeschützt und lassen sich hier aktualisieren.',
+      offline: 'Die Community-Sammlung ist gerade nicht erreichbar (kein Internet?).', communityEmpty: 'Die Sammlung bietet noch keine Pakete an.',
+      install: 'Installieren', update: 'Auf {version} aktualisieren', installedV: 'Installiert', taken: 'Dein eigenes Paket hat diese ID',
+      installing: 'Installiert …', communityDone: '{name} ist installiert.', yourFiles: 'Deine Paketdateien',
+      communityPack: 'Dieses Paket stammt aus der Community-Sammlung und wird von dort aktualisiert, darum lässt es sich hier nicht ändern.',
+      makeCopy: 'Bearbeitbare Kopie anlegen', copyTitle: 'Bearbeitbare Kopie anlegen', copyDone: 'Kopie angelegt. Du kannst sie jetzt ändern.',
       export: 'Exportieren', import: 'Importieren', removePack: 'Entfernen', duplicates: '{n} Anleitungen in zwei Paketen (die des ersten werden gezeigt)', packName: 'Name',
       exportTitle: 'Paketdatei exportieren', exportWhat: 'Was', wholePack: 'Das ganze Paket', thisShelf: 'Dieses Regal: {name}',
       thisGuide: 'Diese Anleitung: {name}', exportKind: 'Art', backup: 'Sicherung', backupHint: 'Alles, wie es ist, für deine eigenen Geräte.',
@@ -142,7 +154,7 @@
       replace: 'Ersetzen', replaceHint: 'Das installierte Paket wird beiseitegelegt, nicht gelöscht.', asCopy: 'Als Kopie importieren',
       copyId: 'ID der Kopie', importBtn: 'Importieren', imported: 'Paket importiert.', notShareable: '{n} Gründe, warum es so nicht teilbar ist',
       removeTitle: 'Dieses Paket entfernen?', removeText: 'Seine Anleitungen verschwinden aus der Wissens-App. Das Paket wird auf dem Gerät beiseitegelegt, nicht gelöscht.',
-      removed: 'Paket entfernt.', back: 'Zurück', guidesN: '{n} Anleitungen', protocolsN: '{n} Protokolle',
+      removed: 'Paket entfernt.', back: 'Zurück', guidesN: '{n} Anleitungen', protocolsN: '{n} Protokolle', guide1: '1 Anleitung', protocol1: '1 Protokoll',
       helpTitle: 'So schreibst du eine Anleitung',
       help: [
         'Eine Aufgabe pro Anleitung. Der Titel sagt, was man tut: „Wasser abkochen, damit es sicher ist“.',
@@ -557,7 +569,7 @@
     if (!g.warning) g.warning = {title: pair(), text: pair()};
     put(editor,
       topBar(label(g.title) || t('newGuide'), actions),
-      ro ? h('p', {class: 'ke-note ke-warn-note', text: t('readOnly')}) : null,
+      ro ? readOnlyNote() : null,
       helpBox(cur.isNew),
       section(t('basics'), t('basicsHint'),
         h('div', {class: 'ke-grid'}, field(t('shelf'), catSelect), field(t('section'), secSelect),
@@ -738,7 +750,7 @@
     ];
     put($('#keEditor'), 
       topBar(label(p.title) || t('newProtocol'), actions),
-      ro ? h('p', {class: 'ke-note ke-warn-note', text: t('readOnly')}) : null,
+      ro ? readOnlyNote() : null,
       h('datalist', {id: 'keSeverities'}, SEVERITIES.map((s) => h('option', {value: s}))),
       section(t('basics'), '',
         h('div', {class: 'ke-grid'}, field(t('protocolId'), idInput, t('guideIdHint')), field(t('icon'), text('icon')),
@@ -815,7 +827,9 @@
       h('span', {}, h('strong', {text: o.label}), o.hint ? h('small', {text: o.hint}) : null))));
   }
   function countText(summary) {
-    return summary.kind === 'medical' ? t('protocolsN', {n: summary.protocols ?? 0}) : t('guidesN', {n: summary.guides ?? 0});
+    const n = (summary.kind === 'medical' ? summary.protocols : summary.guides) ?? 0;
+    if (n === 1) return summary.kind === 'medical' ? t('protocol1') : t('guide1');
+    return summary.kind === 'medical' ? t('protocolsN', {n}) : t('guidesN', {n});
   }
   async function exportDialog() {
     const pack = state.pack;
@@ -877,15 +891,66 @@
       status, result,
       h('div', {class: 'ke-dialog-actions'}, h('button', {class: 'cf-btn', type: 'button', onclick: closeDialog}, t('close')), go));
   }
+  function communityBlock(data) {
+    if (!data.reachable) return [h('h3', {text: t('community')}), h('p', {class: 'ke-note', text: t('offline')})];
+    const rows = (data.packs || []).map((e) => {
+      const button = e.state === 'new' || e.state === 'update'
+        ? h('button', {class: 'cf-btn primary', type: 'button', onclick: async (ev) => {
+            const b = ev.currentTarget;
+            b.disabled = true;
+            b.textContent = t('installing');
+            try {
+              const r = await post('/community/install', {id: e.id});
+              state.build = r.build || state.build;
+              closeDialog();
+              await loadPacks();
+              toast(t('communityDone', {name: label(e.title) || e.id}));
+              state.dirty = false;
+              location.hash = `#/pack/${r.installed}`;
+            } catch (err) { fail(err); b.disabled = false; b.textContent = e.state === 'update' ? t('update', {version: e.version}) : t('install'); }
+          }}, e.state === 'update' ? t('update', {version: e.version}) : t('install'))
+        : h('span', {class: 'ke-note', text: e.state === 'taken' ? t('taken') : `${t('installedV')} · ${e.installedVersion}`});
+      return h('div', {}, h('span', {}, h('strong', {text: label(e.title) || e.id}),
+        ` · ${countText(e)} · ${e.version} · ${sizeText(e.size)}`, h('br'), h('small', {class: 'ke-note', text: label(e.description)})), button);
+    });
+    return [h('h3', {text: t('community')}), h('p', {class: 'ke-note', text: t('communityLead')}),
+      rows.length ? h('div', {class: 'ke-versions'}, rows) : h('p', {class: 'ke-note', text: t('communityEmpty')})];
+  }
+  async function copyDialog() {
+    const pack = state.pack;
+    const name = h('input', {value: `${label(pack.meta?.title) || pack.pack} (copy)`});
+    const id = h('input', {value: `${pack.pack}-mine`, pattern: '[a-z0-9][a-z0-9-]*'});
+    const error = h('p', {class: 'ke-problems', hidden: true});
+    dialog(h('h2', {text: t('copyTitle')}), field(t('packName'), name), field(t('packId'), id, t('guideIdHint')), error,
+      h('div', {class: 'ke-dialog-actions'}, h('button', {class: 'cf-btn', type: 'button', onclick: closeDialog}, t('cancel')),
+        h('button', {class: 'cf-btn primary', type: 'button', onclick: async () => {
+          try {
+            const r = await post('/packs/copy', {pack: pack.pack, newId: id.value.trim(), title: name.value.trim()});
+            state.build = r.build || state.build;
+            closeDialog();
+            await loadPacks();
+            toast(t('copyDone'));
+            location.hash = `#/pack/${r.pack}`;
+          } catch (err) { error.textContent = err.message; error.hidden = false; }
+        }}, t('create'))));
+  }
+  function readOnlyNote() {
+    if (!state.pack?.meta?.readOnly) return h('p', {class: 'ke-note ke-warn-note', text: t('readOnly')});
+    return h('p', {class: 'ke-note ke-warn-note'}, (state.pack.meta.origin ? t('communityPack') : t('readOnly')) + ' ',
+      h('button', {class: 'cf-btn', type: 'button', onclick: copyDialog}, t('makeCopy')));
+  }
   async function importDialog() {
     let sources;
     try { sources = await get('/files'); } catch (error) { fail(error); return; }
+    let community = {reachable: false};
+    try { community = await get('/community'); } catch (_) { /* shown as offline */ }
     const rows = [];
     const row = (file, where) => h('div', {}, h('span', {}, h('strong', {text: file.name}), ` · ${where} · ${sizeText(file.size)}`),
       h('button', {class: 'cf-btn', type: 'button', onclick: () => inspectFile(file)}, t('importBtn')));
     for (const f of sources.files || []) rows.push(row(f, t('filesApp')));
     for (const d of sources.drives || []) for (const f of d.files || []) rows.push(row(f, d.label));
-    dialog(h('h2', {text: t('importTitle')}), h('p', {class: 'ke-note', text: t('importLead')}),
+    dialog(h('h2', {text: t('importTitle')}), ...communityBlock(community), h('h3', {text: t('yourFiles')}),
+      h('p', {class: 'ke-note', text: t('importLead')}),
       rows.length ? h('div', {class: 'ke-versions'}, rows) : h('p', {text: t('noPackFiles')}),
       h('div', {class: 'ke-dialog-actions'}, h('a', {class: 'cf-btn', href: '/transfer/'}, t('openFiles')),
         h('button', {class: 'cf-btn', type: 'button', onclick: closeDialog}, t('close'))));
