@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Low-memory local PDF knowledge index and search helpers for Cyberdeck Ask AI."""
+"""Low-memory local PDF knowledge index and search helpers for Bothy Ask AI."""
 from __future__ import annotations
 
 import hashlib
@@ -16,14 +16,14 @@ from pathlib import Path
 from typing import Any, Iterable
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-CONFIG_PATH = Path(os.environ.get("CYBERDECK_PDF_INDEX_CONFIG", "/etc/cyberdeck-pdf-index.json"))
-STATE_DIR = Path(os.environ.get("CYBERDECK_PDF_INDEX_STATE", "/var/lib/cyberdeck-pdf-index"))
+CONFIG_PATH = Path(os.environ.get("BOTHY_PDF_INDEX_CONFIG", "/etc/bothy-pdf-index.json"))
+STATE_DIR = Path(os.environ.get("BOTHY_PDF_INDEX_STATE", "/var/lib/bothy-pdf-index"))
 DB_PATH = STATE_DIR / "index.sqlite3"
 STATUS_PATH = STATE_DIR / "status.json"
-LOCK_PATH = Path("/run/cyberdeck-pdf-index.lock")
+LOCK_PATH = Path("/run/bothy-pdf-index.lock")
 SCHEMA_VERSION = 1
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ÖØ-öø-ÿÄÖÜäöüß]+")
 RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)$")
@@ -79,8 +79,8 @@ def _safe_int(value: Any, default: int, minimum: int, maximum: int) -> int:
 
 def load_config() -> dict[str, Any]:
     default = {
-        "roots": [cyberdeck_conf.CONTENT, cyberdeck_conf.home("Documents"), "/var/www/html/medical/docs", "/var/www/html/knowledge/sources"],
-        "exclude_prefixes": [cyberdeck_conf.content("backups"), cyberdeck_conf.content("kiwix"), cyberdeck_conf.content("maps"), cyberdeck_conf.content("media"), cyberdeck_conf.content("cyberdeck-transfer"), cyberdeck_conf.content("cyberdeck-imports"), cyberdeck_conf.content("knowledge/media"), cyberdeck_conf.content("vault"), "/var/lib/cyberdeck-vault"],
+        "roots": [bothy_conf.CONTENT, bothy_conf.home("Documents"), "/var/www/html/medical/docs", "/var/www/html/knowledge/sources"],
+        "exclude_prefixes": [bothy_conf.content("backups"), bothy_conf.content("kiwix"), bothy_conf.content("maps"), bothy_conf.content("media"), bothy_conf.content("bothy-transfer"), bothy_conf.content("bothy-imports"), bothy_conf.content("knowledge/media"), bothy_conf.content("vault"), "/var/lib/bothy-vault"],
         "exclude_names": [".Trash-1000", ".Trashes", "lost+found", "node_modules", "__pycache__"],
         "max_file_bytes": 1024 * 1024 * 1024,
         "chunk_chars": 1600,
@@ -312,7 +312,7 @@ def _chunks(text: str, maximum: int, overlap: int) -> Iterable[str]:
 
 
 def _extract(path: str, timeout_seconds: int) -> list[str]:
-    with tempfile.TemporaryDirectory(prefix="cyberdeck-pdf-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="bothy-pdf-") as temp_dir:
         output = os.path.join(temp_dir, "text.txt")
         completed = subprocess.run(
             ["/usr/bin/pdftotext", "-enc", "UTF-8", "-layout", path, output],

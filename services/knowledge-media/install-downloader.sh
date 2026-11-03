@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-YTDLP_BIN="${CYBERDECK_YTDLP_BIN:-/usr/local/bin/yt-dlp}"
-DENO_BIN="${CYBERDECK_DENO_BIN:-/usr/local/bin/deno}"
-FORCE="${CYBERDECK_FORCE_DOWNLOADER_UPDATE:-1}"
-TMP_ROOT="$(mktemp -d /tmp/cyberdeck-ytdlp-install.XXXXXX)"
+YTDLP_BIN="${BOTHY_YTDLP_BIN:-/usr/local/bin/yt-dlp}"
+DENO_BIN="${BOTHY_DENO_BIN:-/usr/local/bin/deno}"
+FORCE="${BOTHY_FORCE_DOWNLOADER_UPDATE:-1}"
+TMP_ROOT="$(mktemp -d /tmp/bothy-ytdlp-install.XXXXXX)"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
 fail(){ echo "DOWNLOADER INSTALL FAILED: $*" >&2; exit 1; }
@@ -43,15 +43,15 @@ PY
     ;;
 esac
 
-YTDLP_URL="${CYBERDECK_YTDLP_URL:-$YTDLP_URL_DEFAULT}"
-DENO_URL="${CYBERDECK_DENO_URL:-$DENO_URL_DEFAULT}"
+YTDLP_URL="${BOTHY_YTDLP_URL:-$YTDLP_URL_DEFAULT}"
+DENO_URL="${BOTHY_DENO_URL:-$DENO_URL_DEFAULT}"
 
 fetch(){
   local url="$1" output="$2"
   python3 - "$url" "$output" <<'PY'
 import shutil,sys,urllib.request
 url,out=sys.argv[1:3]
-req=urllib.request.Request(url,headers={"User-Agent":"Cyberdeck-Knowledge-Media/1.4"})
+req=urllib.request.Request(url,headers={"User-Agent":"Bothy-Knowledge-Media/1.4"})
 with urllib.request.urlopen(req,timeout=90) as response, open(out,"wb") as target:
     length=response.headers.get("Content-Length")
     if length and int(length) > 250*1024*1024:

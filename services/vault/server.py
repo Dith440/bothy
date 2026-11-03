@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck Secure Vault local API.
+"""Bothy Secure Vault local API.
 
 Security model:
 - Listens only on loopback, normally through systemd socket activation.
@@ -46,7 +46,7 @@ from cryptography.hazmat.primitives.hashes import SHA256
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 APP_VERSION = "1.1.0"
-RELEASE_MARKER = "CYBERDECK_RELEASE7B_VAULT_RECOVERY_V1"
+RELEASE_MARKER = "BOTHY_RELEASE7B_VAULT_RECOVERY_V1"
 API_PREFIX = "/api"
 DB_NAME = "vault.db"
 BLOB_MAGIC = b"CDV1"
@@ -69,9 +69,9 @@ ARGON_TIME_COST = 3
 ARGON_MEMORY_COST = 65536
 ARGON_PARALLELISM = 2
 ARGON_HASH_LEN = 32
-VERIFIER_MESSAGE = b"CYBERDECK-VAULT-VERIFIER-V1"
-BACKUP_MANIFEST_MARKER = "CYBERDECK-VAULT-BACKUP-MANIFEST-V2"
-BACKUP_FORMAT = "cyberdeck-vault-backup"
+VERIFIER_MESSAGE = b"BOTHY-VAULT-VERIFIER-V1"
+BACKUP_MANIFEST_MARKER = "BOTHY-VAULT-BACKUP-MANIFEST-V2"
+BACKUP_FORMAT = "bothy-vault-backup"
 BACKUP_FORMAT_VERSION = 2
 MAX_BACKUP_BYTES = 512 * 1024 * 1024
 MAX_BACKUP_MEMBERS = 4096
@@ -236,8 +236,8 @@ class VaultStore:
     @classmethod
     def _keys(cls, password: str, salt: bytes) -> tuple[bytes, bytes]:
         raw = cls._derive_raw(password, salt)
-        encryption = cls._expand(raw, b"cyberdeck-vault-encryption-v1")
-        verifier = cls._expand(raw, b"cyberdeck-vault-verifier-v1")
+        encryption = cls._expand(raw, b"bothy-vault-encryption-v1")
+        verifier = cls._expand(raw, b"bothy-vault-verifier-v1")
         return encryption, verifier
 
     def setup(self, password: str, timeout_seconds: int) -> bytes:
@@ -277,7 +277,7 @@ class VaultStore:
 
     @staticmethod
     def _aad(kind: str, item_id: str) -> bytes:
-        return f"cyberdeck-vault:{kind}:v1:{item_id}".encode("ascii")
+        return f"bothy-vault:{kind}:v1:{item_id}".encode("ascii")
 
     @staticmethod
     def _encrypt_json(key: bytes, kind: str, item_id: str, payload: dict[str, Any]) -> tuple[bytes, bytes]:
@@ -536,9 +536,9 @@ class VaultStore:
                 },
             }
             readme = (
-                "Cyberdeck Secure Vault encrypted backup\n"
+                "Bothy Secure Vault encrypted backup\n"
                 "All record contents and document blobs remain encrypted.\n"
-                "Restore with: sudo cyberdeck-vault-restore <backup.zip>\n"
+                "Restore with: sudo bothy-vault-restore <backup.zip>\n"
                 "The master passphrase is still required after restoration.\n\n"
                 + BACKUP_MANIFEST_MARKER + "\n"
                 + json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n"
@@ -1280,7 +1280,7 @@ class VaultApp:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckVault/1"
+    server_version = "BothyVault/1"
     sys_version = ""
 
     @property
@@ -1620,7 +1620,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._session()
                 body = self.app.store.backup_zip()
                 stamp = time.strftime("%Y%m%d-%H%M%S")
-                self._send_binary(HTTPStatus.OK, body, "application/zip", f"cyberdeck-vault-backup-{stamp}.zip")
+                self._send_binary(HTTPStatus.OK, body, "application/zip", f"bothy-vault-backup-{stamp}.zip")
                 return
             raise VaultError("Not found.", HTTPStatus.NOT_FOUND, "not_found")
         except VaultError as exc:
@@ -1726,18 +1726,18 @@ def run_self_test() -> int:
     raw = VaultStore._derive_raw(password, salt)
     if raw.hex() != expected_raw:
         raise RuntimeError("Argon2id test vector failed")
-    encryption = VaultStore._expand(raw, b"cyberdeck-vault-encryption-v1")
-    verifier = VaultStore._expand(raw, b"cyberdeck-vault-verifier-v1")
+    encryption = VaultStore._expand(raw, b"bothy-vault-encryption-v1")
+    verifier = VaultStore._expand(raw, b"bothy-vault-verifier-v1")
     if encryption.hex() != expected_encryption or verifier.hex() != expected_verifier:
         raise RuntimeError("HKDF test vector failed")
     vector_key = bytes.fromhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
     vector_nonce = bytes.fromhex("101112131415161718191a1b")
-    vector_aad = b"cyberdeck-vault:test:v1:vector"
-    vector_plain = b"Cyberdeck Vault AES-GCM test vector"
+    vector_aad = b"bothy-vault:test:v1:vector"
+    vector_plain = b"Bothy Vault AES-GCM test vector"
     vector_cipher = AESGCM(vector_key).encrypt(vector_nonce, vector_plain, vector_aad)
     if vector_cipher.hex() != expected_ciphertext:
         raise RuntimeError("AES-GCM test vector failed")
-    with tempfile.TemporaryDirectory(prefix="cyberdeck-vault-self-test-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="bothy-vault-self-test-") as temporary:
         root = Path(temporary)
         source = VaultStore(root / "source")
         source_key = source.setup("source vault passphrase", 600)
@@ -1763,7 +1763,7 @@ def run_self_test() -> int:
             raise RuntimeError("Backup merge self-test failed")
         if target.counts() != {"passwords": 1, "notes": 0, "files": 1}:
             raise RuntimeError("Backup merge counts failed")
-    print("Cyberdeck Vault cryptographic, backup, restore-drill and merge self-tests passed.")
+    print("Bothy Vault cryptographic, backup, restore-drill and merge self-tests passed.")
     return 0
 
 
@@ -1771,7 +1771,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
-    parser.add_argument("--data-dir", type=Path, default=Path("/var/lib/cyberdeck-vault"))
+    parser.add_argument("--data-dir", type=Path, default=Path("/var/lib/bothy-vault"))
     parser.add_argument("--self-test", action="store_true")
     return parser.parse_args()
 
@@ -1792,7 +1792,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, stop)
     monitor = threading.Thread(target=app.monitor, daemon=True)
     monitor.start()
-    print(f"Cyberdeck Secure Vault API {APP_VERSION} listening on {server.server_address}", flush=True)
+    print(f"Bothy Secure Vault API {APP_VERSION} listening on {server.server_address}", flush=True)
     try:
         server.serve_forever(poll_interval=0.5)
     finally:

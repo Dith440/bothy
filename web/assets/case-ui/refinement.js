@@ -138,7 +138,7 @@
     window.visualViewport?.addEventListener('resize',schedule);
     window.visualViewport?.addEventListener('scroll',schedule);
   }
-  function boot(){layout();labels();popoverEvents();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('cyberdeckLanguageChanged',()=>queueMicrotask(labels));}
+  function boot(){layout();labels();popoverEvents();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('bothyLanguageChanged',()=>queueMicrotask(labels));}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 

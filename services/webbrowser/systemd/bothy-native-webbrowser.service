@@ -1,0 +1,21 @@
+[Unit]
+Description=Bothy Web Browser launcher
+After=network.target systemd-user-sessions.service
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=1000
+Environment="HOME=@BOTHY_HOME@"
+Environment="USER=user"
+Environment="LOGNAME=user"
+ExecStart=/usr/bin/python3 "/usr/local/lib/bothy-native-webbrowser/launcher_api.py" --web-root "/var/www/html"
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

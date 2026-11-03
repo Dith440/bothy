@@ -1,10 +1,10 @@
-// CYBERDECK_SETTINGS_CONTROL_PLANE_V2
+// BOTHY_SETTINGS_CONTROL_PLANE_V2
 (() => {
   'use strict';
-  // CYBERDECK_RELEASE1_STABILIZATION_V1
-  // CYBERDECK_RELEASE2A1_LAN_PIN_V1
-  // CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1
-  // CYBERDECK_RELEASE8A_RECOVERY_KIT_V1
+  // BOTHY_RELEASE1_STABILIZATION_V1
+  // BOTHY_RELEASE2A1_LAN_PIN_V1
+  // BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1
+  // BOTHY_RELEASE8A_RECOVERY_KIT_V1
   const API = '/api/settings';
   const $ = id => document.getElementById(id);
   const $$ = selector => Array.from(document.querySelectorAll(selector));
@@ -72,7 +72,7 @@
     if (element) element.textContent = value ?? '--';
   }
 
-  function showAuth(message='Enter the Cyberdeck Settings administrator PIN.') {
+  function showAuth(message='Enter the Bothy Settings administrator PIN.') {
     authenticated = false;
     csrfToken = '';
     document.body.classList.add('settings-locked');
@@ -104,7 +104,7 @@
     const headers = new Headers(options.headers || {});
     const method = String(options.method || 'GET').toUpperCase();
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken && path !== '/auth/login') {
-      headers.set('X-Cyberdeck-CSRF', csrfToken);
+      headers.set('X-Bothy-CSRF', csrfToken);
     }
     const response = await fetch(API + path, {
       ...options,
@@ -714,7 +714,7 @@
     $('externalConfigure')?.addEventListener('click', async event => {
       const mountpoint = $('externalDeviceSelect')?.value || '';
       if (!mountpoint) return toast('No independent external drive is selected.', 'failed');
-      if (confirm(`Use ${mountpoint}/cyberdeck-backups as the external backup destination? Existing files on the drive will not be removed.`)) {
+      if (confirm(`Use ${mountpoint}/bothy-backups as the external backup destination? Existing files on the drive will not be removed.`)) {
         await act('set-external-backup', {mountpoint}, event.currentTarget);
       }
     });
@@ -743,7 +743,7 @@
         : '';
       const locationNote = destination === 'external'
         ? 'The kit will be written to the configured independent drive.'
-        : 'The kit will be written to the primary Cyberdeck backup disk, so copy it off the Pi afterward.';
+        : 'The kit will be written to the primary Bothy backup disk, so copy it off the Pi afterward.';
       if (confirm(`Create a verified ${includeState ? 'core + state' : 'core-only'} recovery kit? ${locationNote}${privacy} The kit is not independently encrypted.`)) {
         await act('recovery-kit', {destination, include_state:includeState}, event.currentTarget);
       }

@@ -1,4 +1,4 @@
-// CYBERDECK_RELEASE3B_KIWIX_LIVE_UI_V1
+// BOTHY_RELEASE3B_KIWIX_LIVE_UI_V1
 (function(){
   'use strict';
   const nativeBase = '/kiwix-native';
@@ -30,7 +30,7 @@
     const select = $('kiwixLang');
     let value = select ? select.value : 'current';
     if(!value || value === 'current'){
-      const language = localStorage.getItem('cyberdeck.lang') || (navigator.language || 'en').slice(0, 2);
+      const language = localStorage.getItem('bothy.lang') || (navigator.language || 'en').slice(0, 2);
       value = String(language).toLowerCase().startsWith('de') ? 'deu' : 'eng';
     }
     return value === 'de' ? 'deu' : value === 'en' ? 'eng' : value;
@@ -163,7 +163,7 @@
     }));
   }
 
-  window.addEventListener('cyberdeckLanguageChanged',renderFilters);
+  window.addEventListener('bothyLanguageChanged',renderFilters);
 
   function renderBooks(){
     const grid = $('bookGrid');

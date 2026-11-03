@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh Bothy local PDF knowledge index
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2h
+AccuracySec=5min
+Persistent=true
+Unit=bothy-pdf-index.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,39 @@
+[Unit]
+Description=Bothy Secure Vault API
+Documentation=file:/usr/local/lib/bothy-vault/README.txt
+Requires=bothy-vault.socket
+After=local-fs.target bothy-vault.socket
+
+[Service]
+Type=simple
+User=bothy-vault
+Group=bothy-vault
+WorkingDirectory=/usr/local/lib/bothy-vault
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy-vault/server.py --data-dir /var/lib/bothy-vault
+Restart=no
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/bothy-vault
+LimitCORE=0
+MemorySwapMax=0
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

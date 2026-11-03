@@ -1,4 +1,4 @@
-/* CYBERDECK_KNOWLEDGE_MEDIA_V1 */
+/* BOTHY_KNOWLEDGE_MEDIA_V1 */
 (() => {
   'use strict';
 
@@ -50,7 +50,7 @@
       german: 'German',
       notesLabel: 'Short note',
       notesPlaceholder: 'What does this clip demonstrate?',
-      upload: 'Upload to Cyberdeck',
+      upload: 'Upload to Bothy',
       cancel: 'Cancel',
       uploading: 'Uploading…',
       uploadComplete: 'Upload complete.',
@@ -101,7 +101,7 @@
       quality720: 'Up to 720p · recommended',
       rightsConfirm: 'I own this video, have permission, or the licence/law allows me to save it.',
       rightsHelp: 'Single public videos only. A local signed-in session may satisfy YouTube’s bot check. Private, members-only, paywalled, or DRM-protected content is not supported.',
-      startImport: 'Download to Cyberdeck',
+      startImport: 'Download to Bothy',
       downloaderReady: 'YouTube import ready',
       downloaderLimited: 'YouTube import available with limited format support',
       downloaderMissing: 'YouTube importer unavailable',
@@ -135,13 +135,13 @@
       authStep1: 'Open a private or incognito browser window and sign in to YouTube.',
       authStep2: 'In that same tab, open youtube.com/robots.txt and export only the YouTube cookies as a Netscape cookies.txt file.',
       authStep3: 'Close the private window and do not reopen that session.',
-      authSecurity: 'Treat cookies.txt like a password. It stays on this Cyberdeck, is never displayed, and cookies from unrelated sites are discarded during import. Using a YouTube account with yt-dlp can still trigger temporary or permanent account restrictions; use it only when necessary and avoid repeated downloads.',
+      authSecurity: 'Treat cookies.txt like a password. It stays on this Bothy, is never displayed, and cookies from unrelated sites are discarded during import. Using a YouTube account with yt-dlp can still trigger temporary or permanent account restrictions; use it only when necessary and avoid repeated downloads.',
       authChoose: 'Choose cookies.txt',
       authReplace: 'Replace cookies.txt',
       authRemove: 'Remove session',
       authUploaded: 'YouTube session installed.',
       authRemoved: 'YouTube session removed.',
-      authConfirmRemove: 'Remove the saved YouTube session cookies from this Cyberdeck?',
+      authConfirmRemove: 'Remove the saved YouTube session cookies from this Bothy?',
       authWrongFile: 'Choose a Netscape-format cookies.txt file.',
       authFreshHint: 'If YouTube rejects it later, export a fresh private-window session.',
       authStoredAt: 'Stored locally at',
@@ -190,7 +190,7 @@
       german: 'Deutsch',
       notesLabel: 'Kurze Notiz',
       notesPlaceholder: 'Was zeigt dieser Clip?',
-      upload: 'Auf Cyberdeck hochladen',
+      upload: 'Auf Bothy hochladen',
       cancel: 'Abbrechen',
       uploading: 'Upload läuft…',
       uploadComplete: 'Upload abgeschlossen.',
@@ -241,7 +241,7 @@
       quality720: 'Bis 720p · empfohlen',
       rightsConfirm: 'Ich besitze dieses Video, habe die Erlaubnis zum Speichern oder eine Lizenz bzw. das Gesetz erlaubt es.',
       rightsHelp: 'Nur einzelne öffentliche Videos. Eine lokal gespeicherte Anmeldung kann die YouTube-Botprüfung erfüllen. Private, kostenpflichtige, DRM-geschützte oder nur für Mitglieder bestimmte Inhalte werden nicht unterstützt.',
-      startImport: 'Auf Cyberdeck herunterladen',
+      startImport: 'Auf Bothy herunterladen',
       downloaderReady: 'YouTube-Import bereit',
       downloaderLimited: 'YouTube-Import mit eingeschränkter Formatauswahl verfügbar',
       downloaderMissing: 'YouTube-Import nicht verfügbar',
@@ -275,13 +275,13 @@
       authStep1: 'Öffne ein privates oder Inkognito-Browserfenster und melde dich bei YouTube an.',
       authStep2: 'Öffne im selben Tab youtube.com/robots.txt und exportiere nur die YouTube-Cookies als Netscape-cookies.txt.',
       authStep3: 'Schließe das private Fenster und öffne diese Sitzung nicht erneut.',
-      authSecurity: 'Behandle cookies.txt wie ein Passwort. Die Datei bleibt auf diesem Cyberdeck, wird nie angezeigt und Cookies anderer Webseiten werden beim Import verworfen. Die Nutzung eines YouTube-Kontos mit yt-dlp kann trotzdem zu vorübergehenden oder dauerhaften Kontobeschränkungen führen; nutze sie nur bei Bedarf und vermeide wiederholte Downloads.',
+      authSecurity: 'Behandle cookies.txt wie ein Passwort. Die Datei bleibt auf diesem Bothy, wird nie angezeigt und Cookies anderer Webseiten werden beim Import verworfen. Die Nutzung eines YouTube-Kontos mit yt-dlp kann trotzdem zu vorübergehenden oder dauerhaften Kontobeschränkungen führen; nutze sie nur bei Bedarf und vermeide wiederholte Downloads.',
       authChoose: 'cookies.txt auswählen',
       authReplace: 'cookies.txt ersetzen',
       authRemove: 'Sitzung entfernen',
       authUploaded: 'YouTube-Sitzung installiert.',
       authRemoved: 'YouTube-Sitzung entfernt.',
-      authConfirmRemove: 'Die gespeicherten YouTube-Sitzungscookies von diesem Cyberdeck entfernen?',
+      authConfirmRemove: 'Die gespeicherten YouTube-Sitzungscookies von diesem Bothy entfernen?',
       authWrongFile: 'Wähle eine cookies.txt-Datei im Netscape-Format.',
       authFreshHint: 'Wenn YouTube sie später ablehnt, exportiere eine neue private Sitzung.',
       authStoredAt: 'Lokal gespeichert unter',
@@ -439,7 +439,7 @@
           <span>${icon('media')}</span><div><h3 data-media-empty-title>${escapeHtml(tr(lang, 'emptyTitle'))}</h3><p data-media-empty-copy>${escapeHtml(tr(lang, 'emptyCopy'))}</p></div>
         </div>
         <div class="kh-media-offline" data-media-offline hidden>
-          <span>${icon('security')}</span><div><h3>${escapeHtml(tr(lang, 'offline'))}</h3><p>${escapeHtml(tr(lang, 'serviceHelp'))}</p><code>sudo systemctl restart cyberdeck-knowledge-media</code><button class="kh-media-action" type="button" data-media-retry>${escapeHtml(tr(lang, 'retry'))}</button></div>
+          <span>${icon('security')}</span><div><h3>${escapeHtml(tr(lang, 'offline'))}</h3><p>${escapeHtml(tr(lang, 'serviceHelp'))}</p><code>sudo systemctl restart bothy-knowledge-media</code><button class="kh-media-action" type="button" data-media-retry>${escapeHtml(tr(lang, 'retry'))}</button></div>
         </div>
 
         <details class="kh-media-storage">
@@ -473,7 +473,7 @@
                 <label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="3" maxlength="1200" data-media-link-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label>
               </div>
               <label class="kh-media-rights"><input type="checkbox" data-media-link-rights><span><strong>${escapeHtml(tr(lang, 'rightsConfirm'))}</strong><small>${escapeHtml(tr(lang, 'rightsHelp'))}</small></span></label>
-              <div class="kh-media-downloader-missing" data-media-downloader-missing hidden><strong>${escapeHtml(tr(lang, 'downloaderMissing'))}</strong><p>${escapeHtml(tr(lang, 'downloaderMissingHelp'))}</p><code>sudo /usr/local/lib/cyberdeck-knowledge-media/install-downloader.sh</code></div>
+              <div class="kh-media-downloader-missing" data-media-downloader-missing hidden><strong>${escapeHtml(tr(lang, 'downloaderMissing'))}</strong><p>${escapeHtml(tr(lang, 'downloaderMissingHelp'))}</p><code>sudo /usr/local/lib/bothy-knowledge-media/install-downloader.sh</code></div>
               <div class="kh-media-form-actions"><button class="kh-media-action" type="button" data-media-link-cancel>${escapeHtml(tr(lang, 'cancel'))}</button><button class="kh-media-action primary" type="submit" data-media-link-submit disabled>${icon('external')}<span>${escapeHtml(tr(lang, 'startImport'))}</span></button></div>
             </form>
           </section>

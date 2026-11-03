@@ -1,8 +1,8 @@
-/* CYBERDECK_RELEASE7B_VAULT_RECOVERY_V1 */
+/* BOTHY_RELEASE7B_VAULT_RECOVERY_V1 */
 (() => {
   'use strict';
 
-  const core = window.CyberdeckVault;
+  const core = window.BothyVault;
   if (!core) return;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -282,9 +282,9 @@
     $('#applyRecovery')?.addEventListener('click', applyRecovery);
     $$('input[name="recoveryMode"]').forEach(input => input.addEventListener('change', updateMode));
     $('#runVaultIntegrity')?.addEventListener('click', runIntegrity);
-    window.addEventListener('cyberdeckLanguageChanged', applyLanguage);
-    window.addEventListener('cyberdeckVaultUnlocked', loadSecurityFormat);
-    window.addEventListener('cyberdeckVaultLocked', () => {
+    window.addEventListener('bothyLanguageChanged', applyLanguage);
+    window.addEventListener('bothyVaultUnlocked', loadSecurityFormat);
+    window.addEventListener('bothyVaultLocked', () => {
       if (!$('#recoveryModal').hidden) {
         state.token = '';
         state.preview = null;

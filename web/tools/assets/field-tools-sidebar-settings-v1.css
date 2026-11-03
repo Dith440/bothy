@@ -1,4 +1,4 @@
-/* CYBERDECK_FIELD_TOOLS_SIDEBAR_SETTINGS_V1
+/* BOTHY_FIELD_TOOLS_SIDEBAR_SETTINGS_V1
    Makes the Field Tools navigation rail visually match the Settings sidebar.
    Loaded after the shared UI bundle so page-level alignment wins cleanly. */
 :root{

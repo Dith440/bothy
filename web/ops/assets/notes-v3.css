@@ -1,4 +1,4 @@
-/* CYBERDECK_NOTES_LAYOUT_V3 - local, service-free field notes; 72 px header aware */
+/* BOTHY_NOTES_LAYOUT_V3 - local, service-free field notes; 72 px header aware */
 :root{
   --notes-line:var(--cf-line,#1d4a50);
   --notes-line2:var(--cf-line2,#2d6970);
@@ -52,7 +52,7 @@ body.notes-page{margin:0!important;overflow:hidden!important;color:var(--notes-t
 @media(max-height:650px){.notes-shell{padding:8px;gap:8px}.notes-sidebar-head{padding:10px 12px 8px}.notes-editor-head{min-height:56px;padding:8px 11px}.notes-form{padding:9px;gap:8px}.notes-button{min-height:33px}.notes-input{height:35px}.notes-empty{inset:57px 0 0}}
 @media(prefers-reduced-motion:reduce){.notes-button{transition:none!important}}
 
-/* CYBERDECK_FIELD_NOTES_BUTTONS_V1_BEGIN */
+/* BOTHY_FIELD_NOTES_BUTTONS_V1_BEGIN */
 /* Keep the two compact sidebar controls independent from the global data-cd-icon
    pseudo-element system. Inline SVGs prevent duplicate glyphs and remain centered. */
 html body.notes-page .notes-sidebar-head .notes-icon-button,
@@ -106,9 +106,9 @@ html body.notes-page .notes-search-row{
   grid-template-columns:minmax(0,1fr) 40px!important;
   gap:8px!important;
 }
-/* CYBERDECK_FIELD_NOTES_BUTTONS_V1_END */
+/* BOTHY_FIELD_NOTES_BUTTONS_V1_END */
 
-/* CYBERDECK_FIELD_NOTES_EDITOR_V2_BEGIN */
+/* BOTHY_FIELD_NOTES_EDITOR_V2_BEGIN */
 /* Make the note editor use all available vertical space from the first row onward.
    The textarea begins directly below its label and expands into the former dead area. */
 html body.notes-page .notes-form{
@@ -150,9 +150,9 @@ html body.notes-page .notes-body-label > .notes-textarea{
     min-height:110px!important;
   }
 }
-/* CYBERDECK_FIELD_NOTES_EDITOR_V2_END */
+/* BOTHY_FIELD_NOTES_EDITOR_V2_END */
 
-/* CYBERDECK_FIELD_NOTES_HOVER_V3_BEGIN */
+/* BOTHY_FIELD_NOTES_HOVER_V3_BEGIN */
 /* Field Notes uses the same interaction grammar as the rest of the Classic UI:
    accent border, translucent accent surface, two-pixel lift, and no glow.
    Header controls are intentionally excluded by scoping everything to .notes-shell. */
@@ -283,9 +283,9 @@ html body.notes-page .notes-shell :where(
     transition:none!important;
   }
 }
-/* CYBERDECK_FIELD_NOTES_HOVER_V3_END */
+/* BOTHY_FIELD_NOTES_HOVER_V3_END */
 
-/* CYBERDECK_RELEASE4A_FIELD_NOTES_V3 */
+/* BOTHY_RELEASE4A_FIELD_NOTES_V3 */
 html body.notes-page .notes-editor{
   grid-template-rows:auto auto auto minmax(0,1fr);
 }

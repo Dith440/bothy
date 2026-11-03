@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_ENV="${CYBERDECK_KNOWLEDGE_MEDIA_ENV:-/etc/default/cyberdeck-knowledge-media}"
+SERVICE_ENV="${BOTHY_KNOWLEDGE_MEDIA_ENV:-/etc/default/bothy-knowledge-media}"
 fail(){ echo "COOKIE REMOVAL FAILED: $*" >&2; exit 1; }
 [[ -f "$SERVICE_ENV" ]] || fail "Media service configuration not found: $SERVICE_ENV"
 PORT="$(awk -F= '$1=="KNOWLEDGE_MEDIA_PORT"{gsub(/[[:space:]]/,"",$2);print $2}' "$SERVICE_ENV" | tail -1)"
@@ -27,5 +27,5 @@ except urllib.error.HTTPError as exc:
     raise SystemExit(payload.get('error') or 'HTTP %s' % exc.code)
 except OSError as exc:
     raise SystemExit('Could not reach the media service: %s' % exc)
-print('YouTube session removed from the Cyberdeck.')
+print('YouTube session removed from the Bothy.')
 PY

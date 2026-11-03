@@ -1,0 +1,12 @@
+# BOTHY_USB_AUTOSHOW_V1
+[Unit]
+Description=Scan for Bothy USB media every three seconds
+
+[Timer]
+OnBootSec=2s
+OnUnitInactiveSec=3s
+AccuracySec=1s
+Unit=bothy-usb-automount.service
+
+[Install]
+WantedBy=timers.target

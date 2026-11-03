@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE5A_MESH_RELIABILITY_V1 */
+/* BOTHY_RELEASE5A_MESH_RELIABILITY_V1 */
 .mesh-system .cf-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mesh-system .cf-status-grid>div{min-width:0}
 .mesh-system .cf-status-grid strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

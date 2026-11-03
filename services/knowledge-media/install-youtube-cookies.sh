@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
+. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
 
-SOURCE="${1:-$CYBERDECK_HOME/youtube-cookies.txt}"
-SERVICE_ENV="${CYBERDECK_KNOWLEDGE_MEDIA_ENV:-/etc/default/cyberdeck-knowledge-media}"
+SOURCE="${1:-$BOTHY_HOME/youtube-cookies.txt}"
+SERVICE_ENV="${BOTHY_KNOWLEDGE_MEDIA_ENV:-/etc/default/bothy-knowledge-media}"
 
 fail(){ echo "COOKIE INSTALL FAILED: $*" >&2; exit 1; }
 [[ -f "$SOURCE" ]] || fail "Cookie file not found: $SOURCE"

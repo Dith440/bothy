@@ -1,4 +1,4 @@
-/* CYBERDECK_BACKUP_CENTER_V1 */
+/* BOTHY_BACKUP_CENTER_V1 */
 (() => {
   'use strict';
   const API = '/api/settings';
@@ -79,7 +79,7 @@
     await auth();
     const response = await fetch(`${API}/action`, {
       method:'POST',credentials:'same-origin',cache:'no-store',
-      headers:{'Content-Type':'application/json','X-Cyberdeck-CSRF':csrf},
+      headers:{'Content-Type':'application/json','X-Bothy-CSRF':csrf},
       body:JSON.stringify({action:name,...payload}),
     });
     const data = await response.json().catch(() => ({}));
@@ -156,7 +156,7 @@
       ? externalReady
         ? external
         : selectedDevice
-          ? {path:selectedDevice.recommended_path || `${selectedDevice.mountpoint}/cyberdeck-backups`, free_gb:selectedDevice.free_gb, writable:detectedReady}
+          ? {path:selectedDevice.recommended_path || `${selectedDevice.mountpoint}/bothy-backups`, free_gb:selectedDevice.free_gb, writable:detectedReady}
           : {}
       : primary;
     const state = wantsExternal
@@ -312,7 +312,7 @@
       }
     }
     const location = destination === 'external' ? 'the selected USB drive' : 'the internal SSD';
-    if (!confirm(`Create a complete Cyberdeck backup on ${location}? It includes the dashboard, configuration, browser-local notes and application state. The archive is verified automatically but is not independently encrypted.`)) return;
+    if (!confirm(`Create a complete Bothy backup on ${location}? It includes the dashboard, configuration, browser-local notes and application state. The archive is verified automatically but is not independently encrypted.`)) return;
     await runAction(button, 'backup', {mode:'state',destination}, 'Creating backup…');
   }
 

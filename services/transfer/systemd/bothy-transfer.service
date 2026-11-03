@@ -1,0 +1,40 @@
+# BOTHY_RELEASE8C_TRANSFER_USB_STANDALONE_V1
+[Unit]
+Description=Bothy standalone trusted-LAN file exchange and USB staging API
+After=network.target local-fs.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+WorkingDirectory=@BOTHY_CONTENT@/bothy-transfer
+Environment=PYTHONUNBUFFERED=1
+Environment=BOTHY_TRANSFER_HOST=127.0.0.1
+Environment=BOTHY_TRANSFER_PORT=8102
+Environment=BOTHY_TRANSFER_PROXY_MARKER=bothy-transfer-v1
+Environment=BOTHY_TRANSFER_ROOT=@BOTHY_CONTENT@/bothy-transfer
+Environment=BOTHY_IMPORT_ROOT=@BOTHY_CONTENT@/bothy-imports
+ExecStart=/usr/bin/python3 /opt/bothy-transfer/transfer-api.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=@BOTHY_CONTENT@/bothy-transfer @BOTHY_CONTENT@/bothy-imports -/media/@BOTHY_USER@ -/run/media/@BOTHY_USER@ -/mnt
+UMask=0077
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

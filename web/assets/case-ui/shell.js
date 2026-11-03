@@ -45,7 +45,7 @@
     if(apps)apps.classList.toggle('active',!!apps.querySelector('a.active'));
   }
   labels();
-  window.addEventListener('cyberdeckLanguageChanged',labels);
+  window.addEventListener('bothyLanguageChanged',labels);
   window.addEventListener('pageshow',labels);
   const apps=header.querySelector('.cf-apps');
   apps?.addEventListener('keydown',event=>{

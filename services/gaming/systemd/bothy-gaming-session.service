@@ -1,0 +1,20 @@
+# BOTHY_GAMING_HUB_V1
+[Unit]
+Description=Bothy native Gaming Mode session
+After=graphical.target bothy-gaming-helper.socket
+Conflicts=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/bothy-gaming-session
+User=root
+Group=root
+Restart=no
+KillMode=mixed
+TimeoutStartSec=30s
+TimeoutStopSec=25s
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

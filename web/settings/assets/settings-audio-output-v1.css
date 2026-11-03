@@ -1,4 +1,4 @@
-/* CYBERDECK_AUDIO_OUTPUT_SETTINGS_V1 */
+/* BOTHY_AUDIO_OUTPUT_SETTINGS_V1 */
 .settings-audio-output-row-v1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}
 .settings-audio-output-row-v1 .cf-select{width:100%;min-width:0}
 .settings-audio-output-facts-v1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}

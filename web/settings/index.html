@@ -1,31 +1,31 @@
-<!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1 -->
-<!-- CYBERDECK_RELEASE9B_MOBILE_COMPANION_V1 -->
-<!-- CYBERDECK_SETTINGS_FIRST_PAINT_STABILITY_V1 -->
+<!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1 -->
+<!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
+<!-- BOTHY_SETTINGS_FIRST_PAINT_STABILITY_V1 -->
 <!DOCTYPE html>
-<!-- CYBERDECK_RELEASE9A_PROFESSIONAL_UI_V1 -->
-<!-- CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1 -->
-<!-- CYBERDECK_SETTINGS_CONTROL_PLANE_V2 -->
-<!-- CYBERDECK_RELEASE1_STABILIZATION_V1 -->
-<!-- CYBERDECK_RELEASE2A1_LAN_PIN_V1 -->
-<!-- CYBERDECK_RELEASE5B1_SETTINGS_SCROLL_FIX_V1 -->
-<!-- CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1 -->
-<!-- CYBERDECK_RELEASE7A1_OPERATIONS_RADIO_FIX_V1 -->
-<!-- CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1 -->
-<!-- CYBERDECK_RELEASE7C1_WIFI_MANAGE_BUTTON_V1 -->
-<!-- CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1 -->
-<!-- CYBERDECK_BACKUP_CENTER_V1 -->
+<!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
+<!-- BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1 -->
+<!-- BOTHY_SETTINGS_CONTROL_PLANE_V2 -->
+<!-- BOTHY_RELEASE1_STABILIZATION_V1 -->
+<!-- BOTHY_RELEASE2A1_LAN_PIN_V1 -->
+<!-- BOTHY_RELEASE5B1_SETTINGS_SCROLL_FIX_V1 -->
+<!-- BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1 -->
+<!-- BOTHY_RELEASE7A1_OPERATIONS_RADIO_FIX_V1 -->
+<!-- BOTHY_RELEASE7C_CONNECTIVITY_MANAGER_V1 -->
+<!-- BOTHY_RELEASE7C1_WIFI_MANAGE_BUTTON_V1 -->
+<!-- BOTHY_RELEASE7D_FIELD_HOTSPOT_V1 -->
+<!-- BOTHY_BACKUP_CENTER_V1 -->
 <html data-cd-ui="v2" data-settings-boot="loading" lang="en" data-cd-layout-system="v3" data-cd-sidebar-system="v2-1" data-cd-persistent-topbar="1" data-cd-page-boot="loading" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#061113" name="theme-color"/>
-<title>Settings · Cyberdeck</title>
+<title>Settings · Bothy</title>
 <script id="cdSettingsEarlyBoot">
 (function(){
   var root=document.documentElement;
   root.setAttribute('data-settings-boot','loading');
   try{
-    var savedLang=localStorage.getItem('cyberdeck.lang');
+    var savedLang=localStorage.getItem('bothy.lang');
     if(savedLang) root.lang=String(savedLang).toLowerCase().indexOf('de')===0?'de':'en';
   }catch(_){ }
   window.__cdSettingsBootTimeout=window.setTimeout(function(){
@@ -39,12 +39,12 @@
   html[data-settings-boot="loading"] body.settings-page *::before,
   html[data-settings-boot="loading"] body.settings-page *::after{animation:none!important;transition:none!important}
 </style>
-<script src="/assets/cyberdeck-core/customization-v2.js?v=b2af06a8aa" data-cd-early-appearance="1"></script>
-<!-- CYBERDECK_RELEASE8A_RECOVERY_KIT_V1 -->
-<!-- CYBERDECK_GLOBAL_FIRST_PAINT_V1 -->
-<script src="/assets/cyberdeck-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
-<link href="/assets/cyberdeck-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
-<link href="/assets/cyberdeck-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
+<script src="/assets/bothy-core/customization-v2.js?v=b2af06a8aa" data-cd-early-appearance="1"></script>
+<!-- BOTHY_RELEASE8A_RECOVERY_KIT_V1 -->
+<!-- BOTHY_GLOBAL_FIRST_PAINT_V1 -->
+<script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
+<link href="/assets/bothy-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
+<link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=ab90d07f9d" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=288603f878" rel="stylesheet"/>
 <link href="/settings/assets/settings-static-v4.css?v=a9123e2978" rel="stylesheet"/>
@@ -54,29 +54,29 @@
 <link href="/settings/assets/settings-connectivity-v7c.css?v=7f2941032c" rel="stylesheet"/>
 <link href="/settings/assets/settings-backup-v1.css?v=bd8226cba6" rel="stylesheet"/>
 <link href="/settings/assets/settings-input-v1.css?v=2669edacb4" rel="stylesheet"/>
-<link rel="stylesheet" href="/settings/assets/settings-audio-output-v1.css?v=74c98a3ada" data-cyberdeck-audio-output-v1="style"/>
-<link rel="stylesheet" href="/assets/cyberdeck-core/core-tail-v3.min.css?v=6380a7188a">
-  <link rel="stylesheet" href="/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css?v=cc4e785d74" data-cd-ui-bundle="v2">
-  <!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
-  <link rel="stylesheet" href="/assets/cyberdeck-ui/page-rhythm-v1.css?v=c928bb8828" data-cd-settings-first-geometry="page-rhythm-v1">
-  <link rel="stylesheet" href="/assets/cyberdeck-ui/sidebar-system-v2-1.css?v=46f0672c3a" data-cd-settings-first-geometry="sidebar-system-v2-1">
-  <!-- CYBERDECK_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
-  <script src="/assets/cyberdeck-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
+<link rel="stylesheet" href="/settings/assets/settings-audio-output-v1.css?v=74c98a3ada" data-bothy-audio-output-v1="style"/>
+<link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=6380a7188a">
+  <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=cc4e785d74" data-cd-ui-bundle="v2">
+  <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
+  <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=c928bb8828" data-cd-settings-first-geometry="page-rhythm-v1">
+  <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=46f0672c3a" data-cd-settings-first-geometry="sidebar-system-v2-1">
+  <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
+  <script src="/assets/bothy-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=0947ff97e9">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/cyberdeck-ui/icons/cyberdeck-180.png?v=1ec4d96020">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
 
 
 
 
-<!-- CYBERDECK_SETTINGS_GAMING_NAV_V13_BEGIN -->
-<style id="cyberdeckSettingsGamingNavV13">
-/* CYBERDECK_SETTINGS_GAMING_NAV_V13
+<!-- BOTHY_SETTINGS_GAMING_NAV_V13_BEGIN -->
+<style id="bothySettingsGamingNavV13">
+/* BOTHY_SETTINGS_GAMING_NAV_V13
    Settings sidebar matched to Gaming Hub, with pure-white labels and counters.
    The long selectors intentionally outrank the theme customization rules
    that otherwise add boxes to every inactive Settings entry. */
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 {
   display: flex !important;
@@ -87,7 +87,7 @@ nav.settings-nav-v3 {
   border-top: 0 !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] {
   appearance: none !important;
@@ -116,7 +116,7 @@ nav.settings-nav-v3 > button[data-settings-category-target] {
   transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target]::before {
   content: none !important;
@@ -124,7 +124,7 @@ nav.settings-nav-v3 > button[data-settings-category-target]::before {
   box-shadow: none !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] > svg {
   width: 22px !important;
@@ -138,7 +138,7 @@ nav.settings-nav-v3 > button[data-settings-category-target] > svg {
   stroke-linejoin: round !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5 {
   min-width: 0 !important;
@@ -146,16 +146,16 @@ nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-
 }
 
 /* Shared/customized themes may color the label span muted gray. Keep it white. */
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5,
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-label-v5 strong {
   color: #ffffff !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] strong {
   display: block !important;
@@ -168,7 +168,7 @@ nav.settings-nav-v3 > button[data-settings-category-target] strong {
   white-space: nowrap !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] small {
   position: absolute !important;
@@ -182,7 +182,7 @@ nav.settings-nav-v3 > button[data-settings-category-target] small {
   white-space: nowrap !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-code-v5 {
   display: inline-block !important;
@@ -198,7 +198,7 @@ nav.settings-nav-v3 > button[data-settings-category-target] .settings-nav-code-v
 
 /* This is the crucial rule. It beats the customized-theme selector that
    assigns --cdts-panel2 and --cdts-line to every inactive Settings button. */
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]) {
   border-color: transparent !important;
@@ -208,7 +208,7 @@ nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([ar
   box-shadow: none !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]):hover {
   border-color: transparent !important;
@@ -216,7 +216,7 @@ nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([ar
   color: var(--gaming-text, var(--ui-text, var(--cf-text, #e7f2ef))) !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([aria-current="page"]):focus-visible {
   border-color: transparent !important;
@@ -226,10 +226,10 @@ nav.settings-nav-v3 > button[data-settings-category-target]:not(.active):not([ar
   outline-offset: 2px !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target].active,
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"] {
   border-color: color-mix(in srgb, var(--gaming-accent, var(--ui-accent, var(--cf-accent, #63d7c9))) 35%, var(--gaming-border, var(--ui-border, var(--cf-line, #23474a)))) !important;
@@ -238,10 +238,10 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   box-shadow: none !important;
 }
 
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target].active::before,
-html body.cyberdeck-final.settings-page.settings-layout-v3-active
+html body.bothy-final.settings-page.settings-layout-v3-active
 .settings-sidebar-v3[data-settings-sidebar-tools="1"]
 nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]::before {
   content: "" !important;
@@ -260,35 +260,35 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html body.cyberdeck-final.settings-page.settings-layout-v3-active
+  html body.bothy-final.settings-page.settings-layout-v3-active
   .settings-sidebar-v3[data-settings-sidebar-tools="1"]
   nav.settings-nav-v3 > button[data-settings-category-target] {
     transition: none !important;
   }
 }
 </style>
-<!-- CYBERDECK_SETTINGS_GAMING_NAV_V13_END -->
+<!-- BOTHY_SETTINGS_GAMING_NAV_V13_END -->
 
 
 
 
 
 
-<link rel="stylesheet" href="/assets/cyberdeck-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
-<script defer src="/assets/cyberdeck-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
+<link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
+<script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 
-<link rel="stylesheet" href="/assets/cyberdeck-ups-v3/widget.css?v=c78c0c1908" data-cyberdeck-ups-widget-v3-css="3.3.0">
+<link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
 <link href="/settings/assets/settings-no-badges-v1.css?v=2b18b4d064" rel="stylesheet" data-cy-settings-no-badges="1"/>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/cyberdeck-ui.css?v=b9b999d8e8" data-cd-ui-styles>
-<script src="/assets/case-ui/cyberdeck-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=b9b999d8e8" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
 </head>
-<body class="cyberdeck-final settings-page settings-layout-v3-active" data-page="settings">
+<body class="bothy-final settings-page settings-layout-v3-active" data-page="settings">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
-<a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">C/</span><span>Cyberdeck</span></a>
-<nav aria-label="Cyberdeck navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
+<a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">B/</span><span>Bothy</span></a>
+<nav aria-label="Bothy navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
 <a data-cy-path="/" data-page="home" href="/" data-label-en="Home" data-label-de="Start" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</a>
 <a data-cy-path="/ask/" data-page="ask" href="/ask/" data-label-en="Ask AI" data-label-de="KI fragen">Ask AI</a>
 <a data-cy-path="/medical/" data-page="medical" href="/medical/" data-label-en="Medical" data-label-de="Medizin">Medical</a>
@@ -316,18 +316,18 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div aria-label="Language" class="cf-lang" role="group" data-polish-ui-aria-label-en="Language" data-polish-ui-aria-label-de="Sprache" data-polish-ui-aria-label-source="Language"><button data-lang="en" type="button">EN</button><button data-lang="de" type="button">DE</button></div>
 <a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
 <span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
-<!-- CYBERDECK_UPS_V3_PRERENDER_START -->
+<!-- BOTHY_UPS_V3_PRERENDER_START -->
 <button id="cd-ups-v3-button" type="button" data-version="3.3.0" data-prerendered="1" data-state="offline" data-external="0" aria-haspopup="dialog" aria-expanded="false" aria-label="UPS battery">
   <svg class="ups-v3-icon" viewBox="0 0 28 16" aria-hidden="true"><rect class="ups-v3-outline" x="1" y="1" width="23" height="14" rx="3"/><rect class="ups-v3-terminal" x="25" y="5" width="3" height="6" rx="1"/><rect class="ups-v3-fill" x="4" y="4" width="0" height="8" rx="1"/><path class="ups-v3-bolt" d="M14 1 9 9h3l-1 6 6-9h-3z"/></svg>
   <span class="ups-v3-percent">--%</span><span class="ups-v3-dot" aria-hidden="true"></span><span class="ups-v3-voltage">--.--V</span>
 </button>
-<!-- CYBERDECK_UPS_V3_PRERENDER_END -->
+<!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
 <div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
-<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_START -->
+<!-- BOTHY_PERSISTENT_TOPBAR_BOOT_START -->
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
-<!-- CYBERDECK_PERSISTENT_TOPBAR_BOOT_END -->
+<!-- BOTHY_PERSISTENT_TOPBAR_BOOT_END -->
 <main class="settings-shell"><div class="settings-layout-v3" data-settings-static="4" data-cds-shell>
 <aside class="settings-sidebar-v3" data-settings-sidebar-tools="1" data-cds-root data-cds-mode="nav" data-cds-app="settings" data-cd-ui-sidebar="1" data-case-sidebar="1">
 <header data-cds-header data-case-side-head="1"><p class="settings-sidebar-kicker-v3" data-sl4-kicker>SYSTEM CONTROL</p><h1 data-sl4-title data-polish-ui-en="Settings" data-polish-ui-de="Einstellungen" data-polish-ui-source="Settings">Settings</h1><p class="settings-sidebar-intro-v3" data-sl4-intro>Choose a category. Existing controls and behavior stay unchanged.</p></header>
@@ -336,9 +336,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <button type="button" data-settings-category-target="power" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Power + radios</strong><small>Profiles and connectivity</small></span></button>
 <button type="button" data-settings-category-target="services" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Services</strong><small>Background modules</small></span></button>
 <button type="button" data-settings-category-target="display" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Display</strong><small>Screen and kiosk</small></span></button>
-<!-- CYBERDECK_AUDIO_OUTPUT_V1_NAV_BEGIN -->
+<!-- BOTHY_AUDIO_OUTPUT_V1_NAV_BEGIN -->
 <button type="button" data-settings-category-target="audio" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span class="settings-nav-label-v5"><strong>Audio</strong><small>Output device</small></span></button>
-<!-- CYBERDECK_AUDIO_OUTPUT_V1_NAV_END -->
+<!-- BOTHY_AUDIO_OUTPUT_V1_NAV_END -->
 <button type="button" data-settings-category-target="appearance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M12 3a9 9 0 1 0 0 18h1.4a2.1 2.1 0 0 0 0-4.2h-1.2a1.8 1.8 0 0 1 0-3.6H15A6 6 0 0 0 15 3z"/><path d="M7.5 9h.01M9.5 6.5h.01M14.5 6.5h.01M17 9h.01"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Appearance</strong><small>Themes and layout</small></span></button>
 <button type="button" data-settings-category-target="input" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"/><path d="M12 3v6M8 13h8M8 17h5"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Input</strong><small>Trackpad speed and scrolling</small></span></button>
 <button type="button" data-settings-category-target="maintenance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M14.7 6.3a4.2 4.2 0 0 0-5.1-5.1L12 3.6 9.6 6 7.2 3.6a4.2 4.2 0 0 0 5.1 5.1L20 16.4a2.5 2.5 0 1 1-3.6 3.6l-7.7-7.7a4.2 4.2 0 0 0-5.1-5.1L6 9.6 3.6 12 1.2 9.6a4.2 4.2 0 0 0 5.1 5.1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Maintenance</strong><small>Safe actions and shutdown</small></span></button>
@@ -373,7 +373,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </section>
 
 <section class="settings-pane-v3" data-settings-category="services" aria-hidden="true">
-<header class="settings-pane-heading-v3"><div><h2>Services</h2><p>Start or stop all current Cyberdeck modules.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<header class="settings-pane-heading-v3"><div><h2>Services</h2><p>Start or stop all current Bothy modules.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
 <div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Services</p><h2>Current service catalog</h2></div><span class="settings-pill">verified systemd</span></div><p class="settings-muted">Critical control services are visible but cannot be stopped from this page.</p><div class="service-list" id="serviceList"><p class="settings-muted">Loading services…</p></div></section></div>
 </section>
 
@@ -390,18 +390,18 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </section></div>
 </section>
 
-<!-- CYBERDECK_AUDIO_OUTPUT_V1_PANE_BEGIN -->
+<!-- BOTHY_AUDIO_OUTPUT_V1_PANE_BEGIN -->
 <section class="settings-pane-v3" data-settings-category="audio" aria-hidden="true">
-<header class="settings-pane-heading-v3"><div><h2>Audio</h2><p>Choose where Cyberdeck audio is played.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<header class="settings-pane-heading-v3"><div><h2>Audio</h2><p>Choose where Bothy audio is played.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
 <div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card" id="audioOutputCard">
 <div class="settings-head"><div><p class="cf-kicker" id="audioOutputKicker">Audio output</p><h2 id="audioOutputCardTitle">Playback device</h2></div><span class="settings-pill">local</span></div>
-<p class="settings-muted" id="audioOutputCopy">Select the default output used by the Cyberdeck. USB, HDMI, analog and connected Bluetooth outputs appear automatically.</p>
+<p class="settings-muted" id="audioOutputCopy">Select the default output used by the Bothy. USB, HDMI, analog and connected Bluetooth outputs appear automatically.</p>
 <div class="settings-audio-output-facts-v1"><div><span id="audioOutputCurrentLabel">Current output</span><strong id="audioOutputCurrent">--</strong></div><div><span id="audioOutputBackendLabel">Audio backend</span><strong id="audioOutputBackend">--</strong></div></div>
 <label for="audioOutputSelect" id="audioOutputLabel">Output</label><div class="settings-audio-output-row-v1"><select class="cf-select" id="audioOutputSelect"><option>Detecting audio outputs…</option></select><button class="cf-btn primary" id="audioOutputApply" type="button">Use output</button></div>
 <div class="button-grid compact"><button class="cf-btn" id="audioOutputRefresh" type="button" data-cd-icon="refresh" data-polish-ui-en="Refresh" data-polish-ui-de="Aktualisieren" data-polish-ui-source="Refresh">Refresh</button></div>
 <p class="settings-capability-note settings-audio-state-v1" id="audioOutputState" data-state="idle" aria-live="polite">Detecting audio outputs…</p><p class="settings-muted" id="audioOutputLocalNote">This control is available on the Pi kiosk because the audio helper listens only on the local machine.</p>
 </section></div></section>
-<!-- CYBERDECK_AUDIO_OUTPUT_V1_PANE_END -->
+<!-- BOTHY_AUDIO_OUTPUT_V1_PANE_END -->
 
 <section class="settings-pane-v3" data-settings-category="appearance" aria-hidden="true">
 <header class="settings-pane-heading-v3"><div><h2>Appearance</h2><p>Colors, spacing, contrast and interface profiles.</p></div><span class="settings-pane-badge-v3">Selected</span></header><div class="settings-pane-grid-v3 single"></div>
@@ -499,7 +499,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   <div class="settings-backup-stack-v1">
     <section class="cf-panel settings-card settings-backup-card-v1" id="operationsExternalCard">
       <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">1</span><p class="cf-kicker">Destination</p><h2>Choose where to save</h2></div><span class="settings-pill" id="externalBackupState">not configured</span></div>
-      <p class="settings-backup-copy-v1">For real protection, use a USB drive that is physically separate from the Cyberdeck SSD. Plug it in, then press Create backup—the selected drive is configured automatically.</p>
+      <p class="settings-backup-copy-v1">For real protection, use a USB drive that is physically separate from the Bothy SSD. Plug it in, then press Create backup—the selected drive is configured automatically.</p>
       <div class="settings-backup-form-v1">
         <label for="externalDeviceSelect">Detected USB drive</label>
         <div class="settings-backup-drive-row-v1"><select class="cf-select" id="externalDeviceSelect"><option value="">No independent USB drive detected</option></select><button class="cf-btn primary" data-cd-icon="backup" id="externalConfigure" type="button">Use this USB drive</button></div>
@@ -558,7 +558,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-connectivity-layer-v7c" id="connectivityManager" hidden data-cd-ui-dialog-layer aria-hidden="true">
   <section class="settings-connectivity-dialog-v7c" data-cd-ui-dialog role="dialog" aria-modal="true" aria-labelledby="connectivityTitle">
     <header class="settings-connectivity-head-v7c">
-      <div><p class="cf-kicker">Local connectivity</p><h2 id="connectivityTitle">Wi-Fi + Bluetooth</h2><p id="connectivitySubtitle">Connect the Cyberdeck to local networks and nearby devices.</p></div>
+      <div><p class="cf-kicker">Local connectivity</p><h2 id="connectivityTitle">Wi-Fi + Bluetooth</h2><p id="connectivitySubtitle">Connect the Bothy to local networks and nearby devices.</p></div>
       <button class="cf-btn settings-connectivity-close-v7c" id="connectivityClose" type="button" aria-label="Close connectivity manager">×</button>
     </header>
     <div class="settings-connectivity-tabs-v7c" role="tablist" aria-label="Connectivity type">
@@ -576,7 +576,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
         </div>
         <section class="settings-hotspot-card-v7d" id="wifiHotspotCard">
           <div class="settings-connectivity-section-head-v7c settings-hotspot-head-v7d">
-            <div><p class="cf-kicker">Offline LAN</p><h3>Field hotspot</h3><p>Create a local Wi-Fi network so phones and computers can open the Cyberdeck without another router.</p></div>
+            <div><p class="cf-kicker">Offline LAN</p><h3>Field hotspot</h3><p>Create a local Wi-Fi network so phones and computers can open the Bothy without another router.</p></div>
             <span class="settings-pill" id="wifiHotspotState">stopped</span>
           </div>
           <div class="settings-hotspot-facts-v7d">
@@ -682,14 +682,14 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
     <div class="settings-backup-dialog-actions-v1"><button class="cf-btn" id="backupRestoreCancel" type="button">Cancel</button><button class="cf-btn danger" id="backupRestoreConfirmButton" type="button" disabled>Restore and reboot</button></div>
   </section>
 </div>
-<div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
+<div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
 <script src="/settings/assets/settings.js?v=3a38e44d24" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=f5c2104209" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=98b9cbcab1" defer></script>
-<script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-cyberdeck-audio-output-v1="script" defer></script>
+<script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=d2f1b0c01b" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=7ebceea605" defer></script>
-<script src="/assets/cyberdeck-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
 <script id="cdSettingsBootReveal">
 (function(){
   var root=document.documentElement;
@@ -708,9 +708,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   else settle();
 })();
 </script>
-<script src="/assets/cyberdeck-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
+<script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/cyberdeck-ups-v3/widget.js?v=595d049170" data-cyberdeck-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=595d049170" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* CYBERDECK_KNOWLEDGE_FOOD_V1 */
+/* BOTHY_KNOWLEDGE_FOOD_V1 */
 /* Food-specific refinements; shared guide layout remains authoritative. */
 .kh-category-banner[data-category="food"]{border-color:color-mix(in srgb,var(--accent,#66e2c3) 42%,var(--line,#17383b));}
 .kh-food-deferred{border:1px solid color-mix(in srgb,#f0c96b 45%,var(--line,#17383b));background:color-mix(in srgb,#f0c96b 6%,var(--panel,#071113));}

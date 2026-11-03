@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only, read-only bridge for the Cyberdeck UPS monitor.
+"""Loopback-only, read-only bridge for the Bothy UPS monitor.
 
 v3.3 prefers the UPS monitor's own runtime estimate, selects the net-battery
 power path deliberately, and infers an effective battery capacity automatically.
@@ -519,7 +519,7 @@ class RuntimeEstimator:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckUPSBridge/3.3"
+    server_version = "BothyUPSBridge/3.3"
 
     def handle(self) -> None:
         try:
@@ -590,7 +590,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self) -> None:
         path = self.path.split("?", 1)[0]
         if path == "/health":
-            body = json.dumps({"ok": True, "service": "cyberdeck-ups-widget-v3-api", "version": VERSION}, separators=(",", ":")).encode()
+            body = json.dumps({"ok": True, "service": "bothy-ups-widget-v3-api", "version": VERSION}, separators=(",", ":")).encode()
             self.send_common(200, len(body))
             return
         if path != "/status.json":
@@ -606,7 +606,7 @@ class Handler(BaseHTTPRequestHandler):
             estimator: RuntimeEstimator = self.server.estimator  # type: ignore[attr-defined]
             status, payload = 200, {
                 "ok": True,
-                "service": "cyberdeck-ups-widget-v3-api",
+                "service": "bothy-ups-widget-v3-api",
                 "version": VERSION,
                 "configured_capacity_wh": estimator.configured_capacity_wh or None,
                 "auto_capacity_wh": round(estimator.inferred_capacity_wh, 3) if estimator.inferred_capacity_wh is not None else None,
@@ -633,7 +633,7 @@ def resolve_cli(value: str) -> str | None:
     if not value or value.lower() in {"none", "off", "disabled"}:
         return None
     if value.lower() == "auto":
-        return shutil.which("cyberdeck-ups")
+        return shutil.which("bothy-ups")
     path = shutil.which(value) if "/" not in value else value
     return path if path and os.path.isfile(path) and os.access(path, os.X_OK) else None
 
@@ -642,7 +642,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18788)
-    parser.add_argument("--source", type=Path, default=Path("/run/cyberdeck-ups-monitor/status.json"))
+    parser.add_argument("--source", type=Path, default=Path("/run/bothy-ups-monitor/status.json"))
     parser.add_argument("--capacity-wh", type=float, default=finite(os.environ.get("BATTERY_CAPACITY_WH")) or 0.0)
     parser.add_argument("--reserve-percent", type=float, default=finite(os.environ.get("RUNTIME_RESERVE_PERCENT")) or DEFAULT_RESERVE_PERCENT)
     parser.add_argument("--cli", default=os.environ.get("UPS_MONITOR_CLI", "auto"))

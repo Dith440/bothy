@@ -1,4 +1,4 @@
-/* CASE / Cyberdeck — calm refinement layer, October 2026.
+/* CASE / Bothy — calm refinement layer, October 2026.
    Loaded after design.css. Same palette and layout; quieter borders, clearer
    hierarchy, depth through tone instead of lines, consistent focus and status.
    Remove the <link> to revert. */
@@ -26,7 +26,7 @@ html#case-root[data-case-design="1"]:root:not([data-cd-customized="1"]) {
 }
 
 /* Page: a faint light source at the top instead of a flat fill. */
-html#case-root[data-case-design][data-cd-ui]:root:not([data-cd-customized="1"]) body.cyberdeck-final {
+html#case-root[data-case-design][data-cd-ui]:root:not([data-cd-customized="1"]) body.bothy-final {
   background:radial-gradient(1200px 420px at 50% -120px,var(--rf-bg-top),transparent 70%),var(--rf-bg)!important;
   background-attachment:fixed!important;
 }

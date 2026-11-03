@@ -23,8 +23,8 @@ from collections.abc import Iterable, Mapping, MutableMapping
 from typing import Any, Dict, Optional
 
 VERSION = "1.0.0"
-DEFAULT_CONFIG_PATH = Path("/etc/cyberdeck-ups-monitor.json")
-DEFAULT_STATE_PATH = Path("/run/cyberdeck-ups-monitor/status.json")
+DEFAULT_CONFIG_PATH = Path("/etc/bothy-ups-monitor.json")
+DEFAULT_STATE_PATH = Path("/run/bothy-ups-monitor/status.json")
 EXPECTED_ADDRESSES = (0x40, 0x41, 0x44)
 
 DEFAULT_CONFIG: Dict[str, Any] = {
@@ -459,7 +459,7 @@ def format_runtime(hours: Optional[float]) -> str:
 
 def format_text(payload: Mapping[str, Any]) -> str:
     if not payload.get("ok"):
-        return f"CYBERDECK UPS MONITOR\nERROR: {payload.get('error', 'unknown error')}"
+        return f"BOTHY UPS MONITOR\nERROR: {payload.get('error', 'unknown error')}"
 
     battery = payload["battery"]
     channels = payload["channels"]
@@ -467,7 +467,7 @@ def format_text(payload: Mapping[str, Any]) -> str:
     state = str(payload["operating_state"]).replace("-", " ").upper()
     runtime = format_runtime(battery.get("estimated_runtime_hours"))
     lines = [
-        "CYBERDECK UPS MONITOR",
+        "BOTHY UPS MONITOR",
         "=" * 64,
         f"State              {state}",
         (

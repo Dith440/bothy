@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck Knowledge Hub media upload and streaming service.
+"""Bothy Knowledge Hub media upload and streaming service.
 
 This service intentionally has no third-party Python dependencies. It stores
 metadata in an atomic JSON index and streams large uploads directly to disk.
@@ -23,13 +23,13 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Set, Tuple
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.5.0"
 BIND = os.environ.get("KNOWLEDGE_MEDIA_BIND", "0.0.0.0")
 PORT = int(os.environ.get("KNOWLEDGE_MEDIA_PORT", "8097"))
-ROOT = Path(os.environ.get("KNOWLEDGE_MEDIA_ROOT", cyberdeck_conf.content("knowledge/media"))).resolve()
+ROOT = Path(os.environ.get("KNOWLEDGE_MEDIA_ROOT", bothy_conf.content("knowledge/media"))).resolve()
 VIDEOS = ROOT / "videos"
 INDEX = ROOT / "index.json"
 MAX_BYTES = int(os.environ.get("KNOWLEDGE_MEDIA_MAX_BYTES", str(8 * 1024**3)))
@@ -232,7 +232,7 @@ def normalize_cookie_payload(raw: bytes) -> Tuple[bytes, Dict[str, Any]]:
     if not lines or lines[0].strip() not in COOKIE_HEADER_LINES:
         raise ValueError("The first line must be '# Netscape HTTP Cookie File' or '# HTTP Cookie File'")
 
-    kept = ["# Netscape HTTP Cookie File", "# Stored locally by Cyberdeck Knowledge Media. Treat this file like a password."]
+    kept = ["# Netscape HTTP Cookie File", "# Stored locally by Bothy Knowledge Media. Treat this file like a password."]
     cookie_count = 0
     youtube_count = 0
     auth_names = set()
@@ -530,7 +530,7 @@ def run_capture_for_job(job_id: str, args: list, timeout: int) -> Tuple[int, str
         text=True,
         encoding="utf-8",
         errors="replace",
-        env={**os.environ, "HOME": "/tmp", "DENO_DIR": "/tmp/cyberdeck-deno-cache"},
+        env={**os.environ, "HOME": "/tmp", "DENO_DIR": "/tmp/bothy-deno-cache"},
     )
     with JOB_LOCK:
         DOWNLOAD_PROCESSES[job_id] = process
@@ -548,7 +548,7 @@ def run_capture_for_job(job_id: str, args: list, timeout: int) -> Tuple[int, str
 
 
 def parse_progress_line(job_id: str, line: str) -> None:
-    if not line.startswith("CYBERDECK_PROGRESS\t"):
+    if not line.startswith("BOTHY_PROGRESS\t"):
         return
     parts = line.rstrip("\r\n").split("\t")
     while len(parts) < 8:
@@ -634,7 +634,7 @@ def run_youtube_job(job_id: str) -> None:
         if cancel_requested(job_id):
             raise InterruptedError("Download cancelled")
         template = str(category_dir / (media_id + "-%(title).120B.%(ext)s"))
-        progress_template = "download:CYBERDECK_PROGRESS\t%(progress.status)s\t%(progress.downloaded_bytes)s\t%(progress.total_bytes)s\t%(progress.total_bytes_estimate)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s"
+        progress_template = "download:BOTHY_PROGRESS\t%(progress.status)s\t%(progress.downloaded_bytes)s\t%(progress.total_bytes)s\t%(progress.total_bytes_estimate)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s"
         args = ytdlp_base_args() + [
             "--no-simulate",
             "--newline",
@@ -655,7 +655,7 @@ def run_youtube_job(job_id: str) -> None:
             encoding="utf-8",
             errors="replace",
             bufsize=1,
-            env={**os.environ, "HOME": "/tmp", "DENO_DIR": "/tmp/cyberdeck-deno-cache"},
+            env={**os.environ, "HOME": "/tmp", "DENO_DIR": "/tmp/bothy-deno-cache"},
         )
         with JOB_LOCK:
             DOWNLOAD_PROCESSES[job_id] = process
@@ -844,7 +844,7 @@ def request_job_cancel(job_id: str) -> Optional[Dict[str, Any]]:
 
 
 class KnowledgeMediaHandler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckKnowledgeMedia/1.0"
+    server_version = "BothyKnowledgeMedia/1.0"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
@@ -932,7 +932,7 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             current_download = active_job()
             self._json(HTTPStatus.OK, {
                 "ok": True,
-                "service": "cyberdeck-knowledge-media",
+                "service": "bothy-knowledge-media",
                 "version": VERSION,
                 "bind": BIND,
                 "port": PORT,
@@ -1333,7 +1333,7 @@ def self_test() -> None:
         write_index(index)
     print(json.dumps({
         "ok": True,
-        "service": "cyberdeck-knowledge-media",
+        "service": "bothy-knowledge-media",
         "version": VERSION,
         "root": str(ROOT),
         "videoRoot": str(VIDEOS),
@@ -1349,7 +1349,7 @@ def main() -> None:
         return
     ensure_layout()
     server = KnowledgeMediaServer((BIND, PORT), KnowledgeMediaHandler)
-    print("Cyberdeck Knowledge Media %s listening on %s:%s" % (VERSION, BIND, PORT), flush=True)
+    print("Bothy Knowledge Media %s listening on %s:%s" % (VERSION, BIND, PORT), flush=True)
     print("Media root: %s" % ROOT, flush=True)
     try:
         server.serve_forever(poll_interval=0.5)

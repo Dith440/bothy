@@ -1,0 +1,11 @@
+{
+  "external_destination": "",
+  "primary_destination": "@BOTHY_CONTENT@/backups/bothy",
+  "retention": {
+    "core": 8,
+    "full": 2,
+    "state": 6
+  },
+  "user": "@BOTHY_USER@",
+  "version": 1
+}

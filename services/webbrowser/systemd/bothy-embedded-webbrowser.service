@@ -1,0 +1,20 @@
+[Unit]
+Description=Bothy Embedded Chromium Browser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+Environment=HOME=@BOTHY_HOME@
+ExecStart=/usr/local/lib/bothy-embedded-webbrowser/session.sh
+Restart=always
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=12
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# CYBERDECK_RELEASE2A_GATEWAY_GUARD_V1
-# CYBERDECK_RELEASE4B_MEDIA_RELIABILITY_V1
-"""Cyberdeck Media Vault API.
+# BOTHY_RELEASE2A_GATEWAY_GUARD_V1
+# BOTHY_RELEASE4B_MEDIA_RELIABILITY_V1
+"""Bothy Media Vault API.
 
 Small, dependency-free media index and range-capable file server for a Raspberry Pi.
 The service is intentionally read-only with respect to the configured media root.
@@ -33,13 +33,13 @@ from pathlib import Path
 from typing import Any, Iterable
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 APP_VERSION = "1.2.0-release4b"
-DEFAULT_CONFIG = "/etc/cyberdeck-media/config.json"
-GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
-LOG = logging.getLogger("cyberdeck-media")
+DEFAULT_CONFIG = "/etc/bothy-media/config.json"
+GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
+LOG = logging.getLogger("bothy-media")
 
 VIDEO_EXTS = {".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi", ".ts", ".m2ts", ".mts", ".mpg", ".mpeg"}
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac"}
@@ -187,11 +187,11 @@ class Config:
         except FileNotFoundError:
             LOG.warning("Config %s does not exist; using defaults", path)
         return cls(
-            media_root=Path(data.get("media_root", cyberdeck_conf.content("media"))).resolve(),
-            bind=str(os.environ.get("CYBERDECK_MEDIA_BIND") or data.get("bind", "127.0.0.1")),
+            media_root=Path(data.get("media_root", bothy_conf.content("media"))).resolve(),
+            bind=str(os.environ.get("BOTHY_MEDIA_BIND") or data.get("bind", "127.0.0.1")),
             port=max(1, min(65535, safe_int(data.get("port"), 8097))),
-            database=Path(data.get("database", "/var/lib/cyberdeck-media/media.db")),
-            artwork_dir=Path(data.get("artwork_dir", "/var/lib/cyberdeck-media/artwork")),
+            database=Path(data.get("database", "/var/lib/bothy-media/media.db")),
+            artwork_dir=Path(data.get("artwork_dir", "/var/lib/bothy-media/artwork")),
             scan_interval_minutes=max(0, safe_int(data.get("scan_interval_minutes"), 0)),
             max_items_per_request=max(24, min(2000, safe_int(data.get("max_items_per_request"), 500))),
             thumbnail_width=max(240, min(960, safe_int(data.get("thumbnail_width"), 384))),
@@ -1176,7 +1176,7 @@ class MediaVault:
 
 
 class MediaRequestHandler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckMedia/1.1-performance"
+    server_version = "BothyMedia/1.1-performance"
     protocol_version = "HTTP/1.1"
 
     @property
@@ -1188,7 +1188,7 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
         LOG.debug("%s - %s", self.address_string(), fmt % args)
 
     def gateway_ok(self) -> bool:
-        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Cyberdeck-Gateway", ""), GATEWAY_MARKER)
+        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), GATEWAY_MARKER)
 
     def _cors(self) -> None:
         # Same-origin nginx routes need no CORS. Expose range metadata normally.
@@ -1303,7 +1303,7 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
                 self.send_response(200)
                 self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
                 self.send_header("Cache-Control", "no-store")
-                self.send_header("X-Cyberdeck-Art", "pending")
+                self.send_header("X-Bothy-Art", "pending")
                 self.send_header("Content-Length", str(len(svg)))
                 self._cors()
                 self.end_headers()
@@ -1496,7 +1496,7 @@ def scheduler(vault: MediaVault) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Cyberdeck Media Vault API")
+    parser = argparse.ArgumentParser(description="Bothy Media Vault API")
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--scan-only", action="store_true")
     parser.add_argument("--verbose", action="store_true")
@@ -1518,7 +1518,7 @@ def main() -> int:
         vault.scan_async("startup")
     threading.Thread(target=scheduler, args=(vault,), name="media-scheduler", daemon=True).start()
     server = MediaHTTPServer((config.bind, config.port), MediaRequestHandler, vault)
-    LOG.info("Cyberdeck Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
+    LOG.info("Bothy Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

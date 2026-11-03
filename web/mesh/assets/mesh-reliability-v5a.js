@@ -1,10 +1,10 @@
-// CYBERDECK_RELEASE5A_MESH_RELIABILITY_V1
+// BOTHY_RELEASE5A_MESH_RELIABILITY_V1
 // Same-origin, LAN-friendly Mesh UI. State-changing actions still use the
 // existing Settings administrator session; read-only status stays available.
 (() => {
   'use strict';
   const API = '/api/mesh';
-  const PREF_KEY = 'cyberdeck.mesh.preferences.v5a';
+  const PREF_KEY = 'bothy.mesh.preferences.v5a';
   const PREF_SCHEMA = 1;
   const MAX_ALIASES = 100;
   const $ = id => document.getElementById(id);
@@ -32,7 +32,7 @@
   let preferences = loadPreferences();
   let refreshTimer = 0;
 
-  function lang(){ return localStorage.getItem('cyberdeck.lang') || 'en'; }
+  function lang(){ return localStorage.getItem('bothy.lang') || 'en'; }
   function t(key){ return (i18n[lang()] && i18n[lang()][key]) || i18n.en[key] || key; }
   function localTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
   function ago(ts){ if(!ts)return'--'; const delta=Math.max(0,Date.now()/1000-Number(ts)); if(delta<3)return'now'; if(delta<60)return Math.round(delta)+'s'; if(delta<3600)return Math.round(delta/60)+'m'; return Math.round(delta/3600)+'h'; }
@@ -111,15 +111,15 @@
   async function sendMessage(){
     const text=$('messageText').value.trim();if(!text){toast('No message text','warn');log('no message text');return;}
     const bytes=new TextEncoder().encode(text).length;if(bytes>240){toast(`Message is ${bytes} UTF-8 bytes; maximum is 240.`,'bad');log('message exceeds 240 UTF-8 bytes');return;}
-    const body={destination:$('dest').value||'all',channel:parseInt($('channel').value||'0',10),text};if(!window.CyberdeckProtectedAPI)throw new Error('Unlock Settings once in this browser before sending.');
-    const result=await window.CyberdeckProtectedAPI.request('/mesh/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const body={destination:$('dest').value||'all',channel:parseInt($('channel').value||'0',10),text};if(!window.BothyProtectedAPI)throw new Error('Unlock Settings once in this browser before sending.');
+    const result=await window.BothyProtectedAPI.request('/mesh/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     $('messageText').value='';preferences.destination=body.destination;preferences.channel=body.channel;savePreferences();log(`queued ${result.message_id||''} to ${nodeLabel(body.destination)}: ${text}`);await loadMessages();scheduleRefresh();
   }
 
 
   function exportMessages(){
-    const payload={format:'cyberdeck-mesh-messages',version:1,exported_at:new Date().toISOString(),retention:lastStatus.retention||{},delivery_semantics:lastStatus.delivery_semantics||'',messages:lastMessages};
-    const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`cyberdeck-mesh-messages-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${lastMessages.length} messages exported`);
+    const payload={format:'bothy-mesh-messages',version:1,exported_at:new Date().toISOString(),retention:lastStatus.retention||{},delivery_semantics:lastStatus.delivery_semantics||'',messages:lastMessages};
+    const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`bothy-mesh-messages-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${lastMessages.length} messages exported`);
   }
 
   function applyText(){ document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(i18n.en[key])el.textContent=t(key);});$('messageText').placeholder=lang()==='de'?'Kurze Mesh-Nachricht eingeben...':'Type a short mesh message...';if($('meshPrefsBtn'))$('meshPrefsBtn').textContent=t('preferences');renderNodes(lastNodes);renderMessages(); }
@@ -137,11 +137,11 @@
     document.querySelectorAll('#meshAliasList input[data-node-id]').forEach(input=>{const alias=cleanAlias(input.value);if(alias)next.aliases[input.dataset.nodeId]=alias;else delete next.aliases[input.dataset.nodeId];});savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderNodes(lastNodes);renderMessages();toast('Mesh preferences saved');
   }
   function downloadPreferences(){
-    const payload={format:'cyberdeck-mesh-preferences',version:1,exported_at:new Date().toISOString(),preferences};const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`cyberdeck-mesh-preferences-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const payload={format:'bothy-mesh-preferences',version:1,exported_at:new Date().toISOString(),preferences};const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`bothy-mesh-preferences-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   async function importPreferences(file){
     if(!file)return;if(file.size>64*1024){toast('Import is larger than 64 KB','bad');return;}let parsed;try{parsed=JSON.parse(await file.text());}catch(_){toast('Invalid JSON file','bad');return;}
-    const source=parsed&&parsed.format==='cyberdeck-mesh-preferences'?parsed.preferences:parsed;const next=normalizePreferences(source);const aliasCount=Object.keys(next.aliases).length;
+    const source=parsed&&parsed.format==='bothy-mesh-preferences'?parsed.preferences:parsed;const next=normalizePreferences(source);const aliasCount=Object.keys(next.aliases).length;
     if(!confirm(`Import Mesh preferences?\n\nAliases: ${aliasCount}\nChannel: ${next.channel}\nSystem packets: ${next.showSystem?'shown':'hidden'}`))return;
     savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderAliasInputs();renderNodes(lastNodes);renderMessages();toast('Mesh preferences imported');
   }
@@ -151,7 +151,7 @@
   $('sendBtn').addEventListener('click',()=>feedback($('sendBtn'),lang()==='de'?'Stelle ein…':'Queueing…',lang()==='de'?'Eingestellt':'Queued',sendMessage));
   $('exportMessagesBtn')?.addEventListener('click',exportMessages);
   $('clearBtn').addEventListener('click',()=>feedback($('clearBtn'),lang()==='de'?'Leere…':'Clearing…',lang()==='de'?'Geleert':'Cleared',async()=>{$('packetLog').textContent='Ready.';}));
-  $('reconnectBtn').addEventListener('click',()=>{const warning=lang()==='de'?'Mesh-Bridge neu starten? Der Nachrichtenverlauf liegt nur im RAM und wird dabei geleert.':'Restart the Mesh bridge? The message list is RAM-only and will be cleared.';if(!confirm(warning))return;feedback($('reconnectBtn'),lang()==='de'?'Verbinde…':'Reconnecting…',lang()==='de'?'Neustart erfolgt':'Bridge restarted',async()=>{if(!window.CyberdeckProtectedAPI)throw new Error('Unlock Settings once in this browser before reconnecting.');log('Requesting a bridge restart...');const result=await window.CyberdeckProtectedAPI.request('/mesh/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let online=false;for(let attempt=0;attempt<10;attempt++){await new Promise(resolve=>setTimeout(resolve,1000));try{await loadStatus();if(lastStatus.api==='online'){online=true;break;}}catch(_){}}if(!online)throw new Error('Bridge restart was requested, but the Mesh API did not return within 10 seconds.');await Promise.allSettled([loadNodes(),loadMessages()]);return result;});});
+  $('reconnectBtn').addEventListener('click',()=>{const warning=lang()==='de'?'Mesh-Bridge neu starten? Der Nachrichtenverlauf liegt nur im RAM und wird dabei geleert.':'Restart the Mesh bridge? The message list is RAM-only and will be cleared.';if(!confirm(warning))return;feedback($('reconnectBtn'),lang()==='de'?'Verbinde…':'Reconnecting…',lang()==='de'?'Neustart erfolgt':'Bridge restarted',async()=>{if(!window.BothyProtectedAPI)throw new Error('Unlock Settings once in this browser before reconnecting.');log('Requesting a bridge restart...');const result=await window.BothyProtectedAPI.request('/mesh/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});let online=false;for(let attempt=0;attempt<10;attempt++){await new Promise(resolve=>setTimeout(resolve,1000));try{await loadStatus();if(lastStatus.api==='online'){online=true;break;}}catch(_){}}if(!online)throw new Error('Bridge restart was requested, but the Mesh API did not return within 10 seconds.');await Promise.allSettled([loadNodes(),loadMessages()]);return result;});});
   $('showSystemPackets').addEventListener('change',()=>{preferences.showSystem=$('showSystemPackets').checked;savePreferences();renderMessages();});
   $('dest').addEventListener('change',()=>{preferences.destination=$('dest').value||'all';savePreferences();});
   $('channel').addEventListener('change',()=>{preferences.channel=parseInt($('channel').value||'0',10);savePreferences();});
@@ -159,7 +159,7 @@
   $('meshPrefSave')?.addEventListener('click',savePreferenceForm);$('meshAliasClear')?.addEventListener('click',()=>{if(confirm('Clear all local node aliases?')){preferences.aliases={};savePreferences();renderAliasInputs();renderNodes(lastNodes);}});
   $('meshPrefExport')?.addEventListener('click',downloadPreferences);$('meshPrefImport')?.addEventListener('click',()=>$('meshPrefFile').click());$('meshPrefFile')?.addEventListener('change',event=>{importPreferences(event.target.files?.[0]);event.target.value='';});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('meshPrefModal')?.hidden)closePreferences();});
-  window.addEventListener('storage',event=>{if(event.key==='cyberdeck.lang')applyText();if(event.key===PREF_KEY){preferences=loadPreferences();applyPreferences();}});
+  window.addEventListener('storage',event=>{if(event.key==='bothy.lang')applyText();if(event.key===PREF_KEY){preferences=loadPreferences();applyPreferences();}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll().catch(()=>{});else clearTimeout(refreshTimer);});
 
   function applyPreferences(){ $('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderNodes(lastNodes);renderMessages(); }

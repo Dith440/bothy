@@ -1,4 +1,4 @@
-/* CYBERDECK_BACKUP_CENTER_V1 */
+/* BOTHY_BACKUP_CENTER_V1 */
 .settings-backup-pane-v1{min-height:0}
 .settings-backup-grid-v1{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:12px;align-items:start}
 .settings-backup-stack-v1{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -62,7 +62,7 @@
 }
 @media(max-width:440px){.settings-backup-status-v1{grid-template-columns:1fr}}
 
-/* CYBERDECK_SETTINGS_MAINTENANCE_SPACING_FIX_V1
+/* BOTHY_SETTINGS_MAINTENANCE_SPACING_FIX_V1
    Keep the two Maintenance cards aligned and preserve the same visual rhythm
    before the full-width Settings log. */
 html body.settings-page .settings-pane-v3[data-settings-category="maintenance"] > .settings-pane-grid-v3{

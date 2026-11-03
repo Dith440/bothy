@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE4A_FIELD_NOTES_V3
+/* BOTHY_RELEASE4A_FIELD_NOTES_V3
  * Browser-local notes with schema migration, validated import preview,
  * soft-delete recovery, export reminders, and optional AES-GCM backup.
  * No network requests and no backend service.
@@ -6,12 +6,12 @@
 (function(){
   'use strict';
 
-  const FORMAT='CYBERDECK_NOTES_V3';
-  const ENCRYPTED_FORMAT='CYBERDECK_NOTES_ENCRYPTED_V1';
-  const STORAGE_KEY='cyberdeck.notes.v3';
-  const LEGACY_KEY='cyberdeck.notes.v2';
-  const QUARANTINE_PREFIX='cyberdeck.notes.v3.quarantine.';
-  const UNDO_KEY='cyberdeck.notes.v3.undo-import';
+  const FORMAT='BOTHY_NOTES_V3';
+  const ENCRYPTED_FORMAT='BOTHY_NOTES_ENCRYPTED_V1';
+  const STORAGE_KEY='bothy.notes.v3';
+  const LEGACY_KEY='bothy.notes.v2';
+  const QUARANTINE_PREFIX='bothy.notes.v3.quarantine.';
+  const UNDO_KEY='bothy.notes.v3.undo-import';
   const SCHEMA_VERSION=3;
   const MAX_NOTES=500;
   const MAX_TRASH=100;
@@ -89,7 +89,7 @@
   let lastDeleted=null;
 
   function nowIso(){return new Date().toISOString();}
-  function lang(){let value='en';try{value=localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||'en';}catch(_){ }return String(value).startsWith('de')?'de':'en';}
+  function lang(){let value='en';try{value=localStorage.getItem('bothy.lang')||document.documentElement.lang||'en';}catch(_){ }return String(value).startsWith('de')?'de':'en';}
   function t(key){return I18N[lang()][key]||I18N.en[key]||key;}
   function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'n-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
   function esc(value){return String(value??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));}
@@ -270,8 +270,8 @@
   function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportEnvelope(){return{format:FORMAT,version:SCHEMA_VERSION,exportedAt:nowIso(),state:clone(state)};}
   function markExport(){state.meta.lastExportAt=nowIso();state.meta.reminderDismissedUntil='';persist(false);updateBackupReminder();}
-  function exportJson(){download('cyberdeck-notes-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(exportEnvelope(),null,2));markExport();toast(t('saved'));}
-  function exportText(){const content=[...state.notes].sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).map(note=>`# ${note.title}\nUpdated: ${note.updated}\n${note.tags?'Tags: '+note.tags+'\n':''}${note.location?'Location: '+note.location+'\n':''}\n${note.body}\n`).join('\n---\n\n');download('cyberdeck-notes-'+new Date().toISOString().slice(0,10)+'.txt','text/plain;charset=utf-8',content||'No notes.\n');}
+  function exportJson(){download('bothy-notes-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(exportEnvelope(),null,2));markExport();toast(t('saved'));}
+  function exportText(){const content=[...state.notes].sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).map(note=>`# ${note.title}\nUpdated: ${note.updated}\n${note.tags?'Tags: '+note.tags+'\n':''}${note.location?'Location: '+note.location+'\n':''}\n${note.body}\n`).join('\n---\n\n');download('bothy-notes-'+new Date().toISOString().slice(0,10)+'.txt','text/plain;charset=utf-8',content||'No notes.\n');}
 
   function bytesToBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
   function base64ToBytes(value){const binary=atob(value),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
@@ -296,7 +296,7 @@
     if(passwordMode==='encrypt'){
       if(pass!==repeat){$('notesPasswordError').textContent=t('passwordMismatch');return;}
       $('notesPasswordSubmit').disabled=true;
-      try{const encrypted=await encryptBackup(pass);download('cyberdeck-notes-'+new Date().toISOString().slice(0,10)+'.cydecknotes','application/json',JSON.stringify(encrypted,null,2));markExport();$('notesPasswordDialog').close();toast(t('saved'));}
+      try{const encrypted=await encryptBackup(pass);download('bothy-notes-'+new Date().toISOString().slice(0,10)+'.cydecknotes','application/json',JSON.stringify(encrypted,null,2));markExport();$('notesPasswordDialog').close();toast(t('saved'));}
       catch(error){$('notesPasswordError').textContent=error.message||t('storageError');}
       finally{$('notesPasswordSubmit').disabled=false;$('notesPassword').value='';$('notesPasswordRepeat').value='';}
     }else{
@@ -409,7 +409,7 @@
     $('notesBackupNow').addEventListener('click',exportJson);$('notesBackupLater').addEventListener('click',dismissReminder);$('notesUndoImport').addEventListener('click',undoImport);
     ['noteTitle','noteTags','noteLocation','notePinned','noteBody'].forEach(id=>$(id).addEventListener('input',()=>{setDirty(true);scheduleAutosave();if(id==='noteTitle')$('editorHeading').textContent=$('noteTitle').value.trim()||t('newTitle');}));
     document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if(current())commit();}});
-    window.addEventListener('beforeunload',()=>{if(dirty)commit({silent:true});});window.addEventListener('cyberdeckLanguageChanged',applyLanguage);
+    window.addEventListener('beforeunload',()=>{if(dirty)commit({silent:true});});window.addEventListener('bothyLanguageChanged',applyLanguage);
   }
 
   function boot(){
@@ -421,6 +421,6 @@
     applyLanguage();const first=filteredNotes()[0];if(first)showNote(first);else clearEditor();renderTrash();updateBackupReminder();updateUndoImportButton();
   }
 
-  window.CyberdeckNotesV3Test={sanitizeState,cleanNote,noteSignature,analyzeImport,constants:{MAX_NOTES,MAX_TRASH,SCHEMA_VERSION,FORMAT,ENCRYPTED_FORMAT}};
+  window.BothyNotesV3Test={sanitizeState,cleanNote,noteSignature,analyzeImport,constants:{MAX_NOTES,MAX_TRASH,SCHEMA_VERSION,FORMAT,ENCRYPTED_FORMAT}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

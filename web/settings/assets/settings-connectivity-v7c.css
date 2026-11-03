@@ -1,6 +1,6 @@
-/* CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1 */
-/* CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1
-   CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1
+/* BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1 */
+/* BOTHY_RELEASE7C_CONNECTIVITY_MANAGER_V1
+   BOTHY_RELEASE7D_FIELD_HOTSPOT_V1
    Unified Settings connectivity manager. Uses Release 6 design tokens. */
 
 .settings-radio-row-v7c{
@@ -304,7 +304,7 @@ body.settings-connectivity-open-v7c{overflow:hidden!important;}
   gap:var(--ui-space-4,16px);
 }
 
-/* CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1
+/* BOTHY_RELEASE7D_FIELD_HOTSPOT_V1
    Field hotspot card and form. The surface uses only shared Release 6 tokens. */
 .settings-hotspot-card-v7d{
   min-width:0;

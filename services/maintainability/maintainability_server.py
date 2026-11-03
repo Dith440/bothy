@@ -4,11 +4,11 @@ import argparse, json, os, pathlib, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-sys.path.insert(0, '/usr/local/lib/cyberdeck')
+sys.path.insert(0, '/usr/local/lib/bothy')
 from maintainability_lib import load_config, refresh_all
 
 VERSION = '1.0.0'
-MARKER = 'CYBERDECK_MAINTAINABILITY_FOUNDATION_V1'
+MARKER = 'BOTHY_MAINTAINABILITY_FOUNDATION_V1'
 MAX_BODY = 16 * 1024
 ACTION_LOCK = threading.Lock()
 
@@ -21,7 +21,7 @@ def read_json(path: pathlib.Path, default):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'CyberdeckMaintainability/1.0'
+    server_version = 'BothyMaintainability/1.0'
     def log_message(self, fmt, *args):
         sys.stderr.write('maintainability-api %s %s\n' % (self.address_string(), fmt % args))
 
@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.server.cfg
 
     def client_ip(self):
-        forwarded = self.headers.get('X-Cyberdeck-Client-IP', '').strip()
+        forwarded = self.headers.get('X-Bothy-Client-IP', '').strip()
         return forwarded or self.client_address[0]
 
     def local_client(self):
@@ -104,10 +104,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {'ok': False, 'error': 'invalid_json'})
             return
         actions = {
-            '/api/actions/refresh': ['cyberdeck-maintain', 'refresh', '--json'],
-            '/api/actions/audit': ['cyberdeck-maintain', 'audit', '--save', '--json'],
-            '/api/actions/browser-test': ['cyberdeck-maintain', 'browser-test', '--json'],
-            '/api/actions/screenshots': ['cyberdeck-maintain', 'browser-test', '--screenshots', '--json'],
+            '/api/actions/refresh': ['bothy-maintain', 'refresh', '--json'],
+            '/api/actions/audit': ['bothy-maintain', 'audit', '--save', '--json'],
+            '/api/actions/browser-test': ['bothy-maintain', 'browser-test', '--json'],
+            '/api/actions/screenshots': ['bothy-maintain', 'browser-test', '--screenshots', '--json'],
         }
         cmd = actions.get(path)
         if cmd is None:
@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', default='/etc/cyberdeck-maintainability.json')
+    parser.add_argument('--config', default='/etc/bothy-maintainability.json')
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args()
     cfg = load_config(pathlib.Path(args.config))
@@ -148,7 +148,7 @@ def main():
         refresh_all(cfg)
     server = ThreadingHTTPServer((str(cfg.get('host', '127.0.0.1')), int(cfg.get('port', 8106))), Handler)
     server.cfg = cfg
-    print(f'Cyberdeck Maintainability API v{VERSION} listening on {cfg.get("host", "127.0.0.1")}:{cfg.get("port", 8106)}', flush=True)
+    print(f'Bothy Maintainability API v{VERSION} listening on {cfg.get("host", "127.0.0.1")}:{cfg.get("port", 8106)}', flush=True)
     server.serve_forever()
 
 if __name__ == '__main__':

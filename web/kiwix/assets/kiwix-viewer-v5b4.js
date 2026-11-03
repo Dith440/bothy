@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE5B4_UNIFIED_KIWIX_VIEWER_V1 */
+/* BOTHY_RELEASE5B4_UNIFIED_KIWIX_VIEWER_V1 */
 (() => {
   'use strict';
 
@@ -26,7 +26,7 @@
   };
 
   function lang() {
-    return window.CyberdeckViewerShell.language();
+    return window.BothyViewerShell.language();
   }
 
   function safeNative(raw) {
@@ -57,7 +57,7 @@
     return copy[lang()].article;
   }
 
-  const shell = window.CyberdeckViewerShell.init({
+  const shell = window.BothyViewerShell.init({
     context: {
       path: '/kiwix/',
       icon: 'library',
@@ -103,7 +103,7 @@
     } catch (_error) {
       // The route should be same-origin, but a readable title is optional.
     }
-    document.title = `${title} - Cyberdeck`;
+    document.title = `${title} - Bothy`;
     renderStatus('ready');
   });
   shell.setSource(source, title);

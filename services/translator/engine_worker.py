@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persistent translation worker for Cyberdeck Translator Offline v2.
+"""Persistent translation worker for Bothy Translator Offline v2.
 
 The HTTP service keeps exactly one of these workers alive. A worker loads the
 model(s) for one direct or English-pivot route and receives JSON lines on stdin.

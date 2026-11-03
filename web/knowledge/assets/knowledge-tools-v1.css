@@ -1,6 +1,6 @@
-/* CYBERDECK_KNOWLEDGE_TOOLS_REPAIR_V1 */
+/* BOTHY_KNOWLEDGE_TOOLS_REPAIR_V1 */
 /* Tools & Repair uses the shared Knowledge layouts. These rules only tune
-   source-heavy tool figures for the 10.1-inch Cyberdeck display. */
+   source-heavy tool figures for the 10.1-inch Bothy display. */
 .kh-guide[data-category="tools"] .kh-figure-card img,
 .kh-visual-library[data-category="tools"] img{
   object-fit:contain;

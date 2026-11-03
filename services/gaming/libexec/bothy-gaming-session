@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# BOTHY_GAMING_HUB_V1
+set -euo pipefail
+exec /usr/bin/python3 /usr/local/lib/bothy/gaming_session.py "$@"

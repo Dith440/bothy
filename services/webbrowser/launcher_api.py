@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin',origin)
             self.send_header('Vary','Origin')
             self.send_header('Access-Control-Allow-Private-Network','true')
-        self.send_header('Access-Control-Allow-Headers','Content-Type, X-Cyberdeck-Token')
+        self.send_header('Access-Control-Allow-Headers','Content-Type, X-Bothy-Token')
         self.send_header('Access-Control-Allow-Methods','GET, POST, OPTIONS')
         self.send_header('Cache-Control','no-store')
 
@@ -46,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers();self.wfile.write(body)
 
     def authorized(self):
-        return self.origin_allowed() and hmac.compare_digest(self.headers.get('X-Cyberdeck-Token',''),self.server.token)
+        return self.origin_allowed() and hmac.compare_digest(self.headers.get('X-Bothy-Token',''),self.server.token)
 
     def do_OPTIONS(self):
         self.send_response(204 if self.origin_allowed() else 403);self.cors();self.end_headers()
@@ -57,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return self.reply(403,{'ok':False,'error':'Browser authorization does not match.'})
         env,ready=desktop_environment(Path.home(),os.getuid())
-        self.reply(200,{'ok':True,'version':VERSION,'pyqt6':qt_available(),'display_ready':ready,'display':env.get('QT_QPA_PLATFORM'),'kiosk_scale':float(env.get('CYBERDECK_KIOSK_SCALE','1')),'layout':'stacked'})
+        self.reply(200,{'ok':True,'version':VERSION,'pyqt6':qt_available(),'display_ready':ready,'display':env.get('QT_QPA_PLATFORM'),'kiosk_scale':float(env.get('BOTHY_KIOSK_SCALE','1')),'layout':'stacked'})
 
     def do_POST(self):
         if self.path!='/open':
@@ -82,13 +82,13 @@ class Handler(BaseHTTPRequestHandler):
         if not qt_available():
             return self.reply(503,{'ok':False,'error':'Browser dependencies are missing. Run the browser installer.'})
         app=Path(__file__).with_name('browser_shell.py')
-        log=Path.home()/'.cache/cyberdeck-native-webbrowser/launcher.log'
+        log=Path.home()/'.cache/bothy-native-webbrowser/launcher.log'
         log.parent.mkdir(parents=True,exist_ok=True)
-        env['CYBERDECK_WEB_ORIGIN']=self.server.origin
+        env['BOTHY_WEB_ORIGIN']=self.server.origin
         if scale is not None:
-            env['CYBERDECK_KIOSK_SCALE']=str(scale)
+            env['BOTHY_KIOSK_SCALE']=str(scale)
         if appearance is not None:
-            env['CYBERDECK_BROWSER_APPEARANCE']=json.dumps(appearance)
+            env['BOTHY_BROWSER_APPEARANCE']=json.dumps(appearance)
         try:
             with LAUNCH_LOCK,log.open('ab') as stream:
                 proc=subprocess.Popen([sys.executable,str(app),'--url',target],stdin=subprocess.DEVNULL,stdout=stream,stderr=stream,env=env,start_new_session=True)

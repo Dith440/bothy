@@ -1,17 +1,17 @@
-// CYBERDECK_RELEASE3B_MAP_FIELD_TOOLS_V1
+// BOTHY_RELEASE3B_MAP_FIELD_TOOLS_V1
 (function(root, factory){
   'use strict';
   const api = factory();
-  if(root) root.CyberdeckMapTools = api;
+  if(root) root.BothyMapTools = api;
   if(typeof module === 'object' && module.exports) module.exports = api.__test;
 })(typeof window !== 'undefined' ? window : null, function(){
   'use strict';
 
-  const STORAGE_KEY = 'cyberdeck.maps.waypoints.v1';
+  const STORAGE_KEY = 'bothy.maps.waypoints.v1';
   const MAX_WAYPOINTS = 500;
   const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-  const SOURCE_ID = 'cyberdeck-waypoints-v1';
-  const LAYER_ID = 'cyberdeck-waypoints-circles-v1';
+  const SOURCE_ID = 'bothy-waypoints-v1';
+  const LAYER_ID = 'bothy-waypoints-circles-v1';
   const HEADER_LENGTH = 127;
   let map = null;
   let capturing = false;
@@ -185,7 +185,7 @@
       item.created ? `    <time>${xmlEsc(item.created)}</time>` : '',
       '  </wpt>'
     ].filter(Boolean).join('\n')).join('\n');
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Cyberdeck" xmlns="http://www.topografix.com/GPX/1/1">\n${rows}\n</gpx>\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bothy" xmlns="http://www.topografix.com/GPX/1/1">\n${rows}\n</gpx>\n`;
   }
 
   function parseGeoJson(value){
@@ -408,11 +408,11 @@
       }
     });
     dialog.querySelector('[data-waypoint-command="geojson"]')?.addEventListener('click', () => {
-      download(`cyberdeck-waypoints-${new Date().toISOString().slice(0, 10)}.geojson`, 'application/geo+json', JSON.stringify(toFeatureCollection(waypoints), null, 2) + '\n');
+      download(`bothy-waypoints-${new Date().toISOString().slice(0, 10)}.geojson`, 'application/geo+json', JSON.stringify(toFeatureCollection(waypoints), null, 2) + '\n');
       setDialogStatus('GeoJSON export created.', 'ready');
     });
     dialog.querySelector('[data-waypoint-command="gpx"]')?.addEventListener('click', () => {
-      download(`cyberdeck-waypoints-${new Date().toISOString().slice(0, 10)}.gpx`, 'application/gpx+xml', toGpx(waypoints));
+      download(`bothy-waypoints-${new Date().toISOString().slice(0, 10)}.gpx`, 'application/gpx+xml', toGpx(waypoints));
       setDialogStatus('GPX export created.', 'ready');
     });
     dialog.querySelector('[data-waypoint-command="clear"]')?.addEventListener('click', () => {

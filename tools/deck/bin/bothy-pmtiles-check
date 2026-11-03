@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+# BOTHY_RELEASE3B_PMTILES_CHECK_V1
+"""Read-only PMTiles v3 header validator for the Bothy."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
+VERSION = "1.0.0"
+HEADER_LENGTH = 127
+COMPRESSION = {0: "unknown", 1: "none", 2: "gzip", 3: "brotli", 4: "zstd"}
+TILE_TYPES = {0: "unknown", 1: "mvt", 2: "png", 3: "jpeg", 4: "webp", 5: "avif"}
+
+
+def parse_header(raw: bytes, path: Path | None = None) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "ok": False,
+        "path": str(path) if path else "",
+        "exists": True,
+        "header_bytes": len(raw),
+    }
+    if len(raw) < HEADER_LENGTH:
+        result["error"] = f"file is shorter than the {HEADER_LENGTH}-byte PMTiles v3 header"
+        return result
+    if raw[:7] != b"PMTiles":
+        result["error"] = "PMTiles magic is missing"
+        result["prefix_hex"] = raw[:16].hex()
+        result["zero_filled_prefix"] = not any(raw[:64])
+        return result
+    version = raw[7]
+    if version != 3:
+        result["error"] = f"unsupported PMTiles version {version}"
+        result["version"] = version
+        return result
+
+    unpack_u64 = lambda offset: struct.unpack_from("<Q", raw, offset)[0]
+    unpack_i32 = lambda offset: struct.unpack_from("<i", raw, offset)[0]
+    min_lon = unpack_i32(102) / 10_000_000
+    min_lat = unpack_i32(106) / 10_000_000
+    max_lon = unpack_i32(110) / 10_000_000
+    max_lat = unpack_i32(114) / 10_000_000
+    center_lon = unpack_i32(119) / 10_000_000
+    center_lat = unpack_i32(123) / 10_000_000
+    min_zoom = raw[100]
+    max_zoom = raw[101]
+    center_zoom = raw[118]
+    errors: list[str] = []
+    if not (-180 <= min_lon <= 180 and -180 <= max_lon <= 180 and min_lon <= max_lon):
+        errors.append("longitude bounds are invalid")
+    if not (-90 <= min_lat <= 90 and -90 <= max_lat <= 90 and min_lat <= max_lat):
+        errors.append("latitude bounds are invalid")
+    if min_zoom > max_zoom or max_zoom > 30:
+        errors.append("zoom range is invalid")
+    if not (-180 <= center_lon <= 180 and -90 <= center_lat <= 90):
+        errors.append("center coordinates are invalid")
+
+    result.update({
+        "ok": not errors,
+        "version": version,
+        "tile_type_code": raw[99],
+        "tile_type": TILE_TYPES.get(raw[99], f"code-{raw[99]}"),
+        "internal_compression": COMPRESSION.get(raw[97], f"code-{raw[97]}"),
+        "tile_compression": COMPRESSION.get(raw[98], f"code-{raw[98]}"),
+        "clustered": bool(raw[96]),
+        "min_zoom": min_zoom,
+        "max_zoom": max_zoom,
+        "center_zoom": center_zoom,
+        "bounds": [min_lon, min_lat, max_lon, max_lat],
+        "center": [center_lon, center_lat],
+        "root_directory": {"offset": unpack_u64(8), "length": unpack_u64(16)},
+        "metadata": {"offset": unpack_u64(24), "length": unpack_u64(32)},
+        "leaf_directories": {"offset": unpack_u64(40), "length": unpack_u64(48)},
+        "tile_data": {"offset": unpack_u64(56), "length": unpack_u64(64)},
+        "addressed_tiles": unpack_u64(72),
+        "tile_entries": unpack_u64(80),
+        "tile_contents": unpack_u64(88),
+        "errors": errors,
+    })
+    if errors:
+        result["error"] = "; ".join(errors)
+    return result
+
+
+def inspect(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {"ok": False, "path": str(path), "exists": False, "error": "file does not exist"}
+    try:
+        stat = path.stat()
+        with path.open("rb") as handle:
+            raw = handle.read(HEADER_LENGTH)
+    except OSError as exc:
+        return {"ok": False, "path": str(path), "exists": True, "error": str(exc)}
+    result = parse_header(raw, path)
+    result["size_bytes"] = stat.st_size
+    result["size_gb"] = round(stat.st_size / (1024**3), 2)
+    return result
+
+
+def human(result: dict[str, Any]) -> str:
+    if not result.get("ok"):
+        return f"INVALID  {result.get('path')}: {result.get('error', 'unknown error')}"
+    bounds = result["bounds"]
+    return (
+        f"VALID    {result['path']}\n"
+        f"         PMTiles v{result['version']} · {result['tile_type']} · "
+        f"z{result['min_zoom']}–{result['max_zoom']} · {result['size_gb']} GB\n"
+        f"         bounds {bounds[0]:.5f},{bounds[1]:.5f} to {bounds[2]:.5f},{bounds[3]:.5f}"
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate PMTiles v3 headers without modifying map data")
+    parser.add_argument("path", nargs="?", type=Path, default=Path(bothy_conf.content("maps/pmtiles/basemap.pmtiles")))
+    parser.add_argument("--all", action="store_true", help="inspect every .pmtiles file in the selected directory")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    paths = sorted(args.path.glob("*.pmtiles")) if args.all and args.path.is_dir() else [args.path]
+    results = [inspect(path) for path in paths]
+    output: Any = results if args.all else results[0]
+    if args.json:
+        print(json.dumps(output, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print("\n".join(human(result) for result in results))
+    return 0 if results and all(result.get("ok") for result in results) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

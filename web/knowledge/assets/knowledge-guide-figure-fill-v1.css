@@ -1,4 +1,4 @@
-/* CYBERDECK_KNOWLEDGE_GUIDE_FIGURE_FILL_V1
+/* BOTHY_KNOWLEDGE_GUIDE_FIGURE_FILL_V1
    Make a single source figure occupy the full guide media panel. */
 .kh-guide-top > .kh-guide-figures.kh-source-figures:not(.two){
   grid-template-columns:minmax(0,1fr);

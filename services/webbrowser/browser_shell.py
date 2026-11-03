@@ -27,12 +27,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-APP_ID = "cyberdeck-native-webbrowser-v3"
-SOCKET_NAME = "cyberdeck-native-webbrowser-" + str(getattr(os,'getuid',lambda:0)())
-PROFILE_DIR = pathlib.Path.home()/'.config/cyberdeck-native-webbrowser'
-CACHE_DIR = pathlib.Path.home()/'.cache/cyberdeck-native-webbrowser'
+APP_ID = "bothy-native-webbrowser-v3"
+SOCKET_NAME = "bothy-native-webbrowser-" + str(getattr(os,'getuid',lambda:0)())
+PROFILE_DIR = pathlib.Path.home()/'.config/bothy-native-webbrowser'
+CACHE_DIR = pathlib.Path.home()/'.cache/bothy-native-webbrowser'
 DOWNLOAD_DIR = pathlib.Path.home()/'Downloads'
-HEADER_URL = QUrl(os.environ.get('CYBERDECK_WEB_ORIGIN','http://127.0.0.1')+"/webbrowser/header.html?v=refinement-20261018-1")
+HEADER_URL = QUrl(os.environ.get('BOTHY_WEB_ORIGIN','http://127.0.0.1')+"/webbrowser/header.html?v=refinement-20261018-1")
 DEFAULT_HEADER_HEIGHT = 64
 HOME_URL = QUrl("https://duckduckgo.com/")
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
@@ -40,7 +40,7 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
 def display_scale():
     try:
-        value=float(os.environ.get('CYBERDECK_KIOSK_SCALE','1'))
+        value=float(os.environ.get('BOTHY_KIOSK_SCALE','1'))
         return validate_display_scale(value)
     except ValueError:
         return 1.0
@@ -51,7 +51,7 @@ DISPLAY_SCALE=display_scale()
 
 def launch_appearance():
     try:
-        return validate_appearance(json.loads(os.environ.get('CYBERDECK_BROWSER_APPEARANCE', 'null')))
+        return validate_appearance(json.loads(os.environ.get('BOTHY_BROWSER_APPEARANCE', 'null')))
     except (ValueError, TypeError):
         return None
 
@@ -63,17 +63,17 @@ def appearance_script(appearance):
       const appearance = APPEARANCE;
       if (!appearance) return;
       try {
-        localStorage.setItem('cyberdeck.appearance.v1', JSON.stringify(appearance.settings));
-        localStorage.setItem('cyberdeck.lang', appearance.language);
+        localStorage.setItem('bothy.appearance.v1', JSON.stringify(appearance.settings));
+        localStorage.setItem('bothy.lang', appearance.language);
       } catch (_) {}
       function apply() {
-        if (window.cyberdeckAppearance) window.cyberdeckAppearance.save(appearance.settings);
+        if (window.bothyAppearance) window.bothyAppearance.save(appearance.settings);
         // The Pi's older WebEngine does not support CSS color-mix. Carry the
         // resolved surface color from Chromium instead of losing active states.
         if (!CSS.supports('color', 'color-mix(in srgb, black, white)')) {
           const root = document.documentElement;
           if (appearance.palette.soft) root.style.setProperty('--case-soft', appearance.palette.soft, 'important');
-          if (window.__cdBrowserSoftListener) window.removeEventListener('cyberdeckAppearanceChanged', window.__cdBrowserSoftListener);
+          if (window.__cdBrowserSoftListener) window.removeEventListener('bothyAppearanceChanged', window.__cdBrowserSoftListener);
           window.__cdBrowserSoftListener = () => {
             const styles = getComputedStyle(root);
             const accent = styles.getPropertyValue('--case-accent').trim();
@@ -82,7 +82,7 @@ def appearance_script(appearance):
             const mixed = [1,3,5].map(i => Math.round(parseInt(accent.slice(i,i+2),16)*.12 + parseInt(panel.slice(i,i+2),16)*.88).toString(16).padStart(2,'0')).join('');
             root.style.setProperty('--case-soft', '#'+mixed, 'important');
           };
-          window.addEventListener('cyberdeckAppearanceChanged', window.__cdBrowserSoftListener);
+          window.addEventListener('bothyAppearanceChanged', window.__cdBrowserSoftListener);
         }
         if (document.documentElement.lang !== appearance.language) {
           const button = document.querySelector('[data-lang="' + appearance.language + '"]');
@@ -188,7 +188,7 @@ class MainWindow(QMainWindow):
         self.header_menu_open=False
         self.header_request_pending=False
         self.closing=False
-        self.setWindowTitle("Cyberdeck Web Browser")
+        self.setWindowTitle("Bothy Web Browser")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         self.resize(self.screen().size())
@@ -241,7 +241,7 @@ class MainWindow(QMainWindow):
         content_layout.addWidget(self.tabs, 1)
 
         self.header = QWebEngineView(root)
-        self.header.setObjectName("cyberdeckExactHeader")
+        self.header.setObjectName("bothyExactHeader")
         self.header.setFixedHeight(round(DEFAULT_HEADER_HEIGHT*self.ui_scale))
         header_page = HeaderPage(profile, self.header)
         header_page.setBackgroundColor(QColor(self.palette['header']))
@@ -302,10 +302,10 @@ class MainWindow(QMainWindow):
 
     def _install_appearance_script(self):
         scripts = self.header.page().scripts()
-        for previous in scripts.find('cyberdeck-browser-appearance'):
+        for previous in scripts.find('bothy-browser-appearance'):
             scripts.remove(previous)
         script = QWebEngineScript()
-        script.setName('cyberdeck-browser-appearance')
+        script.setName('bothy-browser-appearance')
         script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
         script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
         script.setRunsOnSubFrames(False)
@@ -325,7 +325,7 @@ class MainWindow(QMainWindow):
     def _startup_failed(self):
         if self.presented or self.closing:
             return
-        QMessageBox.warning(None, 'Web Browser', 'The Cyberdeck header could not load. Reload the Cyberdeck page and try again.')
+        QMessageBox.warning(None, 'Web Browser', 'The Bothy header could not load. Reload the Bothy page and try again.')
         self.close()
 
     def _present_ready(self):
@@ -402,7 +402,7 @@ class MainWindow(QMainWindow):
           // Test state rather than popup height: the closed header's viewport
           // is deliberately short, so a menu might initially be clipped.
           const menuOpen = nodes.some(el => el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
-          const ready = !!(header && window.__cdBrowserHeaderPaintReady && window.cyberdeckAppearance
+          const ready = !!(header && window.__cdBrowserHeaderPaintReady && window.bothyAppearance
             && getComputedStyle(header).display === 'flex' && headerRect.height >= 48);
           const palette = {}, styles = getComputedStyle(document.documentElement);
           for (const name of ['bg','panel','raised','line','muted','text','accent','soft']) {
@@ -411,7 +411,7 @@ class MainWindow(QMainWindow):
             if (/^#[0-9a-f]{6}$/i.test(color)) palette[name] = color;
           }
           return {height:Math.max(1,Math.ceil(headerRect.height || 64)), menuOpen, ready,
-            appearance: window.cyberdeckAppearance ? {settings:window.cyberdeckAppearance.get(),palette,language:document.documentElement.lang==='de'?'de':'en'} : null};
+            appearance: window.bothyAppearance ? {settings:window.bothyAppearance.get(),palette,language:document.documentElement.lang==='de'?'de':'en'} : null};
         })()
         """
         self.header_request_pending=True
@@ -614,7 +614,7 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_ID)
-    app.setOrganizationName("Cyberdeck")
+    app.setOrganizationName("Bothy")
     app.setQuitOnLastWindowClosed(True)
 
     start_url = normalize_url(args.url)
@@ -622,7 +622,7 @@ def main() -> int:
     if not primary:
         return 0
 
-    profile = QWebEngineProfile("cyberdeck-native-webbrowser", app)
+    profile = QWebEngineProfile("bothy-native-webbrowser", app)
     profile.setPersistentStoragePath(str(PROFILE_DIR))
     profile.setCachePath(str(CACHE_DIR))
     profile.setHttpCacheMaximumSize(32*1024*1024)

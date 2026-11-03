@@ -1,7 +1,7 @@
-/* CYBERDECK_KNOWLEDGE_CONTENT_V1
-   CYBERDECK_KNOWLEDGE_TRACKING_V1
-   CYBERDECK_KNOWLEDGE_TRACKING_ATLAS_V2
-   CYBERDECK_KNOWLEDGE_FIRE_V1
+/* BOTHY_KNOWLEDGE_CONTENT_V1
+   BOTHY_KNOWLEDGE_TRACKING_V1
+   BOTHY_KNOWLEDGE_TRACKING_ATLAS_V2
+   BOTHY_KNOWLEDGE_FIRE_V1
    Generic content components for reviewed Knowledge Hub categories. */
 
 .kh-populated-badge,
@@ -369,7 +369,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page :is(.kh-guide-open,.kh-source-butt
 }
 .kh-back-button .kh-icon{transform:rotate(180deg)}
 
-/* CYBERDECK_KNOWLEDGE_TRACKING_ATLAS_V2
+/* BOTHY_KNOWLEDGE_TRACKING_ATLAS_V2
    Clean vector legends, clickable breadcrumbs, and DACH track-atlas layouts. */
 
 /* Breadcrumbs are navigation, not decorated action buttons. */
@@ -681,7 +681,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-compare-card[data-cd-ui-button
   html[data-cd-ui="v2"] body.knowledge-hub-page .kh-compare-card[data-cd-ui-button]{grid-template-columns:76px minmax(0,1fr) 16px!important}
 }
 
-/* CYBERDECK_KNOWLEDGE_WATER_V1
+/* BOTHY_KNOWLEDGE_WATER_V1
    Water reference tools, official verification cards, and generic category banners. */
 .kh-pilot-copy{
   min-width:0;

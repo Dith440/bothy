@@ -1,15 +1,15 @@
-# CYBERDECK_RELEASE2A_LOOPBACK_V1
-# CYBERDECK_RELEASE5A_ASK_RELIABILITY_V1
+# BOTHY_RELEASE2A_LOOPBACK_V1
+# BOTHY_RELEASE5A_ASK_RELIABILITY_V1
 [Unit]
-Description=Cyberdeck Ask Kiwix AI Web
+Description=Bothy Ask Kiwix AI Web
 After=network.target ollama.service kiwix-medical.service
 Wants=ollama.service kiwix-medical.service
 
 [Service]
 Type=simple
-User=@CYBERDECK_USER@
-Group=@CYBERDECK_USER@
-WorkingDirectory=@CYBERDECK_HOME@/kiwix-ai
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+WorkingDirectory=@BOTHY_HOME@/kiwix-ai
 Environment=ASK_MODEL=tinyllama
 Environment=ASK_ALLOWED_MODELS=tinyllama,qwen2.5:1.5b,smollm2:1.7b
 Environment=ASK_MAX_REQUEST_BYTES=16384
@@ -21,7 +21,7 @@ Environment=ASK_REQUEST_TIMEOUT=480
 Environment=ASK_MAX_CONCURRENT=1
 Environment=KIWIX_URL=http://127.0.0.1:8080/kiwix-native
 Environment=OLLAMA_URL=http://127.0.0.1:11434/api/generate
-ExecStart=/usr/bin/python3 @CYBERDECK_HOME@/kiwix-ai/ask-web.py --host 127.0.0.1 --port 8091
+ExecStart=/usr/bin/python3 @BOTHY_HOME@/kiwix-ai/ask-web.py --host 127.0.0.1 --port 8091
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=15

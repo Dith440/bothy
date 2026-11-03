@@ -1,5 +1,0 @@
-#!/bin/sh
-set -eu
-HOST="${CYBERDECK_MEDIA_HOST:-127.0.0.1}"
-PORT="${CYBERDECK_MEDIA_PORT:-8097}"
-exec curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "http://${HOST}:${PORT}/api/scan"

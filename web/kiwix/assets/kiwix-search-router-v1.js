@@ -1,9 +1,9 @@
-// CYBERDECK_KIWIX_SEARCH_ROUTER_V1
-// CYBERDECK_RELEASE2A_KIWIX_PROXY_V1
+// BOTHY_KIWIX_SEARCH_ROUTER_V1
+// BOTHY_RELEASE2A_KIWIX_PROXY_V1
 (function(){
   const nativePrefix = '/kiwix-native';
   function globalLang(){
-    const stored = localStorage.getItem('cyberdeck.lang') || localStorage.getItem('cyberdeckFinalLang') || localStorage.getItem('cyberdeckKiwixLang') || '';
+    const stored = localStorage.getItem('bothy.lang') || localStorage.getItem('bothyFinalLang') || localStorage.getItem('bothyKiwixLang') || '';
     return /^de/i.test(stored) ? 'deu' : 'eng';
   }
   function isSearchPath(pathname){

@@ -1,8 +1,8 @@
-/* CYBERDECK_GAMING_HUB_V1_NAV
-   CYBERDECK_APPS_MENU_POLISH_V1 */
+/* BOTHY_GAMING_HUB_V1_NAV
+   BOTHY_APPS_MENU_POLISH_V1 */
 (()=>{'use strict';
-  if(window.__cyberdeckGamingNavV1)return;
-  window.__cyberdeckGamingNavV1=true;
+  if(window.__bothyGamingNavV1)return;
+  window.__bothyGamingNavV1=true;
 
   const path=location.pathname||'/';
   const active=path==='/gaming'||path.startsWith('/gaming/');
@@ -13,11 +13,11 @@
   function menu(){return document.querySelector('.cf-apps-menu')}
 
   function ensureIconStyles(){
-    if(document.querySelector('link[data-cyberdeck-app-icons="v1"]'))return;
+    if(document.querySelector('link[data-bothy-app-icons="v1"]'))return;
     const link=document.createElement('link');
     link.rel='stylesheet';
     link.href='/gaming/assets/gaming-menu-polish-v1.css?v=1';
-    link.dataset.cyberdeckAppIcons='v1';
+    link.dataset.bothyAppIcons='v1';
     (document.head||document.documentElement).append(link);
   }
 
@@ -113,7 +113,7 @@
 
   function sync(){
     ensureIconStyles();
-    try{window.cyberdeckHeaderReorganize?.()}catch(_){ }
+    try{window.bothyHeaderReorganize?.()}catch(_){ }
     normalizeMenu();
     ensureHomeCard();
     if(active){
@@ -125,10 +125,10 @@
         }
       });
     }
-    queueMicrotask(()=>window.cyberdeckUiRefresh?.());
+    queueMicrotask(()=>window.bothyUiRefresh?.());
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
-  window.addEventListener('cyberdeckLanguageChanged',sync);
+  window.addEventListener('bothyLanguageChanged',sync);
   window.addEventListener('pageshow',sync);
 })();

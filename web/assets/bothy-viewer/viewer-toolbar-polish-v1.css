@@ -1,0 +1,366 @@
+/* BOTHY_VIEWER_TOOLBAR_POLISH_V1
+   Final visual layer for Kiwix article and local PDF viewer command bars. */
+
+:root {
+  --cdv-toolbar-h: 72px;
+  --cdv-toolbar-gap: 12px;
+  --cdv-toolbar-radius: 14px;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-app {
+  grid-template-rows: var(--cdv-toolbar-h) minmax(0, 1fr) !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--cdv-toolbar-h) !important;
+  min-height: var(--cdv-toolbar-h) !important;
+  display: grid !important;
+  grid-template-columns: minmax(220px, 292px) minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: var(--cdv-toolbar-gap) !important;
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ui-border, #17383d) !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ui-panel, #081719) 97%, white 3%), var(--ui-panel, #081719)) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .17) !important;
+  overflow: hidden !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context,
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status,
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-actions {
+  box-sizing: border-box;
+  height: 54px !important;
+  min-height: 54px !important;
+  min-width: 0;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 0 14px 0 56px !important;
+  border: 1px solid var(--ui-border, #17383d) !important;
+  border-radius: var(--cdv-toolbar-radius) !important;
+  background: var(--ui-panel-raised, #0a1e21) !important;
+  color: var(--ui-text, #e9fff8) !important;
+  text-decoration: none !important;
+  overflow: hidden !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025) !important;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease, box-shadow .15s ease !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--ui-accent, #68e5c5) 44%, var(--ui-border, #17383d));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ui-accent, #68e5c5) 9%, var(--ui-panel-raised, #0a1e21));
+  pointer-events: none;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context::before {
+  --cd-icon-size: 17px;
+  position: absolute !important;
+  z-index: 1;
+  left: 19px;
+  top: 50%;
+  margin: 0 !important;
+  transform: translateY(-50%);
+  color: var(--ui-accent, #68e5c5) !important;
+  opacity: 1 !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context:hover,
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context:focus-visible {
+  border-color: color-mix(in srgb, var(--ui-accent, #68e5c5) 64%, var(--ui-border, #17383d)) !important;
+  background: color-mix(in srgb, var(--ui-accent, #68e5c5) 7%, var(--ui-panel-raised, #0a1e21)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent, #68e5c5) 10%, transparent) !important;
+  transform: translateY(-1px) !important;
+  outline: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context-copy {
+  min-width: 0;
+  display: grid !important;
+  align-content: center !important;
+  gap: 3px !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context-kicker {
+  min-width: 0;
+  color: var(--ui-accent, #68e5c5) !important;
+  font: 900 .61rem/1.05 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: .13em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context-label {
+  min-width: 0;
+  color: var(--ui-text, #e9fff8) !important;
+  font: 900 .89rem/1.1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: -.01em !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status {
+  position: relative;
+  display: grid !important;
+  align-content: center !important;
+  gap: 4px !important;
+  padding: 0 18px 0 31px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--ui-border, #17383d) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--ui-accent, #68e5c5);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-accent, #68e5c5) 10%, transparent), 0 0 10px color-mix(in srgb, var(--ui-accent, #68e5c5) 44%, transparent);
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status[data-state="loading"]::before {
+  animation: cdv-toolbar-pulse 1.15s ease-in-out infinite;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status[data-state="error"] {
+  border: 0 !important;
+  border-left: 1px solid color-mix(in srgb, var(--ui-danger, #ff7676) 45%, var(--ui-border, #17383d)) !important;
+  background: transparent !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status[data-state="error"]::before {
+  background: var(--ui-danger, #ff7676);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ui-danger, #ff7676) 10%, transparent), 0 0 10px color-mix(in srgb, var(--ui-danger, #ff7676) 40%, transparent);
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status[data-state="loading"] .cdv-status-title::after {
+  display: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status-title,
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status-detail {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status-title {
+  color: var(--ui-text, #e9fff8) !important;
+  font: 900 .91rem/1.1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: -.012em !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status-detail {
+  color: var(--ui-muted, #9fc5bd) !important;
+  font: 700 .68rem/1.15 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  letter-spacing: .01em !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding: 0 0 0 12px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--ui-border, #17383d) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action {
+  --cdv-action-icon: none;
+  box-sizing: border-box;
+  height: 42px !important;
+  min-height: 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 0 15px !important;
+  margin: 0 !important;
+  border: 1px solid var(--ui-border, #17383d) !important;
+  border-radius: 999px !important;
+  background: var(--ui-control, #0a1d20) !important;
+  color: var(--ui-text, #e9fff8) !important;
+  font: 900 .80rem/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025) !important;
+  transition: border-color .14s ease, background-color .14s ease, color .14s ease, transform .14s ease, box-shadow .14s ease !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  background: currentColor;
+  -webkit-mask: var(--cdv-action-icon) center / contain no-repeat;
+  mask: var(--cdv-action-icon) center / contain no-repeat;
+  opacity: .92;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action[data-cdv-action="back"] {
+  --cdv-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3Cpath d='M9 12h10'/%3E%3C/svg%3E");
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action[data-cdv-action="reload"] {
+  --cdv-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.8-4'/%3E%3Cpath d='M4 4v5h5'/%3E%3Cpath d='M4 13a8 8 0 0 0 14.8 4'/%3E%3Cpath d='M20 20v-5h-5'/%3E%3C/svg%3E");
+  border-color: color-mix(in srgb, var(--ui-accent, #68e5c5) 45%, var(--ui-border, #17383d)) !important;
+  background: color-mix(in srgb, var(--ui-accent, #68e5c5) 7%, var(--ui-control, #0a1d20)) !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action:hover,
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action:focus-visible {
+  border-color: var(--ui-accent, #68e5c5) !important;
+  background: color-mix(in srgb, var(--ui-accent, #68e5c5) 12%, var(--ui-control, #0a1d20)) !important;
+  color: #effffb !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent, #68e5c5) 9%, transparent) !important;
+  transform: translateY(-1px) !important;
+  outline: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action:active {
+  transform: translateY(0) !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action:disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html[data-cd-ui="v2"] body.cd-viewer-page .cdv-stage {
+  border-top: 0 !important;
+}
+
+@keyframes cdv-toolbar-pulse {
+  0%, 100% { opacity: .45; transform: translate(-50%, -50%) scale(.86); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context,
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action {
+    transition: none !important;
+  }
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status[data-state="loading"]::before {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar {
+    grid-template-columns: minmax(190px, 250px) minmax(0, 1fr) auto !important;
+    gap: 9px !important;
+    padding-inline: 9px !important;
+  }
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status {
+    padding-right: 9px !important;
+  }
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action {
+    padding-inline: 13px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  :root { --cdv-toolbar-h: 112px; }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: 52px 42px !important;
+    gap: 7px !important;
+    padding: 7px !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context,
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-actions {
+    height: 52px !important;
+    min-height: 52px !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 12px 0 30px !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--ui-border, #17383d) !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status::before {
+    left: 14px;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-status-detail {
+    display: none !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-actions {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    padding-left: 8px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context {
+    padding-right: 9px !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-context-kicker {
+    display: none !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action {
+    width: 42px !important;
+    min-width: 42px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  html[data-cd-ui="v2"] body.cd-viewer-page .cdv-action span {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+}

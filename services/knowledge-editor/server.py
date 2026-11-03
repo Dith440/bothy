@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight persistent editor API for the Cyberdeck Knowledge Hub."""
+"""Lightweight persistent editor API for the Bothy Knowledge Hub."""
 from __future__ import annotations
 
 import argparse
@@ -21,10 +21,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-SERVICE_NAME = "cyberdeck-knowledge-editor"
+SERVICE_NAME = "bothy-knowledge-editor"
 VERSION = "1.0"
 ENTITY_RE = re.compile(r"^[A-Za-z0-9:_./-]{1,180}$")
 FIELD_RE = re.compile(r"^[A-Za-z0-9_.-]{1,180}$")
@@ -291,7 +291,7 @@ class EditorServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckKnowledgeEditor/1.0"
+    server_version = "BothyKnowledgeEditor/1.0"
     protocol_version = "HTTP/1.1"
 
     @property
@@ -533,7 +533,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    root = Path(os.environ.get("KNOWLEDGE_EDITOR_ROOT", cyberdeck_conf.content("knowledge/editor")))
+    root = Path(os.environ.get("KNOWLEDGE_EDITOR_ROOT", bothy_conf.content("knowledge/editor")))
     bind = os.environ.get("KNOWLEDGE_EDITOR_BIND", "0.0.0.0")
     try:
         port = int(os.environ.get("KNOWLEDGE_EDITOR_PORT", "8100"))

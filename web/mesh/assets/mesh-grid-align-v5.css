@@ -1,11 +1,11 @@
-/* CYBERDECK_MESH_GRID_ALIGN_V5
+/* BOTHY_MESH_GRID_ALIGN_V5
    Align lower Mesh panels with the top message/send panels. */
 
 /* Use the same two-column track sizing for both rows. */
 .mesh-page-v4 .mesh-grid,
 .mesh-page-v4 .mesh-lower,
-.cyberdeck-final .mesh-grid,
-.cyberdeck-final .mesh-lower {
+.bothy-final .mesh-grid,
+.bothy-final .mesh-lower {
   display: grid !important;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
   gap: 16px !important;
@@ -14,28 +14,28 @@
 
 .mesh-page-v4 .mesh-grid > .mesh-panel,
 .mesh-page-v4 .mesh-lower > .mesh-panel,
-.cyberdeck-final .mesh-grid > .mesh-panel,
-.cyberdeck-final .mesh-lower > .mesh-panel {
+.bothy-final .mesh-grid > .mesh-panel,
+.bothy-final .mesh-lower > .mesh-panel {
   width: 100% !important;
   min-width: 0 !important;
 }
 
 /* Make the lower boxes visually comparable to the top boxes. */
 .mesh-page-v4 .mesh-lower > .mesh-panel,
-.cyberdeck-final .mesh-lower > .mesh-panel {
+.bothy-final .mesh-lower > .mesh-panel {
   min-height: 320px !important;
   display: flex !important;
   flex-direction: column !important;
 }
 
 .mesh-page-v4 .mesh-lower .mesh-nodes,
-.cyberdeck-final .mesh-lower .mesh-nodes {
+.bothy-final .mesh-lower .mesh-nodes {
   flex: 1 1 auto !important;
   min-height: 230px !important;
 }
 
 .mesh-page-v4 .mesh-lower .mesh-logbox,
-.cyberdeck-final .mesh-lower .mesh-logbox {
+.bothy-final .mesh-lower .mesh-logbox {
   flex: 1 1 auto !important;
   height: auto !important;
   min-height: 230px !important;
@@ -47,12 +47,12 @@
 @media (max-width: 900px) {
   .mesh-page-v4 .mesh-grid,
   .mesh-page-v4 .mesh-lower,
-  .cyberdeck-final .mesh-grid,
-  .cyberdeck-final .mesh-lower {
+  .bothy-final .mesh-grid,
+  .bothy-final .mesh-lower {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
   }
   .mesh-page-v4 .mesh-shell,
-  .cyberdeck-final .mesh-shell {
+  .bothy-final .mesh-shell {
     min-width: 780px !important;
   }
 }

@@ -1,6 +1,6 @@
-/* CYBERDECK_RELEASE2A_SAME_ORIGIN_V1 */
-/* CYBERDECK_MEDIA_VAULT_PERFORMANCE_V2 */
-/* CYBERDECK_RELEASE4B_MEDIA_RELIABILITY_V1 */
+/* BOTHY_RELEASE2A_SAME_ORIGIN_V1 */
+/* BOTHY_MEDIA_VAULT_PERFORMANCE_V2 */
+/* BOTHY_RELEASE4B_MEDIA_RELIABILITY_V1 */
 (() => {
   'use strict';
 
@@ -48,8 +48,8 @@
   };
 
   const state = {
-    lang: localStorage.getItem('cyberdeck.lang') || ((navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'),
-    filter: 'all', query: '', view: localStorage.getItem('cyberdeck.media.view') || 'grid',
+    lang: localStorage.getItem('bothy.lang') || ((navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'),
+    filter: 'all', query: '', view: localStorage.getItem('bothy.media.view') || 'grid',
     status: null, items: [], continueItems: [], selected: null, currentSeason: null,
     loading: true, offline: false, scanWasRunning: false, scanCancelPending: false, pollTimer: null, progressTimer: 0,
     activeMedia: null, activeItem: null, heroResume: null,
@@ -95,25 +95,25 @@
   }
 
   async function protectedRequest(path, payload = {}, timeout = 15000) {
-    if (!window.CyberdeckProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
+    if (!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      return await window.CyberdeckProtectedAPI.request(`/media${path}`, {
+      return await window.BothyProtectedAPI.request(`/media${path}`, {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(payload || {}),
         signal: controller.signal,
       });
     } catch (error) {
-      if (error && error.authenticationRequired) throw new Error(window.CyberdeckProtectedAPI.authMessage());
+      if (error && error.authenticationRequired) throw new Error(window.BothyProtectedAPI.authMessage());
       throw error;
     } finally { clearTimeout(timer); }
   }
 
   function setLanguage(lang) {
     state.lang = lang === 'de' ? 'de' : 'en';
-    localStorage.setItem('cyberdeck.lang', state.lang);
+    localStorage.setItem('bothy.lang', state.lang);
     document.documentElement.lang = state.lang;
     $$('[data-i18n]').forEach(el => { const value = t(el.dataset.i18n); if (value) el.textContent = value; });
     $$('[data-i18n-placeholder]').forEach(el => { const value = t(el.dataset.i18nPlaceholder); if (value) el.setAttribute('placeholder', value); });
@@ -123,7 +123,7 @@
     if (state.status) renderStatus(state.status);
     if (state.selected) reopenSelectedSilently();
   }
-  window.cyberdeckSetLanguage = setLanguage;
+  window.bothySetLanguage = setLanguage;
 
   function formatDuration(seconds) {
     const total = Math.max(0, Math.round(Number(seconds) || 0));
@@ -848,7 +848,7 @@
 
   function setView(view) {
     state.view = view === 'list' ? 'list' : 'grid';
-    localStorage.setItem('cyberdeck.media.view', state.view);
+    localStorage.setItem('bothy.media.view', state.view);
     const grid = $('mediaGrid');
     grid.classList.toggle('list', state.view === 'list');
     $('gridView').classList.toggle('active', state.view === 'grid');

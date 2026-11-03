@@ -1,0 +1,32 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+# BOTHY_MEDIA_PLAYBACK_PRIORITY_V1
+# BOTHY_MEDIA_PERFORMANCE_V2
+[Unit]
+Description=Bothy Media Vault API
+After=network.target local-fs.target
+Wants=network.target
+
+[Service]
+IOSchedulingPriority=2
+Environment=PYTHONUNBUFFERED=1
+Environment=BOTHY_MEDIA_BIND=127.0.0.1
+EnvironmentFile=/etc/bothy-api-gateway/media.env
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/lib/bothy-media
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy-media/media_api_v2.py --config /etc/bothy-media/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+Nice=0
+IOSchedulingClass=best-effort
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/bothy-media
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

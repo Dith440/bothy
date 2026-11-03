@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Generate or verify the Bothy schema-3 web manifest."""
+from __future__ import annotations
+import argparse, datetime, hashlib, json, os, pathlib, sys, tempfile
+VERSION='3.0.0'
+DEFAULT_NAME='bothy-web-manifest.json'
+DEFAULT_CRITICAL=[
+ 'index.html','ask-disabled/index.html','medical/index.html','maps/viewer.html',
+ 'kiwix/index.html','settings/index.html','transfer/index.html','knowledge/index.html',
+ 'assets/bothy-core/classic-runtime-v2.js','assets/bothy-ui/components-v2.js',
+ 'assets/bothy-ui/bothy-ui-v3.min.css'
+]
+def sha(path:pathlib.Path)->str:
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+ return h.hexdigest()
+def collect(root:pathlib.Path,manifest:pathlib.Path):
+ out=[]
+ for p in sorted(root.rglob('*')):
+  if not p.is_file() or p.resolve()==manifest.resolve():continue
+  rel=p.relative_to(root).as_posix()
+  out.append({'path':rel,'size':p.stat().st_size,'sha256':sha(p)})
+ return out
+def atomic_json(path:pathlib.Path,data):
+ path.parent.mkdir(parents=True,exist_ok=True)
+ fd,tmp=tempfile.mkstemp(prefix='.'+path.name+'.',dir=path.parent)
+ try:
+  with os.fdopen(fd,'w',encoding='utf-8') as f:
+   json.dump(data,f,indent=2,ensure_ascii=False);f.write('\n');f.flush();os.fsync(f.fileno())
+  os.chmod(tmp,0o644);os.replace(tmp,path)
+ finally:
+  if os.path.exists(tmp):os.unlink(tmp)
+def generate(root:pathlib.Path,manifest:pathlib.Path,release:str):
+ files=collect(root,manifest);lookup={x['path']:x for x in files}
+ missing=[p for p in DEFAULT_CRITICAL if p not in lookup]
+ if missing:raise RuntimeError('critical file(s) missing: '+', '.join(missing))
+ data={
+  'schema':3,'generator':f'bothy-web-manifest-v3/{VERSION}','release':release,
+  'generated_utc':datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z'),
+  'root':'/var/www/html','policy':{'include':'all regular files under web root','excluded':[{'path':manifest.name,'reason':'self-referential generated file'}]},
+  'file_count':len(files),'total_bytes':sum(x['size'] for x in files),
+  'critical':[lookup[p] for p in DEFAULT_CRITICAL],'files':files
+ }
+ atomic_json(manifest,data);print(f'Web manifest generated: {len(files)} file(s) -> {manifest}')
+def verify(root:pathlib.Path,manifest:pathlib.Path):
+ try:data=json.loads(manifest.read_text(encoding='utf-8'))
+ except Exception as e:raise RuntimeError(f'cannot read manifest: {e}')
+ if data.get('schema')!=3:raise RuntimeError(f'unsupported schema: {data.get("schema")}')
+ listed=data.get('files');
+ if not isinstance(listed,list):raise RuntimeError('files list missing')
+ seen=set();normalized=[]
+ for item in listed:
+  if not isinstance(item,dict):raise RuntimeError('invalid file item')
+  rel=item.get('path','')
+  pp=pathlib.PurePosixPath(rel)
+  if not rel or pp.is_absolute() or '..' in pp.parts:raise RuntimeError(f'unsafe path: {rel!r}')
+  if rel in seen:raise RuntimeError(f'duplicate path: {rel}')
+  seen.add(rel);normalized.append((rel,int(item.get('size', -1)),str(item.get('sha256',''))))
+ actual=[(x['path'],x['size'],x['sha256']) for x in collect(root,manifest)]
+ if normalized!=actual:
+  listed_map={x[0]:x[1:] for x in normalized};actual_map={x[0]:x[1:] for x in actual}
+  missing=sorted(set(listed_map)-set(actual_map));extra=sorted(set(actual_map)-set(listed_map));changed=sorted(k for k in set(listed_map)&set(actual_map) if listed_map[k]!=actual_map[k])
+  raise RuntimeError(f'manifest mismatch: missing={missing[:8]} extra={extra[:8]} changed={changed[:8]}')
+ if data.get('file_count')!=len(actual):raise RuntimeError('file_count mismatch')
+ if data.get('total_bytes')!=sum(x[1] for x in actual):raise RuntimeError('total_bytes mismatch')
+ critical=data.get('critical')
+ if not isinstance(critical,list) or not critical:raise RuntimeError('critical list missing')
+ amap={x[0]:x[1:] for x in actual}
+ for item in critical:
+  rel=item.get('path',''); expected=(int(item.get('size',-1)),str(item.get('sha256','')))
+  if amap.get(rel)!=expected:raise RuntimeError(f'critical entry mismatch: {rel}')
+ print(f'Web manifest verified: {len(actual)} file(s), release={data.get("release", "unknown")}')
+def main():
+ ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='cmd',required=True)
+ for name in ('generate','verify'):
+  p=sub.add_parser(name);p.add_argument('root');p.add_argument('--manifest');
+  if name=='generate':p.add_argument('--release',required=True)
+ a=ap.parse_args();root=pathlib.Path(a.root).resolve();manifest=pathlib.Path(a.manifest).resolve() if a.manifest else root/DEFAULT_NAME
+ if not root.is_dir():raise RuntimeError(f'web root not found: {root}')
+ if a.cmd=='generate':generate(root,manifest,a.release)
+ else:verify(root,manifest)
+if __name__=='__main__':
+ try:main()
+ except Exception as e:print(f'ERROR: {e}',file=sys.stderr);sys.exit(1)

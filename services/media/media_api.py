@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck Media Vault API.
+"""Bothy Media Vault API.
 
 Small, dependency-free media index and range-capable file server for a Raspberry Pi.
 The service is intentionally read-only with respect to the configured media root.
@@ -30,12 +30,12 @@ from pathlib import Path
 from typing import Any, Iterable
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 APP_VERSION = "1.0.0"
-DEFAULT_CONFIG = "/etc/cyberdeck-media/config.json"
-LOG = logging.getLogger("cyberdeck-media")
+DEFAULT_CONFIG = "/etc/bothy-media/config.json"
+LOG = logging.getLogger("bothy-media")
 
 VIDEO_EXTS = {".mp4", ".m4v", ".mov", ".webm", ".mkv", ".avi", ".ts", ".m2ts", ".mts", ".mpg", ".mpeg"}
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac"}
@@ -125,11 +125,11 @@ class Config:
         except FileNotFoundError:
             LOG.warning("Config %s does not exist; using defaults", path)
         return cls(
-            media_root=Path(data.get("media_root", cyberdeck_conf.content("media"))).resolve(),
+            media_root=Path(data.get("media_root", bothy_conf.content("media"))).resolve(),
             bind=str(data.get("bind", "0.0.0.0")),
             port=max(1, min(65535, safe_int(data.get("port"), 8097))),
-            database=Path(data.get("database", "/var/lib/cyberdeck-media/media.db")),
-            artwork_dir=Path(data.get("artwork_dir", "/var/lib/cyberdeck-media/artwork")),
+            database=Path(data.get("database", "/var/lib/bothy-media/media.db")),
+            artwork_dir=Path(data.get("artwork_dir", "/var/lib/bothy-media/artwork")),
             scan_interval_minutes=max(0, safe_int(data.get("scan_interval_minutes"), 0)),
             max_items_per_request=max(24, min(2000, safe_int(data.get("max_items_per_request"), 500))),
             thumbnail_width=max(320, min(1280, safe_int(data.get("thumbnail_width"), 640))),
@@ -897,7 +897,7 @@ class MediaVault:
 
 
 class MediaRequestHandler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckMedia/1.0"
+    server_version = "BothyMedia/1.0"
     protocol_version = "HTTP/1.1"
 
     @property
@@ -1187,7 +1187,7 @@ def scheduler(vault: MediaVault) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Cyberdeck Media Vault API")
+    parser = argparse.ArgumentParser(description="Bothy Media Vault API")
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--scan-only", action="store_true")
     parser.add_argument("--verbose", action="store_true")
@@ -1207,7 +1207,7 @@ def main() -> int:
     vault.scan_async("startup")
     threading.Thread(target=scheduler, args=(vault,), name="media-scheduler", daemon=True).start()
     server = MediaHTTPServer((config.bind, config.port), MediaRequestHandler, vault)
-    LOG.info("Cyberdeck Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
+    LOG.info("Bothy Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE4A_FIELD_TOOLS_ASSURANCE_V4
+/* BOTHY_RELEASE4A_FIELD_TOOLS_ASSURANCE_V4
    Browser-local schema validation, import preview, recovery snapshots,
    per-tool formula provenance, and 47 offline reference checks. */
 (function(){
@@ -50,12 +50,12 @@ const TOOL_META={
   resistor:{source:'IEC 60062-style four-band color code',formulaEn:'Converts digit, multiplier and tolerance bands to nominal resistance.',formulaDe:'Wandelt Ziffern-, Multiplikator- und Toleranzringe in Nennwiderstand um.',units:'Ω and %',rounding:'nominal value with engineering prefix',limitsEn:'Confirm band orientation and measure critical components; temperature coefficient is not included.',limitsDe:'Ringrichtung prüfen und kritische Bauteile messen; Temperaturkoeffizient ist nicht enthalten.'},
   waypoints:{source:'User-maintained WGS84 browser-local log',formulaEn:'Stores named positions and exports CSV.',formulaDe:'Speichert benannte Positionen und exportiert CSV.',units:'decimal degrees and text',rounding:'coordinates stored/displayed to 6 decimals',limitsEn:'Data belongs to this browser profile; export it before profile reset or device recovery.',limitsDe:'Daten gehören zu diesem Browserprofil; vor Profilreset oder Wiederherstellung exportieren.'},
   equipment:{source:'User-maintained browser-local condition log',formulaEn:'Stores item, state, date and note records.',formulaDe:'Speichert Gegenstand, Zustand, Datum und Notiz.',units:'records',rounding:'not applicable',limitsEn:'Not a substitute for manufacturer inspection intervals or legal records.',limitsDe:'Kein Ersatz für Hersteller-Prüfintervalle oder rechtlich erforderliche Nachweise.'},
-  backup:{source:'Cyberdeck Field Tools schema v4',formulaEn:'Validates, previews, merges or replaces browser-local Field Tools records.',formulaDe:'Validiert, zeigt Vorschau und führt lokale Field-Tools-Daten zusammen oder ersetzt sie.',units:'JSON records',rounding:'not applicable',limitsEn:'Backups are plain JSON and are not encrypted. Store them appropriately.',limitsDe:'Sicherungen sind unverschlüsseltes JSON. Entsprechend sicher aufbewahren.'}
+  backup:{source:'Bothy Field Tools schema v4',formulaEn:'Validates, previews, merges or replaces browser-local Field Tools records.',formulaDe:'Validiert, zeigt Vorschau und führt lokale Field-Tools-Daten zusammen oder ersetzt sie.',units:'JSON records',rounding:'not applicable',limitsEn:'Backups are plain JSON and are not encrypted. Store them appropriately.',limitsDe:'Sicherungen sind unverschlüsseltes JSON. Entsprechend sicher aufbewahren.'}
 };
-  const PREFIX='cyberdeck.fieldtools.v3.';
-  const META_KEY='cyberdeck.fieldtools.v4.meta';
-  const RECOVERY_KEY='cyberdeck.fieldtools.v4.recovery';
-  const BACKUP_FORMAT='cyberdeck-field-tools-backup';
+  const PREFIX='bothy.fieldtools.v3.';
+  const META_KEY='bothy.fieldtools.v4.meta';
+  const RECOVERY_KEY='bothy.fieldtools.v4.recovery';
+  const BACKUP_FORMAT='bothy-field-tools-backup';
   const SCHEMA_VERSION=4;
   const MAX_IMPORT_BYTES=2*1024*1024;
   const RECOVERY_MS=24*60*60*1000;
@@ -70,7 +70,7 @@ const TOOL_META={
   let enhanceTimer=0;
 
   function language(){
-    try{return String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}
+    try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}
     catch(_){return String(document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}
   }
   const txt=(en,de)=>language()==='de'?(de||en):en;
@@ -179,12 +179,12 @@ const TOOL_META={
   }
   function saveMeta(patch={}){const meta={...loadMeta(),...patch,schema:SCHEMA_VERSION,updatedAt:nowIso()};writeJson(META_KEY,meta);return meta;}
   function saveRecovery(reason){
-    const recovery={format:'cyberdeck-field-tools-recovery',version:SCHEMA_VERSION,createdAt:nowIso(),expiresAt:new Date(Date.now()+RECOVERY_MS).toISOString(),reason:clip(reason,120),raw:rawState()};
+    const recovery={format:'bothy-field-tools-recovery',version:SCHEMA_VERSION,createdAt:nowIso(),expiresAt:new Date(Date.now()+RECOVERY_MS).toISOString(),reason:clip(reason,120),raw:rawState()};
     writeJson(RECOVERY_KEY,recovery);return recovery;
   }
   function loadRecovery(){
     const recovery=readJson(RECOVERY_KEY,null);
-    if(!recovery||recovery.format!=='cyberdeck-field-tools-recovery'||!validIso(recovery.expiresAt)||Date.parse(recovery.expiresAt)<Date.now()){
+    if(!recovery||recovery.format!=='bothy-field-tools-recovery'||!validIso(recovery.expiresAt)||Date.parse(recovery.expiresAt)<Date.now()){
       try{localStorage.removeItem(RECOVERY_KEY);}catch(_){ }
       return null;
     }
@@ -236,8 +236,8 @@ const TOOL_META={
   }
   function exportBackup(){
     const validation=validateStorage({repair:true}),items=validation.items,meta=saveMeta({lastExportAt:nowIso(),reminderDismissedUntil:''});
-    const payload={format:BACKUP_FORMAT,version:SCHEMA_VERSION,createdAt:nowIso(),source:'Cyberdeck Field Tools Release 4A',items,meta:{lastExportAt:meta.lastExportAt}};
-    downloadText(`cyberdeck-field-tools-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(payload,null,2));
+    const payload={format:BACKUP_FORMAT,version:SCHEMA_VERSION,createdAt:nowIso(),source:'Bothy Field Tools Release 4A',items,meta:{lastExportAt:meta.lastExportAt}};
+    downloadText(`bothy-field-tools-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(payload,null,2));
     updateUi();toast(txt('Validated Field Tools backup exported.','Validierte Field-Tools-Sicherung exportiert.'));
     const status=$('ft3-data-status');if(status)status.textContent=txt('Validated schema v4 backup exported.','Validierte Schema-v4-Sicherung exportiert.');
   }
@@ -361,11 +361,11 @@ const TOOL_META={
   }
   function printableReferenceHtml(){
     const rows=(api?.TOOLS||[]).map(tool=>{const meta=TOOL_META[tool.id];return`<section><h2>${esc(language()==='de'?tool.de:tool.en)}</h2><dl><dt>${txt('Method','Methode')}</dt><dd>${esc(language()==='de'?meta.formulaDe:meta.formulaEn)}</dd><dt>${txt('Source / basis','Quelle / Grundlage')}</dt><dd>${esc(meta.source)}</dd><dt>${txt('Units','Einheiten')}</dt><dd>${esc(meta.units)}</dd><dt>${txt('Rounding','Rundung')}</dt><dd>${esc(meta.rounding)}</dd><dt>${txt('Limits','Grenzen')}</dt><dd>${esc(language()==='de'?meta.limitsDe:meta.limitsEn)}</dd></dl></section>`;}).join('');
-    return`<!doctype html><html lang="${language()}"><head><meta charset="utf-8"><title>Cyberdeck Field Tools reference</title><style>body{font:12px/1.45 system-ui;margin:24px;color:#111}h1{font-size:24px}section{break-inside:avoid;border-top:1px solid #aaa;padding:10px 0}h2{font-size:16px;margin:0 0 6px}dl{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:0}dt{font-weight:700}dd{margin:0}@media print{body{margin:10mm}}</style></head><body><h1>Cyberdeck Field Tools · ${txt('formula reference','Formelreferenz')}</h1><p>${txt('Generated offline from the same Release 4A metadata shown beside each tool.','Offline aus denselben Release-4A-Metadaten erzeugt, die neben jedem Werkzeug angezeigt werden.')}</p>${rows}</body></html>`;
+    return`<!doctype html><html lang="${language()}"><head><meta charset="utf-8"><title>Bothy Field Tools reference</title><style>body{font:12px/1.45 system-ui;margin:24px;color:#111}h1{font-size:24px}section{break-inside:avoid;border-top:1px solid #aaa;padding:10px 0}h2{font-size:16px;margin:0 0 6px}dl{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:0}dt{font-weight:700}dd{margin:0}@media print{body{margin:10mm}}</style></head><body><h1>Bothy Field Tools · ${txt('formula reference','Formelreferenz')}</h1><p>${txt('Generated offline from the same Release 4A metadata shown beside each tool.','Offline aus denselben Release-4A-Metadaten erzeugt, die neben jedem Werkzeug angezeigt werden.')}</p>${rows}</body></html>`;
   }
   function printReference(){
     const html=printableReferenceHtml(),win=window.open('','_blank');
-    if(!win){downloadText('cyberdeck-field-tools-reference.html',html,'text/html;charset=utf-8');return toast(txt('Popup blocked; printable HTML downloaded instead.','Popup blockiert; druckbare HTML-Datei wurde stattdessen heruntergeladen.'));}
+    if(!win){downloadText('bothy-field-tools-reference.html',html,'text/html;charset=utf-8');return toast(txt('Popup blocked; printable HTML downloaded instead.','Popup blockiert; druckbare HTML-Datei wurde stattdessen heruntergeladen.'));}
     win.opener=null;win.document.open();win.document.write(html);win.document.close();setTimeout(()=>{try{win.focus();win.print();}catch(_){ }},250);
   }
 
@@ -394,15 +394,15 @@ const TOOL_META={
     $('ft4UndoImport')?.addEventListener('click',undoImport);$('ft4RunTests')?.addEventListener('click',runReferenceTests);$('ft4PrintReference')?.addEventListener('click',printReference);
     $('ft3ToolContent')?.addEventListener('click',event=>{const button=event.target.closest('button.primary');if(!button)return;const invalid=qsa('input,select,textarea',$('ft3ToolContent')).find(input=>!input.disabled&&input.value!==''&&input.willValidate&&!input.checkValidity());if(invalid){event.preventDefault();event.stopImmediatePropagation();invalid.setAttribute('aria-invalid','true');invalid.reportValidity?.();invalid.focus();toast(txt('Check the highlighted input.','Markierte Eingabe prüfen.'),'error');}},true);
     const content=$('ft3ToolContent');if(content)new MutationObserver(scheduleEnhance).observe(content,{childList:true,subtree:true});
-    window.addEventListener('hashchange',scheduleEnhance);window.addEventListener('cyberdeckLanguageChanged',()=>{updateUi();qsa('.ft4-method-card',$('ft3ToolContent')||document).forEach(node=>node.remove());scheduleEnhance();});
+    window.addEventListener('hashchange',scheduleEnhance);window.addEventListener('bothyLanguageChanged',()=>{updateUi();qsa('.ft4-method-card',$('ft3ToolContent')||document).forEach(node=>node.remove());scheduleEnhance();});
   }
   function init(attempt=0){
-    api=window.__cyberdeckFieldToolsV3;
+    api=window.__bothyFieldToolsV3;
     if(!api){if(attempt<80)return setTimeout(()=>init(attempt+1),25);console.error('Field Tools v3 API unavailable');return;}
     const validation=validateStorage({repair:true});lastValidation=validation;bindUi();updateUi();scheduleEnhance();
     if(validation.repaired)toast(txt(`${validation.repaired} stored Field Tools section(s) were repaired safely.`,`${validation.repaired} gespeicherte Field-Tools-Bereiche wurden sicher repariert.`));
   }
 
-  window.CyberdeckFieldToolsAssuranceV4Test={TOOL_META,normalizeValue,parseImport,mergeItems,validateStorage,runReferenceTests,dataCounts,constants:{SCHEMA_VERSION,BACKUP_FORMAT,KEYS}};
+  window.BothyFieldToolsAssuranceV4Test={TOOL_META,normalizeValue,parseImport,mergeItems,validateStorage,runReferenceTests,dataCounts,constants:{SCHEMA_VERSION,BACKUP_FORMAT,KEYS}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init(),{once:true});else init();
 })();

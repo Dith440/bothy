@@ -1,5 +1,5 @@
-/* CYBERDECK_GAMING_HUB_V1 */
-/* CYBERDECK_GAMING_THEME_DEPTH_V1 */
+/* BOTHY_GAMING_HUB_V1 */
+/* BOTHY_GAMING_THEME_DEPTH_V1 */
 :root{
   --gaming-page:var(--ui-page,var(--cd-bg,var(--cf-bg,#061113)));
   --gaming-panel:var(--ui-panel,var(--cd-panel,var(--cf-panel,#081a1d)));
@@ -193,12 +193,12 @@ html[data-cd-ui="v2"] body.gaming-page :is(.gaming-engine-row,.gaming-controller
   background-color:var(--gaming-panel-strong);
 }
 
-/* CYBERDECK_GAMING_SEARCH_SURFACE_FIX_V1
+/* BOTHY_GAMING_SEARCH_SURFACE_FIX_V1
  * The shared UI styles all standalone inputs as controls. The Gaming search
  * is a compound control, so the outer shell owns the only border/background.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-search > input#gameSearch,
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-search > input#gameSearch:is(:hover,:focus,:focus-visible,:active){
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-search > input#gameSearch,
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-search > input#gameSearch:is(:hover,:focus,:focus-visible,:active){
   box-sizing:border-box!important;
   display:block!important;
   flex:1 1 auto!important;
@@ -223,60 +223,60 @@ html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-search > input#ga
   -webkit-appearance:none!important;
   appearance:none!important;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-search > input#gameSearch::placeholder{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-search > input#gameSearch::placeholder{
   color:var(--gaming-muted)!important;
   opacity:.78!important;
 }
 
-/* CYBERDECK_GAMING_CARD_ACTION_ANCHOR_V1
+/* BOTHY_GAMING_CARD_ACTION_ANCHOR_V1
  * Let the text area consume the remaining card height so the Info/Launch row
  * stays aligned with the bottom edge, independent of one- or two-line titles.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-grid > .gaming-game-card{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-grid > .gaming-game-card{
   height:100%;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card > .gaming-game-copy{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card > .gaming-game-copy{
   flex:1 1 auto;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card .gaming-game-actions{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card .gaming-game-actions{
   margin-top:auto;
 }
 
-/* CYBERDECK_GAMING_PORTRAIT_ARTWORK_V1
+/* BOTHY_GAMING_PORTRAIT_ARTWORK_V1
  * Give cover artwork a portrait frame and show the complete image instead of
  * cropping it into the former shallow landscape slot.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-art{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-art{
   height:auto!important;
   min-height:0;
   aspect-ratio:3 / 4;
   padding:8px;
   background:linear-gradient(145deg,var(--gaming-panel-strong,var(--gaming-control)),var(--gaming-panel-raised));
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-art img{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-art img{
   width:100%;
   height:100%;
   object-fit:contain;
   object-position:center;
   border-radius:8px;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-art > span{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-art > span{
   display:grid;
   place-items:center;
   width:100%;
   height:100%;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card > .gaming-game-copy{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card > .gaming-game-copy{
   flex:1 1 auto;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card .gaming-game-actions{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card .gaming-game-actions{
   margin-top:auto;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-detail-art{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-detail-art{
   padding:12px;
   background:linear-gradient(145deg,var(--gaming-panel-strong,var(--gaming-control)),var(--gaming-panel-raised));
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-detail-art img{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-detail-art img{
   width:100%;
   height:100%;
   object-fit:contain;
@@ -284,17 +284,17 @@ html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-detail-art i
   border-radius:10px;
 }
 @media(max-width:600px){
-  html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-art{
+  html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-art{
     aspect-ratio:4 / 5;
     padding:5px;
   }
 }
 
-/* CYBERDECK_GAMING_FAVORITE_HOVER_V1
+/* BOTHY_GAMING_FAVORITE_HOVER_V1
  * Match the Media-card favorite interaction: a true circular control that is
  * revealed on card hover/focus, while active favorites remain visible.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn{
   appearance:none;
   -webkit-appearance:none;
   display:grid;
@@ -314,22 +314,22 @@ html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn{
   transform:translateY(3px) scale(.94);
   transition:opacity .16s ease,transform .16s ease,color .16s ease,border-color .16s ease,background .16s ease;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card:hover .gaming-favorite-btn,
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-game-card:focus-within .gaming-favorite-btn,
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn:focus-visible,
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn.active{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card:hover .gaming-favorite-btn,
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-game-card:focus-within .gaming-favorite-btn,
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn:focus-visible,
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn.active{
   opacity:1;
   pointer-events:auto;
   transform:none;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn:hover,
-html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn:focus-visible{
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn:hover,
+html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn:focus-visible{
   border-color:var(--gaming-accent);
   color:var(--gaming-accent);
   outline:none;
 }
 @media(hover:none),(pointer:coarse){
-  html[data-cd-ui="v2"] body.cyberdeck-final.gaming-page .gaming-favorite-btn{
+  html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn{
     opacity:1;
     pointer-events:auto;
     transform:none;

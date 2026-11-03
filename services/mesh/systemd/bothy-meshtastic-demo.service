@@ -1,0 +1,27 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+# BOTHY_RELEASE5A_MESH_RELIABILITY_V1
+[Unit]
+Description=Bothy Meshtastic Bridge API
+After=network.target
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+WorkingDirectory=/opt/bothy-meshtastic-demo
+EnvironmentFile=-/etc/default/bothy-meshtastic-demo
+EnvironmentFile=/etc/bothy-api-gateway/mesh-bridge.env
+Environment=BOTHY_MESH_MESSAGE_LIMIT=240
+Environment=BOTHY_MESH_QUEUE_LIMIT=20
+Environment=BOTHY_MESH_DEDUP_LIMIT=512
+Environment=BOTHY_MESH_RECONNECT_MIN=3
+Environment=BOTHY_MESH_RECONNECT_MAX=30
+ExecStart=/opt/bothy-meshtastic-demo/venv/bin/python /opt/bothy-meshtastic-demo/server/meshtastic_demo_server.py --host 127.0.0.1 --port 8093
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

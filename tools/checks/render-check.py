@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck release check.
+"""Bothy release check.
 
 Renders every page in headless Chromium (normal, scrolled, German, phone width,
 main tabs and dialogs), records layout shift, console errors and sideways
@@ -43,7 +43,7 @@ TABBED = {'medical', 'system', 'settings', 'games'}   # click each visible [role
 
 # Runs before page scripts: language and a layout-shift recorder.
 BOOT = r"""
-try { localStorage.setItem('cyberdeck.lang', %s); } catch (e) {}
+try { localStorage.setItem('bothy.lang', %s); } catch (e) {}
 // Motion off, so screenshots stay comparable between runs (motion-check.py tests it).
 // Not data-cd-motion: that is the Appearance setting, and pages reset it.
 const _motionOff = () => { if (!document.documentElement) return false; document.documentElement.dataset.rfStill = ''; return true; };
@@ -418,7 +418,7 @@ class Checker:
 
 def validator():
     try:
-        out = subprocess.run(['/usr/local/bin/cyberdeck-web-validate-v3', '/var/www/html', '--json'],
+        out = subprocess.run(['/usr/local/bin/bothy-web-validate-v3', '/var/www/html', '--json'],
                              capture_output=True, text=True, timeout=300).stdout
         return len(json.loads(out).get('errors', []))
     except Exception as e:
@@ -488,7 +488,7 @@ def main():
     # A partial run (--only) is compared with the last full run but never becomes the baseline.
     out = os.path.join(OUT_ROOT, ('partial-' if a.only else '') + run)
     try:
-        release = json.load(open('/var/lib/cyberdeck-release/active.json')).get('id', '?')
+        release = json.load(open('/var/lib/bothy-release/active.json')).get('id', '?')
     except Exception:
         release = subprocess.run("ls -td ~/rf-bundles/*/ | head -1 | xargs basename", shell=True,
                                  capture_output=True, text=True).stdout.strip()

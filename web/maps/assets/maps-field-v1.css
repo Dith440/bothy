@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE3B_MAP_FIELD_TOOLS_V1 */
+/* BOTHY_RELEASE3B_MAP_FIELD_TOOLS_V1 */
 .map-data-status{display:inline-flex;align-items:center;min-height:28px;margin-left:8px;padding:0 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.72rem;font-weight:900;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
 .map-data-status[data-level="ready"]{border-color:rgba(104,229,197,.42);background:rgba(104,229,197,.10);color:var(--accent)}
 .map-data-status[data-level="capture"]{border-color:rgba(255,208,131,.5);background:rgba(255,208,131,.10);color:var(--warn)}

@@ -1,4 +1,4 @@
-/* CYBERDECK_KNOWLEDGE_KNOTS_V1
+/* BOTHY_KNOWLEDGE_KNOTS_V1
    Visual knot atlas and 10-inch field-guide refinements. */
 
 .kh-knot-grid{
@@ -156,7 +156,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]:i
   html[data-cd-ui="v2"] body.knowledge-hub-page .kh-knot-card[data-cd-ui-button]{grid-template-columns:124px minmax(0,1fr)!important}
 }
 
-/* CYBERDECK_KNOWLEDGE_KNOTS_SOURCE_IMAGES_V1
+/* BOTHY_KNOWLEDGE_KNOTS_SOURCE_IMAGES_V1
    Locally extracted artwork from the user's installed knot PDF. */
 .kh-source-figures{
   grid-template-columns:repeat(2,minmax(0,1fr));

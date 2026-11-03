@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# CYBERDECK_GAMING_PS1_LAUNCH_FIX_V1_0_1
-# CYBERDECK_GAMING_HUB_V1
+# BOTHY_GAMING_PS1_LAUNCH_FIX_V1_0_1
+# BOTHY_GAMING_HUB_V1
 """Native Gaming Mode supervisor.
 
-This root-owned one-shot service closes only the dedicated Cyberdeck Chromium
+This root-owned one-shot service closes only the dedicated Bothy Chromium
 profile, pauses only services that were already active, launches one allowlisted
 emulator as the normal kiosk user, and restores the previous state afterward.
 """
@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
+sys.path.insert(0, "/usr/local/lib/bothy")
 from gaming_common import (  # noqa: E402
     GamingError,
     build_launch_command,
@@ -31,8 +31,8 @@ from gaming_common import (  # noqa: E402
     utc_now,
 )
 
-REQUEST_FILE = Path("/run/cyberdeck-gaming/launch.json")
-STATE_FILE = Path("/run/cyberdeck-gaming/session.json")
+REQUEST_FILE = Path("/run/bothy-gaming/launch.json")
+STATE_FILE = Path("/run/bothy-gaming/session.json")
 RESULT_FILE_NAME = "session-result.json"
 STOP_REQUESTED = False
 CHILD: subprocess.Popen[bytes] | None = None
@@ -331,10 +331,10 @@ def return_kiosk_command(captured: list[str] | None, gaming_url: str) -> list[st
 
 
 def _schedule_restart_helper() -> bool:
-    restart = Path("/usr/local/bin/cyberdeck-restart-kiosk")
+    restart = Path("/usr/local/bin/bothy-restart-kiosk")
     if not restart.is_file():
         return False
-    unit = f"cyberdeck-kiosk-restart-after-gaming-{int(time.time())}-{os.getpid()}"
+    unit = f"bothy-kiosk-restart-after-gaming-{int(time.time())}-{os.getpid()}"
     result = run(
         [
             "/usr/bin/systemd-run",
@@ -342,7 +342,7 @@ def _schedule_restart_helper() -> bool:
             "--collect",
             "--no-block",
             f"--unit={unit}",
-            "--description=Cyberdeck kiosk recovery after Gaming Mode",
+            "--description=Bothy kiosk recovery after Gaming Mode",
             str(restart),
             "--delay",
             "0",
@@ -362,14 +362,14 @@ def launch_kiosk(user: str, group: str, home: Path, env: dict[str, str], capture
         if not _schedule_restart_helper():
             log("No kiosk command or restart helper is available.")
         return
-    unit = f"cyberdeck-kiosk-return-{int(time.time())}-{os.getpid()}"
+    unit = f"bothy-kiosk-return-{int(time.time())}-{os.getpid()}"
     args = [
         "/usr/bin/systemd-run",
         "--quiet",
         "--collect",
         "--service-type=exec",
         f"--unit={unit}",
-        "--description=Cyberdeck kiosk return from Gaming Mode",
+        "--description=Bothy kiosk return from Gaming Mode",
         f"--uid={user}",
         f"--gid={group}",
         f"--working-directory={home}",
@@ -413,7 +413,7 @@ def main() -> int:
     uid, gid = user_entry.pw_uid, user_entry.pw_gid
     group = grp.getgrgid(gid).gr_name
     home = Path(user_entry.pw_dir)
-    gaming_gid = grp.getgrnam("cyberdeck-gaming").gr_gid
+    gaming_gid = grp.getgrnam("bothy-gaming").gr_gid
     request: dict[str, Any]
     try:
         request = json.loads(REQUEST_FILE.read_text(encoding="utf-8"))
@@ -440,7 +440,7 @@ def main() -> int:
         delay = 1.4
     delay = min(5.0, max(0.5, delay))
 
-    profile = home / ".config/cyberdeck-kiosk/chromium-profile"
+    profile = home / ".config/bothy-kiosk/chromium-profile"
     captured_kiosk = capture_kiosk_command(uid, profile)
     env = graphical_environment(user, uid, home)
     active_services = [unit for unit in config.stop_services if service_active(unit)]
@@ -475,7 +475,7 @@ def main() -> int:
         write_state(config, gaming_gid, active=True, phase="launching", title=title, system=system, game_id=game_id, started_at=started_at, message=engine_info.get("name", "Launching emulator"))
         log(f"Launching as {user}: {shlex.join(command)}")
         with log_path.open("ab", buffering=0) as output:
-            output.write((f"# Cyberdeck Gaming session\n# Started: {started_at}\n# Command: {shlex.join(command)}\n\n").encode())
+            output.write((f"# Bothy Gaming session\n# Started: {started_at}\n# Command: {shlex.join(command)}\n\n").encode())
             CHILD = subprocess.Popen(
                 user_command(user, env, command),
                 stdin=subprocess.DEVNULL,

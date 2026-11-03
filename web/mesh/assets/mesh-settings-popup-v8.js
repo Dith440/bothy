@@ -1,5 +1,5 @@
-// CYBERDECK_RELEASE2A_PROTECTED_MESH_SETTINGS_V1
-// CYBERDECK_MESH_SETTINGS_POPUP_V8
+// BOTHY_RELEASE2A_PROTECTED_MESH_SETTINGS_V1
+// BOTHY_MESH_SETTINGS_POPUP_V8
 (() => {
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -23,13 +23,13 @@
   }
 
   async function api(path, opts={}) {
-    if (!window.CyberdeckProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
+    if (!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
     const normalized = String(path || '').replace(/^\/api/, '');
     const method = String(opts.method || (normalized === '/status' || normalized === '/ports' ? 'GET' : 'POST')).toUpperCase();
     try {
-      return await window.CyberdeckProtectedAPI.request(`/mesh-settings${normalized}`, {...opts, method});
+      return await window.BothyProtectedAPI.request(`/mesh-settings${normalized}`, {...opts, method});
     } catch (error) {
-      if (error && error.authenticationRequired) throw new Error(window.CyberdeckProtectedAPI.authMessage());
+      if (error && error.authenticationRequired) throw new Error(window.BothyProtectedAPI.authMessage());
       throw error;
     }
   }
@@ -123,7 +123,7 @@
           </section>
           <section class="mesh-settings-tab-v7" data-pane="identity" hidden>
             <div class="mesh-settings-card-v8"><h3>Node identity</h3><div class="mesh-settings-form-v8">
-              <label>Long name <input id="meshLongNameV8" maxlength="40" placeholder="Cyberdeck Field Node"></label>
+              <label>Long name <input id="meshLongNameV8" maxlength="40" placeholder="Bothy Field Node"></label>
               <label>Short name <input id="meshShortNameV8" maxlength="4" placeholder="CYB"></label>
               <div class="mesh-settings-actions-v8"><button id="meshApplyNameV8" class="primary" type="button">Apply name</button><button id="meshReadInfoV8" type="button">Read radio info</button></div>
             </div></div>

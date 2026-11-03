@@ -1,4 +1,4 @@
-/* CYBERDECK_SECURE_VAULT_V1 CYBERDECK_RELEASE7B_VAULT_BRIDGE_V1 */
+/* BOTHY_SECURE_VAULT_V1 BOTHY_RELEASE7B_VAULT_BRIDGE_V1 */
 (() => {
   'use strict';
 
@@ -62,7 +62,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const lang = () => {
     try {
-      return String(localStorage.getItem('cyberdeck.lang') || document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
+      return String(localStorage.getItem('bothy.lang') || document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
     } catch (_) {
       return 'en';
     }
@@ -158,7 +158,7 @@
     state.currentDocument = null;
     revokeDocumentBlob();
     showOnly('vaultGate');
-    window.dispatchEvent(new CustomEvent('cyberdeckVaultLocked'));
+    window.dispatchEvent(new CustomEvent('bothyVaultLocked'));
     $('#setupCard').hidden = true;
     $('#unlockCard').hidden = false;
     $('#unlockPassword').value = '';
@@ -174,7 +174,7 @@
     state.expiresIn = Number(expiresIn || state.timeout || 600);
     state.timeout = Number(state.status?.session_timeout || state.timeout || 600);
     showOnly('vaultApp');
-    window.dispatchEvent(new CustomEvent('cyberdeckVaultUnlocked'));
+    window.dispatchEvent(new CustomEvent('bothyVaultUnlocked'));
     $('#sessionTimeoutSelect').value = String(state.timeout);
     $('#sessionTimeoutLabel').textContent = durationLabel(state.timeout);
     await loadData();
@@ -441,7 +441,7 @@
   async function downloadBackup() {
     try {
       const blob = await api('/backup', { binary: true });
-      const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `cyberdeck-vault-backup-${timestampName()}.zip`; document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast(tr('backupStarted'), 'success');
+      const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `bothy-vault-backup-${timestampName()}.zip`; document.body.append(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast(tr('backupStarted'), 'success');
     } catch (error) { toast(error.message, 'error'); }
   }
 
@@ -580,7 +580,7 @@
   function bindEvents() {
     if (eventsBound) return;
     eventsBound = true;
-    window.addEventListener('cyberdeckLanguageChanged', applyLanguage);
+    window.addEventListener('bothyLanguageChanged', applyLanguage);
     $('#retryApi')?.addEventListener('click', initialize);
     $('#setupPassword')?.addEventListener('input', event => {
       const length = event.target.value.length; const width = Math.min(100, (length / 24) * 100); const bar = $('#setupStrength'); bar.style.width = `${width}%`; bar.style.background = length >= 20 ? 'var(--vault-accent)' : length >= 14 ? 'var(--vault-warn)' : 'var(--vault-danger)';
@@ -634,7 +634,7 @@
     });
   }
 
-  window.CyberdeckVault = Object.freeze({
+  window.BothyVault = Object.freeze({
     api,
     getToken: () => state.token,
     isUnlocked: () => Boolean(state.token),

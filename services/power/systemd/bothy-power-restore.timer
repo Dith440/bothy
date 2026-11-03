@@ -1,0 +1,10 @@
+[Unit]
+Description=Delayed Bothy power-profile restoration
+
+[Timer]
+OnBootSec=30s
+AccuracySec=1s
+Unit=bothy-power-restore.service
+
+[Install]
+WantedBy=timers.target

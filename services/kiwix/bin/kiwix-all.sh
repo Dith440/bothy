@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# CYBERDECK_RELEASE2A_LOOPBACK_V1
+# BOTHY_RELEASE2A_LOOPBACK_V1
 set -euo pipefail
-. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
+. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
 
-KIWIX_ROOT="$CYBERDECK_CONTENT/kiwix"
+KIWIX_ROOT="$BOTHY_CONTENT/kiwix"
 PORT="8080"
 ADDRESS="127.0.0.1"
 URL_ROOT="/kiwix-native"

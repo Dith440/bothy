@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck browser terminal backend.
+"""Bothy browser terminal backend.
 
 Standard-library-only HTTP/WebSocket server. The physical Raspberry Pi browser
 can receive a local-only automatic session, while optional remote access still
@@ -35,11 +35,11 @@ from pathlib import Path
 from typing import Any
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.0.3"
-DEFAULT_CONFIG = "/etc/cyberdeck-terminal.json"
+DEFAULT_CONFIG = "/etc/bothy-terminal.json"
 COOKIE_NAME = "cd_terminal_session"
 MAX_BODY = 16 * 1024
 MAX_FRAME = 128 * 1024
@@ -51,7 +51,7 @@ class ConfigError(RuntimeError):
 
 @dataclass(frozen=True)
 class Config:
-    user: str = cyberdeck_conf.USER
+    user: str = bothy_conf.USER
     host: str = "127.0.0.1"
     port: int = 8107
     allow_remote: bool = False
@@ -59,7 +59,7 @@ class Config:
     idle_timeout: int = 1800
     absolute_timeout: int = 28800
     max_shells: int = 2
-    pam_service: str = "cyberdeck-terminal"
+    pam_service: str = "bothy-terminal"
 
     @classmethod
     def load(cls, path: str) -> "Config":
@@ -386,7 +386,7 @@ def spawn_shell(session: Session, rows: int, cols: int) -> tuple[int, int]:
                 "TERM": "xterm-256color",
                 "COLORTERM": "truecolor",
                 "LANG": os.environ.get("LANG", "C.UTF-8"),
-                "CYBERDECK_TERMINAL": "1",
+                "BOTHY_TERMINAL": "1",
             }
             runtime_dir = f"/run/user/{account.pw_uid}"
             if os.path.isdir(runtime_dir):
@@ -399,7 +399,7 @@ def spawn_shell(session: Session, rows: int, cols: int) -> tuple[int, int]:
                 os.execve(shell, ["-bash"], env)
             os.execve(shell, ["-" + os.path.basename(shell)], env)
         except Exception as exc:
-            os.write(2, f"Cyberdeck terminal could not start the shell: {exc}\r\n".encode())
+            os.write(2, f"Bothy terminal could not start the shell: {exc}\r\n".encode())
             os._exit(126)
     set_window_size(fd, rows, cols)
     os.set_blocking(fd, False)
@@ -491,7 +491,7 @@ class TerminalHTTPServer(http.server.ThreadingHTTPServer):
 class Handler(http.server.BaseHTTPRequestHandler):
     server: TerminalHTTPServer
     protocol_version = "HTTP/1.1"
-    server_version = "CyberdeckTerminal/1"
+    server_version = "BothyTerminal/1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print(f"{self.address_string()} - {fmt % args}", flush=True)
@@ -561,7 +561,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urllib.parse.urlsplit(self.path).path.rstrip("/") or "/"
         if path == "/health":
-            self.send_json({"ok": True, "version": VERSION, "service": "cyberdeck-terminal"})
+            self.send_json({"ok": True, "version": VERSION, "service": "bothy-terminal"})
             return
         if path == "/status":
             session = self.current_session()
@@ -779,7 +779,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             pass
             now = time.monotonic()
             if now - last_ping > 30:
-                sock.sendall(encode_ws_frame(b"cyberdeck", opcode=0x9))
+                sock.sendall(encode_ws_frame(b"bothy", opcode=0x9))
                 last_ping = now
 
 
@@ -810,8 +810,8 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cyberdeck browser terminal backend")
-    parser.add_argument("--config", default=os.environ.get("CYBERDECK_TERMINAL_CONFIG", DEFAULT_CONFIG))
+    parser = argparse.ArgumentParser(description="Bothy browser terminal backend")
+    parser.add_argument("--config", default=os.environ.get("BOTHY_TERMINAL_CONFIG", DEFAULT_CONFIG))
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     parser.add_argument("--self-test", action="store_true")
@@ -836,7 +836,7 @@ def main(argv: list[str] | None = None) -> int:
             pam_service=config.pam_service,
         )
     server = TerminalHTTPServer((config.host, config.port), Handler, config)
-    print(f"Cyberdeck Terminal {VERSION} listening on http://{config.host}:{config.port}", flush=True)
+    print(f"Bothy Terminal {VERSION} listening on http://{config.host}:{config.port}", flush=True)
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

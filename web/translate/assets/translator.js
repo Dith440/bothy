@@ -1,15 +1,15 @@
-// CYBERDECK_RELEASE2A_SAME_ORIGIN_V1
-// CYBERDECK_RELEASE4B_TRANSLATOR_RELIABILITY_V1
-/* CYBERDECK_TRANSLATOR_OFFLINE_V2 */
+// BOTHY_RELEASE2A_SAME_ORIGIN_V1
+// BOTHY_RELEASE4B_TRANSLATOR_RELIABILITY_V1
+/* BOTHY_TRANSLATOR_OFFLINE_V2 */
 (() => {
   'use strict';
 
   const API = '/api/translate';
-  const LANG_KEY = 'cyberdeck.lang';
-  const SOURCE_KEY = 'cyberdeck.translator.source.v2';
-  const TARGET_KEY = 'cyberdeck.translator.target.v2';
-  const HISTORY_KEY = 'cyberdeck.translator.history.v3';
-  const LEGACY_HISTORY_KEY = 'cyberdeck.translator.history.v2';
+  const LANG_KEY = 'bothy.lang';
+  const SOURCE_KEY = 'bothy.translator.source.v2';
+  const TARGET_KEY = 'bothy.translator.target.v2';
+  const HISTORY_KEY = 'bothy.translator.history.v3';
+  const LEGACY_HISTORY_KEY = 'bothy.translator.history.v2';
   const HISTORY_SCHEMA = 3;
   const MAX_HISTORY = 50;
 
@@ -30,7 +30,7 @@
   const UI = {
     en: {
       kicker:'OFFLINE LANGUAGE CONSOLE', noOllama:'NO OLLAMA', languageBadge:'TOP 10 + GERMAN',
-      title:'Translate', subtitle:'Offline phrases and text translation. Everything stays on your Cyberdeck.',
+      title:'Translate', subtitle:'Offline phrases and text translation. Everything stays on your Bothy.',
       startTranslate:'Start translating', managePacks:'Language packs', engineKicker:'LOCAL ENGINE', engineTitle:'Translation readiness',
       checking:'Checking', readyStatus:'Ready', limitedStatus:'Phrasebook only', offlineStatus:'Service offline', busyStatus:'Translating',
       serviceLabel:'Service', engineLabel:'Engine', packsLabel:'Directions', warmLabel:'In memory', phrasesLabel:'Phrasebook', privacyLabel:'Privacy', privacyValue:'Local only',
@@ -45,7 +45,7 @@
       historyKicker:'LOCAL SESSION', historyTitle:'Recent translations', exportHistory:'Export', clearHistory:'Clear history', historyEmpty:'No translations stored yet.', historyScope:'Stored only in this browser profile. Translation text is not saved by the server.',
       packsKicker:'OFFLINE LANGUAGE PACKS', packsTitle:'Language packs', packsText:'English acts as the hub. Direct pairs are used when available; otherwise the route is shown as “via English”.',
       viewPackStatus:'View pack status', warningTitle:'Translation can be wrong.', warningText:'For emergencies, medication, consent, legal decisions or other critical information, use a qualified interpreter whenever possible and confirm meaning with the other person. Fixed phrases are not medical instructions.',
-      footerLeft:'CYBERDECK TRANSLATOR · OFFLINE NMT + FIXED PHRASES', footerRight:'No Ollama · No cloud API · Local browser history',
+      footerLeft:'BOTHY TRANSLATOR · OFFLINE NMT + FIXED PHRASES', footerRight:'No Ollama · No cloud API · Local browser history',
       presentationTitle:'Show this translation', reply:'Reply / reverse', packDialogKicker:'MODEL STORAGE', packDialogTitle:'Offline language packs',
       packDialogIntro:'Free text uses small Argos-compatible translation packages. Install both directions for each language you need.', corePack:'CORE PACK', allPacks:'ALL LANGUAGES', allDirections:'20 English-hub directions',
       offlineInstallTitle:'Install a downloaded package', copyCommand:'Copy command', commandHint:'Tap any command card to copy it.', done:'Done',
@@ -60,7 +60,7 @@
     },
     de: {
       kicker:'OFFLINE-SPRACHKONSOLE', noOllama:'OHNE OLLAMA', languageBadge:'TOP 10 + DEUTSCH',
-      title:'Übersetzen', subtitle:'Phrasen und Texte offline übersetzen. Alles bleibt auf deinem Cyberdeck.',
+      title:'Übersetzen', subtitle:'Phrasen und Texte offline übersetzen. Alles bleibt auf deinem Bothy.',
       startTranslate:'Übersetzen', managePacks:'Sprachpakete', engineKicker:'LOKALE ENGINE', engineTitle:'Übersetzungsbereitschaft',
       checking:'Prüfe', readyStatus:'Bereit', limitedStatus:'Nur Phrasen', offlineStatus:'Dienst offline', busyStatus:'Übersetzt',
       serviceLabel:'Dienst', engineLabel:'Engine', packsLabel:'Richtungen', warmLabel:'Im Speicher', phrasesLabel:'Phrasenbuch', privacyLabel:'Datenschutz', privacyValue:'Nur lokal',
@@ -75,7 +75,7 @@
       historyKicker:'LOKALE SITZUNG', historyTitle:'Letzte Übersetzungen', exportHistory:'Exportieren', clearHistory:'Verlauf leeren', historyEmpty:'Noch keine Übersetzungen gespeichert.', historyScope:'Nur in diesem Browserprofil gespeichert. Der Server speichert keine Übersetzungstexte.',
       packsKicker:'OFFLINE-SPRACHPAKETE', packsTitle:'Sprachpakete', packsText:'Englisch dient als Drehkreuz. Direkte Paare werden bevorzugt; andernfalls wird die Route „über Englisch“ angezeigt.',
       viewPackStatus:'Paketstatus öffnen', warningTitle:'Übersetzungen können falsch sein.', warningText:'Bei Notfällen, Medikamenten, Einwilligungen, rechtlichen Entscheidungen oder anderen kritischen Informationen möglichst qualifizierte Dolmetscher einsetzen und die Bedeutung mit der anderen Person bestätigen. Feste Phrasen sind keine medizinischen Anweisungen.',
-      footerLeft:'CYBERDECK TRANSLATOR · OFFLINE-NMT + FESTE PHRASEN', footerRight:'Kein Ollama · Keine Cloud-API · Lokaler Browserverlauf',
+      footerLeft:'BOTHY TRANSLATOR · OFFLINE-NMT + FESTE PHRASEN', footerRight:'Kein Ollama · Keine Cloud-API · Lokaler Browserverlauf',
       presentationTitle:'Diese Übersetzung zeigen', reply:'Antwort / umkehren', packDialogKicker:'MODELLSPEICHER', packDialogTitle:'Offline-Sprachpakete',
       packDialogIntro:'Freitext verwendet kleine Argos-kompatible Übersetzungspakete. Für jede benötigte Sprache beide Richtungen installieren.', corePack:'KERNPAKET', allPacks:'ALLE SPRACHEN', allDirections:'20 Englisch-Hub-Richtungen',
       offlineInstallTitle:'Heruntergeladenes Paket installieren', copyCommand:'Befehl kopieren', commandHint:'Befehlskarte antippen, um sie zu kopieren.', done:'Fertig',
@@ -147,7 +147,7 @@
     localStorage.setItem(LANG_KEY, state.uiLang);
     applyUi();
   }
-  window.cyberdeckSetLanguage = setUiLanguage;
+  window.bothySetLanguage = setUiLanguage;
 
   function renderLanguageOptions() {
     const savedSource = el.sourceLang.value || localStorage.getItem(SOURCE_KEY) || 'auto';
@@ -311,9 +311,9 @@
   }
   function addHistory(item){if(!item.output)return;const items=readHistory().filter(old=>!(old.input===item.input&&old.target===item.target));items.unshift(item);saveHistory(items);renderHistory();}
   function exportHistory(){
-    const payload={format:'cyberdeck-translator-history',schema:HISTORY_SCHEMA,exported_at:new Date().toISOString(),entries:readHistory()};
+    const payload={format:'bothy-translator-history',schema:HISTORY_SCHEMA,exported_at:new Date().toISOString(),entries:readHistory()};
     const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');link.href=url;link.download=`cyberdeck-translator-history-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('historyExported'));
+    const link=document.createElement('a');link.href=url;link.download=`bothy-translator-history-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t('historyExported'));
   }
   function renderHistory(){
     const items=readHistory(); el.historyList.textContent=''; el.historyEmpty.hidden=items.length>0;
@@ -423,7 +423,7 @@
   function openPackModal(){renderPackTable();el.packModal.hidden=false;el.packModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
   function closePackModal(){el.packModal.hidden=true;el.packModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 
-  async function releaseMemory(){try{if(!window.CyberdeckProtectedAPI)throw new Error('Protected controls are unavailable. Reload the page.');await window.CyberdeckProtectedAPI.request('/translator/worker/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});toast(t('memoryReleased'));await refreshStatus(true);}catch(error){toast(error&&error.authenticationRequired?window.CyberdeckProtectedAPI.authMessage():error.message);}}
+  async function releaseMemory(){try{if(!window.BothyProtectedAPI)throw new Error('Protected controls are unavailable. Reload the page.');await window.BothyProtectedAPI.request('/translator/worker/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});toast(t('memoryReleased'));await refreshStatus(true);}catch(error){toast(error&&error.authenticationRequired?window.BothyProtectedAPI.authMessage():error.message);}}
 
   function bindEvents(){
     el.sourceText.addEventListener('input',updateCounter);

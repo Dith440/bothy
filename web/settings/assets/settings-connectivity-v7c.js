@@ -1,12 +1,12 @@
-/* CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1 */
-/* CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1
-   CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1
-   Protected same-origin Wi-Fi and Bluetooth manager for Cyberdeck Settings. */
+/* BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1 */
+/* BOTHY_RELEASE7C_CONNECTIVITY_MANAGER_V1
+   BOTHY_RELEASE7D_FIELD_HOTSPOT_V1
+   Protected same-origin Wi-Fi and Bluetooth manager for Bothy Settings. */
 (() => {
   'use strict';
 
-  if (window.__CYBERDECK_SETTINGS_CONNECTIVITY_V7C__) return;
-  window.__CYBERDECK_SETTINGS_CONNECTIVITY_V7C__ = true;
+  if (window.__BOTHY_SETTINGS_CONNECTIVITY_V7C__) return;
+  window.__BOTHY_SETTINGS_CONNECTIVITY_V7C__ = true;
 
   const API = '/api/settings';
   const $ = id => document.getElementById(id);
@@ -18,7 +18,7 @@
   const COPY = {
     en: {
       manage: 'Manage', close: 'Close', wifi: 'Wi-Fi', bluetooth: 'Bluetooth',
-      title: 'Wi-Fi + Bluetooth', subtitle: 'Connect the Cyberdeck to local networks and nearby devices.',
+      title: 'Wi-Fi + Bluetooth', subtitle: 'Connect the Bothy to local networks and nearby devices.',
       ready: 'Ready.', loading: 'Loading connectivity…', working: 'Working…',
       scanWifi: 'Scan networks', scanBt: 'Scan for 10 seconds', refresh: 'Refresh devices',
       turnWifiOn: 'Turn Wi-Fi on', turnBtOn: 'Turn Bluetooth on', disconnect: 'Disconnect',
@@ -32,7 +32,7 @@
       passwordRequired: 'Password', current: 'Current', unavailable: 'Unavailable', missing: 'Not detected',
       radioOn: 'On', radioOff: 'Off', hardBlocked: 'Hardware blocked', notConnected: 'Not connected',
       scanComplete: 'Scan complete.', statusUpdated: 'Connectivity status updated.',
-      wifiDisconnectConfirm: 'Disconnect Wi-Fi? If this browser is using Wi-Fi, the Settings page may lose contact with the Cyberdeck.',
+      wifiDisconnectConfirm: 'Disconnect Wi-Fi? If this browser is using Wi-Fi, the Settings page may lose contact with the Bothy.',
       wifiForgetConfirm: 'Forget this saved Wi-Fi profile? You will need its password to connect again.',
       btDisconnectConfirm: 'Disconnect this Bluetooth device?', btRemoveConfirm: 'Remove this paired Bluetooth device?',
       unlockFirst: 'Unlock Settings before managing connectivity.', invalidSsid: 'Enter a Wi-Fi network name.',
@@ -42,7 +42,7 @@
       wifiFormHint: 'The password is sent only to the local Settings helper for this connection attempt. It is not written to the Settings log.',
       noIpv4: 'no IPv4', serviceInactive: 'Bluetooth service/controller unavailable', powered: 'powered', discovering: 'scanning', idle: 'idle',
       paired: 'paired', trusted: 'trusted', signal: 'signal', channel: 'channel',
-      networkMayHaveChanged: 'The Wi-Fi command was sent. If this browser disconnected, reconnect to the Cyberdeck on its new address.',
+      networkMayHaveChanged: 'The Wi-Fi command was sent. If this browser disconnected, reconnect to the Bothy on its new address.',
       hotspotConfigure: 'Start / configure', hotspotStop: 'Stop hotspot', hotspotRestore: 'Restore previous Wi-Fi', hotspotRefresh: 'Refresh status', hotspotQr: 'Phone QR',
       hotspotStart: 'Start field hotspot', hotspotGenerate: 'Generate', hotspotActive: 'active', hotspotStopped: 'stopped',
       hotspotNoClients: 'No clients have been seen yet.', hotspotConfirmStart: 'Start the field hotspot? The current Wi-Fi connection and this browser session may disconnect.',
@@ -54,7 +54,7 @@
     },
     de: {
       manage: 'Verwalten', close: 'Schließen', wifi: 'WLAN', bluetooth: 'Bluetooth',
-      title: 'WLAN + Bluetooth', subtitle: 'Cyberdeck mit lokalen Netzwerken und Geräten verbinden.',
+      title: 'WLAN + Bluetooth', subtitle: 'Bothy mit lokalen Netzwerken und Geräten verbinden.',
       ready: 'Bereit.', loading: 'Verbindungen werden geladen…', working: 'Wird ausgeführt…',
       scanWifi: 'Netze suchen', scanBt: '10 Sekunden suchen', refresh: 'Geräte aktualisieren',
       turnWifiOn: 'WLAN einschalten', turnBtOn: 'Bluetooth einschalten', disconnect: 'Trennen',
@@ -68,7 +68,7 @@
       passwordRequired: 'Passwort', current: 'Aktuell', unavailable: 'Nicht verfügbar', missing: 'Nicht erkannt',
       radioOn: 'Ein', radioOff: 'Aus', hardBlocked: 'Hardware-gesperrt', notConnected: 'Nicht verbunden',
       scanComplete: 'Suche abgeschlossen.', statusUpdated: 'Verbindungsstatus aktualisiert.',
-      wifiDisconnectConfirm: 'WLAN trennen? Wenn dieser Browser WLAN verwendet, kann die Verbindung zum Cyberdeck abbrechen.',
+      wifiDisconnectConfirm: 'WLAN trennen? Wenn dieser Browser WLAN verwendet, kann die Verbindung zum Bothy abbrechen.',
       wifiForgetConfirm: 'Dieses WLAN-Profil vergessen? Für die nächste Verbindung wird das Passwort erneut benötigt.',
       btDisconnectConfirm: 'Dieses Bluetooth-Gerät trennen?', btRemoveConfirm: 'Dieses gekoppelte Bluetooth-Gerät entfernen?',
       unlockFirst: 'Einstellungen entsperren, bevor Verbindungen verwaltet werden.', invalidSsid: 'Einen WLAN-Netzwerknamen eingeben.',
@@ -78,7 +78,7 @@
       wifiFormHint: 'Das Passwort wird nur für diesen Verbindungsversuch an den lokalen Settings-Helfer gesendet und nicht in das Settings-Protokoll geschrieben.',
       noIpv4: 'keine IPv4', serviceInactive: 'Bluetooth-Dienst/Controller nicht verfügbar', powered: 'eingeschaltet', discovering: 'Suche läuft', idle: 'bereit',
       paired: 'gekoppelt', trusted: 'vertraut', signal: 'Signal', channel: 'Kanal',
-      networkMayHaveChanged: 'Der WLAN-Befehl wurde gesendet. Falls der Browser getrennt wurde, das Cyberdeck unter seiner neuen Adresse erneut öffnen.',
+      networkMayHaveChanged: 'Der WLAN-Befehl wurde gesendet. Falls der Browser getrennt wurde, das Bothy unter seiner neuen Adresse erneut öffnen.',
       hotspotConfigure: 'Starten / einrichten', hotspotStop: 'Hotspot stoppen', hotspotRestore: 'Vorheriges WLAN wiederherstellen', hotspotRefresh: 'Status aktualisieren', hotspotQr: 'Telefon-QR',
       hotspotStart: 'Feld-Hotspot starten', hotspotGenerate: 'Erzeugen', hotspotActive: 'aktiv', hotspotStopped: 'gestoppt',
       hotspotNoClients: 'Noch keine Clients erkannt.', hotspotConfirmStart: 'Feld-Hotspot starten? Die aktuelle WLAN-Verbindung und diese Browsersitzung können getrennt werden.',
@@ -105,7 +105,7 @@
 
   function language() {
     try {
-      const stored = localStorage.getItem('cyberdeck.lang');
+      const stored = localStorage.getItem('bothy.lang');
       return String(stored || document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
     } catch (_) {
       return 'en';
@@ -156,7 +156,7 @@
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) await authStatus();
     const headers = new Headers(options.headers || {});
     headers.set('Accept', 'application/json');
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) headers.set('X-Cyberdeck-CSRF', state.csrf);
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) headers.set('X-Bothy-CSRF', state.csrf);
     let response;
     try {
       response = await fetch(`${API}${path}`, {
@@ -167,7 +167,7 @@
         cache: 'no-store'
       });
     } catch (cause) {
-      const error = new Error('The Cyberdeck connection changed before the browser received a reply.');
+      const error = new Error('The Bothy connection changed before the browser received a reply.');
       error.status = 0;
       error.cause = cause;
       throw error;
@@ -380,7 +380,7 @@
       </article>`).join('') : `<div class="settings-connectivity-empty-v7c">${escapeHtml(t('hotspotNoClients'))}</div>`;
     }
     const hotspotName = $('wifiHotspotName');
-    if (hotspotName && !hotspotName.value) hotspotName.value = hotspot.ssid || hotspot.suggested_ssid || 'CYBERDECK-PI';
+    if (hotspotName && !hotspotName.value) hotspotName.value = hotspot.ssid || hotspot.suggested_ssid || 'BOTHY-PI';
     const bandSelect = $('wifiHotspotBandSelect');
     if (bandSelect && !bandSelect.dataset.userChanged) bandSelect.value = hotspot.band === 'a' ? 'a' : 'bg';
 
@@ -662,7 +662,7 @@
     const form = $('wifiHotspotForm');
     if (!form) return;
     const hotspot = state.hotspot || {};
-    $('wifiHotspotName').value = hotspot.ssid || hotspot.suggested_ssid || 'CYBERDECK-PI';
+    $('wifiHotspotName').value = hotspot.ssid || hotspot.suggested_ssid || 'BOTHY-PI';
     $('wifiHotspotBandSelect').value = hotspot.band === 'a' ? 'a' : 'bg';
     $('wifiHotspotPassword').value = '';
     $('wifiHotspotPassword').type = 'password';
@@ -841,7 +841,7 @@
       }
     });
 
-    window.addEventListener('cyberdeckLanguageChanged', updateCopy);
+    window.addEventListener('bothyLanguageChanged', updateCopy);
     document.addEventListener('click', event => {
       if (event.target.closest('.cf-lang [data-lang]')) setTimeout(updateCopy, 0);
     });

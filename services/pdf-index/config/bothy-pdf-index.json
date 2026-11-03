@@ -1,0 +1,30 @@
+{
+  "roots": [
+    "@BOTHY_CONTENT@",
+    "@BOTHY_HOME@/Documents",
+    "/var/www/html/medical/docs",
+    "/var/www/html/knowledge/sources"
+  ],
+  "exclude_prefixes": [
+    "@BOTHY_CONTENT@/backups",
+    "@BOTHY_CONTENT@/kiwix",
+    "@BOTHY_CONTENT@/maps",
+    "@BOTHY_CONTENT@/media",
+    "@BOTHY_CONTENT@/bothy-transfer",
+    "@BOTHY_CONTENT@/bothy-imports",
+    "@BOTHY_CONTENT@/knowledge/media",
+    "@BOTHY_CONTENT@/vault",
+    "/var/lib/bothy-vault"
+  ],
+  "exclude_names": [
+    ".Trash-1000",
+    ".Trashes",
+    "lost+found",
+    "node_modules",
+    "__pycache__"
+  ],
+  "max_file_bytes": 1073741824,
+  "chunk_chars": 1600,
+  "chunk_overlap": 240,
+  "extract_timeout_seconds": 900
+}

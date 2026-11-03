@@ -1,0 +1,14 @@
+# BOTHY_BOOT_OPTIMIZER_V3
+# Starts the existing Kiwix service after Chromium has had an uncontended cold-start window.
+[Unit]
+Description=Delayed Bothy Kiwix library startup
+Documentation=man:systemd.timer(5)
+
+[Timer]
+OnBootSec=20s
+AccuracySec=1s
+RandomizedDelaySec=0
+Unit=kiwix-medical.service
+
+[Install]
+WantedBy=timers.target

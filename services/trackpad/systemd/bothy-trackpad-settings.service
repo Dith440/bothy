@@ -1,0 +1,23 @@
+[Unit]
+Description=Bothy IQS550 trackpad settings helper
+After=local-fs.target
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+Environment=HOME=@BOTHY_HOME@
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy-trackpad-settings/server.py --config @BOTHY_HOME@/.config/labwc/rc.xml --state @BOTHY_HOME@/.local/state/bothy-trackpad-settings/original-profile.json --bind 127.0.0.1 --port 8788
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=-@BOTHY_HOME@/.config/labwc -@BOTHY_HOME@/.local/state/bothy-trackpad-settings
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

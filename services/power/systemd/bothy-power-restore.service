@@ -1,0 +1,15 @@
+# BOTHY_SETTINGS_CONTROL_PLANE_V2
+[Unit]
+Description=Restore the saved Bothy power profile after boot
+After=local-fs.target network.target bothy-settings-api.service
+Wants=bothy-settings-api.service
+ConditionPathExists=/usr/local/bin/bothy-power
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bothy-power restore
+TimeoutStartSec=300
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

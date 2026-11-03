@@ -1,6 +1,6 @@
-// CYBERDECK_RELEASE2A_SAME_ORIGIN_V1
-// CYBERDECK_MESH_HIDE_POSITION_APP_V6
-// CYBERDECK_MESH_REFINE_V4
+// BOTHY_RELEASE2A_SAME_ORIGIN_V1
+// BOTHY_MESH_HIDE_POSITION_APP_V6
+// BOTHY_MESH_REFINE_V4
 (() => {
   const API = '/api/mesh';
   const $ = id => document.getElementById(id);
@@ -27,7 +27,7 @@
   let lastStatus = {};
   let lastRenderedCount = 0;
 
-  function lang(){ return localStorage.getItem('cyberdeck.lang') || 'en'; }
+  function lang(){ return localStorage.getItem('bothy.lang') || 'en'; }
   function t(key){ return (i18n[lang()] && i18n[lang()][key]) || i18n.en[key] || key; }
   function localTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
   function ago(ts){ if(!ts)return'--'; const d=Math.max(0,Date.now()/1000-ts); if(d<3)return'now'; if(d<60)return Math.round(d)+'s'; if(d<3600)return Math.round(d/60)+'m'; return Math.round(d/3600)+'h'; }
@@ -106,8 +106,8 @@
     const text=$('messageText').value.trim();
     if(!text){ toast('No message text','warn'); log('no message text'); return; }
     const body={destination:$('dest').value || 'all', channel:parseInt($('channel').value||'0',10), text};
-    if(!window.CyberdeckProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
-    const out=await window.CyberdeckProtectedAPI.request('/mesh/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
+    const out=await window.BothyProtectedAPI.request('/mesh/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     $('messageText').value='';
     log('sent to '+nodeLabel(body.destination)+': '+text);
     await refreshAll();
@@ -124,10 +124,10 @@
   $('nodesBtn').addEventListener('click',()=>feedback($('nodesBtn'), lang()==='de'?'Aktualisiere…':'Refreshing…', lang()==='de'?'Knoten aktualisiert':'Nodes updated', loadNodes));
   $('sendBtn').addEventListener('click',()=>feedback($('sendBtn'), lang()==='de'?'Sende…':'Sending…', lang()==='de'?'Gesendet':'Sent', sendMessage));
   $('clearBtn').addEventListener('click',()=>feedback($('clearBtn'), lang()==='de'?'Leere…':'Clearing…', lang()==='de'?'Geleert':'Cleared', async()=>{$('packetLog').textContent='Ready.';}));
-  $('reconnectBtn').addEventListener('click',()=>feedback($('reconnectBtn'), lang()==='de'?'Verbinde…':'Reconnecting…', lang()==='de'?'Reconnect gesendet':'Reconnect sent', async()=>{ if(!window.CyberdeckProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.'); await window.CyberdeckProtectedAPI.request('/mesh/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); setTimeout(()=>refreshAll().catch(()=>{}),1000); }));
+  $('reconnectBtn').addEventListener('click',()=>feedback($('reconnectBtn'), lang()==='de'?'Verbinde…':'Reconnecting…', lang()==='de'?'Reconnect gesendet':'Reconnect sent', async()=>{ if(!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.'); await window.BothyProtectedAPI.request('/mesh/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); setTimeout(()=>refreshAll().catch(()=>{}),1000); }));
   $('showSystemPackets').addEventListener('change',renderMessages);
-  window.addEventListener('storage', ev => { if(ev.key==='cyberdeck.lang') applyText(); });
-  window.addEventListener('cyberdeckStatus', ev => { /* final header temperature handled by shared final.js */ });
+  window.addEventListener('storage', ev => { if(ev.key==='bothy.lang') applyText(); });
+  window.addEventListener('bothyStatus', ev => { /* final header temperature handled by shared final.js */ });
 
   applyText();
   refreshAll().catch(e=>log('refresh error: '+e.message));

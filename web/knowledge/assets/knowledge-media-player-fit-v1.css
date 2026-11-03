@@ -1,9 +1,9 @@
-/* CYBERDECK_KNOWLEDGE_MEDIA_PLAYER_FIT_V1
-   Compact, header-safe Media player for the Cyberdeck 10.1-inch display.
+/* BOTHY_KNOWLEDGE_MEDIA_PLAYER_FIT_V1
+   Compact, header-safe Media player for the Bothy 10.1-inch display.
 */
 
 /*
- * Keep every Media dialog below the shared Cyberdeck header. The old dialog
+ * Keep every Media dialog below the shared Bothy header. The old dialog
  * was centered against the full viewport, so its upper edge could sit behind
  * the fixed header on short kiosk displays.
  */
@@ -20,9 +20,9 @@
  * icon-only control. Reset that treatment completely: otherwise it becomes a
  * narrow vertical pill on the left side of the screen.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-modal-backdrop,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-modal-backdrop[data-cd-ui-button],
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-modal-backdrop[data-cd-icon-only="1"]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-modal-backdrop,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-modal-backdrop[data-cd-ui-button],
+html[data-cd-ui="v2"] body.bothy-final .kh-media-modal-backdrop[data-cd-icon-only="1"]{
   appearance:none!important;
   position:absolute!important;
   inset:0!important;
@@ -52,10 +52,10 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-modal-backdrop[data-cd-icon
 /*
  * The global UI enhancer also marks the dialog itself as a dialog layer,
  * adding a second 18px overlay padding and blur. Remove that accidental shell
- * while retaining the normal Cyberdeck panel border.
+ * while retaining the normal Bothy panel border.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog[data-cd-ui-dialog-layer],
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog[data-cd-ui-dialog-layer="1"]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog[data-cd-ui-dialog-layer],
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog[data-cd-ui-dialog-layer="1"]{
   padding:0!important;
   background:var(--kh-panel)!important;
   background-image:none!important;
@@ -65,8 +65,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog[data-cd-ui-dialog-la
 }
 
 /* Player proportions: roomy on desktop, deliberately smaller on kiosk. */
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-dialog]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player[data-cd-ui-dialog]{
   width:min(960px,calc(100vw - 44px))!important;
   max-width:960px!important;
   max-height:calc(100vh - var(--cf-header-h,72px) - 26px)!important;
@@ -114,8 +114,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-di
   text-overflow:ellipsis;
   white-space:nowrap;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-icon-button,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-icon-button[data-cd-ui-button]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player .kh-icon-button,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player .kh-icon-button[data-cd-ui-button]{
   width:32px!important;
   min-width:32px!important;
   height:32px!important;
@@ -144,7 +144,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-icon-butt
   -webkit-box-orient:vertical;
   -webkit-line-clamp:1;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-media-action{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player .kh-media-action{
   min-height:33px!important;
   padding:0 10px!important;
   border-radius:9px!important;
@@ -155,8 +155,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-media-act
 
 /* Common 10-inch layouts: reduce width so the full dialog stays visible. */
 @media (max-width:1280px),(max-height:820px){
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player,
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-dialog]{
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player,
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player[data-cd-ui-dialog]{
     width:min(820px,calc(100vw - 38px))!important;
     max-width:820px!important;
   }
@@ -164,8 +164,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-media-act
 
 @media (max-height:700px){
   .kh-media-modal{padding:8px 10px 10px!important}
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player,
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-dialog]{
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player,
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player[data-cd-ui-dialog]{
     width:min(740px,calc(100vw - 28px))!important;
     max-width:740px!important;
     max-height:calc(100vh - var(--cf-header-h,72px) - 18px)!important;
@@ -178,8 +178,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-media-act
 }
 
 @media (max-height:620px){
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player,
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-dialog]{
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player,
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player[data-cd-ui-dialog]{
     width:min(680px,calc(100vw - 24px))!important;
     max-width:680px!important;
   }
@@ -190,8 +190,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player .kh-media-act
     inset:var(--cf-header-h,72px) 0 0!important;
     padding:8px!important;
   }
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player,
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-dialog-player[data-cd-ui-dialog]{
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player,
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-dialog-player[data-cd-ui-dialog]{
     width:100%!important;
     max-width:none!important;
     max-height:calc(100dvh - var(--cf-header-h,72px) - 16px)!important;

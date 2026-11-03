@@ -1,0 +1,46 @@
+# BOTHY_SETTINGS_CONTROL_PLANE_V2
+[Unit]
+Description=Bothy protected Settings API
+After=network.target bothy-settings-helper.socket
+Requires=bothy-settings-helper.socket
+
+[Service]
+Type=simple
+User=bothy-settings
+Group=bothy-settings
+Environment=PYTHONUNBUFFERED=1
+Environment=BOTHY_USER=@BOTHY_USER@
+Environment=BOTHY_HOME=@BOTHY_HOME@
+Environment=BOTHY_SETTINGS_HOST=127.0.0.1
+Environment=BOTHY_SETTINGS_PORT=8095
+Environment=BOTHY_SETTINGS_PROXY_MARKER=bothy-settings-v2
+ExecStart=/usr/bin/python3 /opt/bothy-settings/settings-api.py
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/bothy-settings
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryMax=256M
+TasksMax=64
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

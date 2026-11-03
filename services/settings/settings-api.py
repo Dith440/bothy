@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-# CYBERDECK_SETTINGS_CONTROL_PLANE_V2
-# CYBERDECK_RELEASE1_STABILIZATION_V1
-# CYBERDECK_RELEASE2A_API_ISOLATION_V1
-# CYBERDECK_RELEASE2A1_LAN_PIN_V1
-# CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1
-# CYBERDECK_RELEASE7A1_OPERATIONS_RADIO_FIX_V1
-# CYBERDECK_RELEASE7C_CONNECTIVITY_MANAGER_V1
-# CYBERDECK_RELEASE8A_RECOVERY_KIT_V1
-# CYBERDECK_RELEASE7D_FIELD_HOTSPOT_V1
-# CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1
-# CYBERDECK_BACKUP_CENTER_V1
-"""Cyberdeck Settings control API v2.
+# BOTHY_SETTINGS_CONTROL_PLANE_V2
+# BOTHY_RELEASE1_STABILIZATION_V1
+# BOTHY_RELEASE2A_API_ISOLATION_V1
+# BOTHY_RELEASE2A1_LAN_PIN_V1
+# BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1
+# BOTHY_RELEASE7A1_OPERATIONS_RADIO_FIX_V1
+# BOTHY_RELEASE7C_CONNECTIVITY_MANAGER_V1
+# BOTHY_RELEASE8A_RECOVERY_KIT_V1
+# BOTHY_RELEASE7D_FIELD_HOTSPOT_V1
+# BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1
+# BOTHY_BACKUP_CENTER_V1
+"""Bothy Settings control API v2.
 
 Security model:
 - listens on loopback only;
@@ -44,26 +44,26 @@ from typing import Any
 from urllib.parse import urlsplit
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 API_VERSION = "2.6.0"
-USER_NAME = cyberdeck_conf.USER
-USER_HOME = Path(os.environ.get("CYBERDECK_HOME", f"/home/{USER_NAME}"))
-CONFIG_JSON = Path(os.environ.get("CYBERDECK_KIOSK_CONFIG_JSON", str(USER_HOME / ".config/cyberdeck-kiosk/config.json")))
-LEGACY_CONFIG = Path(os.environ.get("CYBERDECK_KIOSK_CONFIG_LEGACY", str(USER_HOME / ".config/cyberdeck-kiosk/config")))
-KIOSK_PROFILE = USER_HOME / ".config/cyberdeck-kiosk/chromium-profile"
-STATE_PATH = Path(os.environ.get("CYBERDECK_SETTINGS_STATE", "/var/lib/cyberdeck-settings/state.json"))
-AUDIT_PATH = Path(os.environ.get("CYBERDECK_SETTINGS_AUDIT", "/var/lib/cyberdeck-settings/audit.jsonl"))
-AUDIT_KEY_PATH = Path(os.environ.get("CYBERDECK_SETTINGS_AUDIT_KEY", "/etc/cyberdeck-settings/audit.key"))
+USER_NAME = bothy_conf.USER
+USER_HOME = Path(os.environ.get("BOTHY_HOME", f"/home/{USER_NAME}"))
+CONFIG_JSON = Path(os.environ.get("BOTHY_KIOSK_CONFIG_JSON", str(USER_HOME / ".config/bothy-kiosk/config.json")))
+LEGACY_CONFIG = Path(os.environ.get("BOTHY_KIOSK_CONFIG_LEGACY", str(USER_HOME / ".config/bothy-kiosk/config")))
+KIOSK_PROFILE = USER_HOME / ".config/bothy-kiosk/chromium-profile"
+STATE_PATH = Path(os.environ.get("BOTHY_SETTINGS_STATE", "/var/lib/bothy-settings/state.json"))
+AUDIT_PATH = Path(os.environ.get("BOTHY_SETTINGS_AUDIT", "/var/lib/bothy-settings/audit.jsonl"))
+AUDIT_KEY_PATH = Path(os.environ.get("BOTHY_SETTINGS_AUDIT_KEY", "/etc/bothy-settings/audit.key"))
 AUDIT_MAX_RECORDS = 2000
-DIAGNOSTIC_ROOTS = (Path("/var/lib/cyberdeck-settings/diagnostics"), Path("/var/backups/cyberdeck-diagnostics"))
-SECURITY_PATH = Path(os.environ.get("CYBERDECK_SETTINGS_SECURITY", "/etc/cyberdeck-settings/security.json"))
-HELPER_SOCKET = os.environ.get("CYBERDECK_SETTINGS_HELPER_SOCKET", "/run/cyberdeck-settings-helper.sock")
-POWER_TOOL = os.environ.get("CYBERDECK_POWER_TOOL", "/usr/local/bin/cyberdeck-power")
-BACKUP_TOOL = os.environ.get("CYBERDECK_BACKUP_TOOL", "/usr/local/bin/cyberdeck-backup")
-PROXY_MARKER = os.environ.get("CYBERDECK_SETTINGS_PROXY_MARKER", "cyberdeck-settings-v2")
-SESSION_COOKIE = "cyberdeck_settings_session"
+DIAGNOSTIC_ROOTS = (Path("/var/lib/bothy-settings/diagnostics"), Path("/var/backups/bothy-diagnostics"))
+SECURITY_PATH = Path(os.environ.get("BOTHY_SETTINGS_SECURITY", "/etc/bothy-settings/security.json"))
+HELPER_SOCKET = os.environ.get("BOTHY_SETTINGS_HELPER_SOCKET", "/run/bothy-settings-helper.sock")
+POWER_TOOL = os.environ.get("BOTHY_POWER_TOOL", "/usr/local/bin/bothy-power")
+BACKUP_TOOL = os.environ.get("BOTHY_BACKUP_TOOL", "/usr/local/bin/bothy-backup")
+PROXY_MARKER = os.environ.get("BOTHY_SETTINGS_PROXY_MARKER", "bothy-settings-v2")
+SESSION_COOKIE = "bothy_settings_session"
 SESSION_PATH = "/api/settings/"
 MAX_BODY = 64 * 1024
 PIN_PATTERN = re.compile(r"^[0-9]{4,16}$")
@@ -93,18 +93,18 @@ POWER_MODES = {"full", "balanced", "cool", "mesh", "maps", "ai-on", "ai-off"}
 
 SERVICE_CATALOG: tuple[dict[str, Any], ...] = (
     {"key": "nginx", "unit": "nginx.service", "label": "Nginx web", "description": "Dashboard web server", "manageable": False, "critical": True},
-    {"key": "cyberdeck-settings-api", "unit": "cyberdeck-settings-api.service", "label": "Settings API", "description": "This protected control service", "manageable": False, "critical": True},
-    {"key": "cyberdeck-api-gateway", "unit": "cyberdeck-api-gateway.service", "label": "API gateway", "description": "Authenticated same-origin application action gateway", "manageable": False, "critical": True},
-    {"key": "cyberdeck-status-api", "unit": "cyberdeck-status-api.service", "label": "Status API", "description": "Header temperature and system status", "manageable": True, "critical": False},
+    {"key": "bothy-settings-api", "unit": "bothy-settings-api.service", "label": "Settings API", "description": "This protected control service", "manageable": False, "critical": True},
+    {"key": "bothy-api-gateway", "unit": "bothy-api-gateway.service", "label": "API gateway", "description": "Authenticated same-origin application action gateway", "manageable": False, "critical": True},
+    {"key": "bothy-status-api", "unit": "bothy-status-api.service", "label": "Status API", "description": "Header temperature and system status", "manageable": True, "critical": False},
     {"key": "kiwix-medical", "unit": "kiwix-medical.service", "label": "Kiwix library", "description": "Offline ZIM library", "manageable": True, "critical": False},
-    {"key": "cyberdeck-kiwix-delayed-start", "unit": "cyberdeck-kiwix-delayed-start.timer", "label": "Kiwix delayed start", "description": "Boot timer that starts Kiwix after the kiosk", "manageable": False, "critical": False},
+    {"key": "bothy-kiwix-delayed-start", "unit": "bothy-kiwix-delayed-start.timer", "label": "Kiwix delayed start", "description": "Boot timer that starts Kiwix after the kiosk", "manageable": False, "critical": False},
     {"key": "ollama", "unit": "ollama.service", "label": "Ollama AI", "description": "Local language-model runtime", "manageable": True, "critical": False},
     {"key": "askzim-web", "unit": "askzim-web.service", "label": "Ask AI web", "description": "Offline retrieval and answer interface", "manageable": True, "critical": False},
-    {"key": "cyberdeck-meshtastic-demo", "unit": "cyberdeck-meshtastic-demo.service", "label": "Mesh bridge", "description": "Meshtastic messaging bridge", "manageable": True, "critical": False},
-    {"key": "cyberdeck-mesh-settings", "unit": "cyberdeck-mesh-settings.service", "label": "Mesh settings", "description": "Meshtastic radio configuration API", "manageable": True, "critical": False},
-    {"key": "cyberdeck-media-api", "unit": "cyberdeck-media-api.service", "label": "Media library", "description": "Local media index and playback API", "manageable": True, "critical": False},
-    {"key": "cyberdeck-translator-api", "unit": "cyberdeck-translator-api.service", "label": "Translator", "description": "Local free-text translation API", "manageable": True, "critical": False},
-    {"key": "cyberdeck-vault", "unit": "cyberdeck-vault.socket", "label": "Secure Vault", "description": "Loopback-only encrypted Vault socket", "manageable": True, "critical": False},
+    {"key": "bothy-meshtastic-demo", "unit": "bothy-meshtastic-demo.service", "label": "Mesh bridge", "description": "Meshtastic messaging bridge", "manageable": True, "critical": False},
+    {"key": "bothy-mesh-settings", "unit": "bothy-mesh-settings.service", "label": "Mesh settings", "description": "Meshtastic radio configuration API", "manageable": True, "critical": False},
+    {"key": "bothy-media-api", "unit": "bothy-media-api.service", "label": "Media library", "description": "Local media index and playback API", "manageable": True, "critical": False},
+    {"key": "bothy-translator-api", "unit": "bothy-translator-api.service", "label": "Translator", "description": "Local free-text translation API", "manageable": True, "critical": False},
+    {"key": "bothy-vault", "unit": "bothy-vault.socket", "label": "Secure Vault", "description": "Loopback-only encrypted Vault socket", "manageable": True, "critical": False},
 )
 SERVICE_BY_KEY = {item["key"]: item for item in SERVICE_CATALOG}
 
@@ -222,7 +222,7 @@ def cpu_info() -> dict[str, Any]:
     }
 
 
-def disk_info(path: str = cyberdeck_conf.CONTENT) -> dict[str, Any]:
+def disk_info(path: str = bothy_conf.CONTENT) -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(path)
         percent = round(usage.used / usage.total * 100) if usage.total else 0
@@ -381,9 +381,9 @@ def safe_legacy_config() -> tuple[str, str]:
                 continue
             key = key.strip()
             value = value.strip().strip('"\'')
-            if key == "CYBERDECK_KIOSK_URL":
+            if key == "BOTHY_KIOSK_URL":
                 url = value
-            elif key == "CYBERDECK_KIOSK_ZOOM":
+            elif key == "BOTHY_KIOSK_ZOOM":
                 zoom = value
     except OSError:
         pass
@@ -525,7 +525,7 @@ def status_payload() -> dict[str, Any]:
         "temp_display": f"{temperature:.1f}°C" if isinstance(temperature, (int, float)) else "--.-°C",
         "throttle_short": throttle(),
         "cpu": cpu_info(),
-        "data_disk": disk_info(cyberdeck_conf.CONTENT),
+        "data_disk": disk_info(bothy_conf.CONTENT),
         "services": services,
         "service_catalog": service_values,
         "radios": rfkill_status(),
@@ -843,13 +843,13 @@ class SettingsServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "CyberdeckSettings/2"
+    server_version = "BothySettings/2"
 
     def log_message(self, fmt: str, *args: object) -> None:
         return
 
     def client_ip(self) -> str:
-        value = self.headers.get("X-Cyberdeck-Client-IP", "").strip()
+        value = self.headers.get("X-Bothy-Client-IP", "").strip()
         return value or self.client_address[0]
 
     def is_local_client(self) -> bool:
@@ -861,7 +861,7 @@ class Handler(BaseHTTPRequestHandler):
     def proxy_ok(self) -> bool:
         peer = self.client_address[0]
         peer_local = peer == "::1" or peer.startswith("127.")
-        return peer_local and hmac.compare_digest(self.headers.get("X-Cyberdeck-Proxy", ""), PROXY_MARKER)
+        return peer_local and hmac.compare_digest(self.headers.get("X-Bothy-Proxy", ""), PROXY_MARKER)
 
     def cookie_token(self) -> str:
         jar = cookies.SimpleCookie()
@@ -907,7 +907,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError as exc:
             self.end_json({"ok": False, "error": f"Diagnostics file is unavailable: {exc}"}, 404)
             return
-        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", filename) or "cyberdeck-diagnostics.tar.gz"
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", filename) or "bothy-diagnostics.tar.gz"
         self.send_response(200)
         self.send_header("Content-Type", "application/gzip")
         self.send_header("Content-Length", str(size))
@@ -962,7 +962,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_json({"ok": False, "error": "authentication required", "authentication_required": True}, 401)
             return None
         if require_csrf:
-            supplied = self.headers.get("X-Cyberdeck-CSRF", "")
+            supplied = self.headers.get("X-Bothy-CSRF", "")
             expected = str(session.get("csrf", ""))
             if not supplied or not hmac.compare_digest(supplied, expected):
                 self.end_json({"ok": False, "error": "invalid CSRF token"}, 403)
@@ -999,7 +999,7 @@ class Handler(BaseHTTPRequestHandler):
                     "authenticated": False,
                     "authentication_required": True,
                     "local_client": False,
-                    "message": "Enter the Cyberdeck Settings administrator PIN.",
+                    "message": "Enter the Bothy Settings administrator PIN.",
                 }, 401)
                 return
             self.end_json({
@@ -1536,12 +1536,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    host = os.environ.get("CYBERDECK_SETTINGS_HOST", "127.0.0.1")
-    port = int(os.environ.get("CYBERDECK_SETTINGS_PORT", "8095"))
+    host = os.environ.get("BOTHY_SETTINGS_HOST", "127.0.0.1")
+    port = int(os.environ.get("BOTHY_SETTINGS_PORT", "8095"))
     if not SECURITY_PATH.is_file():
         raise SystemExit(f"Settings security configuration is missing: {SECURITY_PATH}")
     server = SettingsServer((host, port), Handler)
-    print(f"Cyberdeck Settings API v{API_VERSION} listening on {host}:{port}", flush=True)
+    print(f"Bothy Settings API v{API_VERSION} listening on {host}:{port}", flush=True)
     server.serve_forever()
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# CYBERDECK_RELEASE2A_GATEWAY_GUARD_V1
-# CYBERDECK_RELEASE4B_TRANSLATOR_RELIABILITY_V1
-"""Cyberdeck Translator Offline v2 API.
+# BOTHY_RELEASE2A_GATEWAY_GUARD_V1
+# BOTHY_RELEASE4B_TRANSLATOR_RELIABILITY_V1
+"""Bothy Translator Offline v2 API.
 
 The service is intentionally standard-library only. Fixed phrasebook translations
 remain available even when the optional CTranslate2 runtime or model packages are
@@ -34,8 +34,8 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 VERSION = "2.1.0-release4b"
-GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
-CONFIG_PATH = Path(os.environ.get("CYBERDECK_TRANSLATOR_CONFIG", "/etc/cyberdeck-translator/config.json"))
+GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
+CONFIG_PATH = Path(os.environ.get("BOTHY_TRANSLATOR_CONFIG", "/etc/bothy-translator/config.json"))
 APP_ROOT = Path(__file__).resolve().parent
 
 LANGUAGES: dict[str, dict[str, str]] = {
@@ -58,9 +58,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "max_chars": 1500,
     "free_text_enabled": True,
     "cache_enabled": False,
-    "packages_dir": "/var/lib/cyberdeck-translator/packages",
-    "cache_db": "/var/lib/cyberdeck-translator/cache.sqlite3",
-    "phrasebook_path": "/etc/cyberdeck-translator/phrasebook.json",
+    "packages_dir": "/var/lib/bothy-translator/packages",
+    "cache_db": "/var/lib/bothy-translator/cache.sqlite3",
+    "phrasebook_path": "/etc/bothy-translator/phrasebook.json",
     "pivot_language": "en",
     "worker_idle_seconds": 300,
     "request_timeout_seconds": 120,
@@ -96,12 +96,12 @@ def load_config() -> dict[str, Any]:
         except Exception as exc:
             log(f"WARNING: unable to read {CONFIG_PATH}: {exc}")
     env_map = {
-        "CYBERDECK_TRANSLATOR_BIND": "bind",
-        "CYBERDECK_TRANSLATOR_PORT": "port",
-        "CYBERDECK_TRANSLATOR_PACKAGES": "packages_dir",
-        "CYBERDECK_TRANSLATOR_MAX_CHARS": "max_chars",
-        "CYBERDECK_TRANSLATOR_FREE_TEXT": "free_text_enabled",
-        "CYBERDECK_TRANSLATOR_CACHE_ENABLED": "cache_enabled",
+        "BOTHY_TRANSLATOR_BIND": "bind",
+        "BOTHY_TRANSLATOR_PORT": "port",
+        "BOTHY_TRANSLATOR_PACKAGES": "packages_dir",
+        "BOTHY_TRANSLATOR_MAX_CHARS": "max_chars",
+        "BOTHY_TRANSLATOR_FREE_TEXT": "free_text_enabled",
+        "BOTHY_TRANSLATOR_CACHE_ENABLED": "cache_enabled",
     }
     for env_name, key in env_map.items():
         value = os.environ.get(env_name)
@@ -806,7 +806,7 @@ class RequestError(RuntimeError):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckTranslatorOffline/2.0"
+    server_version = "BothyTranslatorOffline/2.0"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
@@ -818,7 +818,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
 
     def gateway_ok(self) -> bool:
-        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Cyberdeck-Gateway", ""), GATEWAY_MARKER)
+        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), GATEWAY_MARKER)
 
     def send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -988,7 +988,7 @@ def main() -> int:
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
     SERVER = ReusableThreadingHTTPServer((CONFIG["bind"], int(CONFIG["port"])), Handler)
-    log(f"Cyberdeck Translator Offline v{VERSION} listening on {CONFIG['bind']}:{CONFIG['port']}")
+    log(f"Bothy Translator Offline v{VERSION} listening on {CONFIG['bind']}:{CONFIG['port']}")
     log(f"Phrasebook ready: {len(PHRASEBOOK.get('phrases', []))} phrases; packages: {len(scan_packages())}")
     try:
         SERVER.serve_forever(poll_interval=0.5)

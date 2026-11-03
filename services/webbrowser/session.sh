@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-. /usr/local/lib/cyberdeck/cyberdeck-conf.sh  # deck settings: CYBERDECK_CONTENT, CYBERDECK_USER, CYBERDECK_HOME
+. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
 
-export HOME=$CYBERDECK_HOME
-export USER=$CYBERDECK_USER
-export LOGNAME=$CYBERDECK_USER
+export HOME=$BOTHY_HOME
+export USER=$BOTHY_USER
+export LOGNAME=$BOTHY_USER
 export DISPLAY=:98
-export XDG_RUNTIME_DIR=/tmp/cyberdeck-embedded-browser-runtime
+export XDG_RUNTIME_DIR=/tmp/bothy-embedded-browser-runtime
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-}"
 
-PROFILE=$CYBERDECK_HOME/.config/cyberdeck-embedded-browser-profile
+PROFILE=$BOTHY_HOME/.config/bothy-embedded-browser-profile
 RUNTIME="$XDG_RUNTIME_DIR"
 NOVNC_WEB=/usr/share/novnc
 CHROMIUM="$(command -v chromium || command -v chromium-browser)"
@@ -36,7 +36,7 @@ for _ in $(seq 1 50); do
 done
 DISPLAY=:98 xdpyinfo >/dev/null 2>&1 || { echo "Xvfb display :98 did not become ready" >&2; exit 1; }
 
-openbox --display :98 >/tmp/cyberdeck-embedded-browser-openbox.log 2>&1 &
+openbox --display :98 >/tmp/bothy-embedded-browser-openbox.log 2>&1 &
 
 browser_loop() {
   while :; do
@@ -55,7 +55,7 @@ browser_loop() {
       --password-store=basic \
       --force-device-scale-factor=1 \
       https://duckduckgo.com/ \
-      >/tmp/cyberdeck-embedded-browser-chromium.log 2>&1 || true
+      >/tmp/bothy-embedded-browser-chromium.log 2>&1 || true
     sleep 1
   done
 }
@@ -71,7 +71,7 @@ x11vnc \
   -noxdamage \
   -repeat \
   -quiet \
-  >/tmp/cyberdeck-embedded-browser-x11vnc.log 2>&1 &
+  >/tmp/bothy-embedded-browser-x11vnc.log 2>&1 &
 
 for _ in $(seq 1 50); do
   (exec 3<>/dev/tcp/127.0.0.1/5902) >/dev/null 2>&1 && break

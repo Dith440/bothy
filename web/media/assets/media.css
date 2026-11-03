@@ -1,5 +1,5 @@
-/* CYBERDECK_MEDIA_VAULT_V1
-   Scoped to the Media Vault. The shared Cyberdeck header is intentionally untouched. */
+/* BOTHY_MEDIA_VAULT_V1
+   Scoped to the Media Vault. The shared Bothy header is intentionally untouched. */
 .media-page{
   --mv-panel:rgba(7,25,29,.88);
   --mv-panel-strong:rgba(8,29,33,.97);

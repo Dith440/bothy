@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "host": "127.0.0.1",
+  "port": 8104,
+  "user": "@BOTHY_USER@",
+  "data_root": "@BOTHY_CONTENT@/gaming",
+  "rom_root": "@BOTHY_CONTENT@/gaming/roms",
+  "max_import_files": 500,
+  "max_import_bytes": 53687091200,
+  "gaming_mode": {
+    "close_kiosk": true,
+    "launch_delay_seconds": 1.4,
+    "stop_services": [
+      "ollama.service",
+      "askzim-web.service",
+      "bothy-pdf-index.timer",
+      "bothy-pdf-index.service",
+      "bothy-translator-api.service",
+      "bothy-media-api.service"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+# BOTHY_SETTINGS_CONTROL_PLANE_V2
+[Unit]
+Description=Bothy Settings privileged helper connection
+Documentation=file:/usr/local/libexec/bothy-settings-helper
+
+[Service]
+Type=exec
+User=root
+Group=root
+Environment=BOTHY_USER=@BOTHY_USER@
+Environment=BOTHY_HOME=@BOTHY_HOME@
+ExecStart=/usr/local/libexec/bothy-settings-helper
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=1900
+RuntimeMaxSec=1900
+PrivateTmp=yes
+ProtectClock=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+UMask=0077

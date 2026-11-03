@@ -1,6 +1,6 @@
-/* CYBERDECK_RELEASE9B1_FIELD_EXCHANGE_REDESIGN_V1
-   CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1
-   CYBERDECK_RELEASE8C2_HOTSPOT_UI_FIX_V1
+/* BOTHY_RELEASE9B1_FIELD_EXCHANGE_REDESIGN_V1
+   BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1
+   BOTHY_RELEASE8C2_HOTSPOT_UI_FIX_V1
    Compact trusted-LAN file exchange, USB staging and direct field hotspot. */
 (() => {
   'use strict';
@@ -23,23 +23,23 @@
   const copy = {
     en: {
       kicker: 'OFFLINE EXCHANGE', title: 'Files',
-      lead: 'Share files on the trusted Cyberdeck LAN, connect phones directly and stage verified USB bundles without touching active data stores.',
+      lead: 'Share files on the trusted Bothy LAN, connect phones directly and stage verified USB bundles without touching active data stores.',
       openFrom: 'Open from another device', copyLink: 'Copy link', copied: 'Copied', refresh: 'Refresh', connectPhone: 'Connect phone', freeLabel: 'FREE',
       trustedTitle: 'Trusted LAN only.',
-      trustedText: "Anyone who can open this dashboard can use the exchange Inbox. Keep it on the Cyberdeck's private field network.",
+      trustedText: "Anyone who can open this dashboard can use the exchange Inbox. Keep it on the Bothy's private field network.",
       tabInbox: 'Inbox', tabHotspot: 'Hotspot', tabUsb: 'USB import', tabExport: 'USB export', tabJobs: 'Activity',
-      inboxTitle: 'Inbox', inboxHelp: 'Upload once, then download from any browser connected to the same Cyberdeck network.',
+      inboxTitle: 'Inbox', inboxHelp: 'Upload once, then download from any browser connected to the same Bothy network.',
       trash: 'Trash', dropTitle: 'Drop files here', dropHelp: 'Or choose files. Maximum 2 GB per file.', choose: 'Choose files', cancel: 'Cancel',
       filterPlaceholder: 'Filter Inbox files…', sort: 'Sort', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortName: 'Name', sortSize: 'Largest first',
-      file: 'File', size: 'Size', received: 'Received', actions: 'Actions', inboxEmptyTitle: 'Inbox is empty', inboxEmptyText: 'Upload a file from this device or another browser on the Cyberdeck LAN.',
-      usbTitle: 'Inspect and stage a USB bundle', usbHelp: 'Only structured Cyberdeck bundles are accepted. Paths and sizes are checked during inspection; SHA-256 is verified while staging.', scanUsb: 'Scan devices',
+      file: 'File', size: 'Size', received: 'Received', actions: 'Actions', inboxEmptyTitle: 'Inbox is empty', inboxEmptyText: 'Upload a file from this device or another browser on the Bothy LAN.',
+      usbTitle: 'Inspect and stage a USB bundle', usbHelp: 'Only structured Bothy bundles are accepted. Paths and sizes are checked during inspection; SHA-256 is verified while staging.', scanUsb: 'Scan devices',
       device: 'Device', bundle: 'Bundle', inspect: 'Inspect', validatedManifest: 'VALIDATED MANIFEST', selectAll: 'Select all', selectNone: 'Select none',
-      stagingOnly: 'Staging only', stagingText: 'Selected files go to /data/cyberdeck-imports. Active protected datasets are not changed. Checksums are verified during the copy.', stage: 'Stage selected items',
+      stagingOnly: 'Staging only', stagingText: 'Selected files go to /data/bothy-imports. Active protected datasets are not changed. Checksums are verified during the copy.', stage: 'Stage selected items',
       exportTitle: 'Export Inbox files to USB', exportHelp: 'Creates a portable directory with a SHA-256 manifest. Original Inbox files remain unchanged.', bundleTitle: 'Bundle title', selectInbox: 'Select Inbox files', createBundle: 'Create verified USB bundle',
       jobsTitle: 'Transfer activity', jobsHelp: 'Staging and export jobs continue after a page refresh. Interrupted jobs are marked clearly after a service restart.', jobsEmpty: 'No transfer jobs yet',
       trashTitle: 'Inbox trash', trashHelp: 'Restore files or permanently remove them. Permanent removal requires confirmation.',
       download: 'Download', copyDownload: 'Copy link', moveTrash: 'Trash', restore: 'Restore', remove: 'Remove',
-      selected: 'selected', noDevice: 'No independent removable device detected. Connect and mount a USB drive, then scan again.', noBundles: 'No Cyberdeck bundles found',
+      selected: 'selected', noDevice: 'No independent removable device detected. Connect and mount a USB drive, then scan again.', noBundles: 'No Bothy bundles found',
       ready: 'READY', offline: 'OFFLINE', files: 'files', fileOne: 'file', hiddenByFilter: 'No files match the current filter.',
       hotspotKicker: 'OFFLINE ACCESS POINT', hotspotTitle: 'Direct phone connection',
       hotspotHelp: 'Create a local Wi-Fi network and open the complete dashboard without a router or internet connection.',
@@ -57,30 +57,30 @@
       hotspotConfirmStop: 'Stop the field hotspot? Connected devices will disconnect. The previous saved Wi-Fi profile will be restored when possible.',
       hotspotConfirmRestore: 'Retry the previous saved Wi-Fi connection?',
       hotspotCommandSent: 'The hotspot command was sent. Reconnect through http://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.',
-      hotspotSwitching: 'Network switching. The hotspot may already be active; connect to CYBERDECK-PI and open 10.42.0.1.',
+      hotspotSwitching: 'Network switching. The hotspot may already be active; connect to BOTHY-PI and open 10.42.0.1.',
       hotspotStatusUnavailable: 'Live status is temporarily unavailable. The last confirmed hotspot state is still shown.',
       hotspotUnlockHint: 'Unlock Settings with the LAN PIN, then return here to start or stop the hotspot.',
       hotspotNoWifi: 'No NetworkManager Wi-Fi adapter is available.',
     },
     de: {
       kicker: 'OFFLINE-AUSTAUSCH', title: 'Dateien',
-      lead: 'Dateien im vertrauten Cyberdeck-LAN teilen, Telefone direkt verbinden und geprüfte USB-Pakete bereitstellen, ohne aktive Datenbestände zu verändern.',
+      lead: 'Dateien im vertrauten Bothy-LAN teilen, Telefone direkt verbinden und geprüfte USB-Pakete bereitstellen, ohne aktive Datenbestände zu verändern.',
       openFrom: 'Auf einem anderen Gerät öffnen', copyLink: 'Link kopieren', copied: 'Kopiert', refresh: 'Aktualisieren', connectPhone: 'Telefon verbinden', freeLabel: 'FREI',
       trustedTitle: 'Nur vertrautes LAN.',
-      trustedText: 'Jeder mit Zugriff auf dieses Dashboard kann die Austausch-Inbox verwenden. Nur im privaten Cyberdeck-Feldnetz einsetzen.',
+      trustedText: 'Jeder mit Zugriff auf dieses Dashboard kann die Austausch-Inbox verwenden. Nur im privaten Bothy-Feldnetz einsetzen.',
       tabInbox: 'Inbox', tabHotspot: 'Hotspot', tabUsb: 'USB-Import', tabExport: 'USB-Export', tabJobs: 'Aktivität',
-      inboxTitle: 'Eingang', inboxHelp: 'Einmal hochladen und anschließend in jedem Browser im selben Cyberdeck-Netz herunterladen.',
+      inboxTitle: 'Eingang', inboxHelp: 'Einmal hochladen und anschließend in jedem Browser im selben Bothy-Netz herunterladen.',
       trash: 'Papierkorb', dropTitle: 'Dateien hier ablegen', dropHelp: 'Oder Dateien auswählen. Maximal 2 GB pro Datei.', choose: 'Dateien wählen', cancel: 'Abbrechen',
       filterPlaceholder: 'Inbox-Dateien filtern…', sort: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortName: 'Name', sortSize: 'Größte zuerst',
-      file: 'Datei', size: 'Größe', received: 'Empfangen', actions: 'Aktionen', inboxEmptyTitle: 'Inbox ist leer', inboxEmptyText: 'Eine Datei von diesem Gerät oder einem anderen Browser im Cyberdeck-LAN hochladen.',
-      usbTitle: 'USB-Paket prüfen und bereitstellen', usbHelp: 'Nur strukturierte Cyberdeck-Pakete werden akzeptiert. Pfade und Größen werden bei der Prüfung kontrolliert; SHA-256 wird beim Kopieren verifiziert.', scanUsb: 'Geräte suchen',
+      file: 'Datei', size: 'Größe', received: 'Empfangen', actions: 'Aktionen', inboxEmptyTitle: 'Inbox ist leer', inboxEmptyText: 'Eine Datei von diesem Gerät oder einem anderen Browser im Bothy-LAN hochladen.',
+      usbTitle: 'USB-Paket prüfen und bereitstellen', usbHelp: 'Nur strukturierte Bothy-Pakete werden akzeptiert. Pfade und Größen werden bei der Prüfung kontrolliert; SHA-256 wird beim Kopieren verifiziert.', scanUsb: 'Geräte suchen',
       device: 'Gerät', bundle: 'Paket', inspect: 'Prüfen', validatedManifest: 'GEPRÜFTES MANIFEST', selectAll: 'Alle wählen', selectNone: 'Keine wählen',
-      stagingOnly: 'Nur Bereitstellung', stagingText: 'Ausgewählte Dateien werden nach /data/cyberdeck-imports kopiert. Aktive geschützte Datenbestände bleiben unverändert. Prüfsummen werden beim Kopieren verifiziert.', stage: 'Auswahl bereitstellen',
+      stagingOnly: 'Nur Bereitstellung', stagingText: 'Ausgewählte Dateien werden nach /data/bothy-imports kopiert. Aktive geschützte Datenbestände bleiben unverändert. Prüfsummen werden beim Kopieren verifiziert.', stage: 'Auswahl bereitstellen',
       exportTitle: 'Inbox-Dateien auf USB exportieren', exportHelp: 'Erstellt einen portablen Ordner mit SHA-256-Manifest. Die ursprünglichen Inbox-Dateien bleiben unverändert.', bundleTitle: 'Pakettitel', selectInbox: 'Inbox-Dateien auswählen', createBundle: 'Geprüftes USB-Paket erstellen',
       jobsTitle: 'Übertragungsaktivität', jobsHelp: 'Bereitstellungs- und Exportaufträge laufen nach einem Seiten-Refresh weiter. Unterbrochene Aufträge werden nach einem Dienstneustart klar markiert.', jobsEmpty: 'Noch keine Übertragungsaufträge',
       trashTitle: 'Inbox-Papierkorb', trashHelp: 'Dateien wiederherstellen oder endgültig entfernen. Endgültiges Löschen erfordert eine Bestätigung.',
       download: 'Herunterladen', copyDownload: 'Link kopieren', moveTrash: 'Papierkorb', restore: 'Wiederherstellen', remove: 'Entfernen',
-      selected: 'ausgewählt', noDevice: 'Kein unabhängiger Wechseldatenträger erkannt. USB-Laufwerk anschließen und einbinden, dann erneut suchen.', noBundles: 'Keine Cyberdeck-Pakete gefunden',
+      selected: 'ausgewählt', noDevice: 'Kein unabhängiger Wechseldatenträger erkannt. USB-Laufwerk anschließen und einbinden, dann erneut suchen.', noBundles: 'Keine Bothy-Pakete gefunden',
       ready: 'BEREIT', offline: 'OFFLINE', files: 'Dateien', fileOne: 'Datei', hiddenByFilter: 'Keine Datei entspricht dem aktuellen Filter.',
       hotspotKicker: 'OFFLINE-ZUGANGSPUNKT', hotspotTitle: 'Direkte Telefonverbindung',
       hotspotHelp: 'Erstellt ein lokales WLAN und öffnet das vollständige Dashboard ohne Router oder Internetverbindung.',
@@ -98,7 +98,7 @@
       hotspotConfirmStop: 'Feld-Hotspot stoppen? Verbundene Geräte werden getrennt. Das vorherige gespeicherte WLAN-Profil wird nach Möglichkeit wiederhergestellt.',
       hotspotConfirmRestore: 'Die vorherige gespeicherte WLAN-Verbindung erneut herstellen?',
       hotspotCommandSent: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über http://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.',
-      hotspotSwitching: 'Das Netzwerk wird gewechselt. Der Hotspot kann bereits aktiv sein; mit CYBERDECK-PI verbinden und 10.42.0.1 öffnen.',
+      hotspotSwitching: 'Das Netzwerk wird gewechselt. Der Hotspot kann bereits aktiv sein; mit BOTHY-PI verbinden und 10.42.0.1 öffnen.',
       hotspotStatusUnavailable: 'Der Live-Status ist vorübergehend nicht erreichbar. Der zuletzt bestätigte Hotspot-Status bleibt sichtbar.',
       hotspotUnlockHint: 'Einstellungen mit der LAN-PIN entsperren und anschließend hierher zurückkehren.',
       hotspotNoWifi: 'Kein NetworkManager-WLAN-Adapter verfügbar.',
@@ -106,7 +106,7 @@
   };
 
   function lang() {
-    try { return String(localStorage.getItem('cyberdeck.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'; }
+    try { return String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'; }
     catch (_) { return 'en'; }
   }
   function t(key) { return copy[lang()][key] || copy.en[key] || key; }
@@ -164,7 +164,7 @@
   }
   async function settingsRequest(path, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-    if (state.csrf) headers['X-Cyberdeck-CSRF'] = state.csrf;
+    if (state.csrf) headers['X-Bothy-CSRF'] = state.csrf;
     const response = await fetch(`${SETTINGS_API}${path}`, { cache: 'no-store', credentials: 'same-origin', ...options, headers });
     const data = await response.json().catch(() => ({}));
     const error = new Error(data.error || data.message || `HTTP ${response.status}`); error.status = response.status;
@@ -304,7 +304,7 @@
     xhr.onerror=()=>{toast(`${file.name}: network error`,'error');finish();}; xhr.onabort=()=>{toast(`${file.name}: cancelled`,'error');finish();}; xhr.send(file);
   }
 
-  // CYBERDECK_USB_AUTOSHOW_V1_BEGIN
+  // BOTHY_USB_AUTOSHOW_V1_BEGIN
   let usbPollTimer = null;
   let usbMountSignature = '';
   function usbPanelVisible(){
@@ -341,7 +341,7 @@
       scheduleUsbPoll();
     },delay);
   }
-  // CYBERDECK_USB_AUTOSHOW_V1_END
+  // BOTHY_USB_AUTOSHOW_V1_END
   function mountLabel(mount){return [mount.label,mount.fs_type,`${mount.free_gb} GB free`,mount.writable?null:'read-only'].filter(Boolean).join(' · ');}
   function renderMounts(){
     const previousUsb=$('usbDevice')?.value||'';
@@ -381,7 +381,7 @@
   async function stageBundle(){
     const mount=selectedMount('usbDevice'),manifest=$('usbBundle').value;if(!mount||!manifest||!state.manifest)return;const ids=[...document.querySelectorAll('[data-bundle-id]:checked')].map((n)=>n.dataset.bundleId);
     if(!ids.length)return toast(lang()==='de'?'Mindestens ein Paketobjekt auswählen.':'Select at least one bundle item.','error');
-    if(!confirm(lang()==='de'?`${ids.length} Objekt(e) nach /data/cyberdeck-imports kopieren? Aktive Datenbestände bleiben unverändert.`:`Stage ${ids.length} item(s) to /data/cyberdeck-imports? No active dataset will be changed.`))return;
+    if(!confirm(lang()==='de'?`${ids.length} Objekt(e) nach /data/bothy-imports kopieren? Aktive Datenbestände bleiben unverändert.`:`Stage ${ids.length} item(s) to /data/bothy-imports? No active dataset will be changed.`))return;
     try{await transferApi('/usb/stage',{method:'POST',body:JSON.stringify({mount_id:mount.id,manifest,item_ids:ids})});toast(lang()==='de'?'Bereitstellungsauftrag gestartet.':'Staging job started.');showTab('jobs');await loadJobs();}catch(error){toast(error.message,'error');}
   }
   function renderExportItems(){
@@ -625,12 +625,12 @@
     $('hotspotName').addEventListener('input',()=>{$('hotspotName').dataset.userChanged='1';renderWifiQr();});$('hotspotPassword').addEventListener('input',renderWifiQr);$('hotspotBandSelect').addEventListener('change',()=>{$('hotspotBandSelect').dataset.userChanged='1';});
     $('hotspotShowPassword').onclick=()=>{const visible=$('hotspotPassword').type==='text';$('hotspotPassword').type=visible?'password':'text';$('hotspotShowPassword').textContent=visible?t('show'):t('hide');$('hotspotShowPassword').setAttribute('aria-pressed',String(!visible));};
     $('copyHotspotUrl').onclick=async()=>{await copyText(state.hotspot?.url||HOTSPOT_URL);toast(t('copied'));};
-    window.addEventListener('cyberdeckLanguageChanged',applyLanguage);window.addEventListener('online',()=>{if(!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});window.addEventListener('beforeunload',()=>{clearTimeout(state.hotspotPoll);clearTimeout(usbPollTimer);revokeQr('wifi');revokeQr('dashboard');});
+    window.addEventListener('bothyLanguageChanged',applyLanguage);window.addEventListener('online',()=>{if(!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});window.addEventListener('beforeunload',()=>{clearTimeout(state.hotspotPoll);clearTimeout(usbPollTimer);revokeQr('wifi');revokeQr('dashboard');});
   }
 
   async function boot(){
     applyLanguage();bind();
-    if(!$('hotspotName').value)$('hotspotName').value='CYBERDECK-PI';
+    if(!$('hotspotName').value)$('hotspotName').value='BOTHY-PI';
     renderDashboardQr(HOTSPOT_URL);renderWifiQr();
     await Promise.all([loadHealth(),loadInbox(),loadJobs()]);
     const requested = new URLSearchParams(location.search).get('tab');

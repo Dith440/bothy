@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Checks the deck-settings refactor without installing anything.
 
-    check-settings.py REPO [ORIGINALS]
+    check-settings.py REPO [ORIGINALS [OLD_NAME]]
 
 1. Every Python file compiles, and every shell script passes `bash -n` (`sh -n` for sourced helpers).
-2. Files using cyberdeck_conf import it before the first use.
-3. cyberdeck_conf.py and cyberdeck-conf.sh agree: defaults, conf file, environment override.
+2. Files using bothy_conf import it before the first use.
+3. bothy_conf.py and bothy-conf.sh agree: defaults, conf file, environment override.
 4. With ORIGINALS (the pre-template files at the same relative paths): rendering every template with
-   the default settings gives back the original file byte for byte.
+   the default settings gives back the original file byte for byte. With OLD_NAME, "bothy" in the
+   rendered output is first mapped back to that name (keeping its case), for originals from before the rename.
 Exit status is the number of failures.
 """
 import ast
@@ -18,8 +19,9 @@ import tempfile
 
 repo = os.path.abspath(sys.argv[1])
 originals = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else None
+old_name = sys.argv[3] if len(sys.argv) > 3 else None
 failures = []
-EXPECTED_DIFFERENT = {"services/backup/config/cyberdeck-backup.json"}  # USB stick path cleared on purpose
+EXPECTED_DIFFERENT = {"services/backup/config/bothy-backup.json"}  # USB stick path cleared on purpose
 
 
 def fail(msg):
@@ -63,15 +65,15 @@ for rel, path in files():
             fail(f"{rel}: {exc}")
             continue
         imports = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Import)
-                   and any(a.name == "cyberdeck_conf" for a in n.names)]
-        uses = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "cyberdeck_conf"]
+                   and any(a.name == "bothy_conf" for a in n.names)]
+        uses = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "bothy_conf"]
         if uses and not imports:
-            fail(f"{rel}: uses cyberdeck_conf without importing it")
+            fail(f"{rel}: uses bothy_conf without importing it")
         elif uses and min(uses) < min(imports):
-            fail(f"{rel}: uses cyberdeck_conf on line {min(uses)} before the import on line {min(imports)}")
+            fail(f"{rel}: uses bothy_conf on line {min(uses)} before the import on line {min(imports)}")
     elif k == "shell":
         checked[k] += 1
-        shell = "sh" if rel.endswith("cyberdeck-conf.sh") else "bash"
+        shell = "sh" if rel.endswith("bothy-conf.sh") else "bash"
         r = subprocess.run([shell, "-n", path], capture_output=True, text=True)
         if r.returncode:
             fail(f"{rel}: {shell} -n: {r.stderr.strip()}")
@@ -79,20 +81,20 @@ print(f"syntax: {checked['python']} Python files, {checked['shell']} shell scrip
 
 # The Python and shell helpers must agree.
 common = os.path.join(repo, "services", "common")
-probe_py = f"import sys; sys.path.insert(0, {common!r}); import cyberdeck_conf as c; print(c.CONTENT, c.USER, c.HOME)"
-probe_sh = f". {os.path.join(common, 'cyberdeck-conf.sh')}; echo \"$CYBERDECK_CONTENT $CYBERDECK_USER $CYBERDECK_HOME\""
+probe_py = f"import sys; sys.path.insert(0, {common!r}); import bothy_conf as c; print(c.CONTENT, c.USER, c.HOME)"
+probe_sh = f". {os.path.join(common, 'bothy-conf.sh')}; echo \"$BOTHY_CONTENT $BOTHY_USER $BOTHY_HOME\""
 with tempfile.TemporaryDirectory() as tmp:
-    conf = os.path.join(tmp, "cyberdeck.conf")
+    conf = os.path.join(tmp, "bothy.conf")
     with open(conf, "w") as fh:
-        fh.write('# test\nCYBERDECK_CONTENT="/srv/content"\nCYBERDECK_USER=nobody\nIGNORED=1\n')
+        fh.write('# test\nBOTHY_CONTENT="/srv/content"\nBOTHY_USER=nobody\nIGNORED=1\n')
     cases = [
-        ("defaults", {"CYBERDECK_CONF": os.path.join(tmp, "missing")}, "/data user /home/user"),
-        ("conf file", {"CYBERDECK_CONF": conf}, "/srv/content nobody /nonexistent"),
-        ("environment wins", {"CYBERDECK_CONF": conf, "CYBERDECK_CONTENT": "/mnt/x", "CYBERDECK_HOME": "/h"},
+        ("defaults", {"BOTHY_CONF": os.path.join(tmp, "missing")}, "/data user /home/user"),
+        ("conf file", {"BOTHY_CONF": conf}, "/srv/content nobody /nonexistent"),
+        ("environment wins", {"BOTHY_CONF": conf, "BOTHY_CONTENT": "/mnt/x", "BOTHY_HOME": "/h"},
          "/mnt/x nobody /h"),
     ]
     for name, env, want in cases:
-        base = {k: v for k, v in os.environ.items() if not k.startswith("CYBERDECK_")}
+        base = {k: v for k, v in os.environ.items() if not k.startswith("BOTHY_")}
         base.update(env)
         for label, cmd in (("python", [sys.executable, "-c", probe_py]), ("dash", ["sh", "-c", probe_sh]),
                            ("bash", ["bash", "-c", probe_sh])):
@@ -102,8 +104,8 @@ with tempfile.TemporaryDirectory() as tmp:
 print("settings helpers: checked defaults, conf file and environment override in Python, dash and bash")
 
 if originals:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("CYBERDECK_")}
-    env["CYBERDECK_CONF"] = "/nonexistent"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BOTHY_")}
+    env["BOTHY_CONF"] = "/nonexistent"
     count = 0
     for root, _, names in os.walk(originals):
         for n in names:
@@ -111,7 +113,12 @@ if originals:
             r = subprocess.run([sys.executable, os.path.join(repo, "install", "render.py"), os.path.join(repo, rel)],
                                env=env, capture_output=True)
             count += 1
-            same = r.returncode == 0 and r.stdout == open(os.path.join(root, n), "rb").read()
+            rendered = r.stdout
+            if old_name:
+                for new, old in (("bothy", old_name.lower()), ("Bothy", old_name.capitalize()),
+                                 ("BOTHY", old_name.upper())):
+                    rendered = rendered.replace(new.encode(), old.encode())
+            same = r.returncode == 0 and rendered == open(os.path.join(root, n), "rb").read()
             if rel in EXPECTED_DIFFERENT:
                 print(f"render: {rel} differs on purpose" if not same else f"render: {rel} unexpectedly identical")
             elif not same:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# CYBERDECK_GAMING_HUB_V1
-# CYBERDECK_GAMING_HELPER_PROTOCOL_FIX_V1
-"""Loopback-only API for the Cyberdeck Gaming Hub.
+# BOTHY_GAMING_HUB_V1
+# BOTHY_GAMING_HELPER_PROTOCOL_FIX_V1
+"""Loopback-only API for the Bothy Gaming Hub.
 
 The browser can browse the library from the trusted LAN, but launching native
 software, stopping a session, scanning storage, importing files and creating a
@@ -30,7 +30,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
+sys.path.insert(0, "/usr/local/lib/bothy")
 from gaming_common import (  # noqa: E402
     VERSION,
     GamingConfig,
@@ -54,11 +54,11 @@ from gaming_common import (  # noqa: E402
     supported_file,
     utc_now,
 )
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-MARKER = "CYBERDECK_GAMING_HUB_V1"
-HELPER_SOCKET = Path("/run/cyberdeck-gaming-helper.sock")
-SESSION_RESULT = Path(cyberdeck_conf.content("gaming/metadata/session-result.json"))
+MARKER = "BOTHY_GAMING_HUB_V1"
+HELPER_SOCKET = Path("/run/bothy-gaming-helper.sock")
+SESSION_RESULT = Path(bothy_conf.content("gaming/metadata/session-result.json"))
 MAX_BODY = 256 * 1024
 MAX_RESPONSE = 2 * 1024 * 1024
 
@@ -428,7 +428,7 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
 
 def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    output = config.backup_root / f"cyberdeck-gaming-state-{stamp}.tar.gz"
+    output = config.backup_root / f"bothy-gaming-state-{stamp}.tar.gz"
     roots = [config.metadata_root, config.saves_root, config.states_root, config.config_root, config.screenshots_root]
     JOBS.update(job_id, current=output.name, message="Creating gaming state backup")
     with tarfile.open(output, "w:gz", compresslevel=6) as archive:
@@ -439,7 +439,7 @@ def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
             {"version": 1, "created_at": utc_now(), "contents": [str(path.relative_to(config.data_root)) for path in roots]},
             indent=2,
         ).encode()
-        info = tarfile.TarInfo("cyberdeck-gaming-backup.json")
+        info = tarfile.TarInfo("bothy-gaming-backup.json")
         info.size = len(manifest)
         info.mtime = int(time.time())
         import io
@@ -461,7 +461,7 @@ def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
 
 
 class GamingHandler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckGaming/1.0"
+    server_version = "BothyGaming/1.0"
     protocol_version = "HTTP/1.1"
 
     @property
@@ -473,11 +473,11 @@ class GamingHandler(BaseHTTPRequestHandler):
         sys.stdout.flush()
 
     def local_client(self) -> bool:
-        proxy = self.headers.get("X-Cyberdeck-Proxy", "")
+        proxy = self.headers.get("X-Bothy-Proxy", "")
         if proxy:
             if proxy != "gaming-v1":
                 return False
-            return is_loopback(self.headers.get("X-Cyberdeck-Client-IP", ""))
+            return is_loopback(self.headers.get("X-Bothy-Client-IP", ""))
         return is_loopback(str(self.client_address[0]))
 
     def json_response(self, status: int, value: Any) -> None:
@@ -653,7 +653,7 @@ class GamingHandler(BaseHTTPRequestHandler):
             "session": session_state(),
             "last_scan": last_scan,
             "jobs": JOBS.list()[:8],
-            "install_command": "sudo cyberdeck-gaming-install-emulators",
+            "install_command": "sudo bothy-gaming-install-emulators",
             "backup_root": str(self.config.backup_root),
         }
         self.json_response(200, status)
@@ -787,8 +787,8 @@ class GamingServer(ThreadingHTTPServer):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Cyberdeck Gaming Hub API")
-    parser.add_argument("--config", default=str(Path("/etc/cyberdeck-gaming.json")))
+    parser = argparse.ArgumentParser(description="Bothy Gaming Hub API")
+    parser.add_argument("--config", default=str(Path("/etc/bothy-gaming.json")))
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     config = load_config(Path(args.config))
@@ -809,7 +809,7 @@ def main() -> int:
         except GamingError:
             pass
     server = GamingServer((config.host, config.port), config)
-    print(f"Cyberdeck Gaming Hub v{VERSION} listening on {config.host}:{config.port}", flush=True)
+    print(f"Bothy Gaming Hub v{VERSION} listening on {config.host}:{config.port}", flush=True)
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:

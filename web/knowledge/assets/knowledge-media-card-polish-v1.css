@@ -1,19 +1,19 @@
-/* CYBERDECK_KNOWLEDGE_MEDIA_CARD_POLISH_V1
+/* BOTHY_KNOWLEDGE_MEDIA_CARD_POLISH_V1
    Focused video-card layout refinement for Knowledge Media Library v1.5.
 */
 
 /*
- * The shared Cyberdeck UI decorates every dynamically created button. These
+ * The shared Bothy UI decorates every dynamically created button. These
  * card controls are structural, so explicitly neutralize the generic pill
  * treatment and let the thumbnail/title use the complete card width.
  */
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card{
   background:transparent!important;
   border:0!important;
   box-shadow:none!important;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-button]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-thumb,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-thumb[data-cd-ui-button]{
   width:100%!important;
   min-height:0!important;
   height:auto!important;
@@ -29,8 +29,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-butto
   white-space:normal!important;
   transform:none!important;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb:is(:hover,:focus-visible),
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-button]:is(:hover,:focus-visible){
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-thumb:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-thumb[data-cd-ui-button]:is(:hover,:focus-visible){
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
@@ -74,8 +74,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-thumb[data-cd-ui-butto
   width:100%;
   min-width:0;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
   appearance:none!important;
   width:100%!important;
   min-width:0!important;
@@ -102,8 +102,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first
   justify-content:flex-start!important;
   align-items:flex-start!important;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child:is(:hover,:focus-visible),
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]:is(:hover,:focus-visible){
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]:is(:hover,:focus-visible){
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
@@ -132,8 +132,8 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first
   flex:0 0 auto;
   margin-left:auto;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-button]{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-remove,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-remove[data-cd-ui-button]{
   position:absolute!important;
   right:0!important;
   bottom:0!important;
@@ -154,12 +154,12 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-butt
   opacity:.58;
   transform:none!important;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card:hover .kh-media-card-remove,
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove:focus-visible{
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card:hover .kh-media-card-remove,
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-remove:focus-visible{
   opacity:1;
 }
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove:is(:hover,:focus-visible),
-html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-button]:is(:hover,:focus-visible){
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-remove:is(:hover,:focus-visible),
+html[data-cd-ui="v2"] body.bothy-final .kh-media-card-remove[data-cd-ui-button]:is(:hover,:focus-visible){
   border-color:rgba(255,129,102,.36)!important;
   background:rgba(255,129,102,.07)!important;
   box-shadow:none!important;
@@ -171,15 +171,15 @@ html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-remove[data-cd-ui-butt
   height:11px;
 }
 
-html[data-kh-text="large"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
-html[data-kh-text="large"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+html[data-kh-text="large"] body.bothy-final .kh-media-card-title-row>button:first-child,
+html[data-kh-text="large"] body.bothy-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
   min-height:3.84em!important;
   font-size:.88rem!important;
 }
 
 @media (max-width:700px){
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child,
-  html[data-cd-ui="v2"] body.cyberdeck-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child,
+  html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-child[data-cd-ui-button]{
     min-height:auto!important;
   }
 }

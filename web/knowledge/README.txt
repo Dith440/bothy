@@ -1,4 +1,4 @@
-Cyberdeck Knowledge Hub cumulative release: Construction v1
+Bothy Knowledge Hub cumulative release: Construction v1
 
 Adds 29 practical bilingual guides for small non-habitable construction:
 layout, timber framing, concrete and masonry, simple roofs, insulation,
@@ -12,5 +12,5 @@ Persistent content remains outside the interface:
 
 Original source PDFs remain flat and unchanged in /home/user/Documents/.
 
-CYBERDECK_KNOWLEDGE_CLOTHING_V1
+BOTHY_KNOWLEDGE_CLOTHING_V1
 12 populated categories; 254 practical guides; Clothing & Materials uses 5 local PDFs and 30 private source images.

@@ -126,7 +126,7 @@ def normalize_target(value):
 
 
 def read_web_config(root):
-    text = (Path(root)/'assets/cyberdeck-webbrowser/config.js').read_text(encoding='utf-8')
+    text = (Path(root)/'assets/bothy-webbrowser/config.js').read_text(encoding='utf-8')
     match = re.search(r'Object\.freeze\((\{.*?\})\)', text, re.S)
     if not match:
         raise ValueError('Browser configuration is missing. Reinstall the browser update.')
@@ -176,5 +176,5 @@ def desktop_environment(home, uid, proc_root=Path('/proc'), runtime_base=Path('/
     if (runtime/'bus').exists():
         env.setdefault('DBUS_SESSION_BUS_ADDRESS','unix:path='+str(runtime/'bus'))
     env.setdefault('QTWEBENGINE_CHROMIUM_FLAGS','--disable-dev-shm-usage')
-    env['CYBERDECK_KIOSK_SCALE']=str(kiosk_scale(uid,proc_root))
+    env['BOTHY_KIOSK_SCALE']=str(kiosk_scale(uid,proc_root))
     return env, ready

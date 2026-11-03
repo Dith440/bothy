@@ -2,111 +2,111 @@
   "asset_usage": [
     {
       "pages": 24,
-      "path": "/assets/cyberdeck-core/classic-runtime-v2.js"
+      "path": "/assets/bothy-core/classic-runtime-v2.js"
     },
     {
       "pages": 24,
-      "path": "/assets/cyberdeck-core/customization-v2.js"
+      "path": "/assets/bothy-core/customization-v2.js"
     },
     {
       "pages": 24,
-      "path": "/assets/cyberdeck-core/topbar-stability-v1.css"
+      "path": "/assets/bothy-core/topbar-stability-v1.css"
     },
     {
       "pages": 24,
-      "path": "/assets/cyberdeck-core/topbar-stability-v1.js"
+      "path": "/assets/bothy-core/topbar-stability-v1.js"
     },
     {
       "pages": 24,
-      "path": "/assets/cyberdeck-ui/components-v2.js"
+      "path": "/assets/bothy-ui/components-v2.js"
     },
     {
       "pages": 22,
-      "path": "/assets/cyberdeck-final/final-v3.min.css"
+      "path": "/assets/bothy-final/final-v3.min.css"
     },
     {
       "pages": 22,
-      "path": "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css"
+      "path": "/assets/bothy-ui/bothy-ui-v3.min.css"
     },
     {
       "pages": 21,
-      "path": "/assets/cyberdeck-core/first-paint-bootstrap-v1.js"
+      "path": "/assets/bothy-core/first-paint-bootstrap-v1.js"
     },
     {
       "pages": 21,
-      "path": "/assets/cyberdeck-core/static-i18n-v1.js"
+      "path": "/assets/bothy-core/static-i18n-v1.js"
     },
     {
       "pages": 17,
-      "path": "/assets/cyberdeck-core/core-tail-v3.min.css"
+      "path": "/assets/bothy-core/core-tail-v3.min.css"
     },
     {
       "pages": 8,
-      "path": "/assets/cyberdeck-core/apps-active-v14.css"
+      "path": "/assets/bothy-core/apps-active-v14.css"
     },
     {
       "pages": 8,
-      "path": "/assets/cyberdeck-core/apps-active-v14.js"
+      "path": "/assets/bothy-core/apps-active-v14.js"
     },
     {
       "pages": 6,
-      "path": "/assets/cyberdeck-final/home-mesh-card-v1.css"
+      "path": "/assets/bothy-final/home-mesh-card-v1.css"
     },
     {
       "pages": 4,
-      "path": "/assets/cyberdeck-core/classic-core-v3.min.css"
+      "path": "/assets/bothy-core/classic-core-v3.min.css"
     },
     {
       "pages": 4,
-      "path": "/assets/cyberdeck-core/protected-api-v1.js"
+      "path": "/assets/bothy-core/protected-api-v1.js"
     },
     {
       "pages": 3,
-      "path": "/assets/cyberdeck-core/sha256-v1.js"
+      "path": "/assets/bothy-core/sha256-v1.js"
     },
     {
       "pages": 2,
-      "path": "/assets/cyberdeck-core/classic-core-v2.css"
+      "path": "/assets/bothy-core/classic-core-v2.css"
     },
     {
       "pages": 2,
-      "path": "/assets/cyberdeck-ui/cyberdeck-ui-v2.css"
+      "path": "/assets/bothy-ui/bothy-ui-v2.css"
     },
     {
       "pages": 1,
-      "path": "/assets/cyberdeck-core/api-client-v1.js"
+      "path": "/assets/bothy-core/api-client-v1.js"
     },
     {
       "pages": 1,
-      "path": "/assets/cyberdeck-final/final.css"
+      "path": "/assets/bothy-final/final.css"
     },
     {
       "pages": 1,
-      "path": "/assets/cyberdeck-ui/page-rhythm-v1.css"
+      "path": "/assets/bothy-ui/page-rhythm-v1.css"
     },
     {
       "pages": 1,
-      "path": "/assets/cyberdeck-ui/sidebar-system-v2-1.css"
+      "path": "/assets/bothy-ui/sidebar-system-v2-1.css"
     }
   ],
-  "authoritative_runtime": "/assets/cyberdeck-ui/components-v2.js",
+  "authoritative_runtime": "/assets/bothy-ui/components-v2.js",
   "duplicate_ui_bundles": [],
   "generated_at": "2026-11-03T08:56:22Z",
-  "marker": "CYBERDECK_MAINTAINABILITY_FOUNDATION_V1",
+  "marker": "BOTHY_MAINTAINABILITY_FOUNDATION_V1",
   "routes": [
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/protected-api-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/protected-api-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/ask-disabled/"
     },
@@ -116,50 +116,50 @@
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/gaming/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/sha256-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/sha256-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/kiwix/"
     },
@@ -169,44 +169,44 @@
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/classic-core-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/classic-core-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/kiwix/viewer.html"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/classic-core-v2.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v2.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/classic-core-v2.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v2.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/knowledge/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/classic-core-v2.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v2.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/classic-core-v2.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final.css",
+        "/assets/bothy-ui/bothy-ui-v2.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/knowledge/viewer.html"
     },
@@ -216,128 +216,128 @@
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/maps/viewer.html"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/protected-api-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/protected-api-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/media/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/medical/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/classic-core-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/classic-core-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/medical/viewer.html"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/protected-api-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/protected-api-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/mesh/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/ops/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-ui/page-rhythm-v1.css",
-        "/assets/cyberdeck-ui/sidebar-system-v2-1.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-ui/page-rhythm-v1.css",
+        "/assets/bothy-ui/sidebar-system-v2-1.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/settings/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/api-client-v1.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/api-client-v1.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/system/"
     },
@@ -347,154 +347,154 @@
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/terminal/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/tools/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/classic-core-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/classic-core-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/transfer/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/protected-api-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/protected-api-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/translate/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/ui/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/apps-active-v14.css",
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/apps-active-v14.js",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/apps-active-v14.css",
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/apps-active-v14.js",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/vault/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/classic-core-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/first-paint-bootstrap-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/classic-core-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/first-paint-bootstrap-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/viewer/"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/sha256-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/sha256-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/webbrowser/header.html"
     },
     {
       "assets": [
-        "/assets/cyberdeck-core/core-tail-v3.min.css",
-        "/assets/cyberdeck-core/topbar-stability-v1.css",
-        "/assets/cyberdeck-final/final-v3.min.css",
-        "/assets/cyberdeck-final/home-mesh-card-v1.css",
-        "/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css",
-        "/assets/cyberdeck-core/classic-runtime-v2.js",
-        "/assets/cyberdeck-core/customization-v2.js",
-        "/assets/cyberdeck-core/sha256-v1.js",
-        "/assets/cyberdeck-core/static-i18n-v1.js",
-        "/assets/cyberdeck-core/topbar-stability-v1.js",
-        "/assets/cyberdeck-ui/components-v2.js"
+        "/assets/bothy-core/core-tail-v3.min.css",
+        "/assets/bothy-core/topbar-stability-v1.css",
+        "/assets/bothy-final/final-v3.min.css",
+        "/assets/bothy-final/home-mesh-card-v1.css",
+        "/assets/bothy-ui/bothy-ui-v3.min.css",
+        "/assets/bothy-core/classic-runtime-v2.js",
+        "/assets/bothy-core/customization-v2.js",
+        "/assets/bothy-core/sha256-v1.js",
+        "/assets/bothy-core/static-i18n-v1.js",
+        "/assets/bothy-core/topbar-stability-v1.js",
+        "/assets/bothy-ui/components-v2.js"
       ],
       "route": "/webbrowser/"
     }
   ],
   "schema": 1,
-  "shared_api_client": "/assets/cyberdeck-core/api-client-v1.js"
+  "shared_api_client": "/assets/bothy-core/api-client-v1.js"
 }

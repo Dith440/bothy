@@ -1,4 +1,4 @@
-/* CYBERDECK_FILEEXCHANGE_SETTINGS_SIDEBAR_V2
+/* BOTHY_FILEEXCHANGE_SETTINGS_SIDEBAR_V2
    Uses the same structural classes and visual values as the Settings sidebar.
    File Exchange navigation is deliberately isolated from .transfer-tabs and
    .transfer-tab so the old transfer/sidebar runtimes cannot rewrite it. */
@@ -19,7 +19,7 @@ body.transfer-page .transfer-workbench{
 }
 
 /* Outer panel: same geometry as Settings. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2.settings-sidebar-v3[data-settings-sidebar-tools="1"]{
   box-sizing:border-box!important;
   align-self:stretch!important;
@@ -37,12 +37,12 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Header: same spacing/type scale as Settings. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 > header{
   padding:4px 5px 12px!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-sidebar-kicker-v3{
   margin:0 0 5px!important;
   color:var(--fes2-accent)!important;
@@ -53,7 +53,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   text-transform:uppercase!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 h1{
   margin:0!important;
   color:var(--fes2-text)!important;
@@ -63,7 +63,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   font-weight:900!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-sidebar-intro-v3{
   margin:7px 0 0!important;
   color:var(--fes2-muted)!important;
@@ -72,7 +72,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Settings-style divider + unboxed nav area. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2.settings-nav-v3{
   flex:1 1 auto!important;
   min-height:0!important;
@@ -93,7 +93,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Rows copy Settings: icon | label, no badge/meta column. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button{
   appearance:none!important;
   position:relative!important;
@@ -125,15 +125,15 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* No old transfer numbers or pseudo decoration. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button::before,
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button::after{
   content:none!important;
   display:none!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button > svg{
   width:17px!important;
   height:17px!important;
@@ -148,14 +148,14 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   pointer-events:none!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-nav-label-v5{
   min-width:0!important;
   display:block!important;
   pointer-events:none!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button strong{
   display:block!important;
   overflow:hidden!important;
@@ -167,7 +167,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   white-space:nowrap!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button small{
   position:absolute!important;
   width:1px!important;
@@ -181,14 +181,14 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Settings inactive rows remain plain. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button:not(.active):not([aria-current="page"]){
   border-color:transparent!important;
   background:transparent!important;
   box-shadow:none!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button:not(.active):not([aria-current="page"]):hover{
   border-color:transparent!important;
   background:var(--gaming-control,var(--ui-control,#061113))!important;
@@ -196,16 +196,16 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   box-shadow:none!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button:focus-visible{
   outline:2px solid var(--fes2-accent)!important;
   outline-offset:2px!important;
 }
 
 /* Selected row copied from the current Settings gaming-nav layer. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button.active,
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button[aria-current="page"]{
   border-color:color-mix(in srgb,var(--fes2-accent) 35%,var(--fes2-line))!important;
   background:color-mix(in srgb,var(--fes2-accent) 12%,transparent)!important;
@@ -214,9 +214,9 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Settings' left accent bar. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button.active::before,
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button[aria-current="page"]::before{
   content:""!important;
   display:block!important;
@@ -234,7 +234,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 /* Footer copied from Settings and pinned to the bottom by the flex nav. */
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-sidebar-foot-v3{
   display:flex!important;
   align-items:center!important;
@@ -248,7 +248,7 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
   font-weight:800!important;
 }
 
-html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-sidebar-foot-v3 > span:first-child{
   width:7px!important;
   height:7px!important;
@@ -259,15 +259,15 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 }
 
 @media(max-height:650px) and (min-width:941px){
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2.settings-sidebar-v3[data-settings-sidebar-tools="1"]{
     padding:12px 10px 9px!important;
   }
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 > header{padding:3px 5px 10px!important}
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .transfer-settings-nav-v2{gap:4px!important}
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button{
     min-height:38px!important;
     padding:6px 8px!important;
@@ -276,29 +276,29 @@ html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
 
 @media(max-width:940px){
   body.transfer-page .transfer-workbench{display:block!important}
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2{
     min-height:0!important;
     position:static!important;
     margin-bottom:12px!important;
   }
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .transfer-settings-nav-v2{
     flex-direction:row!important;
     gap:6px!important;
     overflow-x:auto!important;
   }
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button{
     width:auto!important;
     min-width:max-content!important;
     flex:0 0 auto!important;
   }
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .settings-sidebar-foot-v3{display:none!important}
 }
 
 @media(prefers-reduced-motion:reduce){
-  html[data-cd-ui="v2"] body.cyberdeck-final.transfer-page
+  html[data-cd-ui="v2"] body.bothy-final.transfer-page
   .transfer-settings-sidebar-v2 .transfer-settings-nav-v2 > button{transition:none!important}
 }

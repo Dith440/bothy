@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cyberdeck motion check.
+"""Bothy motion check.
 
 Runs every animated part of the GUI in headless Chromium with motion off and
 with it on (three times each, median counts) and records each frame. Fails when motion makes
@@ -29,12 +29,12 @@ NAV_SLACK_MS = float('inf')
 CLS_LIMIT = 0.001
 RUNS = 3           # each case runs this often per mode and the median run counts (single runs are noisy)
 
-# Card grids that rise when a page opens (ENTER in cyberdeck-icons.js).
+# Card grids that rise when a page opens (ENTER in bothy-icons.js).
 ENTER = ('.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, '
          '#gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card')
 
 BOOT = r"""
-try { localStorage.setItem('cyberdeck.lang', 'en'); } catch (e) {}
+try { localStorage.setItem('bothy.lang', 'en'); } catch (e) {}
 const _ael = EventTarget.prototype.addEventListener;
 EventTarget.prototype.addEventListener = function (t, ...a) { if (t !== 'beforeunload') return _ael.call(this, t, ...a); };
 Object.defineProperty(window, 'onbeforeunload', {set() {}, get() { return null; }, configurable: true});
@@ -65,7 +65,7 @@ requestAnimationFrame(function f(t) {
 // and how many cards rise (the most at once, as cards built just after ready join in).
 window.__vt = false; window.__fade = false; window.__rise = 0;
 _ael.call(window, 'pagereveal', (e) => { window.__vt = !!e.viewTransition; });
-_ael.call(window, 'cyberdeckPageReady', () => { window.__rec(500); requestAnimationFrame(() => {
+_ael.call(window, 'bothyPageReady', () => { window.__rec(500); requestAnimationFrame(() => {
   window.__fade = !!document.querySelector('body > :is(main, #cd-main)')?.getAnimations().some(a => a.animationName === 'cd-motion-fade-in'); }); });
 """.replace('ENTER', json.dumps(ENTER))
 

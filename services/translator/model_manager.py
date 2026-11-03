@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage official Argos-compatible language packages for Cyberdeck Translator.
+"""Manage official Argos-compatible language packages for Bothy Translator.
 
 The manager uses only the Python standard library. It validates zip paths,
 checks package metadata, creates a rollback snapshot for every change, and
@@ -24,11 +24,11 @@ import zipfile
 from pathlib import Path
 from typing import Any, Iterable
 
-CONFIG_PATH = Path(os.environ.get("CYBERDECK_TRANSLATOR_CONFIG", "/etc/cyberdeck-translator/config.json"))
+CONFIG_PATH = Path(os.environ.get("BOTHY_TRANSLATOR_CONFIG", "/etc/bothy-translator/config.json"))
 DEFAULT_INDEX = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json"
-DEFAULT_ROOT = Path("/var/lib/cyberdeck-translator/packages")
-INDEX_CACHE = Path(os.environ.get("CYBERDECK_TRANSLATOR_INDEX_CACHE", "/var/lib/cyberdeck-translator/package-index.json"))
-BACKUP_ROOT = Path(os.environ.get("CYBERDECK_TRANSLATOR_MODEL_BACKUPS", "/var/backups/cyberdeck/translator-models"))
+DEFAULT_ROOT = Path("/var/lib/bothy-translator/packages")
+INDEX_CACHE = Path(os.environ.get("BOTHY_TRANSLATOR_INDEX_CACHE", "/var/lib/bothy-translator/package-index.json"))
+BACKUP_ROOT = Path(os.environ.get("BOTHY_TRANSLATOR_MODEL_BACKUPS", "/var/backups/bothy/translator-models"))
 LAST_CHANGE = BACKUP_ROOT / "LAST_CHANGE"
 SUPPORTED = ("en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "id", "ur", "de")
 HUB_LANGUAGES = tuple(code for code in SUPPORTED if code != "en")
@@ -106,7 +106,7 @@ def fetch_index(force: bool = False) -> list[dict[str, Any]]:
                 return [item for item in data if isinstance(item, dict)]
         except Exception:
             pass
-    request = urllib.request.Request(INDEX_URL, headers={"User-Agent": "Cyberdeck-Translator/2.0"})
+    request = urllib.request.Request(INDEX_URL, headers={"User-Agent": "Bothy-Translator/2.0"})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             raw = response.read()
@@ -155,7 +155,7 @@ def download_entry(entry: dict[str, Any], destination: Path) -> Path:
         temporary.unlink(missing_ok=True)
         try:
             print(f"Downloading {entry.get('from_code')} -> {entry.get('to_code')} from {link}")
-            request = urllib.request.Request(link, headers={"User-Agent": "Cyberdeck-Translator/2.0"})
+            request = urllib.request.Request(link, headers={"User-Agent": "Bothy-Translator/2.0"})
             with urllib.request.urlopen(request, timeout=60) as response, temporary.open("wb") as output:
                 total = int(response.headers.get("Content-Length") or 0)
                 received = 0
@@ -250,7 +250,7 @@ def install_archive(archive_path: Path, requested_pair: tuple[str, str] | None =
     installed_pairs: list[tuple[str, str]] = []
     write_manifest(backup, manifest)
     try:
-        with tempfile.TemporaryDirectory(prefix="cyberdeck-model-") as temp_name:
+        with tempfile.TemporaryDirectory(prefix="bothy-model-") as temp_name:
             temp = Path(temp_name)
             with zipfile.ZipFile(archive_path) as archive:
                 secure_zip_members(archive)
@@ -304,10 +304,10 @@ def install_archive(archive_path: Path, requested_pair: tuple[str, str] | None =
 
 
 def restart_service() -> None:
-    if os.environ.get("CYBERDECK_SKIP_SYSTEMD") == "1":
+    if os.environ.get("BOTHY_SKIP_SYSTEMD") == "1":
         return
-    if shutil.which("systemctl") and Path("/etc/systemd/system/cyberdeck-translator-api.service").exists():
-        subprocess.run(["systemctl", "restart", "cyberdeck-translator-api.service"], check=False)
+    if shutil.which("systemctl") and Path("/etc/systemd/system/bothy-translator-api.service").exists():
+        subprocess.run(["systemctl", "restart", "bothy-translator-api.service"], check=False)
 
 
 def install_pair(source: str, target: str, force: bool = False, index: list[dict[str, Any]] | None = None) -> bool:
@@ -321,7 +321,7 @@ def install_pair(source: str, target: str, force: bool = False, index: list[dict
     if current and not force and version_key(str(current[1].get("package_version") or "0")) >= version_key(wanted_version):
         print(f"Already installed: {source} -> {target} version {current[1].get('package_version', '?')}")
         return False
-    with tempfile.TemporaryDirectory(prefix="cyberdeck-download-") as temp_name:
+    with tempfile.TemporaryDirectory(prefix="bothy-download-") as temp_name:
         filename = re.sub(r"[^a-zA-Z0-9_.-]", "-", f"translate-{source}_{target}-{wanted_version}.argosmodel")
         archive = download_entry(entry, Path(temp_name) / filename)
         install_archive(archive, requested_pair=(source, target), action=f"install {source}->{target}")
@@ -362,7 +362,7 @@ def remove_pair(source: str, target: str) -> None:
     manifest["removed"].append(str(path))
     save_manifest(backup, manifest)
     restart_service()
-    print(f"Removed {source} -> {target}. Roll back with: sudo cyberdeck-translator-models rollback-last")
+    print(f"Removed {source} -> {target}. Roll back with: sudo bothy-translator-models rollback-last")
 
 
 def rollback_change(backup: Path, update_pointer: bool = True) -> None:
@@ -439,7 +439,7 @@ def download_group(name: str, output: Path) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Cyberdeck offline translator model manager")
+    parser = argparse.ArgumentParser(description="Bothy offline translator model manager")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="Show installed language directions")
     sub.add_parser("update-index", help="Refresh the official package index")

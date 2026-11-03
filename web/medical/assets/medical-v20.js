@@ -1,8 +1,8 @@
-// CYBERDECK_MEDICAL_DASHBOARD_V20
+// BOTHY_MEDICAL_DASHBOARD_V20
 (() => {
   'use strict';
 
-  const LANG_KEY = 'cyberdeck.lang';
+  const LANG_KEY = 'bothy.lang';
   const qs = (sel, root = document) => root.querySelector(sel);
   const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const safe = (value = '') => String(value)
@@ -57,7 +57,7 @@
       libraryCopy: 'The source documents are installed under /medical/docs. Status badges distinguish current material from review-due, archived and manufacturer material.',
       librarySearch: 'Filter library...', archiveTitle: 'Source-age warning',
       archiveText: 'Older or expired documents remain available for historical reference only and are clearly marked. Prefer the newest authorised local protocol when sources conflict.',
-      footerLeft: 'CYBERDECK MEDICAL · OFFLINE REFERENCE', footerRight: 'No cloud services · No external assets · Original sources included',
+      footerLeft: 'BOTHY MEDICAL · OFFLINE REFERENCE', footerRight: 'No cloud services · No external assets · Original sources included',
       openSourcePdf: 'Open source PDF', open: 'Open', view: 'View', page: 'Page', pages: 'pages', source: 'Source',
       redFlags: 'Red flags', immediatePriorities: 'Immediate priorities', cautions: 'Cautions / do not', sources: 'Original sources',
       relatedVisuals: 'Related visuals', disclaimer: 'Educational field reference only. It does not replace emergency services, local medical direction, formal training or individual clinical judgement.',
@@ -97,7 +97,7 @@
       libraryCopy: 'Die Quelldokumente werden unter /medical/docs installiert. Status-Badges unterscheiden aktuelle, prüffällige, archivierte und Herstellerunterlagen.',
       librarySearch: 'Bibliothek filtern...', archiveTitle: 'Hinweis zum Quellenalter',
       archiveText: 'Ältere oder abgelaufene Dokumente bleiben nur als historische Referenz verfügbar und sind deutlich markiert. Bei Widersprüchen gilt das neueste autorisierte lokale Protokoll.',
-      footerLeft: 'CYBERDECK MEDICAL · OFFLINE-REFERENZ', footerRight: 'Keine Cloud · Keine externen Assets · Originalquellen enthalten',
+      footerLeft: 'BOTHY MEDICAL · OFFLINE-REFERENZ', footerRight: 'Keine Cloud · Keine externen Assets · Originalquellen enthalten',
       openSourcePdf: 'Quell-PDF öffnen', open: 'Öffnen', view: 'Anzeigen', page: 'Seite', pages: 'Seiten', source: 'Quelle',
       redFlags: 'Warnzeichen', immediatePriorities: 'Sofortige Prioritäten', cautions: 'Vorsicht / vermeiden', sources: 'Originalquellen',
       relatedVisuals: 'Passende Grafiken', disclaimer: 'Nur Ausbildungs- und Feldreferenz. Kein Ersatz für Rettungsdienst, lokale ärztliche Vorgaben, formale Schulung oder individuelle fachliche Entscheidung.',
@@ -331,7 +331,7 @@
     {id:'back', symbol:'SP', label:{en:'Back / spine',de:'Rücken / Wirbelsäule'}, summary:{en:'Major trauma, spinal precautions and repeated primary survey.',de:'Schweres Trauma, Wirbelsäulenschutz und wiederholte Ersteinschätzung.'}, protocols:['trauma','cabcde']}
   ];
 
-  // CYBERDECK_MEDICAL_BODY_ZONES_V1_PATHS_BEGIN
+  // BOTHY_MEDICAL_BODY_ZONES_V1_PATHS_BEGIN
   const HOTSPOT_PATHS = {
     front: {
       "chest": "M197 184 L201 286 L186 336 L190 359 L339 359 L352 304 L356 306 L369 359 L380 359 L359 286 L362 192 L339 186 L336 210 L315 226 L245 226 L224 210 L219 175Z",
@@ -351,7 +351,7 @@
       "back": "M244 185 L244 521 L258 568 L261 516 L266 515 L272 574 L300 574 L316 521 L316 185Z"
     }
   };
-  // CYBERDECK_MEDICAL_BODY_ZONES_V1_PATHS_END
+  // BOTHY_MEDICAL_BODY_ZONES_V1_PATHS_END
   const CATEGORY_LABELS = {
     all:'categoryAll', survey:'categorySurvey', airway:'categoryAirway', trauma:'categoryTrauma',
     medical:'categoryMedical', obstetric:'categoryObstetric', skills:'categorySkills'
@@ -462,7 +462,7 @@
       </button>`).join('');
   }
 
-  // CYBERDECK_MEDICAL_BODY_ZONES_V1_RENDER_BEGIN
+  // BOTHY_MEDICAL_BODY_ZONES_V1_RENDER_BEGIN
   function renderHotspots(){
     const root = qs('#hotspotLayer');
     if(!root) return;
@@ -475,7 +475,7 @@
     }).join('');
     root.innerHTML = `<svg class="med20-hotspot-svg" viewBox="0 0 560 976" preserveAspectRatio="xMidYMid meet" aria-label="Interactive body regions">${markup}</svg>`;
   }
-  // CYBERDECK_MEDICAL_BODY_ZONES_V1_RENDER_END
+  // BOTHY_MEDICAL_BODY_ZONES_V1_RENDER_END
 
   function renderRegionDetail(){
     const r = region(currentRegion) || REGIONS[0];
@@ -597,7 +597,7 @@
       panel.classList.toggle('active',on);
       panel.hidden=!on;
     });
-    window.dispatchEvent(new CustomEvent('cyberdeckTabChanged',{detail:{page:'medical',tab}}));
+    window.dispatchEvent(new CustomEvent('bothyTabChanged',{detail:{page:'medical',tab}}));
     if(tab === 'body') requestAnimationFrame(renderHotspots);
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -651,14 +651,14 @@
     qs('#frontView').addEventListener('click',()=>setBodyView('front'));
     qs('#backView').addEventListener('click',()=>setBodyView('back'));
     qs('#resetRegion').addEventListener('click',()=>setRegion('whole'));
-    // CYBERDECK_MEDICAL_BODY_ZONES_V1_KEYBOARD_BEGIN
+    // BOTHY_MEDICAL_BODY_ZONES_V1_KEYBOARD_BEGIN
     qs('#hotspotLayer').addEventListener('keydown', event => {
       const hotspot = event.target.closest?.('.med20-hotspot-path');
       if(!hotspot || (event.key !== 'Enter' && event.key !== ' ')) return;
       event.preventDefault();
       setRegion(hotspot.dataset.region);
     });
-    // CYBERDECK_MEDICAL_BODY_ZONES_V1_KEYBOARD_END
+    // BOTHY_MEDICAL_BODY_ZONES_V1_KEYBOARD_END
     qs('#globalSearch').addEventListener('input',renderSearchResults);
     qs('#globalSearch').addEventListener('keydown',event=>{ if(event.key==='Escape'){ event.currentTarget.value=''; renderSearchResults(); event.currentTarget.blur(); } });
     qs('#clearSearch').addEventListener('click',()=>{ qs('#globalSearch').value=''; renderSearchResults(); qs('#globalSearch').focus(); });
@@ -686,8 +686,8 @@
     bindEvents();
   }
 
-  window.cyberdeckSetLanguage = code => setLanguage(code,true);
-  window.cyberdeckMedicalOpenProtocol = openProtocol;
+  window.bothySetLanguage = code => setLanguage(code,true);
+  window.bothyMedicalOpenProtocol = openProtocol;
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
   else boot();

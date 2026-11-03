@@ -1,0 +1,232 @@
+#!/usr/bin/env bash
+# BOTHY_GAMING_GAMECUBE_V1_0_2
+set -Eeuo pipefail
+. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
+
+YES=0
+UPDATE=1
+DRY=0
+VALIDATE_ONLY=""
+TARGET_USER="${BOTHY_GAMING_USER:-$BOTHY_USER}"
+TEST_MODE="${BOTHY_GAMING_TEST_MODE:-0}"
+
+usage() {
+  cat <<'USAGE'
+Usage: sudo bothy-gaming-install-gamecube [--yes] [--no-update] [--dry-run]
+       bothy-gaming-install-gamecube --validate-only /path/to/dolphin-binary
+
+Installs Debian's ARM64 Dolphin emulator and prepares the Bothy GameCube
+folders. Games are never downloaded or modified.
+USAGE
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --yes|-y) YES=1 ;;
+    --no-update) UPDATE=0 ;;
+    --dry-run) DRY=1 ;;
+    --validate-only)
+      shift
+      [ "$#" -gt 0 ] || { echo "--validate-only needs a path" >&2; exit 2; }
+      VALIDATE_ONLY="$1"
+      ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+find_dolphin() {
+  local candidate
+  for candidate in \
+    /usr/games/dolphin-emu \
+    /usr/bin/dolphin-emu; do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+contains_cli_error() {
+  grep -Eiq -- 'unknown option|unrecognized option|unrecognised option|invalid option|option .* not recognized|option .* not recognised|too many arguments' <<<"$1"
+}
+
+validate_binary() {
+  local binary="$1" package architecture owner uid runtime help_output smoke_output smoke_rc tmp
+  [ -x "$binary" ] || { echo "Dolphin binary is not executable: $binary" >&2; return 1; }
+  case "$(basename "$binary")" in
+    dolphin-emu) ;;
+    *) echo "Gaming Mode requires the full dolphin-emu binary, not dolphin-emu-nogui: $binary" >&2; return 1 ;;
+  esac
+
+  if [ "$TEST_MODE" != "1" ]; then
+    package="$(dpkg-query -S "$binary" 2>/dev/null | head -n 1 | cut -d: -f1 || true)"
+    case "$package" in
+      dolphin-emu|dolphin-emu:arm64) ;;
+      *)
+        echo "Dolphin executable is not owned by the installed dolphin-emu package: $binary" >&2
+        return 1
+        ;;
+    esac
+    architecture="$(dpkg-query -W -f='${Architecture}' dolphin-emu 2>/dev/null || true)"
+    [ "$architecture" = "arm64" ] || {
+      echo "Installed dolphin-emu package is not ARM64: ${architecture:-unknown}" >&2
+      return 1
+    }
+  fi
+
+  # Dolphin's Qt GUI binary can emit only a display-plugin error when --help is
+  # invoked by root outside the desktop session. Try an offscreen user context,
+  # but never reject a valid Debian binary merely because help text is hidden.
+  uid="$(id -u "$TARGET_USER")"
+  runtime="/run/user/$uid"
+  if [ "$TEST_MODE" = "1" ]; then
+    help_output="$(timeout 12 env QT_QPA_PLATFORM=offscreen "$binary" --help 2>&1 || true)"
+  else
+    help_output="$(timeout 12 runuser -u "$TARGET_USER" -- env \
+      HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)" \
+      XDG_RUNTIME_DIR="$runtime" \
+      QT_QPA_PLATFORM=offscreen \
+      "$binary" --help 2>&1 || true)"
+  fi
+  if contains_cli_error "$help_output"; then
+    echo "Dolphin rejected its standard help interface: $help_output" >&2
+    return 1
+  fi
+
+  # Parser smoke test: provide every launch option used by Gaming Mode plus a
+  # deliberately missing image. A timeout or missing-image error is acceptable;
+  # an unknown-option error is not. This starts no real game and uses temp data.
+  tmp="$(mktemp -d)"
+  set +e
+  if [ "$TEST_MODE" = "1" ]; then
+    smoke_output="$(timeout 8 env QT_QPA_PLATFORM=offscreen "$binary" \
+      -b -e "$tmp/missing-game.iso" -u "$tmp/user" -v OGL -a HLE \
+      -C Dolphin.Display.Fullscreen=True -C GFX.Settings.InternalResolution=1 2>&1)"
+  else
+    smoke_output="$(timeout 8 runuser -u "$TARGET_USER" -- env \
+      HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)" \
+      XDG_RUNTIME_DIR="$runtime" \
+      QT_QPA_PLATFORM=offscreen \
+      "$binary" \
+        -b \
+        -e "$tmp/missing-game.iso" \
+        -u "$tmp/user" \
+        -v OGL \
+        -a HLE \
+        -C Dolphin.Display.Fullscreen=True \
+        -C GFX.Settings.InternalResolution=1 \
+        2>&1)"
+  fi
+  smoke_rc=$?
+  set -e
+  rm -rf "$tmp"
+  if contains_cli_error "$smoke_output"; then
+    echo "Dolphin rejected a Gaming Mode command-line option: $smoke_output" >&2
+    return 1
+  fi
+  # 124 means the parser accepted the options and the offscreen process waited;
+  # other nonzero values are expected for the deliberately missing image.
+  case "$smoke_rc" in
+    0|1|2|124|134) ;;
+    *)
+      # Do not fail for Qt/display-specific exit codes unless the parser itself
+      # reported an unsupported option. The package ownership/architecture checks
+      # above still establish the intended Debian ARM64 executable.
+      ;;
+  esac
+
+  printf '%s\n' "$binary"
+}
+
+if [ -n "$VALIDATE_ONLY" ]; then
+  [ "$(id -u)" -eq 0 ] || { echo "Run --validate-only with sudo." >&2; exit 1; }
+  for cmd in basename cut dpkg-query getent grep head id mktemp rm runuser timeout; do
+    command -v "$cmd" >/dev/null 2>&1 || { echo "Required command missing: $cmd" >&2; exit 1; }
+  done
+  getent passwd "$TARGET_USER" >/dev/null 2>&1 || { echo "Gaming user does not exist: $TARGET_USER" >&2; exit 1; }
+  validate_binary "$VALIDATE_ONLY" >/dev/null
+  echo "Dolphin command-line interface validated: $VALIDATE_ONLY"
+  exit 0
+fi
+
+[ "$(id -u)" -eq 0 ] || { echo "Run this command with sudo." >&2; exit 1; }
+[ "$(uname -m)" = "aarch64" ] || { echo "GameCube support requires the Pi's AArch64 operating system." >&2; exit 1; }
+for cmd in apt-cache apt-get awk basename cut dpkg-query getent grep head id install mktemp rm runuser timeout usermod; do
+  command -v "$cmd" >/dev/null 2>&1 || { echo "Required command missing: $cmd" >&2; exit 1; }
+done
+getent passwd "$TARGET_USER" >/dev/null 2>&1 || { echo "Gaming user does not exist: $TARGET_USER" >&2; exit 1; }
+
+installed=0
+if dpkg-query -W -f='${db:Status-Abbrev}' dolphin-emu 2>/dev/null | grep -q '^ii '; then
+  installed=1
+fi
+
+if [ "$installed" -eq 0 ]; then
+  if [ "$UPDATE" -eq 1 ]; then
+    echo "Refreshing APT package lists..."
+    apt-get update
+  fi
+  version="$(apt-cache policy dolphin-emu 2>/dev/null | awk '$1 == "Candidate:" { print $2; exit }')"
+  if [ -z "$version" ] || [ "$version" = "(none)" ]; then
+    echo "Debian has no installable dolphin-emu candidate for this machine." >&2
+    exit 1
+  fi
+  apt-get -s -o Debug::NoLocking=1 install -y --no-install-recommends dolphin-emu >/dev/null 2>&1 || {
+    echo "APT cannot resolve dolphin-emu and its dependencies." >&2
+    exit 1
+  }
+  echo "GameCube emulator package available: dolphin-emu $version"
+  if [ "$DRY" -eq 1 ]; then
+    echo "Dry run complete; Dolphin was not installed."
+    exit 0
+  fi
+  if [ "$YES" -ne 1 ]; then
+    read -r -p "Install Dolphin Emulator now? [y/N] " answer
+    case "$answer" in y|Y|yes|YES) ;; *) echo "Cancelled."; exit 0 ;; esac
+  fi
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends dolphin-emu
+elif [ "$DRY" -eq 1 ]; then
+  binary="$(find_dolphin)" || { echo "dolphin-emu is installed but the full executable was not found." >&2; exit 1; }
+  validate_binary "$binary" >/dev/null
+  echo "dolphin-emu is already installed and its full Gaming Mode interface is valid."
+  exit 0
+fi
+
+binary="$(find_dolphin)" || {
+  echo "dolphin-emu is installed, but the full dolphin-emu executable was not found." >&2
+  exit 1
+}
+validate_binary "$binary" >/dev/null
+
+uid="$(id -u "$TARGET_USER")"
+gid="$(id -g "$TARGET_USER")"
+for path in \
+  "$BOTHY_CONTENT/gaming/roms/gamecube" \
+  "$BOTHY_CONTENT/gaming/artwork/gamecube" \
+  "$BOTHY_CONTENT/gaming/screenshots/gamecube" \
+  "$BOTHY_CONTENT/gaming/config/dolphin-user" \
+  "$BOTHY_CONTENT/gaming/config/dolphin-home" \
+  "$BOTHY_CONTENT/gaming/config/dolphin-xdg/config" \
+  "$BOTHY_CONTENT/gaming/config/dolphin-xdg/data" \
+  "$BOTHY_CONTENT/gaming/config/dolphin-xdg/cache"; do
+  install -d -m 0750 -o "$uid" -g "$gid" "$path"
+done
+
+for group in input render video audio; do
+  if getent group "$group" >/dev/null 2>&1; then
+    usermod -a -G "$group" "$TARGET_USER" || true
+  fi
+done
+
+cat <<DONE
+
+Dolphin Emulator is installed and validated.
+Binary: $binary
+Mode: full Dolphin executable in batch mode
+GameCube ROM folder: $BOTHY_CONTENT/gaming/roms/gamecube/
+Artwork folder: $BOTHY_CONTENT/gaming/artwork/gamecube/
+The Gaming Hub launches Dolphin with OpenGL, native resolution and fullscreen.
+DONE

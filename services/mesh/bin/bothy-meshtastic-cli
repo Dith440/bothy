@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# BOTHY_MESH_SETTINGS_COMMAND_FIX_V10_WRAPPER
+set -euo pipefail
+. /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
+
+CANDIDATES=(
+  "/opt/bothy-mesh-settings/venv/bin/meshtastic"
+  "/opt/bothy-meshtastic-demo/venv/bin/meshtastic"
+  "/opt/bothy-meshtastic-demo/.venv/bin/meshtastic"
+  "$BOTHY_HOME/.local/bin/meshtastic"
+  "/usr/local/bin/meshtastic-real"
+  "/usr/bin/meshtastic"
+)
+
+for exe in "${CANDIDATES[@]}"; do
+  if [ -x "$exe" ]; then
+    exec "$exe" "$@"
+  fi
+done
+
+# Avoid recursively calling this wrapper if /usr/local/bin/meshtastic points here.
+if command -v meshtastic >/dev/null 2>&1; then
+  found="$(command -v meshtastic)"
+  if [ "$found" != "/usr/local/bin/bothy-meshtastic-cli" ] && [ "$found" != "/usr/local/bin/meshtastic" ]; then
+    exec "$found" "$@"
+  fi
+fi
+
+echo "Meshtastic CLI not found. Install meshtastic[cli] or rerun the previous CLI installer." >&2
+exit 127

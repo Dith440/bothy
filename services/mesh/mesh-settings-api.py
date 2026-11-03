@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# CYBERDECK_MESH_SETTINGS_API_V8
-# CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10
-# CYBERDECK_RELEASE2A_GATEWAY_GUARD_V1
-# CYBERDECK_MESH_SETTINGS_API_V9_CLI_FIX
-# CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10
+# BOTHY_MESH_SETTINGS_API_V8
+# BOTHY_MESH_SETTINGS_COMMAND_FIX_V10
+# BOTHY_RELEASE2A_GATEWAY_GUARD_V1
+# BOTHY_MESH_SETTINGS_API_V9_CLI_FIX
+# BOTHY_MESH_SETTINGS_COMMAND_FIX_V10
 from __future__ import annotations
 
 import hmac
@@ -21,18 +21,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-API_HOST = os.environ.get("CYBERDECK_MESH_SETTINGS_HOST", "127.0.0.1")
-API_PORT = int(os.environ.get("CYBERDECK_MESH_SETTINGS_PORT", "8096"))
-GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
-BRIDGE_SERVICE = os.environ.get("CYBERDECK_MESH_BRIDGE_SERVICE", "cyberdeck-meshtastic-demo")
-REAL_USER = os.environ.get("CYBERDECK_USER") or os.environ.get("SUDO_USER") or cyberdeck_conf.USER
-REAL_HOME = Path(os.environ.get("CYBERDECK_HOME") or f"/home/{REAL_USER}")
-BACKUP_DIR = Path(cyberdeck_conf.content("backups/meshtastic-config"))
-STATE_FILE = Path("/var/lib/cyberdeck-mesh-settings/state.json")
-LOCK_FILE = Path("/run/cyberdeck-mesh-settings.lock")
+API_HOST = os.environ.get("BOTHY_MESH_SETTINGS_HOST", "127.0.0.1")
+API_PORT = int(os.environ.get("BOTHY_MESH_SETTINGS_PORT", "8096"))
+GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
+BRIDGE_SERVICE = os.environ.get("BOTHY_MESH_BRIDGE_SERVICE", "bothy-meshtastic-demo")
+REAL_USER = os.environ.get("BOTHY_USER") or os.environ.get("SUDO_USER") or bothy_conf.USER
+REAL_HOME = Path(os.environ.get("BOTHY_HOME") or f"/home/{REAL_USER}")
+BACKUP_DIR = Path(bothy_conf.content("backups/meshtastic-config"))
+STATE_FILE = Path("/var/lib/bothy-mesh-settings/state.json")
+LOCK_FILE = Path("/run/bothy-mesh-settings.lock")
 
 REGIONS = [
     "UNSET", "US", "EU_433", "EU_868", "CN", "JP", "ANZ", "KR", "TW", "RU", "IN", "NZ_865", "TH", "UA_433", "UA_868", "MY_433", "MY_919", "SG_923", "LORA_24"
@@ -107,7 +107,7 @@ def start_bridge() -> None:
 
 def detect_serial() -> str:
     # Prefer explicit env/default config.
-    for f in [Path("/etc/default/cyberdeck-meshtastic-demo"), Path("/etc/default/cyberdeck-mesh")]:
+    for f in [Path("/etc/default/bothy-meshtastic-demo"), Path("/etc/default/bothy-mesh")]:
         if f.exists():
             text = f.read_text(errors="replace")
             for key in ["MESH_PORT", "MESHTASTIC_PORT", "SERIAL_PORT"]:
@@ -135,13 +135,13 @@ def meshtastic_base_args() -> List[str]:
 
 
 def mesh_cli_command(args: List[str]) -> List[str]:
-    # CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10
+    # BOTHY_MESH_SETTINGS_COMMAND_FIX_V10
     # Return argv, not a shell command string. This avoids the old
     # "fi if" bash syntax error when applying LoRa/Bluetooth settings.
-    return ["/usr/local/bin/cyberdeck-meshtastic-cli"] + list(args)
+    return ["/usr/local/bin/bothy-meshtastic-cli"] + list(args)
 
 def run_mesh_cli(args: List[str], timeout: int = 45, exclusive: bool = True) -> Dict[str, Any]:
-    # CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10
+    # BOTHY_MESH_SETTINGS_COMMAND_FIX_V10
     LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
     if LOCK_FILE.exists():
         try:
@@ -170,7 +170,7 @@ def run_mesh_cli(args: List[str], timeout: int = 45, exclusive: bool = True) -> 
             "bridge_was_running": was_running,
             "args": full_args,
             "cmd": cmd,
-            "marker": "CYBERDECK_MESH_SETTINGS_COMMAND_FIX_V10",
+            "marker": "BOTHY_MESH_SETTINGS_COMMAND_FIX_V10",
         }
     finally:
         if exclusive and was_running:
@@ -237,13 +237,13 @@ def clean_text(value: str, limit: int = 40) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckMeshSettings/8"
+    server_version = "BothyMeshSettings/8"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         print("%s - %s" % (self.address_string(), fmt % args), flush=True)
 
     def gateway_ok(self) -> bool:
-        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Cyberdeck-Gateway", ""), GATEWAY_MARKER)
+        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), GATEWAY_MARKER)
 
     def do_OPTIONS(self) -> None:
         json_reply(self, {"ok": False, "error": "authenticated gateway required"}, 403)
@@ -259,10 +259,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/status":
             json_reply(self, {
                 "ok": True,
-                "marker": "CYBERDECK_MESH_SETTINGS_API_V8",
+                "marker": "BOTHY_MESH_SETTINGS_API_V8",
                 "api": "online",
-                "cli_wrapper": "/usr/local/bin/cyberdeck-meshtastic-cli",
-                "cli_wrapper_exists": Path("/usr/local/bin/cyberdeck-meshtastic-cli").exists(),
+                "cli_wrapper": "/usr/local/bin/bothy-meshtastic-cli",
+                "cli_wrapper_exists": Path("/usr/local/bin/bothy-meshtastic-cli").exists(),
                 "bridge_service": BRIDGE_SERVICE,
                 "bridge_state": service_state(BRIDGE_SERVICE),
                 "serial": detect_serial(),
@@ -361,7 +361,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     server = ThreadingHTTPServer((API_HOST, API_PORT), Handler)
-    print(f"Cyberdeck mesh settings API v8 release2a on {API_HOST}:{API_PORT}", flush=True)
+    print(f"Bothy mesh settings API v8 release2a on {API_HOST}:{API_PORT}", flush=True)
     server.serve_forever()
 
 

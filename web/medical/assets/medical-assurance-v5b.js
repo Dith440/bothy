@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE5B_MEDICAL_ASSURANCE_V1 */
+/* BOTHY_RELEASE5B_MEDICAL_ASSURANCE_V1 */
 (() => {
   'use strict';
   const MANIFEST='/medical/reference-manifest-v5b.json';
@@ -6,7 +6,7 @@
   let manifest=null;
   let byFile=new Map();
   let refApi=null;
-  const lang=()=>{try{return localStorage.getItem('cyberdeck.lang')==='de'?'de':'en';}catch{return document.documentElement.lang==='de'?'de':'en';}};
+  const lang=()=>{try{return localStorage.getItem('bothy.lang')==='de'?'de':'en';}catch{return document.documentElement.lang==='de'?'de':'en';}};
   const t=(en,de)=>lang()==='de'?de:en;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -85,8 +85,8 @@
   }
   function decorateAll(){decorateCards();decorateProtocolModal();decorateVisual();addBodyHelp();addJump();rewriteLinks();}
   async function boot(){
-    if(!window.CyberdeckReferenceAssurance)return;
-    refApi=window.CyberdeckReferenceAssurance.mount({
+    if(!window.BothyReferenceAssurance)return;
+    refApi=window.BothyReferenceAssurance.mount({
       root:'#medicalReferenceAssurance',manifestUrl:MANIFEST,indexUrl:'/medical/reference-index-v5b.json',viewerPath:VIEWER,backUrl:'/medical/',
       labels:{en:{title:'Search original medical source pages',lead:'Search the supplied guideline and device PDFs. Results are page references, not diagnosis or authorization.'},de:{title:'Originale medizinische Quellseiten durchsuchen',lead:'Die mitgelieferten Leitlinien- und Geräte-PDFs durchsuchen. Treffer sind Seitenverweise, keine Diagnose oder Handlungsbefugnis.'}},
       onManifest(value){manifest=value;byFile=new Map(value.documents.map(doc=>[doc.file,doc]));decorateAll();}

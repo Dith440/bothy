@@ -1,8 +1,8 @@
-/* CYBERDECK_KNOWLEDGE_HUB_SHELL_V1
-   CYBERDECK_KNOWLEDGE_HUB_LAYOUT_FIX_V1
-   CYBERDECK_KNOWLEDGE_HUB_SURFACE_ALIGNMENT_V1
+/* BOTHY_KNOWLEDGE_HUB_SHELL_V1
+   BOTHY_KNOWLEDGE_HUB_LAYOUT_FIX_V1
+   BOTHY_KNOWLEDGE_HUB_SURFACE_ALIGNMENT_V1
    Content-free structural shell for the offline Knowledge Hub.
-   Designed for a 10-inch display and the shared Cyberdeck header. */
+   Designed for a 10-inch display and the shared Bothy header. */
 :root{
   --kh-bg:var(--cf-bg,#061113);
   --kh-panel:var(--ui-panel,var(--cf-panel,#081a1d));

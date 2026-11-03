@@ -13,8 +13,8 @@
     'Radio settings':'Funk-Einstellungen','Home':'Start','Connection':'Verbindung','Queue':'Warteschlange','No user text messages yet.':'Noch keine Nachrichten.','Export messages':'Nachrichten exportieren','Sent means accepted by the local radio, not end-to-end delivered.':'Gesendet bedeutet: vom lokalen Funkgerät angenommen. Die Zustellung ist damit noch nicht bestätigt.',
     'File exchange':'Dateien','Inbox, hotspot and USB workflows.':'Dateien teilen und Geräte verbinden.','Local exchange inbox':'Gemeinsamer Dateieingang','Direct phone connection':'Telefon direkt verbinden','Stage verified bundles':'Geprüfte Pakete vorbereiten','Create verified bundles':'Geprüfte Pakete erstellen','Transfer jobs':'Übertragungen',
     'Map info':'Karteninformationen','Offline Map':'Offline-Karte','More':'Mehr','Details':'Details','Refresh':'Aktualisieren','Refresh status':'Status aktualisieren','Online':'Online','online':'Online','offline':'Offline','active':'Aktiv','checking':'Wird geprüft','checking…':'Wird geprüft…','none':'Keine','Unavailable':'Nicht verfügbar','Failed':'Fehlgeschlagen','Verified':'Geprüft',
-    'Unlock Settings':'Einstellungen entsperren','Administrator PIN':'Administrator-PIN','Enter the Cyberdeck Settings administrator PIN.':'Gib die Administrator-PIN deines Cyberdecks ein.','Unlock controls':'Entsperren','Return home':'Zur Startseite',
-    'Remote browsers require the Cyberdeck Settings administrator PIN. The local Pi kiosk is paired automatically.':'Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben.',
+    'Unlock Settings':'Einstellungen entsperren','Administrator PIN':'Administrator-PIN','Enter the Bothy Settings administrator PIN.':'Gib die Administrator-PIN deines Geräts ein.','Unlock controls':'Entsperren','Return home':'Zur Startseite',
+    'Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.':'Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben.',
     'Controls locked':'Bedienung gesperrt','Remote PIN required':'PIN erforderlich','Lock':'Sperren','Settings.':'Einstellungen','SYSTEM CONFIGURATION':'SYSTEMSTEUERUNG','Protection + verification':'Schutz und Prüfung','Settings PIN':'Zugriffs-PIN','remote browsers':'Andere Geräte',
     'Protected controls for power, radios, services, display, kiosk, backups and maintenance.':'Verwalte Energie, Verbindungen, Anzeige, Darstellung und Sicherungen.',
     'Current PIN':'Aktuelle PIN','New PIN':'Neue PIN','Repeat new PIN':'Neue PIN wiederholen','Change LAN PIN':'Zugriffs-PIN ändern',
@@ -23,7 +23,7 @@
     'Primary action':'Hauptaktion','Secondary':'Nebenaktion','Quiet action':'Textaktion','Danger':'Kritische Aktion','Disabled':'Deaktiviert','Text input':'Textfeld','Select':'Auswahl','Open dialog':'Dialog öffnen','Nothing selected yet.':'Noch nichts ausgewählt.',
     'Overview':'Übersicht','Releases':'Versionen','Routes':'Seiten','Quality':'Prüfungen','Assets':'Dateien','Build tools':'Werkzeuge','Platform':'System','Release manifest':'Versionsübersicht','Latest checks':'Letzte Prüfungen','LAN read-only':'Im Netzwerk nur lesbar','One contract for every future release.':'System und Versionen im Überblick.',
     'Status':'Status','Information':'Information','All':'Alle','Clear':'Leeren','Close':'Schließen','Settings':'Einstellungen','Field translator.':'Übersetzen','Feldübersetzer.':'Übersetzen','Translation readiness':'Dienststatus','Übersetzungsbereitschaft':'Dienststatus',
-    'Your tools. Wherever you are.':'Dein Cyberdeck','Deine Werkzeuge. Überall dabei.':'Dein Cyberdeck','Media Vault.':'Medien','Medienarchiv.':'Medien','Meshtastic Mesh-Viewer.':'Mesh-Funk','Medizinisches Einsatz-Dashboard.':'Medizin',
+    'Your tools. Wherever you are.':'Dein Bothy','Deine Werkzeuge. Überall dabei.':'Dein Bothy','Media Vault.':'Medien','Medienarchiv.':'Medien','Meshtastic Mesh-Viewer.':'Mesh-Funk','Medizinisches Einsatz-Dashboard.':'Medizin',
     'Praktisches Wissen für draußen. Entdecke Anleitungen, Bildreferenzen und die ursprünglichen Quellenbücher.':'Anleitungen, Referenzen und Quellen für unterwegs.',
     'Practical skills for life outdoors. Explore field guides, illustrated references and the original source books.':'Anleitungen, Referenzen und Quellen für unterwegs.',
     'About this topic':'Über dieses Thema','OFFLINE KIWIX + OLLAMA':'OFFLINE-BIBLIOTHEK + KI','OFFLINE MEDICAL OPS':'MEDIZIN · OFFLINE','Local time':'Ortszeit','Host':'Gerät','Storage':'Speicher','Throttling':'Drosselung','LIVE STATUS':'AKTUELLER STATUS','CONTROL PLANE':'SYSTEMSTEUERUNG','LAN ACCESS':'NETZWERKZUGRIFF','LAST ACTION':'LETZTE AKTION','POWER DRIFT':'ENERGIESTATUS','BACKUP':'SICHERUNG',
@@ -32,7 +32,7 @@
     'AI active':'KI aktiv','Radio service ready':'Funkdienst bereit','Translator ready':'Übersetzer bereit','Local app manifest':'Lokales App-Verzeichnis','No second header':'Gemeinsame Kopfzeile'
   };
   const inverse = new Map(Object.entries(pairs).map(([en,de])=>[de,en]));
-  [['Dein Cyberdeck','Your Cyberdeck'],['Übersetzen','Translate'],['Dienststatus','Service status'],['Medien','Media'],['Medizin','Medical'],['Mesh-Funk','Mesh radio']].forEach(([de,en])=>inverse.set(de,en));
+  [['Dein Bothy','Your Bothy'],['Übersetzen','Translate'],['Dienststatus','Service status'],['Medien','Media'],['Medizin','Medical'],['Mesh-Funk','Mesh radio']].forEach(([de,en])=>inverse.set(de,en));
   const saved = new WeakMap();
   // Content is never a translation source, even if a reused node has UI markers.
   const contentSelector = 'script,style,pre,code,textarea,svg,[contenteditable],[translate="no"],[data-polish-content],#noteForm,#notesList,.note-row,.notes-trash-row,#editorHeading,.notes-note,.gaming-game-copy,.media-card-copy,.kh-guide-body,.med20-detail-body,#sourceList a,.ask-source-title,.ask-source-section,#searchResults,.kfv-book-card,#browserBookmarks,.browser-bookmark-label,.browser-recent-list,.ft3-check-text,.ft3-output,.ft3-result strong,.ft3-log-list,.map-waypoint-row,.popup-title,.popup-sub,.mesh-bubble,.mesh-message-body,#packetLog,#nodes';
@@ -59,7 +59,7 @@
     const memory=saved.get(el)||{};memory.text=next;saved.set(el,memory);
   }
   function label(el,en,de){el.dataset.polishEn=en;el.dataset.polishDe=de;if(!el.firstChild)el.append(document.createTextNode(en));writeLabel(el,en,de,el.textContent.trim());}
-  const statusSelector='#kiwixStatus,#ollamaStatus,#sourceStatus,#modelNote,#askPhase,#kiwixCatalogNote,#searchStatus,#statusConnection,#messageSubline,#cyberdeck-ai-ask-state,#cyberdeck-ai-ollama-state,#cyberdeck-ai-kiwix-state,[data-kfv-native],[data-kfv-catalog],[data-cf-kiwix],[data-cf-ai]';
+  const statusSelector='#kiwixStatus,#ollamaStatus,#sourceStatus,#modelNote,#askPhase,#kiwixCatalogNote,#searchStatus,#statusConnection,#messageSubline,#bothy-ai-ask-state,#bothy-ai-ollama-state,#bothy-ai-kiwix-state,[data-kfv-native],[data-kfv-catalog],[data-cf-kiwix],[data-cf-ai]';
   const statusPairs={
     'Ready':'Bereit','Ready.':'Bereit.','checking':'Wird geprüft','checking…':'Wird geprüft…',
     'Online':'Online','online':'Online','offline':'Offline','active':'Aktiv','inactive':'Inaktiv',
@@ -168,7 +168,7 @@
       if(!clone){const original=header.querySelector('.cf-nav>a[data-page="'+page+'"]');if(original){const link=original.cloneNode(true);link.dataset.polishTablet=page;link.setAttribute('role','menuitem');menu.prepend(link);}}
     }
   }
-  function boot(){tabletNavigation();refresh();new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('cyberdeckLanguageChanged',queue);matchMedia('(min-width:900px) and (max-width:1279px)').addEventListener('change',tabletNavigation);
+  function boot(){tabletNavigation();refresh();new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});window.addEventListener('bothyLanguageChanged',queue);matchMedia('(min-width:900px) and (max-width:1279px)').addEventListener('change',tabletNavigation);
     document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const open=document.querySelector('.case-more[open]');if(open){open.open=false;open.querySelector('summary').focus();event.preventDefault();event.stopPropagation();}},true);
     document.addEventListener('pointerdown',event=>{document.querySelectorAll('.case-more[open]').forEach(menu=>{if(!menu.contains(event.target))menu.open=false;});});
   }

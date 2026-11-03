@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# CYBERDECK_GAMING_GAMECUBE_V1_0_2
-# CYBERDECK_GAMING_PS1_LAUNCH_FIX_V1_0_1
-# CYBERDECK_GAMING_HUB_V1
-"""Shared helpers for the Cyberdeck Gaming Hub.
+# BOTHY_GAMING_GAMECUBE_V1_0_2
+# BOTHY_GAMING_PS1_LAUNCH_FIX_V1_0_1
+# BOTHY_GAMING_HUB_V1
+"""Shared helpers for the Bothy Gaming Hub.
 
 The module intentionally uses only the Python standard library.  It owns the
 small SQLite library index and resolves emulator commands from a fixed set of
@@ -25,18 +25,18 @@ from pathlib import Path
 from typing import Any, Iterable, Iterator
 import sys
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.0.0"
-DEFAULT_CONFIG = Path("/etc/cyberdeck-gaming.json")
+DEFAULT_CONFIG = Path("/etc/bothy-gaming.json")
 CORE_SEARCH_ROOTS = (
     Path("/usr/lib/aarch64-linux-gnu/libretro"),
     Path("/usr/lib/arm-linux-gnueabihf/libretro"),
     Path("/usr/lib/x86_64-linux-gnu/libretro"),
     Path("/usr/lib/libretro"),
     Path("/usr/local/lib/libretro"),
-    Path(cyberdeck_conf.home(".config/retroarch/cores")),
+    Path(bothy_conf.home(".config/retroarch/cores")),
 )
 
 SYSTEMS: dict[str, dict[str, Any]] = {
@@ -132,7 +132,7 @@ SYSTEMS: dict[str, dict[str, Any]] = {
         "experimental": True,
         "accent": "orange",
     },
-    # CYBERDECK_GAMING_PS2_PLAY_PI5_GLES31_V1
+    # BOTHY_GAMING_PS2_PLAY_PI5_GLES31_V1
     "ps2": {
         "label_en": "PlayStation 2",
         "label_de": "PlayStation 2",
@@ -169,7 +169,7 @@ class GamingConfig:
 
     @property
     def user(self) -> str:
-        return str(self.raw.get("user") or cyberdeck_conf.USER)
+        return str(self.raw.get("user") or bothy_conf.USER)
 
     @property
     def host(self) -> str:
@@ -184,7 +184,7 @@ class GamingConfig:
 
     @property
     def data_root(self) -> Path:
-        return Path(str(self.raw.get("data_root") or cyberdeck_conf.content("gaming"))).resolve()
+        return Path(str(self.raw.get("data_root") or bothy_conf.content("gaming"))).resolve()
 
     @property
     def rom_root(self) -> Path:
@@ -262,12 +262,12 @@ def load_config(path: Path = DEFAULT_CONFIG) -> GamingConfig:
         raise GamingError("Gaming configuration root must be an object")
     config = GamingConfig(data)
     data_root = config.data_root
-    test_root_raw = os.environ.get("CYBERDECK_GAMING_TEST_ROOT", "").strip()
-    allowed_root = Path(test_root_raw).resolve() if test_root_raw else Path(cyberdeck_conf.content("gaming")).resolve()
+    test_root_raw = os.environ.get("BOTHY_GAMING_TEST_ROOT", "").strip()
+    allowed_root = Path(test_root_raw).resolve() if test_root_raw else Path(bothy_conf.content("gaming")).resolve()
     try:
         data_root.relative_to(allowed_root)
     except ValueError as exc:
-        label = str(allowed_root) if test_root_raw else cyberdeck_conf.content("gaming")
+        label = str(allowed_root) if test_root_raw else bothy_conf.content("gaming")
         raise GamingError(f"Gaming data_root must remain under {label}") from exc
     try:
         config.rom_root.relative_to(data_root)
@@ -528,8 +528,8 @@ def find_dolphin_binary() -> str | None:
     isolated user directory and per-launch configuration interface.
     """
     candidates: list[Path] = []
-    test_root = os.environ.get("CYBERDECK_GAMING_TEST_ROOT", "").strip()
-    test_override = os.environ.get("CYBERDECK_GAMING_TEST_DOLPHIN", "").strip()
+    test_root = os.environ.get("BOTHY_GAMING_TEST_ROOT", "").strip()
+    test_override = os.environ.get("BOTHY_GAMING_TEST_DOLPHIN", "").strip()
     if test_root and test_override:
         candidates.append(Path(test_override))
     candidates.extend(
@@ -652,7 +652,7 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             str(rom),
             "--verbose",
         ]
-        # CYBERDECK_GAMING_PS2_PLAY_PI5_GLES31_V1
+        # BOTHY_GAMING_PS2_PLAY_PI5_GLES31_V1
         if system == "ps2":
             play_home = config.config_root / "play-home"
             play_xdg_root = config.config_root / "play-xdg"
@@ -667,7 +667,7 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
         raise GamingError(
             "The PCSX-Reloaded fallback needs interactive plugin setup and is "
             "not used for Gaming Hub launches. Run "
-            "'sudo cyberdeck-gaming-install-psx-core' to install the "
+            "'sudo bothy-gaming-install-psx-core' to install the "
             "AArch64 PCSX-ReARMed RetroArch core."
         )
     if kind == "dolphin":
@@ -766,7 +766,7 @@ def detect_controllers() -> list[dict[str, Any]]:
 
 
 def disk_status(config: GamingConfig) -> dict[str, Any]:
-    usage = shutil.disk_usage(config.data_root if config.data_root.exists() else cyberdeck_conf.CONTENT)
+    usage = shutil.disk_usage(config.data_root if config.data_root.exists() else bothy_conf.CONTENT)
     return {
         "total": usage.total,
         "used": usage.used,
@@ -778,7 +778,7 @@ def disk_status(config: GamingConfig) -> dict[str, Any]:
     }
 
 
-def session_state(path: Path = Path("/run/cyberdeck-gaming/session.json")) -> dict[str, Any]:
+def session_state(path: Path = Path("/run/bothy-gaming/session.json")) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else {"phase": "unknown"}

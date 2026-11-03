@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# CYBERDECK_RELEASE8C_TRANSFER_USB_STANDALONE_V1
-# CYBERDECK_RELEASE8C1_EXCHANGE_HOTSPOT_V1
-# CYBERDECK_RELEASE8C2_HOTSPOT_UI_FIX_V1
+# BOTHY_RELEASE8C_TRANSFER_USB_STANDALONE_V1
+# BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1
+# BOTHY_RELEASE8C2_HOTSPOT_UI_FIX_V1
 """Trusted-LAN file exchange and removable-media staging service.
 
-The service never activates content in protected Cyberdeck data stores. Imported
-bundle items are copied into /data/cyberdeck-imports for deliberate review.
+The service never activates content in protected Bothy data stores. Imported
+bundle items are copied into /data/bothy-imports for deliberate review.
 """
 from __future__ import annotations
 
@@ -29,25 +29,25 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.2.1"
-HOST = os.environ.get("CYBERDECK_TRANSFER_HOST", "127.0.0.1")
-PORT = int(os.environ.get("CYBERDECK_TRANSFER_PORT", "8102"))
-PROXY_MARKER = os.environ.get("CYBERDECK_TRANSFER_PROXY_MARKER", "cyberdeck-transfer-v1")
-DATA_ROOT = Path(os.environ.get("CYBERDECK_TRANSFER_ROOT", cyberdeck_conf.content("cyberdeck-transfer")))
-IMPORT_ROOT = Path(os.environ.get("CYBERDECK_IMPORT_ROOT", cyberdeck_conf.content("cyberdeck-imports")))
+HOST = os.environ.get("BOTHY_TRANSFER_HOST", "127.0.0.1")
+PORT = int(os.environ.get("BOTHY_TRANSFER_PORT", "8102"))
+PROXY_MARKER = os.environ.get("BOTHY_TRANSFER_PROXY_MARKER", "bothy-transfer-v1")
+DATA_ROOT = Path(os.environ.get("BOTHY_TRANSFER_ROOT", bothy_conf.content("bothy-transfer")))
+IMPORT_ROOT = Path(os.environ.get("BOTHY_IMPORT_ROOT", bothy_conf.content("bothy-imports")))
 INBOX_ROOT = DATA_ROOT / "inbox"
 TRASH_ROOT = DATA_ROOT / "trash"
 JOBS_ROOT = DATA_ROOT / "jobs"
-MAX_UPLOAD = int(os.environ.get("CYBERDECK_TRANSFER_MAX_UPLOAD", str(2 * 1024**3)))
+MAX_UPLOAD = int(os.environ.get("BOTHY_TRANSFER_MAX_UPLOAD", str(2 * 1024**3)))
 MAX_JSON = 256 * 1024
 MAX_ITEMS = 500
 MOUNT_ROOTS = tuple(
     Path(value).resolve()
     for value in os.environ.get(
-        "CYBERDECK_TRANSFER_MOUNT_ROOTS", "/media/user:/run/media/user:/mnt"
+        "BOTHY_TRANSFER_MOUNT_ROOTS", "/media/user:/run/media/user:/mnt"
     ).split(":")
     if value.strip()
 )
@@ -278,7 +278,7 @@ def _unescape_mount(value: str) -> str:
 def discover_mounts() -> list[Mount]:
     root_dev = os.stat("/").st_dev
     try:
-        data_dev = os.stat(cyberdeck_conf.CONTENT).st_dev
+        data_dev = os.stat(bothy_conf.CONTENT).st_dev
     except OSError:
         data_dev = root_dev
     candidates: dict[str, tuple[Path, str, bool]] = {}
@@ -385,13 +385,13 @@ def validate_manifest(path: Path, mount_root: Path) -> dict[str, Any]:
 
 def scan_manifests(mount: Mount) -> list[dict[str, Any]]:
     paths: list[Path] = []
-    root_manifest = mount.path / "cyberdeck-bundle.json"
+    root_manifest = mount.path / "bothy-bundle.json"
     if root_manifest.is_file():
         paths.append(root_manifest)
-    bundles = mount.path / "CYBERDECK-BUNDLES"
+    bundles = mount.path / "BOTHY-BUNDLES"
     if bundles.is_dir():
         for child in sorted(bundles.iterdir(), reverse=True):
-            candidate = child / "cyberdeck-bundle.json"
+            candidate = child / "bothy-bundle.json"
             if child.is_dir() and candidate.is_file():
                 paths.append(candidate)
             if len(paths) >= 50:
@@ -526,7 +526,7 @@ def run_stage_job(job_id: str, mount_id: str, manifest_rel: str, selected_ids: l
             "title": manifest["title"],
             "items": staged_items,
             "activation": "not_performed",
-            "notice": "Files are staged for review. Protected Cyberdeck data stores were not modified.",
+            "notice": "Files are staged for review. Protected Bothy data stores were not modified.",
         }
         write_json_atomic(temp / "staged-bundle.json", staged_manifest)
         os.replace(temp, final)
@@ -562,7 +562,7 @@ def run_export_job(job_id: str, mount_id: str, item_ids: list[str], title: str) 
         total = sum(content.stat().st_size for _, content in selected)
         if total + 64 * 1024**2 > mount.free:
             raise ValueError("not enough free space on the selected USB device")
-        bundles_root = mount.path / "CYBERDECK-BUNDLES"
+        bundles_root = mount.path / "BOTHY-BUNDLES"
         bundles_root.mkdir(parents=True, exist_ok=True)
         bundle_id = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-inbox-{uuid.uuid4().hex[:6]}"
         final = bundles_root / bundle_id
@@ -594,11 +594,11 @@ def run_export_job(job_id: str, mount_id: str, item_ids: list[str], title: str) 
         manifest = {
             "schema": 1,
             "bundle_id": bundle_id,
-            "title": clean_name(title or "Cyberdeck inbox export", "Cyberdeck inbox export"),
+            "title": clean_name(title or "Bothy inbox export", "Bothy inbox export"),
             "created_utc": utc_now(),
             "items": manifest_items,
         }
-        write_json_atomic(temp / "cyberdeck-bundle.json", manifest, strict_mode=False)
+        write_json_atomic(temp / "bothy-bundle.json", manifest, strict_mode=False)
         os.replace(temp, final)
         temp = None
         job_update(job_id, state="completed", progress=100, bytes_done=total, result={"path": str(final), "items": len(manifest_items)}, message=f"USB bundle created with {len(manifest_items)} file(s)")
@@ -615,13 +615,13 @@ class Server(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "CyberdeckTransfer/1"
+    server_version = "BothyTransfer/1"
 
     def log_message(self, fmt: str, *args: object) -> None:
         print(f"transfer-api {self.client_address[0]} {fmt % args}", flush=True)
 
     def proxy_ok(self) -> bool:
-        return self.headers.get("X-Cyberdeck-Proxy", "") == PROXY_MARKER
+        return self.headers.get("X-Bothy-Proxy", "") == PROXY_MARKER
 
     def common(self, status: int, content_type: str, length: int, extra: dict[str, str] | None = None) -> None:
         self.send_response(status)
@@ -817,7 +817,7 @@ class Handler(BaseHTTPRequestHandler):
                 "size": received,
                 "sha256": digest.hexdigest(),
                 "created_utc": utc_now(),
-                "client": clean_name(self.headers.get("X-Cyberdeck-Client-IP", "LAN"), "LAN")[:80],
+                "client": clean_name(self.headers.get("X-Bothy-Client-IP", "LAN"), "LAN")[:80],
             }
             write_json_atomic(temp_dir / "metadata.json", meta)
             os.replace(temp_dir, final_dir)
@@ -900,7 +900,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(item_ids_raw, list) or not item_ids_raw or len(item_ids_raw) > MAX_ITEMS:
                     raise ValueError("select between 1 and 500 inbox files")
                 item_ids = [clean_id(str(item)) for item in item_ids_raw]
-                title = clean_name(str(payload.get("title") or "Cyberdeck inbox export"), "Cyberdeck inbox export")
+                title = clean_name(str(payload.get("title") or "Bothy inbox export"), "Bothy inbox export")
                 job = new_job("export", "Export inbox files to USB")
                 threading.Thread(target=run_export_job, args=(job["id"], mount_id, item_ids, title), daemon=True).start()
                 self.send_json(HTTPStatus.ACCEPTED, {"ok": True, "job": job})
@@ -923,7 +923,7 @@ def create_server(host: str = HOST, port: int = PORT) -> Server:
 
 def main() -> int:
     server = create_server()
-    print(f"Cyberdeck transfer API listening on {HOST}:{PORT} (v{VERSION})", flush=True)
+    print(f"Bothy transfer API listening on {HOST}:{PORT} (v{VERSION})", flush=True)
     try:
         server.serve_forever(poll_interval=0.25)
     except KeyboardInterrupt:

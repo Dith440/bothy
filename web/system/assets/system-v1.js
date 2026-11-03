@@ -1,10 +1,10 @@
-/* CYBERDECK_MAINTAINABILITY_FOUNDATION_V1 */
+/* BOTHY_MAINTAINABILITY_FOUNDATION_V1 */
 (() => {
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const esc = (v) => String(v ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
-  const api = () => window.CyberdeckAPI;
+  const api = () => window.BothyAPI;
   const state = { status:null, releases:null, routes:null, assets:null, audit:null, browser:null };
   const tr = (en,de) => document.documentElement.lang.toLowerCase().startsWith('de') ? de : en;
   function reportResult(report) {
@@ -76,7 +76,7 @@
     const legacy = r.legacy_rollback_points || [];
     $('#platformLegacyReleases').innerHTML = legacy.length ? legacy.slice(0,80).map(item => `<div class="cd-platform-list-item"><div><strong>${esc(item.id)}</strong><small>${esc(item.latest_rollback || 'rollback directory')}</small></div><span class="cf-badge">${item.rollback_helper ? 'helper' : 'files'}</span></div>`).join('') : '<p>No legacy rollback directories were detected.</p>';
     const packages = r.available_packages || [];
-    $('#platformPackages').innerHTML = packages.length ? `<table><thead><tr><th>Package</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${packages.map(item => `<tr><td>${esc(item.name)}</td><td>${formatBytes(item.size)}</td><td><code>${esc((item.sha256 || '').slice(0,16))}</code></td></tr>`).join('')}</tbody></table>` : '<p>No Cyberdeck release ZIPs were found in /home/user.</p>';
+    $('#platformPackages').innerHTML = packages.length ? `<table><thead><tr><th>Package</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>${packages.map(item => `<tr><td>${esc(item.name)}</td><td>${formatBytes(item.size)}</td><td><code>${esc((item.sha256 || '').slice(0,16))}</code></td></tr>`).join('')}</tbody></table>` : '<p>No Bothy release ZIPs were found in /home/user.</p>';
   }
   function renderRoutes() {
     const filter = ($('#platformRouteFilter').value || '').toLowerCase();
@@ -129,7 +129,7 @@
     });
     $$('[data-platform-action]').forEach(btn => btn.addEventListener('click', () => runAction(btn.dataset.platformAction, btn)));
     loadAll();
-    window.addEventListener('cyberdeckLanguageChanged',()=>{renderOverview();renderRoutes();});
+    window.addEventListener('bothyLanguageChanged',()=>{renderOverview();renderRoutes();});
     new MutationObserver(()=>renderOverview()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   });
 })();

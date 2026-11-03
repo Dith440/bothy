@@ -1,6 +1,6 @@
-/* CYBERDECK_SETTINGS_STATIC_V4
+/* BOTHY_SETTINGS_STATIC_V4
    The category shell is present in HTML before first paint. No DOM re-parenting is used. */
-/* CYBERDECK_SETTINGS_LAYOUT_V3
+/* BOTHY_SETTINGS_LAYOUT_V3
    Category-based Settings layout for a 1024x600 display. */
 :root{
   --sl3-line:var(--cf-line,#1d4a50);

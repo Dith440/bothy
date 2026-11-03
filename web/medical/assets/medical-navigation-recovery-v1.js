@@ -1,11 +1,11 @@
-/* CYBERDECK_MEDICAL_NAVIGATION_RECOVERY_V1_0_1
+/* BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1
    Adaptive Medical section navigation recovery.
    Supports data attributes, ARIA controls, panel IDs, current data-ui labels,
    and the stable five-button/five-panel ordering used by the Medical dashboard. */
 (function(){
   'use strict';
-  if(window.__CYBERDECK_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__) return;
-  window.__CYBERDECK_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__=true;
+  if(window.__BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__) return;
+  window.__BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__=true;
 
   const ORDER=['dashboard','body','protocols','visuals','library'];
   const ALIASES=new Map([
@@ -125,10 +125,10 @@
       if(name==='body'){
         requestAnimationFrame(()=>{
           window.dispatchEvent(new Event('resize'));
-          document.getElementById('bodyFrame')?.dispatchEvent(new CustomEvent('cyberdeckMedicalBodyShown'));
+          document.getElementById('bodyFrame')?.dispatchEvent(new CustomEvent('bothyMedicalBodyShown'));
         });
       }
-      window.dispatchEvent(new CustomEvent('cyberdeckMedicalTabChanged',{detail:{tab:name}}));
+      window.dispatchEvent(new CustomEvent('bothyMedicalTabChanged',{detail:{tab:name}}));
       queueMicrotask(()=>{ syncing=false; });
       return true;
     }
@@ -212,7 +212,7 @@
 
     activate(initialName());
     window.addEventListener('pageshow',()=>activate(activeName||initialName()));
-    window.cyberdeckMedicalActivateTab=name=>activate(canonical(name));
+    window.bothyMedicalActivateTab=name=>activate(canonical(name));
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});

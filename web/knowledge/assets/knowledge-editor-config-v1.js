@@ -1,4 +1,4 @@
-// CYBERDECK_KNOWLEDGE_EDITOR_CONFIG_V1
+// BOTHY_KNOWLEDGE_EDITOR_CONFIG_V1
 (function(){
   'use strict';
   var host=(window.location&&window.location.hostname)||'127.0.0.1';

@@ -64,7 +64,7 @@ def main():
     dry = len(sys.argv) > 1 and sys.argv[1] == '--dry'
     out = None if dry else pathlib.Path(sys.argv[1])
     OVERLAY = out
-    pages = [p for p in WEB.rglob('*.html') if 'cyberdeck-staging' not in p.parts and '.bak' not in p.name] + EXTRA
+    pages = [p for p in WEB.rglob('*.html') if 'bothy-staging' not in p.parts and '.bak' not in p.name] + EXTRA
     total = 0
     for p in pages:
         text = current(p).read_text(encoding='utf-8')

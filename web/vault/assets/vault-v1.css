@@ -1,4 +1,4 @@
-/* CYBERDECK_SECURE_VAULT_V1 */
+/* BOTHY_SECURE_VAULT_V1 */
 :root{
   --vault-panel:var(--cdh-panel,var(--cf-panel,#0b2024));
   --vault-panel-2:var(--cdh-panel-2,var(--cf-panel2,#102a2f));
@@ -176,46 +176,46 @@ html[data-cd-contrast="high"] .vault-sidebar,html[data-cd-contrast="high"] .vaul
   .vault-app{min-width:860px}
 }
 
-/* CYBERDECK_COMPACT_HERO_V2_VAULT_BEGIN */
-html body.cyberdeck-final.vault-page .vault-gate-hero{
+/* BOTHY_COMPACT_HERO_V2_VAULT_BEGIN */
+html body.bothy-final.vault-page .vault-gate-hero{
   gap:8px!important;
   margin-bottom:8px!important;
 }
-html body.cyberdeck-final.vault-page .vault-gate-copy,
-html body.cyberdeck-final.vault-page .vault-gate-status{
+html body.bothy-final.vault-page .vault-gate-copy,
+html body.bothy-final.vault-page .vault-gate-status{
   min-height:176px!important;
 }
-html body.cyberdeck-final.vault-page .vault-gate-copy{
+html body.bothy-final.vault-page .vault-gate-copy{
   padding:14px 19px!important;
 }
-html body.cyberdeck-final.vault-page .vault-gate-status{
+html body.bothy-final.vault-page .vault-gate-status{
   padding:11px 14px!important;
 }
-html body.cyberdeck-final.vault-page .vault-eyebrow-row{
+html body.bothy-final.vault-page .vault-eyebrow-row{
   margin-bottom:7px!important;
 }
-html body.cyberdeck-final.vault-page .vault-gate-copy h1{
+html body.bothy-final.vault-page .vault-gate-copy h1{
   margin-bottom:7px!important;
   font-size:clamp(36px,3.5vw,48px)!important;
   line-height:.94!important;
 }
-html body.cyberdeck-final.vault-page .vault-lead{
+html body.bothy-final.vault-page .vault-lead{
   font-size:12px!important;
   line-height:1.35!important;
 }
-html body.cyberdeck-final.vault-page .vault-security-strip,
-html body.cyberdeck-final.vault-page .vault-spec-list{
+html body.bothy-final.vault-page .vault-security-strip,
+html body.bothy-final.vault-page .vault-spec-list{
   margin-top:8px!important;
 }
-html body.cyberdeck-final.vault-page .vault-spec-list div{
+html body.bothy-final.vault-page .vault-spec-list div{
   padding:4px 0!important;
 }
-html body.cyberdeck-final.vault-page .vault-warning{
+html body.bothy-final.vault-page .vault-warning{
   margin-top:6px!important;
   padding:6px 9px!important;
 }
 @media(max-height:650px){
-  html body.cyberdeck-final.vault-page .vault-gate-copy,
-  html body.cyberdeck-final.vault-page .vault-gate-status{min-height:176px!important}
+  html body.bothy-final.vault-page .vault-gate-copy,
+  html body.bothy-final.vault-page .vault-gate-status{min-height:176px!important}
 }
-/* CYBERDECK_COMPACT_HERO_V2_VAULT_END */
+/* BOTHY_COMPACT_HERO_V2_VAULT_END */

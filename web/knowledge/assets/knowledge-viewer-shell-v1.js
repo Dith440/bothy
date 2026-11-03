@@ -1,10 +1,10 @@
-// CYBERDECK_KNOWLEDGE_VIEWER_SHELL_V2
-// CYBERDECK_KNOWLEDGE_WATER_V1
-// CYBERDECK_KNOWLEDGE_FIRE_V1
+// BOTHY_KNOWLEDGE_VIEWER_SHELL_V2
+// BOTHY_KNOWLEDGE_WATER_V1
+// BOTHY_KNOWLEDGE_FIRE_V1
 (function(){
   'use strict';
-  if(window.__CYBERDECK_KNOWLEDGE_VIEWER_SHELL_V2__) return;
-  window.__CYBERDECK_KNOWLEDGE_VIEWER_SHELL_V2__=true;
+  if(window.__BOTHY_KNOWLEDGE_VIEWER_SHELL_V2__) return;
+  window.__BOTHY_KNOWLEDGE_VIEWER_SHELL_V2__=true;
 
   const frame=document.getElementById('kvFrame');
   const empty=document.getElementById('kvEmpty');
@@ -29,7 +29,7 @@
 
   function language(){
     try{
-      const saved=String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||'en');
+      const saved=String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en');
       return saved.startsWith('de')?'de':'en';
     }catch(_){return'en';}
   }
@@ -124,7 +124,7 @@
     const title=requestedTitle||fileTitle(sourcePath);
     documentTitle.textContent=title;
     documentPath.textContent=sourcePath?dataPath(sourcePath):'/data/knowledge/pdfs/';
-    document.title=`${title} · Cyberdeck`;
+    document.title=`${title} · Bothy`;
 
     if(!rawSource){
       reload.disabled=true;
@@ -168,7 +168,7 @@
     else location.assign('/knowledge/');
   });
   reload.addEventListener('click',()=>loadSource(true));
-  window.addEventListener('cyberdeckLanguageChanged',()=>{
+  window.addEventListener('bothyLanguageChanged',()=>{
     applyStaticLabels();
     if(empty.hidden===false) setEmptyState(empty.dataset.state||'none');
   });

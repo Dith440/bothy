@@ -1,4 +1,4 @@
-/* CYBERDECK_TERMINAL_APP_V1_0_3_KEYBOARD_INPUT */
+/* BOTHY_TERMINAL_APP_V1_0_3_KEYBOARD_INPUT */
 (() => {
   'use strict';
 
@@ -8,7 +8,7 @@
   const translations = {
     en: {
       kicker: 'LOCAL SYSTEM CONSOLE', title: 'Terminal',
-      intro: 'A real Raspberry Pi shell in the Cyberdeck interface. Commands run as user; use sudo when needed.',
+      intro: 'A real Raspberry Pi shell in the Bothy interface. Commands run as user; use sudo when needed.',
       account: 'Account', session: 'Session', shell: 'SHELL', raspberryShell: 'Raspberry Pi terminal',
       newSession: 'New session', clear: 'Clear', lock: 'Lock', disconnected: 'Terminal disconnected',
       reconnectHint: 'Start a new session to reconnect.', unlockKicker: 'AUTHENTICATION REQUIRED',
@@ -26,7 +26,7 @@
     },
     de: {
       kicker: 'LOKALE SYSTEMKONSOLE', title: 'Terminal',
-      intro: 'Eine echte Raspberry-Pi-Shell in der Cyberdeck-Oberfläche. Befehle laufen als user; für Administration sudo verwenden.',
+      intro: 'Eine echte Raspberry-Pi-Shell in der Bothy-Oberfläche. Befehle laufen als user; für Administration sudo verwenden.',
       account: 'Konto', session: 'Sitzung', shell: 'SHELL', raspberryShell: 'Raspberry-Pi-Terminal',
       newSession: 'Neue Sitzung', clear: 'Leeren', lock: 'Sperren', disconnected: 'Terminal getrennt',
       reconnectHint: 'Starte eine neue Sitzung, um die Verbindung wiederherzustellen.', unlockKicker: 'ANMELDUNG ERFORDERLICH',
@@ -47,7 +47,7 @@
   let language = 'en';
   function currentLanguage() {
     try {
-      return String(localStorage.getItem('cyberdeck.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
+      return String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
     } catch (_) { return 'en'; }
   }
   function t(key) { return translations[language]?.[key] || translations.en[key] || key; }
@@ -611,7 +611,7 @@
     });
     window.addEventListener('resize', () => setTimeout(resizeTerminal, 80));
     if ('ResizeObserver' in window) new ResizeObserver(() => resizeTerminal()).observe(screen);
-    window.addEventListener('cyberdeckLanguageChanged', (event) => applyLanguage(event.detail?.lang || currentLanguage()));
+    window.addEventListener('bothyLanguageChanged', (event) => applyLanguage(event.detail?.lang || currentLanguage()));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && state.authenticated && !state.connected) refreshStatus(true); });
   }
 
@@ -622,8 +622,8 @@
 
   // Test hooks are inert in the browser unless a test harness creates the
   // object before this script loads.
-  if (globalThis.__CYBERDECK_TERMINAL_TEST_HOOKS__) {
-    Object.assign(globalThis.__CYBERDECK_TERMINAL_TEST_HOOKS__, { state, input, screen, focusTerminal, specialKey, sendInput });
+  if (globalThis.__BOTHY_TERMINAL_TEST_HOOKS__) {
+    Object.assign(globalThis.__BOTHY_TERMINAL_TEST_HOOKS__, { state, input, screen, focusTerminal, specialKey, sendInput });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });

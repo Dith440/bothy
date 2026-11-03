@@ -1,8 +1,8 @@
-/* CYBERDECK_AUDIO_OUTPUT_SETTINGS_V1 */
+/* BOTHY_AUDIO_OUTPUT_SETTINGS_V1 */
 (function(){
   'use strict';
-  if(window.__CYBERDECK_AUDIO_OUTPUT_SETTINGS_V1__) return;
-  window.__CYBERDECK_AUDIO_OUTPUT_SETTINGS_V1__=true;
+  if(window.__BOTHY_AUDIO_OUTPUT_SETTINGS_V1__) return;
+  window.__BOTHY_AUDIO_OUTPUT_SETTINGS_V1__=true;
 
   const API='http://127.0.0.1:8791';
   const $=id=>document.getElementById(id);
@@ -10,12 +10,12 @@
   let busy=false;
 
   function lang(){
-    try{return String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';}
+    try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';}
     catch(_){return 'en';}
   }
   const COPY={
-    en:{title:'Audio',sub:'Output device',desc:'Choose where Cyberdeck audio is played.',kicker:'Audio output',card:'Playback device',copy:'Select the default output used by the Cyberdeck. USB, HDMI, analog and connected Bluetooth outputs appear automatically.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',backend:'Audio backend',loading:'Detecting audio outputs…',none:'No playback outputs detected.',unavailable:'Audio control helper is unavailable. Restart its user service or reboot the Pi.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'This control is available on the Pi kiosk because the audio helper listens only on the local machine.'},
-    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Cyberdeck-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Standard-Ausgabegerät für den Cyberdeck auswählen. USB-, HDMI-, Analog- und verbundene Bluetooth-Ausgänge erscheinen automatisch.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',backend:'Audio-Backend',loading:'Audioausgänge werden erkannt…',none:'Keine Audioausgänge erkannt.',unavailable:'Der lokale Audio-Helfer ist nicht erreichbar. Dienst neu starten oder den Pi neu starten.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Diese Steuerung ist am Pi-Kiosk verfügbar, da der Audio-Helfer nur lokal erreichbar ist.'}
+    en:{title:'Audio',sub:'Output device',desc:'Choose where Bothy audio is played.',kicker:'Audio output',card:'Playback device',copy:'Select the default output used by the Bothy. USB, HDMI, analog and connected Bluetooth outputs appear automatically.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',backend:'Audio backend',loading:'Detecting audio outputs…',none:'No playback outputs detected.',unavailable:'Audio control helper is unavailable. Restart its user service or reboot the Pi.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'This control is available on the Pi kiosk because the audio helper listens only on the local machine.'},
+    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Bothy-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Standard-Ausgabegerät für den Bothy auswählen. USB-, HDMI-, Analog- und verbundene Bluetooth-Ausgänge erscheinen automatisch.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',backend:'Audio-Backend',loading:'Audioausgänge werden erkannt…',none:'Keine Audioausgänge erkannt.',unavailable:'Der lokale Audio-Helfer ist nicht erreichbar. Dienst neu starten oder den Pi neu starten.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Diese Steuerung ist am Pi-Kiosk verfügbar, da der Audio-Helfer nur lokal erreichbar ist.'}
   };
   const t=key=>(COPY[lang()]||COPY.en)[key]||COPY.en[key]||key;
   function setText(id,value){const el=$(id);if(el)el.textContent=value;}
@@ -69,7 +69,7 @@
     catch(error){
       setText('audioOutputCurrent','--');setText('audioOutputBackend','--');
       const select=$('audioOutputSelect');if(select){select.replaceChildren();const opt=document.createElement('option');opt.textContent=t('unavailable');select.append(opt);select.disabled=true;}
-      if($('audioOutputApply'))$('audioOutputApply').disabled=true; setState(t('unavailable'),'error'); console.warn('Cyberdeck audio output helper:',error);
+      if($('audioOutputApply'))$('audioOutputApply').disabled=true; setState(t('unavailable'),'error'); console.warn('Bothy audio output helper:',error);
     }
   }
 
@@ -83,7 +83,7 @@
   function boot(){
     updateCopy(); $('audioOutputRefresh')?.addEventListener('click',refresh); $('audioOutputApply')?.addEventListener('click',apply);
     document.querySelector('[data-settings-category-target="audio"]')?.addEventListener('click',()=>setTimeout(refresh,30));
-    window.addEventListener('cyberdeckLanguageChanged',updateCopy); document.addEventListener('click',event=>{if(event.target.closest('.cf-lang [data-lang]'))setTimeout(updateCopy,0);});
+    window.addEventListener('bothyLanguageChanged',updateCopy); document.addEventListener('click',event=>{if(event.target.closest('.cf-lang [data-lang]'))setTimeout(updateCopy,0);});
     refresh();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

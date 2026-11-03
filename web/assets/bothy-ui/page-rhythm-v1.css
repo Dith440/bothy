@@ -1,0 +1,56 @@
+/* BOTHY_PAGE_RHYTHM_V1
+   One compact outer gutter and one top gap for every normal dashboard page.
+   Full-screen maps, document viewers, and Knowledge are intentionally excluded. */
+:root{
+  --cd-page-top-gap:12px;
+  --cd-page-inline-space:24px;
+  --cd-page-bottom-gap:24px;
+}
+
+html[data-cd-layout-system="v3"] body.bothy-final:not([data-page="knowledge"]):not(.map-page):not(.cd-viewer-page) > main{
+  box-sizing:border-box!important;
+  width:min(1560px,calc(100% - var(--cd-page-inline-space)))!important;
+  max-width:none!important;
+  margin:0 auto!important;
+  padding-top:var(--cd-page-top-gap)!important;
+  padding-right:0!important;
+  padding-bottom:var(--cd-page-bottom-gap)!important;
+  padding-left:0!important;
+}
+
+/* Full-height workspaces retain their existing calculated height; only the
+   nested outer padding is normalized so the first panel starts 12px below the
+   canonical header rather than accumulating two or three independent gaps. */
+html[data-cd-layout-system="v3"] body:is(.settings-page,.notes-page,.field-tools-v3-page,.vault-page) > main{
+  padding-bottom:12px!important;
+}
+
+html[data-cd-layout-system="v3"] body.settings-page .settings-layout-v3{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+
+/* The UI reference is a normal scroll page even though it shares the Settings
+   navigation identity. */
+html[data-cd-layout-system="v3"] body.transfer-page .transfer-command{
+  margin-top:0!important;
+}
+
+html[data-cd-layout-system="v3"] body[data-page="settings"] > main.ui-ref-shell{
+  padding-bottom:var(--cd-page-bottom-gap)!important;
+}
+
+@media(max-width:760px){
+  :root{
+    --cd-page-top-gap:8px;
+    --cd-page-inline-space:16px;
+    --cd-page-bottom-gap:18px;
+  }
+  html[data-cd-layout-system="v3"] body:is(.settings-page,.notes-page,.field-tools-v3-page,.vault-page) > main{
+    padding-bottom:8px!important;
+  }
+}

@@ -1,28 +1,28 @@
-/* CYBERDECK_KNOWLEDGE_CONSTRUCTION_V1 */
-/* CYBERDECK_KNOWLEDGE_CLOTHING_V1 */
-/* CYBERDECK_KNOWLEDGE_TOOLS_REPAIR_V1 */
-/* CYBERDECK_KNOWLEDGE_COMMUNICATIONS_TECHNICAL_V2 */
-/* CYBERDECK_KNOWLEDGE_COMMUNICATIONS_V1 */
-/* CYBERDECK_KNOWLEDGE_GARDENING_VISUAL_V1_1 */
-// CYBERDECK_KNOWLEDGE_NAVIGATION_V1
-// CYBERDECK_KNOWLEDGE_FOOD_VISUAL_V2
-// CYBERDECK_KNOWLEDGE_HUB_SHELL_V1
-// CYBERDECK_KNOWLEDGE_HUB_LAYOUT_FIX_V1
-// CYBERDECK_KNOWLEDGE_HUB_SURFACE_ALIGNMENT_V1
-// CYBERDECK_KNOWLEDGE_CONTENT_ENGINE_V1
-// CYBERDECK_KNOWLEDGE_TRACKING_V1
-// CYBERDECK_KNOWLEDGE_TRACKING_ATLAS_V2
-// CYBERDECK_KNOWLEDGE_WATER_V1
-// CYBERDECK_KNOWLEDGE_FIRE_V1
-// CYBERDECK_KNOWLEDGE_KNOTS_V1
-// CYBERDECK_KNOWLEDGE_MEDIA_V1
-// CYBERDECK_KNOWLEDGE_RELOAD_FLASH_FIX_V1
-// CYBERDECK_KNOWLEDGE_SILENT_BOOT_V2
-// CYBERDECK_KNOWLEDGE_SECTION_BACK_V1
+/* BOTHY_KNOWLEDGE_CONSTRUCTION_V1 */
+/* BOTHY_KNOWLEDGE_CLOTHING_V1 */
+/* BOTHY_KNOWLEDGE_TOOLS_REPAIR_V1 */
+/* BOTHY_KNOWLEDGE_COMMUNICATIONS_TECHNICAL_V2 */
+/* BOTHY_KNOWLEDGE_COMMUNICATIONS_V1 */
+/* BOTHY_KNOWLEDGE_GARDENING_VISUAL_V1_1 */
+// BOTHY_KNOWLEDGE_NAVIGATION_V1
+// BOTHY_KNOWLEDGE_FOOD_VISUAL_V2
+// BOTHY_KNOWLEDGE_HUB_SHELL_V1
+// BOTHY_KNOWLEDGE_HUB_LAYOUT_FIX_V1
+// BOTHY_KNOWLEDGE_HUB_SURFACE_ALIGNMENT_V1
+// BOTHY_KNOWLEDGE_CONTENT_ENGINE_V1
+// BOTHY_KNOWLEDGE_TRACKING_V1
+// BOTHY_KNOWLEDGE_TRACKING_ATLAS_V2
+// BOTHY_KNOWLEDGE_WATER_V1
+// BOTHY_KNOWLEDGE_FIRE_V1
+// BOTHY_KNOWLEDGE_KNOTS_V1
+// BOTHY_KNOWLEDGE_MEDIA_V1
+// BOTHY_KNOWLEDGE_RELOAD_FLASH_FIX_V1
+// BOTHY_KNOWLEDGE_SILENT_BOOT_V2
+// BOTHY_KNOWLEDGE_SECTION_BACK_V1
 (function(){
   'use strict';
-  if(window.__CYBERDECK_KNOWLEDGE_HUB_CONTENT_ENGINE_V1__) return;
-  window.__CYBERDECK_KNOWLEDGE_HUB_CONTENT_ENGINE_V1__=true;
+  if(window.__BOTHY_KNOWLEDGE_HUB_CONTENT_ENGINE_V1__) return;
+  window.__BOTHY_KNOWLEDGE_HUB_CONTENT_ENGINE_V1__=true;
 
   const data=window.KNOWLEDGE_HUB_STRUCTURE;
   const published=window.KNOWLEDGE_HUB_CONTENT||{categories:{},sources:[],publishedCategoryIds:[]};
@@ -173,7 +173,7 @@
   let toastTimer=0;
 
   function getLang(){
-    try{return String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}
+    try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}
     catch(_){return'en';}
   }
   function tr(key){return ui[currentLang]?.[key]??ui.en[key]??key;}
@@ -290,13 +290,13 @@
     if(contextTitle.textContent!==title)contextTitle.textContent=title;
     renderBreadcrumb(items);
   }
-  function setTitle(title){document.title=`${title} · Knowledge · Cyberdeck`;}
+  function setTitle(title){document.title=`${title} · Knowledge · Bothy`;}
   function stat(iconName,value,labelText){return `<div class="kh-stat">${icon(iconName)}<div><strong>${escapeHtml(value)}</strong><small>${escapeHtml(labelText)}</small></div></div>`;}
   function pageStat(value,labelText){return `<div class="kh-page-stat"><strong>${escapeHtml(value)}</strong><small>${escapeHtml(labelText)}</small></div>`;}
   function formatCard(iconName,title,copy){return `<article class="kh-format-card"><span class="kh-icon-wrap">${icon(iconName)}</span><div><strong>${escapeHtml(title)}</strong><small>${escapeHtml(copy)}</small></div></article>`;}
 
-  /* CYBERDECK_KNOWLEDGE_CATEGORY_ART_V1_1 */
-  /* CYBERDECK_KNOWLEDGE_CATEGORY_ART_CLEAN_V3 */
+  /* BOTHY_KNOWLEDGE_CATEGORY_ART_V1_1 */
+  /* BOTHY_KNOWLEDGE_CATEGORY_ART_CLEAN_V3 */
   function categoryCard(category){
     const group=categoryGroup(category);
     const guideCount=guidesFor(category.id).length;
@@ -644,7 +644,7 @@
   function renderMorseTrainer(reference){
     return `<article class="kh-reference-block kh-technical-tool kh-morse-trainer" data-morse-trainer>
       <div class="kh-tech-tool-head"><div><h3>${escapeHtml(label(reference.title))}</h3><p>${escapeHtml(label(reference.description))}</p></div><span class="kh-tech-badge">CW</span></div>
-      <label class="kh-morse-text"><span>${escapeHtml(localText('Practice text','Übungstext'))}</span><textarea class="kh-morse-input" rows="2" maxlength="120" spellcheck="false">CQ CQ DE CYBERDECK</textarea></label>
+      <label class="kh-morse-text"><span>${escapeHtml(localText('Practice text','Übungstext'))}</span><textarea class="kh-morse-input" rows="2" maxlength="120" spellcheck="false">CQ CQ DE BOTHY</textarea></label>
       <div class="kh-calculator-grid kh-tech-grid-two">
         ${toolNumberField('kh-morse-wpm',localText('Character speed','Zeichentempo'),15,5,40,1,'WPM')}
         ${toolNumberField('kh-morse-tone',localText('Tone frequency','Tonfrequenz'),700,300,1200,10,'Hz')}
@@ -692,7 +692,7 @@
     const actions=(guide.actions||[]).map(action=>`<a class="kh-guide-action" href="${escapeHtml(action.href)}"${action.external?' target="_blank" rel="noopener noreferrer"':''}>${icon(action.external?'external':'arrow')}<span>${escapeHtml(label(action.label))}</span></a>`).join('');
     const parameters=(guide.parameters||[]).map(item=>`<tr><th>${escapeHtml(label(item.name))}</th><td><strong>${escapeHtml(label(item.value))}</strong></td><td>${escapeHtml(label(item.meaning))}</td></tr>`).join('');
     const commands=(guide.commands||[]).map((item,index)=>`<article class="kh-command-card"><div><small>${escapeHtml(label(item.title))}</small><code>${escapeHtml(item.code)}</code><p>${escapeHtml(label(item.note))}</p></div><button type="button" class="kh-code-copy" data-copy-code="${escapeHtml(item.code)}" aria-label="${escapeHtml(localText('Copy command','Befehl kopieren'))}">${icon('copy')}</button></article>`).join('');
-    return `${actions?`<nav class="kh-guide-actions" aria-label="${escapeHtml(localText('Related Cyberdeck actions','Zugehörige Cyberdeck-Aktionen'))}">${actions}</nav>`:''}${parameters?`<section class="kh-guide-section kh-parameter-section"><header><span class="kh-icon-wrap">${icon('table')}</span><h3>${escapeHtml(localText('Controls and parameters','Bedienelemente und Parameter'))}</h3></header><div class="kh-parameter-table-wrap"><table class="kh-parameter-table"><thead><tr><th>${escapeHtml(localText('Name','Name'))}</th><th>${escapeHtml(localText('Value / function','Wert / Funktion'))}</th><th>${escapeHtml(localText('Meaning','Bedeutung'))}</th></tr></thead><tbody>${parameters}</tbody></table></div></section>`:''}${commands?`<section class="kh-guide-section kh-command-section"><header><span class="kh-icon-wrap">${icon('terminal')}</span><h3>${escapeHtml(localText('Commands','Befehle'))}</h3></header><div class="kh-command-stack">${commands}</div></section>`:''}`;
+    return `${actions?`<nav class="kh-guide-actions" aria-label="${escapeHtml(localText('Related Bothy actions','Zugehörige Bothy-Aktionen'))}">${actions}</nav>`:''}${parameters?`<section class="kh-guide-section kh-parameter-section"><header><span class="kh-icon-wrap">${icon('table')}</span><h3>${escapeHtml(localText('Controls and parameters','Bedienelemente und Parameter'))}</h3></header><div class="kh-parameter-table-wrap"><table class="kh-parameter-table"><thead><tr><th>${escapeHtml(localText('Name','Name'))}</th><th>${escapeHtml(localText('Value / function','Wert / Funktion'))}</th><th>${escapeHtml(localText('Meaning','Bedeutung'))}</th></tr></thead><tbody>${parameters}</tbody></table></div></section>`:''}${commands?`<section class="kh-guide-section kh-command-section"><header><span class="kh-icon-wrap">${icon('terminal')}</span><h3>${escapeHtml(localText('Commands','Befehle'))}</h3></header><div class="kh-command-stack">${commands}</div></section>`:''}`;
   }
   async function copyText(text){
     try{await navigator.clipboard.writeText(text);showToast(localText('Copied to clipboard.','In die Zwischenablage kopiert.'));}
@@ -920,7 +920,7 @@
       </div>`;
   }
 
-  /* CYBERDECK_KNOWLEDGE_BACKGROUND_REVEAL_V1_1 */
+  /* BOTHY_KNOWLEDGE_BACKGROUND_REVEAL_V1_1 */
   function finishBoot(){
     if(document.documentElement.dataset.khBoot==='ready')return;
     if(window.__khBootTimeout){window.clearTimeout(window.__khBootTimeout);window.__khBootTimeout=0;}
@@ -933,7 +933,7 @@
       if(app){void app.offsetWidth;void app.offsetHeight;}
       document.documentElement.dataset.khBoot='ready';
       document.getElementById('khBootScreen')?.remove();
-      window.dispatchEvent(new CustomEvent('cyberdeckKnowledgeReady'));
+      window.dispatchEvent(new CustomEvent('bothyKnowledgeReady'));
     };
     const afterFrames=()=>{
       if(window.requestAnimationFrame){
@@ -1097,10 +1097,10 @@
     dialog.addEventListener('keydown',onKey);
     const languageOrRoute=()=>dialog.close();
     window.addEventListener('hashchange',languageOrRoute);
-    window.addEventListener('cyberdeckLanguageChanged',languageOrRoute);
+    window.addEventListener('bothyLanguageChanged',languageOrRoute);
     dialog.addEventListener('close',()=>{
       window.removeEventListener('hashchange',languageOrRoute);
-      window.removeEventListener('cyberdeckLanguageChanged',languageOrRoute);
+      window.removeEventListener('bothyLanguageChanged',languageOrRoute);
       dialog.remove();
       if(opener.isConnected)opener.focus({preventScroll:true});
     },{once:true});
@@ -1145,7 +1145,7 @@
   homeButton.addEventListener('click',()=>go({type:'dashboard'}));
   textSize.addEventListener('click',()=>setTextSize(textSize.getAttribute('aria-pressed')!=='true',true));
   window.addEventListener('hashchange',render);
-  window.addEventListener('cyberdeckLanguageChanged',event=>{currentLang=event.detail?.lang==='de'?'de':'en';render();runSearch();});
+  window.addEventListener('bothyLanguageChanged',event=>{currentLang=event.detail?.lang==='de'?'de':'en';render();runSearch();});
 
   setTextSize(Boolean(readJson('knowledgeHub.largeText',false)),false);
   if(!location.hash)history.replaceState(null,'','#/dashboard');

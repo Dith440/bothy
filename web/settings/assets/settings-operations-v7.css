@@ -1,4 +1,4 @@
-/* CYBERDECK_RELEASE7A_OPERATIONS_RECOVERY_V1 */
+/* BOTHY_RELEASE7A_OPERATIONS_RECOVERY_V1 */
 html[data-cd-ui] body.settings-page .settings-operations-grid-v7{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -141,7 +141,7 @@ html[data-cd-ui] body.settings-page #restoreDrill{
   html[data-cd-ui] body.settings-page .settings-audit-item-v7{grid-template-columns:1fr}
 }
 
-/* CYBERDECK_RELEASE8A_RECOVERY_KIT_V1 */
+/* BOTHY_RELEASE8A_RECOVERY_KIT_V1 */
 html[data-cd-ui] body.settings-page #operationsRecoveryCard .cf-select,
 html[data-cd-ui] body.settings-page #operationsRecoveryCard .cf-btn{
   width:100%;

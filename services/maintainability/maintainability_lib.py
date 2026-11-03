@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Cyberdeck maintainability foundation shared library.
+"""Bothy maintainability foundation shared library.
 
 Standard-library only.  All default operations are read-only except writing generated
-reports below /var/lib/cyberdeck-maintainability and public sanitized JSON below
+reports below /var/lib/bothy-maintainability and public sanitized JSON below
 /var/www/html/system/data.
 """
 from __future__ import annotations
@@ -30,32 +30,32 @@ import zipfile
 from html.parser import HTMLParser
 from typing import Any, Iterable
 
-sys.path.insert(0, "/usr/local/lib/cyberdeck")
-import cyberdeck_conf  # noqa: E402  (deck settings: content folder, desktop user)
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-MARKER = "CYBERDECK_MAINTAINABILITY_FOUNDATION_V1"
+MARKER = "BOTHY_MAINTAINABILITY_FOUNDATION_V1"
 SCHEMA = 1
 DEFAULT_CONFIG = {
     "version": 1,
     "web_root": "/var/www/html",
-    "state_root": "/var/lib/cyberdeck-maintainability",
-    "cache_root": "/var/cache/cyberdeck-maintainability",
-    "staging_root": "/var/www/cyberdeck-staging",
-    "release_root": "/var/www/cyberdeck-releases",
+    "state_root": "/var/lib/bothy-maintainability",
+    "cache_root": "/var/cache/bothy-maintainability",
+    "staging_root": "/var/www/bothy-staging",
+    "release_root": "/var/www/bothy-releases",
     "public_data_root": "/var/www/html/system/data",
     "dashboard_origin": "http://127.0.0.1",
-    "service_user": cyberdeck_conf.USER,
+    "service_user": bothy_conf.USER,
     "critical_routes": [
         "/", "/settings/", "/medical/", "/maps/viewer.html", "/kiwix/",
         "/mesh/", "/knowledge/", "/transfer/", "/gaming/", "/terminal/",
         "/system/"
     ],
     "protected_paths": [
-        cyberdeck_conf.content("kiwix"), cyberdeck_conf.content("maps"), cyberdeck_conf.content("library"), cyberdeck_conf.content("media"),
-        cyberdeck_conf.content("knowledge"), "/var/lib/cyberdeck-vault", cyberdeck_conf.content("vault")
+        bothy_conf.content("kiwix"), bothy_conf.content("maps"), bothy_conf.content("library"), bothy_conf.content("media"),
+        bothy_conf.content("knowledge"), "/var/lib/bothy-vault", bothy_conf.content("vault")
     ],
 }
-CONFIG_PATH = pathlib.Path("/etc/cyberdeck-maintainability.json")
+CONFIG_PATH = pathlib.Path("/etc/bothy-maintainability.json")
 
 TEXT_SUFFIXES = {
     ".html", ".htm", ".css", ".js", ".json", ".webmanifest", ".svg", ".txt", ".md"
@@ -295,22 +295,22 @@ def generate_design_registry(web_root: pathlib.Path, route_registry: dict[str, A
         assets = []
         for ref in route.get("styles", []) + route.get("scripts", []):
             clean = ref.split("?", 1)[0]
-            if "/assets/cyberdeck-ui/" in clean or "/assets/cyberdeck-core/" in clean or "/assets/cyberdeck-final/" in clean:
+            if "/assets/bothy-ui/" in clean or "/assets/bothy-core/" in clean or "/assets/bothy-final/" in clean:
                 assets.append(ref)
                 counts[clean] = counts.get(clean, 0) + 1
         per_route.append({"route": route["route"], "assets": assets})
     active = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
     duplicate_bundles: list[dict[str, Any]] = []
     for row in per_route:
-        bundles = [a for a in row["assets"] if "cyberdeck-ui-v" in a and a.endswith(".css")]
+        bundles = [a for a in row["assets"] if "bothy-ui-v" in a and a.endswith(".css")]
         if len(bundles) > 1:
             duplicate_bundles.append({"route": row["route"], "bundles": bundles})
     return {
         "schema": SCHEMA,
         "marker": MARKER,
         "generated_at": utc_now(),
-        "authoritative_runtime": "/assets/cyberdeck-ui/components-v2.js" if (web_root / "assets/cyberdeck-ui/components-v2.js").exists() else "",
-        "shared_api_client": "/assets/cyberdeck-core/api-client-v1.js",
+        "authoritative_runtime": "/assets/bothy-ui/components-v2.js" if (web_root / "assets/bothy-ui/components-v2.js").exists() else "",
+        "shared_api_client": "/assets/bothy-core/api-client-v1.js",
         "asset_usage": [{"path": k, "pages": v} for k, v in active],
         "duplicate_ui_bundles": duplicate_bundles,
         "routes": per_route,
@@ -369,7 +369,7 @@ def inventory_releases(cfg: dict[str, Any]) -> dict[str, Any]:
         except PermissionError:
             children = []
         for child in sorted(children, key=lambda p: p.name):
-            if not child.is_dir() or not child.name.startswith("cyberdeck-"):
+            if not child.is_dir() or not child.name.startswith("bothy-"):
                 continue
             latest = ""
             try:
@@ -384,9 +384,9 @@ def inventory_releases(cfg: dict[str, Any]) -> dict[str, Any]:
                 "rollback_helper": str(helper) if helper.exists() else "",
             })
     packages: list[dict[str, Any]] = []
-    home = pathlib.Path(cyberdeck_conf.HOME)
+    home = pathlib.Path(bothy_conf.HOME)
     if home.exists():
-        for path in sorted(home.glob("cyberdeck*.zip"), key=lambda p: p.name):
+        for path in sorted(home.glob("bothy*.zip"), key=lambda p: p.name):
             try:
                 packages.append({"name": path.name, "path": str(path), "size": path.stat().st_size, "sha256": sha256_file(path)})
             except OSError:
@@ -435,7 +435,7 @@ def register_release(cfg: dict[str, Any], manifest: dict[str, Any], *, status: s
 
 def generate_release_manifest(cfg: dict[str, Any], route_registry: dict[str, Any], design_registry: dict[str, Any], releases: dict[str, Any]) -> dict[str, Any]:
     web_root = pathlib.Path(cfg["web_root"])
-    web_manifest = web_root / "cyberdeck-web-manifest.json"
+    web_manifest = web_root / "bothy-web-manifest.json"
     web_manifest_sha = sha256_file(web_manifest) if web_manifest.exists() else ""
     return {
         "schema": SCHEMA,
@@ -494,7 +494,7 @@ def audit_web_tree(web_root: pathlib.Path) -> dict[str, Any]:
         checked += 1
     if route_registry.get("header_drift"):
         warnings.append({"kind": "header_drift", "items": route_registry["header_drift"]})
-    manifest = web_root / "cyberdeck-web-manifest.json"
+    manifest = web_root / "bothy-web-manifest.json"
     if not manifest.exists():
         warnings.append({"kind": "missing_web_manifest"})
     result = {
@@ -714,14 +714,14 @@ def stage_release(cfg: dict[str, Any], bundle: pathlib.Path) -> dict[str, Any]:
         raise FileNotFoundError(bundle)
     with zipfile.ZipFile(bundle) as zf:
         safe_zip_members(zf)
-        with tempfile.TemporaryDirectory(prefix="cyberdeck-release-extract-") as temp:
+        with tempfile.TemporaryDirectory(prefix="bothy-release-extract-") as temp:
             extract = pathlib.Path(temp)
             zf.extractall(extract)
             roots = [p for p in extract.iterdir() if p.is_dir()]
-            release_root = roots[0] if len(roots) == 1 and (roots[0] / "cyberdeck-release.json").exists() else extract
-            manifest_path = release_root / "cyberdeck-release.json"
+            release_root = roots[0] if len(roots) == 1 and (roots[0] / "bothy-release.json").exists() else extract
+            manifest_path = release_root / "bothy-release.json"
             if not manifest_path.exists():
-                raise ValueError("bundle is missing cyberdeck-release.json")
+                raise ValueError("bundle is missing bothy-release.json")
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             validate_release_manifest(manifest)
             verify_bundle_checksums(release_root)
@@ -742,7 +742,7 @@ def stage_release(cfg: dict[str, Any], bundle: pathlib.Path) -> dict[str, Any]:
                 if not payload_file.is_file():
                     continue
                 target = pathlib.Path("/") / payload_file.relative_to(payload)
-                if str(target).startswith(cyberdeck_conf.CONTENT + "/") or target == pathlib.Path(cyberdeck_conf.CONTENT):
+                if str(target).startswith(bothy_conf.CONTENT + "/") or target == pathlib.Path(bothy_conf.CONTENT):
                     raise ValueError(f"release payload targets protected data space: {target}")
                 for protected_root in protected:
                     try:
@@ -1021,7 +1021,7 @@ def run_browser_tests(cfg: dict[str, Any], *, screenshots: bool = False, all_rou
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output_root = state_root / "browser-tests" / stamp
     output_root.mkdir(parents=True, exist_ok=False)
-    user = str(cfg.get("service_user", cyberdeck_conf.USER))
+    user = str(cfg.get("service_user", bothy_conf.USER))
     results = []
     viewports = [(1024, 600), (390, 844)]
     for route in routes:

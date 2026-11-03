@@ -2,7 +2,7 @@
 import json, os, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-HOST='127.0.0.1'; PORT=8791; STATE=Path.home()/'.config'/'cyberdeck'/'audio-output.json'
+HOST='127.0.0.1'; PORT=8791; STATE=Path.home()/'.config'/'bothy'/'audio-output.json'
 
 def run(*args,timeout=4):
     p=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
@@ -68,7 +68,7 @@ def restore_saved():
         time.sleep(1)
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='CyberdeckAudioOutput/1.0'
+    server_version='BothyAudioOutput/1.0'
     def log_message(self,fmt,*args):print('%s - %s'%(self.address_string(),fmt%args),flush=True)
     def cors(self):
         self.send_header('Access-Control-Allow-Origin','*');self.send_header('Access-Control-Allow-Methods','GET,POST,OPTIONS');self.send_header('Access-Control-Allow-Headers','Content-Type');self.send_header('Access-Control-Allow-Private-Network','true');self.send_header('Cache-Control','no-store')

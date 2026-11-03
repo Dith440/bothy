@@ -1,0 +1,18 @@
+[Unit]
+Description=Refresh Bothy route, design and release registries
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+ExecStart=/usr/local/bin/bothy-maintain refresh --json
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/bothy-maintainability /var/cache/bothy-maintainability /var/www/html/system/data /var/www/bothy-staging /var/www/bothy-releases
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+UMask=0022

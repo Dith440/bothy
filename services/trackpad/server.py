@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local-only IQS550/Labwc settings helper for the Cyberdeck Settings UI."""
+"""Local-only IQS550/Labwc settings helper for the Bothy Settings UI."""
 from __future__ import annotations
 
 import argparse
@@ -118,7 +118,7 @@ def read_settings(config_path: Path) -> tuple[dict[str, Any], bool]:
 
 
 def state_file_default() -> Path:
-    return Path.home() / ".local/state/cyberdeck-trackpad-settings/original-profile.json"
+    return Path.home() / ".local/state/bothy-trackpad-settings/original-profile.json"
 
 
 def save_original_once(config_path: Path, state_path: Path, root: ET.Element) -> None:
@@ -275,7 +275,7 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckTrackpadSettings/1.0"
+    server_version = "BothyTrackpadSettings/1.0"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
@@ -366,7 +366,7 @@ def main() -> int:
         print(json.dumps({"ok": True, "settings": settings, "profile_present": present, "device": device_status()}, indent=2))
         return 0
     server = Server((args.bind, args.port), Handler, args.config, args.state)
-    print(f"Cyberdeck trackpad settings listening on http://{args.bind}:{args.port}", flush=True)
+    print(f"Bothy trackpad settings listening on http://{args.bind}:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

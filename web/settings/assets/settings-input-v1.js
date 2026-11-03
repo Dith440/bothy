@@ -1,8 +1,8 @@
-/* CYBERDECK_TRACKPAD_SETTINGS_V1 */
+/* BOTHY_TRACKPAD_SETTINGS_V1 */
 (() => {
   'use strict';
-  if (window.__CYBERDECK_TRACKPAD_SETTINGS_V1__) return;
-  window.__CYBERDECK_TRACKPAD_SETTINGS_V1__ = true;
+  if (window.__BOTHY_TRACKPAD_SETTINGS_V1__) return;
+  window.__BOTHY_TRACKPAD_SETTINGS_V1__ = true;
 
   const API = 'http://127.0.0.1:8788/settings';
   const $ = (id) => document.getElementById(id);
@@ -17,7 +17,7 @@
       localOnly:'Available from the Raspberry Pi display only.',
       loaded:'Current trackpad profile loaded.', applied:'Trackpad settings applied.', saved:'Saved. Labwc will use the settings at the next desktop start.',
       resetConfirm:'Reset pointer and scrolling speed to their default values?',
-      serviceMissing:'The local trackpad settings helper is not reachable. Install or start the Cyberdeck trackpad settings service on the Pi.',
+      serviceMissing:'The local trackpad settings helper is not reachable. Install or start the Bothy trackpad settings service on the Pi.',
       notTouchpad:'The IQS550 is not currently classified as a touchpad.'
     },
     de: {
@@ -30,14 +30,14 @@
       localOnly:'Nur am Bildschirm des Raspberry Pi verfügbar.',
       loaded:'Aktuelles Trackpad-Profil geladen.', applied:'Trackpad-Einstellungen angewendet.', saved:'Gespeichert. Labwc verwendet die Werte beim nächsten Desktop-Start.',
       resetConfirm:'Zeiger- und Scrollgeschwindigkeit auf Standardwerte zurücksetzen?',
-      serviceMissing:'Der lokale Trackpad-Einstellungsdienst ist nicht erreichbar. Installiere oder starte den Cyberdeck-Trackpad-Dienst auf dem Pi.',
+      serviceMissing:'Der lokale Trackpad-Einstellungsdienst ist nicht erreichbar. Installiere oder starte den Bothy-Trackpad-Dienst auf dem Pi.',
       notTouchpad:'Der IQS550 wird derzeit nicht als Trackpad erkannt.'
     }
   };
 
   let state = null;
   function language() {
-    try { return String(localStorage.getItem('cyberdeck.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'; }
+    try { return String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'; }
     catch (_) { return 'en'; }
   }
   function t(key) { return COPY[language()]?.[key] || COPY.en[key] || key; }
@@ -138,7 +138,7 @@
     $('trackpadScrollFactor')?.addEventListener('input', renderValues);
     $('trackpadApply')?.addEventListener('click', save);
     $('trackpadReset')?.addEventListener('click', reset);
-    window.addEventListener('cyberdeckLanguageChanged', applyLanguage);
+    window.addEventListener('bothyLanguageChanged', applyLanguage);
     document.addEventListener('click', (event) => {
       if (event.target.closest('.cf-lang [data-lang]')) setTimeout(applyLanguage, 0);
       if (event.target.closest('[data-settings-category-target="input"]')) load();

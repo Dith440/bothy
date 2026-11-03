@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# CYBERDECK_MESH_HIDE_POSITION_APP_V6
-# CYBERDECK_RELEASE2A_GATEWAY_GUARD_V1
-# CYBERDECK_RELEASE5A_MESH_RELIABILITY_V1
+# BOTHY_MESH_HIDE_POSITION_APP_V6
+# BOTHY_RELEASE2A_GATEWAY_GUARD_V1
+# BOTHY_RELEASE5A_MESH_RELIABILITY_V1
 """Local Meshtastic bridge with bounded, non-persistent message state.
 
 Outgoing messages move through queued -> sent/failed states.  "sent" means the
@@ -29,14 +29,14 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 VERSION = "2.0.0-release5a"
-GATEWAY_MARKER = os.environ.get("CYBERDECK_GATEWAY_TOKEN", "")
+GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 MODE = os.environ.get("MESH_MODE", "demo").strip().lower()
 SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
-MAX_MESSAGES = max(20, min(int(os.environ.get("CYBERDECK_MESH_MESSAGE_LIMIT", "240")), 1000))
-MAX_QUEUE = max(1, min(int(os.environ.get("CYBERDECK_MESH_QUEUE_LIMIT", "20")), 100))
-MAX_DEDUP = max(50, min(int(os.environ.get("CYBERDECK_MESH_DEDUP_LIMIT", "512")), 5000))
-RECONNECT_MIN = max(1, int(os.environ.get("CYBERDECK_MESH_RECONNECT_MIN", "3")))
-RECONNECT_MAX = max(RECONNECT_MIN, int(os.environ.get("CYBERDECK_MESH_RECONNECT_MAX", "30")))
+MAX_MESSAGES = max(20, min(int(os.environ.get("BOTHY_MESH_MESSAGE_LIMIT", "240")), 1000))
+MAX_QUEUE = max(1, min(int(os.environ.get("BOTHY_MESH_QUEUE_LIMIT", "20")), 100))
+MAX_DEDUP = max(50, min(int(os.environ.get("BOTHY_MESH_DEDUP_LIMIT", "512")), 5000))
+RECONNECT_MIN = max(1, int(os.environ.get("BOTHY_MESH_RECONNECT_MIN", "3")))
+RECONNECT_MAX = max(RECONNECT_MIN, int(os.environ.get("BOTHY_MESH_RECONNECT_MAX", "30")))
 
 LOCK = threading.RLock()
 INTERFACE = None
@@ -49,7 +49,7 @@ STATE: Dict[str, Any] = {
     "api": "online",
     "serial": SERIAL_PORT or "auto",
     "connected": False,
-    "device_name": "Cyberdeck Demo Node",
+    "device_name": "Bothy Demo Node",
     "battery": "--",
     "channel": "0",
     "last_packet": None,
@@ -184,7 +184,7 @@ def init_demo() -> None:
             "api": "online",
             "serial": "demo",
             "connected": True,
-            "device_name": "Cyberdeck Demo Node",
+            "device_name": "Bothy Demo Node",
             "battery": "87%",
             "channel": "0 / LongFast",
             "last_packet": time.time(),
@@ -196,7 +196,7 @@ def init_demo() -> None:
         })
         NODES.clear()
         NODES.update({
-            "!a1b2c3d4": {"id": "!a1b2c3d4", "longName": "Cyberdeck Base", "shortName": "BASE", "role": "CLIENT", "lastHeard": "now", "snr": "8.5"},
+            "!a1b2c3d4": {"id": "!a1b2c3d4", "longName": "Bothy Base", "shortName": "BASE", "role": "CLIENT", "lastHeard": "now", "snr": "8.5"},
             "!b5c6d7e8": {"id": "!b5c6d7e8", "longName": "Hill Relay", "shortName": "HILL", "role": "ROUTER", "lastHeard": "4m", "snr": "5.2"},
             "!c9d0e1f2": {"id": "!c9d0e1f2", "longName": "Field Pack", "shortName": "PACK", "role": "CLIENT", "lastHeard": "17m", "snr": "2.0"},
         })
@@ -309,7 +309,7 @@ def serial_worker() -> None:
     except Exception as exc:
         with LOCK:
             STATE.update({"mode": "serial", "connected": False, "error": str(exc), "last_error_at": time.time()})
-        add_message("system", "Meshtastic modules unavailable: " + str(exc), "cyberdeck", system=True)
+        add_message("system", "Meshtastic modules unavailable: " + str(exc), "bothy", system=True)
         return
 
     backoff = RECONNECT_MIN
@@ -340,7 +340,7 @@ def serial_worker() -> None:
                     "connected_since": time.time(),
                     "next_reconnect_at": None,
                 })
-            add_message("system", "Serial connection opened.", "cyberdeck", system=True)
+            add_message("system", "Serial connection opened.", "bothy", system=True)
             backoff = RECONNECT_MIN
             while not STOP_EVENT.wait(5):
                 if selected != "auto" and not Path(selected).exists():
@@ -354,7 +354,7 @@ def serial_worker() -> None:
                     "last_error_at": time.time(),
                     "connected_since": None,
                 })
-            add_message("system", "Serial bridge error: " + str(exc), "cyberdeck", system=True)
+            add_message("system", "Serial bridge error: " + str(exc), "bothy", system=True)
             traceback.print_exc()
         finally:
             close_interface(local_interface)
@@ -478,7 +478,7 @@ def status() -> Dict[str, Any]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "CyberdeckMesh/2"
+    server_version = "BothyMesh/2"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
@@ -495,7 +495,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     def gateway_ok(self) -> bool:
-        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Cyberdeck-Gateway", ""), GATEWAY_MARKER)
+        return bool(GATEWAY_MARKER) and self.client_address[0] in {"127.0.0.1", "::1"} and hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), GATEWAY_MARKER)
 
     def read_json(self) -> Dict[str, Any]:
         try:
@@ -572,7 +572,7 @@ def main() -> None:
     start()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.daemon_threads = True
-    print(f"Cyberdeck Meshtastic API {VERSION} on {args.host}:{args.port} mode={MODE} serial={selected_serial_path()}")
+    print(f"Bothy Meshtastic API {VERSION} on {args.host}:{args.port} mode={MODE} serial={selected_serial_path()}")
     try:
         server.serve_forever()
     finally:

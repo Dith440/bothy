@@ -1,0 +1,16 @@
+# BOTHY_RELEASE2A_LOOPBACK_V1
+[Unit]
+Description=Bothy Status API
+After=network.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+Environment=BOTHY_STATUS_HOST=127.0.0.1
+Environment=BOTHY_STATUS_PORT=8092
+ExecStart=/usr/bin/python3 /opt/bothy/bothy-status-api.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

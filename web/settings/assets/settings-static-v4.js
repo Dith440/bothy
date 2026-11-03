@@ -1,19 +1,19 @@
-/* CYBERDECK_SETTINGS_STATIC_V4
-   CYBERDECK_RELEASE7A1_OPERATIONS_RADIO_FIX_V1
+/* BOTHY_SETTINGS_STATIC_V4
+   BOTHY_RELEASE7A1_OPERATIONS_RADIO_FIX_V1
    Category switching and translation only. The page structure is already final in HTML. */
 (function(){
   'use strict';
-  if(window.__CYBERDECK_SETTINGS_STATIC_V4__) return;
-  window.__CYBERDECK_SETTINGS_STATIC_V4__=true;
-  const KEY='cyberdeck.settings.category.v4';
-  const LEGACY_KEY='cyberdeck.settings.category.v3';
+  if(window.__BOTHY_SETTINGS_STATIC_V4__) return;
+  window.__BOTHY_SETTINGS_STATIC_V4__=true;
+  const KEY='bothy.settings.category.v4';
+  const LEGACY_KEY='bothy.settings.category.v3';
   const FALLBACK_ORDER=['overview','power','services','display','appearance','input','maintenance','operations','backup'];
   const COPY={
     en:{
       kicker:'SYSTEM CONTROL',title:'Settings',intro:'Make the deck work for you. Manage power, connections and preferences.',local:'Local controls',
       overview:'Overview',overviewSub:'Status and shortcuts',overviewDesc:'Live system information and the most-used actions.',
       power:'Power + radios',powerSub:'Profiles and connectivity',powerDesc:'Performance modes, Wi-Fi and Bluetooth controls.',
-      services:'Services',servicesSub:'Background modules',servicesDesc:'Start or stop the Cyberdeck services you use.',
+      services:'Services',servicesSub:'Background modules',servicesDesc:'Start or stop the Bothy services you use.',
       display:'Display',displaySub:'Screen and kiosk',displayDesc:'Brightness, screen power, kiosk target and zoom.',
       appearance:'Appearance',appearanceSub:'Themes and layout',appearanceDesc:'Colors, spacing, contrast and interface profiles.',
       input:'Input',inputSub:'Trackpad controls',inputDesc:'Pointer speed, scrolling speed and scrolling direction.',
@@ -25,7 +25,7 @@
       kicker:'SYSTEMSTEUERUNG',title:'Einstellungen',intro:'Passe dein Deck an. Verwalte Energie, Verbindungen und Einstellungen.',local:'Lokale Steuerung',
       overview:'Übersicht',overviewSub:'Status und Schnellzugriff',overviewDesc:'Live-Systeminformationen und häufig verwendete Aktionen.',
       power:'Energie + Funk',powerSub:'Profile und Verbindungen',powerDesc:'Leistungsprofile, WLAN- und Bluetooth-Steuerung.',
-      services:'Dienste',servicesSub:'Hintergrundmodule',servicesDesc:'Cyberdeck-Dienste starten oder stoppen.',
+      services:'Dienste',servicesSub:'Hintergrundmodule',servicesDesc:'Bothy-Dienste starten oder stoppen.',
       display:'Anzeige',displaySub:'Bildschirm und Kiosk',displayDesc:'Helligkeit, Bildschirm, Kiosk-Ziel und Zoom.',
       appearance:'Darstellung',appearanceSub:'Design und Layout',appearanceDesc:'Farben, Abstände, Kontrast und Oberflächenprofile.',
       input:'Eingabe',inputSub:'Trackpad-Steuerung',inputDesc:'Zeigergeschwindigkeit, Scrolltempo und Scrollrichtung.',
@@ -37,7 +37,7 @@
 
   function language(){
     try{
-      return String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
+      return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';
     }catch(_){return'en';}
   }
 
@@ -113,7 +113,7 @@
     }
     updateLanguage();
     activate(initial,false);
-    window.addEventListener('cyberdeckLanguageChanged',updateLanguage);
+    window.addEventListener('bothyLanguageChanged',updateLanguage);
     document.addEventListener('click',event=>{if(event.target.closest('.cf-lang [data-lang]'))setTimeout(updateLanguage,0);});
     window.addEventListener('hashchange',()=>{
       const id=(location.hash||'').replace(/^#/,'');

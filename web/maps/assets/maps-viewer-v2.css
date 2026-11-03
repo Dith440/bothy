@@ -1,4 +1,4 @@
-/* CYBERDECK_MAP_VIEWER_EXTERNAL_V2 */
+/* BOTHY_MAP_VIEWER_EXTERNAL_V2 */
 :root {
       --bg: #061113;
       --bar: rgba(4, 13, 16, .96);
@@ -68,7 +68,7 @@
       flex: 0 0 auto;
     }
     .navlinks { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
-    /* CYBERDECK_MAP_HEADER_LANGUAGE_FIX_V1: map controls must not style the global header */
+    /* BOTHY_MAP_HEADER_LANGUAGE_FIX_V1: map controls must not style the global header */
     .map-app .pill, .map-app .navlinks a, .map-app button, .map-app select {
       min-height: 40px;
       border: 1px solid var(--line);
@@ -230,7 +230,7 @@
       .maplibregl-ctrl-top-right { top: 12px !important; }
     }
   
-    /* CYBERDECK_MAP_FINAL_V3 overrides */
+    /* BOTHY_MAP_FINAL_V3 overrides */
     .superbar{display:none!important}
     .map-app{height:calc(100vh - var(--cf-header-h));min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);}
     .map-stage{min-height:0;position:relative;}

@@ -1,9 +1,9 @@
-/* Cyberdeck Maps popup close-button fix v1.0.0
+/* Bothy Maps popup close-button fix v1.0.0
  *
  * MapLibre creates a real multiplication-sign character (×) inside
  * .maplibregl-popup-close-button.
  *
- * Cyberdeck's shared core CSS also adds another × through ::before and
+ * Bothy's shared core CSS also adds another × through ::before and
  * hides/restyles the original text. This Maps-only override keeps the
  * native MapLibre character and disables generated pseudo-element glyphs.
  */

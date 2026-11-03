@@ -1,0 +1,626 @@
+#!/usr/bin/env python3
+# BOTHY_RELEASE3B_KIWIX_CATALOG_V1
+"""Generate the Bothy Kiwix catalog from the live ZIM collection.
+
+The ZIM files under /data/kiwix are read-only inputs. The tool only writes
+small JSON indexes under /var/www/html/kiwix/assets and timestamped copies of
+previous indexes under /data/backups/bothy-kiwix-refresh-index.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+
+VERSION = "5.0.1"
+MARKER = "BOTHY_RELEASE3B_KIWIX_CATALOG_V1"
+DEFAULT_ZIM_ROOT = Path(os.environ.get("ZIM_ROOT", bothy_conf.content("kiwix")))
+DEFAULT_WEB_ASSETS = Path(os.environ.get("WEB_ASSETS", "/var/www/html/kiwix/assets"))
+DEFAULT_BACKUP_ROOT = Path(os.environ.get("BACKUP_ROOT", bothy_conf.content("backups/bothy-kiwix-refresh-index")))
+# Release 2A starts kiwix-serve with --urlRootLocation=/kiwix-native.
+# Direct loopback probes must therefore include that prefix too.
+DEFAULT_BASE = os.environ.get("KIWIX_BASE", "http://127.0.0.1:8080/kiwix-native").rstrip("/")
+NATIVE_PREFIX = "/kiwix-native"
+OUTPUT_NAMES = (
+    "library-live.json",
+    "library-final.json",
+    "library.json",
+    "kiwix-files.json",
+    "zim-index.json",
+    "catalog-health.json",
+)
+
+KNOWN: tuple[tuple[str, tuple[str, str, str]], ...] = (
+    ("mdwiki", ("MDWiki Medical Encyclopedia", "Healthcare articles curated by WikiProjectMed", "medical")),
+    ("zimgit-medicine", ("Medical Library", "A collection of books pertaining to field and emergency medicine.", "medical")),
+    ("zimgit-water", ("Water Treatment Library", "Resources about water collection and purification.", "tech")),
+    ("zimgit-knots", ("A Library of Knots", "Illustrated resources on knots, ladders, sutures, and related skills.", "tech")),
+    ("zimgit-food-preparation", ("Food for Preppers", "Recipes and techniques for preparing and preserving food.", "tech")),
+    ("zimgit-post-disaster", ("Post Disaster Resource Library", "A collection of post-disaster resources.", "tech")),
+    ("trueprepper.com", ("True Prepper", "Preparedness and field-readiness reference material.", "tech")),
+    ("ifixit", ("iFixit in German", "Repair guides and technical instructions.", "tech")),
+    ("survivorlibrary.com", ("Survivor Library", "How to survive when modern technology is unavailable.", "tech")),
+    ("wikipedia", ("Wikipedia", "The free encyclopedia.", "library")),
+)
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def clean(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def human_size(value: int) -> str:
+    size = float(max(0, value))
+    units = ("B", "KB", "MB", "GB", "TB")
+    index = 0
+    while size >= 1024 and index < len(units) - 1:
+        size /= 1024
+        index += 1
+    if index == 0:
+        return f"{int(size)} {units[index]}"
+    return f"{size:.1f} {units[index]}" if size < 10 else f"{size:.0f} {units[index]}"
+
+
+def language_from_text(value: str) -> str:
+    text = value.lower()
+    if re.search(r"(^|[_\-.])(de|deu)([_\-.]|$)|german|deutsch", text):
+        return "deu"
+    if re.search(r"(^|[_\-.])(en|eng)([_\-.]|$)|english", text):
+        return "eng"
+    return ""
+
+
+def category_from_text(value: str, relative: str = "") -> str:
+    text = f"{value} {relative}".lower()
+    first = relative.split("/", 1)[0].lower() if relative else ""
+    # Content identity wins over the storage folder. The live collection keeps
+    # Wikipedia in /data/kiwix/tech even though it belongs in Library.
+    if re.search(r"medical|medicine|mdwiki|health|first aid|emergency|doctor|clinical", text):
+        return "medical"
+    if re.search(r"wikipedia|encyclopedia", text):
+        return "library"
+    if re.search(r"ifixit|repair|water|knots|prepper|disaster|survivor|food", text):
+        return "tech"
+    if first in {"medical", "tech", "library"}:
+        return first
+    return "library"
+
+
+def fallback_metadata(stem: str, relative: str) -> tuple[str, str, str]:
+    lowered = stem.lower()
+    for needle, values in KNOWN:
+        if needle in lowered:
+            return values
+    title = re.sub(r"[_-](20\d{2})([_-]\d{2})?$", "", stem)
+    title = re.sub(r"(^|[_-])(en|de|eng|deu|all|maxi|mini|nopic|novid)($|[_-])", " ", title, flags=re.I)
+    title = re.sub(r"[_-]+", " ", title).strip()
+    title = title[:1].upper() + title[1:] if title else stem
+    return title, "Open in the local Kiwix viewer.", category_from_text(title, relative)
+
+
+def native_path(raw: str) -> str:
+    value = clean(raw)
+    if not value:
+        return f"{NATIVE_PREFIX}/"
+    # Catalog responses may return a loopback absolute URL. Only retain its path.
+    match = re.match(r"^https?://[^/]+(?P<path>/.*)?$", value, flags=re.I)
+    if match:
+        value = match.group("path") or "/"
+    if not value.startswith("/"):
+        value = "/" + value
+    if value == NATIVE_PREFIX:
+        return NATIVE_PREFIX + "/"
+    if value.startswith(NATIVE_PREFIX + "/"):
+        return value
+    return NATIVE_PREFIX + value
+
+
+def tag_name(element: ET.Element) -> str:
+    return element.tag.rsplit("}", 1)[-1].lower()
+
+
+def child_text(entry: ET.Element, names: set[str]) -> str:
+    for child in list(entry):
+        if tag_name(child) in names:
+            return clean("".join(child.itertext()))
+    return ""
+
+
+def parse_catalog_xml(raw: bytes) -> tuple[list[dict[str, Any]], int | None]:
+    root = ET.fromstring(raw)
+    total: int | None = None
+    for element in root.iter():
+        if tag_name(element) == "totalresults":
+            try:
+                total = int(clean("".join(element.itertext())))
+            except ValueError:
+                total = None
+            break
+
+    entries: list[dict[str, Any]] = []
+    for entry in root.iter():
+        if tag_name(entry) != "entry":
+            continue
+        links: list[dict[str, str]] = []
+        author = ""
+        publisher = ""
+        for child in entry.iter():
+            name = tag_name(child)
+            if name == "link":
+                links.append({
+                    "href": clean(child.attrib.get("href")),
+                    "rel": clean(child.attrib.get("rel")),
+                    "type": clean(child.attrib.get("type")),
+                })
+            elif name == "author" and not author:
+                for nested in child.iter():
+                    if tag_name(nested) == "name":
+                        author = clean("".join(nested.itertext()))
+                        break
+            elif name == "publisher" and not publisher:
+                for nested in child.iter():
+                    if tag_name(nested) == "name":
+                        publisher = clean("".join(nested.itertext()))
+                        break
+
+        content_href = ""
+        image_href = ""
+        for link in links:
+            href = link["href"]
+            relation = link["rel"].lower()
+            content_type = link["type"].lower()
+            if not image_href and ("image" in content_type or "illustration" in relation or "icon" in relation):
+                image_href = href
+            if not content_href and "/content/" in href:
+                content_href = href
+
+        catalog_name = child_text(entry, {"name"})
+        content_stem = ""
+        if content_href:
+            content_stem = content_href.split("/content/", 1)[-1].split("?", 1)[0].strip("/")
+        title = child_text(entry, {"title"})
+        summary = child_text(entry, {"summary", "subtitle", "content"})
+        language = child_text(entry, {"language"})
+        issued = child_text(entry, {"issued"})
+        updated = child_text(entry, {"updated"})
+        tags = child_text(entry, {"tags"})
+        category = child_text(entry, {"category"})
+        article_count = child_text(entry, {"articlecount"})
+        media_count = child_text(entry, {"mediacount"})
+        entries.append({
+            "catalog_name": catalog_name,
+            "content_stem": content_stem,
+            "title": title,
+            "description": summary,
+            "lang": language,
+            "issued": issued,
+            "updated": updated,
+            "tags": tags,
+            "category": category,
+            "article_count": int(article_count) if article_count.isdigit() else None,
+            "media_count": int(media_count) if media_count.isdigit() else None,
+            "author": author,
+            "publisher": publisher,
+            "url": native_path(content_href),
+            "image": native_path(image_href) if image_href else "",
+        })
+    return entries, total
+
+
+def load_catalog(base: str, catalog_file: Path | None, timeout: float = 20.0) -> tuple[list[dict[str, Any]], int | None, str]:
+    if catalog_file:
+        raw = catalog_file.read_bytes()
+        entries, total = parse_catalog_xml(raw)
+        return entries, total, "catalog-file"
+
+    urls = (
+        base.rstrip("/") + "/catalog/v2/entries?count=-1",
+        base.rstrip("/") + "/catalog/v2/entries?start=0&count=-1",
+    )
+    last_error = ""
+    for url in urls:
+        try:
+            request = Request(url, headers={"User-Agent": f"BothyKiwixCatalog/{VERSION}"})
+            with urlopen(request, timeout=timeout) as response:
+                raw = response.read(2_000_000)
+            entries, total = parse_catalog_xml(raw)
+            if entries:
+                return entries, total, "catalog"
+        except (OSError, HTTPError, URLError, ET.ParseError, ValueError) as exc:
+            last_error = str(exc)
+    return [], None, f"filesystem ({last_error or 'catalog unavailable'})"
+
+
+def scan_zims(root: Path) -> list[dict[str, Any]]:
+    if not root.is_dir():
+        raise RuntimeError(f"Kiwix root does not exist: {root}")
+    rows: list[dict[str, Any]] = []
+    candidates = (path for path in root.rglob("*") if path.suffix.lower() == ".zim")
+    for path in sorted(candidates, key=lambda item: item.as_posix().lower()):
+        try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix()
+            stat = path.stat()
+        except OSError:
+            continue
+        title, description, category = fallback_metadata(path.stem, relative)
+        rows.append({
+            "path": str(path),
+            "file": relative,
+            "filename": path.name,
+            "stem": path.stem,
+            "title": title,
+            "description": description,
+            "category": category,
+            "lang": language_from_text(relative),
+            "size_bytes": stat.st_size,
+            "size": human_size(stat.st_size),
+            "modified_utc": datetime.fromtimestamp(stat.st_mtime, timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        })
+    return rows
+
+
+def match_catalog(row: dict[str, Any], entries: list[dict[str, Any]]) -> dict[str, Any] | None:
+    stem = row["stem"]
+    exact = [entry for entry in entries if entry.get("content_stem") == stem]
+    if exact:
+        return exact[0]
+    # Some Kiwix catalog versions expose a name without the date/flavour suffix.
+    candidates = []
+    for entry in entries:
+        name = clean(entry.get("catalog_name"))
+        if name and (stem == name or stem.startswith(name + "_")):
+            candidates.append(entry)
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def build_payload(zims: list[dict[str, Any]], entries: list[dict[str, Any]], catalog_total: int | None, catalog_source: str, service_active: bool) -> dict[str, Any]:
+    items: list[dict[str, Any]] = []
+    matched = 0
+    for row in zims:
+        meta = match_catalog(row, entries)
+        if meta:
+            matched += 1
+        title = clean(meta.get("title")) if meta else row["title"]
+        description = clean(meta.get("description")) if meta else row["description"]
+        category = category_from_text(
+            f"{title} {description} {clean(meta.get('tags')) if meta else ''} {clean(meta.get('category')) if meta else ''}",
+            row["file"],
+        )
+        language = clean(meta.get("lang")) if meta else row["lang"]
+        language = language or row["lang"]
+        url = clean(meta.get("url")) if meta else f"{NATIVE_PREFIX}/content/{row['stem']}"
+        image = clean(meta.get("image")) if meta else ""
+        item = {
+            "id": row["stem"],
+            "title": title or row["title"],
+            "description": description or row["description"],
+            "url": native_path(url),
+            "image": native_path(image) if image else "",
+            "lang": language,
+            "category": category,
+            "size": row["size"],
+            "size_bytes": row["size_bytes"],
+            "file": row["file"],
+            "filename": row["filename"],
+            "modified_utc": row["modified_utc"],
+            "issued": clean(meta.get("issued")) if meta else "",
+            "updated": clean(meta.get("updated")) if meta else "",
+            "author": clean(meta.get("author")) if meta else "",
+            "publisher": clean(meta.get("publisher")) if meta else "",
+            "article_count": meta.get("article_count") if meta else None,
+            "media_count": meta.get("media_count") if meta else None,
+            "tags": clean(meta.get("tags")) if meta else "",
+            "available": True,
+            "source": "catalog+filesystem" if meta else "filesystem",
+        }
+        items.append(item)
+
+    order = {"medical": 0, "tech": 1, "library": 2}
+    items.sort(key=lambda item: (order.get(item["category"], 9), item["title"].casefold(), item["filename"].casefold()))
+    scan_count = len(items)
+    effective_catalog_count = catalog_total if catalog_total is not None else len(entries)
+    catalog_available = bool(entries)
+    count_match = (effective_catalog_count == scan_count) if catalog_available else None
+    generated = utc_now()
+    warnings: list[str] = []
+    if not items:
+        warnings.append("No ZIM files were found")
+    if service_active and not catalog_available:
+        warnings.append("Kiwix is active but its catalog could not be read")
+    if count_match is False:
+        warnings.append(f"Kiwix catalog reports {effective_catalog_count} item(s), filesystem scan found {scan_count}")
+    if catalog_available and matched < scan_count:
+        warnings.append(f"Catalog metadata matched {matched} of {scan_count} ZIM file(s)")
+
+    return {
+        "schema": 2,
+        "marker": MARKER,
+        "version": VERSION,
+        "generated_utc": generated,
+        "source": "catalog+filesystem" if catalog_available else "filesystem",
+        "catalog_source": catalog_source,
+        "root": str(DEFAULT_ZIM_ROOT),
+        "count": scan_count,
+        "catalog_count": effective_catalog_count if catalog_available else None,
+        "catalog_matched": matched,
+        "count_match": count_match,
+        "service_active": service_active,
+        "warnings": warnings,
+        "items": items,
+    }
+
+
+def validate_payload(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    items = payload.get("items")
+    if not isinstance(items, list):
+        return ["items is not a list"]
+    if int(payload.get("count") or 0) != len(items):
+        errors.append("count does not match item list")
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            errors.append(f"item {index} is not an object")
+            continue
+        identifier = clean(item.get("id"))
+        if not identifier:
+            errors.append(f"item {index} has no id")
+        elif identifier in seen:
+            errors.append(f"duplicate id {identifier}")
+        seen.add(identifier)
+        url = clean(item.get("url"))
+        if not url.startswith(NATIVE_PREFIX + "/"):
+            errors.append(f"item {identifier or index} has unsafe URL")
+        if "127.0.0.1:" in json.dumps(item) or "localhost:" in json.dumps(item):
+            errors.append(f"item {identifier or index} contains a direct internal-service URL")
+        if not clean(item.get("filename")).lower().endswith(".zim"):
+            errors.append(f"item {identifier or index} has no ZIM filename")
+    return errors
+
+
+def atomic_write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, raw_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    temporary = Path(raw_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(value, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, path)
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def output_documents(payload: dict[str, Any]) -> dict[str, Any]:
+    items = payload["items"]
+    compatibility_files = {
+        "schema": payload["schema"],
+        "marker": payload["marker"],
+        "version": payload["version"],
+        "generated_utc": payload["generated_utc"],
+        "root": payload["root"],
+        "count": payload["count"],
+        "files": items,
+    }
+    zim_index = [
+        {
+            "category": item["category"],
+            "title": item["title"],
+            "file": item["file"],
+            "filename": item["filename"],
+            "lang": item["lang"],
+            "size": item["size"],
+            "size_bytes": item["size_bytes"],
+            "url": item["url"],
+            "issued": item["issued"],
+            "available": True,
+        }
+        for item in items
+    ]
+    health = {
+        "schema": 1,
+        "marker": MARKER,
+        "version": VERSION,
+        "generated_utc": payload["generated_utc"],
+        "ok": bool(items) and not any("could not be read" in warning for warning in payload["warnings"]),
+        "count": payload["count"],
+        "catalog_count": payload["catalog_count"],
+        "catalog_matched": payload["catalog_matched"],
+        "count_match": payload["count_match"],
+        "service_active": payload["service_active"],
+        "source": payload["source"],
+        "warnings": payload["warnings"],
+    }
+    return {
+        "library-live.json": payload,
+        "library-final.json": payload,
+        "library.json": payload,
+        "kiwix-files.json": compatibility_files,
+        "zim-index.json": zim_index,
+        "catalog-health.json": health,
+    }
+
+
+def backup_existing(web_assets: Path, backup_root: Path) -> Path | None:
+    existing = [web_assets / name for name in OUTPUT_NAMES if (web_assets / name).is_file()]
+    if not existing:
+        return None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    destination = backup_root / stamp
+    destination.mkdir(parents=True, exist_ok=False)
+    for path in existing:
+        shutil.copy2(path, destination / path.name)
+    return destination
+
+
+def service_is_active() -> bool:
+    result = subprocess.run(
+        ["systemctl", "is-active", "--quiet", "kiwix-medical.service"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def restart_service(base: str) -> None:
+    result = subprocess.run(
+        ["systemctl", "restart", "kiwix-medical.service"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"Could not restart kiwix-medical.service: {clean(result.stdout)}")
+    deadline = time.monotonic() + 60.0
+    while time.monotonic() < deadline:
+        try:
+            request = Request(base.rstrip("/") + "/", headers={"User-Agent": f"BothyKiwixCatalog/{VERSION}"})
+            with urlopen(request, timeout=2.0) as response:
+                if 200 <= response.status < 500:
+                    return
+        except (OSError, HTTPError, URLError):
+            time.sleep(1.0)
+    raise RuntimeError("Kiwix did not answer within 60 seconds after restart")
+
+
+def verify_existing(web_assets: Path, zim_root: Path) -> dict[str, Any]:
+    live_path = web_assets / "library-live.json"
+    health_path = web_assets / "catalog-health.json"
+    index_path = web_assets / "zim-index.json"
+    payload = json.loads(live_path.read_text(encoding="utf-8"))
+    health = json.loads(health_path.read_text(encoding="utf-8"))
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    errors = validate_payload(payload)
+    scan_count = len(scan_zims(zim_root))
+    if payload.get("count") != scan_count:
+        errors.append(f"catalog count {payload.get('count')} does not match live ZIM count {scan_count}")
+    if not isinstance(index, list) or len(index) != scan_count:
+        errors.append("zim-index.json does not match live ZIM count")
+    if not isinstance(health, dict) or int(health.get("count") or -1) != scan_count:
+        errors.append("catalog-health.json does not match live ZIM count")
+    return {
+        "ok": not errors,
+        "version": VERSION,
+        "count": scan_count,
+        "generated_utc": payload.get("generated_utc"),
+        "source": payload.get("source"),
+        "count_match": payload.get("count_match"),
+        "warnings": payload.get("warnings") or [],
+        "errors": errors,
+    }
+
+
+def emit(value: dict[str, Any], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+        return
+    if value.get("ok"):
+        print(f"Kiwix index refreshed: {value.get('count', 0)} ZIM file(s)")
+    else:
+        print("Kiwix catalog failed", file=sys.stderr)
+    for warning in value.get("warnings") or []:
+        print(f"Warning: {warning}", file=sys.stderr)
+    for error in value.get("errors") or []:
+        print(f"Error: {error}", file=sys.stderr)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate and verify the Bothy live Kiwix catalog")
+    parser.add_argument("--zim-root", type=Path, default=DEFAULT_ZIM_ROOT)
+    parser.add_argument("--web-assets", type=Path, default=DEFAULT_WEB_ASSETS)
+    parser.add_argument("--backup-root", type=Path, default=DEFAULT_BACKUP_ROOT)
+    parser.add_argument("--base", default=DEFAULT_BASE)
+    parser.add_argument("--catalog-file", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--dry-run", action="store_true", help="scan and validate without restarting Kiwix or writing files")
+    parser.add_argument("--no-restart", action="store_true", help="do not restart Kiwix even when it is currently active")
+    parser.add_argument("--verify", action="store_true", help="verify the existing generated indexes")
+    parser.add_argument("--json", action="store_true", help="write a single JSON result to stdout")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    if args.verify:
+        try:
+            result = verify_existing(args.web_assets, args.zim_root)
+        except (OSError, ValueError, json.JSONDecodeError, RuntimeError) as exc:
+            result = {"ok": False, "version": VERSION, "errors": [str(exc)], "warnings": []}
+        emit(result, args.json)
+        return 0 if result.get("ok") else 1
+
+    active = service_is_active() if not args.catalog_file else False
+    if active and not args.no_restart and not args.dry_run:
+        restart_service(args.base)
+
+    zims = scan_zims(args.zim_root)
+    entries: list[dict[str, Any]] = []
+    total: int | None = None
+    source = "filesystem"
+    if args.catalog_file or active:
+        entries, total, source = load_catalog(args.base, args.catalog_file)
+    payload = build_payload(zims, entries, total, source, active)
+    payload["root"] = str(args.zim_root)
+    errors = validate_payload(payload)
+    result = {
+        "ok": not errors and bool(payload["items"]),
+        "version": VERSION,
+        "count": payload["count"],
+        "catalog_count": payload["catalog_count"],
+        "count_match": payload["count_match"],
+        "generated_utc": payload["generated_utc"],
+        "source": payload["source"],
+        "service_active": active,
+        "warnings": payload["warnings"],
+        "errors": errors,
+        "dry_run": args.dry_run,
+    }
+    if not result["ok"]:
+        emit(result, args.json)
+        return 1
+
+    if not args.dry_run:
+        backup = backup_existing(args.web_assets, args.backup_root)
+        documents = output_documents(payload)
+        for name, value in documents.items():
+            atomic_write_json(args.web_assets / name, value)
+        verification = verify_existing(args.web_assets, args.zim_root)
+        result["ok"] = verification["ok"]
+        result["errors"] = verification["errors"]
+        result["backup_dir"] = str(backup) if backup else ""
+        result["written"] = [str(args.web_assets / name) for name in OUTPUT_NAMES]
+
+    emit(result, args.json)
+    return 0 if result.get("ok") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

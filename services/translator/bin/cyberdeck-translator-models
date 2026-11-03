@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-PYTHON=/opt/cyberdeck-translator-v2/bin/python
-[[ -x "$PYTHON" ]] || PYTHON=/usr/bin/python3
-exec "$PYTHON" /usr/local/lib/cyberdeck-translator/model_manager.py "$@"

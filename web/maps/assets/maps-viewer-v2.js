@@ -1,13 +1,13 @@
-/* CYBERDECK_MAP_VIEWER_EXTERNAL_V2 */
-const VERSION = 'cyberdeck-ui-v3-map';
+/* BOTHY_MAP_VIEWER_EXTERNAL_V2 */
+const VERSION = 'bothy-ui-v3-map';
     const DEFAULT_FILE = '/maps/files/pmtiles/basemap.pmtiles';
     const VENDOR = '/maps/assets/vendor';
 
     let map, protocol, header, metadata = {}, sourceLayers = new Set();
     let file = new URLSearchParams(location.search).get('file') || DEFAULT_FILE;
-    let lang = localStorage.getItem('cyberdeck.map.lang') || 'local';
-    let theme = localStorage.getItem('cyberdeck.map.theme') || 'dark';
-    let iconMode = localStorage.getItem('cyberdeck.map.icons') || new URLSearchParams(location.search).get('icons') || 'more';
+    let lang = localStorage.getItem('bothy.map.lang') || 'local';
+    let theme = localStorage.getItem('bothy.map.theme') || 'dark';
+    let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'more';
 
     const els = {
       msg: document.getElementById('message'),
@@ -26,7 +26,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
       en:{title:'Offline Map',checking:'Checking map…',search:'Search visible area / loaded places',searchTitle:'Searches only map features currently loaded in the visible area',searchButton:'Search',labelLanguage:'Label language',local:'Local names',english:'English',german:'German',theme:'Map theme',dark:'Dark',light:'Light',grayscale:'Grayscale',icons:'POI icons',iconsNormal:'Icons normal',iconsMore:'Icons more',iconsMax:'Icons max',fit:'Fit',waypoints:'Waypoints',info:'Info',noResult:'No loaded feature found',zoomHint:'Zoom in and wait for labels/POIs to load, then search again.'},
       de:{title:'Offline-Karte',checking:'Karte wird geprüft…',search:'Sichtbaren Bereich / geladene Orte durchsuchen',searchTitle:'Durchsucht nur Kartenmerkmale, die im sichtbaren Bereich geladen sind',searchButton:'Suchen',labelLanguage:'Beschriftungssprache',local:'Lokale Namen',english:'Englisch',german:'Deutsch',theme:'Kartendesign',dark:'Dunkel',light:'Hell',grayscale:'Graustufen',icons:'POI-Symbole',iconsNormal:'Symbole normal',iconsMore:'Mehr Symbole',iconsMax:'Maximale Symbole',fit:'Einpassen',waypoints:'Wegpunkte',info:'Info',noResult:'Kein geladenes Merkmal gefunden',zoomHint:'Hineinzoomen und auf Beschriftungen/POIs warten, dann erneut suchen.'}
     };
-    function interfaceLang(){try{return String(localStorage.getItem('cyberdeck.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
+    function interfaceLang(){try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
     function applyMapCopy(){
       const c=MAP_COPY[interfaceLang()];
       const title=document.querySelector('.control-title');if(title&&title.firstChild)title.firstChild.nodeValue=c.title+' ';
@@ -40,7 +40,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
     }
 
     applyMapCopy();
-    window.addEventListener('cyberdeckLanguageChanged',applyMapCopy);
+    window.addEventListener('bothyLanguageChanged',applyMapCopy);
 
     function esc(s){ return String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
     function show(html){ els.msg.innerHTML = '<div class="box">' + html + '</div>'; els.msg.classList.add('show'); }
@@ -115,7 +115,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
       new maplibregl.Popup({maxWidth:'380px'}).setLngLat(lngLat).setHTML('<div class="popup-title">' + esc(title || 'Map feature') + '</div><div class="popup-sub">' + esc(sub || '') + '</div>' + (sub ? '<span class="popup-tag">' + esc(sub.split('/').pop().trim()) + '</span>' : '')).addTo(map);
     }
     function clickPopup(e){
-      if (window.CyberdeckMapTools && window.CyberdeckMapTools.shouldSuppressPopup()) return;
+      if (window.BothyMapTools && window.BothyMapTools.shouldSuppressPopup()) return;
       const features = map.queryRenderedFeatures(e.point).filter(featureName).slice(0,5);
       if (!features.length) return;
       const f = features[0];
@@ -186,7 +186,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
           if (poiMarkers.length >= maxMarkers) break; const name=featureName(f); if (!name) continue; const coord=centerOfGeometry(f.geometry); if (!coord || !Number.isFinite(coord[0]) || !Number.isFinite(coord[1])) continue; const iconName=iconNameForFeature(f); if (!iconName) continue;
           const key=iconName+'|'+coord[0].toFixed(5)+'|'+coord[1].toFixed(5)+'|'+name; if (seen.has(key)) continue; seen.add(key); const el=makeSpriteElement(iconName, scale); if (!el) continue; el.title=name; el.addEventListener('click', (event)=>{ event.stopPropagation(); popupAt(coord, name, featureKind(f)); }); poiMarkers.push(new maplibregl.Marker({element:el, anchor:'center'}).setLngLat(coord).addTo(map));
         }
-        console.log('Cyberdeck sprite POI markers:', poiMarkers.length, 'mode:', iconMode);
+        console.log('Bothy sprite POI markers:', poiMarkers.length, 'mode:', iconMode);
       }, 120);
     }
 
@@ -240,7 +240,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
 
     function info(){
       const layers = Array.from(sourceLayers).sort().join(', ') || 'metadata not available';
-      const fieldInfo = window.CyberdeckMapTools ? window.CyberdeckMapTools.infoText() : 'preflight: unavailable';
+      const fieldInfo = window.BothyMapTools ? window.BothyMapTools.infoText() : 'preflight: unavailable';
       show('<h2>Map info</h2><pre>viewer: ' + VERSION + '\nfile: ' + esc(file) + '\nzoom: ' + esc(header?.minZoom) + ' - ' + esc(header?.maxZoom) + '\nbounds: ' + esc([header?.minLon, header?.minLat, header?.maxLon, header?.maxLat].join(',')) + '\nlayers: ' + esc(layers) + '\n' + esc(fieldInfo) + '</pre>');
     }
 
@@ -253,7 +253,7 @@ const VERSION = 'cyberdeck-ui-v3-map';
     async function boot(){
       show('<h2>Loading map</h2><p>Loading local PMTiles map viewer…</p>');
       try {
-        if (window.CyberdeckMapTools) await window.CyberdeckMapTools.preflight(file);
+        if (window.BothyMapTools) await window.BothyMapTools.preflight(file);
         await loadLibraries();
         await initPmtiles();
         map = new maplibregl.Map({
@@ -264,8 +264,8 @@ const VERSION = 'cyberdeck-ui-v3-map';
           hash: true,
           attributionControl: true
         });
-        window.cyberdeckMap = map;
-        if (window.CyberdeckMapTools) window.CyberdeckMapTools.attach(map);
+        window.bothyMap = map;
+        if (window.BothyMapTools) window.BothyMapTools.attach(map);
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
         map.addControl(new maplibregl.ScaleControl({maxWidth:140, unit:'metric'}), 'bottom-left');
         map.on('load', () => { hide(); fit(false); setTimeout(applyIconMode, 500); setTimeout(updatePoiSpriteMarkers, 900); });
@@ -283,9 +283,9 @@ const VERSION = 'cyberdeck-ui-v3-map';
 
     els.searchBtn.addEventListener('click', runSearch);
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
-    els.lang.addEventListener('change', () => { lang = els.lang.value; localStorage.setItem('cyberdeck.map.lang', lang); rebuildStyle(); });
-    els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem('cyberdeck.map.theme', theme); rebuildStyle(); });
-    els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('cyberdeck.map.icons', iconMode); rebuildStyle(); });
+    els.lang.addEventListener('change', () => { lang = els.lang.value; localStorage.setItem('bothy.map.lang', lang); rebuildStyle(); });
+    els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem('bothy.map.theme', theme); rebuildStyle(); });
+    els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('bothy.map.icons', iconMode); rebuildStyle(); });
     els.fit.addEventListener('click', () => fit(true));
     els.info.addEventListener('click', info);
 

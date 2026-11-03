@@ -1,0 +1,19 @@
+[Unit]
+Description=Bothy Knowledge Hub editor API
+After=network.target nginx.service
+Wants=network.target
+
+[Service]
+Type=simple
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+EnvironmentFile=/etc/default/bothy-knowledge-editor
+WorkingDirectory=@BOTHY_CONTENT@/knowledge/editor
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy-knowledge-editor/server.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
