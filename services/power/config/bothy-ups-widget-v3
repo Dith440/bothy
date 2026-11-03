@@ -1,0 +1,7 @@
+# Optional nominal battery energy for an immediate load-based runtime estimate.
+# Leave at 0 to let the widget learn runtime from the discharge trend.
+# Example for a known 18.5 Wh pack: BATTERY_CAPACITY_WH=18.5
+BATTERY_CAPACITY_WH=0
+
+# Runtime is estimated down to this reserve level, not absolute 0%.
+RUNTIME_RESERVE_PERCENT=5
