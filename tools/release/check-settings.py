@@ -24,6 +24,7 @@ failures = []
 EXPECTED_DIFFERENT = {
     "services/backup/config/bothy-backup.json",   # USB stick path cleared on purpose
     "services/ask/systemd/bothy-ask.service",     # Ask code moved from the home folder to /usr/local/lib/bothy-ask
+    "nginx/bothy-main.conf",                      # routes for the compiled knowledge packs and their pictures
 }
 
 
