@@ -27,6 +27,7 @@ EXPECTED_DIFFERENT = {
     "nginx/bothy-main.conf",                      # routes for the compiled knowledge packs, their pictures and the editor
     "services/knowledge-editor/config/bothy-knowledge-editor",           # editor rewritten: packs folder, no LAN port
     "services/knowledge-editor/systemd/bothy-knowledge-editor.service",  # editor token from the gateway
+    "services/knowledge-media/config/bothy-knowledge-media",  # media service only on the device; reached through nginx
 }
 
 

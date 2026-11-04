@@ -25,7 +25,7 @@ case "${1:-}" in
     # (ProtectSystem, PrivateTmp, ...) work as on a Pi; it reaches Docker's own Linux VM, not the PC.
     # -t gives systemd a console for its log (docker logs bothy-sim).
     docker run -d -t --name "$NAME" --hostname bothy --privileged \
-      --cgroupns=private --tmpfs /run --tmpfs /run/lock --tmpfs /tmp \
+      --cgroupns=private --tmpfs /run --tmpfs /run/lock --tmpfs /tmp:exec,mode=1777 \
       -p "127.0.0.1:$PORT:80" "$IMAGE" > /dev/null
     for _ in $(seq 1 60); do
       state=$(docker exec "$NAME" systemctl is-system-running 2> /dev/null || true)

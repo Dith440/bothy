@@ -39,7 +39,11 @@
         tools: ['You need', 'What to have at hand'], warning: ['Warning', 'What to watch out for'],
         steps: ['Steps', 'Numbered steps'], note: ['Own section', 'A heading and a text'],
         checks: ['Check', 'How to tell it worked'], mistakes: ['Common mistakes', 'What often goes wrong'],
-        sources: ['Sources', 'Books, PDFs, websites']},
+        sources: ['Sources', 'Books, PDFs, websites'], custom: ['Own module', 'Your icon, colour and form']},
+      another: '+ another', onPage: 'On the page', customTitle: 'Your own module', moduleLook: 'Icon, colour and form',
+      iconLabel: 'Icon', colorLabel: 'Colour', formLabel: 'Form', formText: 'Text', formList: 'Bullet list', formNumbered: 'Numbered list',
+      formHint: 'In a list, each line is one item (Shift+Enter starts the next).', addIt: 'Add',
+      colors: {teal: 'Teal', green: 'Green', blue: 'Blue', violet: 'Violet', amber: 'Yellow', red: 'Red', grey: 'Grey'},
       addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
       editButton: 'Edit', new: 'New', newWhat: 'What would you like to make?',
       newGuide: 'A guide', newGuideHint: 'Step-by-step instructions, in a section of a shelf.',
@@ -111,7 +115,11 @@
         tools: ['Du brauchst', 'Was man bereithalten muss'], warning: ['Warnung', 'Worauf man achten muss'],
         steps: ['Schritte', 'Nummerierte Schritte'], note: ['Eigener Abschnitt', 'Überschrift und Text'],
         checks: ['Ergebnis prüfen', 'Woran man den Erfolg erkennt'], mistakes: ['Häufige Fehler', 'Was oft schiefgeht'],
-        sources: ['Quellen', 'Bücher, PDFs, Webseiten']},
+        sources: ['Quellen', 'Bücher, PDFs, Webseiten'], custom: ['Eigenes Modul', 'Dein Symbol, deine Farbe, deine Form']},
+      another: '+ noch eins', onPage: 'Schon auf der Seite', customTitle: 'Eigenes Modul', moduleLook: 'Symbol, Farbe und Form',
+      iconLabel: 'Symbol', colorLabel: 'Farbe', formLabel: 'Form', formText: 'Text', formList: 'Aufzählung', formNumbered: 'Nummerierte Liste',
+      formHint: 'In einer Liste ist jede Zeile ein Punkt (Umschalt+Enter beginnt den nächsten).', addIt: 'Hinzufügen',
+      colors: {teal: 'Türkis', green: 'Grün', blue: 'Blau', violet: 'Violett', amber: 'Gelb', red: 'Rot', grey: 'Grau'},
       addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
       editButton: 'Bearbeiten', new: 'Neu', newWhat: 'Was möchtest du anlegen?',
       newGuide: 'Eine Anleitung', newGuideHint: 'Schritt für Schritt, in einem Abschnitt eines Regals.',
@@ -256,6 +264,8 @@
     });
   }
 
+  window.BothyKnowledgeUnlock = unlocked;  // the Media tab's "Restart service" asks for the PIN the same way
+
   // Edit mode on / off ------------------------------------------------------------------------------------------
   let on = store.get(STATE_KEY) === '1';
   const bar = h('div', {class: 'kem-bar', hidden: true, role: 'region'});
@@ -377,6 +387,9 @@
     field.contentEditable = EDITABLE;
     field.textContent = value?.[lang()] || '';
     if (focusKey) field.dataset.focusKey = focusKey;
+    // What the page showed while this language's text is empty (a usual heading, the other language): back on leaving.
+    const shownBefore = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
+    if (!String(value?.[lang()] || '').trim() && shownBefore) el.dataset.kemFallback = shownBefore;
     [...el.childNodes].forEach((node) => { if (node.nodeType === 3) node.remove(); });
     el.append(field);
     el.classList.add('kem-text');
@@ -454,16 +467,29 @@
   }
   const removeButton = (key, label_) => h('button', {type: 'button', class: 'kem-field-remove', title: t('removeField'),
     'aria-label': `${t('removeField')}: ${label_}`, onclick: (e) => { e.preventDefault(); e.stopPropagation(); removeField(key, label_); }}, '✕');
-  function list(ul, key, name) {
+  // One copy of a list module: m.from / m.count say which part of the guide's list it shows (k: its place on the page).
+  function list(ul, key, name, m, k) {
     if (!ul) return;
-    const items = current.guide[key] || [];
+    const items = partOf(m);
     [...ul.children].forEach((li, i) => {
       if (!items[i]) return;
-      inline(li, items[i], (v) => quickSave((g) => { g[key][i][lang()] = v; }), {name, focusKey: `${key}-${i}`});
-      li.append(itemTools(items, i, (fn) => saveGuide((g) => fn(g[key]))));
+      const at = m.from + i;
+      inline(li, items[i], (v) => quickSave((g) => { g[key][at][lang()] = v; }), {name, focusKey: `${key}-${at}`});
+      li.append(itemTools(items, i, (fn) => editPart(k, fn)));
     });
     ul.after(h('button', {type: 'button', class: 'kem-add', onclick: () =>
-      saveGuide((g) => { (g[key] = g[key] || []).push(pair()); }, `${key}-${items.length}`)}, '+ ' + t('addItem')));
+      editPart(k, (arr) => arr.push(pair()), `${key}-${m.from + m.count}`)}, '+ ' + t('addItem')));
+  }
+  // The heading of a copy of a list module (empty: the usual heading), kept in the guide's layout.
+  function copyHeading(h3, m, k, fallback) {
+    if (!h3) return;
+    inline(h3, m.title || pair(), (v) => quickSave((x) => {
+      x.layout = layoutOf(placed());
+      const title = {...pair(), ...(m.title || {}), [lang()]: v};
+      x.layout[k].title = title;
+      m.title = title;
+      m.el.dataset.title = JSON.stringify(title);
+    }), {name: fallback, focusKey: `module-${k}-title`});
   }
 
   function decorateGuide() {
@@ -478,27 +504,20 @@
       inline(target, g[key], (v) => quickSave((x) => setLang(x, key, v)), {name: t(key), focusKey: key});
       host.append(removeButton(key, t(key)));
     }
-    const tools = content.querySelector('[data-field="tools"]');
-    if (tools && has('tools')) {
-      list(tools.querySelector('.kh-simple-list'), 'tools', t('tool'));
+    for (const [k, m] of placed().entries()) {
+      if (m.module === 'tools' || m.module === 'checks' || m.module === 'mistakes') {
+        const name = t(m.module === 'tools' ? 'tool' : m.module === 'checks' ? 'check' : 'mistake');
+        copyHeading(m.el.querySelector('header h3'), m, k, m.el.querySelector('header h3')?.textContent || name);
+        list(m.el.querySelector('.kh-simple-list'), m.module, name, m, k);
+      }
+      if (m.module === 'steps') decorateSteps(m, k);
+      if (m.module === 'figures') decorateFigures(m, k);
     }
     const warn = content.querySelector('[data-field="warning"]');
     if (warn && has('warning')) {
       const set = (part, v) => quickSave((x) => { x.warning = x.warning || {title: pair(), text: pair()}; setLang(x.warning, part, v); });
       inline(warn.querySelector('h3'), g.warning?.title, (v) => set('title', v), {name: t('warningTitle'), focusKey: 'warning-title'});
       inline(warn.querySelector('p'), g.warning?.text, (v) => set('text', v), {name: t('warningText'), focusKey: 'warning-text', keepLines: true});
-    }
-    const stepsBox = content.querySelector('[data-field="steps"]');
-    if (stepsBox && has('steps')) {
-      const steps = g.steps || [];
-      [...stepsBox.querySelectorAll('.kh-step-card')].forEach((cardEl, i) => {
-        if (!steps[i]) return;
-        inline(cardEl.querySelector('h3'), steps[i].title, (v) => quickSave((x) => setLang(x.steps[i], 'title', v)), {name: t('stepTitle'), focusKey: `steps-${i}-title`});
-        inline(cardEl.querySelector('p'), steps[i].body, (v) => quickSave((x) => setLang(x.steps[i], 'body', v)), {name: t('stepBody'), focusKey: `steps-${i}-body`, keepLines: true});
-        cardEl.append(itemTools(steps, i, (fn) => saveGuide((x) => fn(x.steps))));
-      });
-      stepsBox.querySelector('.kh-step-list')?.after(h('button', {type: 'button', class: 'kem-add', onclick: () =>
-        saveGuide((x) => { (x.steps = x.steps || []).push({title: pair(), body: pair()}); }, `steps-${steps.length}-title`)}, '+ ' + t('addStep')));
     }
     const notes = g.notes || [];
     content.querySelectorAll('[data-field="notes"]').forEach((box) => {
@@ -507,52 +526,145 @@
       inline(box.querySelector('h3'), notes[i].title, (v) => quickSave((x) => setLang(x.notes[i], 'title', v)), {name: t('noteTitle'), focusKey: `notes-${i}-title`});
       inline(box.querySelector('p'), notes[i].text, (v) => quickSave((x) => setLang(x.notes[i], 'text', v)), {name: t('noteText'), focusKey: `notes-${i}-text`, keepLines: true});
     });
-    for (const key of ['checks', 'mistakes']) {
-      const box = content.querySelector(`[data-field="${key}"]`);
-      if (!box || !has(key)) continue;
-      list(box.querySelector('.kh-simple-list'), key, t(key === 'checks' ? 'check' : 'mistake'));
-    }
     decorateSources();
-    if (has('figures')) decorateFigures();
     decorateModules();
+  }
+  function decorateSteps(m, k) {
+    const steps = partOf(m);
+    const h3 = m.el.querySelector('.kh-guide-section > header h3');
+    copyHeading(h3, m, k, h3?.textContent || t('stepsField'));
+    [...m.el.querySelectorAll('.kh-step-card')].forEach((cardEl, i) => {
+      if (!steps[i]) return;
+      const at = m.from + i;
+      inline(cardEl.querySelector('h3'), steps[i].title, (v) => quickSave((x) => setLang(x.steps[at], 'title', v)), {name: t('stepTitle'), focusKey: `steps-${at}-title`});
+      inline(cardEl.querySelector('p'), steps[i].body, (v) => quickSave((x) => setLang(x.steps[at], 'body', v)), {name: t('stepBody'), focusKey: `steps-${at}-body`, keepLines: true});
+      cardEl.append(itemTools(steps, i, (fn) => editPart(k, fn)));
+    });
+    m.el.querySelector('.kh-step-list')?.after(h('button', {type: 'button', class: 'kem-add', onclick: () =>
+      editPart(k, (arr) => arr.push({title: pair(), body: pair()}), `steps-${m.from + m.count}-title`)}, '+ ' + t('addStep')));
   }
 
   // Modules ------------------------------------------------------------------------------------------------------
   // Below the title card a guide page is a grid of modules. Each has a bar to drag it somewhere else, switch between
   // half and full width, or remove it; "Add a module" opens a palette to drag new ones onto the page. The order and
   // widths are saved in guide.layout; the page (knowledge-hub-shell) draws the grid from it.
+  // icon and tone are how the module looks (the page draws the same); preset is what a second one of a kind becomes:
+  // a module of one's own that looks like it (a guide has one of each built-in kind).
   const MODULES = [
-    {module: 'figures', key: 'figures', make: () => []},
-    {module: 'tools', key: 'tools', make: () => [pair()], focus: 'tools-0'},
-    {module: 'warning', key: 'warning', make: () => ({title: pair(), text: pair()}), focus: 'warning-title'},
-    {module: 'steps', key: 'steps', make: () => [{title: pair(), body: pair()}], focus: 'steps-0-title'},
-    {module: 'note', key: 'notes'},
-    {module: 'checks', key: 'checks', make: () => [pair()], focus: 'checks-0'},
-    {module: 'mistakes', key: 'mistakes', make: () => [pair()], focus: 'mistakes-0'},
-    {module: 'sources', key: 'sourceRefs', make: () => []},
+    {module: 'figures', key: 'figures', icon: 'image', tone: 'blue', make: () => []},
+    {module: 'tools', key: 'tools', icon: 'backpack', tone: 'teal', make: () => [pair()], focus: 'tools-0', preset: {icon: 'backpack', color: 'teal', style: 'list'}},
+    {module: 'warning', key: 'warning', icon: 'alert', tone: 'amber', make: () => ({title: pair(), text: pair()}), focus: 'warning-title', preset: {icon: 'alert', color: 'amber', style: 'text'}},
+    {module: 'steps', key: 'steps', icon: 'steps', tone: 'teal', make: () => [{title: pair(), body: pair()}], focus: 'steps-0-title', preset: {icon: 'steps', color: 'teal', style: 'numbered'}},
+    {module: 'checks', key: 'checks', icon: 'check', tone: 'green', make: () => [pair()], focus: 'checks-0', preset: {icon: 'check', color: 'green', style: 'list'}},
+    {module: 'mistakes', key: 'mistakes', icon: 'xcircle', tone: 'red', make: () => [pair()], focus: 'mistakes-0', preset: {icon: 'xcircle', color: 'red', style: 'list'}},
+    {module: 'sources', key: 'sourceRefs', icon: 'book', tone: 'violet', make: () => []},
+    {module: 'note', key: 'notes', icon: 'star', tone: 'violet', custom: true},
   ];
+  const NOTE_ICONS = ['info', 'alert', 'check', 'xcircle', 'backpack', 'steps', 'list', 'image', 'book', 'lightbulb', 'star', 'heart',
+    'flag', 'clock', 'guides', 'water', 'fire', 'shelter', 'food', 'knot', 'navigation', 'tools', 'communications', 'plant', 'mushroom',
+    'tracking', 'weather', 'gardening', 'livestock', 'construction', 'clothing', 'radiation', 'energy', 'electrical', 'measurement',
+    'planning', 'sanitation', 'care', 'security', 'lexicon', 'table', 'folder', 'media', 'pin'];
+  const NOTE_COLORS = ['teal', 'green', 'blue', 'violet', 'amber', 'red', 'grey'];
+  const svgIcon = (name, cls = 'kem-tile-icon') => { const box = h('span', {class: cls, 'aria-hidden': 'true'});
+    box.innerHTML = `<svg class="kh-icon"><use href="#kh-icon-${name}"></use></svg>`; return box; };
+  const noteFilled = (note) => filled({title: note?.title, text: note?.text});
   const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true};
   const moduleText = (module, part) => ((T[lang()] || T.en).modules[module] || [module, ''])[part];
   const moduleGrid = () => content.querySelector('.kh-guide-modules');
-  const placed = () => [...(moduleGrid()?.querySelectorAll(':scope > .kh-module') || [])].map((el) => ({
-    module: el.dataset.module, wide: el.dataset.wide === '1', note: el.dataset.note === undefined ? null : Number(el.dataset.note), el}));
+  const SLICED = {figures: 'figures', tools: 'tools', steps: 'steps', checks: 'checks', mistakes: 'mistakes'};  // module: its list
+  const placed = () => [...(moduleGrid()?.querySelectorAll(':scope > .kh-module') || [])].map((el) => {
+    let title = null;
+    try { title = el.dataset.title ? JSON.parse(el.dataset.title) : null; } catch (_) { /* none */ }
+    return {module: el.dataset.module, wide: el.dataset.wide === '1', note: el.dataset.note === undefined ? null : Number(el.dataset.note),
+      from: Number(el.dataset.from || 0), count: Number(el.dataset.count || 0), title, el};
+  });
+  const partOf = (m) => JSON.parse(JSON.stringify((current.guide[SLICED[m.module]] || []).slice(m.from, m.from + m.count)));
+  // The layout entry of each module: list modules that are on the page more than once say how many items each shows.
+  const layoutOf = (items) => items.map((m) => {
+    const entry = {module: m.module, wide: Boolean(m.wide)};
+    if (SLICED[m.module] && items.filter((x) => x.module === m.module).length > 1) entry.count = m.fresh ? m.fresh.length : m.count;
+    if (m.title && Object.values(m.title).some((v) => String(v).trim())) entry.title = m.title;
+    return entry;
+  });
+  // Change the part of a list that copy k shows (fn gets that part as an array), save, and show the page again.
+  function editPart(k, fn, focus) {
+    const items = placed();
+    const part = partOf(items[k]);
+    fn(part);
+    items[k].fresh = part;
+    saveGuide((g) => withLayout(g, items), focus);
+  }
   const hasModule = (def) => def.module === 'sources' ? has('sourceRefs') || has('externalRefs') : has(def.key);
   // Save the modules in this order; own sections (notes) are kept in the order they appear on the page.
   function withLayout(g, items) {
     const old = g.notes || [];
     const notes = items.filter((m) => m.module === 'note').map((m) => m.fresh || old[m.note]).filter(Boolean);
     if (notes.length) g.notes = notes; else delete g.notes;
-    g.layout = items.map((m) => ({module: m.module, wide: Boolean(m.wide)}));
+    // Each list is put together again from its modules' parts, in their order on the page.
+    for (const [module, key] of Object.entries(SLICED)) {
+      const copies = items.filter((m) => m.module === module);
+      if (!copies.length) continue;
+      const before = g[key] || [];
+      g[key] = copies.flatMap((m) => m.fresh || before.slice(m.from, m.from + m.count));
+    }
+    g.layout = layoutOf(items);
   }
-  function addModule(def, index) {
+  // Add a module at index (the end when there's none). A kind the guide already has, or a module of one's own (note:
+  // its look from the dialog), goes in as an own section.
+  // Add a module at index (the end when there's none). List modules (pictures, you need, steps, checks, mistakes) can
+  // be on the page as often as wanted, each with its own items; a second warning, or a module of one's own (note: its
+  // look from the dialog), goes in as an own section.
+  function addModule(def, index, note = null) {
     const items = placed();
     const at = index === undefined || index === null ? items.length : index;
-    const item = {module: def.module, wide: WIDE[def.module]};
-    if (def.module === 'note') item.fresh = {title: pair(), text: pair()};
+    const sliced = Boolean(SLICED[def.module]);
+    const asNote = def.module === 'note' || (!sliced && hasModule(def));
+    const item = {module: asNote ? 'note' : def.module, wide: WIDE[def.module]};
+    if (asNote) item.fresh = note || {title: {...pair(), [lang()]: moduleText(def.module, 0)}, text: pair(), ...def.preset};
+    else if (sliced) item.fresh = def.make();
     items.splice(at, 0, item);
     const noteIndex = items.slice(0, at).filter((m) => m.module === 'note').length;
-    saveGuide((g) => { if (def.module !== 'note') g[def.key] = def.make(); withLayout(g, items); },
-      def.module === 'note' ? `notes-${noteIndex}-title` : def.focus);
+    const offset = items.slice(0, at).filter((m) => m.module === def.module).reduce((n, m) => n + (m.fresh ? m.fresh.length : m.count), 0);
+    const focus = asNote ? (label(item.fresh.title) ? `notes-${noteIndex}-text` : `notes-${noteIndex}-title`)
+      : sliced ? (def.module === 'steps' ? `steps-${offset}-title` : def.module === 'figures' ? null : `${def.key}-${offset}`) : def.focus;
+    saveGuide((g) => { if (!asNote && !sliced) g[def.key] = def.make(); withLayout(g, items); }, focus);
+  }
+  // The look of a module of one's own: icon, colour and form (text, bullets, numbered). For a new one (index null) it
+  // also asks the heading, then adds it at dropAt.
+  function lookDialog(index, dropAt = null) {
+    const existing = index === null ? null : (current.guide.notes || [])[index];
+    let icon = existing?.icon || 'star', color = existing?.color || 'violet', style = existing?.style || 'text';
+    const heading = h('input', {value: label(existing?.title) || '', placeholder: t('noteTitle')});
+    const preview = h('div', {class: 'kem-look-preview'});
+    const drawPreview = () => preview.replaceChildren(h('span', {class: 'kem-tile-tone', 'data-tone': color}, svgIcon(icon)),
+      h('strong', {text: heading.value.trim() || t('noteTitle')}));
+    heading.addEventListener('input', drawPreview);
+    const pick = (cls, values, current_, draw, set) => h('div', {class: cls}, values.map((v) => {
+      const b = h('button', {type: 'button', class: 'kem-look-choice', 'aria-pressed': v === current_() ? 'true' : 'false', title: draw.title(v),
+        'aria-label': draw.title(v), onclick: () => { set(v); b.parentElement.querySelectorAll('.kem-look-choice').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); drawPreview(); }},
+        draw.body(v));
+      return b;
+    }));
+    const icons = pick('kem-look-icons', NOTE_ICONS, () => icon, {title: (v) => v, body: (v) => svgIcon(v, 'kem-look-icon')}, (v) => { icon = v; });
+    const colors = pick('kem-look-colors', NOTE_COLORS, () => color, {title: (v) => (T[lang()] || T.en).colors[v], body: (v) => h('span', {class: 'kem-swatch', 'data-tone': v})}, (v) => { color = v; });
+    const forms = h('div', {class: 'kem-choice kem-choice-row3'}, [['text', t('formText')], ['list', t('formList')], ['numbered', t('formNumbered')]].map(([v, text]) =>
+      h('label', {}, h('input', {type: 'radio', name: 'kemLookForm', checked: v === style, onchange: () => { style = v; }}), h('span', {text}))));
+    drawPreview();
+    const save = () => {
+      closeDialog();
+      const look = {icon, color, style};
+      if (index === null) {
+        addModule(MODULES.find((d) => d.module === 'note'), dropAt, {title: {...pair(), [lang()]: heading.value.trim()}, text: pair(), ...look});
+      } else {
+        saveGuide((g) => { Object.assign(g.notes[index], look); if (heading.value.trim()) setLang(g.notes[index], 'title', heading.value.trim()); });
+      }
+    };
+    dialog(h('h2', {text: index === null ? t('customTitle') : t('moduleLook')}), preview,
+      h('label', {class: 'kem-field'}, h('span', {text: t('noteTitle')}), heading),
+      h('div', {class: 'kem-field'}, h('span', {text: t('iconLabel')}), icons),
+      h('div', {class: 'kem-field'}, h('span', {text: t('colorLabel')}), colors),
+      h('div', {class: 'kem-field'}, h('span', {text: t('formLabel')}), forms, h('small', {class: 'kem-note', text: t('formHint')})),
+      actions(button(t('cancel'), closeDialog), button(index === null ? t('addIt') : t('save'), save, true)));
   }
   function moveModule(from, to) {
     const items = placed();
@@ -571,12 +683,14 @@
     const item = items[index];
     const def = MODULES.find((d) => d.module === item.module);
     const g = current.guide;
-    const value = item.module === 'note' ? (g.notes || [])[item.note]
+    const value = item.module === 'note' ? {title: (g.notes || [])[item.note]?.title, text: (g.notes || [])[item.note]?.text}
       : item.module === 'sources' ? [...(g.sourceRefs || []), ...(g.externalRefs || [])] : g[def.key];
-    if (filled(value) && !(await ask(t('removeFieldTitle', {name: moduleText(item.module, 0)}), t('removeFieldText'), t('remove')))) return;
+    const shownValue = SLICED[item.module] ? partOf(item) : value;
+    if (filled(shownValue) && !(await ask(t('removeFieldTitle', {name: moduleText(item.module, 0)}), t('removeFieldText'), t('remove')))) return;
     items.splice(index, 1);
     saveGuide((x) => {
       if (item.module === 'sources') { delete x.sourceRefs; delete x.externalRefs; }
+      else if (SLICED[item.module]) { if (!items.some((m) => m.module === item.module)) delete x[def.key]; }
       else if (item.module !== 'note') delete x[def.key];
       withLayout(x, items);
     });
@@ -586,7 +700,7 @@
     if (!grid) return;
     const items = placed();
     items.forEach((m, i) => {
-      const name = moduleText(m.module, 0);
+      const name = moduleText(m.module === 'note' ? 'custom' : m.module, 0);
       const tool = (text, title, fn, extra = '') => h('button', {type: 'button', class: 'kem-mod-tool' + extra, title, 'aria-label': `${title}: ${name}`,
         onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); }}, text);
       const handle = h('button', {type: 'button', class: 'kem-mod-tool kem-mod-handle', title: t('dragModule'), 'aria-label': `${t('dragModule')}: ${name}`}, '⠿');
@@ -598,6 +712,7 @@
         if (items[i + step]) moveModule(i, i + step);
       });
       m.el.append(h('div', {class: 'kem-mod-bar'}, h('span', {class: 'kem-mod-name', text: name}), handle,
+        m.module === 'note' ? tool('◐', t('moduleLook'), () => lookDialog(m.note)) : null,
         tool(m.wide ? '½' : '↔', m.wide ? t('makeNarrow') : t('makeWide'), () => toggleWide(i)),
         m.module === 'technical' ? null : tool('✕', t('removeModule'), () => removeModule(i), ' kem-mod-remove')));
     });
@@ -605,29 +720,43 @@
       h('strong', {text: '+ ' + t('addModule')}), h('span', {text: t('modulesHint')})));
   }
 
-  // The palette: modules not on the page yet (own sections as often as wanted), and the title card's small fields.
+  // The palette: every kind of module, each as often as wanted (a second one of a kind is a module of one's own that
+  // looks like it; pictures and sources gather in one module), a module of one's own, and the title card's small fields.
   const palette = h('aside', {class: 'kem-palette', hidden: true});
   document.body.append(palette);
   const closePalette = () => { palette.hidden = true; };
   function openPalette() {
     if (!current || current.located.readOnly) return;
-    const tiles = MODULES.filter((d) => d.module === 'note' || !hasModule(d)).map((d) => {
-      const tile = h('button', {type: 'button', class: 'kem-palette-tile', 'data-module': d.module},
-        h('strong', {text: moduleText(d.module, 0)}), h('span', {text: moduleText(d.module, 1)}));
-      tile.addEventListener('pointerdown', (e) => dragFrom(e, {label: moduleText(d.module, 0),
-        drop: (to) => { closePalette(); addModule(d, to); }, click: () => { closePalette(); addModule(d); }}));
-      tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closePalette(); addModule(d); } });
+    const tiles = MODULES.map((d) => {
+      const present = d.module !== 'note' && hasModule(d);
+      const single = present && d.module === 'sources';  // sources: already here, add to that one
+      const name = moduleText(d.custom ? 'custom' : d.module, 0);
+      const tile = h('button', {type: 'button', class: 'kem-palette-tile' + (single ? ' kem-tile-here' : '') + (d.custom ? ' kem-tile-custom' : ''),
+        'data-module': d.module},
+        h('span', {class: 'kem-tile-tone', 'data-tone': d.tone}, svgIcon(d.icon)),
+        h('span', {class: 'kem-tile-text'}, h('strong', {text: name}),
+          h('span', {text: single ? t('onPage') : moduleText(d.custom ? 'custom' : d.module, 1)}),
+          present && !single ? h('em', {class: 'kem-tile-more', text: t('another')}) : null));
+      const add = (to) => {
+        closePalette();
+        if (single) { placed().find((m) => m.module === d.module)?.el.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+        if (d.custom) lookDialog(null, to); else addModule(d, to);
+      };
+      tile.addEventListener('pointerdown', (e) => single ? null : dragFrom(e, {label: name, drop: (to) => add(to), click: () => add(null)}));
+      if (single) tile.addEventListener('click', () => add(null));
+      tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(null); } });
       return tile;
     });
     const small = FIELDS.filter((f) => ['summary', 'outcome', 'time', 'level'].includes(f.key) && !has(f.key)).map((f) =>
       h('button', {type: 'button', class: 'kem-chip', onclick: () => { closePalette(); saveGuide((x) => { x[f.key] = f.make(); }, f.key); }}, t(f.name)));
     palette.setAttribute('aria-label', t('modulesTitle'));
-    palette.replaceChildren(
+    palette.replaceChildren(...[  // (replaceChildren would write a left-out part as the text "null")
       h('header', {}, h('h2', {text: t('modulesTitle')}),
         h('button', {type: 'button', class: 'kem-mod-tool', title: t('close'), 'aria-label': t('close'), onclick: closePalette}, '✕')),
       h('p', {class: 'kem-note', text: t('modulesHint')}),
       h('div', {class: 'kem-palette-tiles'}, tiles),
-      small.length ? h('div', {class: 'kem-palette-small'}, h('h3', {text: t('inTitleCard')}), h('div', {class: 'kem-chips'}, small)) : null);
+      small.length ? h('div', {class: 'kem-palette-small'}, h('h3', {text: t('inTitleCard')}), h('div', {class: 'kem-chips'}, small)) : null,
+    ].filter(Boolean));
     palette.hidden = false;
     palette.querySelector('.kem-palette-tile')?.focus();
   }
@@ -755,7 +884,7 @@
       h('div', {class: 'kem-choice kem-choice-row'}, ...[['document', t('kindDocument')], ['website', t('kindWebsite')]].map(([value, text]) =>
         h('label', {}, h('input', {type: 'radio', name: 'kemSourceKind', checked: kind === value, onchange: () => { kind = value; drawNew(); }}), h('span', {text})))),
       fieldOf(t('sourceTitle'), title), fieldOf(kind === 'website' ? t('organization') : t('authorOfSource'), author), fieldOf(t('year'), year),
-      kind === 'website' ? fieldOf(t('address'), url) : fieldOf(t('pdfOptional'), file), kind === 'website' ? null : pdfBox);
+      kind === 'website' ? fieldOf(t('address'), url) : fieldOf(t('pdfOptional'), file), ...(kind === 'website' ? [] : [pdfBox]));
     drawNew();
     pick.addEventListener('change', () => { newBox.hidden = Boolean(pick.value); });
     const error = h('p', {class: 'kem-error', hidden: true});
@@ -792,31 +921,33 @@
   }
 
   // Pictures ----------------------------------------------------------------------------------------------------
-  function decorateFigures() {
-    const box = content.querySelector('.kh-guide-figures');
+  function decorateFigures(m, k) {
+    const box = m.el.querySelector('.kh-guide-figures');
     if (!box) return;
-    const figs = current.guide.figures || [];
-    [...box.querySelectorAll(':scope > figure')].forEach((fig, i) => {
-      if (!figs[i]) return;
+    const all = current.guide.figures || [];
+    const figs = partOf(m);
+    [...box.querySelectorAll(':scope > figure')].forEach((fig, at) => {
+      const i = m.from + at;  // the picture's place in the guide's list
+      if (!all[i]) return;
       const cap = fig.querySelector('figcaption');
-      inline(cap, figs[i].alt, (v) => quickSave((x) => setLang(x.figures[i], 'alt', v)), {name: t('alt'), focusKey: `figures-${i}-alt`});
+      inline(cap, all[i].alt, (v) => quickSave((x) => setLang(x.figures[i], 'alt', v)), {name: t('alt'), focusKey: `figures-${i}-alt`});
       [...fig.querySelectorAll('.kh-figure-legend li')].forEach((li, j) => {
-        const leg = figs[i].legend || [];
+        const leg = all[i].legend || [];
         inline(li.querySelector('p'), leg[j], (v) => quickSave((x) => setLang(x.figures[i].legend, j, v)), {name: t('legend'), focusKey: `figures-${i}-legend-${j}`});
         li.append(itemTools(leg, j, (fn) => saveGuide((x) => { fn(x.figures[i].legend); if (!x.figures[i].legend.length) delete x.figures[i].legend; })));
       });
       fig.append(h('div', {class: 'kem-figure-tools'},
         button(t('replace'), () => pictureDialog(i)),
         button('+ ' + t('labels'), () => saveGuide((x) => { (x.figures[i].legend = x.figures[i].legend || []).push(pair()); },
-          `figures-${i}-legend-${(figs[i].legend || []).length}`)),
-        figs.length > 1 ? itemTools(figs, i, (fn) => saveGuide((x) => fn(x.figures))) : null,
-        button(t('remove'), async () => { if (await ask(t('removePicture'), '', t('remove'))) saveGuide((x) => { x.figures.splice(i, 1); }); })));
+          `figures-${i}-legend-${(all[i].legend || []).length}`)),
+        figs.length > 1 ? itemTools(figs, at, (fn) => editPart(k, fn)) : null,
+        button(t('remove'), async () => { if (await ask(t('removePicture'), '', t('remove'))) editPart(k, (arr) => { arr.splice(at, 1); }); })));
       dropTarget(fig, (file) => pictureDialog(i, file));
     });
-    const slot = h('div', {role: 'button', tabindex: '0', class: 'kem-picture-slot', onclick: () => pictureDialog(null),
-      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pictureDialog(null); } }},
+    const slot = h('div', {role: 'button', tabindex: '0', class: 'kem-picture-slot', onclick: () => pictureDialog(null, null, k),
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pictureDialog(null, null, k); } }},
       h('strong', {text: '+ ' + t('addPicture')}), h('span', {text: t('dropHere')}));
-    dropTarget(slot, (file) => pictureDialog(null, file));
+    dropTarget(slot, (file) => pictureDialog(null, file, k));
     box.append(slot);
   }
   function dropTarget(el, onFile) {
@@ -829,7 +960,8 @@
       if (file) onFile(file);
     });
   }
-  function pictureDialog(index, droppedFile) {
+  // index: the picture to replace; otherwise the new one goes at the end of the pictures module `copy` (its place on the page).
+  function pictureDialog(index, droppedFile, copy = null) {
     const replacing = index !== null && index !== undefined;
     let remembered = {};
     try { remembered = JSON.parse(localStorage.getItem(PICTURE_KEY) || '{}'); } catch (_) { /* none */ }
@@ -864,6 +996,8 @@
         const up = await post('/image/upload', {pack: current.located.pack, category: current.located.category,
           guide: current.located.id, name: picked.name, data, author: author.value, source: origin.value, licence: lic});
         closeDialog();
+        const added = {src: up.url, alt: {...pair(), [lang()]: alt.value.trim()}, kind: 'original-diagram', file: up.file};
+        if (!replacing && copy !== null && placed()[copy]) { await editPart(copy, (arr) => arr.push(added)); return; }
         await saveGuide((x) => {
           x.figures = x.figures || [];
           if (replacing) {
@@ -871,7 +1005,7 @@
             x.figures[index].src = up.url;
             setLang(x.figures[index], 'alt', alt.value.trim());
           } else {
-            x.figures.push({src: up.url, alt: {...pair(), [lang()]: alt.value.trim()}, kind: 'original-diagram', file: up.file});
+            x.figures.push(added);
           }
         });
       } catch (err) { show(err.message); go.disabled = false; }
@@ -908,8 +1042,18 @@
         h('label', {class: 'kem-field'}, h('span', {text: t('guideTitle')}), title), error,
         actions(button(t('cancel'), closeDialog), button(t('create'), create, true)));
     }}, h('strong', {text: '+ ' + t('addGuide')}), h('span', {text: t('addGuideLead')}));
+    // In the list of guides; on a section without guides above the "No guides yet" notice.
     const grid = panel.querySelector('.kh-guide-grid');
-    if (grid) grid.prepend(add); else panel.querySelector('.kh-section-heading')?.after(add);
+    const heading = panel.querySelector('.kh-section-heading');
+    if (grid) grid.prepend(add); else if (heading) heading.after(add); else panel.prepend(add);
+  }
+  // "All guides" with none yet: a start card above the notice.
+  function decorateAllGuides() {
+    if (content.querySelector('.kh-guide-card')) return;
+    const panel = content.querySelector('.kh-page-panel');
+    const add = bigCard('+ ' + t('startWriting'), t('startWritingHint'), () => newGuideDialog());
+    const empty = panel?.querySelector('.kh-empty-state');
+    if (empty) empty.before(add); else (panel || content).append(add);
   }
 
   // Shelves, sections and pages ----------------------------------------------------------------------------------
@@ -1400,7 +1544,9 @@
       .forEach((el) => el.remove());
     content.querySelectorAll('.kem-inline').forEach((el) => {
       const host = el.parentElement;
-      el.replaceWith(document.createTextNode(el.textContent));
+      // An empty heading of a copy shows its usual heading again (the page shows it the same way).
+      el.replaceWith(document.createTextNode(el.textContent || host?.dataset.kemFallback || ''));
+      host?.removeAttribute('data-kem-fallback');
       host?.normalize();
     });
     content.querySelectorAll('.kem-field-remove, .kem-field-adder, .kem-mod-bar, .kem-module-add').forEach((el) => el.remove());
@@ -1440,6 +1586,7 @@
         loadedKey = key;
         if (route.type === 'section') decorateSection(route);
         if (route.type === 'dashboard' || route.type === '') decorateDashboard();
+        if (route.type === 'guides') decorateAllGuides();
         if (route.type === 'category') await decorateShelf(route.category, route.tab || 'overview');
       }
       content.append(h('span', {class: 'kem-bar-mark', hidden: true}));

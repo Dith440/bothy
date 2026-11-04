@@ -67,7 +67,9 @@
       scanDone: 'Folder scan complete.',
       fileTooLarge: 'The selected file exceeds the configured upload limit.',
       unsupported: 'Choose an MP4, M4V, WebM, OGV, MOV, or MKV video.',
-      serviceHelp: 'The interface is ready, but the local upload service did not answer. Restart it on the Pi:',
+      serviceHelp: 'The interface is ready, but the local upload service did not answer. Restart it with the button, or on the Pi:',
+      restartService: 'Restart service', restarting: 'Restarting …', restarted: 'The media service is running again.',
+      restartFailed: 'The media service was restarted but still does not answer. Check it on the Pi with: bothy doctor',
       storagePath: 'Persistent category folder',
       storageCopy: 'Videos remain under /data/knowledge during later interface updates and rollbacks.',
       free: 'free',
@@ -105,7 +107,9 @@
       downloaderReady: 'YouTube import ready',
       downloaderLimited: 'YouTube import available with limited format support',
       downloaderMissing: 'YouTube importer unavailable',
-      downloaderMissingHelp: 'yt-dlp is not installed or did not start. Update it on the Pi with:',
+      downloaderMissingHelp: 'Importing from a link needs the download helper (yt-dlp), an optional add-on that is not installed on this Bothy. Installing it needs an internet connection and takes a minute or two.',
+      installDownloader: 'Install download helper', installing: 'Installing …', installDone: 'The download helper is installed. You can import links now.',
+      installFailed: 'The installation did not work: {detail}. Is this Bothy connected to the internet?', manualInstall: 'Or on the Pi:',
       jobQueued: 'Download queued…',
       jobProbing: 'Reading video information…',
       jobDownloading: 'Downloading video…',
@@ -207,7 +211,9 @@
       scanDone: 'Ordnerscan abgeschlossen.',
       fileTooLarge: 'Die ausgewählte Datei überschreitet das eingestellte Upload-Limit.',
       unsupported: 'Wähle ein MP4-, M4V-, WebM-, OGV-, MOV- oder MKV-Video.',
-      serviceHelp: 'Die Oberfläche ist bereit, aber der lokale Upload-Dienst antwortet nicht. Starte ihn auf dem Pi neu:',
+      serviceHelp: 'Die Oberfläche ist bereit, aber der lokale Upload-Dienst antwortet nicht. Starte ihn mit dem Knopf neu, oder auf dem Pi:',
+      restartService: 'Dienst neu starten', restarting: 'Startet neu …', restarted: 'Der Mediendienst läuft wieder.',
+      restartFailed: 'Der Mediendienst wurde neu gestartet, antwortet aber noch nicht. Prüfe ihn auf dem Pi mit: bothy doctor',
       storagePath: 'Dauerhafter Kategorieordner',
       storageCopy: 'Videos bleiben bei späteren Interface-Updates und Rollbacks unter /data/knowledge erhalten.',
       free: 'frei',
@@ -245,7 +251,9 @@
       downloaderReady: 'YouTube-Import bereit',
       downloaderLimited: 'YouTube-Import mit eingeschränkter Formatauswahl verfügbar',
       downloaderMissing: 'YouTube-Import nicht verfügbar',
-      downloaderMissingHelp: 'yt-dlp ist nicht installiert oder konnte nicht gestartet werden. Aktualisiere es auf dem Pi mit:',
+      downloaderMissingHelp: 'Zum Importieren über einen Link braucht es den Download-Helfer (yt-dlp), einen optionalen Zusatz, der auf diesem Bothy nicht installiert ist. Die Installation braucht eine Internetverbindung und dauert ein, zwei Minuten.',
+      installDownloader: 'Download-Helfer installieren', installing: 'Wird installiert …', installDone: 'Der Download-Helfer ist installiert. Du kannst jetzt Links importieren.',
+      installFailed: 'Die Installation hat nicht geklappt: {detail}. Ist dieser Bothy mit dem Internet verbunden?', manualInstall: 'Oder auf dem Pi:',
       jobQueued: 'Download eingereiht…',
       jobProbing: 'Videoinformationen werden gelesen…',
       jobDownloading: 'Video wird heruntergeladen…',
@@ -416,7 +424,7 @@
         </header>
 
         <div class="kh-media-toolbar" aria-label="${escapeHtml(tr(lang, 'libraryTitle'))}">
-          <label class="kh-media-search">
+          <label class="kh-media-search" data-cd-ui-search-shell>
             ${icon('search')}
             <input type="search" maxlength="160" autocomplete="off" data-media-search placeholder="${escapeHtml(tr(lang, 'searchVideos'))}">
           </label>
@@ -439,7 +447,7 @@
           <span>${icon('media')}</span><div><h3 data-media-empty-title>${escapeHtml(tr(lang, 'emptyTitle'))}</h3><p data-media-empty-copy>${escapeHtml(tr(lang, 'emptyCopy'))}</p></div>
         </div>
         <div class="kh-media-offline" data-media-offline hidden>
-          <span>${icon('security')}</span><div><h3>${escapeHtml(tr(lang, 'offline'))}</h3><p>${escapeHtml(tr(lang, 'serviceHelp'))}</p><code>sudo systemctl restart bothy-knowledge-media</code><button class="kh-media-action" type="button" data-media-retry>${escapeHtml(tr(lang, 'retry'))}</button></div>
+          <span>${icon('security')}</span><div><h3>${escapeHtml(tr(lang, 'offline'))}</h3><p>${escapeHtml(tr(lang, 'serviceHelp'))}</p><code>sudo systemctl restart bothy-knowledge-media</code><div class="kh-media-offline-actions"><button class="kh-media-action primary" type="button" data-media-restart>${icon('refresh')}<span>${escapeHtml(tr(lang, 'restartService'))}</span></button><button class="kh-media-action" type="button" data-media-retry>${escapeHtml(tr(lang, 'retry'))}</button></div></div>
         </div>
 
         <details class="kh-media-storage">
@@ -473,7 +481,7 @@
                 <label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="3" maxlength="1200" data-media-link-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label>
               </div>
               <label class="kh-media-rights"><input type="checkbox" data-media-link-rights><span><strong>${escapeHtml(tr(lang, 'rightsConfirm'))}</strong><small>${escapeHtml(tr(lang, 'rightsHelp'))}</small></span></label>
-              <div class="kh-media-downloader-missing" data-media-downloader-missing hidden><strong>${escapeHtml(tr(lang, 'downloaderMissing'))}</strong><p>${escapeHtml(tr(lang, 'downloaderMissingHelp'))}</p><code>sudo /usr/local/lib/bothy-knowledge-media/install-downloader.sh</code></div>
+              <div class="kh-media-downloader-missing" data-media-downloader-missing hidden><strong>${escapeHtml(tr(lang, 'downloaderMissing'))}</strong><p>${escapeHtml(tr(lang, 'downloaderMissingHelp'))}</p><div class="kh-media-offline-actions"><button class="kh-media-action primary" type="button" data-media-downloader-install>${icon('upload')}<span>${escapeHtml(tr(lang, 'installDownloader'))}</span></button></div><p class="kh-media-downloader-progress" data-media-downloader-progress role="status" aria-live="polite" hidden></p><small>${escapeHtml(tr(lang, 'manualInstall'))}</small><code>sudo /usr/local/lib/bothy-knowledge-media/install-downloader.sh</code></div>
               <div class="kh-media-form-actions"><button class="kh-media-action" type="button" data-media-link-cancel>${escapeHtml(tr(lang, 'cancel'))}</button><button class="kh-media-action primary" type="submit" data-media-link-submit disabled>${icon('external')}<span>${escapeHtml(tr(lang, 'startImport'))}</span></button></div>
             </form>
           </section>
@@ -749,14 +757,15 @@
     const missing = root.querySelector('[data-media-downloader-missing]');
     const submit = root.querySelector('[data-media-link-submit]');
     renderAuth(root, lang, downloader.authentication || {});
+    const form = root.querySelector('[data-media-link-form]');
+    form?.classList.toggle('kh-link-missing', !downloader.available);
+    linkButton.disabled = false;  // opens the import, or (without the helper) why it isn't there and how to add it
     if (downloader.available) {
-      linkButton.disabled = false;
       submit.disabled = false;
       state.className = `kh-media-downloader-state ${downloader.fullYouTubeSupport ? 'ready' : 'limited'}`;
       state.textContent = downloader.fullYouTubeSupport ? tr(lang, 'downloaderReady') : tr(lang, 'downloaderLimited');
       missing.hidden = true;
     } else {
-      linkButton.disabled = true;
       submit.disabled = true;
       state.className = 'kh-media-downloader-state missing';
       state.textContent = tr(lang, 'downloaderMissing');
@@ -1111,6 +1120,63 @@
     }
   }
 
+  // Install the YouTube download helper through the Knowledge editor (a systemd trigger runs the installer as root),
+  // showing its progress until it is done.
+  async function installDownloader(root, config, generation) {
+    const api = window.BothyProtectedAPI;
+    const button = root.querySelector('[data-media-downloader-install]');
+    const progress = root.querySelector('[data-media-downloader-progress]');
+    if (!api || !button || !progress) return;
+    if (typeof window.BothyKnowledgeUnlock === 'function' && !(await window.BothyKnowledgeUnlock())) return;
+    const say = (text, kind = '') => { progress.hidden = false; progress.className = `kh-media-downloader-progress ${kind}`; progress.textContent = text; };
+    button.disabled = true;
+    say(tr(config.lang, 'installing'));
+    try {
+      await api.request('/knowledge-editor/media/downloader/install', {method: 'POST', body: '{}'});
+      const started = Date.now();
+      while (Date.now() - started < 20 * 60 * 1000) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        if (generation !== mountGeneration) return;
+        const s = await api.request('/knowledge-editor/media/downloader', {method: 'GET'});
+        if (s.state === 'done') {
+          say(tr(config.lang, 'installDone'), 'ok');
+          await load(root, config, generation);
+          return;
+        }
+        if (s.state === 'failed') throw new Error(s.log || 'failed');
+        say(`${tr(config.lang, 'installing')}${s.log ? ' ' + s.log : ''}`);
+      }
+      throw new Error('timeout');
+    } catch (error) {
+      say(tr(config.lang, 'installFailed').replace('{detail}', error.message), 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // Restart the media service through the Knowledge editor (a systemd trigger restarts it as root). Other devices
+  // unlock with the Settings PIN first; the Bothy screen itself is let in.
+  async function restartService(root, config, generation) {
+    const api = window.BothyProtectedAPI;
+    const button = root.querySelector('[data-media-restart]');
+    if (!api || !button) return;
+    if (typeof window.BothyKnowledgeUnlock === 'function' && !(await window.BothyKnowledgeUnlock())) return;
+    const label = button.querySelector('span');
+    const before = label.textContent;
+    button.disabled = true;
+    label.textContent = tr(config.lang, 'restarting');
+    try {
+      const result = await api.request('/knowledge-editor/media/restart', {method: 'POST', body: '{}'});
+      showFeedback(root, tr(config.lang, result.running ? 'restarted' : 'restartFailed'), result.running ? 'ok' : 'error');
+    } catch (error) {
+      showFeedback(root, `${tr(config.lang, 'restartFailed')} (${error.message})`, 'error');
+    } finally {
+      button.disabled = false;
+      label.textContent = before;
+      load(root, config, generation);
+    }
+  }
+
   function mount(configInput) {
     document.documentElement.classList.remove('kh-media-modal-open');
     const generation = ++mountGeneration;
@@ -1143,7 +1209,12 @@
       const uploadToggle = event.target.closest('[data-media-upload-toggle]');
       if (uploadToggle) { openModal(root, 'upload', '[data-media-title]'); return; }
       const linkToggle = event.target.closest('[data-media-link-toggle]');
-      if (linkToggle && !linkToggle.disabled) { openModal(root, 'link', '[data-media-link-url]'); return; }
+      if (linkToggle && !linkToggle.disabled) {
+        const missing = root.querySelector('[data-media-link-form]')?.classList.contains('kh-link-missing');
+        openModal(root, 'link', missing ? '[data-media-downloader-install]' : '[data-media-link-url]');
+        return;
+      }
+      if (event.target.closest('[data-media-downloader-install]')) { installDownloader(root, config, generation); return; }
       const authToggle = event.target.closest('[data-media-auth-toggle]');
       if (authToggle) {
         const panel = root.querySelector('[data-media-auth-panel]');
@@ -1154,6 +1225,7 @@
         return;
       }
       if (event.target.closest('[data-media-auth-remove]')) { removeAuthCookies(root, config); return; }
+      if (event.target.closest('[data-media-restart]')) { restartService(root, config, generation); return; }
       if (event.target.closest('[data-media-refresh], [data-media-retry]')) { load(root, config, generation); return; }
       if (event.target.closest('[data-media-scan]')) { scan(root, config); return; }
       if (event.target.closest('[data-media-clear-filters]')) {

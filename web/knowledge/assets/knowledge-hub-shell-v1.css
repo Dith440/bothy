@@ -1085,3 +1085,47 @@ html:not(.kem-on) .kh-module-empty{display:none}
 .kh-step-card p,.kh-guide-note>p,.kh-warning-panel>p{white-space:pre-line}
 /* BOTHY_KNOWLEDGE_DRAFT_BADGE_V1 */
 .kh-draft-badge{display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid rgba(241,201,107,.45);border-radius:999px;background:rgba(241,201,107,.1);color:var(--kh-warn,#f1c96b);font:800 .58rem/1.4 var(--kh-mono);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+
+/* BOTHY_KNOWLEDGE_MODULE_TONES_V1: each module has a colour (its own one for modules of one's own); the icon sits in
+   a tinted tile of that colour. */
+.kh-module{--tone:79,191,180}
+.kh-module[data-tone="green"]{--tone:110,201,135}
+.kh-module[data-tone="blue"]{--tone:104,165,240}
+.kh-module[data-tone="violet"]{--tone:168,142,245}
+.kh-module[data-tone="amber"]{--tone:241,201,107}
+.kh-module[data-tone="red"]{--tone:232,116,98}
+.kh-module[data-tone="grey"]{--tone:160,172,172}
+.kh-module>.kh-guide-section>header .kh-icon-wrap{width:38px;height:38px;flex:none;border-radius:12px;
+  border:1px solid rgba(var(--tone),.34);background:linear-gradient(150deg,rgba(var(--tone),.24),rgba(var(--tone),.06));
+  color:rgb(var(--tone));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.18)}
+.kh-module>.kh-guide-section>header .kh-icon{width:19px;height:19px;stroke-width:1.9}
+.kh-module[data-module="note"]:not([data-tone="teal"])>.kh-guide-note{border-color:rgba(var(--tone),.3);
+  background:linear-gradient(180deg,rgba(var(--tone),.06),transparent 70%),var(--kh-panel)}
+.kh-module>.kh-guide-note .kh-simple-list li::before{background:rgb(var(--tone))}
+.kh-guide-note>.kh-note-text{margin:0;color:var(--kh-muted);font-size:.78rem;line-height:1.58}
+.kh-note-numbered{display:grid;gap:7px;margin:0;padding:0;list-style:none;counter-reset:kh-note}
+.kh-note-numbered li{counter-increment:kh-note;position:relative;padding-left:30px;color:var(--kh-muted);font-size:.76rem;line-height:1.5}
+.kh-note-numbered li::before{content:counter(kh-note);position:absolute;left:0;top:-1px;width:21px;height:21px;display:grid;place-items:center;
+  border-radius:7px;background:rgba(var(--tone,79,191,180),.14);color:rgb(var(--tone,79,191,180));font:800 .64rem/1 var(--kh-mono)}
+html:not(.kem-on) .kh-guide-note:not([data-style="text"])>.kh-note-text{display:none}
+html.kem-on .kh-guide-note>.kh-note-items{display:none}
+.kh-module[data-tone="red"]>.kh-warning-panel{border-color:rgba(var(--tone),.32);background:rgba(var(--tone),.045)}
+/* BOTHY_KNOWLEDGE_SINGLE_BOX_FIELDS_V1: a filter dropdown is one box (the dropdown itself), not a box in a box; the search
+   fields are search shells (data-cd-ui-search-shell), so their input draws flat inside them. */
+:is(html#case-root#case-root#case-root,html) body .kh-filter-field.kh-filter-field:has(>select){border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+.kh-filter-field:has(>select)>select{width:100%}
+:is(html#case-root#case-root#case-root,html) body :is(.kh-filter-field,.kh-media-search)[data-cd-ui-search-shell]{display:flex!important;align-items:stretch!important;gap:8px;padding:0 12px!important}
+:is(html#case-root#case-root#case-root,html) body :is(.kh-filter-field,.kh-media-search)[data-cd-ui-search-shell]>input{flex:1 1 auto;min-width:0;height:auto!important;align-self:stretch;padding:0!important;margin:0!important}
+:is(.kh-filter-field,.kh-media-search)[data-cd-ui-search-shell]>svg{align-self:center;flex:none}
+/* The Media tab's search row looks like the other tabs' filter row: the fields stand on the page, no panel around them. */
+:is(html#case-root#case-root#case-root,html) body .kh-media-toolbar.kh-media-toolbar{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+.kh-media-offline-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* Link import without the download helper: the dialog explains it and offers the install, not the import form. */
+:is(html#case-root#case-root#case-root,html) body .kh-media-link-import.kh-link-missing :is(.kh-media-link-grid,.kh-media-link-status-row,.kh-media-rights,.kh-media-auth-panel,[data-media-link-submit]){display:none!important}
+.kh-media-link-import.kh-link-missing .kh-media-downloader-missing{order:-1}
+.kh-media-downloader-missing{display:grid;gap:8px}
+.kh-media-downloader-missing[hidden]{display:none}
+.kh-media-downloader-missing p{margin:0}
+.kh-media-downloader-progress{margin:0;font-size:.7rem;color:var(--kh-muted);overflow-wrap:anywhere}
+.kh-media-downloader-progress.ok{color:var(--kh-accent)}
+.kh-media-downloader-progress.error{color:#e8745f}

@@ -1,0 +1,7 @@
+# Started by bothy-knowledge-media-restart.path: restarts the Knowledge media service, and nothing else.
+[Unit]
+Description=Restart the Knowledge media service on request
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart bothy-knowledge-media.service

@@ -18,6 +18,8 @@ import shutil
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import time
+import urllib.request
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, "/usr/local/lib/bothy")
@@ -48,6 +50,14 @@ KEEP_VERSIONS = 50
 PREFIX = "/api/knowledge-editor"
 REVIEW_STATES = ("draft", "ready", "reviewed")
 GUIDE_MODULES = ("figures", "technical", "tools", "warning", "steps", "note", "checks", "mistakes", "sources")
+# How an own section (a module of one's own) may look.
+NOTE_ICONS = ("guides", "info", "alert", "check", "xcircle", "backpack", "steps", "list", "image", "book", "lightbulb",
+              "star", "heart", "flag", "clock", "water", "fire", "shelter", "food", "knot", "navigation", "tools",
+              "communications", "plant", "mushroom", "tracking", "weather", "gardening", "livestock", "construction",
+              "clothing", "radiation", "energy", "electrical", "measurement", "planning", "sanitation", "care", "security",
+              "lexicon", "table", "folder", "media", "pin")
+NOTE_COLORS = ("teal", "green", "blue", "violet", "amber", "red", "grey")
+NOTE_STYLES = ("text", "list", "numbered")
 LOCK = threading.Lock()
 MY_PACK = "my-guides"  # where guides written on the Knowledge pages go, unless they're in another pack of yours
 
@@ -902,9 +912,18 @@ def save_guide(body):
     if "layout" in guide:  # the order and width of the page's modules
         layout = guide["layout"]
         if not isinstance(layout, list) or len(layout) > 200 or not all(
-                isinstance(m, dict) and m.get("module") in GUIDE_MODULES and isinstance(m.get("wide"), bool) and len(m) == 2
+                isinstance(m, dict) and m.get("module") in GUIDE_MODULES and isinstance(m.get("wide"), bool)
+                and not set(m) - {"module", "wide", "count", "title"}
+                and ("count" not in m or (type(m["count"]) is int and 0 <= m["count"] <= 1000))  # a copy's share of its list
+                and ("title" not in m or (isinstance(m["title"], dict) and not set(m["title"]) - set(bothy_packs.LANGS)
+                                          and all(isinstance(v, str) and len(v) <= 200 for v in m["title"].values())))
                 for m in layout):
             raise Problem("The guide's layout isn't readable.")
+    for note in guide.get("notes") or []:
+        if not isinstance(note, dict) or set(note) - {"title", "text", "icon", "color", "style"} \
+                or note.get("icon", "guides") not in NOTE_ICONS or note.get("color", "teal") not in NOTE_COLORS \
+                or note.get("style", "text") not in NOTE_STYLES:
+            raise Problem("A section of the guide's own has a look this Bothy doesn't know.")
     review = body.get("review") or {"state": "draft"}
     if review.get("state") not in REVIEW_STATES:
         raise Problem("The review state is draft, ready or reviewed.")
@@ -1388,12 +1407,74 @@ def copy_pack(body):
     return {"pack": new_id, "build": report}
 
 
+# Media service ------------------------------------------------------------------------------------------------
+
+MEDIA_RESTART = os.path.join(BUILD_OUT, "restart-media")  # watched by bothy-knowledge-media-restart.path (root)
+MEDIA_STATUS = os.environ.get("KNOWLEDGE_MEDIA_STATUS", "http://127.0.0.1:8099/api/status")
+
+
+def media_running():
+    try:
+        with urllib.request.urlopen(MEDIA_STATUS, timeout=2) as response:
+            return response.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def restart_media(body):
+    """Ask systemd to restart the Knowledge media service, then wait until it answers again (up to 20 s)."""
+    with open(MEDIA_RESTART, "w", encoding="utf-8") as fh:
+        fh.write(now() + "\n")
+    time.sleep(1.5)  # let the restart begin before asking whether it's back
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        if media_running():
+            return {"running": True}
+        time.sleep(0.5)
+    return {"running": False}
+
+
+# The YouTube download helper (yt-dlp, Deno) is an optional add-on. The Media tab can install it: the request file
+# starts bothy-knowledge-downloader-install.path (root), which writes the state ("running", "done", "failed") and log.
+DOWNLOADER_REQUEST = os.path.join(BUILD_OUT, "install-downloader")
+DOWNLOADER_STATE = os.path.join(BUILD_OUT, "downloader-install.state")
+DOWNLOADER_LOG = os.path.join(BUILD_OUT, "downloader-install.log")
+
+
+def downloader_install_status(query=None):
+    try:
+        state = open(DOWNLOADER_STATE, encoding="utf-8").read().strip()
+    except OSError:
+        state = ""
+    if not state:  # asked for, not started yet (systemd picks the request up within a moment)
+        recent = os.path.exists(DOWNLOADER_REQUEST) and time.time() - os.path.getmtime(DOWNLOADER_REQUEST) < 120
+        state = "starting" if recent else "idle"
+    try:
+        lines = [line.strip() for line in open(DOWNLOADER_LOG, encoding="utf-8", errors="replace") if line.strip()]
+    except OSError:
+        lines = []
+    return {"state": state, "log": lines[-1][:160] if lines else ""}
+
+
+def install_downloader(body):
+    if downloader_install_status()["state"] in ("starting", "running"):
+        return downloader_install_status()
+    for old in (DOWNLOADER_STATE, DOWNLOADER_LOG):  # the last run's result (root's files in our folder)
+        try:
+            os.remove(old)
+        except OSError:
+            pass
+    with open(DOWNLOADER_REQUEST, "w", encoding="utf-8") as fh:
+        fh.write(now() + "\n")
+    return {"state": "starting", "log": ""}
+
+
 # HTTP --------------------------------------------------------------------------------------------------------
 
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history,
               "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/addresses": lan_addresses,
               "/shelves": shelves, "/page": get_page, "/lexicon": get_lexicon, "/sources": get_sources,
-              "/structure": lambda q: {"structure": structure()}}
+              "/structure": lambda q: {"structure": structure()}, "/media/downloader": downloader_install_status}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
                "/guide/move": move_guide, "/history/restore": restore, "/image/upload": upload_image,
                "/protocol/save": save_protocol, "/protocol/delete": delete_protocol, "/packs/remove": remove_pack,
@@ -1404,7 +1485,8 @@ POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/
                "/section/create": create_section, "/section/update": update_section, "/section/delete": delete_section,
                "/page/create": create_page, "/page/save": save_page, "/page/delete": delete_page,
                "/page/image": page_image, "/lexicon/save": save_lexicon, "/source/add": add_source,
-               "/source/remove": remove_source_ref}
+               "/source/remove": remove_source_ref, "/media/restart": restart_media,
+               "/media/downloader/install": install_downloader}
 
 
 class Handler(BaseHTTPRequestHandler):

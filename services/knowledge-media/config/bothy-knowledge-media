@@ -1,5 +1,6 @@
 # Bothy Knowledge Hub media service
-KNOWLEDGE_MEDIA_BIND=0.0.0.0
+# Only on the device itself: browsers reach the service through the main web address (/api/knowledge-media/).
+KNOWLEDGE_MEDIA_BIND=127.0.0.1
 KNOWLEDGE_MEDIA_PORT=8099
 KNOWLEDGE_MEDIA_ROOT=@BOTHY_CONTENT@/knowledge/media
 # 8 GiB per browser upload or URL import. Change if your storage policy differs.

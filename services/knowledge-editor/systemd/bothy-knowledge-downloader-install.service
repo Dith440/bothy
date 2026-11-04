@@ -1,0 +1,10 @@
+# Started by bothy-knowledge-downloader-install.path: installs yt-dlp and Deno, then restarts the media service.
+[Unit]
+Description=Install the Knowledge media download helper on request
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=20min
+ExecStart=/bin/sh /usr/local/lib/bothy-knowledge-media/run-downloader-install.sh

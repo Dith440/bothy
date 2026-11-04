@@ -65,11 +65,16 @@ services/kiwix/systemd/bothy-kiwix.service	/etc/systemd/system/bothy-kiwix.servi
 services/knowledge-editor/config/bothy-knowledge-editor	/etc/default/bothy-knowledge-editor	644	root:root	/etc/default/cyberdeck-knowledge-editor
 services/knowledge-editor/server.py	/usr/local/lib/bothy-knowledge-editor/server.py	755	root:root	/usr/local/lib/cyberdeck-knowledge-editor/server.py
 services/knowledge-editor/systemd/bothy-knowledge-editor.service	/etc/systemd/system/bothy-knowledge-editor.service	644	root:root	/etc/systemd/system/cyberdeck-knowledge-editor.service
+services/knowledge-editor/systemd/bothy-knowledge-media-restart.path	/etc/systemd/system/bothy-knowledge-media-restart.path	644	root:root	-
+services/knowledge-editor/systemd/bothy-knowledge-media-restart.service	/etc/systemd/system/bothy-knowledge-media-restart.service	644	root:root	-
+services/knowledge-editor/systemd/bothy-knowledge-downloader-install.path	/etc/systemd/system/bothy-knowledge-downloader-install.path	644	root:root	-
+services/knowledge-editor/systemd/bothy-knowledge-downloader-install.service	/etc/systemd/system/bothy-knowledge-downloader-install.service	644	root:root	-
 services/knowledge-media/bin/bothy-youtube-cookies	/usr/local/bin/bothy-youtube-cookies	755	root:root	/usr/local/bin/cyberdeck-youtube-cookies
 services/knowledge-media/config/bothy-knowledge-media	/etc/default/bothy-knowledge-media	644	root:root	/etc/default/cyberdeck-knowledge-media
 services/knowledge-media/install-downloader.sh	/usr/local/lib/bothy-knowledge-media/install-downloader.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/install-downloader.sh
 services/knowledge-media/install-youtube-cookies.sh	/usr/local/lib/bothy-knowledge-media/install-youtube-cookies.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/install-youtube-cookies.sh
 services/knowledge-media/remove-youtube-cookies.sh	/usr/local/lib/bothy-knowledge-media/remove-youtube-cookies.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/remove-youtube-cookies.sh
+services/knowledge-media/run-downloader-install.sh	/usr/local/lib/bothy-knowledge-media/run-downloader-install.sh	755	root:root	-
 services/knowledge-media/server.py	/usr/local/lib/bothy-knowledge-media/server.py	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/server.py
 services/knowledge-media/systemd/bothy-knowledge-media.service	/etc/systemd/system/bothy-knowledge-media.service	644	root:root	/etc/systemd/system/cyberdeck-knowledge-media.service
 services/knowledge-packs/bin/bothy-knowledge-pack	/usr/local/bin/bothy-knowledge-pack	755	root:root	-

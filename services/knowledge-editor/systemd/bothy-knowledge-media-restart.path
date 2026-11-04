@@ -1,0 +1,13 @@
+# Restarts the Knowledge media service when the Knowledge editor asks for it (the "Restart service" button on the
+# Media tab). The editor runs as the desktop user and can only touch this file; systemd does the restart.
+[Unit]
+Description=Watch for a request to restart the Knowledge media service
+
+[Path]
+PathModified=/var/lib/bothy-knowledge/restart-media
+Unit=bothy-knowledge-media-restart.service
+TriggerLimitIntervalSec=60
+TriggerLimitBurst=5
+
+[Install]
+WantedBy=paths.target

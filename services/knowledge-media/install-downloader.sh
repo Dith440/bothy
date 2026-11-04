@@ -4,7 +4,9 @@ set -euo pipefail
 YTDLP_BIN="${BOTHY_YTDLP_BIN:-/usr/local/bin/yt-dlp}"
 DENO_BIN="${BOTHY_DENO_BIN:-/usr/local/bin/deno}"
 FORCE="${BOTHY_FORCE_DOWNLOADER_UPDATE:-1}"
-TMP_ROOT="$(mktemp -d /tmp/bothy-ytdlp-install.XXXXXX)"
+# A root-only work folder outside /tmp: /tmp may be mounted noexec, and the downloads are test-run before install.
+TMP_ROOT="$(mktemp -d /var/cache/bothy-ytdlp-install.XXXXXX)"
+export TMPDIR="$TMP_ROOT"  # the yt-dlp build unpacks itself into TMPDIR when it starts
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
 fail(){ echo "DOWNLOADER INSTALL FAILED: $*" >&2; exit 1; }

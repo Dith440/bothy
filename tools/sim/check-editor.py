@@ -423,6 +423,23 @@ def main():
     status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {**body, "layout": [{"module": "<script>", "wide": 1}]},
                                        "originalId": "zz-fields"})
     check("a layout with unknown modules: refused", status == 400, res)
+    copies = [{"module": "tools", "wide": False, "count": 1}, {"module": "steps", "wide": True},
+              {"module": "tools", "wide": False, "count": 0, "title": {"en": "On the way", "de": "Unterwegs"}}]
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {**body, "layout": copies}, "originalId": "zz-fields"})
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("a module can be on the page more than once, with its own share and heading", status == 200 and shown.get("layout") == copies, res)
+    for bad in ({"module": "tools", "wide": False, "count": -1}, {"module": "tools", "wide": False, "title": {"xx": "x"}},
+                {"module": "tools", "wide": False, "count": "2"}):
+        status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {**body, "layout": [bad]}, "originalId": "zz-fields"})
+        check(f"a layout entry {bad}: refused", status == 400, res)
+    styled = {**body, "notes": [{"title": pair("Tips", "Tipps"), "text": pair("Lid on\nFilter first", "Deckel drauf"),
+                                 "icon": "lightbulb", "color": "blue", "style": "list"}]}
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": styled, "originalId": "zz-fields"})
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("a module of one's own keeps its icon, colour and form", status == 200 and shown.get("notes") == styled["notes"], shown.get("notes"))
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "originalId": "zz-fields",
+                                       "guide": {**body, "notes": [{"title": pair("x", ""), "text": pair("", ""), "icon": "../../etc"}]}})
+    check("an unknown icon: refused", status == 400, res)
     lined = {**body, "steps": [{"title": pair("Heat", "Erhitzen"), "body": pair("Fill the pot.\n  \nPut the lid on.  ", "Topf füllen.")}],
              "warning": {"title": pair("Hot", "Heiß"), "text": pair("Steam burns.\nKeep children away.", "Dampf.")}}
     status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": lined, "originalId": "zz-fields"})
@@ -499,6 +516,17 @@ def main():
     shutil.rmtree(os.path.join(OUT, "history", "my-guides", lex_shelf), ignore_errors=True)
     if not had_mine:
         call("/packs/remove", {"pack": "my-guides"})
+
+    print("Media service")
+    subprocess.run(["systemctl", "stop", "bothy-knowledge-media.service"], check=False)
+    status, res = call("/media/restart", {})
+    active = subprocess.run(["systemctl", "is-active", "--quiet", "bothy-knowledge-media.service"]).returncode == 0
+    check("restart the media service from the Media tab", status == 200 and res.get("running") is True and active, res)
+    status, res = call("/media/downloader")
+    check("the download helper's install state can be asked", status == 200
+          and res.get("state") in ("idle", "starting", "running", "done", "failed"), res)
+    out = subprocess.run(["systemctl", "is-enabled", "bothy-knowledge-downloader-install.path"], capture_output=True, text=True).stdout.strip()
+    check("the download helper can be installed from the page (its trigger is set up)", out == "enabled", out)
 
     print("Community collection")
     status, res = call("/community")

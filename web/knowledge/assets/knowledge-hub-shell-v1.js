@@ -814,7 +814,7 @@
   }
 
   function emptyState(iconName,title,copy,code=''){return `<div class="kh-empty-state"><div class="kh-empty-state-inner"><span class="kh-empty-icon">${icon(iconName)}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(copy)}</p>${code?`<code>${escapeHtml(code)}</code>`:''}</div></div>`;}
-  function filterBar(){return `<div class="kh-filter-bar"><label class="kh-filter-field">${icon('search')}<input type="search" disabled placeholder="${escapeHtml(tr('filterSearch'))}" aria-label="${escapeHtml(tr('filterSearch'))}"/></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterCategory'))}"><option>${escapeHtml(tr('allCategories'))}</option></select></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterLanguage'))}"><option>${escapeHtml(tr('allLanguages'))}</option></select></label></div>`;}
+  function filterBar(){return `<div class="kh-filter-bar"><label class="kh-filter-field" data-cd-ui-search-shell>${icon('search')}<input type="search" disabled placeholder="${escapeHtml(tr('filterSearch'))}" aria-label="${escapeHtml(tr('filterSearch'))}"/></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterCategory'))}"><option>${escapeHtml(tr('allCategories'))}</option></select></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterLanguage'))}"><option>${escapeHtml(tr('allLanguages'))}</option></select></label></div>`;}
   function renderEmptyTab(type,category){
     if(type==='guides') return `<section class="kh-page-panel">${filterBar()}${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
     if(type==='lexicon') return `<section class="kh-page-panel">${filterBar()}${emptyState('lexicon',tr('noLexiconTitle'),tr('noLexiconCopy'))}</section>`;
@@ -826,7 +826,7 @@
 
   function renderGuides(){
     setContext(tr('allGuides'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('allGuides'));
-    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><p>${escapeHtml(tr('guidePageLead'))}</p></div><span class="kh-count">${allGuides.length} ${escapeHtml(tr('guides').toLowerCase())}</span></header><div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div></section>`;
+    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><p>${escapeHtml(tr('guidePageLead'))}</p></div><span class="kh-count">${allGuides.length} ${escapeHtml(tr('guides').toLowerCase())}</span></header>${allGuides.length?`<div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
   }
 
   function renderLexicons(){
@@ -865,8 +865,7 @@
     setContext(label(section.title),[{label:tr('breadcrumbHome'),route:'#/dashboard'},{label:label(group.title),route:`#/group/${group.id}`},{label:label(category.title),route:`#/category/${category.id}/overview`}]);
     setTitle(label(section.title));
     if(!entry||!secEntry){
-      const templates=[['guides','slotGuide','slotGuideCopy'],['lexicon','slotQuick','slotQuickCopy'],['table','slotTrouble','slotTroubleCopy'],['sources','slotSource','slotSourceCopy']].map(([iconName,titleKey,copyKey])=>`<article class="kh-template-card"><header><span class="kh-icon-wrap">${icon(iconName)}</span><h3>${escapeHtml(tr(titleKey))}</h3></header><p>${escapeHtml(tr(copyKey))}</p></article>`).join('');
-      content.innerHTML=`${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div></div><div class="kh-page-stats">${pageStat('0',tr('guides'))}${pageStat('0',tr('categoryReference'))}${pageStat('0',tr('sources'))}</div></section><div class="kh-section-page-grid"><section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('sectionTemplateTitle'))}</h3><p>${escapeHtml(tr('sectionTemplateLead'))}</p></div></header><div class="kh-template-stack">${templates}</div><div style="margin-top:9px">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</div></section><aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('contentStatusCopy'))}</p></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(tr('sourceCoverageCopy'))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></section></aside></div>`;
+      content.innerHTML=`${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div></div><div class="kh-page-stats">${pageStat('0',tr('guides'))}${pageStat('0',tr('categoryReference'))}${pageStat('0',tr('sources'))}</div></section><div class="kh-section-page-grid"><section class="kh-page-panel" style="margin-top:0">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section><aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('contentStatusCopy'))}</p></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(tr('sourceCoverageCopy'))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></section></aside></div>`;
       return;
     }
     const refsMarkup=refs.length?`<div class="kh-reference-stack" style="margin-top:10px">${refs.map(renderReferenceBlock).join('')}</div>`:'';
@@ -874,7 +873,7 @@
     content.innerHTML=`
       ${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(label(secEntry.description))}</p></div></div><div class="kh-page-stats">${pageStat(String(guides.length),tr('guides'))}${pageStat(String(refs.length),tr('references'))}${pageStat(String(sourceList.length),tr('sources'))}</div></section>
       <div class="kh-section-page-grid">
-        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(secEntry.description))}</p></div></header><div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>${refsMarkup}</section>
+        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(secEntry.description))}</p></div></header>${guides.length?`<div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
         <aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('categoryReadyCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('guideCount'))}</span><strong>${guides.length}</strong></div><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>${refs.length}</strong></div></div></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(label(sourceList[0]?.limits||''))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></section></aside>
       </div>`;
   }
@@ -887,11 +886,9 @@
     const section=sectionOf(guide.categoryId,guide.sectionId);
     setContext(label(guide.title),[{label:tr('breadcrumbHome'),route:'#/dashboard'},{label:label(group.title),route:`#/group/${group.id}`},{label:label(category.title),route:`#/category/${category.id}/overview`},{label:label(section.title),route:`#/section/${category.id}/${section.id}`}]);
     setTitle(label(guide.title));
-    const figures=(guide.figures||[]).map(figure=>{const legend=(figure.legend||[]).map((item,index)=>`<li><span>${index+1}</span><p>${escapeHtml(label(item))}</p></li>`).join('');const sourceClass=figure.kind==='source-crop'?' kh-source-crop':'';return `<figure class="kh-guide-figure${sourceClass}"><img src="${escapeHtml(figure.src)}" alt="${escapeHtml(label(figure.alt))}" loading="lazy"/><figcaption>${escapeHtml(label(figure.alt))}</figcaption>${legend?`<ol class="kh-figure-legend">${legend}</ol>`:''}</figure>`;}).join('');
-    const tools=(guide.tools||[]).map(item=>`<li>${escapeHtml(label(item))}</li>`).join('');
-    const steps=(guide.steps||[]).map(step=>`<article class="kh-step-card"><span class="kh-step-number" aria-hidden="true"></span><div><h3>${escapeHtml(label(step.title))}</h3><p>${escapeHtml(label(step.body))}</p></div></article>`).join('');
-    const checks=(guide.checks||[]).map(item=>`<li>${escapeHtml(label(item))}</li>`).join('');
-    const mistakes=(guide.mistakes||[]).map(item=>`<li>${escapeHtml(label(item))}</li>`).join('');
+    const figureList=list=>list.map(figure=>{const legend=(figure.legend||[]).map((item,index)=>`<li><span>${index+1}</span><p>${escapeHtml(label(item))}</p></li>`).join('');const sourceClass=figure.kind==='source-crop'?' kh-source-crop':'';return `<figure class="kh-guide-figure${sourceClass}"><img src="${escapeHtml(figure.src)}" alt="${escapeHtml(label(figure.alt))}" loading="lazy"/><figcaption>${escapeHtml(label(figure.alt))}</figcaption>${legend?`<ol class="kh-figure-legend">${legend}</ol>`:''}</figure>`;}).join('');
+    const itemList=list=>list.map(item=>`<li>${escapeHtml(label(item))}</li>`).join('');
+    const stepList=list=>list.map(step=>`<article class="kh-step-card"><span class="kh-step-number" aria-hidden="true"></span><div><h3>${escapeHtml(label(step.title))}</h3><p>${escapeHtml(label(step.body))}</p></div></article>`).join('');
     const refs=(guide.sourceRefs||[]).map(ref=>{
       const source=sources.get(ref.sourceId);
       if(!source)return'';
@@ -913,23 +910,38 @@
     const technical=renderGuideTechnicalDetails(guide);
     const notes=guide.notes||[];
     const present={figures:has('figures'),technical:Boolean(technical),tools:has('tools'),warning:has('warning'),steps:has('steps'),checks:has('checks'),mistakes:has('mistakes'),sources:sourcesField};
-    const shown={figures:filled(guide.figures),technical:true,tools:filled(guide.tools),warning:filled(guide.warning),steps:filled(guide.steps),checks:filled(guide.checks),mistakes:filled(guide.mistakes),sources:sourceTotal>0};
-    const modules=guideModules(guide.layout,present,notes.length);
-    modules.forEach(m=>{m.show=m.module==='note'?filled(notes[m.note]):shown[m.module];});
+    const shown={technical:true,warning:filled(guide.warning),sources:sourceTotal>0};
+    const lengths=Object.fromEntries(Object.keys(MODULE_SLICES).map(type=>[type,(guide[type]||[]).length]));
+    const modules=guideModules(guide.layout,present,notes.length,lengths);
+    const noteFilled=note=>filled({title:note.title,text:note.text});
+    // A list module (pictures, you need, steps, checks, mistakes) may be on the page several times; each shows its own
+    // part of the guide's list (m.from, m.count) under its own heading (m.title) if it has one.
+    const part=m=>(guide[m.module]||[]).slice(m.from,m.from+m.count);
+    modules.forEach(m=>{m.show=m.module==='note'?noteFilled(notes[m.note]):m.module in MODULE_SLICES?part(m).some(item=>filled(item)):shown[m.module];});
+    const heading=(m,fallback)=>escapeHtml(label(m.title)||fallback);
+    const sliceField=(m,extra)=>`data-field="${m.module}" data-from="${m.from}" class="${extra}${m.count?'':' kh-field-empty'}"`;
     const readSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:m.show})));
     const editSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:true})));
     const inner={
-      figures:()=>`<section ${field('figures',`kh-guide-figures${(guide.figures||[]).length>1?' two':''}${(guide.figures||[]).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}`)}>${figures}</section>`,
+      figures:m=>`<section ${sliceField(m,`kh-guide-figures${m.count>1?' two':''}${part(m).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}`)}>${figureList(part(m))}</section>`,
       technical:()=>`<div class="kh-guide-technical">${technical}</div>`,
-      tools:()=>`<section ${field('tools','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('tools')}</span><h3>${escapeHtml(tr('whatYouNeed'))}</h3></header><ul class="kh-simple-list">${tools}</ul></section>`,
-      warning:()=>`<section ${field('warning','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(label(guide.warning?.title)||tr('caution'))}</h3></header><p>${escapeHtml(label(guide.warning?.text))}</p></section>`,
-      steps:()=>`<section ${field('steps','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(tr('stepsTitle'))}</h3></header><div class="kh-step-list">${steps}</div></section>`,
-      note:(index)=>`<section data-field="notes" data-note="${index}" class="kh-guide-section kh-guide-note${filled(notes[index])?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(label(notes[index].title))}</h3></header><p>${escapeHtml(label(notes[index].text))}</p></section>`,
-      checks:()=>`<section ${field('checks','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${checks}</ul></section>`,
-      mistakes:()=>`<section ${field('mistakes','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${mistakes}</ul></section>`,
-      sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('sources')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
+      tools:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('backpack')}</span><h3>${heading(m,tr('whatYouNeed'))}</h3></header><ul class="kh-simple-list">${itemList(part(m))}</ul></section>`,
+      warning:()=>`<section ${field('warning','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('alert')}</span><h3>${escapeHtml(label(guide.warning?.title)||tr('caution'))}</h3></header><p>${escapeHtml(label(guide.warning?.text))}</p></section>`,
+      steps:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('steps')}</span><h3>${heading(m,tr('stepsTitle'))}</h3></header><div class="kh-step-list">${stepList(part(m))}</div></section>`,
+      note:m=>{
+        const index=m.note;
+        // A module of one's own: its icon, and its text as written, as bullets or numbered (one line per item).
+        const note=notes[index],style=note.style||'text';
+        const lines=label(note.text).split('\n').filter(line=>line.trim());
+        const items=style==='text'?'':`<${style==='list'?'ul':'ol'} class="kh-note-items ${style==='list'?'kh-simple-list':'kh-note-numbered'}">${lines.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</${style==='list'?'ul':'ol'}>`;
+        return `<section data-field="notes" data-note="${index}" data-style="${style}" class="kh-guide-section kh-guide-note${noteFilled(note)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon(note.icon||'info')}</span><h3>${escapeHtml(label(note.title))}</h3></header><p class="kh-note-text">${escapeHtml(label(note.text))}</p>${items}</section>`;
+      },
+      checks:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('check')}</span><h3>${heading(m,tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${itemList(part(m))}</ul></section>`,
+      mistakes:m=>`<section ${sliceField(m,'kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('xcircle')}</span><h3>${heading(m,tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${itemList(part(m))}</ul></section>`,
+      sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
     };
-    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m.note)}</div>`).join('');
+    const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):MODULE_TONE[m.module];
+    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${tone(m)}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
     content.innerHTML=`
       <div class="kh-guide-article">
         <button class="kh-back-button" type="button" data-route="#/section/${guide.categoryId}/${guide.sectionId}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
@@ -942,15 +954,29 @@
   // The modules a guide page can have, in the classic order, and whether each spans the whole width by default.
   const GUIDE_MODULES=[['figures',false],['technical',true],['tools',false],['warning',false],['steps',true],['note',true],['checks',false],['mistakes',false],['sources',true]];
   const MODULE_WIDE=Object.fromEntries(GUIDE_MODULES);
-  function guideModules(layout,present,noteCount){
+  const MODULE_TONE={figures:'blue',technical:'teal',tools:'teal',warning:'amber',steps:'teal',checks:'green',mistakes:'red',sources:'violet'};
+  // List modules: the guide keeps one list of each, and a module of that kind shows the next `count` items of it (the
+  // last one of a kind shows the rest), so the same kind can be on the page several times.
+  const MODULE_SLICES={figures:true,tools:true,steps:true,checks:true,mistakes:true};
+  function guideModules(layout,present,noteCount,lengths={}){
     const out=[],placed=new Set();let notes=0;
-    const take=(module,wide)=>{
+    const take=(module,wide,entry={},again=false)=>{
       if(module==='note'){if(notes<noteCount)out.push({module,wide,note:notes++});return;}
-      if(!present[module]||placed.has(module))return;
-      placed.add(module);out.push({module,wide});
+      if(!present[module]||(placed.has(module)&&!(again&&module in MODULE_SLICES)))return;
+      placed.add(module);
+      const title=entry.title&&typeof entry.title==='object'?entry.title:null;
+      out.push({module,wide,count:Number.isInteger(entry.count)?entry.count:null,title});
     };
-    for(const m of Array.isArray(layout)?layout:[]) if(m&&Object.prototype.hasOwnProperty.call(MODULE_WIDE,m.module)) take(m.module,typeof m.wide==='boolean'?m.wide:MODULE_WIDE[m.module]);
+    for(const m of Array.isArray(layout)?layout:[]) if(m&&Object.prototype.hasOwnProperty.call(MODULE_WIDE,m.module)) take(m.module,typeof m.wide==='boolean'?m.wide:MODULE_WIDE[m.module],m,true);
     for(const [module,wide] of GUIDE_MODULES){if(module==='note')while(notes<noteCount)take('note',wide);else take(module,wide);}
+    for(const type of Object.keys(MODULE_SLICES)){
+      const copies=out.filter(m=>m.module===type),len=lengths[type]||0;
+      let pos=0;
+      copies.forEach((m,i)=>{
+        const n=i===copies.length-1?len-pos:Math.max(0,Math.min(m.count??0,len-pos));
+        m.from=pos;m.count=n;pos+=n;
+      });
+    }
     return out;
   }
   // Columns of a 12-column grid: the title card takes 7, a narrow module beside it the other 5, other narrow modules

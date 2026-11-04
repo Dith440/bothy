@@ -1,0 +1,13 @@
+# Installs the YouTube download helper (yt-dlp, Deno) when the Media tab asks for it. The Knowledge editor runs as
+# the desktop user and can only touch this file; the install runs as root.
+[Unit]
+Description=Watch for a request to install the Knowledge media download helper
+
+[Path]
+PathModified=/var/lib/bothy-knowledge/install-downloader
+Unit=bothy-knowledge-downloader-install.service
+TriggerLimitIntervalSec=300
+TriggerLimitBurst=3
+
+[Install]
+WantedBy=paths.target
