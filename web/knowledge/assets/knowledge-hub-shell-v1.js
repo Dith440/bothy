@@ -103,7 +103,7 @@
   const ui={
     en:{
       sidebarKicker:'OFFLINE FIELD REFERENCE',sidebarTitle:'Knowledge',sidebarIntro:'Practical guides, visual references, and local source books for field use.',searchPlaceholder:'Find a topic…',offlineReady:'Offline knowledge ready',noContentYet:'12 categories · 254 guides · 10 track entries · 16 knot entries',textSize:'Larger text',
-      overview:'Overview',dashboard:'Dashboard',allGuides:'All guides',lexicons:'Visual library',sourceLibrary:'Source library',
+      overview:'Overview',dashboard:'Dashboard',allGuides:'All guides',lexicons:'Lexicon',sourceLibrary:'Source library',
       dashboardKicker:'OFFLINE FIELD KNOWLEDGE',dashboardTitle:'Knowledge',dashboardLead:'Practical skills for life outdoors. Explore field guides, illustrated references and the original source books.',
       categories:'Categories',sections:'Sections',guides:'Guides',sources:'Sources',references:'References',terms:'Terms',offline:'Offline',ready:'Ready',
       quickAccess:'Quick access',quickNote:'Animal Tracking, Water, Fire & Heat, Knots & Rope, Shelter, and Food & Preservation are live. Other shortcuts open prepared category structures.',
@@ -115,24 +115,24 @@
       formatSources:'Source library',formatSourcesCopy:'Local PDFs with exact page ranges, paths, checksums, and limitations.',
       structureReady:'Reviewed categories live',structureReadyCopy:'The content engine, source links, guide layouts, bilingual text, and responsive views are now active.',structureStatus:'Tracking + Water + Fire + Knots + Shelter + Food + Navigation + Gardening + Communications + Tools + Construction + Clothing · 254 guides · 225 visual guide and atlas entries · 44 local PDFs',
       categoryOverview:'Sections',categoryGuides:'Guides',categoryLexicon:'Lexicon',categoryVisualGuides:'Illustrated guides',categoryReference:'Reference',categorySources:'Sources',categoryMedia:'Media',
-      sectionReady:'Section ready',sectionReadyCopy:'Prepared for practical guides, quick reference, troubleshooting, and sources.',
-      categoryReadyCopy:'Reviewed practical guidance is available in this category.',
-      noGuidesTitle:'No guides added yet',noGuidesCopy:'Reviewed, illustrated instructions will appear here during a later content phase.',
-      noLexiconTitle:'No lexicon entries yet',noLexiconCopy:'Identification entries will be added only after regional sources and suitable images are verified.',
-      noReferenceTitle:'No reference data yet',noReferenceCopy:'Tables and limits will be added after units, devices, and authoritative sources are confirmed.',
-      noSourcesTitle:'No source documents indexed yet',noSourcesCopy:'This category has no assigned source document yet.',
+      sectionReady:'Section ready',sectionReadyCopy:'Pick a section to see its guides.',
+      categoryReadyCopy:'Guides, terms and sources on this topic.',
+      noGuidesTitle:'No guides added yet',noGuidesCopy:'Write the first one with Edit, or bring in guides others have shared with Get guides.',
+      noLexiconTitle:'No lexicon entries yet',noLexiconCopy:'Add terms with Edit, or get guide packs that bring their own.',
+      noReferenceTitle:'No reference data yet',noReferenceCopy:'Reference tables come with guide packs that include them.',
+      noSourcesTitle:'No sources yet',noSourcesAllCopy:'Sources appear here once guides cite them.',noSourcesCopy:'Sources appear here once guides on this shelf cite them.',
       filterSearch:'Search',filterCategory:'Category',filterLanguage:'Language',allCategories:'All categories',allLanguages:'All languages',allSections:'All sections',
       name:'Name',type:'Type',status:'Status',empty:'Empty',preparedFolder:'Prepared folder',sourceFolderNote:'The persistent PDF folder is ready for future documents.',
-      guidePageTitle:'All practical guides',guidePageLead:'One hundred and sixty-eight reviewed guides across nine populated categories use the same practical field-guide format.',
-      lexiconPageTitle:'Visual guides & atlases',lexiconPageLead:'Picture-led Food & Preservation, Navigation, Gardening, and Communications guides sit beside the DACH track atlas, the visual knot atlas, and concise terminology references.',
-      sourcePageTitle:'Source library',sourcePageLead:'Eighteen local PDFs are indexed with stable paths, page ranges, checksums, and editorial limits; official verification sources are listed separately.',
+      guidePageTitle:'All practical guides',guidePageLead:'Every guide on this Bothy: written here, or brought in from the community collection.',
+      lexiconPageTitle:'Lexicon',lexiconPageLead:'Terms and what they mean, from every shelf.',
+      sourcePageTitle:'Source library',sourcePageLead:'The books, documents and websites the guides cite. Their PDFs come with the guide packs.',
       entries:'entries',noEntries:'0 entries',
       sectionTemplateTitle:'Content slots',sectionTemplateLead:'The page structure is ready. Each slot stays empty until reviewed material is added.',
       slotGuide:'Step-by-step guides',slotGuideCopy:'Task-oriented instructions with one action per step and large supporting visuals.',
       slotQuick:'Quick reference',slotQuickCopy:'Compact facts that remain readable without opening a full guide.',
       slotTrouble:'Troubleshooting',slotTroubleCopy:'Common failures, checks, alternatives, and clear stop conditions.',
       slotSource:'Sources',slotSourceCopy:'Exact document, page, author, date, license, and verification status.',
-      contentStatus:'Content status',contentStatusCopy:'This section has no published guidance yet.',sourceCoverage:'Source coverage',sourceCoverageCopy:'No documents have been assigned to this section.',
+      contentStatus:'Content status',contentStatusCopy:'This section has no published guidance yet.',sourceCoverage:'Source coverage',sourceCoverageCopy:'No guide in this section cites a source yet.',
       searchNoResults:'No matching categories, sections, guides, illustrated guides, references, track entries, or knot entries.',searchResultsLabel:'Search results',
       breadcrumbHome:'Knowledge',structure:'Structure',largerTextOn:'Larger text enabled',largerTextOff:'Default text size restored',
       folder:'Folder',planned:'No guides yet',populated:'Guides available',categoryShell:'Category shell',subsection:'Subsection',
@@ -141,16 +141,16 @@
       pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open guide',
       draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
       backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested guide was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
-      localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Guide',
+      localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Guide',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
       editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
       sourceFolderReady:'Persistent source folder',sourceFolderReadyCopy:'Knowledge PDFs are stored outside the interface so website updates and rollbacks do not remove them.',
       officialChecks:'Official verification',officialChecksLead:'Current public-health and civil-protection sources used to verify safety-critical instructions.',openOnline:'Open official source',reviewedOn:'Reviewed',onlineSource:'Online verification',lexiconWater:'Water terminology',visualGuideCount:'illustrated guides',pdfPage:'PDF page',openVisualGuide:'Open illustrated guide',
-      calculatorVolume:'Water volume',calculatorConcentration:'Bleach concentration',calculatorCondition:'Water condition',calculatorClear:'Clear water',calculatorCloudy:'Cloudy, colored, or very cold',calculatorDose:'Emergency dose',calculatorAdd:'Add',calculatorDrops:'drops',calculatorWait:'Mix well and wait at least 30 minutes.',calculatorLabelFirst:'Use the product label or local authority instructions first. This fallback applies only to plain, unscented liquid bleach with no additives.',calculatorInvalid:'Enter a water volume from 0.5 to 1000 liters.',calculatorNotChemical:'Bleach does not make water contaminated by fuel, toxic chemicals, heavy metals, salt, or radioactive material safe.',localDocuments:'Local PDF sources',
-      trackAtlas:'Track atlas',trackAtlasLead:'Compare common DACH tracks by shape, size, toes, claws, trail pattern, and likely look-alikes.',atlasEntries:'track entries',atlasStarter:'DACH starter atlas',openTrack:'Open track entry',fieldMarks:'Identification marks',lookAlikes:'Common look-alikes',trailPattern:'Trail pattern',quickIdentification:'Quick identification',sizeLabel:'Typical size',toesLabel:'Toes / hoof',clawsLabel:'Claws',shapeLabel:'Overall shape',confidenceWarning:'Do not confirm a species from one print. Compare several prints, measurements, gait, substrate, habitat, and associated sign.',backToAtlas:'Back to track atlas',sourceBasis:'Editorial source basis',recommendedAtlas:'Free regional reference',isbn:'Format',speciesNotFound:'The requested track entry was not found.',groupOverview:'Category group',groupLead:'Browse the prepared categories in this group.',compareWith:'Compare with',trackAtlasCount:'10 DACH starter entries',knotAtlas:'Knot atlas',knotAtlasLead:'Choose a knot by purpose, then open the full practical guide for large steps, checks, and limits.',knotEntries:'knot entries',openKnot:'Open knot guide',knotPurpose:'Purpose',knotDifficulty:'Difficulty',knotSourceNote:'Locally extracted source illustrations from the reviewed knot PDF.'
+      calculatorVolume:'Water volume',calculatorConcentration:'Bleach concentration',calculatorCondition:'Water condition',calculatorClear:'Clear water',calculatorCloudy:'Cloudy, colored, or very cold',calculatorDose:'Emergency dose',calculatorAdd:'Add',calculatorDrops:'drops',calculatorWait:'Mix well and wait at least 30 minutes.',calculatorLabelFirst:'Use the product label or local authority instructions first. This fallback applies only to plain, unscented liquid bleach with no additives.',calculatorInvalid:'Enter a water volume from 0.5 to 1000 liters.',calculatorNotChemical:'Bleach does not make water contaminated by fuel, toxic chemicals, heavy metals, salt, or radioactive material safe.',localDocuments:'Books and documents',
+      trackAtlas:'Track atlas',trackAtlasLead:'Compare common DACH tracks by shape, size, toes, claws, trail pattern, and likely look-alikes.',atlasEntries:'track entries',atlasStarter:'DACH starter atlas',openTrack:'Open track entry',fieldMarks:'Identification marks',lookAlikes:'Common look-alikes',trailPattern:'Trail pattern',quickIdentification:'Quick identification',sizeLabel:'Typical size',toesLabel:'Toes / hoof',clawsLabel:'Claws',shapeLabel:'Overall shape',confidenceWarning:'Do not confirm a species from one print. Compare several prints, measurements, gait, substrate, habitat, and associated sign.',backToAtlas:'Back to track atlas',sourceBasis:'Editorial source basis',recommendedAtlas:'Free regional reference',isbn:'Format',speciesNotFound:'The requested track entry was not found.',groupOverview:'Category group',groupLead:'The shelves in this group.',compareWith:'Compare with',trackAtlasCount:'10 DACH starter entries',knotAtlas:'Knot atlas',knotAtlasLead:'Choose a knot by purpose, then open the full practical guide for large steps, checks, and limits.',knotEntries:'knot entries',openKnot:'Open knot guide',knotPurpose:'Purpose',knotDifficulty:'Difficulty',knotSourceNote:'Locally extracted source illustrations from the reviewed knot PDF.'
     },
     de:{
       sidebarKicker:'OFFLINE-FELDREFERENZ',sidebarTitle:'Wissen',sidebarIntro:'Praktische Anleitungen, visuelle Referenzen und lokale Quellenbücher für den Feldeinsatz.',searchPlaceholder:'Thema finden…',offlineReady:'Offline-Wissen bereit',noContentYet:'12 Kategorien · 254 Anleitungen · 10 Spuren- · 16 Knoteneinträge',textSize:'Größere Schrift',
-      overview:'Übersicht',dashboard:'Startseite',allGuides:'Alle Anleitungen',lexicons:'Bildbibliothek',sourceLibrary:'Quellenbibliothek',
+      overview:'Übersicht',dashboard:'Startseite',allGuides:'Alle Anleitungen',lexicons:'Lexikon',sourceLibrary:'Quellenbibliothek',
       dashboardKicker:'OFFLINE-FELDWISSEN',dashboardTitle:'Wissen',dashboardLead:'Praktisches Wissen für draußen. Entdecke Anleitungen, Bildreferenzen und die ursprünglichen Quellenbücher.',
       categories:'Kategorien',sections:'Bereiche',guides:'Anleitungen',sources:'Quellen',references:'Referenzen',terms:'Begriffe',offline:'Offline',ready:'Bereit',
       quickAccess:'Schnellzugriff',quickNote:'Tierspuren, Wasser, Feuer & Wärme, Knoten & Seiltechnik, Unterkunft sowie Nahrung & Konservierung sind verfügbar. Andere Verknüpfungen öffnen vorbereitete Kategorien.',
@@ -162,24 +162,24 @@
       formatSources:'Quellenbibliothek',formatSourcesCopy:'Lokale PDFs mit exakten Seitenbereichen, Pfaden, Prüfsummen und Einschränkungen.',
       structureReady:'Geprüfte Kategorien aktiv',structureReadyCopy:'Inhaltsmodul, Quellenlinks, Anleitungsseiten, zweisprachiger Text und responsive Ansichten sind aktiv.',structureStatus:'Tierspuren + Wasser + Feuer + Knoten + Unterkunft + Nahrung + Navigation + Gartenbau + Kommunikation + Werkzeuge + Bauen + Kleidung · 254 Anleitungen · 225 Bildanleitungs- und Atlas-Einträge · 44 lokale PDFs',
       categoryOverview:'Bereiche',categoryGuides:'Anleitungen',categoryLexicon:'Lexikon',categoryVisualGuides:'Bildanleitungen',categoryReference:'Referenz',categorySources:'Quellen',categoryMedia:'Medien',
-      sectionReady:'Bereich vorbereitet',sectionReadyCopy:'Vorbereitet für praktische Anleitungen, Schnellreferenz, Fehlerhilfe und Quellen.',
-      categoryReadyCopy:'In dieser Kategorie sind geprüfte praktische Inhalte verfügbar.',
-      noGuidesTitle:'Noch keine Anleitungen',noGuidesCopy:'Geprüfte und bebilderte Anweisungen erscheinen hier in einer späteren Inhaltsphase.',
-      noLexiconTitle:'Noch keine Lexikoneinträge',noLexiconCopy:'Bestimmungseinträge folgen erst nach Prüfung regionaler Quellen und geeigneter Bilder.',
-      noReferenceTitle:'Noch keine Referenzdaten',noReferenceCopy:'Tabellen und Grenzwerte folgen nach Bestätigung von Einheiten, Geräten und belastbaren Quellen.',
-      noSourcesTitle:'Noch keine Quelldokumente indexiert',noSourcesCopy:'Dieser Kategorie ist noch kein Quelldokument zugeordnet.',
+      sectionReady:'Bereich vorbereitet',sectionReadyCopy:'Wähle einen Bereich, um seine Anleitungen zu sehen.',
+      categoryReadyCopy:'Anleitungen, Begriffe und Quellen zu diesem Thema.',
+      noGuidesTitle:'Noch keine Anleitungen',noGuidesCopy:'Schreib die erste mit „Bearbeiten“, oder hol dir mit „Anleitungen holen“ Anleitungen, die andere geteilt haben.',
+      noLexiconTitle:'Noch keine Lexikoneinträge',noLexiconCopy:'Füge mit „Bearbeiten“ Begriffe hinzu, oder hol dir Anleitungspakete, die welche mitbringen.',
+      noReferenceTitle:'Noch keine Referenzdaten',noReferenceCopy:'Referenztabellen kommen mit Anleitungspaketen, die welche enthalten.',
+      noSourcesTitle:'Noch keine Quellen',noSourcesAllCopy:'Quellen erscheinen hier, sobald Anleitungen sie zitieren.',noSourcesCopy:'Quellen erscheinen hier, sobald Anleitungen in diesem Regal sie zitieren.',
       filterSearch:'Suchen',filterCategory:'Kategorie',filterLanguage:'Sprache',allCategories:'Alle Kategorien',allLanguages:'Alle Sprachen',allSections:'Alle Bereiche',
       name:'Name',type:'Typ',status:'Status',empty:'Leer',preparedFolder:'Vorbereiteter Ordner',sourceFolderNote:'Der dauerhafte PDF-Ordner ist für spätere Dokumente bereit.',
-      guidePageTitle:'Alle praktischen Anleitungen',guidePageLead:'Einhundertachtundsechzig geprüfte Anleitungen in neun gefüllten Kategorien verwenden dasselbe praktische Feldanleitungsformat.',
-      lexiconPageTitle:'Bildanleitungen & Atlanten',lexiconPageLead:'Bebilderte Anleitungen für Nahrung & Konservierung, Navigation, Gartenbau und Kommunikation stehen neben DACH-Spurenatlas, visuellem Knotenatlas und kompakten Begriffsreferenzen.',
-      sourcePageTitle:'Quellenbibliothek',sourcePageLead:'Achtzehn lokale PDFs sind mit stabilen Pfaden, Seitenbereichen, Prüfsummen und redaktionellen Grenzen indexiert; amtliche Prüfquellen werden getrennt aufgeführt.',
+      guidePageTitle:'Alle praktischen Anleitungen',guidePageLead:'Alle Anleitungen auf diesem Bothy: hier geschrieben oder aus der Community-Sammlung geholt.',
+      lexiconPageTitle:'Lexikon',lexiconPageLead:'Begriffe und was sie bedeuten, aus allen Regalen.',
+      sourcePageTitle:'Quellenbibliothek',sourcePageLead:'Die Bücher, Dokumente und Webseiten, auf die sich die Anleitungen stützen. Ihre PDFs kommen mit den Anleitungspaketen.',
       entries:'Einträge',noEntries:'0 Einträge',
       sectionTemplateTitle:'Inhaltsplätze',sectionTemplateLead:'Die Seitenstruktur ist bereit. Jeder Platz bleibt leer, bis geprüftes Material hinzugefügt wird.',
       slotGuide:'Schritt-für-Schritt-Anleitungen',slotGuideCopy:'Aufgabenbezogene Anweisungen mit einer Handlung pro Schritt und großen Bildern.',
       slotQuick:'Schnellreferenz',slotQuickCopy:'Kompakte Fakten, die ohne vollständige Anleitung lesbar bleiben.',
       slotTrouble:'Fehlerhilfe',slotTroubleCopy:'Häufige Fehler, Prüfungen, Alternativen und klare Abbruchkriterien.',
       slotSource:'Quellen',slotSourceCopy:'Exaktes Dokument, Seite, Autor, Datum, Lizenz und Prüfstatus.',
-      contentStatus:'Inhaltsstatus',contentStatusCopy:'Für diesen Bereich gibt es noch keine veröffentlichte Anleitung.',sourceCoverage:'Quellenabdeckung',sourceCoverageCopy:'Diesem Bereich ist noch kein Dokument zugeordnet.',
+      contentStatus:'Inhaltsstatus',contentStatusCopy:'Für diesen Bereich gibt es noch keine veröffentlichte Anleitung.',sourceCoverage:'Quellenabdeckung',sourceCoverageCopy:'Noch keine Anleitung in diesem Bereich zitiert eine Quelle.',
       searchNoResults:'Keine passenden Kategorien, Bereiche, Anleitungen, Bildanleitungen, Referenzen, Spuren- oder Knoteneinträge.',searchResultsLabel:'Suchergebnisse',
       breadcrumbHome:'Wissen',structure:'Struktur',largerTextOn:'Größere Schrift aktiviert',largerTextOff:'Standard-Schriftgröße wiederhergestellt',
       folder:'Ordner',planned:'Vorbereitet',populated:'Gefüllt',categoryShell:'Kategoriegerüst',subsection:'Unterbereich',
@@ -188,12 +188,12 @@
       pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Anleitung öffnen',
       draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
       backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Die angeforderte Anleitung wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
-      localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Anleitung',
+      localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Anleitung',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
       editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
       sourceFolderReady:'Dauerhafter Quellenordner',sourceFolderReadyCopy:'Wissens-PDFs liegen außerhalb der Oberfläche, damit Updates und Rollbacks sie nicht entfernen.',
       officialChecks:'Amtliche Prüfung',officialChecksLead:'Aktuelle Quellen aus Gesundheits- und Bevölkerungsschutz zur Prüfung sicherheitskritischer Anweisungen.',openOnline:'Amtliche Quelle öffnen',reviewedOn:'Geprüft',onlineSource:'Online-Prüfquelle',lexiconWater:'Wasserbegriffe',visualGuideCount:'Bildanleitungen',pdfPage:'PDF-Seite',openVisualGuide:'Bildanleitung öffnen',
-      calculatorVolume:'Wassermenge',calculatorConcentration:'Bleichmittelkonzentration',calculatorCondition:'Wasserzustand',calculatorClear:'Klares Wasser',calculatorCloudy:'Trüb, gefärbt oder sehr kalt',calculatorDose:'Notfalldosis',calculatorAdd:'Zugeben',calculatorDrops:'Tropfen',calculatorWait:'Gut mischen und mindestens 30 Minuten warten.',calculatorLabelFirst:'Zuerst Produktetikett oder örtliche Behördenanweisung befolgen. Diese Ersatzdosis gilt nur für einfache, unparfümierte Flüssigbleiche ohne Zusätze.',calculatorInvalid:'Eine Wassermenge von 0,5 bis 1000 Litern eingeben.',calculatorNotChemical:'Bleiche macht Wasser mit Kraftstoff, giftigen Chemikalien, Schwermetallen, Salz oder radioaktiven Stoffen nicht sicher.',localDocuments:'Lokale PDF-Quellen',
-      trackAtlas:'Spurenatlas',trackAtlasLead:'Vergleiche häufige DACH-Spuren nach Form, Größe, Zehen, Krallen, Spurbild und typischen Verwechslungspartnern.',atlasEntries:'Spureneinträge',atlasStarter:'DACH-Startatlas',openTrack:'Spureneintrag öffnen',fieldMarks:'Bestimmungsmerkmale',lookAlikes:'Häufige Verwechslungen',trailPattern:'Spurbild',quickIdentification:'Schnellbestimmung',sizeLabel:'Typische Größe',toesLabel:'Zehen / Schalen',clawsLabel:'Krallen',shapeLabel:'Gesamtform',confidenceWarning:'Bestätige keine Art aus einem Einzelabdruck. Vergleiche mehrere Trittsiegel, Maße, Gangart, Untergrund, Lebensraum und Begleitzeichen.',backToAtlas:'Zurück zum Spurenatlas',sourceBasis:'Redaktionelle Quellengrundlage',recommendedAtlas:'Kostenlose Regionalreferenz',isbn:'Format',speciesNotFound:'Der angeforderte Spureneintrag wurde nicht gefunden.',groupOverview:'Kategoriegruppe',groupLead:'Durchsuche die vorbereiteten Kategorien dieser Gruppe.',compareWith:'Vergleichen mit',trackAtlasCount:'10 DACH-Starteinträge',knotAtlas:'Knotenatlas',knotAtlasLead:'Knoten nach Zweck auswählen und die vollständige praktische Anleitung mit großen Schritten, Prüfungen und Grenzen öffnen.',knotEntries:'Knoteneinträge',openKnot:'Knotenanleitung öffnen',knotPurpose:'Zweck',knotDifficulty:'Schwierigkeit',knotSourceNote:'Lokal extrahierte Quellabbildungen aus der geprüften Knoten-PDF.'
+      calculatorVolume:'Wassermenge',calculatorConcentration:'Bleichmittelkonzentration',calculatorCondition:'Wasserzustand',calculatorClear:'Klares Wasser',calculatorCloudy:'Trüb, gefärbt oder sehr kalt',calculatorDose:'Notfalldosis',calculatorAdd:'Zugeben',calculatorDrops:'Tropfen',calculatorWait:'Gut mischen und mindestens 30 Minuten warten.',calculatorLabelFirst:'Zuerst Produktetikett oder örtliche Behördenanweisung befolgen. Diese Ersatzdosis gilt nur für einfache, unparfümierte Flüssigbleiche ohne Zusätze.',calculatorInvalid:'Eine Wassermenge von 0,5 bis 1000 Litern eingeben.',calculatorNotChemical:'Bleiche macht Wasser mit Kraftstoff, giftigen Chemikalien, Schwermetallen, Salz oder radioaktiven Stoffen nicht sicher.',localDocuments:'Bücher und Dokumente',
+      trackAtlas:'Spurenatlas',trackAtlasLead:'Vergleiche häufige DACH-Spuren nach Form, Größe, Zehen, Krallen, Spurbild und typischen Verwechslungspartnern.',atlasEntries:'Spureneinträge',atlasStarter:'DACH-Startatlas',openTrack:'Spureneintrag öffnen',fieldMarks:'Bestimmungsmerkmale',lookAlikes:'Häufige Verwechslungen',trailPattern:'Spurbild',quickIdentification:'Schnellbestimmung',sizeLabel:'Typische Größe',toesLabel:'Zehen / Schalen',clawsLabel:'Krallen',shapeLabel:'Gesamtform',confidenceWarning:'Bestätige keine Art aus einem Einzelabdruck. Vergleiche mehrere Trittsiegel, Maße, Gangart, Untergrund, Lebensraum und Begleitzeichen.',backToAtlas:'Zurück zum Spurenatlas',sourceBasis:'Redaktionelle Quellengrundlage',recommendedAtlas:'Kostenlose Regionalreferenz',isbn:'Format',speciesNotFound:'Der angeforderte Spureneintrag wurde nicht gefunden.',groupOverview:'Kategoriegruppe',groupLead:'Die Regale dieser Gruppe.',compareWith:'Vergleichen mit',trackAtlasCount:'10 DACH-Starteinträge',knotAtlas:'Knotenatlas',knotAtlasLead:'Knoten nach Zweck auswählen und die vollständige praktische Anleitung mit großen Schritten, Prüfungen und Grenzen öffnen.',knotEntries:'Knoteneinträge',openKnot:'Knotenanleitung öffnen',knotPurpose:'Zweck',knotDifficulty:'Schwierigkeit',knotSourceNote:'Lokal extrahierte Quellabbildungen aus der geprüften Knoten-PDF.'
     }
   };
 
@@ -206,11 +206,21 @@
     catch(_){return'en';}
   }
   function tr(key){return ui[currentLang]?.[key]??ui.en[key]??key;}
-  function label(value){return value?.[currentLang]??value?.en??String(value??'');}
+  // A text in the chosen language, else in the other one (a guide may be written in one language only; the editor
+  // saves the missing one as an empty string). Plain values are shown as they are.
+  function label(value){
+    if(value&&typeof value==='object')return value[currentLang]||value.en||value.de||'';
+    return String(value??'');
+  }
   function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));}
   function icon(name,className=''){return `<svg class="kh-icon ${className}" aria-hidden="true"><use href="#kh-icon-${escapeHtml(name)}"></use></svg>`;}
   function readJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch(_){return fallback;}}
   function writeJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
+  const SINGULAR={guides:'guideSingular',sections:'sectionSingular',categories:'categorySingular',terms:'termSingular',references:'referenceSingular',sources:'sourceSingular',entries:'entrySingular'};
+  function countOf(n,key){
+    const word=tr(n===1&&SINGULAR[key]?SINGULAR[key]:key);
+    return `${n} ${currentLang==='en'?word.toLowerCase():word}`;
+  }
   function slugPath(category){return `/data/knowledge/pdfs/${category.id}/`;}
   function categoryGroup(category){return groups.get(category.groupId);}
   function contentFor(categoryId){return categoryContent.get(categoryId)||null;}
@@ -330,7 +340,7 @@
     const group=categoryGroup(category);
     const guideCount=guidesFor(category.id).length;
     const ready=guideCount>0;
-    const meta=ready?`${guideCount} ${tr('guides').toLowerCase()} · ${category.sections.length} ${tr('sections').toLowerCase()}`:`${category.sections.length} ${tr('sections').toLowerCase()}`;
+    const meta=ready?`${countOf(guideCount,'guides')} · ${countOf(category.sections.length,'sections')}`:countOf(category.sections.length,'sections');
     const status=ready?tr('populated'):tr('planned');
     const artPath=`/knowledge/assets/category-art-minimal/${encodeURIComponent(category.id)}.svg?v=refined-20260930`;
     return `<button class="kh-category-card${ready?' is-populated':''}" type="button" data-route="#/category/${category.id}/overview"><span class="kh-category-head"><span class="kh-category-visual" aria-hidden="true"><img class="kh-category-art" src="${escapeHtml(artPath)}" alt="" width="160" height="160" loading="lazy" decoding="async"></span><span class="kh-category-heading"><span class="kh-category-group">${escapeHtml(label(group.title))}</span><h3 class="kh-card-title">${escapeHtml(label(category.title))}</h3></span></span><span class="kh-card-copy">${escapeHtml(label(category.description))}</span><span class="kh-category-footer"><span class="kh-card-meta"><span class="kh-category-availability" role="img" aria-label="${escapeHtml(status)}" title="${escapeHtml(status)}"></span>${escapeHtml(meta)}</span>${icon('arrow','kh-arrow')}</span></button>`;
@@ -367,7 +377,7 @@
       </section>
       ${allGuides.length?'':`<section class="kh-section-block"><p class="kh-hero-lead">${escapeHtml(tr('emptyHub'))}</p></section>`}
       <section class="kh-section-block">
-        <header class="kh-section-heading"><div><h2>${escapeHtml(tr('browseCategories'))}</h2><p>${escapeHtml(tr('browseLead'))}</p></div><span class="kh-count">${data.categories.length} ${escapeHtml(tr('categories').toLowerCase())}</span></header>
+        <header class="kh-section-heading"><div><h2>${escapeHtml(tr('browseCategories'))}</h2><p>${escapeHtml(tr('browseLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(data.categories.length,'categories'))}</span></header>
         <div class="kh-category-grid">${cards}</div>
       </section>
       <div class="kh-lower-grid">
@@ -388,7 +398,7 @@
     const entry=contentFor(category.id);
     const hasVisualGuides=(entry?.visualGuides||[]).length>0;
     const lexiconIcon=hasVisualGuides?'guides':'lexicon';
-    const lexiconKey=hasVisualGuides?'categoryVisualGuides':category.id==='tracking'?'trackAtlas':category.id==='knots'?'knotAtlas':'categoryLexicon';
+    const lexiconKey=hasVisualGuides?'categoryVisualGuides':category.id==='tracking'&&speciesFor(category.id).length?'trackAtlas':category.id==='knots'&&knotsFor(category.id).length?'knotAtlas':'categoryLexicon';
     const items=[['overview','dashboard','categoryOverview'],['guides','guides','categoryGuides'],['lexicon',lexiconIcon,lexiconKey],['reference','table','categoryReference'],['media','media','categoryMedia'],['sources','sources','categorySources']];
     const pages=(entry?.pages||[]).map(page=>`<button class="kh-tab kh-page-tab${active==='page-'+page.id?' active':''}" type="button" data-route="#/category/${category.id}/page-${escapeHtml(page.id)}"${active==='page-'+page.id?' aria-current="page"':''}>${icon('folder')}<span>${escapeHtml(label(page.title))}</span></button>`).join('');
     return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${category.id}/${id}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}${pages}</nav>`;
@@ -439,26 +449,23 @@
 
   function renderCategoryOverview(category){
     const entry=contentFor(category.id);
-    if(!entry){
-      const sectionCards=category.sections.map(section=>`<button class="kh-section-card" type="button" data-route="#/section/${category.id}/${section.id}"><div><h3>${escapeHtml(label(section.title))}</h3><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div><footer><span>${escapeHtml(tr('subsection'))} · ${escapeHtml(tr('noEntries'))}</span>${icon('arrow','kh-arrow')}</footer></button>`).join('');
-      return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryOverview'))}</h3><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div><span class="kh-count">${category.sections.length} ${escapeHtml(tr('sections').toLowerCase())}</span></header><div class="kh-subsection-grid">${sectionCards}</div></section>`;
-    }
-    const start=guideMap.get(`${category.id}/${entry.startGuideId}`);
+    const start=entry?guideMap.get(`${category.id}/${entry.startGuideId}`):null;
     const speciesCount=speciesFor(category.id).length;
     const sectionCards=category.sections.map(section=>{
-      const sec=entry.sections?.[section.id];
+      const sec=entry?.sections?.[section.id];
       const guideCount=guidesFor(category.id,section.id).length;
       const isAtlas=section.id==='species-atlas'&&speciesCount>0;
       const route=isAtlas?`#/category/${category.id}/lexicon`:`#/section/${category.id}/${section.id}`;
-      const countLabel=isAtlas?`${speciesCount} ${tr('atlasEntries')} · ${guideCount} ${guideCount===1?tr('guideSingular'):tr('guides')}`:`${guideCount} ${guideCount===1?tr('guideSingular'):tr('guides')}`;
-      return `<button class="kh-section-card is-populated" type="button" data-route="${route}"><div><h3>${escapeHtml(label(section.title))}</h3><p class="kh-section-copy">${escapeHtml(label(sec?.description)||tr('categoryReadyCopy'))}</p></div><footer><span class="kh-section-count">${escapeHtml(countLabel)}</span>${icon('arrow','kh-arrow')}</footer></button>`;
+      const countLabel=isAtlas?`${speciesCount} ${tr('atlasEntries')} · ${countOf(guideCount,'guides')}`:countOf(guideCount,'guides');
+      const description=label(sec?.description);
+      return `<button class="kh-section-card${guideCount||isAtlas?' is-populated':''}" type="button" data-route="${route}"><div><h3>${escapeHtml(label(section.title))}</h3>${description?`<p class="kh-section-copy">${escapeHtml(description)}</p>`:''}</div><footer><span class="kh-section-count">${escapeHtml(countLabel)}</span>${icon('arrow','kh-arrow')}</footer></button>`;
     }).join('');
     return `
       <section class="kh-page-panel">
-        ${label(entry.bannerTitle)||label(entry.bannerCopy)||start?`<div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||label(category.title))}</h3><p>${escapeHtml(label(entry.bannerCopy)||'')}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${category.id}/${start.id}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>`:''}
-        <header class="kh-section-heading" style="margin-top:15px"><div><h3>${escapeHtml(tr('categoryOverview'))}</h3><p>${escapeHtml(tr('categoryReadyCopy'))}</p></div><span class="kh-count">${category.sections.length} ${escapeHtml(tr('sections').toLowerCase())}</span></header>
+        ${entry&&(label(entry.bannerTitle)||label(entry.bannerCopy)||start)?`<div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||label(category.title))}</h3><p>${escapeHtml(label(entry.bannerCopy)||'')}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${category.id}/${start.id}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>`:''}
+        <header class="kh-section-heading"${entry?' style="margin-top:15px"':''}><div><h3>${escapeHtml(tr('categoryOverview'))}</h3><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div><span class="kh-count">${escapeHtml(countOf(category.sections.length,'sections'))}</span></header>
         <div class="kh-subsection-grid">${sectionCards}</div>
-        ${label(entry.editorialNote)?`<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>`:''}
+        ${label(entry?.editorialNote)?`<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>`:''}
       </section>`;
   }
   // A guide its author still marks as a draft says so (reviewState comes from the pack's guide.json).
@@ -468,13 +475,13 @@
   function guideCard(guide){
     const category=categories.get(guide.categoryId);
     const section=sectionOf(guide.categoryId,guide.sectionId);
-    return `<button class="kh-guide-card" type="button" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta"><span>${escapeHtml(label(section?.title))}</span><span>·</span><span>${escapeHtml(label(guide.level))}</span></span>${icon('arrow','kh-arrow')}</div></button>`;
+    return `<button class="kh-guide-card" type="button" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta"><span>${escapeHtml(label(section?.title))}</span>${label(guide.level)?`<span>·</span><span>${escapeHtml(label(guide.level))}</span>`:''}</span>${icon('arrow','kh-arrow')}</div></button>`;
   }
 
   function renderCategoryGuides(category){
     const guides=guidesFor(category.id);
     if(!guides.length) return renderEmptyTab('guides',category);
-    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(contentFor(category.id)?.intro))}</p></div><span class="kh-count">${guides.length} ${escapeHtml(tr('guides').toLowerCase())}</span></header><div class="kh-guide-grid">${guides.map(guideCard).join('')}</div></section>`;
+    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(contentFor(category.id)?.intro))}</p></div><span class="kh-count">${escapeHtml(countOf(guides.length,'guides'))}</span></header><div class="kh-guide-grid">${guides.map(guideCard).join('')}</div></section>`;
   }
 
   function trackText(en,de){return currentLang==='de'?de:en;}
@@ -549,7 +556,7 @@
     const termLead=label(entry?.lexiconLead)||(category.id==='tracking'?tr('trackingTermsLead'):tr('categoryReadyCopy'));
     const terminology=terms.length?`
       ${(trackAtlas||knotAtlas)?'<div class="kh-atlas-divider"></div>':''}
-      <header class="kh-section-heading"><div><h3>${escapeHtml(termTitle)}</h3><p>${escapeHtml(termLead)}</p></div><span class="kh-count">${terms.length} ${escapeHtml(tr('terms').toLowerCase())}</span></header>
+      <header class="kh-section-heading"><div><h3>${escapeHtml(termTitle)}</h3><p>${escapeHtml(termLead)}</p></div><span class="kh-count">${escapeHtml(countOf(terms.length,'terms'))}</span></header>
       <div class="kh-lexicon-content-grid">${terms.map(term=>`<article class="kh-term-card" id="term-${escapeHtml(term.id)}"><h3>${escapeHtml(label(term.title))}</h3><p>${escapeHtml(label(term.definition))}</p><code>${escapeHtml(term.id)}</code></article>`).join('')}</div>`:'';
     return `<section class="kh-page-panel">${trackAtlas}${knotAtlas}${terminology}<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div></section>`;
   }
@@ -773,7 +780,7 @@
     const refs=referencesFor(category.id);
     if(!refs.length) return renderReferenceTab(category);
     const entry=contentFor(category.id);
-    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryReference'))}</h3><p>${escapeHtml(label(entry?.referenceLead)||tr('referenceLead'))}</p></div><span class="kh-count">${refs.length} ${escapeHtml(tr('references').toLowerCase())}</span></header><div class="kh-reference-stack">${refs.map(renderReferenceBlock).join('')}</div></section>`;
+    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryReference'))}</h3><p>${escapeHtml(label(entry?.referenceLead)||tr('referenceLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(refs.length,'references'))}</span></header><div class="kh-reference-stack">${refs.map(renderReferenceBlock).join('')}</div></section>`;
   }
 
   function sourceViewerHref(source,page){
@@ -810,44 +817,41 @@
     if(!list.length&&!checks.length) return renderEmptyTab('sources',category);
     const localMarkup=list.length?`<header class="kh-section-heading"><div><h3>${escapeHtml(tr('localDocuments'))}</h3><p>${escapeHtml(label(entry?.sourceLead)||tr('sourcePageLead'))}</p></div><span class="kh-count">${list.length}</span></header><div class="kh-reference-stack">${list.map(sourceCard).join('')}</div>`:'';
     const checksMarkup=checks.length?`<div class="kh-source-divider"></div><header class="kh-section-heading"><div><h3>${escapeHtml(tr('officialChecks'))}</h3><p>${escapeHtml(tr('officialChecksLead'))}</p></div><span class="kh-count">${checks.length}</span></header><div class="kh-verification-list">${checks.map(source=>verificationSourceCard(source)).join('')}</div>`:'';
-    return `<section class="kh-page-panel">${localMarkup}${checksMarkup}<div class="kh-info-panel" style="margin-top:10px"><h3>${escapeHtml(tr('sourceFolderReady'))}</h3><p>${escapeHtml(label(entry?.sourceFolderCopy)||tr('sourceFolderReadyCopy'))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></div></section>`;
+    return `<section class="kh-page-panel">${localMarkup}${checksMarkup}</section>`;
   }
 
   function emptyState(iconName,title,copy,code=''){return `<div class="kh-empty-state"><div class="kh-empty-state-inner"><span class="kh-empty-icon">${icon(iconName)}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(copy)}</p>${code?`<code>${escapeHtml(code)}</code>`:''}</div></div>`;}
   function filterBar(){return `<div class="kh-filter-bar"><label class="kh-filter-field" data-cd-ui-search-shell>${icon('search')}<input type="search" disabled placeholder="${escapeHtml(tr('filterSearch'))}" aria-label="${escapeHtml(tr('filterSearch'))}"/></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterCategory'))}"><option>${escapeHtml(tr('allCategories'))}</option></select></label><label class="kh-filter-field"><select disabled aria-label="${escapeHtml(tr('filterLanguage'))}"><option>${escapeHtml(tr('allLanguages'))}</option></select></label></div>`;}
   function renderEmptyTab(type,category){
-    if(type==='guides') return `<section class="kh-page-panel">${filterBar()}${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
-    if(type==='lexicon') return `<section class="kh-page-panel">${filterBar()}${emptyState('lexicon',tr('noLexiconTitle'),tr('noLexiconCopy'))}</section>`;
-    return `<section class="kh-page-panel">${filterBar()}${emptyState('folder',tr('noSourcesTitle'),tr('noSourcesCopy'),slugPath(category))}</section>`;
+    if(type==='guides') return `<section class="kh-page-panel">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
+    if(type==='lexicon') return `<section class="kh-page-panel">${emptyState('lexicon',tr('noLexiconTitle'),tr('noLexiconCopy'))}</section>`;
+    return `<section class="kh-page-panel">${emptyState('sources',tr('noSourcesTitle'),tr('noSourcesCopy'))}</section>`;
   }
   function tableShell(){return `<div class="kh-table-shell"><div class="kh-table-head"><span>${escapeHtml(tr('name'))}</span><span>${escapeHtml(tr('type'))}</span><span>${escapeHtml(tr('status'))}</span></div>${Array.from({length:5},()=>`<div class="kh-table-row"><span class="kh-table-placeholder"></span><span class="kh-table-placeholder short"></span><span class="kh-table-placeholder short"></span></div>`).join('')}</div>`;}
-  function renderReferenceTab(category){return `<section class="kh-page-panel"><div class="kh-reference-shell">${tableShell()}<aside class="kh-info-panel"><h3>${escapeHtml(tr('noReferenceTitle'))}</h3><p>${escapeHtml(tr('noReferenceCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>0</strong></div><div><span>${escapeHtml(tr('sourceCount'))}</span><strong>0</strong></div><div><span>${escapeHtml(tr('folder'))}</span><strong>${escapeHtml(category.id)}</strong></div></div></aside></div></section>`;}
+  function renderReferenceTab(category){return `<section class="kh-page-panel">${emptyState('table',tr('noReferenceTitle'),tr('noReferenceCopy'))}</section>`;}
   function globalHead(iconName,title,lead){return `<header class="kh-global-page-head"><div><p class="kh-kicker">${escapeHtml(tr('structure'))}</p><h2>${escapeHtml(title)}</h2><p>${escapeHtml(lead)}</p></div><span class="kh-icon-wrap">${icon(iconName)}</span></header>`;}
 
   function renderGuides(){
     setContext(tr('allGuides'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('allGuides'));
-    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><p>${escapeHtml(tr('guidePageLead'))}</p></div><span class="kh-count">${allGuides.length} ${escapeHtml(tr('guides').toLowerCase())}</span></header>${allGuides.length?`<div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
+    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><p>${escapeHtml(tr('guidePageLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(allGuides.length,'guides'))}</span></header>${allGuides.length?`<div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
   }
 
   function renderLexicons(){
     setContext(tr('lexicons'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('lexicons'));
-    const items=[['food','food','lexiconFood'],['gardening','gardening','lexiconGardening'],['tracking','tracking','lexiconTracks'],['knots','knot','lexiconKnots'],['water','water','lexiconWater'],['plants','plant','lexiconPlants'],['mushrooms','mushroom','lexiconMushrooms'],['measurement','measurement','lexiconMeasures']];
-    const cards=items.map(([categoryId,iconName,key])=>{
-      const entry=contentFor(categoryId);
-      const visualCount=(entry?.visualGuides||[]).length;
-      const count=visualCount+termsFor(categoryId).length+speciesFor(categoryId).length+knotsFor(categoryId).length;
-      const copy=count?(label(entry?.lexiconLead)||tr('categoryReadyCopy')):tr('noLexiconCopy');
-      const unit=visualCount&&(categoryId==='food'||categoryId==='gardening'||categoryId==='navigation')?tr('visualGuideCount'):tr('entries');
-      return `<article class="kh-lexicon-card" data-route="#/category/${categoryId}/lexicon" tabindex="0" role="link"><span class="kh-icon-wrap">${icon(iconName)}</span><div><h3>${escapeHtml(tr(key))}</h3><p>${escapeHtml(copy)}</p><small>${count} ${escapeHtml(unit)}</small></div></article>`;
+    const cards=data.categories.map(category=>{
+      const entry=contentFor(category.id);
+      const n=(entry?.visualGuides||[]).length+termsFor(category.id).length+speciesFor(category.id).length+knotsFor(category.id).length;
+      if(!n)return'';
+      return `<article class="kh-lexicon-card" data-route="#/category/${category.id}/lexicon" tabindex="0" role="link"><span class="kh-icon-wrap">${icon(category.icon||'lexicon')}</span><div><h3>${escapeHtml(label(category.title))}</h3><p>${escapeHtml(label(entry?.lexiconLead)||tr('lexiconCardCopy'))}</p><small>${escapeHtml(countOf(n,'entries'))}</small></div></article>`;
     }).join('');
-    content.innerHTML=`${globalHead('lexicon',tr('lexiconPageTitle'),tr('lexiconPageLead'))}<section class="kh-page-panel"><div class="kh-lexicon-grid">${cards}</div></section>`;
+    content.innerHTML=`${globalHead('lexicon',tr('lexiconPageTitle'),tr('lexiconPageLead'))}<section class="kh-page-panel">${cards?`<div class="kh-lexicon-grid">${cards}</div>`:emptyState('lexicon',tr('noLexiconTitle'),tr('noLexiconCopy'))}</section>`;
   }
 
   function renderSources(){
     setContext(tr('sourceLibrary'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('sourceLibrary'));
     const local=[...sources.values()];
     const checks=[...verificationSources.values()];
-    content.innerHTML=`${globalHead('sources',tr('sourcePageTitle'),tr('sourcePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('localDocuments'))}</h3><p>${escapeHtml(tr('sourcePageLead'))}</p></div><span class="kh-count">${local.length}</span></header><div class="kh-reference-stack">${local.map(sourceCard).join('')}</div>${checks.length?`<div class="kh-source-divider"></div><header class="kh-section-heading"><div><h3>${escapeHtml(tr('officialChecks'))}</h3><p>${escapeHtml(tr('officialChecksLead'))}</p></div><span class="kh-count">${checks.length}</span></header><div class="kh-verification-list">${checks.map(source=>verificationSourceCard(source)).join('')}</div>`:''}<div class="kh-info-panel" style="margin-top:10px"><h3>${escapeHtml(tr('sourceFolderReady'))}</h3><p>${escapeHtml(tr('sourceFolderReadyCopy'))}</p><code class="kh-source-path">/data/knowledge/pdfs/</code></div></section>`;
+    content.innerHTML=`${globalHead('sources',tr('sourcePageTitle'),tr('sourcePageLead'))}<section class="kh-page-panel">${!local.length&&!checks.length?emptyState('sources',tr('noSourcesTitle'),tr('noSourcesAllCopy')):''}${local.length?`<header class="kh-section-heading"><div><h3>${escapeHtml(tr('localDocuments'))}</h3></div><span class="kh-count">${local.length}</span></header><div class="kh-reference-stack">${local.map(sourceCard).join('')}</div>`:''}${checks.length?`<div class="kh-source-divider"></div><header class="kh-section-heading"><div><h3>${escapeHtml(tr('officialChecks'))}</h3><p>${escapeHtml(tr('officialChecksLead'))}</p></div><span class="kh-count">${checks.length}</span></header><div class="kh-verification-list">${checks.map(source=>verificationSourceCard(source)).join('')}</div>`:''}</section>`;
   }
 
   function sectionBackButton(category){
@@ -865,7 +869,7 @@
     setContext(label(section.title),[{label:tr('breadcrumbHome'),route:'#/dashboard'},{label:label(group.title),route:`#/group/${group.id}`},{label:label(category.title),route:`#/category/${category.id}/overview`}]);
     setTitle(label(section.title));
     if(!entry||!secEntry){
-      content.innerHTML=`${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div></div><div class="kh-page-stats">${pageStat('0',tr('guides'))}${pageStat('0',tr('categoryReference'))}${pageStat('0',tr('sources'))}</div></section><div class="kh-section-page-grid"><section class="kh-page-panel" style="margin-top:0">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section><aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('contentStatusCopy'))}</p></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(tr('sourceCoverageCopy'))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></section></aside></div>`;
+      content.innerHTML=`${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2></div></div><div class="kh-page-stats">${pageStat('0',tr('guides'))}${pageStat('0',tr('categoryReference'))}${pageStat('0',tr('sources'))}</div></section><div class="kh-section-page-grid"><section class="kh-page-panel" style="margin-top:0">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section><aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('contentStatusCopy'))}</p></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(tr('sourceCoverageCopy'))}</p></section></aside></div>`;
       return;
     }
     const refsMarkup=refs.length?`<div class="kh-reference-stack" style="margin-top:10px">${refs.map(renderReferenceBlock).join('')}</div>`:'';
@@ -874,7 +878,7 @@
       ${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(label(secEntry.description))}</p></div></div><div class="kh-page-stats">${pageStat(String(guides.length),tr('guides'))}${pageStat(String(refs.length),tr('references'))}${pageStat(String(sourceList.length),tr('sources'))}</div></section>
       <div class="kh-section-page-grid">
         <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(secEntry.description))}</p></div></header>${guides.length?`<div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
-        <aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('categoryReadyCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('guideCount'))}</span><strong>${guides.length}</strong></div><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>${refs.length}</strong></div></div></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(label(sourceList[0]?.limits||''))}</p><code class="kh-source-path">${escapeHtml(slugPath(category))}</code></section></aside>
+        <aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr(guides.length?'categoryReadyCopy':'contentStatusCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('guideCount'))}</span><strong>${guides.length}</strong></div><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>${refs.length}</strong></div></div></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(label(sourceList[0]?.limits||'')||(sourceList.length?'':tr('sourceCoverageCopy')))}</p></section></aside>
       </div>`;
   }
 
@@ -999,7 +1003,7 @@
     setContext(label(group.title),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);
     setTitle(label(group.title));
     const cards=group.categories.map(categoryCard).join('');
-    content.innerHTML=`${globalHead('dashboard',label(group.title),tr('groupLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('groupOverview'))}</h3><p>${escapeHtml(tr('groupLead'))}</p></div><span class="kh-count">${group.categories.length} ${escapeHtml(tr('categories').toLowerCase())}</span></header><div class="kh-category-grid">${cards}</div></section>`;
+    content.innerHTML=`${globalHead('dashboard',label(group.title),tr('groupLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('groupOverview'))}</h3><p>${escapeHtml(tr('groupLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(group.categories.length,'categories'))}</span></header><div class="kh-category-grid">${cards}</div></section>`;
   }
 
   function speciesFact(labelText,value){return `<div class="kh-species-fact"><span>${escapeHtml(labelText)}</span><strong>${escapeHtml(value)}</strong></div>`;}

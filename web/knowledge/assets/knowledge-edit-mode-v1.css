@@ -93,7 +93,12 @@ html.kem-saving { cursor: progress; }
 .kem-toast[data-bad] { border-color: var(--kem-bad); }
 @media (max-width: 640px) {
   .kem-bar { left: 6px; right: 6px; bottom: 6px; }
-  .kem-bar-text span { display: none; }
+  /* Phones: only the hint and the language note go; the save status and the draft / ready switch stay. */
+  .kem-bar-text > span, .kem-bar-text > small { display: none; }
+  .kem-bar { padding: 8px 10px; gap: 8px; }
+  .kem-bar-buttons { gap: 6px; }
+  :is(html#case-root#case-root#case-root, html) body .kem-bar-buttons > .cf-btn.cf-btn {
+    min-height: 36px !important; height: 36px !important; padding: 0 10px !important; font-size: 13px !important; }
 }
 
 /* The Edit button says what it does */
