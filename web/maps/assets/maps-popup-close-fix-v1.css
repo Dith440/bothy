@@ -1,25 +1,102 @@
-/* Bothy Maps popup close-button fix v1.0.0
- *
- * MapLibre creates a real multiplication-sign character (×) inside
- * .maplibregl-popup-close-button.
- *
- * Bothy's shared core CSS also adds another × through ::before and
- * hides/restyles the original text. This Maps-only override keeps the
- * native MapLibre character and disables generated pseudo-element glyphs.
- */
-
-html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button {
-  color: var(--cd-ui-text, var(--cf-text, #e5fff6)) !important;
-  font-family: var(--cd-ui-font, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif) !important;
-  font-size: 20px !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
-  text-indent: 0 !important;
-  letter-spacing: 0 !important;
+/* MapLibre feature and waypoint cards use the same surfaces as Bothy's dialogs. */
+#case-root #map .maplibregl-popup {
+  --map-popup-surface: var(--rf-raised, var(--case-panel, #1d2629));
+  --map-popup-text: var(--rf-text, var(--cf-text, #eef3f1));
+  --map-popup-muted: var(--rf-muted, var(--cf-muted, #a7b5b6));
+  --map-popup-line: var(--rf-line-strong, var(--cd-ui-line, #354348));
+  --map-popup-hover: var(--rf-hover, var(--cd-ui-panel-2, #263136));
+  --map-popup-accent: var(--rf-accent, var(--cf-accent, #8ed8ba));
 }
 
-html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button::before,
-html[data-cd-ui="v2"] body.map-page .maplibregl-popup-close-button::after {
+#case-root[data-cd-customized="1"] #map .maplibregl-popup {
+  --map-popup-surface: var(--cdts-panel, var(--cf-panel));
+  --map-popup-text: var(--cf-text);
+  --map-popup-muted: var(--cf-muted);
+  --map-popup-line: var(--cdts-line, var(--cd-ui-line));
+  --map-popup-hover: var(--cdts-accent-hover, var(--cd-ui-panel-2));
+  --map-popup-accent: var(--cf-accent);
+}
+
+#case-root #map .maplibregl-popup-content {
+  min-width: 156px !important;
+  padding: 12px 50px 12px 14px !important;
+  border: 1px solid var(--map-popup-line) !important;
+  border-radius: var(--ds-r-md, 12px) !important;
+  background: var(--map-popup-surface) !important;
+  color: var(--map-popup-text) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .32) !important;
+  font: 14px/1.4 var(--cd-ui-font, system-ui, sans-serif) !important;
+  overflow-wrap: anywhere;
+}
+
+#case-root #map .popup-title {
+  margin: 0 !important;
+  font-weight: 700;
+}
+
+#case-root #map .popup-sub {
+  margin-top: 3px;
+  color: var(--map-popup-muted);
+  font-size: .84rem;
+}
+
+#case-root #map .popup-tag {
+  margin-top: 6px;
+  padding: 2px 7px;
+  border-color: var(--map-popup-line) !important;
+  background: transparent !important;
+  color: var(--map-popup-muted) !important;
+  font-weight: 600;
+}
+
+#case-root #map :is(.maplibregl-popup-anchor-top, .maplibregl-popup-anchor-top-left, .maplibregl-popup-anchor-top-right) .maplibregl-popup-tip { border-bottom-color: var(--map-popup-surface) !important; }
+#case-root #map :is(.maplibregl-popup-anchor-bottom, .maplibregl-popup-anchor-bottom-left, .maplibregl-popup-anchor-bottom-right) .maplibregl-popup-tip { border-top-color: var(--map-popup-surface) !important; }
+#case-root #map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--map-popup-surface) !important; }
+#case-root #map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--map-popup-surface) !important; }
+
+#case-root #map button.maplibregl-popup-close-button {
+  --ds-h: 32px;
+  position: absolute !important;
+  inset: 8px 8px auto auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--map-popup-line) !important;
+  border-radius: var(--ds-r-sm, 8px) !important;
+  background: transparent !important;
+  color: var(--map-popup-text) !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transform: none !important;
+}
+
+#case-root #map button.maplibregl-popup-close-button:hover {
+  background: var(--map-popup-hover) !important;
+}
+
+#case-root #map button.maplibregl-popup-close-button:focus-visible {
+  outline: 2px solid var(--map-popup-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Replace both the native glyph and the shared synthetic close glyph. */
+#case-root #map button.maplibregl-popup-close-button::before {
   content: none !important;
   display: none !important;
+}
+
+#case-root #map button.maplibregl-popup-close-button::after {
+  content: "" !important;
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 4 8 8m0-8-8 8' fill='none' stroke='black' stroke-linecap='round' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
 }

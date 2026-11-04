@@ -251,6 +251,10 @@ class Route:
 
 
 ROUTES: dict[str, Route] = {
+    "/api/maps/estimate": Route("POST", "http://127.0.0.1:8103/api/estimate", require_object, "maps", 8, 12),
+    "/api/maps/download": Route("POST", "http://127.0.0.1:8103/api/download", require_object, "maps", 8, 12),
+    "/api/maps/cancel": Route("POST", "http://127.0.0.1:8103/api/cancel", require_object, "maps", 8, 12),
+    "/api/maps/remove": Route("POST", "http://127.0.0.1:8103/api/remove", require_object, "maps", 8, 12),
     "/api/mesh/send": Route("POST", "http://127.0.0.1:8093/api/send", mesh_send, "mesh_bridge", 20, 10),
     "/api/mesh/reconnect": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),
     "/api/mesh-settings/status": Route("GET", "http://127.0.0.1:8096/api/status", empty_body, "mesh_settings", 8, 60),
@@ -394,10 +398,12 @@ class Handler(BaseHTTPRequestHandler):
     def forward(self, route: Route, body: dict[str, Any]) -> None:
         assert route.upstream is not None
         data = None if route.method == "GET" else json.dumps(body, separators=(",", ":")).encode("utf-8")
-        headers = {
-            "Accept": "application/json",
-            "X-Bothy-Gateway": UPSTREAM_SECRETS.get(route.secret_name),
-        }
+        try:
+            token = UPSTREAM_SECRETS.get(route.secret_name)
+        except KeyError:
+            self.end_json({"ok": False, "error": "The service is not configured. Run the Bothy installer again."}, 503)
+            return
+        headers = {"Accept": "application/json", "X-Bothy-Gateway": token}
         if data is not None:
             headers["Content-Type"] = "application/json"
         request = urllib.request.Request(route.upstream, data=data, headers=headers, method=route.method)

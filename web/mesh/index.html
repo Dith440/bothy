@@ -20,10 +20,10 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
 <!-- BOTHY_TOPBOXES_COMPACT_V1_LINK -->
 <!-- BOTHY_MESH_SETTINGS_POPUP_V8 -->
-<link href="/mesh/assets/mesh-settings-popup-v8.css?v=fe509563f8" rel="stylesheet"/>
+<link href="/mesh/assets/mesh-settings-popup-v8.css?v=f6829bc183" rel="stylesheet"/>
 <!-- BOTHY_MESH_BUTTON_HOVER_V1 -->
 <link href="/mesh/assets/mesh-button-hover-v1.css?v=7cb046b210" rel="stylesheet"/>
-<link href="/mesh/assets/mesh-reliability-v5a.css?v=5729ddb4e7" rel="stylesheet"/>
+<link href="/mesh/assets/mesh-reliability-v5a.css?v=c191cbcec7" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
 <!-- BOTHY_CUSTOMIZATION_V1_STYLE -->
@@ -175,9 +175,9 @@
 </section>
 </main>
 <div class="mesh-pref-modal" id="meshPrefModal" hidden>
-<div class="mesh-pref-dialog" role="dialog" aria-modal="true" aria-labelledby="meshPrefTitle">
-<div class="mesh-pref-head"><div><p class="cf-kicker">Local browser data</p><h2 id="meshPrefTitle">Mesh preferences</h2></div><button class="cf-btn" id="meshPrefClose" type="button" data-polish-ui-en="Close" data-polish-ui-de="Schließen" data-polish-ui-source="Close">Close</button></div>
-<p class="mesh-pref-help">Aliases and display preferences are stored only in this browser profile. Radio configuration is not included.</p>
+<div class="mesh-pref-dialog" role="dialog" aria-modal="true" aria-labelledby="meshPrefTitle" aria-describedby="meshPrefDescription">
+<div class="mesh-pref-head"><h2 id="meshPrefTitle">Mesh preferences</h2><button class="cf-btn" id="meshPrefClose" type="button" data-polish-ui-en="Close" data-polish-ui-de="Schließen" data-polish-ui-source="Close">Close</button></div>
+<p class="mesh-pref-description" id="meshPrefDescription">These preferences and aliases stay in this browser. Radio settings are separate.</p>
 <div class="mesh-pref-grid">
 <section class="mesh-pref-card"><h3>Display</h3><label class="mesh-pref-check"><input id="meshPrefSystem" type="checkbox"> Show system packets by default</label><label>Default channel <input id="meshPrefChannel" min="0" max="7" type="number" value="0"></label><div class="mesh-pref-actions"><button class="cf-btn primary" id="meshPrefSave" type="button">Save preferences</button></div></section>
 <section class="mesh-pref-card"><h3>Node aliases</h3><div id="meshAliasList" class="mesh-alias-list"></div><div class="mesh-pref-actions"><button class="cf-btn" id="meshAliasClear" type="button">Clear aliases</button></div></section>
@@ -188,7 +188,7 @@
 <script src="/assets/bothy-core/protected-api-v1.js?v=5496011efa" defer></script>
 <script src="/mesh/assets/mesh-reliability-v5a.js?v=c2525d0875" defer></script>
 <!-- BOTHY_MESH_GRID_ALIGN_V5_INSTALLED -->
-<script defer="" src="/mesh/assets/mesh-settings-popup-v8.js?v=18a9805582"></script>
+<script defer="" src="/mesh/assets/mesh-settings-popup-v8.js?v=48f481bf27"></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->

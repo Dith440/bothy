@@ -69,6 +69,8 @@ services/knowledge-editor/systemd/bothy-knowledge-media-restart.path	/etc/system
 services/knowledge-editor/systemd/bothy-knowledge-media-restart.service	/etc/systemd/system/bothy-knowledge-media-restart.service	644	root:root	-
 services/knowledge-editor/systemd/bothy-knowledge-downloader-install.path	/etc/systemd/system/bothy-knowledge-downloader-install.path	644	root:root	-
 services/knowledge-editor/systemd/bothy-knowledge-downloader-install.service	/etc/systemd/system/bothy-knowledge-downloader-install.service	644	root:root	-
+services/maps/bothy_maps.py	/usr/local/lib/bothy/bothy_maps.py	644	root:root	-
+services/maps/systemd/bothy-maps.service	/etc/systemd/system/bothy-maps.service	644	root:root	-
 services/knowledge-media/bin/bothy-youtube-cookies	/usr/local/bin/bothy-youtube-cookies	755	root:root	/usr/local/bin/cyberdeck-youtube-cookies
 services/knowledge-media/config/bothy-knowledge-media	/etc/default/bothy-knowledge-media	644	root:root	/etc/default/cyberdeck-knowledge-media
 services/knowledge-media/install-downloader.sh	/usr/local/lib/bothy-knowledge-media/install-downloader.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/install-downloader.sh
@@ -399,6 +401,8 @@ web/knowledge/edit/assets/knowledge-editor-v2.js	/var/www/html/knowledge/edit/as
 web/knowledge/viewer.html	/var/www/html/knowledge/viewer.html	644	root:root	/var/www/html/knowledge/viewer.html
 web/manifest.webmanifest	/var/www/html/manifest.webmanifest	644	root:root	/var/www/html/manifest.webmanifest
 web/maps/assets/maps-field-v1.css	/var/www/html/maps/assets/maps-field-v1.css	644	root:root	/var/www/html/maps/assets/maps-field-v1.css
+web/maps/assets/maps-library-v1.css	/var/www/html/maps/assets/maps-library-v1.css	644	root:root	-
+web/maps/assets/maps-library-v1.js	/var/www/html/maps/assets/maps-library-v1.js	644	root:root	-
 web/maps/assets/maps-field-v1.js	/var/www/html/maps/assets/maps-field-v1.js	644	root:root	/var/www/html/maps/assets/maps-field-v1.js
 web/maps/assets/maps-popup-close-fix-v1.css	/var/www/html/maps/assets/maps-popup-close-fix-v1.css	644	root:root	/var/www/html/maps/assets/maps-popup-close-fix-v1.css
 web/maps/assets/maps-viewer-v2.css	/var/www/html/maps/assets/maps-viewer-v2.css	644	root:root	/var/www/html/maps/assets/maps-viewer-v2.css

@@ -44,12 +44,13 @@
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
-<link rel="stylesheet" href="/maps/assets/maps-popup-close-fix-v1.css?v=d987d2164c" data-cd-maps-popup-close-fix="1.0.0">
+<link rel="stylesheet" href="/maps/assets/maps-popup-close-fix-v1.css?v=1ce15e281210" data-cd-maps-popup-close-fix="1.0.0">
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=b9b999d8e8" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/maps/assets/maps-library-v1.css?v=1">
 </head>
 <body class="bothy-final map-page" data-page="maps">
 <!-- BOTHY_RELEASE3B_MAPS_FIELD_TOOLS_V1 -->
@@ -108,23 +109,68 @@
 <div class="cdh-map-primary"><div class="control-title">Offline Map <span class="map-data-status" data-level="checking" id="mapDataStatus">Checking map…</span></div><input autocomplete="off" class="search" id="searchInput" placeholder="Search visible area / loaded places" title="Searches only map features currently loaded in the visible area" type="search"/><button class="primary" data-cd-icon="search" id="searchBtn" type="button" data-polish-ui-en="Search" data-polish-ui-de="Suchen" data-polish-ui-source="Search">Search</button></div><div class="cdh-map-secondary"><select id="langSelect" title="Label language">
 <option value="local">Local</option>
 <option value="de">Deutsch</option>
-<option value="en">English</option>
+<option value="en" selected>English</option>
 </select><select id="themeSelect" title="Map style">
 <option value="dark">Dark</option>
 <option value="light">Light</option>
 </select><select id="iconSelect" title="POI icons">
 <option value="normal">Icons normal</option>
 <option value="more">Icons more</option>
-<option value="max">Icons max</option>
-</select><button data-cd-icon="map" id="fitBtn" type="button">Fit</button><button id="waypointBtn" type="button">Waypoints · 0</button><button data-cd-icon="info" id="infoBtn" type="button">Info</button></div></section>
+<option value="max" selected>Icons max</option>
+</select><button data-cd-icon="map" id="fitBtn" type="button">Fit</button><button id="waypointBtn" type="button">Waypoints · 0</button><button data-cd-icon="map" id="mapLibraryBtn" data-map-library-open aria-haspopup="dialog" type="button">Offline maps</button><button data-cd-icon="info" id="infoBtn" type="button">Info</button></div></section>
 <main class="map-stage">
 <div id="map"></div>
 <div class="message" id="message"></div>
 <div class="search-results" id="searchResults"></div>
 </main>
 </div>
+<dialog id="mapLibrary" class="map-library" aria-labelledby="mapLibraryTitle">
+  <header class="map-library-header">
+    <div>
+      <h2 id="mapLibraryTitle" data-map-copy="title">Offline maps</h2>
+      <p data-map-copy="intro">Download maps to Bothy and open them without internet.</p>
+    </div>
+    <button type="button" class="map-library-close" data-cd-icon="close" data-cd-icon-only="1" data-map-copy-label="close" aria-label="Close" autofocus></button>
+  </header>
+  <div class="map-library-content">
+    <section aria-labelledby="mapLibrarySaved">
+      <div class="map-library-section-head">
+        <h3 id="mapLibrarySaved" data-map-copy="saved">On this device</h3>
+        <span id="mapLibraryStorage" class="map-library-muted"></span>
+      </div>
+      <ul id="mapLibraryFiles" class="map-library-files"></ul>
+      <p id="mapLibraryEmpty" class="map-library-empty" data-map-copy="loading">Checking installed maps…</p>
+      <div id="mapLibraryRemove" class="map-library-notice" hidden>
+        <p id="mapLibraryRemoveText"></p>
+        <div class="map-library-actions">
+          <button type="button" id="mapLibraryKeep" data-map-copy="keep">Keep map</button>
+          <button type="button" id="mapLibraryDelete" data-map-copy="remove">Remove</button>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="mapLibraryDownload">
+      <h3 id="mapLibraryDownload" data-map-copy="downloadTitle">Download a map</h3>
+      <form id="mapLibraryForm">
+        <label><span data-map-copy="region">Region</span><select id="mapLibraryRegion" required></select></label>
+        <label><span data-map-copy="detail">Detail</span><select id="mapLibraryZoom" required></select></label>
+        <button type="submit" class="primary" id="mapLibraryStart" data-map-copy="checkSize" disabled>Check size</button>
+      </form>
+      <p class="map-library-muted" data-map-copy="hint">Map extracts cover a rectangle, including nearby areas. Internet is needed to check sizes and download.</p>
+      <div id="mapLibraryJob" class="map-library-notice" hidden>
+        <p id="mapLibraryJobStatus" role="status"></p>
+        <progress id="mapLibraryProgress" max="100" aria-label="Download progress" data-map-copy-label="progress" hidden></progress>
+        <button type="button" id="mapLibraryCancel" data-map-copy="cancel" hidden>Cancel download</button>
+      </div>
+      <p id="mapLibraryFeedback" role="status" class="map-library-notice" hidden></p>
+      <a href="/settings/" id="mapLibraryUnlock" data-map-copy="unlock" hidden>Unlock in Settings</a>
+      <button type="button" id="mapLibraryRetry" data-map-copy="retry" hidden>Try again</button>
+    </section>
+  </div>
+</dialog>
+<script src="/assets/bothy-core/protected-api-v1.js" defer></script>
+<script src="/maps/assets/maps-library-v1.js?v=55f7d97f71b4" defer></script>
 <script src="/maps/assets/maps-field-v1.js?v=20eab91fcb" defer></script>
-<script src="/maps/assets/maps-viewer-v2.js?v=23ca7907a3" defer></script>
+<script src="/maps/assets/maps-viewer-v2.js?v=5a1762bb1b9b" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->

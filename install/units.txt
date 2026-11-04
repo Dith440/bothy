@@ -8,6 +8,7 @@ bothy-ask.service
 bothy-gaming.service
 bothy-kiwix.service
 bothy-knowledge-editor.service
+bothy-maps.service
 bothy-knowledge-media.service
 bothy-maintainability.service
 bothy-media-api.service

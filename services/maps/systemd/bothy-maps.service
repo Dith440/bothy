@@ -1,0 +1,19 @@
+[Unit]
+Description=Bothy offline map manager
+After=network.target
+
+[Service]
+User=@BOTHY_USER@
+Group=@BOTHY_USER@
+EnvironmentFile=/etc/bothy-api-gateway/maps.env
+Environment=PYTHONPATH=/usr/local/lib/bothy GOMAXPROCS=2 GOMEMLIMIT=360MiB
+CacheDirectory=bothy-maps
+MemoryMax=640M
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy/bothy_maps.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

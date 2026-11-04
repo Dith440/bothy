@@ -373,21 +373,26 @@ def cmd_refresh(args):
 
 # Maps --------------------------------------------------------------------------------------------------------
 
-def pmtiles_cli():
-    found = shutil.which("pmtiles")
-    if found:
-        return found
+def pmtiles_cli(destination=None):
+    if destination is None:
+        found = shutil.which("pmtiles")
+        if found:
+            return found
+    elif os.path.isfile(destination) and os.access(destination, os.X_OK):
+        return str(destination)
     version, (url, sha) = pinned(PMTILES, "The pmtiles tool")
     print(f"Installing the pmtiles tool {version}…", flush=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    destination = destination or "/usr/local/bin/pmtiles"
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as tmp:
         archive = download(url, os.path.join(tmp, "pmtiles.tar.gz"), sha256=sha)
         with tarfile.open(archive) as t:
             member = next(m for m in t.getmembers() if os.path.basename(m.name) == "pmtiles" and m.isfile())
             member.name = "pmtiles"
             t.extract(member, tmp, filter="data")
-        shutil.move(os.path.join(tmp, "pmtiles"), "/usr/local/bin/pmtiles")
-    os.chmod("/usr/local/bin/pmtiles", 0o755)
-    return "/usr/local/bin/pmtiles"
+        executable = os.path.join(tmp, "pmtiles")
+        os.chmod(executable, 0o755)
+        os.replace(executable, destination)
+    return str(destination)
 
 
 def latest_build():

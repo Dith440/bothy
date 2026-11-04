@@ -4,10 +4,11 @@ const VERSION = 'bothy-ui-v3-map';
     const VENDOR = '/maps/assets/vendor';
 
     let map, protocol, header, metadata = {}, sourceLayers = new Set();
-    let file = new URLSearchParams(location.search).get('file') || DEFAULT_FILE;
-    let lang = localStorage.getItem('bothy.map.lang') || 'local';
+    const explicitFile = new URLSearchParams(location.search).get('file');
+    let file = explicitFile || DEFAULT_FILE;
+    let lang = interfaceLang();
     let theme = localStorage.getItem('bothy.map.theme') || 'dark';
-    let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'more';
+    let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'max';
 
     const els = {
       msg: document.getElementById('message'),
@@ -28,12 +29,16 @@ const VERSION = 'bothy-ui-v3-map';
     };
     function interfaceLang(){try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
     function applyMapCopy(){
-      const c=MAP_COPY[interfaceLang()];
+      const language = interfaceLang();
+      const c=MAP_COPY[language];
+      setLabelLanguage(language);
       const title=document.querySelector('.control-title');if(title&&title.firstChild)title.firstChild.nodeValue=c.title+' ';
       els.search.placeholder=c.search;els.search.title=c.searchTitle;els.searchBtn.textContent=c.searchButton;
       els.lang.title=c.labelLanguage;els.theme.title=c.theme;els.icons.title=c.icons;
       const options=(select,values)=>Array.from(select.options).forEach((option,index)=>{if(values[index])option.textContent=values[index];});
-      options(els.lang,[c.local,c.english,c.german]);options(els.theme,[c.dark,c.light,c.grayscale]);options(els.icons,[c.iconsNormal,c.iconsMore,c.iconsMax]);
+      const languageLabels = {local: c.local, en: c.english, de: c.german};
+      for (const option of els.lang.options) option.textContent = languageLabels[option.value];
+      options(els.theme,[c.dark,c.light,c.grayscale]);options(els.icons,[c.iconsNormal,c.iconsMore,c.iconsMax]);
       els.fit.textContent=c.fit;els.info.textContent=c.info;
       document.querySelector('[data-map-waypoint-button]')?.setAttribute('data-map-waypoint-label',c.waypoints);
       document.querySelectorAll('.cyber-select').forEach(node=>node.remove());document.querySelectorAll('select.cyber-native-select').forEach(node=>{node.dataset.enhanced='';node.classList.remove('cyber-native-select');});enhanceSelects();
@@ -96,9 +101,9 @@ const VERSION = 'bothy-ui-v3-map';
       if (lang === 'en') return p['name:en'] || p.name || p['name:de'] || p.ref || '';
       return p.name || p['name:de'] || p['name:en'] || p.ref || '';
     }
-    function featureKind(f){
+    function featureKind(f, includeLayer = true){
       const p = f.properties || {};
-      return [p.kind, p.kind_detail, p.class, f.sourceLayer || ''].filter(Boolean).join(' / ');
+      return [p.kind, p.kind_detail, p.class, includeLayer ? f.sourceLayer : ''].filter(Boolean).join(' / ');
     }
     function centerOfGeometry(g){
       if (!g) return null;
@@ -111,15 +116,22 @@ const VERSION = 'bothy-ui-v3-map';
       if (!coords.length) return null;
       return coords[Math.floor(coords.length/2)];
     }
-    function popupAt(lngLat, title, sub){
-      new maplibregl.Popup({maxWidth:'380px'}).setLngLat(lngLat).setHTML('<div class="popup-title">' + esc(title || 'Map feature') + '</div><div class="popup-sub">' + esc(sub || '') + '</div>' + (sub ? '<span class="popup-tag">' + esc(sub.split('/').pop().trim()) + '</span>' : '')).addTo(map);
+    function popupAt(lngLat, title, category){
+      const label = category === 'bus_stop' && interfaceLang() === 'de'
+        ? 'Bushaltestelle'
+        : category.replace(/_/g, ' ').replace(/^./, char => char.toUpperCase());
+      const type = label ? '<div class="popup-sub">' + esc(label) + '</div>' : '';
+      new maplibregl.Popup({maxWidth:'380px'})
+        .setLngLat(lngLat)
+        .setHTML('<div class="popup-title">' + esc(title || 'Map feature') + '</div>' + type)
+        .addTo(map);
     }
     function clickPopup(e){
       if (window.BothyMapTools && window.BothyMapTools.shouldSuppressPopup()) return;
       const features = map.queryRenderedFeatures(e.point).filter(featureName).slice(0,5);
       if (!features.length) return;
       const f = features[0];
-      popupAt(e.lngLat, featureName(f), featureKind(f));
+      popupAt(e.lngLat, featureName(f), featureKind(f, false));
     }
 
     function styleImageFallback(e){
@@ -134,20 +146,40 @@ const VERSION = 'bothy-ui-v3-map';
       }
     }
 
-    const spriteCache = { theme: null, json: null, url: null, image: null, ready: false };
-    const poiMarkers = [];
-    let markerUpdateTimer = null;
-    function removePoiMarkers(){ while (poiMarkers.length) { try { poiMarkers.pop().remove(); } catch(e) {} } }
-    async function loadSpriteSheet(){
-      if (spriteCache.ready && spriteCache.theme === theme) return spriteCache;
-      spriteCache.theme = theme; spriteCache.ready = false; spriteCache.url = VENDOR + '/basemaps-assets/sprites/v4/' + theme + '.png';
-      const res = await fetch(VENDOR + '/basemaps-assets/sprites/v4/' + theme + '.json?ts=' + Date.now(), {cache:'no-store'});
-      if (!res.ok) throw new Error('Could not load sprite JSON: ' + res.status);
-      spriteCache.json = await res.json(); spriteCache.image = new Image(); spriteCache.image.src = spriteCache.url;
-      await new Promise(resolve => { spriteCache.image.onload = resolve; spriteCache.image.onerror = resolve; }); spriteCache.ready = true; return spriteCache;
+    let spriteCache;
+    const poiMarkers = new Map();
+    let markerUpdateTimer;
+    let markerRevision = 0;
+    let markerSettings;
+    let markerZoom;
+
+    function removePoiMarkers(){
+      for (const marker of poiMarkers.values()) marker.remove();
+      poiMarkers.clear();
     }
-    function firstSprite(names){ if (!spriteCache.json) return null; for (const name of names) if (spriteCache.json[name]) return name; return null; }
-    function iconNameForFeature(f){
+
+    async function loadSpriteSheet(){
+      if (spriteCache?.theme === theme) return spriteCache.promise;
+      const base = VENDOR + '/basemaps-assets/sprites/v4/' + theme;
+      const url = base + '.png';
+      const promise = (async () => {
+        const response = await fetch(base + '.json');
+        if (!response.ok) throw new Error('Could not load sprite JSON: ' + response.status);
+        const json = await response.json();
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return {json, url, image};
+      })();
+      spriteCache = {theme, promise};
+      try {
+        return await promise;
+      } catch (error) {
+        if (spriteCache.promise === promise) spriteCache = null;
+        throw error;
+      }
+    }
+    function iconNameForFeature(f, sprites){
       const p = f.properties || {}; const k = String(p.kind || p.kind_detail || p.class || p.shop || p.amenity || p.tourism || p.leisure || '').toLowerCase();
       const c=[]; const add=(...xs)=>c.push(...xs.filter(Boolean));
       if (/restaurant|food_court/.test(k)) add('restaurant');
@@ -169,24 +201,84 @@ const VERSION = 'bothy-ui-v3-map';
       if (/park/.test(k)) add('park');
       if (/garden/.test(k)) add('garden','park');
       if (/hospital|clinic|doctor|pharmacy|dentist/.test(k)) add('hospital','pharmacy');
-      add(k,'attraction','circle'); return firstSprite(c);
+      add(k,'attraction','circle'); return c.find(name => sprites[name]);
     }
-    function makeSpriteElement(iconName, scale){
-      const meta = spriteCache.json && spriteCache.json[iconName]; if (!meta) return null;
+    function makeSpriteElement(iconName, sprites){
+      const meta = sprites.json[iconName]; if (!meta) return null;
       const el=document.createElement('div'); el.className='poi-sprite-marker'; const w=meta.width||16, h=meta.height||16;
-      el.style.width=w+'px'; el.style.height=h+'px'; el.style.backgroundImage='url("'+spriteCache.url+'")'; el.style.backgroundRepeat='no-repeat'; el.style.backgroundPosition='-'+(meta.x||0)+'px -'+(meta.y||0)+'px';
-      if (spriteCache.image && spriteCache.image.naturalWidth) el.style.backgroundSize=spriteCache.image.naturalWidth+'px '+spriteCache.image.naturalHeight+'px'; el.style.transform='scale('+scale+')'; return el;
+      // Scaling this element also scales MapLibre's translation from the map origin.
+      el.style.setProperty('scale', 'none', 'important');
+      el.style.width=w+'px'; el.style.height=h+'px'; el.style.backgroundImage='url("'+sprites.url+'")'; el.style.backgroundRepeat='no-repeat'; el.style.backgroundPosition='-'+(meta.x||0)+'px -'+(meta.y||0)+'px';
+      el.style.backgroundSize = sprites.image.naturalWidth + 'px ' + sprites.image.naturalHeight + 'px';
+      return el;
     }
     function updatePoiSpriteMarkers(){
-      clearTimeout(markerUpdateTimer); markerUpdateTimer=setTimeout(async()=>{
-        if (!map || !map.isStyleLoaded()) return; removePoiMarkers(); if (iconMode === 'normal') return; const zoom=map.getZoom(); const minZoom=iconMode==='max'?13.0:14.0; if (zoom < minZoom) return;
-        try { await loadSpriteSheet(); } catch(e) { console.warn(e); return; }
-        const maxMarkers=iconMode==='max'?260:150; const scale=iconMode==='max'?1.22:1.05; const seen=new Set(); const features=map.queryRenderedFeatures().filter(f => ['pois','poi'].includes(String(f.sourceLayer || '').toLowerCase()));
-        for (const f of features) {
-          if (poiMarkers.length >= maxMarkers) break; const name=featureName(f); if (!name) continue; const coord=centerOfGeometry(f.geometry); if (!coord || !Number.isFinite(coord[0]) || !Number.isFinite(coord[1])) continue; const iconName=iconNameForFeature(f); if (!iconName) continue;
-          const key=iconName+'|'+coord[0].toFixed(5)+'|'+coord[1].toFixed(5)+'|'+name; if (seen.has(key)) continue; seen.add(key); const el=makeSpriteElement(iconName, scale); if (!el) continue; el.title=name; el.addEventListener('click', (event)=>{ event.stopPropagation(); popupAt(coord, name, featureKind(f)); }); poiMarkers.push(new maplibregl.Marker({element:el, anchor:'center'}).setLngLat(coord).addTo(map));
+      clearTimeout(markerUpdateTimer);
+      const revision = ++markerRevision;
+      markerUpdateTimer = setTimeout(async () => {
+        if (!map || !map.isStyleLoaded() || map.isMoving()) return;
+        const settings = [theme, iconMode, lang].join('|');
+        const zoom = map.getZoom();
+        const minZoom = iconMode === 'max' ? 13 : 14;
+        if (iconMode === 'normal' || zoom < minZoom) {
+          removePoiMarkers();
+          return;
         }
-        console.log('Bothy sprite POI markers:', poiMarkers.length, 'mode:', iconMode);
+
+        let sprites;
+        try { sprites = await loadSpriteSheet(); }
+        catch (error) { console.warn(error); return; }
+        if (revision !== markerRevision || !map.isStyleLoaded() || map.isMoving() ||
+            settings !== [theme, iconMode, lang].join('|') || zoom !== map.getZoom()) return;
+
+        const level = Math.floor(zoom);
+        if (markerSettings !== settings) {
+          removePoiMarkers();
+          markerSettings = settings;
+        }
+
+        const layers = map.getStyle().layers
+          .filter(layer => ['pois', 'poi'].includes(layer['source-layer']))
+          .map(layer => layer.id);
+        const features = layers.length ? map.queryRenderedFeatures({layers}) : [];
+        const candidates = new Map();
+        for (const feature of features) {
+          const name = featureName(feature);
+          if (!name) continue;
+          const coord = centerOfGeometry(feature.geometry);
+          const icon = iconNameForFeature(feature, sprites.json);
+          if (!coord || !coord.every(Number.isFinite) || !icon) continue;
+          const locationKey = feature.id || coord.map(value => value.toFixed(5)).join(',');
+          const key = [feature.sourceLayer, icon, locationKey, name].join('|');
+          if (!candidates.has(key)) candidates.set(key, {name, coord, icon, feature});
+        }
+
+        // Keep visible markers during a pan, even if label placement briefly hides their source symbol.
+        const canvas = map.getCanvas();
+        for (const [key, marker] of poiMarkers) {
+          const {x, y} = map.project(marker.getLngLat());
+          const inView = x >= -24 && y >= -24 && x <= canvas.clientWidth + 24 && y <= canvas.clientHeight + 24;
+          if (inView && (markerZoom === level || candidates.has(key))) continue;
+          marker.remove();
+          poiMarkers.delete(key);
+        }
+        markerZoom = level;
+
+        const limit = iconMode === 'max' ? 260 : 150;
+        for (const [key, {name, coord, icon, feature}] of candidates) {
+          if (poiMarkers.size >= limit) break;
+          if (poiMarkers.has(key)) continue;
+          const element = makeSpriteElement(icon, sprites);
+          if (!element) continue;
+          const category = featureKind(feature, false);
+          element.title = name;
+          element.addEventListener('click', event => {
+            event.stopPropagation();
+            popupAt(coord, name, category);
+          });
+          const marker = new maplibregl.Marker({element, anchor:'center'}).setLngLat(coord).addTo(map);
+          poiMarkers.set(key, marker);
+        }
       }, 120);
     }
 
@@ -220,7 +312,7 @@ const VERSION = 'bothy-ui-v3-map';
         const key = name + '|' + c[0].toFixed(5) + '|' + c[1].toFixed(5);
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({name, kind:featureKind(f), coord:c});
+        out.push({name, kind:featureKind(f), category:featureKind(f, false), coord:c});
       }
       return out;
     }
@@ -233,7 +325,7 @@ const VERSION = 'bothy-ui-v3-map';
       els.results.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', () => {
         const r = matches[Number(el.dataset.i)];
         map.flyTo({center:r.coord, zoom:Math.max(map.getZoom(), 16), duration:600});
-        popupAt(r.coord, r.name, r.kind);
+        popupAt(r.coord, r.name, r.category);
         els.results.classList.remove('show');
       }));
     }
@@ -244,36 +336,32 @@ const VERSION = 'bothy-ui-v3-map';
       show('<h2>Map info</h2><pre>viewer: ' + VERSION + '\nfile: ' + esc(file) + '\nzoom: ' + esc(header?.minZoom) + ' - ' + esc(header?.maxZoom) + '\nbounds: ' + esc([header?.minLon, header?.minLat, header?.maxLon, header?.maxLat].join(',')) + '\nlayers: ' + esc(layers) + '\n' + esc(fieldInfo) + '</pre>');
     }
 
+    function setLabelLanguage(language){
+      els.lang.value = language;
+      if (lang === language) return;
+      lang = language;
+      rebuildStyle();
+    }
+
     function rebuildStyle(){
       if (!map) return;
       map.setStyle(makeStyle());
       setTimeout(applyIconMode, 500);
     }
 
-    // A fresh install has no map file yet: say where it goes instead of showing a setup error.
-    async function showNoMap(known){
-      let path = known || '';
-      if (!path) try { path = ((await (await fetch('/api/status', {cache: 'no-store'})).json()).map_data || {}).path || ''; } catch (e) {}
-      const where = path ? '<code>' + esc(path) + '</code>' : 'maps/pmtiles/basemap.pmtiles in your content folder';
-      const de = document.documentElement.lang === 'de';
-      show(de
-        ? '<h2>Noch keine Karte</h2><p>Bothy zeigt Karten aus einer PMTiles-Datei, die du selbst hinzufügst. Am einfachsten schneidest du im Terminal ein Land aus der freien Protomaps-Weltkarte aus: <code>sudo bothy content map germany</code> (alle Namen: <code>bothy content map --list</code>). Oder kopiere eine Karte nach ' + where + ' und lade die Seite neu.</p>'
-        : '<h2>No map yet</h2><p>Bothy shows maps from a PMTiles file you add yourself. The easiest way is to cut a country from the free Protomaps world map in the Terminal: <code>sudo bothy content map germany</code> (all names: <code>bothy content map --list</code>). Or copy a map to ' + where + ' and reload this page.</p>');
+    function showNoMap(){
+      show(interfaceLang() === 'de'
+        ? '<h2>Noch keine Karte geöffnet</h2><p>Wähle eine gespeicherte Karte oder lade eine Region für die Offline-Nutzung herunter.</p><button type="button" class="primary" data-map-library-open>Offline-Karten</button>'
+        : '<h2>No map open</h2><p>Choose a saved map or download a region to use offline.</p><button type="button" class="primary" data-map-library-open>Offline maps</button>');
     }
 
     async function boot(){
       show('<h2>Loading map</h2><p>Loading local PMTiles map viewer…</p>');
-      if (file === DEFAULT_FILE) {
-        // Ask the deck first, so a missing map isn't requested (and logged as an error) at all.
-        try {
-          const status = async q => (await (await fetch('/api/status' + q, {cache: 'no-store'})).json()).map_data || {};
-          let mapData = await status('');
-          // The status is cached for a few minutes; confirm with a fresh check before saying there's no map.
-          if (mapData.exists === false) mapData = await status('?fresh=1');
-          if (mapData.exists === false) { showNoMap(mapData.path); return; }
-        } catch (e) {}
-      }
       try {
+        if (!explicitFile && window.BothyMapLibrary) {
+          file = await window.BothyMapLibrary.initialFile();
+          if (!file) { showNoMap(); return; }
+        }
         if (window.BothyMapTools) await window.BothyMapTools.preflight(file);
         await loadLibraries();
         await initPmtiles();
@@ -293,19 +381,17 @@ const VERSION = 'bothy-ui-v3-map';
         map.on('style.load', () => { setTimeout(applyIconMode, 500); setTimeout(updatePoiSpriteMarkers, 900); });
         map.on('styleimagemissing', styleImageFallback);
         map.on('click', clickPopup);
-        map.on('moveend', updatePoiSpriteMarkers);
-        map.on('zoomend', updatePoiSpriteMarkers);
         map.on('idle', updatePoiSpriteMarkers);
         map.on('error', e => console.warn('MapLibre error', e?.error || e));
       } catch (err) {
-        if (/HTTP 404/.test(String(err && err.message))) { showNoMap(); return; }
+        if (/HTTP (403|404)/.test(String(err && err.message))) { showNoMap(); return; }
         show('<h2>Map setup incomplete</h2><p>' + esc(err.message || err) + '</p><pre>Check:\nls -lh /data/maps/pmtiles/basemap.pmtiles\ncurl -I http://localhost/maps/assets/vendor/maplibre-gl.js\ncurl -I http://localhost/maps/assets/vendor/basemaps.js\ncurl -I http://localhost/maps/files/pmtiles/basemap.pmtiles</pre>');
       }
     }
 
     els.searchBtn.addEventListener('click', runSearch);
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
-    els.lang.addEventListener('change', () => { lang = els.lang.value; localStorage.setItem('bothy.map.lang', lang); rebuildStyle(); });
+    els.lang.addEventListener('change', () => setLabelLanguage(els.lang.value));
     els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem('bothy.map.theme', theme); rebuildStyle(); });
     els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('bothy.map.icons', iconMode); rebuildStyle(); });
     els.fit.addEventListener('click', () => fit(true));

@@ -14,12 +14,23 @@
 .mesh-node-original{color:var(--cf-muted);font-size:.75rem;font-weight:700;margin-left:6px}
 .mesh-pref-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(0,7,9,.82);backdrop-filter:blur(7px)}
 .mesh-pref-modal[hidden]{display:none!important}
+body:has(#meshPrefModal:not([hidden])) > .cd-ui-skip-link{visibility:hidden}
 .mesh-pref-dialog{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 36px);overflow:auto;border:1px solid var(--cf-line);border-radius:24px;background:linear-gradient(180deg,rgba(9,29,33,.98),rgba(3,13,16,.99));box-shadow:0 28px 90px rgba(0,0,0,.5);padding:20px}
-.mesh-pref-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.mesh-pref-head h2{margin:2px 0 0}.mesh-pref-head .cf-kicker{margin:0}
-.mesh-pref-help{color:var(--cf-muted);margin:8px 0 14px}
+.mesh-pref-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mesh-pref-head h2{margin:0;align-self:center;min-width:0}
+.mesh-pref-description{margin:0 0 16px;color:var(--rf-muted,var(--cf-muted));font-size:.875rem;line-height:1.45}
+
+/* Keep the close button visible when the preferences scroll on a short screen. */
+html#case-root #meshPrefModal .mesh-pref-head {
+  top:calc(-1 * var(--case-dialog-pad,20px)) !important;
+  margin:calc(-1 * var(--case-dialog-pad,20px)) calc(-1 * var(--case-dialog-pad,20px)) 0;
+  padding:12px var(--case-dialog-pad,20px) 8px !important;
+  background:inherit !important;
+  flex-wrap:nowrap !important;
+}
 .mesh-pref-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
 .mesh-pref-card{border:1px solid var(--cf-line);border-radius:18px;background:rgba(4,17,20,.74);padding:15px;min-width:0}.mesh-pref-card h3{margin:0 0 10px}.mesh-pref-wide{grid-column:1/-1}
 .mesh-pref-card label{display:grid;gap:6px;color:var(--cf-muted);font-weight:850;margin:9px 0}.mesh-pref-card input[type="text"],.mesh-pref-card input[type="number"]{width:100%;border:1px solid var(--cf-line);border-radius:12px;background:#020c0f;color:var(--cf-text);padding:9px 10px;font:inherit}
 .mesh-pref-check{grid-template-columns:auto 1fr!important;align-items:center}.mesh-pref-check input{width:18px;height:18px}
 .mesh-pref-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mesh-alias-list{display:grid;gap:8px;max-height:280px;overflow:auto;padding-right:3px}.mesh-alias-row{border-bottom:1px solid rgba(104,229,197,.11);padding-bottom:8px}.mesh-alias-row span{font-size:.78rem;color:var(--cf-muted);overflow-wrap:anywhere}
-@media(max-width:900px){.mesh-pref-dialog{min-width:760px}.mesh-pref-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+@media(max-width:680px){.mesh-pref-grid{grid-template-columns:minmax(0,1fr)}}

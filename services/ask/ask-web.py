@@ -77,9 +77,6 @@ CSS = r'''/* BOTHY_CLASSIC_ASK_APP_V1 */
 label{display:block;color:var(--cf-muted);font-weight:900;margin:.35rem 0 .45rem}
 textarea{min-height:128px;width:100%;resize:vertical}
 .cf-output{background:#020c0f;border:1px solid var(--cf-line);border-radius:18px;padding:16px;overflow:auto;white-space:pre-wrap;color:var(--cf-text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-#bothy-ai-disabled-overlay{display:none}
-body.ai-disabled-active>.ask-layout{display:none!important}
-body.ai-disabled-active #bothy-ai-disabled-overlay{display:block!important}
 .bothy-ai-disabled-shell{width:min(1180px,calc(100vw - 28px));margin:14px auto 34px}
 .bothy-ai-disabled-hero{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:stretch}
 .bothy-ai-disabled-hero>div,.bothy-ai-disabled-system{border:1px solid var(--cf-line);border-radius:24px;background:rgba(8,24,28,.84);padding:26px;min-width:0}
@@ -4147,7 +4144,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=b9b999d8e8" data-cd-ui-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=9f3c0c583b" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
@@ -4229,44 +4226,71 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty">Sources will appear here after a search.</div></div></section>
 </main>
 <script src="/assets/bothy-core/protected-api-v1.js?v=5496011efa"></script>
-<script>JS_HERE</script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */
-#bothy-ai-disabled-overlay { display:none; }
-body.ai-disabled-active > main,
-body.ai-disabled-active > .ask-layout,
-body.ai-disabled-active .ask-layout { display:none !important; }
-body.ai-disabled-active #bothy-ai-disabled-overlay { display:block !important; }
-.bothy-ai-disabled-shell{width:min(1180px,calc(100vw - 28px));margin:14px auto 34px;}
-.bothy-ai-disabled-hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:center;border:1px solid var(--cf-line,#1d4a50);border-radius:28px;background:linear-gradient(135deg,rgba(13,38,43,.95),rgba(4,15,18,.97));padding:38px;box-shadow:0 24px 80px rgba(0,0,0,.34)}
-.bothy-ai-disabled-kicker{margin:0 0 12px;color:var(--cf-accent,#68e5c5);font-weight:1000;letter-spacing:.2em;text-transform:uppercase;font-size:.86rem}
-.bothy-ai-disabled-hero h1{font-size:clamp(2.25rem,5.2vw,4.2rem);line-height:.98;letter-spacing:-.06em;margin:0 0 16px}.bothy-ai-disabled-hero p{color:var(--cf-muted,#9fc5bd);font-size:1.08rem;line-height:1.45;max-width:720px}.bothy-ai-disabled-system{border:1px solid var(--cf-line,#1d4a50);border-radius:24px;background:linear-gradient(180deg,rgba(17,47,50,.78),rgba(5,16,19,.94));padding:20px}.bothy-ai-disabled-title{color:var(--cf-accent,#68e5c5);font-weight:1000;letter-spacing:.16em;text-transform:uppercase;margin:0 0 14px}.bothy-ai-disabled-grid div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(104,229,197,.13);padding:8px 0}.bothy-ai-disabled-grid span{color:var(--cf-muted,#9fc5bd)}.bothy-ai-disabled-grid strong{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.bothy-ai-disabled-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.bothy-ai-disabled-log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;background:#020c0f;border:1px solid var(--cf-line,#1d4a50);border-radius:18px;padding:16px;min-height:120px;color:var(--cf-text,#e5fff6)}@media(max-width:900px){.bothy-ai-disabled-shell,.cf-header{min-width:860px}.bothy-ai-disabled-hero{grid-template-columns:minmax(0,1fr) 320px}}
+/* The desktop grid uses !important. Hidden must win over its display rule. */
+html#case-root#case-root#case-root body main.ask-layout[hidden]:not(#cd-cmp-x),
+html#case-root body #bothy-ai-disabled-overlay[hidden] { display:none !important; }
+.ask-recovery-shell { box-sizing: border-box; width: 100%; max-width: 1440px; margin: 0 auto; padding: 20px; }
+.ask-recovery-state { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--case-line); border-radius: 8px; padding: 6px 10px; font-size: .875rem; }
+.ask-recovery-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--rf-warn, #ffd083); }
+.ask-recovery-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 16px; }
+html#case-root #bothy-ai-disabled-overlay .ask-recovery-grid > .cf-panel { margin: 0 !important; }
+.ask-recovery-grid h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.ask-recovery-grid p { margin: 0; color: var(--rf-muted, var(--cf-muted)); line-height: 1.55; }
+.ask-recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ask-recovery-feedback:not(:empty) { margin-top: 12px; overflow-wrap: anywhere; }
+.ask-recovery-grid .ask-recovery-feedback[data-state="error"] { color: var(--rf-danger, #ff8a80); }
+.ask-recovery-status { margin: 0; }
+.ask-recovery-status > div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--case-line); }
+.ask-recovery-status > div:last-child { border-bottom: 0; }
+.ask-recovery-status dt { color: var(--rf-muted, var(--cf-muted)); }
+.ask-recovery-status dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
+html#case-root #bothy-ai-disabled-overlay .ask-recovery-activity.cf-panel { margin: 16px 0 0 !important; padding-block: 0 !important; }
+.ask-recovery-activity > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none; }
+.ask-recovery-activity > summary::-webkit-details-marker { display: none; }
+.ask-recovery-activity > summary::after { content: ''; width: 7px; height: 7px; margin: 0 4px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.ask-recovery-activity[open] > summary::after { transform: rotate(225deg); }
+.ask-recovery-activity > pre { margin: 0 0 12px; padding: 10px 12px; max-height: 180px; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 8px; background: var(--ui-control); font: .82rem/1.5 var(--ui-font-mono, monospace); }
+@media (max-width: 680px) {
+  .ask-recovery-shell { padding: 16px; }
+  .ask-recovery-grid { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
-<div id="bothy-ai-disabled-overlay" aria-live="polite">
-  <main class="bothy-ai-disabled-shell">
-    <section class="bothy-ai-disabled-hero">
-      <div><p class="bothy-ai-disabled-kicker">Offline AI paused</p><h1>Ask AI is disabled.</h1><p>Ollama is stopped to save power and reduce heat. The lightweight Ask page stays available so you can turn AI back on.</p><div class="bothy-ai-disabled-actions"><button class="cf-btn primary" id="bothy-ai-enable">Enable AI</button><button class="cf-btn" id="bothy-ai-full">Full mode</button><a class="cf-btn" href="/settings/">Open settings</a><a class="cf-btn" href="/kiwix/" data-polish-ui-en="Open Kiwix" data-polish-ui-de="Kiwix öffnen" data-polish-ui-source="Open Kiwix">Open Kiwix</a><a class="cf-btn" href="/" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</a></div></div>
-      <aside class="bothy-ai-disabled-system"><div class="bothy-ai-disabled-title">Status</div><div class="bothy-ai-disabled-grid"><div><span>Ask web</span><strong id="bothy-ai-ask-state" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div><div><span>Ollama</span><strong id="bothy-ai-ollama-state" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div><div><span>Kiwix</span><strong id="bothy-ai-kiwix-state" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div><div><span>Mode</span><strong id="bothy-ai-mode-state">--</strong></div></div></aside>
-    </section><section class="cf-panel"><div class="bothy-ai-disabled-title">Activity</div><div class="bothy-ai-disabled-log" id="bothy-ai-log">Ready. Press Enable AI to start Ollama again.</div></section>
+<div id="bothy-ai-disabled-overlay" hidden>
+  <main class="ask-recovery-shell" aria-labelledby="askRecoveryTitle">
+    <header class="cd-page-header">
+      <h1 id="askRecoveryTitle">Ask AI</h1>
+      <span class="ask-recovery-state" data-polish-ui-en="Disabled" data-polish-ui-de="Deaktiviert">Disabled</span>
+    </header>
+    <div class="ask-recovery-grid">
+      <section class="cf-panel" aria-labelledby="askRecoveryHeading">
+        <h2 id="askRecoveryHeading" data-polish-ui-en="Ask AI is disabled" data-polish-ui-de="Ask AI ist deaktiviert">Ask AI is disabled</h2>
+        <p data-polish-ui-en="Start Ollama to ask questions about your local library." data-polish-ui-de="Starte Ollama, um Fragen zu deiner lokalen Bibliothek zu stellen.">Start Ollama to ask questions about your local library.</p>
+        <div class="ask-recovery-actions">
+          <button class="cf-btn primary" id="bothy-ai-enable" type="button">Enable AI</button>
+          <button class="cf-btn" id="bothy-ai-full" type="button">Full mode</button>
+        </div>
+        <p id="askRecoveryFeedback" class="ask-recovery-feedback" role="status"></p>
+      </section>
+      <section class="cf-panel" aria-labelledby="askRecoveryStatus">
+        <h2 id="askRecoveryStatus" data-polish-ui-en="Service status" data-polish-ui-de="Dienststatus">Service status</h2>
+        <dl class="ask-recovery-status">
+          <div><dt>Ask web</dt><dd id="bothy-ai-ask-state">—</dd></div>
+          <div><dt>Ollama</dt><dd id="bothy-ai-ollama-state">—</dd></div>
+          <div><dt>Kiwix</dt><dd id="bothy-ai-kiwix-state">—</dd></div>
+          <div><dt data-polish-ui-en="Mode" data-polish-ui-de="Modus">Mode</dt><dd id="bothy-ai-mode-state">—</dd></div>
+        </dl>
+      </section>
+    </div>
+    <details class="cf-panel ask-recovery-activity" id="askRecoveryActivity">
+      <summary data-polish-ui-en="Activity" data-polish-ui-de="Aktivität">Activity</summary>
+      <pre id="bothy-ai-log" role="log">Ready. Press Enable AI to start Ollama.</pre>
+    </details>
   </main>
 </div>
-<script id="bothy-ask-disabled-fallback-v1-js">
-// BOTHY_ASK_DISABLED_FALLBACK_V1
-(function(){
-  const STATUS_API = '/api/status';
-  const logEl = document.getElementById('bothy-ai-log');
-  const log = msg => { if(!logEl) return; const t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}); logEl.textContent = `${t}  ${msg}\n` + logEl.textContent; };
-  const active = v => v && typeof v === 'object' ? v.active : v;
-  function set(id, value){ const el=document.getElementById(id); if(el) el.textContent=value||'--'; }
-  async function statusApi(){ const res=await fetch(STATUS_API,{cache:'no-store'}); const txt=await res.text(); let data; try{data=JSON.parse(txt)}catch{data={}}; if(!res.ok) throw new Error(data.error||('HTTP '+res.status)); return data; }
-  async function refresh(){ try{ const s=await statusApi(); const sv=s.services||{}; const ask=active(sv['bothy-ask']); const ollama=active(sv.ollama); const kiwix=active(sv['bothy-kiwix']); set('bothy-ai-ask-state', ask); set('bothy-ai-ollama-state', ollama); set('bothy-ai-kiwix-state', kiwix); set('bothy-ai-mode-state', s.power_mode||'manual'); document.body.classList.toggle('ai-disabled-active', ollama !== 'active'); }catch(e){ log('Status API unavailable: '+e.message); } }
-  async function action(mode, btn){ const old=btn.textContent; btn.disabled=true; btn.textContent='Starting...'; try{ log('Applying '+mode+'...'); if(!window.BothyProtectedAPI)throw new Error('Protected controls are unavailable. Reload the page.');const r=await window.BothyProtectedAPI.settingsAction({action:'profile',mode}); log(r.message||'Requested.'); await new Promise(resolve=>setTimeout(resolve,1500)); await refresh(); if(mode==='ai-on' || mode==='full') setTimeout(()=>location.href='/ask/?refresh=ai-enabled',800); } catch(e){ log('Error: '+e.message); btn.textContent='Error'; setTimeout(()=>{btn.textContent=old;btn.disabled=false},1800); return; } btn.textContent=old; btn.disabled=false; }
-  const enable=document.getElementById('bothy-ai-enable'); if(enable) enable.addEventListener('click',e=>action('ai-on',e.currentTarget));
-  const full=document.getElementById('bothy-ai-full'); if(full) full.addEventListener('click',e=>action('full',e.currentTarget));
-  refresh(); setInterval(refresh,5000);
-})();
-</script>
+<script>JS_HERE</script>
 <!-- BOTHY_CLASSIC_PLATFORM_V1_ASK_RUNTIME -->
 <script id="bothy-classic-platform-v1-ask-runtime">
 /* BOTHY_CUSTOMIZATION_V1
@@ -4918,7 +4942,7 @@ JS = r'''// BOTHY_CLASSIC_ASK_APP_V1
       const available=allowed.filter(name=>modelInstalled(name,installed));if(previous==='tinyllama'&&s.default_model&&s.default_model!=='tinyllama'&&available.includes(s.default_model)&&localStorage.getItem('bothy.ask.quality-v1')!=='1'){previous=s.default_model;try{localStorage.setItem('bothy.ask.model',previous);localStorage.setItem('bothy.ask.quality-v1','1');}catch(_){}}available.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name===s.default_model?name+' · recommended':(name==='tinyllama'?name+' · basic quality':name);modelSelect.appendChild(option);});
       if(available.includes(previous))modelSelect.value=previous;else if(available.includes(s.default_model))modelSelect.value=s.default_model;else if(available.length)modelSelect.value=available[0];
       set('modelStatus',modelSelect.value||'unavailable');const pdf=s.pdf_index||{};if(pdf.building)set('sourceStatus','indexing PDFs');else if(pdf.ready)set('sourceStatus',`${pdf.documents||0} PDFs`);else set('sourceStatus','Kiwix only');if(modelNote){modelNote.textContent=available.length?`${available.length} installed model${available.length===1?'':'s'} available · one request at a time`:'No allowed local model is installed.';modelNote.className='ask-model-note '+(available.length?'good':'bad');}
-      if(submitBtn&&!controller)submitBtn.disabled=!available.length;document.body.classList.toggle('ai-disabled-active',!s.ollama);
+      if(submitBtn&&!controller)submitBtn.disabled=!available.length;
     }catch(_){set('kiwixStatus','offline');set('ollamaStatus','offline');set('modelStatus','unknown');}
   }
   modelSelect?.addEventListener('change',()=>{try{localStorage.setItem('bothy.ask.model',modelSelect.value);}catch(_){}set('modelStatus',modelSelect.value||'unavailable');});
@@ -4927,10 +4951,49 @@ JS = r'''// BOTHY_CLASSIC_ASK_APP_V1
   const logEl=document.getElementById('bothy-ai-log');
   const log=msg=>{if(logEl){const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});logEl.textContent=`${t}  ${msg}\n`+logEl.textContent;}};
   async function statusApi(){const r=await fetch(STATUS_API,{cache:'no-store'});const text=await r.text();let data;try{data=JSON.parse(text);}catch(_){data={};}if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data;}
-  async function refreshDisabled(){try{const s=await statusApi(),sv=s.services||{},ask=active(sv['bothy-ask']),ollama=active(sv.ollama),kiwix=active(sv['bothy-kiwix']);set('bothy-ai-ask-state',ask);set('bothy-ai-ollama-state',ollama);set('bothy-ai-kiwix-state',kiwix);set('bothy-ai-mode-state',s.power_mode||'manual');document.body.classList.toggle('ai-disabled-active',ollama!=='active');}catch(e){log('Status API unavailable: '+e.message);}}
-  async function profile(mode,btn){const old=btn.textContent;btn.disabled=true;btn.textContent='Starting...';try{if(!window.BothyProtectedAPI)throw new Error('Protected controls are unavailable. Reload the page.');const r=await window.BothyProtectedAPI.settingsAction({action:'profile',mode});log(r.message||'Requested.');await new Promise(r=>setTimeout(r,1400));await refreshDisabled();setTimeout(()=>location.href='/ask/?refresh=ai-enabled',700);}catch(e){log('Error: '+e.message);}finally{btn.textContent=old;btn.disabled=false;}}
-  document.getElementById('bothy-ai-enable')?.addEventListener('click',e=>profile('ai-on',e.currentTarget));
-  document.getElementById('bothy-ai-full')?.addEventListener('click',e=>profile('full',e.currentTarget));
+  async function refreshDisabled(){
+    try {
+      const status = await statusApi();
+      const services = status.services || {};
+      const ollama = active(services.ollama);
+      set('bothy-ai-ask-state', active(services['bothy-ask']));
+      set('bothy-ai-ollama-state', ollama);
+      set('bothy-ai-kiwix-state', active(services['bothy-kiwix']));
+      set('bothy-ai-mode-state', status.power_mode || 'manual');
+
+      // Use the device's service state for this view. Model availability only affects the form.
+      if (!['active', 'inactive', 'failed'].includes(ollama)) return;
+      const disabled = ollama !== 'active';
+      document.querySelector('main.ask-layout').hidden = disabled;
+      document.getElementById('bothy-ai-disabled-overlay').hidden = !disabled;
+    } catch (error) {
+      log('Status API unavailable: ' + error.message);
+    }
+  }
+  async function profile(mode){
+    const feedback = document.getElementById('askRecoveryFeedback');
+    const buttons = document.querySelectorAll('.ask-recovery-actions button');
+    buttons.forEach(button => { button.disabled = true; });
+    feedback.dataset.state = 'pending';
+    feedback.textContent = 'Starting Ask AI…';
+    try {
+      if (!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
+      const result = await window.BothyProtectedAPI.settingsAction({action: 'profile', mode});
+      feedback.textContent = result.message || 'Start requested.';
+      log(feedback.textContent);
+      await new Promise(resolve => setTimeout(resolve, 1400));
+      await refreshDisabled();
+      setTimeout(() => location.href = '/ask/?refresh=ai-enabled', 700);
+    } catch (error) {
+      feedback.dataset.state = 'error';
+      feedback.textContent = error.message;
+      log('Error: ' + error.message);
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  document.getElementById('bothy-ai-enable')?.addEventListener('click', () => profile('ai-on'));
+  document.getElementById('bothy-ai-full')?.addEventListener('click', () => profile('full'));
   refreshAskStatus();refreshDisabled();setInterval(()=>{if(!document.hidden){refreshDisabled();if(!controller)refreshAskStatus();}},20000);
 })();'''
 
