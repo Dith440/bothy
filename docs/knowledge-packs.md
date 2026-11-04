@@ -8,6 +8,7 @@ Bothy ships its Knowledge and Medical apps empty. Guides and protocols come in *
 my-pack/
   pack.json                        id, title, version, licence, authors, private or shareable
   sources.json                     the books and websites the guides cite
+  _files/                          PDFs of those books, each with its .json (who made it, where from, licence)
   water/                           one folder per category
     category.json                  name, icon, intro, sections, and the order of the guides
     lexicon.json                   glossary entries
@@ -23,6 +24,16 @@ my-pack/
 ```
 
 Folder names are the ids: lowercase letters, digits and hyphens. `_images` starts with an underscore so it can never clash with a guide.
+
+### Shelves, sections and pages of your own
+
+A pack can add to the built-in shelves, or bring shelves of its own. All of it lives in `category.json`:
+
+- **A shelf of its own:** a category with `"title"`, `"icon"`, `"group"` (one of the built-in groups) and `"custom": true`.
+- **A section of its own:** an entry in `"sections"` with a `"title"` (and `"custom": true`), on any shelf.
+- **Pages:** `"pages"` lists free pages, each shown as an extra tab on the shelf: `{"id", "title", "blocks": [...]}`, where a block is `{"type": "heading" | "text", "text": {"en", "de"}}` or `{"type": "image", "src": "/_images/<shelf>/<file>", "alt": {...}}`. The pictures are in the shelf's `_images/`, each with its `.json`.
+
+When two packs share a shelf, Knowledge shows the guides, sections, pages and list entries of both; for each text, the first pack that fills it in wins (your own packs come first).
 
 ### A guide's text
 
@@ -64,12 +75,22 @@ keywords: boil | germs
 
 - Stopping before a rolling boil.
 
+## Notes
+
+1. **At altitude** Above 2,000 m, boil for three minutes.
+
 ## Source notes
 
 1. Boiling times at altitude.
 ```
 
-German files use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Quellenhinweise*, *Weiterführend*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
+A step's text, a section's text and the warning may have several lines: the further lines are indented by three spaces under their item (`> ` lines for the warning). Every other text is one line.
+
+A guide has only the fields it uses: leave a section out and the page doesn't show it. **Notes** holds sections of a guide's own, each with a heading and a text.
+
+The page is a grid of modules after the title card: pictures, "you need", warning, steps, sections of the guide's own (one module each), checks, common mistakes and sources. `guide.json` may hold their order and width as `"layout": [{"module": "warning", "wide": false}, {"module": "note", "wide": true}, ...]` (modules: `figures`, `technical`, `tools`, `warning`, `steps`, `note`, `checks`, `mistakes`, `sources`; the n-th `note` is the n-th own section). Without a layout the page uses the classic order; a module the guide has but the layout doesn't list goes at the end.
+
+German files use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
 
 ### Pictures
 
@@ -80,6 +101,10 @@ Every picture has a `.json` file next to it:
 ```
 
 Only pictures with an open licence (CC BY, CC BY-SA, CC0 or public domain) can go into a shareable pack. Crops from books and anything marked non-commercial, no-derivatives or unknown stay in private packs.
+
+### Sources and their PDFs
+
+`sources.json` lists books and documents under `"sources"` and websites under `"verificationSources"`. A book's PDF lives in the pack's `_files/` with a `.json` next to it like a picture's, and the source points at it with `"localPath": "/_files/<name>.pdf"` and its SHA-256. A guide cites a book in `sourceRefs` (`{"sourceId", "pages", "page"}`, the note in the Markdown) and a website in `externalRefs`. The same licence rule applies: a shareable pack carries only openly licensed PDFs; the others are left out and the source is still cited.
 
 ## A Medical pack
 
@@ -115,22 +140,46 @@ summary: Start chest compressions and get a defibrillator.
 
 German section names: *Warnzeichen*, *Schritte*, *Vermeiden*. A protocol counts as medically reviewed only when a named, qualified reviewer signed it off; otherwise the app shows it as not reviewed.
 
-## The editor
+## Writing guides on the Knowledge pages
 
-Open **Knowledge**, then the pencil in the top bar (or go to `/knowledge/edit/`). The pencil opens the guide that's on screen.
+A new install has every shelf (Water, Shelter, ...) with its sections, and no guides. You write them right on the Knowledge pages:
 
-- On the Bothy screen itself the editor opens straight away. From a phone or laptop on the network it asks for the Settings PIN first.
-- Pick a pack on the left, then a guide, or start a **New guide** (or **New protocol** in a medical pack). **New pack** makes an empty pack.
-- Each text has one field, in the language chosen at the top (EN or DE); switch to write the other. A text still missing in that language is marked yellow, shows the other language as a grey hint, and the bar counts them. Guides always keep both languages.
-- **Add picture** shrinks photos to 1600 px and stores them as WebP. Every picture needs who made it, where it comes from and its licence; pictures without an open licence are marked private-only.
-- **Save** writes the files above and rebuilds the Knowledge and Medical content at once. If a change would stop the pack from loading, the editor says so.
-- **History** keeps the last 50 versions of each guide, and deleted guides, so any of them can be restored.
-- Review state: *Draft*, *Ready for review*, or *Reviewed* with the reviewer's name. For medical protocols, *Reviewed* must name the qualified person who checked it.
-- Built-in packs (`"readOnly": true` in `pack.json`) can be opened but not changed.
+1. Tap **Edit** in the Knowledge bar. On the Bothy screen itself that's all; from a phone or laptop on the network, Bothy asks for the Settings PIN.
+2. Tap **Write a new guide** at the top of the overview, or **New** in the bar at the bottom: choose a shelf and a section (or make a new section right there), give it a title, and the new guide opens, laid out as readers will see it. On a shelf, every section card also has **+ Guide**, and an empty section shows **+ Add a guide here**.
+3. Tap any text and type: title, summary, the warning, each step, each list item. There's no dialog; Bothy saves a moment after you stop typing (the bar shows **Saved**). Enter finishes a text, Shift+Enter starts a new line in a step, a section or the warning, Esc takes back what you typed. Lists and steps have **+ Add**, ↑ ↓ to move and ✕ to remove.
+4. The page is built from **modules** you arrange yourself. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module (own section, checks, common mistakes, sources, ...) to where it should go on the page, or tap it to add it at the end; own sections can be added as often as you like. Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level); their ✕ removes them. Readers see only the modules that have something in them.
+5. **Sources:** **+ Add a source** cites a book or document (with the pages and what it says about this guide) or a website. A book can come with its PDF: Bothy asks who made it, where it comes from and its licence, keeps it with the pack, and readers open it at the right page. A source the pack already has can be picked again.
+6. **+ Add a picture**: tap it or drop a picture onto it. Bothy asks what it shows, who made it, where it comes from and its licence (remembered for the next one), and shrinks photos to 1600 px. Each picture can be replaced, labelled, moved or removed.
+7. Every change is saved straight away, and the page shows it as readers will. **Undo** takes back the last change; the bar also has **Delete guide**. Changes are shown in place; the page doesn't reload.
+8. **Draft or ready:** a new guide is a **draft**, and the Knowledge pages mark it so. When it's finished, tap **Mark as ready** in the bar (**Back to draft** undoes it). **Share** says when a guide you share is still a draft.
+9. **Done** leaves edit mode.
+
+**New** in the bar also makes:
+
+- **a section** on any shelf (e.g. "Smoking fish" on Food). On the shelf page, sections you made can be renamed and deleted, and every section can be described.
+- **a page**: a free tab next to Sections, Guides, Lexicon … (e.g. "Season calendar"), with headings, texts and pictures you can add, change, move and remove. The shelf page has **+ Page** next to its tabs for the same.
+- **a shelf**: a whole new topic (e.g. "Fishing") with a name, a group, a symbol and a description. It appears in its group like the built-in shelves; **Delete shelf** works once no guide or page is left on it.
+
+On any shelf, the "About this topic" text has a ✎ too. The **Lexicon** tab has **+ Add a term**: type the word and what it means right on its card.
+
+You write in the language chosen at the top (EN or DE). Texts that exist only in the other language are marked, and the dialog shows the other language as a hint. Guides keep both.
+
+New guides go into a pack called **My guides**, made the first time you add one. A guide from one of your other packs is changed in that pack. A guide from the community collection can't be changed in place: **Copy to My guides** makes your own copy, which is then the one Knowledge shows.
+
+The advanced editor at `/knowledge/edit/` remains for Medical protocols and for managing packs (import and export of pack files, history).
 
 The editor service (`bothy-knowledge-editor`) listens only on the device itself. Browsers reach it through the Settings gateway, which checks the Settings session, the form token and a rate limit; the service also requires the gateway's own token. Its history lives in `/var/lib/bothy-knowledge/history`.
 
-`tools/sim/check-editor.py` checks all of this on the simulator: access rules, pictures, saving, renaming, moving, deleting, restoring, protocols, and that every installed guide comes back unchanged when saved without edits (`--roundtrip`).
+`tools/sim/check-editor.py` checks all of this on the simulator: access rules, pictures, adding guides from a section, fields and sections of a guide's own, sources with PDFs, lexicon terms, saving, renaming, moving, deleting, restoring, copying community guides, protocols, and that every installed guide comes back unchanged when saved without edits (`--roundtrip`).
+
+## Sharing your guides
+
+In edit mode, **Share** makes a shareable file of one guide, its shelf, or everything in My guides, and leaves out pictures that aren't free to share. It then shows two QR codes:
+
+1. **Get the file** onto a phone or laptop on the same network (it's also in the Files app).
+2. **Open the "Share guides" form** of the community collection on GitHub and attach the file. A free GitHub account is all it takes; no programs, no git.
+
+A robot on GitHub checks the file within minutes and replies on the form: what to fix, or that it has prepared the addition. A maintainer reads the guides before they go live, and from then on every Bothy can install them with **Get guides**.
 
 ## Pack files
 

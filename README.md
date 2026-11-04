@@ -12,7 +12,7 @@ None of the content ships with the software. You add it yourself:
 
 | App | What you add |
 |---|---|
-| Knowledge, Medical | Knowledge packs: guides and protocols as plain files in `knowledge/packs`. Write them in the built-in editor (the pencil in Knowledge) or in any text editor; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
+| Knowledge, Medical | Guides and protocols. Knowledge starts with empty shelves: write guides right on its pages (the pencil), get guides others shared with **Get guides**, and share yours with **Share**. Stored as plain files in `knowledge/packs`; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
 | Library (Wikipedia and more) | ZIM files from the Kiwix catalogue |
 | Maps | `.pmtiles` map files |
 | Media | Movies, series, music, photos |

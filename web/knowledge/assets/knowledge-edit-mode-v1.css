@@ -1,0 +1,260 @@
+/* BOTHY_KNOWLEDGE_EDIT_MODE_V1: edit mode on the Knowledge pages. Uses the deck's design tokens. */
+:root { --kem-accent: var(--ui-accent, #4fbfb4); --kem-warn: #d9a441; --kem-bad: #e06c5c; }
+html.kem-on .kh-icon-button:has(> .kem-toggle-word) { background: var(--ui-accent-soft, rgba(79,191,180,.18)); border-color: var(--kem-accent); color: var(--kem-accent); }
+html.kem-on .kh-content-scroll { padding-bottom: 120px; }
+
+/* Texts you can change */
+html.kem-on .kem-text { outline: 1px dashed color-mix(in srgb, var(--kem-accent) 55%, transparent); outline-offset: 3px;
+  border-radius: 4px; min-height: 1.4em; }
+html.kem-on .kem-text[data-kem-missing] { outline-color: var(--kem-warn); }
+html.kem-on .kem-text[data-kem-missing]::after { content: attr(data-kem-missing); display: block; font-size: 12px; font-weight: 400;
+  color: var(--kem-warn); font-style: italic; }
+html.kem-on .kem-text[data-kem-empty]::before { content: attr(data-kem-empty); color: var(--ui-text-faint, #6c7b7b); font-style: italic;
+  font-weight: 400; font-size: 14px; margin-right: 4px; }
+.kem-pencil { display: inline-grid !important; place-items: center; vertical-align: middle; width: 28px !important; height: 28px !important;
+  min-width: 0 !important; min-height: 0 !important; margin: 0 0 0 6px !important; padding: 0 !important; border-radius: 50% !important;
+  border: 1px solid var(--kem-accent) !important; background: var(--ui-panel-strong, #0c1b1d) !important; color: var(--kem-accent) !important;
+  font-size: 14px !important; line-height: 1 !important; cursor: pointer; box-shadow: none !important; }
+.kem-pencil:hover, .kem-pencil:focus-visible { background: var(--kem-accent); color: var(--ui-on-accent, #061113); }
+li.kem-text, .kh-step-card { position: relative; }
+.kem-tools { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.kh-step-card > .kem-tools { position: absolute; right: 8px; bottom: 8px; margin: 0; }
+.kem-tool { min-width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16));
+  background: var(--ui-panel, rgba(255,255,255,.04)); color: inherit; cursor: pointer; font: inherit; font-size: 13px; padding: 0 6px; }
+.kem-tool:disabled { opacity: .3; cursor: default; }
+.kem-add { display: inline-flex; margin-top: 8px; padding: 8px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; font: inherit;
+  border: 1px dashed var(--kem-accent); background: transparent; color: var(--kem-accent); }
+.kem-add:hover { background: var(--ui-accent-soft, rgba(79,191,180,.12)); }
+
+/* Section pages: add a guide */
+.kem-add-guide { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 130px; box-sizing: border-box; width: 100%;
+  padding: 16px; margin: 0 0 12px; cursor: pointer; text-align: center;
+  border: 2px dashed var(--kem-accent); border-radius: var(--ui-radius-lg, 12px); background: transparent; color: var(--kem-accent); font-size: 18px; }
+.kem-add-guide span { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; }
+.kh-guide-grid > .kem-add-guide { margin: 0; min-height: 100%; }
+.kem-add-guide:hover { background: var(--ui-accent-soft, rgba(79,191,180,.12)); }
+
+/* Pictures */
+.kem-picture-slot { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 180px; box-sizing: border-box; padding: 16px;
+  cursor: pointer; text-align: center; width: 100%;
+  border: 2px dashed var(--kem-accent); border-radius: var(--ui-radius-md, 10px); background: transparent; color: var(--kem-accent); }
+.kem-picture-slot span { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; }
+.kem-drag { outline: 3px solid var(--kem-accent) !important; background: var(--ui-accent-soft, rgba(79,191,180,.16)) !important; }
+.kem-figure-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+.kem-figure-tools .cf-btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+figcaption.kem-text, .kh-figure-legend li { position: relative; }
+
+/* While a change is being saved, nothing else can be changed (the page reloads when it's in). */
+html.kem-saving #khContent, html.kem-saving .kem-bar { pointer-events: none; opacity: .6; }
+html.kem-saving { cursor: progress; }
+
+/* The bar */
+.kem-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--ui-radius-lg, 12px); border: 1px solid var(--kem-accent);
+  background: var(--ui-panel-strong, #0c1b1d); box-shadow: var(--ui-shadow-raised, 0 8px 30px rgba(0,0,0,.45)); }
+.kem-bar-text { display: grid; gap: 2px; flex: 1; min-width: 220px; }
+.kem-bar-text span, .kem-bar-text small { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; }
+.kem-bar-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.kem-bar-note { color: var(--kem-warn); font-size: 13px; max-width: 320px; }
+
+/* Dialogs */
+.kem-dialog { border: 0; padding: 0; background: transparent; color: var(--ui-text, #e6eeee); width: min(600px, calc(100vw - 32px)); margin: auto; inset: 0; }
+.kem-dialog::backdrop { background: rgba(0,0,0,.6); }
+.kem-card { display: grid; gap: 12px; padding: 18px; max-height: 85vh; overflow: auto; border-radius: var(--ui-radius-lg, 12px);
+  background: var(--ui-panel-strong, #0c1b1d); border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); }
+.kem-card h2 { margin: 0; font-size: 19px; }
+.kem-card h3 { margin: 0; font-size: 15px; }
+.kem-card p { margin: 0; }
+.kem-field { display: grid; gap: 4px; font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+.kem-field > span { font-weight: 600; }
+.kem-card :is(input, textarea, select) { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px; font: inherit; font-size: 16px;
+  color: var(--ui-text, #e6eeee); background: var(--case-input, rgba(255,255,255,.05)); border: 1px solid var(--ui-border-strong, rgba(255,255,255,.18));
+  border-radius: 6px; }
+.kem-card textarea { resize: vertical; line-height: 1.45; }
+.kem-card input[type="radio"] { width: auto; min-height: 0; }
+.kem-card :is(input, textarea)::placeholder { color: var(--ui-text-faint, #6c7b7b); font-style: italic; }
+.kem-note { font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+.kem-error { color: var(--kem-bad); }
+.kem-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.kem-choice { display: grid; gap: 6px; }
+.kem-choice label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; min-height: 44px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--ui-border, rgba(255,255,255,.1)); color: var(--ui-text, #e6eeee); font-size: 15px; }
+.kem-choice label:has(input:checked) { border-color: var(--kem-accent); background: var(--ui-accent-soft, rgba(79,191,180,.14)); }
+.kem-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.kem-steps section { display: grid; gap: 8px; align-content: start; padding: 12px; border-radius: 10px; border: 1px solid var(--ui-border, rgba(255,255,255,.1)); }
+.kem-qr { background: #fff; padding: 10px; border-radius: 8px; width: 180px; max-width: 100%; }
+.kem-qr svg { display: block; width: 100%; height: auto; }
+.kem-result:empty { display: none; }
+.kem-rows { display: grid; gap: 8px; }
+.kem-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--ui-border, rgba(255,255,255,.1)); }
+.kem-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 70; padding: 10px 16px; border-radius: 8px;
+  background: var(--ui-panel-strong, #0c1b1d); border: 1px solid var(--kem-accent); box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.kem-toast[data-bad] { border-color: var(--kem-bad); }
+@media (max-width: 640px) {
+  .kem-bar { left: 6px; right: 6px; bottom: 6px; }
+  .kem-bar-text span { display: none; }
+}
+
+/* The Edit button says what it does */
+/* The deck's header shows a copy of the button (without its id), so match both by their content. */
+/* The page's own rule pins icon buttons to 38px; the word needs room (both copies: the bar's and the deck header's). */
+html body .kh-icon-button.kh-icon-button.kh-icon-button[type]:has(> .kem-toggle-word),
+html#case-root#case-root#case-root body .kh-icon-button:has(> .kem-toggle-word) { width: auto !important; min-width: 44px !important; padding: 0 12px !important; gap: 6px; display: inline-flex !important; align-items: center; justify-content: center; }
+.kh-icon-button > .kem-toggle-word { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.kh-icon-button:has(> .kem-toggle-word) > .kh-icon { flex: none; width: 17px !important; min-width: 17px; height: 17px; }
+
+/* + New */
+.kem-menu { display: grid; gap: 8px; }
+.kem-menu-choice { display: grid; gap: 3px; text-align: left; padding: 12px 14px; min-height: 56px; border-radius: 10px; cursor: pointer; font: inherit;
+  border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); background: var(--ui-panel, rgba(255,255,255,.03)); color: var(--ui-text, #e6eeee); }
+.kem-menu-choice:hover, .kem-menu-choice:focus-visible { border-color: var(--kem-accent); background: var(--ui-accent-soft, rgba(79,191,180,.12)); }
+.kem-menu-choice strong { font-size: 16px; }
+.kem-menu-choice span { font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+.kem-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.kem-icon-choice { height: 44px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; color: var(--ui-text, #e6eeee);
+  border: 1px solid var(--ui-border, rgba(255,255,255,.12)); background: transparent; }
+.kem-icon-choice[aria-pressed="true"] { border-color: var(--kem-accent); background: var(--ui-accent-soft, rgba(79,191,180,.18)); color: var(--kem-accent); }
+.kem-icon-choice .kh-icon { width: 22px; height: 22px; }
+
+/* Shelf pages */
+.kem-start-card { margin-bottom: 14px; }
+.kem-card-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kem-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--ui-border-strong, rgba(255,255,255,.18)); color: var(--ui-text, #e6eeee); background: var(--ui-panel-strong, #0c1b1d); }
+.kem-chip-main { border-color: var(--kem-accent); color: var(--kem-accent); font-weight: 600; }
+.kem-chip:hover { background: var(--ui-accent-soft, rgba(79,191,180,.14)); }
+.kh-subsection-grid > .kem-add-guide { min-height: 100%; margin: 0; }
+.kem-tab-add { border-style: dashed !important; color: var(--kem-accent) !important; }
+.kem-warn-note { color: var(--kem-warn); }
+
+/* Free pages */
+.kem-page-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.kem-add-danger { border-color: var(--kem-bad); color: var(--kem-bad); }
+.kh-page-block { position: relative; }
+
+/* Typing straight into the page */
+.kem-inline { display: inline-block; min-width: 4ch; padding: 1px 4px; margin: -1px -4px; border-radius: 4px; outline: none; cursor: text;
+  white-space: pre-wrap; color: inherit; }
+.kem-inline.kem-lines { display: block; white-space: pre-wrap; }
+.kem-inline:hover { background: color-mix(in srgb, var(--kem-accent) 10%, transparent); }
+.kem-inline:focus { background: var(--ui-panel-strong, #0c1b1d); box-shadow: 0 0 0 2px var(--kem-accent); }
+.kem-inline:empty::before { content: attr(data-placeholder); color: var(--ui-text-faint, #6c7b7b); font-style: italic; font-weight: 400; }
+h2 > .kem-inline, h3 > .kem-inline { display: inline-block; min-width: 8ch; }
+p > .kem-inline, li > .kem-inline, figcaption > .kem-inline { display: inline; }
+.kh-guide-summary > .kem-inline, .kh-step-card p > .kem-inline, .kh-guide-note p > .kem-inline { display: block; }
+html.kem-on .kem-text { outline: none; }
+html.kem-on .kem-text[data-kem-missing] > .kem-inline:empty::before { color: var(--kem-warn); }
+.kem-status { font-weight: 400; font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+.kem-status[data-state="failed"] { color: var(--kem-bad); }
+
+/* Fields: remove, add */
+.kem-field-remove { margin-left: auto; min-width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 13px; padding: 0 6px;
+  border: 1px solid var(--ui-border, rgba(255,255,255,.12)); background: transparent; color: var(--ui-text-muted, #9aaaaa); }
+.kem-field-remove:hover { border-color: var(--kem-bad); color: var(--kem-bad); }
+.kh-guide-section > header { display: flex; align-items: center; gap: 8px; }
+.kh-guide-meta-pill > .kem-field-remove, p > .kem-field-remove { margin-left: 6px; height: 22px; min-width: 22px; vertical-align: middle; }
+.kem-field-adder { display: grid; gap: 8px; justify-items: start; padding: 14px; border: 2px dashed color-mix(in srgb, var(--kem-accent) 60%, transparent);
+  border-radius: var(--ui-radius-lg, 12px); }
+.kem-field-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.kem-field-menu[hidden] { display: none; }
+.kem-add-field { margin-top: 0; font-weight: 600; }
+.kem-subform { display: grid; gap: 10px; }
+.kem-subform[hidden] { display: none; }
+.kem-choice-row { grid-template-columns: 1fr 1fr; }
+.kh-source-ref, .kh-verification-card { position: relative; }
+.kh-term-card { position: relative; }
+.kh-lexicon-content-grid > .kem-add-guide { min-height: 120px; margin: 0; }
+
+/* Small buttons (✕, ↑ ↓, module tools): each sized to what it sits in (--kem-x), icon centred and scaled with it.
+   The deck's button rules pin every button to a touch height with padding and draw the ✕ as an 18 px ::before icon,
+   so these need a selector that outweighs them (ids via :is). */
+.kem-field-remove { --kem-x: 26px; }
+.kem-tool { --kem-x: 26px; }
+.kh-guide-meta-pill > .kem-field-remove { --kem-x: 20px; }
+:is(.kh-guide-summary, .kh-guide-outcome) > .kem-field-remove { --kem-x: 22px; }
+.kh-simple-list .kem-tool, .kh-figure-legend .kem-tool { --kem-x: 24px; }
+:is(html#case-root#case-root#case-root, html) body .kem-field-remove.kem-field-remove,
+:is(html#case-root#case-root#case-root, html) body .kem-tool.kem-tool {
+  box-sizing: border-box !important; display: inline-grid !important; place-items: center !important; place-content: center !important;
+  width: var(--kem-x) !important; min-width: var(--kem-x) !important; max-width: var(--kem-x) !important;
+  height: var(--kem-x) !important; min-height: var(--kem-x) !important; max-height: var(--kem-x) !important;
+  padding: 0 !important; margin: 0 0 0 6px; gap: 0 !important; line-height: 1 !important; flex: none;
+  vertical-align: middle; border-radius: 6px !important; }
+:is(html#case-root#case-root#case-root, html) body .kem-tool.kem-tool { margin: 0; }
+:is(html#case-root#case-root#case-root, html) body :is(.kem-field-remove, .kem-tool, .kem-mod-tool)::before {
+  width: calc(var(--kem-x, 30px) * .55) !important; height: calc(var(--kem-x, 30px) * .55) !important;
+  min-width: 0 !important; margin: 0 !important; flex: none; }
+:is(html#case-root#case-root#case-root, html) body :is(.kem-field-remove, .kem-tool, .kem-mod-tool) :is(svg, img) {
+  width: 55% !important; height: 55% !important; min-width: 0 !important; margin: 0 !important; flex: none; }
+.kh-guide-section > header > .kem-field-remove { margin-left: auto; }
+
+/* Modules -------------------------------------------------------------------------------------------------------- */
+html.kem-on .kh-module { position: relative; border-radius: 15px; outline: 1px dashed color-mix(in srgb, var(--kem-accent) 40%, transparent); outline-offset: 3px; }
+html.kem-on .kh-module > .kh-guide-section > header,
+html.kem-on .kh-module > .kh-guide-source-panel > header { padding-right: 150px; }
+html.kem-on .kh-module > .kh-guide-figures { padding-top: 52px; }
+html.kem-on .kh-module > .kh-guide-technical { padding-top: 46px; }
+.kem-mod-bar { position: absolute; top: 8px; right: 8px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 9px;
+  border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); border-radius: 10px; background: var(--kh-panel-2, #11191b);
+  box-shadow: 0 4px 14px rgba(0,0,0,.25); font-size: 14px; }
+.kem-mod-name { font-size: 11px; color: var(--ui-text-muted, #9aaaaa); margin-right: 3px; white-space: nowrap; }
+:is(html#case-root#case-root#case-root, html) body .kem-mod-tool.kem-mod-tool {
+  box-sizing: border-box !important; display: inline-grid !important; place-items: center !important; place-content: center !important;
+  --kem-x: 30px; width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important; max-height: 30px !important;
+  padding: 0 !important; gap: 0 !important; line-height: 1 !important; font-size: 15px; border-radius: 7px !important; flex: none;
+  border: 1px solid var(--ui-border, rgba(255,255,255,.12)) !important; background: transparent !important; color: var(--ui-text, #e8efee) !important; cursor: pointer; }
+.kem-mod-tool:hover { border-color: var(--kem-accent) !important; color: var(--kem-accent) !important; }
+.kem-mod-remove:hover { border-color: var(--kem-bad) !important; color: var(--kem-bad) !important; }
+.kem-mod-handle { cursor: grab !important; touch-action: none; font-size: 18px !important; }
+.kem-module-add { grid-column: 1 / -1 !important; display: grid; gap: 4px; place-items: center; min-height: 92px; padding: 14px; cursor: pointer;
+  border: 2px dashed color-mix(in srgb, var(--kem-accent) 65%, transparent); border-radius: 15px; background: transparent; color: var(--kem-accent); }
+.kem-module-add strong { font-size: 16px; }
+.kem-module-add span { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; }
+.kem-module-add:hover { background: var(--ui-accent-soft, rgba(79,191,180,.1)); }
+
+.kem-palette { position: fixed; right: 16px; bottom: 92px; z-index: 9000; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 190px);
+  overflow: auto; box-sizing: border-box; padding: 14px; display: grid; gap: 10px; border: 1px solid var(--kem-accent); border-radius: 14px;
+  background: var(--kh-panel, #0d1416); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.kem-palette[hidden] { display: none; }
+.kem-palette header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kem-palette h2 { margin: 0; font-size: 17px; }
+.kem-palette h3 { margin: 4px 0 6px; font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+.kem-palette .kem-note { margin: 0; }
+.kem-palette-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kem-palette-tile { display: grid; gap: 3px; align-content: start; text-align: left; padding: 10px 11px; min-height: 64px; cursor: grab; touch-action: none;
+  border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); border-radius: 10px; background: var(--kh-panel-2, #11191b); color: var(--ui-text, #e8efee); }
+.kem-palette-tile strong { font-size: 14px; }
+.kem-palette-tile span { font-size: 12px; color: var(--ui-text-muted, #9aaaaa); line-height: 1.3; }
+.kem-palette-tile:hover, .kem-palette-tile:focus-visible { border-color: var(--kem-accent); }
+.kem-palette-small .kem-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kem-drag-ghost { position: fixed; left: 0; top: 0; z-index: 10001; pointer-events: none; padding: 8px 13px; border-radius: 10px; white-space: nowrap;
+  background: var(--kem-accent); color: #04211e; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.kem-drop-marker { position: fixed; z-index: 10000; pointer-events: none; border-radius: 3px; background: var(--kem-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kem-accent) 30%, transparent); }
+html.kem-dragging, html.kem-dragging * { cursor: grabbing !important; user-select: none !important; }
+html.kem-dragging .kem-palette { opacity: .3; }
+.kem-drag-source { opacity: .35; }
+@media (max-width: 560px) { .kem-palette-tiles { grid-template-columns: 1fr; } .kem-mod-name { display: none; } }
+/* The summary's ✕ sits at the end of its line, not under it. */
+.kh-guide-summary.kem-text { display: flex; align-items: center; gap: 6px; }
+.kh-guide-summary.kem-text > .kem-inline { flex: 1 1 auto; margin: 0; }
+/* Palette tiles and the add-a-module tile stack their name over their description (the deck lays buttons out in a row). */
+:is(html#case-root#case-root#case-root, html) body .kem-palette-tile.kem-palette-tile {
+  display: grid !important; justify-items: start !important; align-content: start !important; gap: 3px !important;
+  text-align: left !important; white-space: normal !important; height: auto !important; min-height: 64px !important; padding: 10px 11px !important; }
+:is(html#case-root#case-root#case-root, html) body .kem-module-add.kem-module-add {
+  display: grid !important; justify-items: center !important; align-content: center !important; gap: 4px !important;
+  white-space: normal !important; height: auto !important; min-height: 92px !important; padding: 14px !important; }
+:is(html#case-root#case-root#case-root, html) body :is(.kem-palette-tile, .kem-module-add)::before { display: none !important; }
+/* Draft / ready to share, in the bar */
+.kem-state-group { display: inline-flex; align-items: center; gap: 6px; }
+.kem-state { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.kem-state-draft { border: 1px solid rgba(241,201,107,.5); color: var(--kem-warn); background: rgba(241,201,107,.1); }
+.kem-state-ready, .kem-state-reviewed { border: 1px solid var(--kem-accent); color: var(--kem-accent); background: var(--ui-accent-soft, rgba(79,191,180,.12)); }
+.kem-draft-note { color: var(--kem-warn); }
+.kem-bar-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+:is(html#case-root#case-root#case-root, html) body .kem-state-group.kem-state-group > .cf-btn.cf-btn.cf-btn { min-height: 28px !important; height: 28px !important; padding: 0 10px !important; font-size: 12px !important; }
+:is(html#case-root#case-root#case-root, html) body .kem-state-group.kem-state-group > .cf-btn.cf-btn.cf-btn::before { display: none !important; }
+.kem-state-group { flex-wrap: wrap; }
+:is(html#case-root#case-root#case-root, html) body .kem-state { white-space: nowrap !important; }

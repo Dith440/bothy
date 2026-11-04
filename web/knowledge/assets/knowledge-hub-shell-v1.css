@@ -1048,3 +1048,40 @@ html[data-cd-ui="v2"] body.knowledge-hub-page #khSearchWrap #khSearch:is(:hover,
   background:transparent!important;
   box-shadow:none!important;
 }
+
+/* BOTHY_KNOWLEDGE_FREE_PAGES_V1: free pages that packs add to a shelf */
+.kh-free-page-blocks { display: grid; gap: 12px; }
+.kh-page-block-heading { margin: 10px 0 0; font-size: 18px; }
+.kh-page-block-text { margin: 0; white-space: pre-line; line-height: 1.6; max-width: 75ch; }
+.kh-page-block-image { max-width: 720px; }
+
+/* BOTHY_KNOWLEDGE_GUIDE_FIELDS_V1: a guide shows only the fields it has; empty ones only while editing */
+.kh-field-absent { display: none !important; }
+html:not(.kem-on) .kh-field-empty { display: none !important; }
+html:not(.kem-on) .kh-simple-list li:empty, html:not(.kem-on) .kh-figure-legend li:has(p:empty) { display: none; }
+html:not(.kem-on) .kh-step-card:has(h3:empty):has(p:empty) { display: none; }
+.kh-guide-note p { margin: 0; line-height: 1.6; }
+
+/* BOTHY_KNOWLEDGE_GUIDE_MODULES_V1: a guide page is a 12-column grid; the title card takes 7 columns, each module
+   says its own span (--rs for readers, who don't see empty modules; --es in edit mode, which shows them all). */
+.kh-guide-modules{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:stretch}
+.kh-guide-modules>*{grid-column:span var(--rs,12);min-width:0}
+html.kem-on .kh-guide-modules>*{grid-column:span var(--es,12)}
+.kh-module{display:grid;min-width:0}
+.kh-module>*{min-width:0}
+html:not(.kem-on) .kh-module-empty{display:none}
+.kh-guide-technical{display:grid;gap:10px;align-content:start}
+.kh-module>.kh-guide-figures.kh-source-figures:not(.two){grid-template-columns:minmax(0,1fr)}
+.kh-module>.kh-guide-figures.kh-source-figures:not(.two)>.kh-guide-figure{width:100%;max-width:none;justify-self:stretch}
+@media (min-width:1041px){
+  .kh-module>.kh-guide-figures.kh-source-figures:not(.two){align-content:stretch}
+  .kh-module>.kh-guide-figures.kh-source-figures:not(.two)>.kh-guide-figure{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+  .kh-module>.kh-guide-figures.kh-source-figures:not(.two)>.kh-guide-figure>img{width:100%;height:100%;min-height:220px;max-height:none;aspect-ratio:auto;object-fit:contain}
+}
+@media (max-width:1040px){
+  .kh-guide-modules>*,html.kem-on .kh-guide-modules>*{grid-column:1/-1}
+}
+/* A step's text, an own section's text and the warning may have several lines. */
+.kh-step-card p,.kh-guide-note>p,.kh-warning-panel>p{white-space:pre-line}
+/* BOTHY_KNOWLEDGE_DRAFT_BADGE_V1 */
+.kh-draft-badge{display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid rgba(241,201,107,.45);border-radius:999px;background:rgba(241,201,107,.1);color:var(--kh-warn,#f1c96b);font:800 .58rem/1.4 var(--kh-mono);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}

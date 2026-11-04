@@ -197,7 +197,11 @@ def main():
     status, res = call("/guide", query=f"pack={TEST_PACK}&category={cat}&id=editor-check")
     g = res.get("guide", {})
     check("read guide back", status == 200 and g.get("title", {}).get("de") == "Testleitfaden", res)
-    check("line break in a step became a space", g.get("steps", [{}])[0].get("body", {}).get("en") == "Bring to a boil. Then wait.", g.get("steps"))
+    check("a line break in a step's text is kept", g.get("steps", [{}])[0].get("body", {}).get("en") == "Bring to a boil.\nThen wait.", g.get("steps"))
+    check("a line break in a title becomes a space", call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {
+        **guide_body("zz-title-lines", section), "title": {"en": "Two\nlines", "de": ""}}})[0] == 200
+        and call("/guide", query=f"pack={TEST_PACK}&category={cat}&id=zz-title-lines")[1].get("guide", {}).get("title", {}).get("en") == "Two lines")
+    call("/guide/delete", {"pack": TEST_PACK, "category": cat, "id": "zz-title-lines"})
     check("figure has its licence", g.get("figures", [{}])[0].get("licence", {}).get("licence") == "CC0", g.get("figures"))
     g["summary"]["en"] = "Changed summary."
     status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": g, "review": {"state": "ready"}})
@@ -304,6 +308,198 @@ def main():
     status, res = call("/import/inspect", {"source": "files", "id": "../../etc"})
     check("file outside the inbox: refused", status == 400, res)
 
+    print("On-page editing")
+    had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
+    status, res = call("/guide/create", {"category": "water", "section": "purification", "title": "Zz editor check", "lang": "de"})
+    check("add a guide from a section page (makes My guides if needed)", status == 200 and res.get("pack") == "my-guides"
+          and os.path.isdir(os.path.join(PACKS, "my-guides", "water", res.get("id", "-"))), res)
+    new_id = res.get("id", "zz-editor-check")
+    g = call("/guide", query=f"pack=my-guides&category=water&id={new_id}")[1].get("guide", {})
+    check("the new guide has the title in the language it was written in", g.get("title") == {"en": "", "de": "Zz editor check"}, g.get("title"))
+    shown = {gg["id"]: gg for gg in compiled()["categories"].get("water", {}).get("guides", [])}
+    check("the new guide is on its section page", shown.get(new_id, {}).get("sectionId") == "purification")
+    sections = compiled()["categories"]["water"].get("sections", {})
+    check("its section is listed for the section page", "purification" in sections, list(sections))
+    status, res = call("/guide/create", {"category": "water", "section": "purification", "title": "Zz editor check"})
+    check("a second guide with the same title gets its own folder", status == 200 and res.get("id") != new_id, res)
+    second = res.get("id")
+    status, res = call("/locate", query=f"category=water&id={new_id}")
+    check("locate says which pack the page shows", res.get("pack") == "my-guides" and res.get("readOnly") is False, res)
+    status, res = call("/guide/create", {"category": "water", "section": "no-such-section", "title": "x"})
+    check("adding to a section that doesn't exist: refused", status == 400, res)
+    status, res = call("/addresses")
+    check("the device's network addresses (for QR codes)", status == 200 and isinstance(res.get("addresses"), list), res)
+    for gid in (new_id, second):
+        call("/guide/delete", {"pack": "my-guides", "category": "water", "id": gid})
+    if not had_mine:
+        call("/packs/remove", {"pack": "my-guides"})
+    shutil.rmtree(os.path.join(OUT, "history", "my-guides", "water", new_id), ignore_errors=True)
+    if second:
+        shutil.rmtree(os.path.join(OUT, "history", "my-guides", "water", second), ignore_errors=True)
+    for name in os.listdir(KEPT) if os.path.isdir(KEPT) else []:
+        if name.startswith("my-guides-") and not had_mine:
+            shutil.rmtree(os.path.join(KEPT, name))
+
+    print("Shelves, sections and pages")
+    had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
+    status, res = call("/shelf/create", {"title": "Zz check shelf", "group": "essentials", "icon": "water", "lang": "en"})
+    check("make a shelf of your own", status == 200 and res.get("category"), res)
+    shelf_id = res.get("category", "zz-check-shelf")
+    content = compiled()["categories"].get(shelf_id, {})
+    check("the shelf reaches the Knowledge pages with its name, icon and group",
+          content.get("title", {}).get("en") == "Zz check shelf" and content.get("icon") == "water" and content.get("group") == "essentials", list(content))
+    status, res = call("/shelves")
+    listed = {x["id"]: x for x in res.get("shelves", [])}
+    check("the shelf is listed for the + New assistant", listed.get(shelf_id, {}).get("custom") is True and len(listed) >= 25, len(listed))
+    status, res = call("/section/create", {"category": shelf_id, "title": "Zz bait", "description": "Which bait", "lang": "en"})
+    check("add a section to it", status == 200 and res.get("section"), res)
+    section_id = res.get("section", "zz-bait")
+    status, res = call("/section/create", {"category": "mushrooms", "title": "Zz edible", "lang": "en"})
+    check("add a section to a built-in shelf", status == 200, res)
+    builtin_section = res.get("section", "zz-edible")
+    status, res = call("/section/update", {"category": "mushrooms", "section": "anatomy" if "anatomy" in call("/structure")[1]["structure"].get("mushrooms", []) else builtin_section,
+                                           "title": "Renamed", "lang": "en"})
+    check("a built-in section can't be renamed", status == 400 or "anatomy" not in call("/structure")[1]["structure"].get("mushrooms", []), res)
+    status, res = call("/guide/create", {"category": shelf_id, "section": section_id, "title": "Zz worms", "lang": "en"})
+    check("write a guide in the new section", status == 200, res)
+    guide_id = res.get("id")
+    status, res = call("/section/delete", {"category": shelf_id, "section": section_id})
+    check("a section with a guide in it can't be deleted", status == 400, res)
+    status, res = call("/shelf/delete", {"category": shelf_id})
+    check("a shelf with a guide on it can't be deleted", status == 400, res)
+    status, res = call("/page/create", {"category": shelf_id, "title": "Zz seasons", "lang": "en"})
+    check("add a page (tab) to the shelf", status == 200, res)
+    page_id = res.get("page", "zz-seasons")
+    up = call("/page/image", {"category": shelf_id, "name": "fish.png", "data": png((20, 90, 160), (800, 500)), "author": "T",
+                              "source": "Made for this check", "licence": "CC0"})[1]
+    status, res = call("/page/save", {"category": shelf_id, "page": {"id": page_id, "title": {"en": "Zz seasons", "de": ""}, "blocks": [
+        {"type": "heading", "text": {"en": "Spring", "de": "Frühling"}},
+        {"type": "text", "text": {"en": "Trout\nand pike", "de": ""}},
+        {"type": "image", "src": up.get("src", ""), "alt": {"en": "A fish", "de": ""}}]}})
+    check("save the page with a heading, text and picture", status == 200, res)
+    page = (compiled()["categories"][shelf_id].get("pages") or [{}])[0]
+    check("the page reaches the Knowledge pages, line breaks and picture included",
+          page.get("blocks", [{}, {}])[1].get("text", {}).get("en") == "Trout\nand pike"
+          and page["blocks"][2]["src"].startswith(f"/knowledge/packs/my-guides/{shelf_id}/_images/"), page)
+    status, res = call("/page/save", {"category": shelf_id, "page": {"id": page_id, "title": {}, "blocks": [
+        {"type": "image", "src": "/etc/passwd", "alt": {}}]}})
+    check("a picture from outside the shelf: refused", status == 400, res)
+    status, res = call("/export", {"pack": "my-guides", "scope": "category", "category": shelf_id, "mode": "shareable",
+                                   "id": "zz-shelf-share", "title": "Zz shelf", "toFiles": True})
+    check("share the whole shelf, page included", status == 200 and res.get("summary", {}).get("guides", 0) >= 1, res)
+    call("/guide/delete", {"pack": "my-guides", "category": shelf_id, "id": guide_id})
+    for sid in (section_id,):
+        status, res = call("/section/delete", {"category": shelf_id, "section": sid})
+    check("delete the empty section", status == 200, res)
+    call("/section/delete", {"category": "mushrooms", "section": builtin_section})
+    status, res = call("/page/delete", {"category": shelf_id, "id": page_id})
+    check("delete the page", status == 200, res)
+    status, res = call("/shelf/delete", {"category": shelf_id})
+    check("delete the empty shelf", status == 200 and shelf_id not in compiled()["categories"], res)
+    shutil.rmtree(os.path.join(OUT, "history", "my-guides", shelf_id), ignore_errors=True)
+    if not had_mine:
+        call("/packs/remove", {"pack": "my-guides"})
+
+    print("Fields, sources and lexicon")
+    pair = lambda en, de: {"en": en, "de": de}
+    body = guide_body("zz-fields", section)
+    del body["tools"], body["mistakes"], body["outcome"]
+    body["notes"] = [{"title": pair("At altitude", "In der Höhe"), "text": pair("Boil three minutes.", "Drei Minuten kochen.")}]
+    call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": body})  # a new guide gets the usual fields to start with
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": body, "originalId": "zz-fields"})
+    check("save a guide with a section of its own and some fields taken out", status == 200, res)
+    g = call("/guide", query=f"pack={TEST_PACK}&category={cat}&id=zz-fields")[1].get("guide", {})
+    check("it reads back the same: own section kept, left-out fields stay out",
+          g.get("notes") == body["notes"] and "tools" not in g and "mistakes" not in g and "outcome" not in g, list(g))
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("the Knowledge pages get the own section and not the left-out fields",
+          shown.get("notes") == body["notes"] and "tools" not in shown, list(shown))
+    layout = [{"module": "note", "wide": False}, {"module": "warning", "wide": False}, {"module": "steps", "wide": True}]
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {**body, "layout": layout}, "originalId": "zz-fields"})
+    g = call("/guide", query=f"pack={TEST_PACK}&category={cat}&id=zz-fields")[1].get("guide", {})
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("the order and width of the page's modules are kept", status == 200 and g.get("layout") == layout
+          and shown.get("layout") == layout, res)
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": {**body, "layout": [{"module": "<script>", "wide": 1}]},
+                                       "originalId": "zz-fields"})
+    check("a layout with unknown modules: refused", status == 400, res)
+    lined = {**body, "steps": [{"title": pair("Heat", "Erhitzen"), "body": pair("Fill the pot.\n  \nPut the lid on.  ", "Topf füllen.")}],
+             "warning": {"title": pair("Hot", "Heiß"), "text": pair("Steam burns.\nKeep children away.", "Dampf.")}}
+    status, res = call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": lined, "originalId": "zz-fields"})
+    md = open(os.path.join(PACKS, TEST_PACK, cat, "zz-fields", "guide.en.md"), encoding="utf-8").read()
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("texts keep their line breaks (empty lines and stray spaces go)", status == 200
+          and shown.get("steps", [{}])[0].get("body", {}).get("en") == "Fill the pot.\nPut the lid on."
+          and shown.get("warning", {}).get("text", {}).get("en") == "Steam burns.\nKeep children away."
+          and "1. **Heat** Fill the pot.\n   Put the lid on.\n" in md, res)
+    check("a guide saved from the page is a draft until marked ready", shown.get("reviewState") == "draft", shown.get("reviewState"))
+    export = {"pack": TEST_PACK, "scope": "guide", "category": cat, "guide": "zz-fields", "id": "zz-drafts", "toFiles": True}
+    status, res = call("/export", export)
+    check("sharing says when a guide is still a draft", status == 200 and res.get("drafts") == 1, res)
+    call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": lined, "originalId": "zz-fields", "review": {"state": "ready"}})
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    status, res = call("/export", export)
+    check("marked ready: no longer a draft", shown.get("reviewState") == "ready" and res.get("drafts") == 0, res)
+    call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": body, "originalId": "zz-fields"})
+    pdf = b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
+    file = {"name": "Water Handbook.pdf", "data": base64.b64encode(pdf).decode(), "author": "T", "source": "Made for this check", "licence": "CC0"}
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
+                                       "title": "Zz handbook", "author": "T", "year": "2024", "pages": "12-14", "note": "Boiling times",
+                                       "lang": "en", "file": {**file, "data": base64.b64encode(b"<html>").decode()}})
+    check("a file that isn't a PDF: refused", status == 400, res)
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
+                                       "title": "Zz handbook", "lang": "en", "file": {**file, "licence": ""}})
+    check("a PDF without its licence: refused", status == 400, res)
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
+                                       "title": "Zz handbook", "author": "T", "year": "2024", "pages": "12-14", "note": "Boiling times",
+                                       "lang": "en", "file": file})
+    check("cite a book with its PDF", status == 200 and res.get("source"), res)
+    sid = res.get("source", "")
+    data = compiled()
+    src = next((x for x in data["sources"] if x["id"] == sid), {})
+    check("the source points at the pack's PDF, checksum included",
+          src.get("localPath", "").startswith(f"/knowledge/packs/{TEST_PACK}/_files/water-handbook")
+          and src.get("expectedSha256") == hashlib.sha256(pdf).hexdigest(), src)
+    check("the PDF and its licence note are in the pack's _files folder",
+          os.path.exists(os.path.join(PACKS, TEST_PACK, "_files", "water-handbook.pdf"))
+          and json.load(open(os.path.join(PACKS, TEST_PACK, "_files", "water-handbook.json"))).get("licence") == "CC0")
+    shown = {x["id"]: x for x in data["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("the guide cites it with pages and note", (shown.get("sourceRefs") or [{}])[0].get("page") == 12
+          and shown["sourceRefs"][0].get("note", {}).get("en") == "Boiling times", shown.get("sourceRefs"))
+    check("the shelf's Sources tab lists it", sid in data["categories"][cat].get("sourceIds", []))
+    status, res = call("/sources", query=f"pack={TEST_PACK}")
+    check("the source can be picked again", any(x["id"] == sid and x["pdf"] for x in res.get("sources", [])), res)
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "website",
+                                       "title": "Zz site", "url": "file:///etc/passwd", "lang": "en"})
+    check("a website without a web address: refused", status == 400, res)
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "website",
+                                       "title": "Zz site", "author": "Office", "url": "https://example.org/water", "lang": "en"})
+    check("cite a website", status == 200, res)
+    web_id = res.get("source", "")
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("the guide lists the website", [r["sourceId"] for r in shown.get("externalRefs", [])] == [web_id], shown.get("externalRefs"))
+    status, res = call("/source/remove", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "sourceId": web_id})
+    shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
+    check("remove a source from the guide", status == 200 and not shown.get("externalRefs") and shown.get("sourceRefs"), res)
+    had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
+    lex_shelf = call("/shelf/create", {"title": "Zz lexicon shelf", "group": "essentials", "icon": "water", "lang": "en"})[1].get("category", "")
+    status, res = call("/lexicon/save", {"category": lex_shelf, "entries": [{"title": pair("", ""), "definition": pair("", "")}]})
+    check("add an empty lexicon term", status == 200 and len(res.get("entries", [])) == 1, res)
+    first = res.get("entries", [{}])[0].get("id")
+    status, res = call("/lexicon/save", {"category": lex_shelf, "entries": [{"id": first, "title": pair("Turbidity", ""),
+                                                                           "definition": pair("Cloudy  water.", "")}]})
+    check("once named, the term's id follows its name", [e["id"] for e in res.get("entries", [])] == ["turbidity"], res)
+    lex = compiled()["categories"].get(lex_shelf, {}).get("lexicon", [])
+    check("the term reaches the lexicon tab", lex and lex[0]["definition"]["en"] == "Cloudy water.", lex)
+    status, res = call("/lexicon/save", {"category": "no-such-shelf", "entries": []})
+    check("a lexicon for a shelf that doesn't exist: refused", status == 400, res)
+    call("/lexicon/save", {"category": lex_shelf, "entries": []})
+    status, res = call("/shelf/delete", {"category": lex_shelf})
+    check("the shelf can be deleted again", status == 200, res)
+    shutil.rmtree(os.path.join(OUT, "history", "my-guides", lex_shelf), ignore_errors=True)
+    if not had_mine:
+        call("/packs/remove", {"pack": "my-guides"})
+
     print("Community collection")
     status, res = call("/community")
     entry = next((e for e in res.get("packs", []) if e.get("state") == "new"), None) if res.get("reachable") else None
@@ -324,6 +520,14 @@ def main():
             g = call("/guide", query=f"pack={pid}&category={cat_id}&id={gid}")[1]["guide"]
             status, res = call("/guide/save", {"pack": pid, "category": cat_id, "guide": g})
             check("a community pack can't be changed in place", status == 400, res)
+            had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
+            status, res = call("/guide/copy", {"pack": pid, "category": cat_id, "id": gid})
+            check("copy a community guide to My guides", status == 200, res)
+            status, res = call("/locate", query=f"category={cat_id}&id={gid}")
+            check("the copy is the one the pages show", res.get("pack") == "my-guides", res)
+            call("/guide/delete", {"pack": "my-guides", "category": cat_id, "id": gid})
+            if not had_mine:
+                call("/packs/remove", {"pack": "my-guides"})
             status, res = call("/packs/copy", {"pack": pid, "newId": "zz-community-copy", "title": "Mine"})
             check("make an editable copy", status == 200, res)
             status, res = call("/guide/save", {"pack": "zz-community-copy", "category": cat_id, "guide": g})

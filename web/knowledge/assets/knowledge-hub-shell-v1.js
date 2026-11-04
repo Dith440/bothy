@@ -25,8 +25,37 @@
   window.__BOTHY_KNOWLEDGE_HUB_CONTENT_ENGINE_V1__=true;
 
   const data=window.KNOWLEDGE_HUB_STRUCTURE;
-  const published=window.KNOWLEDGE_HUB_CONTENT||{categories:{},sources:[],publishedCategoryIds:[]};
+  let published=window.KNOWLEDGE_HUB_CONTENT||{categories:{},sources:[],publishedCategoryIds:[]};
   if(!data||!Array.isArray(data.groups)||!Array.isArray(data.categories)){document.documentElement.dataset.khBoot='error';return;}
+
+  // BOTHY_KNOWLEDGE_CUSTOM_STRUCTURE_V1: shelves and sections that packs add (written on this deck or shared by
+  // others) join the built-in ones. A pack's category with a title is a shelf of its own; a section with a title
+  // is a section of its own. Pages a pack adds to a shelf show as extra tabs (see tabs() and renderCategoryPage()).
+  function addPackStructure(){
+    const byId=new Map(data.categories.map(category=>[category.id,category]));
+    for(const group of data.groups){
+      group.categories=(group.categories||[]).map(item=>byId.get(typeof item==='string'?item:item.id)||item);
+    }
+    for(const [categoryId,entry] of Object.entries(published.categories||{})){
+      if(!entry||typeof entry!=='object') continue;
+      let category=byId.get(categoryId);
+      if(!category){
+        if(!entry.title) continue;
+        const group=data.groups.find(item=>item.id===entry.group)||data.groups[data.groups.length-1];
+        category={id:categoryId,icon:entry.icon||'guides',title:entry.title,description:entry.description||{en:'',de:''},
+          sections:[],groupId:group.id,custom:true};
+        data.categories.push(category);
+        byId.set(categoryId,category);
+        group.categories.push(category);
+      }
+      for(const [sectionId,section] of Object.entries(entry.sections||{})){
+        if(section&&section.title&&!category.sections.some(item=>item.id===sectionId)){
+          category.sections.push({id:sectionId,title:section.title,custom:true});
+        }
+      }
+    }
+  }
+  addPackStructure();
 
   const $=(selector,root=document)=>root.querySelector(selector);
   const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
@@ -42,27 +71,27 @@
   const toast=$('#khToast');
 
   const groups=new Map(data.groups.map(group=>[group.id,group]));
-  const categories=new Map(data.categories.map(category=>[category.id,category]));
-  const sources=new Map((published.sources||[]).map(source=>[source.id,source]));
-  const verificationSources=new Map((published.verificationSources||[]).map(source=>[source.id,source]));
-  const categoryContent=new Map(Object.entries(published.categories||{}));
-  const allGuides=[];
-  const allTerms=[];
-  const allReferences=[];
-  const allSpecies=[];
-  const allKnots=[];
-  const allVisualGuides=[];
-  for(const [categoryId,entry] of categoryContent){
-    for(const guide of entry.guides||[]) allGuides.push({...guide,categoryId});
-    for(const term of entry.lexicon||[]) allTerms.push({...term,categoryId});
-    for(const reference of entry.references||[]) allReferences.push({...reference,categoryId});
-    for(const species of entry.species||[]) allSpecies.push({...species,categoryId});
-    for(const knot of entry.knotAtlas||[]) allKnots.push({...knot,categoryId});
-    for(const visualGuide of entry.visualGuides||[]) allVisualGuides.push({...visualGuide,categoryId});
+  // The content's indexes. indexContent() builds them again when the content is reloaded in place (edit mode).
+  let categories,sources,verificationSources,categoryContent,allGuides,allTerms,allReferences,allSpecies,allKnots,allVisualGuides,guideMap,speciesMap,knotMap;
+  function indexContent(){
+    categories=new Map(data.categories.map(category=>[category.id,category]));
+    sources=new Map((published.sources||[]).map(source=>[source.id,source]));
+    verificationSources=new Map((published.verificationSources||[]).map(source=>[source.id,source]));
+    categoryContent=new Map(Object.entries(published.categories||{}));
+    allGuides=[];allTerms=[];allReferences=[];allSpecies=[];allKnots=[];allVisualGuides=[];
+    for(const [categoryId,entry] of categoryContent){
+      for(const guide of entry.guides||[]) allGuides.push({...guide,categoryId});
+      for(const term of entry.lexicon||[]) allTerms.push({...term,categoryId});
+      for(const reference of entry.references||[]) allReferences.push({...reference,categoryId});
+      for(const species of entry.species||[]) allSpecies.push({...species,categoryId});
+      for(const knot of entry.knotAtlas||[]) allKnots.push({...knot,categoryId});
+      for(const visualGuide of entry.visualGuides||[]) allVisualGuides.push({...visualGuide,categoryId});
+    }
+    guideMap=new Map(allGuides.map(guide=>[`${guide.categoryId}/${guide.id}`,guide]));
+    speciesMap=new Map(allSpecies.map(species=>[`${species.categoryId}/${species.id}`,species]));
+    knotMap=new Map(allKnots.map(knot=>[`${knot.categoryId}/${knot.id}`,knot]));
   }
-  const guideMap=new Map(allGuides.map(guide=>[`${guide.categoryId}/${guide.id}`,guide]));
-  const speciesMap=new Map(allSpecies.map(species=>[`${species.categoryId}/${species.id}`,species]));
-  const knotMap=new Map(allKnots.map(knot=>[`${knot.categoryId}/${knot.id}`,knot]));
+  indexContent();
   const collapsedGroups=new Set(readJson('knowledgeHub.collapsedGroups',[]));
   let morsePlayback=null;
   const MORSE_MAP={
@@ -110,7 +139,7 @@
       lexiconFood:'Food illustrated guides',lexiconGardening:'Gardening illustrated guides',lexiconKnots:'Knot lexicon',lexiconPlants:'Plant & herb lexicon',lexiconMushrooms:'Mushroom lexicon',lexiconTracks:'Track atlas',lexiconMeasures:'Measurement reference',
       viewStructure:'Open structure',guideCount:'guides',sourceCount:'sources',referenceCount:'references',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open guide',
-      practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
+      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
       backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested guide was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
       localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Guide',
       editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
@@ -157,7 +186,7 @@
       lexiconFood:'Bebilderte Lebensmittel-Anleitungen',lexiconKnots:'Knotenlexikon',lexiconPlants:'Pflanzen- & Kräuterlexikon',lexiconMushrooms:'Pilzlexikon',lexiconTracks:'Spurenatlas',lexiconMeasures:'Messwertreferenz',
       viewStructure:'Struktur öffnen',guideCount:'Anleitungen',sourceCount:'Quellen',referenceCount:'Referenzen',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Anleitung öffnen',
-      practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
+      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
       backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Die angeforderte Anleitung wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
       localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Anleitung',
       editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
@@ -200,7 +229,7 @@
     const raw=(hash||'#/dashboard').replace(/^#\/?/,'');
     const parts=raw.split('/').filter(Boolean);
     if(parts[0]==='group'&&groups.has(parts[1])) return {type:'group',groupId:parts[1]};
-    if(parts[0]==='category'&&categories.has(parts[1])) return {type:'category',categoryId:parts[1],tab:['overview','guides','lexicon','reference','media','sources'].includes(parts[2])?parts[2]:'overview'};
+    if(parts[0]==='category'&&categories.has(parts[1])) return {type:'category',categoryId:parts[1],tab:['overview','guides','lexicon','reference','media','sources'].includes(parts[2])||/^page-[a-z0-9-]+$/.test(parts[2]||'')?parts[2]:'overview'};
     if(parts[0]==='section'&&categories.has(parts[1])){
       const category=categories.get(parts[1]);
       if(category.sections.some(section=>section.id===parts[2])) return {type:'section',categoryId:parts[1],sectionId:parts[2]};
@@ -361,7 +390,8 @@
     const lexiconIcon=hasVisualGuides?'guides':'lexicon';
     const lexiconKey=hasVisualGuides?'categoryVisualGuides':category.id==='tracking'?'trackAtlas':category.id==='knots'?'knotAtlas':'categoryLexicon';
     const items=[['overview','dashboard','categoryOverview'],['guides','guides','categoryGuides'],['lexicon',lexiconIcon,lexiconKey],['reference','table','categoryReference'],['media','media','categoryMedia'],['sources','sources','categorySources']];
-    return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${category.id}/${id}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}</nav>`;
+    const pages=(entry?.pages||[]).map(page=>`<button class="kh-tab kh-page-tab${active==='page-'+page.id?' active':''}" type="button" data-route="#/category/${category.id}/page-${escapeHtml(page.id)}"${active==='page-'+page.id?' aria-current="page"':''}>${icon('folder')}<span>${escapeHtml(label(page.title))}</span></button>`).join('');
+    return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${category.id}/${id}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}${pages}</nav>`;
   }
   function categoryHero(category){
     const group=categoryGroup(category);
@@ -383,6 +413,7 @@
     if(active==='reference') body=renderCategoryReference(category);
     if(active==='media') body=renderCategoryMedia(category);
     if(active==='sources') body=renderCategorySources(category);
+    if(active.startsWith('page-')) body=renderCategoryPage(category,active.slice(5));
     content.innerHTML=categoryHero(category)+tabs(category,active)+body;
     if(active==='media'&&window.KnowledgeMediaV1){
       requestAnimationFrame(()=>window.KnowledgeMediaV1.mount({
@@ -392,6 +423,18 @@
         sections:category.sections.map(section=>({id:section.id,title:label(section.title)}))
       }));
     }
+  }
+
+  // A free page a pack adds to a shelf: a title, then headings, text and pictures in order.
+  function renderCategoryPage(category,pageId){
+    const page=(contentFor(category.id)?.pages||[]).find(item=>item.id===pageId);
+    if(!page) return emptyState('guides',tr('guideNotFound'),'');
+    const blocks=(page.blocks||[]).map((block,index)=>{
+      if(block.type==='heading') return `<h3 class="kh-page-block kh-page-block-heading" data-block="${index}">${escapeHtml(label(block.text))}</h3>`;
+      if(block.type==='image') return `<figure class="kh-page-block kh-guide-figure kh-page-block-image" data-block="${index}"><img src="${escapeHtml(block.src||'')}" alt="${escapeHtml(label(block.alt))}" loading="lazy"/><figcaption>${escapeHtml(label(block.alt))}</figcaption></figure>`;
+      return `<p class="kh-page-block kh-page-block-text" data-block="${index}">${escapeHtml(label(block.text))}</p>`;
+    }).join('');
+    return `<section class="kh-page-panel kh-free-page" data-page-id="${escapeHtml(page.id)}"><header class="kh-section-heading"><div><h3 class="kh-free-page-title">${escapeHtml(label(page.title))}</h3></div></header><div class="kh-free-page-blocks">${blocks}</div></section>`;
   }
 
   function renderCategoryOverview(category){
@@ -412,16 +455,20 @@
     }).join('');
     return `
       <section class="kh-page-panel">
-        <div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||tr('pilotLive'))}</h3><p>${escapeHtml(label(entry.bannerCopy)||tr('pilotLiveCopy'))}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${category.id}/${start.id}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>
+        ${label(entry.bannerTitle)||label(entry.bannerCopy)||start?`<div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||label(category.title))}</h3><p>${escapeHtml(label(entry.bannerCopy)||'')}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${category.id}/${start.id}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>`:''}
         <header class="kh-section-heading" style="margin-top:15px"><div><h3>${escapeHtml(tr('categoryOverview'))}</h3><p>${escapeHtml(tr('categoryReadyCopy'))}</p></div><span class="kh-count">${category.sections.length} ${escapeHtml(tr('sections').toLowerCase())}</span></header>
         <div class="kh-subsection-grid">${sectionCards}</div>
-        <div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>
+        ${label(entry.editorialNote)?`<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>`:''}
       </section>`;
+  }
+  // A guide its author still marks as a draft says so (reviewState comes from the pack's guide.json).
+  function draftBadge(guide){
+    return guide.reviewState==='draft'?` <span class="kh-draft-badge" title="${escapeHtml(tr('draftTitle'))}">${escapeHtml(tr('draftBadge'))}</span>`:'';
   }
   function guideCard(guide){
     const category=categories.get(guide.categoryId);
     const section=sectionOf(guide.categoryId,guide.sectionId);
-    return `<button class="kh-guide-card" type="button" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time))}</span></div><h3>${escapeHtml(label(guide.title))}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta"><span>${escapeHtml(label(section?.title))}</span><span>·</span><span>${escapeHtml(label(guide.level))}</span></span>${icon('arrow','kh-arrow')}</div></button>`;
+    return `<button class="kh-guide-card" type="button" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta"><span>${escapeHtml(label(section?.title))}</span><span>·</span><span>${escapeHtml(label(guide.level))}</span></span>${icon('arrow','kh-arrow')}</div></button>`;
   }
 
   function renderCategoryGuides(category){
@@ -735,12 +782,13 @@
     return `/knowledge/viewer.html?${params.toString()}`;
   }
 
+  const byline=(...parts)=>parts.map(part=>String(part??'').trim()).filter(Boolean).map(escapeHtml).join(' · ');
   function sourceCard(source){
     const ranges=(source.ranges||[]).map(range=>`<div class="kh-source-range"><span>${escapeHtml(label(range.label))} · ${escapeHtml(range.pages)}</span><a href="${sourceViewerHref(source,range.page)}">${escapeHtml(tr('openSource'))}</a></div>`).join('');
-    return `<article class="kh-source-card"><span class="kh-icon-wrap">${icon('sources')}</span><div><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${escapeHtml(source.author)} · ${escapeHtml(source.year)} · ${escapeHtml(source.pages)} ${escapeHtml(tr('pages').toLowerCase())}</p><p>${escapeHtml(label(source.scope))}</p><p>${escapeHtml(label(source.limits))}</p><div class="kh-source-facts"><span>${escapeHtml(tr('region'))}: ${escapeHtml(label(source.region))}</span><span>SHA-256: ${escapeHtml(source.expectedSha256.slice(0,12))}…</span></div><code class="kh-source-path">${escapeHtml(source.dataPath)}</code>${ranges?`<div class="kh-source-range-list">${ranges}</div>`:''}</div><div class="kh-source-side"><span class="kh-status-badge" data-source-status data-source-path="${escapeHtml(source.localPath)}">${escapeHtml(tr('sourceChecking'))}</span><a class="kh-source-button" href="${sourceViewerHref(source,0)}">${icon('external')}<span>${escapeHtml(tr('openSource'))}</span></a></div></article>`;
+    return `<article class="kh-source-card"><span class="kh-icon-wrap">${icon('sources')}</span><div><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${byline(source.author,source.year,source.pages?`${source.pages} ${tr('pages').toLowerCase()}`:'')}</p>${label(source.scope)?`<p>${escapeHtml(label(source.scope))}</p>`:''}${label(source.limits)?`<p>${escapeHtml(label(source.limits))}</p>`:''}${label(source.region)||source.expectedSha256?`<div class="kh-source-facts">${label(source.region)?`<span>${escapeHtml(tr('region'))}: ${escapeHtml(label(source.region))}</span>`:''}${source.expectedSha256?`<span>SHA-256: ${escapeHtml(source.expectedSha256.slice(0,12))}…</span>`:''}</div>`:''}${source.dataPath?`<code class="kh-source-path">${escapeHtml(source.dataPath)}</code>`:''}${ranges?`<div class="kh-source-range-list">${ranges}</div>`:''}</div>${source.localPath?`<div class="kh-source-side"><span class="kh-status-badge" data-source-status data-source-path="${escapeHtml(source.localPath)}">${escapeHtml(tr('sourceChecking'))}</span><a class="kh-source-button" href="${sourceViewerHref(source,0)}">${icon('external')}<span>${escapeHtml(tr('openSource'))}</span></a></div>`:''}</article>`;
   }
-  function verificationSourceCard(source,note=''){
-    return `<article class="kh-verification-card"><span class="kh-icon-wrap">${icon('security')}</span><div><p class="kh-kicker">${escapeHtml(tr('onlineSource'))}</p><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${escapeHtml(source.organization)} · ${escapeHtml(String(source.year||''))}</p><p>${escapeHtml(label(note)||label(source.scope))}</p><small>${escapeHtml(tr('reviewedOn'))}: ${escapeHtml(source.reviewed||'')}</small></div><a class="kh-source-button" href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${icon('external')}<span>${escapeHtml(tr('openOnline'))}</span></a></article>`;
+  function verificationSourceCard(source,note='',ref=''){
+    return `<article class="kh-verification-card"${ref?` data-ref="${escapeHtml(ref)}"`:''}><span class="kh-icon-wrap">${icon('security')}</span><div><p class="kh-kicker">${escapeHtml(tr('onlineSource'))}</p><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${byline(source.organization,source.year)}</p><p>${escapeHtml(label(note)||label(source.scope))}</p><small>${escapeHtml(tr('reviewedOn'))}: ${escapeHtml(source.reviewed||'')}</small></div><a class="kh-source-button" href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${icon('external')}<span>${escapeHtml(tr('openOnline'))}</span></a></article>`;
   }
 
   function renderCategoryMedia(category){
@@ -847,32 +895,75 @@
     const refs=(guide.sourceRefs||[]).map(ref=>{
       const source=sources.get(ref.sourceId);
       if(!source)return'';
-      return `<article class="kh-source-ref"><div><h4>${escapeHtml(label(source.title))}</h4><p>${escapeHtml(label(ref.note))}</p><small>${escapeHtml(tr('pages'))} ${escapeHtml(ref.pages)} · ${escapeHtml(source.author)} · ${escapeHtml(source.year)}</small></div><div class="kh-source-actions"><span class="kh-status-badge" data-source-status data-source-path="${escapeHtml(source.localPath)}">${escapeHtml(tr('sourceChecking'))}</span><a class="kh-source-button" href="${sourceViewerHref(source,ref.page)}">${icon('external')}<span>${escapeHtml(tr('openSource'))}</span></a></div></article>`;
+      return `<article class="kh-source-ref" data-ref="${escapeHtml(ref.sourceId)}"><div><h4>${escapeHtml(label(source.title))}</h4><p>${escapeHtml(label(ref.note))}</p><small>${byline(ref.pages?`${tr('pages')} ${ref.pages}`:'',source.author,source.year)}</small></div>${source.localPath?`<div class="kh-source-actions"><span class="kh-status-badge" data-source-status data-source-path="${escapeHtml(source.localPath)}">${escapeHtml(tr('sourceChecking'))}</span><a class="kh-source-button" href="${sourceViewerHref(source,ref.page)}">${icon('external')}<span>${escapeHtml(tr('openSource'))}</span></a></div>`:''}</article>`;
     }).join('');
     const externalRefs=(guide.externalRefs||[]).map(ref=>{
       const source=verificationSources.get(ref.sourceId);
-      return source?verificationSourceCard(source,ref.note):'';
+      return source?verificationSourceCard(source,ref.note,ref.sourceId):'';
     }).join('');
     const sourceTotal=(guide.sourceRefs?.length||0)+(guide.externalRefs?.length||0);
+    // BOTHY_KNOWLEDGE_GUIDE_FIELDS_V1: a guide shows only the fields it has. A field it has but hasn't filled in yet
+    // is there for edit mode and hidden from readers (CSS: kh-field-empty). data-field tells edit mode which is which.
+    const has=key=>Object.prototype.hasOwnProperty.call(guide,key);
+    const filled=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.values(value).some(v=>typeof v==='string'?v.trim():filled(v)):Boolean(value);
+    const field=(key,extra='')=>`data-field="${key}" class="${extra}${has(key)?(filled(guide[key])?'':' kh-field-empty'):' kh-field-absent'}"`;
+    // BOTHY_KNOWLEDGE_GUIDE_MODULES_V1: the page is a grid of modules after the title card (pictures, you need, warning,
+    // steps, sections of the guide's own, ...). guide.layout gives their order and width; without one, the classic order.
+    const sourcesField=has('sourceRefs')||has('externalRefs');
+    const technical=renderGuideTechnicalDetails(guide);
+    const notes=guide.notes||[];
+    const present={figures:has('figures'),technical:Boolean(technical),tools:has('tools'),warning:has('warning'),steps:has('steps'),checks:has('checks'),mistakes:has('mistakes'),sources:sourcesField};
+    const shown={figures:filled(guide.figures),technical:true,tools:filled(guide.tools),warning:filled(guide.warning),steps:filled(guide.steps),checks:filled(guide.checks),mistakes:filled(guide.mistakes),sources:sourceTotal>0};
+    const modules=guideModules(guide.layout,present,notes.length);
+    modules.forEach(m=>{m.show=m.module==='note'?filled(notes[m.note]):shown[m.module];});
+    const readSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:m.show})));
+    const editSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:true})));
+    const inner={
+      figures:()=>`<section ${field('figures',`kh-guide-figures${(guide.figures||[]).length>1?' two':''}${(guide.figures||[]).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}`)}>${figures}</section>`,
+      technical:()=>`<div class="kh-guide-technical">${technical}</div>`,
+      tools:()=>`<section ${field('tools','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('tools')}</span><h3>${escapeHtml(tr('whatYouNeed'))}</h3></header><ul class="kh-simple-list">${tools}</ul></section>`,
+      warning:()=>`<section ${field('warning','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(label(guide.warning?.title)||tr('caution'))}</h3></header><p>${escapeHtml(label(guide.warning?.text))}</p></section>`,
+      steps:()=>`<section ${field('steps','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(tr('stepsTitle'))}</h3></header><div class="kh-step-list">${steps}</div></section>`,
+      note:(index)=>`<section data-field="notes" data-note="${index}" class="kh-guide-section kh-guide-note${filled(notes[index])?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(label(notes[index].title))}</h3></header><p>${escapeHtml(label(notes[index].text))}</p></section>`,
+      checks:()=>`<section ${field('checks','kh-guide-section')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${checks}</ul></section>`,
+      mistakes:()=>`<section ${field('mistakes','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${mistakes}</ul></section>`,
+      sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('sources')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
+    };
+    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m.note)}</div>`).join('');
     content.innerHTML=`
       <div class="kh-guide-article">
         <button class="kh-back-button" type="button" data-route="#/section/${guide.categoryId}/${guide.sectionId}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
-        <div class="kh-guide-top">
-          <section class="kh-guide-intro"><p class="kh-guide-kicker">${escapeHtml(tr('practicalGuide'))} · ${escapeHtml(label(section.title))}</p><h2>${escapeHtml(label(guide.title))}</h2><p class="kh-guide-summary">${escapeHtml(label(guide.summary))}</p><p class="kh-guide-outcome"><strong>${escapeHtml(tr('outcome'))}:</strong> ${escapeHtml(label(guide.outcome))}</p><div class="kh-guide-meta-row"><span class="kh-guide-meta-pill"><span>${escapeHtml(tr('duration'))}</span><strong>${escapeHtml(label(guide.time))}</strong></span><span class="kh-guide-meta-pill"><span>${escapeHtml(tr('level'))}</span><strong>${escapeHtml(label(guide.level))}</strong></span><span class="kh-guide-meta-pill"><span>${escapeHtml(tr('sourceSingular'))}</span><strong>${sourceTotal}</strong></span></div></section>
-          <section class="kh-guide-figures${(guide.figures||[]).length>1?' two':''}${(guide.figures||[]).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}">${figures}</section>
+        <div class="kh-guide-modules">
+          <section class="kh-guide-intro" style="--rs:7;--es:7"><p class="kh-guide-kicker">${escapeHtml(tr('practicalGuide'))} · ${escapeHtml(label(section.title))}${draftBadge(guide)}</p><h2>${escapeHtml(label(guide.title))}</h2><p ${field('summary','kh-guide-summary')}>${escapeHtml(label(guide.summary))}</p><p ${field('outcome','kh-guide-outcome')}><strong>${escapeHtml(tr('outcome'))}:</strong> ${escapeHtml(label(guide.outcome))}</p><div class="kh-guide-meta-row"><span ${field('time','kh-guide-meta-pill')}><span>${escapeHtml(tr('duration'))}</span><strong>${escapeHtml(label(guide.time))}</strong></span><span ${field('level','kh-guide-meta-pill')}><span>${escapeHtml(tr('level'))}</span><strong>${escapeHtml(label(guide.level))}</strong></span><span class="kh-guide-meta-pill${sourceTotal?'':' kh-field-empty'}"><span>${escapeHtml(tr('sourceSingular'))}</span><strong>${sourceTotal}</strong></span></div></section>
+          ${moduleMarkup}
         </div>
-        ${renderGuideTechnicalDetails(guide)}
-        <div class="kh-guide-prep-grid">
-          <section class="kh-guide-section"><header><span class="kh-icon-wrap">${icon('tools')}</span><h3>${escapeHtml(tr('whatYouNeed'))}</h3></header><ul class="kh-simple-list">${tools}</ul></section>
-          <section class="kh-guide-section kh-warning-panel"><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(label(guide.warning?.title)||tr('caution'))}</h3></header><p>${escapeHtml(label(guide.warning?.text))}</p></section>
-        </div>
-        <section class="kh-guide-section"><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(tr('stepsTitle'))}</h3></header><div class="kh-step-list">${steps}</div></section>
-        <div class="kh-guide-bottom-grid">
-          <section class="kh-guide-section"><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${checks}</ul></section>
-          <section class="kh-guide-section kh-warning-panel"><header><span class="kh-icon-wrap">${icon('security')}</span><h3>${escapeHtml(tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${mistakes}</ul></section>
-        </div>
-        <section class="kh-guide-source-panel kh-guide-section"><header><span class="kh-icon-wrap">${icon('sources')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>
       </div>`;
+  }
+  // The modules a guide page can have, in the classic order, and whether each spans the whole width by default.
+  const GUIDE_MODULES=[['figures',false],['technical',true],['tools',false],['warning',false],['steps',true],['note',true],['checks',false],['mistakes',false],['sources',true]];
+  const MODULE_WIDE=Object.fromEntries(GUIDE_MODULES);
+  function guideModules(layout,present,noteCount){
+    const out=[],placed=new Set();let notes=0;
+    const take=(module,wide)=>{
+      if(module==='note'){if(notes<noteCount)out.push({module,wide,note:notes++});return;}
+      if(!present[module]||placed.has(module))return;
+      placed.add(module);out.push({module,wide});
+    };
+    for(const m of Array.isArray(layout)?layout:[]) if(m&&Object.prototype.hasOwnProperty.call(MODULE_WIDE,m.module)) take(m.module,typeof m.wide==='boolean'?m.wide:MODULE_WIDE[m.module]);
+    for(const [module,wide] of GUIDE_MODULES){if(module==='note')while(notes<noteCount)take('note',wide);else take(module,wide);}
+    return out;
+  }
+  // Columns of a 12-column grid: the title card takes 7, a narrow module beside it the other 5, other narrow modules
+  // half (6), wide ones all 12. Modules a reader doesn't see (show false) take none.
+  function moduleSpans(list){
+    let pos=7;
+    return list.map(m=>{
+      if(!m.show)return 0;
+      if(m.wide){pos=0;return 12;}
+      if(pos===7){pos=0;return 5;}
+      if(pos===0){pos=6;return 6;}
+      pos=0;return 6;
+    });
   }
 
 
@@ -1147,6 +1238,24 @@
   textSize.addEventListener('click',()=>setTextSize(textSize.getAttribute('aria-pressed')!=='true',true));
   window.addEventListener('hashchange',render);
   window.addEventListener('bothyLanguageChanged',event=>{currentLang=event.detail?.lang==='de'?'de':'en';render();runSearch();});
+
+  // BOTHY_KNOWLEDGE_RELOAD_IN_PLACE_V1: edit mode asks for the freshly built content after a change and the page is
+  // drawn again where it was, instead of reloading the whole page. Shelves and sections that are gone need a reload.
+  window.BothyKnowledgeHub={
+    async reloadContent(){
+      const response=await fetch('/knowledge/data/content.js',{cache:'no-store'});
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      const text=await response.text();
+      const fresh=JSON.parse(text.slice(text.indexOf('=')+1).trim().replace(/;\s*$/,''));
+      window.KNOWLEDGE_HUB_CONTENT=fresh;
+      published=fresh;
+      addPackStructure();
+      indexContent();
+      const top=contentScroll.scrollTop;
+      render();
+      contentScroll.scrollTop=top;
+    }
+  };
 
   setTextSize(Boolean(readJson('knowledgeHub.largeText',false)),false);
   if(!location.hash)history.replaceState(null,'','#/dashboard');

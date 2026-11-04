@@ -36,9 +36,11 @@ GUIDE_FULL = {
          "kind": "page", "page": 42, "sourceId": "water-book"},
     ],
     "tools": [L("Pot", "Topf"), L("Heat source", "Wärmequelle")],
-    "warning": {"title": L("Not for chemicals", "Nicht bei Chemikalien"), "text": L("Boiling won't remove fuel.", "Kochen entfernt keinen Kraftstoff.")},
-    "steps": [{"title": L("Heat", "Erhitzen"), "body": L("Bring water to a boil: 1 minute.", "Wasser 1 Minute kochen.")},
+    "warning": {"title": L("Not for chemicals", "Nicht bei Chemikalien"), "text": L("Boiling won't remove fuel.\nOr salt.", "Kochen entfernt keinen Kraftstoff.")},
+    "steps": [{"title": L("Heat", "Erhitzen"), "body": L("Bring water to a boil: 1 minute.\n- at sea level\n2. then wait", "Wasser 1 Minute kochen.\nDann warten.")},
               {"title": L("Cool", "Abkühlen"), "body": L("", "")}],
+    "notes": [{"title": L("At altitude", "In der Höhe"), "text": L("Boil 3 minutes.\nAbove 2,000 m.", "3 Minuten kochen.")},
+              {"title": L("", ""), "text": L("", "")}],
     "checks": [L("Bubbles rise", "Blasen steigen")], "mistakes": [L("Too short", "Zu kurz")],
     "sourceRefs": [{"sourceId": "water-book", "pages": "40-42", "page": 40, "note": L("Boiling times", "Kochzeiten")},
                    {"sourceId": "water-book", "pages": "x", "page": "x", "note": L("", "")}],
@@ -48,6 +50,7 @@ GUIDE_FULL = {
     "parameters": [{"name": L("Time", "Zeit"), "value": L("1 min: sea level", "1 Min.: Meereshöhe"), "meaning": L("Minimum", "Mindestens")}],
     "commands": [{"title": L("Timer", "Timer"), "code": "sleep 60 && echo done", "note": L("Shell", "Shell")}],
     "actions": [{"label": L("Open calculator", "Rechner öffnen"), "href": "/tools/#units", "external": False}],
+    "layout": [{"module": "steps", "wide": True}, {"module": "note", "wide": False}, {"module": "warning", "wide": True}],
 }
 GUIDE_PLAIN = {k: v for k, v in GUIDE_FULL.items() if k not in ("parameters", "commands", "actions", "categoryId")}
 GUIDE_PLAIN = dict(GUIDE_PLAIN, id="store-water", figures=[], sourceRefs=[], externalRefs=[], keywords=["water", "storage"])
@@ -168,6 +171,25 @@ with tempfile.TemporaryDirectory() as tmp:
     dups = []
     merged = bothy_packs.compile_packs([os.path.join(root, n) for n in sorted(os.listdir(root))], duplicates=dups)
     ids = [g["id"] for g in merged["categories"]["water"]["guides"]]
+    # A document (PDF) a source points to: in the pack's _files/, with its licence.
+    pdf_pack = os.path.join(root, "test")
+    os.makedirs(os.path.join(pdf_pack, "_files"), exist_ok=True)
+    with open(os.path.join(pdf_pack, "_files", "book.pdf"), "wb") as fh:
+        fh.write(b"%PDF-1.4\n%test\n")
+    json.dump({"origin": "/_files/book.pdf", "author": "A", "source": "S", "licence": "All rights reserved"},
+              open(os.path.join(pdf_pack, "_files", "book.json"), "w"))
+    srcs = json.load(open(os.path.join(pdf_pack, "sources.json"), encoding="utf-8"))
+    srcs["sources"][0]["localPath"] = "/_files/book.pdf"
+    json.dump(srcs, open(os.path.join(pdf_pack, "sources.json"), "w", encoding="utf-8"))
+    linked = bothy_packs.read_pack(pdf_pack, "pack", "/knowledge/packs/test")["sources"][0]["localPath"]
+    check("a source's PDF points into the pack", linked == "/knowledge/packs/test/_files/book.pdf", linked)
+    pdf_share = bothy_pack_files.export(pdf_pack, out, shareable=True, new_id="pdf-shared")
+    bothy_pack_files.install(pdf_share["file"], root, stage)
+    shared_src = json.load(open(os.path.join(root, "pdf-shared", "sources.json"), encoding="utf-8"))["sources"][0]
+    check("sharing leaves out a PDF that isn't free, and keeps the source cited",
+          shared_src["localPath"] == "" and shared_src["id"] == "water-book"
+          and not os.path.exists(os.path.join(root, "pdf-shared", "_files", "book.pdf")), shared_src)
+
     check("a guide in two packs is shown once, and reported", len(ids) == len(set(ids)) and len(dups) > 0, (ids, dups))
     community = os.path.join(root, "aaa-community")  # sorts first by name, but is from the community collection
     import shutil
@@ -178,6 +200,53 @@ with tempfile.TemporaryDirectory() as tmp:
     report = bothy_packs.build(root, os.path.join(tmp, "build"))
     shown = {d["shown"] for d in report.get("duplicates", []) if d["guide"] == "water/boil-water"}
     check("your own pack wins over a community pack with the same guide", "aaa-community" not in shown and shown, report.get("duplicates"))
+    # A small pack of your own that sorts first must not hide what a bigger pack says about the same category.
+    small = os.path.join(tmp, "merge", "aa-small")
+    bothy_packs.pack_from_content({"schemaVersion": 13, "release": "x", "publishedCategoryIds": ["water"], "sources": [],
+                                   "verificationSources": [], "categories": {"water": {
+                                       "id": "water", "intro": L("", ""), "sections": {"storage": {"description": L("", "")}},
+                                       "guides": [dict(GUIDE_PLAIN, id="my-own-guide", sectionId="storage")],
+                                       "lexicon": [], "references": []}}},
+                                  small, {"id": "aa-small", "private": True}, copy, licence)
+    merged = bothy_packs.compile_packs([small, os.path.join(tmp, "k")])
+    water = merged["categories"]["water"]
+    # A shelf of your own, with a section of its own and a free page with pictures.
+    shelf_pack = os.path.join(tmp, "shelf", "shelf-pack")
+    bothy_packs.pack_from_content({"schemaVersion": 13, "release": "x", "publishedCategoryIds": ["fishing"], "sources": [],
+                                   "verificationSources": [], "categories": {"fishing": {
+                                       "id": "fishing", "title": L("Fishing", "Fischen"), "icon": "water", "group": "essentials",
+                                       "custom": True, "intro": L("", ""),
+                                       "sections": {"knots-and-lines": {"title": L("Knots and lines", "Knoten und Schnüre"),
+                                                                        "description": L("", ""), "custom": True}},
+                                       "pages": [{"id": "seasons", "title": L("Seasons", "Saison"), "blocks": [
+                                           {"type": "heading", "text": L("Spring", "Frühling")},
+                                           {"type": "text", "text": L("Trout\nand pike.", "Forelle\nund Hecht.")},
+                                           {"type": "image", "src": "/_images/fishing/mine.webp", "alt": L("Mine", "Meins")},
+                                           {"type": "image", "src": "/_images/fishing/book.webp", "alt": L("Book", "Buch")}]}],
+                                       "guides": [dict(GUIDE_PLAIN, id="tie-a-hook", sectionId="knots-and-lines")],
+                                       "lexicon": [], "references": []}}},
+                                  shelf_pack, {"id": "shelf-pack", "private": False, "licence": "CC BY-SA 4.0"}, copy,
+                                  lambda src: {"author": "T", "source": "S", "licence": "CC0" if "mine" in src else "private"})
+    fishing = bothy_packs.compile_packs([shelf_pack])["categories"]["fishing"]
+    blocks = fishing["pages"][0]["blocks"]
+    check("a shelf of your own keeps its name, section and page",
+          fishing["title"]["de"] == "Fischen" and fishing["sections"]["knots-and-lines"]["title"]["en"] == "Knots and lines"
+          and [b["type"] for b in blocks] == ["heading", "text", "image", "image"], fishing.keys())
+    check("page pictures point into the pack", blocks[2]["src"] == "/knowledge/packs/shelf-pack/fishing/_images/mine.webp", blocks[2])
+    shared = bothy_pack_files.export(shelf_pack, out, shareable=True, new_id="shelf-shared")
+    bothy_pack_files.install(shared["file"], root, stage)
+    shared_blocks = bothy_packs.read_pack(os.path.join(root, "shelf-shared"))["categories"]["fishing"]["pages"][0]["blocks"]
+    check("sharing leaves out a page's private picture, and keeps the rest",
+          [b.get("alt", {}).get("en") for b in shared_blocks if b["type"] == "image"] == ["Mine"] and len(shared_blocks) == 3, shared_blocks)
+    one_guide = bothy_pack_files.export(shelf_pack, out, guides=["fishing/tie-a-hook"], new_id="hook-guide")
+    got = bothy_packs.read_pack(os.path.join(root, bothy_pack_files.install(one_guide["file"], root, stage)["id"]))["categories"]["fishing"]
+    check("sharing one guide takes its shelf's name and its section's name along",
+          got.get("title", {}).get("en") == "Fishing" and got["sections"]["knots-and-lines"]["title"]["en"] == "Knots and lines", got.keys())
+
+    check("merging keeps the bigger pack's category texts, lists and sections",
+          water["intro"] == CONTENT["categories"]["water"]["intro"] and len(water["visualGuides"]) == 2
+          and len(water["lexicon"]) == 1 and {"storage", "purification"} <= set(water["sections"])
+          and {g["id"] for g in water["guides"]} >= {"my-own-guide", "boil-water"}, water.get("intro"))
 
     bothy_packs.medical_pack_from_content(MEDICAL, os.path.join(tmp, "m"), {"id": "med"}, copy, lambda src: {})
     problems = bothy_packs.diff(MEDICAL, bothy_packs.read_medical_pack(os.path.join(tmp, "m")))

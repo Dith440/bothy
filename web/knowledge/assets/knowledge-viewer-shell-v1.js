@@ -51,7 +51,7 @@
       const url=new URL(value,location.origin);
       const path=url.pathname;
       if(url.origin!==location.origin) return '';
-      if(!path.startsWith('/knowledge/pdfs/')) return '';
+      if(!path.startsWith('/knowledge/pdfs/')&&!path.startsWith('/knowledge/packs/')) return '';  // your PDFs, or a pack's
       if(!path.toLowerCase().endsWith('.pdf')) return '';
       return path;
     }catch(_){return'';}

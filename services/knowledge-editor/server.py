@@ -8,6 +8,7 @@ in plain words. The file format is described in docs/knowledge-packs.md.
 """
 import base64
 import datetime
+import hashlib
 import hmac
 import io
 import json
@@ -38,13 +39,17 @@ KEPT = os.path.join(KNOWLEDGE_DIR, ".replaced")       # packs replaced or remove
 INBOX = os.environ.get("BOTHY_TRANSFER_INBOX", os.path.join(bothy_conf.content("bothy-transfer"), "inbox"))
 DRIVE_FOLDER = "Bothy packs"
 CATALOGUE = bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE", bothy_pack_files.DEFAULT_CATALOGUE)
+# Where people send guides to the community collection (a GitHub form; the deck shows it as a link and QR code).
+SHARE_URL = bothy_conf.get("BOTHY_KNOWLEDGE_SHARE", "https://github.com/Dith440/bothy-knowledge/issues/new?template=share-guides.yml")
 STRUCTURE = os.environ.get("KNOWLEDGE_STRUCTURE", "/var/www/html/knowledge/assets/knowledge-structure-v1.js")
 MAX_BODY = int(os.environ.get("KNOWLEDGE_EDITOR_MAX_IMAGE_BYTES", str(20 * 1024 * 1024))) * 4 // 3 + 65536
 MAX_IMAGE_SIDE = 1600
 KEEP_VERSIONS = 50
 PREFIX = "/api/knowledge-editor"
 REVIEW_STATES = ("draft", "ready", "reviewed")
+GUIDE_MODULES = ("figures", "technical", "tools", "warning", "steps", "note", "checks", "mistakes", "sources")
 LOCK = threading.Lock()
+MY_PACK = "my-guides"  # where guides written on the Knowledge pages go, unless they're in another pack of yours
 
 
 class Problem(Exception):
@@ -83,27 +88,48 @@ def slug(value, what):
     return value
 
 
-def tidy(value, key=""):
-    """One-line, trimmed text everywhere (the guide files hold one line per item); code is kept as typed."""
+MULTILINE = ("body", "text")  # a step's text, an own section's text, the warning's text
+
+
+def tidy(value, key="", lines=False):
+    """Trimmed text; one line, except in the texts that may have several (each line trimmed, no empty ones);
+    code is kept as typed."""
     if isinstance(value, str):
-        return value if key == "code" else re.sub(r"\s*[\r\n]+\s*", " ", value).strip()
+        if key == "code":
+            return value
+        if lines:
+            return "\n".join(part for part in (re.sub(r"[ \t\f\v]+", " ", x).strip() for x in value.split("\n")) if part)
+        return re.sub(r"\s*[\r\n]+\s*", " ", value).strip()
     if isinstance(value, list):
-        return [tidy(v, key) for v in value]
+        return [tidy(v, key, lines) for v in value]
     if isinstance(value, dict):
-        return {k: tidy(v, k) for k, v in value.items()}
+        return {k: tidy(v, k, lines or k in MULTILINE) for k, v in value.items()}
     return value
 
 
-def structure(pack_path=None):
-    """The Knowledge shelves, {category id: [section ids]}, from knowledge-structure-v1.js, plus the sections a
-    pack's own category.json adds to a shelf."""
+def built_in():
+    """The structure file the Knowledge pages start from: groups, shelves and their sections."""
     text = open(STRUCTURE, encoding="utf-8").read()
-    data = json.loads(text[text.index("=") + 1:].strip().rstrip(";"))
+    return json.loads(text[text.index("=") + 1:].strip().rstrip(";"))
+
+
+def structure(pack_path=None):
+    """The Knowledge shelves, {category id: [section ids]}: the built-in ones, plus the shelves and sections that
+    packs on this device add (a category with a title is a shelf of its own)."""
+    data = built_in()
     shelves = {c["id"]: [s["id"] for s in c.get("sections", [])] for g in data["groups"] for c in g["categories"]}
-    if pack_path:
-        for cat, sections in shelves.items():
-            info = read_json(os.path.join(pack_path, cat, "category.json"), {})
-            sections += [sid for sid in info.get("sections", {}) if sid not in sections]
+    paths = [os.path.join(PACKS, name) for name, meta in packs_in_order() if meta.get("kind") == "knowledge"]
+    if pack_path and pack_path not in paths:
+        paths.append(pack_path)
+    for path in paths:
+        meta = read_json(os.path.join(path, "pack.json"), {})
+        for cat in meta.get("categoryOrder", []):
+            info = read_json(os.path.join(path, cat, "category.json"), {})
+            if cat not in shelves:
+                if not info.get("title"):
+                    continue
+                shelves[cat] = []
+            shelves[cat] += [sid for sid in info.get("sections", {}) if sid not in shelves[cat]]
     return shelves
 
 
@@ -241,17 +267,571 @@ def pack_contents(query):
 
 # Guides ------------------------------------------------------------------------------------------------------
 
-def locate(query):
-    """Which pack holds a guide (category + id) or a protocol (id); the Knowledge and Medical pages link here."""
-    cat, item = query.get("category"), slug(query.get("id"), "guide")
+def packs_in_order():
+    """[(name, pack.json)] in the order the Knowledge pages read them: your own packs, then community ones."""
+    found = []
     for name in sorted(os.listdir(PACKS)) if os.path.isdir(PACKS) else []:
         meta = read_json(os.path.join(PACKS, name, "pack.json"), {})
+        if meta:
+            found.append((bool((meta.get("origin") or {}).get("catalogue")), name, meta))
+    return [(name, meta) for _, name, meta in sorted(found, key=lambda x: (x[0], x[1]))]
+
+
+def locate(query):
+    """Which pack a page shows a guide (category + id) or protocol (id) from; the Knowledge pages link here."""
+    cat, item = query.get("category"), slug(query.get("id"), "guide")
+    for name, meta in packs_in_order():
+        flags = {"readOnly": bool(meta.get("readOnly")), "community": bool((meta.get("origin") or {}).get("catalogue"))}
         if cat and meta.get("kind") == "knowledge" and cat in meta.get("categoryOrder", []):
             if item in read_json(os.path.join(PACKS, name, cat, "category.json"), {}).get("guideOrder", []):
-                return {"pack": name, "kind": "knowledge", "category": cat, "id": item}
+                return {"pack": name, "kind": "knowledge", "category": cat, "id": item, **flags}
         if not cat and meta.get("kind") == "medical" and item in meta.get("protocolOrder", []):
-            return {"pack": name, "kind": "medical", "id": item}
+            return {"pack": name, "kind": "medical", "id": item, **flags}
     raise Problem("That isn't in any pack on this device.")
+
+
+def ensure_my_pack():
+    """The pack for guides written on the Knowledge pages; made the first time it's needed."""
+    path = os.path.join(PACKS, MY_PACK)
+    if not os.path.isfile(os.path.join(path, "pack.json")):
+        create_pack({"id": MY_PACK, "kind": "knowledge", "title": "My guides", "licence": "CC BY-SA 4.0"})
+        meta = read_json(os.path.join(path, "pack.json"))
+        meta["title"] = {"en": "My guides", "de": "Meine Anleitungen"}
+        write_json(os.path.join(path, "pack.json"), meta)
+    return path
+
+
+def free_guide_id(cat, text):
+    """A folder name from a title that no pack uses on this shelf yet."""
+    import unicodedata
+    base = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", base.replace("ß", "ss")).strip("-")[:60].strip("-") or "guide"
+    taken = set()
+    for name, meta in packs_in_order():
+        if cat in meta.get("categoryOrder", []):
+            taken |= set(read_json(os.path.join(PACKS, name, cat, "category.json"), {}).get("guideOrder", []))
+    gid, n = base, 2
+    while gid in taken:
+        gid, n = f"{base}-{n}", n + 1
+    return gid
+
+
+def with_section(path, meta, cat, section):
+    """Make sure a category of this pack has an entry for the section, so the section page lists its guides."""
+    info = ensure_category(path, meta, cat)
+    if section not in info.setdefault("sections", {}):
+        info["sections"][section] = {"description": {"en": "", "de": ""}}
+        write_json(os.path.join(path, cat, "category.json"), info)
+
+
+def set_field(info, key, value):
+    """Set a category field and make sure it's listed in fieldOrder (only listed fields reach the pages)."""
+    info[key] = value
+    order = info.setdefault("fieldOrder", [])
+    if key not in order:
+        order.append(key)
+
+
+def new_id(text, taken):
+    import unicodedata
+    base = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", base.replace("ß", "ss")).strip("-")[:50].strip("-") or "item"
+    found, n = base, 2
+    while found in taken:
+        found, n = f"{base}-{n}", n + 1
+    return found
+
+
+def text_in(lang, text, keep=None):
+    """A bilingual text with this language set, keeping the other language of keep."""
+    value = dict(keep) if isinstance(keep, dict) else {"en": "", "de": ""}
+    value[lang if lang in bothy_packs.LANGS else "en"] = text
+    return value
+
+
+def lang_of(body):
+    return body.get("lang") if body.get("lang") in bothy_packs.LANGS else "en"
+
+
+def my_category(cat):
+    """My guides' category.json for a shelf (made if needed): (pack path, pack.json, category info)."""
+    ensure_my_pack()
+    path, meta = pack_dir(MY_PACK, "knowledge")
+    return path, meta, ensure_category(path, meta, cat)
+
+
+def write_category(path, cat, info):
+    write_json(os.path.join(path, cat, "category.json"), info)
+
+
+def shelves(_):
+    """Every shelf with its sections and pages, for the + New assistant and the shelf pages."""
+    data = built_in()
+    out = {}
+    for group in data["groups"]:
+        for c in group["categories"]:
+            out[c["id"]] = {"id": c["id"], "title": c.get("title"), "icon": c.get("icon"), "group": group["id"],
+                            "custom": False, "mine": False,
+                            "sections": [{"id": s["id"], "title": s.get("title"), "custom": False} for s in c.get("sections", [])],
+                            "pages": []}
+    for name, meta in packs_in_order():
+        if meta.get("kind") != "knowledge":
+            continue
+        for cat in meta.get("categoryOrder", []):
+            info = read_json(os.path.join(PACKS, name, cat, "category.json"), {})
+            shelf = out.get(cat)
+            if not shelf:
+                if not info.get("title"):
+                    continue
+                shelf = out[cat] = {"id": cat, "title": info["title"], "icon": info.get("icon") or "guides",
+                                    "group": info.get("group"), "custom": True, "mine": name == MY_PACK,
+                                    "description": info.get("description"), "sections": [], "pages": []}
+            known = {s["id"] for s in shelf["sections"]}
+            for sid, sec in info.get("sections", {}).items():
+                if sid not in known and isinstance(sec, dict) and sec.get("title"):
+                    shelf["sections"].append({"id": sid, "title": sec["title"], "custom": True, "mine": name == MY_PACK})
+                    known.add(sid)
+            for page in info.get("pages", []):
+                if page.get("id") not in {p["id"] for p in shelf["pages"]}:
+                    shelf["pages"].append({"id": page["id"], "title": page.get("title"), "mine": name == MY_PACK})
+    groups = [{"id": g["id"], "title": g.get("title")} for g in data["groups"]]
+    return {"groups": groups, "shelves": list(out.values())}
+
+
+SHELF_ICONS = ("guides", "water", "fire", "shelter", "food", "knot", "navigation", "tools", "communications", "plant",
+               "mushroom", "tracking", "weather", "gardening", "livestock", "construction", "clothing", "radiation",
+               "energy", "electrical", "measurement", "planning", "sanitation", "care", "security", "lexicon", "table",
+               "folder", "media", "sources", "pin")
+
+
+def create_shelf(body):
+    title = tidy(body.get("title") or "")
+    if not title:
+        raise Problem("Give the shelf a name.")
+    groups = {g["id"] for g in built_in()["groups"]}
+    group = body.get("group") if body.get("group") in groups else None
+    if not group:
+        raise Problem("Choose the group the shelf belongs to.")
+    icon = body.get("icon") if body.get("icon") in SHELF_ICONS else "guides"
+    lang = lang_of(body)
+    with LOCK:
+        cat = new_id(title, set(structure()))
+        path, meta, info = my_category(cat)
+        set_field(info, "title", text_in(lang, title))
+        set_field(info, "description", text_in(lang, tidy(body.get("description") or "")))
+        set_field(info, "icon", icon)
+        set_field(info, "group", group)
+        set_field(info, "custom", True)
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"category": cat, "build": report}
+
+
+def update_shelf(body):
+    """Change a shelf: its intro on any shelf; its name, description and icon on a shelf you made."""
+    cat, lang = slug(body.get("category"), "category"), lang_of(body)
+    if cat not in structure():
+        raise Problem("That shelf doesn't exist.")
+    with LOCK:
+        path, meta, info = my_category(cat)
+        if "intro" in body:
+            set_field(info, "intro", text_in(lang, tidy(body["intro"] or ""), info.get("intro")))
+        own = bool(info.get("custom") and info.get("title"))
+        for key in ("title", "description"):
+            if key in body:
+                if not own:
+                    raise Problem("Only shelves you made can be renamed.")
+                set_field(info, key, text_in(lang, tidy(body[key] or ""), info.get(key)))
+        if "icon" in body and own and body["icon"] in SHELF_ICONS:
+            set_field(info, "icon", body["icon"])
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"category": cat, "build": report}
+
+
+def delete_shelf(body):
+    cat = slug(body.get("category"), "category")
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        info = read_json(os.path.join(path, cat, "category.json"), {})
+        if not info.get("custom"):
+            raise Problem("Only shelves you made can be deleted.")
+        if info.get("guideOrder") or info.get("pages"):
+            raise Problem("Delete the guides and pages on this shelf first.")
+        snapshot(os.path.join(MY_PACK, cat, "_shelf"), os.path.join(path, cat), "deleted")
+        shutil.rmtree(os.path.join(path, cat))
+        meta["categoryOrder"] = [c for c in meta["categoryOrder"] if c != cat]
+        published = meta["content"].get("publishedCategoryIds", [])
+        meta["content"]["publishedCategoryIds"] = [c for c in published if c != cat]
+        write_json(os.path.join(path, "pack.json"), meta)
+        report = rebuild()
+    return {"deleted": cat, "build": report}
+
+
+def create_section(body):
+    cat, lang = body.get("category"), lang_of(body)
+    shelves_now = structure()
+    if cat not in shelves_now:
+        raise Problem("Open a shelf to add a section to it.")
+    title = tidy(body.get("title") or "")
+    if not title:
+        raise Problem("Give the section a name.")
+    with LOCK:
+        path, meta, info = my_category(cat)
+        sid = new_id(title, set(shelves_now[cat]) | set(info.get("sections", {})))
+        sections = info.get("sections", {})
+        sections[sid] = {"title": text_in(lang, title), "description": text_in(lang, tidy(body.get("description") or "")),
+                         "custom": True}
+        set_field(info, "sections", sections)
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"category": cat, "section": sid, "build": report}
+
+
+def update_section(body):
+    """A section's description on any shelf; its name too on a section you made."""
+    cat, sid, lang = body.get("category"), body.get("section"), lang_of(body)
+    if sid not in structure().get(cat, []):
+        raise Problem("That section doesn't exist.")
+    with LOCK:
+        path, meta, info = my_category(cat)
+        sections = info.get("sections", {})
+        sec = sections.setdefault(sid, {"description": {"en": "", "de": ""}})
+        if "title" in body:
+            if not sec.get("custom"):
+                raise Problem("Only sections you made can be renamed.")
+            sec["title"] = text_in(lang, tidy(body["title"] or ""), sec.get("title"))
+        if "description" in body:
+            sec["description"] = text_in(lang, tidy(body["description"] or ""), sec.get("description"))
+        set_field(info, "sections", sections)
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"category": cat, "section": sid, "build": report}
+
+
+def delete_section(body):
+    cat, sid = body.get("category"), body.get("section")
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        info = read_json(os.path.join(path, slug(cat, "category"), "category.json"), {})
+        sec = info.get("sections", {}).get(sid)
+        if not sec or not sec.get("custom"):
+            raise Problem("Only sections you made can be deleted.")
+        in_use = [gid for gid in info.get("guideOrder", [])
+                  if read_json(os.path.join(path, cat, gid, "guide.json"), {}).get("sectionId") == sid]
+        if in_use:
+            raise Problem("Move or delete the guides in this section first.")
+        del info["sections"][sid]
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"deleted": sid, "build": report}
+
+
+def clean_block(block, cat):
+    kind = block.get("type")
+    if kind in ("heading", "text"):
+        text = block.get("text") if isinstance(block.get("text"), dict) else {}
+        keep = (lambda v: str(v or "").strip()) if kind == "text" else (lambda v: " ".join(str(v or "").split()))
+        return {"type": kind, "text": {lang: keep(text.get(lang)) for lang in bothy_packs.LANGS}}
+    if kind == "image":
+        src = str(block.get("src") or "")
+        if not re.fullmatch(r"/_images/" + re.escape(cat) + r"/[A-Za-z0-9._-]+", src):
+            raise Problem("A picture on this page is missing its file. Add it again.")
+        alt = block.get("alt") if isinstance(block.get("alt"), dict) else {}
+        return {"type": "image", "src": src, "alt": {lang: " ".join(str(alt.get(lang) or "").split()) for lang in bothy_packs.LANGS}}
+    raise Problem("A page holds headings, texts and pictures.")
+
+
+def create_page(body):
+    cat, lang = body.get("category"), lang_of(body)
+    if cat not in structure():
+        raise Problem("Open a shelf to add a page to it.")
+    title = tidy(body.get("title") or "")
+    if not title:
+        raise Problem("Give the page a name.")
+    with LOCK:
+        path, meta, info = my_category(cat)
+        taken = {p.get("id") for name, _ in packs_in_order()
+                 for p in read_json(os.path.join(PACKS, name, cat, "category.json"), {}).get("pages", [])}
+        pid = new_id(title, taken)
+        pages = info.get("pages", [])
+        pages.append({"id": pid, "title": text_in(lang, title), "blocks": []})
+        set_field(info, "pages", pages)
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"category": cat, "page": pid, "build": report}
+
+
+def get_page(query):
+    cat, pid = slug(query.get("category"), "category"), query.get("id")
+    for name, meta in packs_in_order():
+        for page in read_json(os.path.join(PACKS, name, cat, "category.json"), {}).get("pages", []):
+            if page.get("id") == pid:
+                return {"page": page, "pack": name, "mine": name == MY_PACK}
+    raise Problem("That page doesn't exist.")
+
+
+def save_page(body):
+    cat = slug(body.get("category"), "category")
+    page = body.get("page") or {}
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        info = read_json(os.path.join(path, cat, "category.json"), {})
+        pages = info.get("pages", [])
+        index = next((i for i, p in enumerate(pages) if p.get("id") == page.get("id")), None)
+        if index is None:
+            raise Problem("Only pages you made can be changed here.")
+        title = page.get("title") if isinstance(page.get("title"), dict) else {}
+        snapshot(os.path.join(MY_PACK, cat, "_pages"), os.path.join(path, cat), "before-save")
+        pages[index] = {"id": pages[index]["id"],
+                        "title": {lang: " ".join(str(title.get(lang) or "").split()) for lang in bothy_packs.LANGS},
+                        "blocks": [clean_block(b, cat) for b in page.get("blocks", []) if isinstance(b, dict)]}
+        set_field(info, "pages", pages)
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"page": page.get("id"), "build": report}
+
+
+def delete_page(body):
+    cat, pid = slug(body.get("category"), "category"), body.get("id")
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        info = read_json(os.path.join(path, cat, "category.json"), {})
+        pages = info.get("pages", [])
+        if not any(p.get("id") == pid for p in pages):
+            raise Problem("Only pages you made can be deleted.")
+        snapshot(os.path.join(MY_PACK, cat, "_pages"), os.path.join(path, cat), "deleted")
+        set_field(info, "pages", [p for p in pages if p.get("id") != pid])
+        write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"deleted": pid, "build": report}
+
+
+def page_image(body):
+    """A picture for a free page: stored with the shelf in My guides, with its licence, like every picture."""
+    cat = slug(body.get("category"), "category")
+    author, source, licence = (tidy(body.get(k, "")) for k in ("author", "source", "licence"))
+    if not author or not source or not licence:
+        raise Problem("Every picture needs its author, where it comes from, and its licence.")
+    try:
+        data = base64.b64decode(body.get("data", ""), validate=True)
+    except ValueError:
+        raise Problem("The picture didn't arrive complete. Try again.")
+    name = re.sub(r"[^a-z0-9-]+", "-", os.path.splitext(str(body.get("name", "picture")))[0].lower()).strip("-")[:60] or "picture"
+    with LOCK:
+        path, meta, info = my_category(cat)
+        folder = os.path.join(path, cat, bothy_packs.CATEGORY_IMAGES)
+        os.makedirs(folder, exist_ok=True)
+        ext, out = picture_bytes(data)
+        final, n = name, 2
+        while os.path.exists(os.path.join(folder, final + ext)):
+            final, n = f"{name}-{n}", n + 1
+        with open(os.path.join(folder, final + ext), "wb") as fh:
+            fh.write(out)
+        origin = f"/_images/{cat}/{final}{ext}"
+        write_json(os.path.join(folder, final + ".json"), {"origin": origin, "author": author, "source": source,
+                                                             "licence": licence, "shareable": licence in OPEN_LICENCES,
+                                                             "added": now()})
+    return {"src": origin, "url": f"/knowledge/packs/{MY_PACK}/{cat}/{bothy_packs.CATEGORY_IMAGES}/{final}{ext}"}
+
+
+# Lexicon --------------------------------------------------------------------------------------------------------
+
+def get_lexicon(query):
+    """The lexicon entries of a shelf that are yours (in My guides), which the page can change."""
+    cat = slug(query.get("category"), "category")
+    path = os.path.join(PACKS, MY_PACK, cat, "lexicon.json")
+    return {"entries": read_json(path, []) if os.path.exists(path) else []}
+
+
+def save_lexicon(body):
+    """Replace your lexicon entries on a shelf: [{id?, title: {en, de}, definition: {en, de}}]."""
+    cat = slug(body.get("category"), "category")
+    if cat not in structure():
+        raise Problem("That shelf doesn't exist.")
+    with LOCK:
+        path, meta, info = my_category(cat)
+        old = {e.get("id"): e for e in read_json(os.path.join(path, cat, "lexicon.json"), [])}
+        taken, out = set(), []
+        for entry in body.get("entries") or []:
+            title = entry.get("title") if isinstance(entry.get("title"), dict) else {}
+            definition = entry.get("definition") if isinstance(entry.get("definition"), dict) else {}
+            clean = lambda pair: {lang: " ".join(str(pair.get(lang) or "").split()) for lang in bothy_packs.LANGS}
+            title, definition = clean(title), clean(definition)
+            eid = entry.get("id") if entry.get("id") in old and entry.get("id") not in taken else \
+                new_id(title.get("en") or title.get("de") or "term", taken | set(old))
+            keep = old.get(eid, {})
+            if re.fullmatch(r"term(-\d+)?", eid) and (title.get("en") or title.get("de")):
+                # A term added empty got a stand-in id; once it has a name, the id follows the name.
+                eid = new_id(title.get("en") or title.get("de"), taken | (set(old) - {eid}))
+            taken.add(eid)
+            out.append({**keep, "id": eid, "title": title, "definition": definition})
+        write_json(os.path.join(path, cat, "lexicon.json"), out)
+        if "lexicon" not in info.get("fieldOrder", []):
+            set_field(info, "lexicon", [])
+            info.pop("lexicon", None)
+            write_category(path, cat, info)
+        report = rebuild(MY_PACK)
+    return {"entries": out, "build": report}
+
+
+# Sources --------------------------------------------------------------------------------------------------------
+
+def get_sources(query):
+    """The sources a pack cites, to pick one again."""
+    pack_id = slug(query.get("pack"), "pack")
+    srcs = read_json(os.path.join(PACKS, pack_id, "sources.json"), {})
+    brief = lambda items: [{"id": x.get("id"), "title": x.get("title"), "author": x.get("author", ""),
+                            "organization": x.get("organization", ""), "pdf": bool(x.get("localPath"))} for x in items]
+    return {"sources": brief(srcs.get("sources", [])), "verificationSources": brief(srcs.get("verificationSources", []))}
+
+
+def add_source(body):
+    """Cite a source in a guide: a book or document (optionally with its PDF), or a website.
+    New sources are added to the guide's pack; the PDF goes to the pack's _files/ with its licence."""
+    pack_id, cat, gid = slug(body.get("pack"), "pack"), slug(body.get("category"), "category"), slug(body.get("guide"), "guide")
+    kind = body.get("kind", "document")
+    lang = lang_of(body)
+    note = tidy(body.get("note") or "")
+    page_text = tidy(str(body.get("pages") or ""))
+    first_page = int(re.match(r"\d+", page_text).group(0)) if re.match(r"\d+", page_text) else 0
+    pdf = body.get("file") or None
+    if pdf:
+        author, source, licence = (tidy(pdf.get(k, "")) for k in ("author", "source", "licence"))
+        if not author or not source or not licence:
+            raise Problem("A PDF needs who made it, where it comes from, and its licence.")
+        try:
+            data = base64.b64decode(pdf.get("data", ""), validate=True)
+        except ValueError:
+            raise Problem("The PDF didn't arrive complete. Try again.")
+        if not data.startswith(b"%PDF-"):
+            raise Problem("That file isn't a PDF.")
+    with LOCK:
+        path, meta = pack_dir(pack_id, "knowledge")
+        srcs_path = os.path.join(path, "sources.json")
+        srcs = read_json(srcs_path, {})
+        srcs.setdefault("sources", [])
+        srcs.setdefault("verificationSources", [])
+        taken = {x.get("id") for x in srcs["sources"] + srcs["verificationSources"]}
+        sid = body.get("sourceId")
+        if sid and sid not in taken:
+            raise Problem("That source isn't in this pack.")
+        if not sid:
+            title = tidy(body.get("title") or "")
+            if not title:
+                raise Problem("Give the source a title.")
+            sid = new_id(f"{pack_id}-{title}", taken)
+            empty = {"en": "", "de": ""}
+            if kind == "website":
+                url = str(body.get("url") or "").strip()
+                if not re.match(r"^https?://", url):
+                    raise Problem("A website needs its address (starting with http:// or https://).")
+                srcs["verificationSources"].append({"id": sid, "title": text_in(lang, title), "organization": tidy(body.get("author") or ""),
+                                                    "year": tidy(str(body.get("year") or "")), "url": url, "scope": dict(empty),
+                                                    "reviewed": now()[:10]})
+            else:
+                entry = {"id": sid, "title": text_in(lang, title), "author": tidy(body.get("author") or ""),
+                         "year": tidy(str(body.get("year") or "")), "pages": "", "language": "", "region": dict(empty),
+                         "scope": dict(empty), "limits": dict(empty), "localPath": "", "dataPath": "", "expectedSha256": "",
+                         "ranges": []}
+                if pdf:
+                    folder = os.path.join(path, bothy_packs.PACK_FILES)
+                    os.makedirs(folder, exist_ok=True)
+                    name = re.sub(r"[^a-z0-9-]+", "-", os.path.splitext(str(pdf.get("name") or sid))[0].lower()).strip("-")[:60] or sid
+                    final, n = name, 2
+                    while os.path.exists(os.path.join(folder, final + ".pdf")):
+                        final, n = f"{name}-{n}", n + 1
+                    with open(os.path.join(folder, final + ".pdf"), "wb") as fh:
+                        fh.write(data)
+                    origin = f"/{bothy_packs.PACK_FILES}/{final}.pdf"
+                    write_json(os.path.join(folder, final + ".json"), {"origin": origin, "author": author, "source": source,
+                                                                        "licence": licence, "shareable": licence in OPEN_LICENCES,
+                                                                        "added": now()})
+                    entry.update({"localPath": origin, "dataPath": f"{final}.pdf",
+                                  "expectedSha256": hashlib.sha256(data).hexdigest()})
+                srcs["sources"].append(entry)
+            write_json(srcs_path, srcs)
+            # The shelf's Sources tab lists it too.
+            info = ensure_category(path, meta, cat)
+            ids_key = "verificationSourceIds" if kind == "website" else "sourceIds"
+            ids = info.get(ids_key, [])
+            if sid not in ids:
+                set_field(info, ids_key, ids + [sid])
+                write_json(os.path.join(path, cat, "category.json"), info)
+        website = any(x.get("id") == sid for x in srcs["verificationSources"])
+    g = get_guide({"pack": pack_id, "category": cat, "id": gid})
+    guide = g["guide"]
+    ref = {"sourceId": sid, "note": text_in(lang, note)} if website else \
+        {"sourceId": sid, "pages": page_text, "page": first_page, "note": text_in(lang, note)}
+    guide.setdefault("externalRefs" if website else "sourceRefs", []).append(ref)
+    result = save_guide({"pack": pack_id, "category": cat, "guide": guide, "originalId": gid, "review": g["review"]})
+    return {"source": sid, "build": result["build"]}
+
+
+def remove_source_ref(body):
+    pack_id, cat, gid, sid = slug(body.get("pack"), "pack"), slug(body.get("category"), "category"), slug(body.get("guide"), "guide"), body.get("sourceId")
+    g = get_guide({"pack": pack_id, "category": cat, "id": gid})
+    guide = g["guide"]
+    for key in ("sourceRefs", "externalRefs"):
+        if key in guide:
+            guide[key] = [r for r in guide[key] if r.get("sourceId") != sid]
+    result = save_guide({"pack": pack_id, "category": cat, "guide": guide, "originalId": gid, "review": g["review"]})
+    return {"removed": sid, "build": result["build"]}
+
+
+def create_guide(body):
+    """A new, empty guide in a section, in My guides; the page then fills it in."""
+    shelves = structure()
+    cat, section = body.get("category"), body.get("section")
+    if cat not in shelves or section not in shelves[cat]:
+        raise Problem("Open a section of a shelf to add a guide there.")
+    title = tidy(body.get("title") or "")
+    if not title:
+        raise Problem("Give the guide a title.")
+    lang = body.get("lang") if body.get("lang") in bothy_packs.LANGS else "en"
+    ensure_my_pack()
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        with_section(path, meta, cat, section)
+        gid = free_guide_id(cat, title)
+    titles = {"en": "", "de": ""}
+    titles[lang] = title
+    result = save_guide({"pack": MY_PACK, "category": cat, "review": {"state": "draft"},
+                         "guide": {"id": gid, "sectionId": section, "title": titles}})
+    return {"pack": MY_PACK, "category": cat, "id": gid, "build": result["build"]}
+
+
+def copy_guide(body):
+    """Copy a guide you can't change in place (from the community collection) into My guides, to change it there.
+    Your own packs come first, so the copy is the one the Knowledge pages show."""
+    src_pack, cat, gid = slug(body.get("pack"), "pack"), slug(body.get("category"), "category"), slug(body.get("id"), "guide")
+    src = os.path.join(PACKS, src_pack, cat, gid)
+    if not os.path.isfile(os.path.join(src, "guide.json")):
+        raise Problem("That guide doesn't exist.")
+    ensure_my_pack()
+    with LOCK:
+        path, meta = pack_dir(MY_PACK, "knowledge")
+        if os.path.exists(os.path.join(path, cat, gid)):
+            raise Problem("This guide is already in My guides.")
+        section = read_json(os.path.join(src, "guide.json")).get("sectionId")
+        with_section(path, meta, cat, section)
+        shutil.copytree(src, os.path.join(path, cat, gid))
+        info = read_json(os.path.join(path, cat, "category.json"))
+        place_guide(info, gid, section)
+        write_json(os.path.join(path, cat, "category.json"), info)
+        report = rebuild(MY_PACK)
+    return {"pack": MY_PACK, "category": cat, "id": gid, "build": report}
+
+
+def lan_addresses(_):
+    """This device's addresses on the network, for links another device can open (QR codes)."""
+    import subprocess
+    try:
+        out = subprocess.run(["hostname", "-I"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    ips = [ip for ip in out.split() if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", ip) and not ip.startswith("127.")]
+    return {"addresses": ips}
 
 
 def guide_paths(pack_id, cat, gid, writable=True):
@@ -319,6 +899,12 @@ def save_guide(body):
         raise Problem("Pick a section for the guide.")
     if not (guide.get("title") or {}).get("en") and not (guide.get("title") or {}).get("de"):
         raise Problem("The guide needs a title.")
+    if "layout" in guide:  # the order and width of the page's modules
+        layout = guide["layout"]
+        if not isinstance(layout, list) or len(layout) > 200 or not all(
+                isinstance(m, dict) and m.get("module") in GUIDE_MODULES and isinstance(m.get("wide"), bool) and len(m) == 2
+                for m in layout):
+            raise Problem("The guide's layout isn't readable.")
     review = body.get("review") or {"state": "draft"}
     if review.get("state") not in REVIEW_STATES:
         raise Problem("The review state is draft, ready or reviewed.")
@@ -346,12 +932,12 @@ def save_guide(body):
             for extra in ("licence", "url"):
                 fig.pop(extra, None)
             fig.setdefault("alt", {"en": "", "de": ""})
-        if not old:  # a new guide gets every field the Knowledge pages show
-            for key in ("figures", "tools", "steps", "checks", "mistakes", "sourceRefs", "externalRefs"):
+        if not old:  # a new guide starts with the usual fields; more can be added (and these removed) on the page
+            guide.setdefault("summary", {"en": "", "de": ""})
+            for key in ("figures", "tools"):
                 guide.setdefault(key, [])
             guide.setdefault("warning", {"title": {"en": "", "de": ""}, "text": {"en": "", "de": ""}})
-            for key in ("summary", "outcome", "time", "level"):
-                guide.setdefault(key, {"en": "", "de": ""})
+            guide.setdefault("steps", [])
             guide.setdefault("risk", "normal")
         try:
             structure_, texts = bothy_packs.guide_to_files(guide, lambda src: file_of[src])
@@ -480,6 +1066,26 @@ def restore(body):
 OPEN_LICENCES = ("CC0", "CC BY 4.0", "CC BY-SA 4.0", "Public domain")
 
 
+def picture_bytes(data):
+    """(extension, bytes) for an uploaded picture: SVGs as they are (without scripts), photos shrunk to WebP."""
+    if data.lstrip()[:5] in (b"<?xml", b"<svg ") or data.lstrip().startswith(b"<svg"):
+        if re.search(rb"<script|on[a-z]+\s*=|javascript:", data, re.I):
+            raise Problem("This SVG contains scripts, which pictures can't have.")
+        return ".svg", data
+    try:
+        from PIL import Image
+        img = Image.open(io.BytesIO(data))
+        img.load()
+    except Exception:
+        raise Problem("That file isn't a picture Bothy can read (use JPG, PNG, WebP or SVG).")
+    img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+    if img.mode not in ("RGB", "RGBA"):
+        img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+    buf = io.BytesIO()
+    img.save(buf, "WEBP", quality=82, method=5)
+    return ".webp", buf.getvalue()
+
+
 def upload_image(body):
     pack_id, cat, gid = body.get("pack"), body.get("category"), body.get("guide")
     author, source, licence = (tidy(body.get(k, "")) for k in ("author", "source", "licence"))
@@ -494,24 +1100,7 @@ def upload_image(body):
         path, _ = pack_dir(pack_id, "knowledge")
         images = os.path.join(path, slug(cat, "category"), slug(gid, "guide"), "images")
         os.makedirs(images, exist_ok=True)
-        if data.lstrip()[:5] in (b"<?xml", b"<svg ") or data.lstrip().startswith(b"<svg"):
-            if re.search(rb"<script|on[a-z]+\s*=|javascript:", data, re.I):
-                raise Problem("This SVG contains scripts, which pictures can't have.")
-            ext = ".svg"
-            out = data
-        else:
-            try:
-                from PIL import Image
-                img = Image.open(io.BytesIO(data))
-                img.load()
-            except Exception:
-                raise Problem("That file isn't a picture Bothy can read (use JPG, PNG, WebP or SVG).")
-            img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
-            if img.mode not in ("RGB", "RGBA"):
-                img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
-            buf = io.BytesIO()
-            img.save(buf, "WEBP", quality=82, method=5)
-            ext, out = ".webp", buf.getvalue()
+        ext, out = picture_bytes(data)
         final, n = name, 2
         while os.path.exists(os.path.join(images, final + ext)):
             final, n = f"{name}-{n}", n + 1
@@ -602,7 +1191,6 @@ def drive(drive_id, writable=False):
 
 def inbox_add(path, name):
     """Put a file into the Files app's inbox, the way the Files app stores uploads."""
-    import hashlib
     import uuid
     item_id = uuid.uuid4().hex
     temp, final = os.path.join(INBOX, f".{item_id}.partial"), os.path.join(INBOX, item_id)
@@ -698,6 +1286,19 @@ def remove_pack(body):
     return {"removed": pack_id, "build": report}
 
 
+def drafts_in(path, categories=None, guides=None):
+    """How many guides in a pack (or the given shelves / "shelf/guide"s) their author still marks as drafts."""
+    count = 0
+    for root, _, files in os.walk(path):
+        if "guide.json" not in files:
+            continue
+        rel = os.path.relpath(root, path).replace(os.sep, "/")
+        if rel.count("/") != 1 or (categories and rel.split("/")[0] not in categories) or (guides and rel not in guides):
+            continue
+        count += (read_json(os.path.join(root, "guide.json"), {}).get("review") or {}).get("state") == "draft"
+    return count
+
+
 def export_pack(body):
     pack_id = slug(body.get("pack"), "pack")
     scope = body.get("scope", "pack")
@@ -727,7 +1328,8 @@ def export_pack(body):
     except bothy_packs.PackError as exc:
         raise Problem(f"The pack wasn't exported: {exc}")
     out = {"name": report["name"], "size": report["size"], "summary": report["summary"], "shareable": report["shareable"],
-           "leftOut": len(report["leftOut"]), "leftOutFiles": report["leftOut"][:40]}
+           "leftOut": len(report["leftOut"]), "leftOutFiles": report["leftOut"][:40],
+           "drafts": drafts_in(path, categories, guides)}
     try:
         if to_files:
             item = inbox_add(report["file"], report["name"])
@@ -747,10 +1349,10 @@ def community(_):
     try:
         catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
     except (OSError, ValueError) as exc:
-        return {"reachable": False, "url": CATALOGUE, "error": str(getattr(exc, "reason", exc))}
+        return {"reachable": False, "url": CATALOGUE, "shareUrl": SHARE_URL, "error": str(getattr(exc, "reason", exc))}
     except bothy_packs.PackError as exc:
-        return {"reachable": False, "url": CATALOGUE, "error": str(exc)}
-    return {"reachable": True, "url": CATALOGUE, "name": catalogue["name"], "updated": catalogue["updated"],
+        return {"reachable": False, "url": CATALOGUE, "shareUrl": SHARE_URL, "error": str(exc)}
+    return {"reachable": True, "url": CATALOGUE, "shareUrl": SHARE_URL, "name": catalogue["name"], "updated": catalogue["updated"],
             "packs": bothy_pack_files.catalogue_status(catalogue, PACKS)}
 
 
@@ -789,13 +1391,20 @@ def copy_pack(body):
 # HTTP --------------------------------------------------------------------------------------------------------
 
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history,
-              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community,
+              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/addresses": lan_addresses,
+              "/shelves": shelves, "/page": get_page, "/lexicon": get_lexicon, "/sources": get_sources,
               "/structure": lambda q: {"structure": structure()}}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
                "/guide/move": move_guide, "/history/restore": restore, "/image/upload": upload_image,
                "/protocol/save": save_protocol, "/protocol/delete": delete_protocol, "/packs/remove": remove_pack,
                "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install,
-               "/community/install": community_install, "/packs/copy": copy_pack}
+               "/community/install": community_install, "/packs/copy": copy_pack,
+               "/guide/create": create_guide, "/guide/copy": copy_guide,
+               "/shelf/create": create_shelf, "/shelf/update": update_shelf, "/shelf/delete": delete_shelf,
+               "/section/create": create_section, "/section/update": update_section, "/section/delete": delete_section,
+               "/page/create": create_page, "/page/save": save_page, "/page/delete": delete_page,
+               "/page/image": page_image, "/lexicon/save": save_lexicon, "/source/add": add_source,
+               "/source/remove": remove_source_ref}
 
 
 class Handler(BaseHTTPRequestHandler):
