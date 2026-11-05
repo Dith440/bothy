@@ -1942,17 +1942,25 @@ def main() -> int:
     if os.geteuid() != 0:
         write_response({"ok": False, "error": "Privileged helper must run as root"})
         return 1
+    # A refused or failed action is an answer, not a crash: it goes back to Settings and into the journal (which
+    # command, and why), and the connection ends normally, so it doesn't leave a "failed" unit behind.
+    command = ""
+
+    def logged(response: dict[str, Any]) -> dict[str, Any]:
+        if not response.get("ok", True):
+            print(f"bothy-settings-helper: {command or '(no command)'} failed: {response.get('error', '')}", file=sys.stderr)
+        return response
+
     try:
         request = read_request()
-        response = dispatch(request)
-        write_response(response)
-        return 0 if response.get("ok", True) else 1
+        command = str(request.get("command", ""))[:64]
+        write_response(logged(dispatch(request)))
     except ActionError as exc:
-        write_response({"ok": False, "error": str(exc), "details": exc.details})
-        return 1
+        write_response(logged({"ok": False, "error": str(exc), "details": exc.details}))
     except Exception as exc:  # pragma: no cover - last-resort boundary
-        write_response({"ok": False, "error": f"Unexpected privileged-helper error: {exc}"})
+        write_response(logged({"ok": False, "error": f"Unexpected privileged-helper error: {exc}"}))
         return 1
+    return 0
 
 
 if __name__ == "__main__":

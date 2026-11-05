@@ -107,15 +107,24 @@ class Doctor:
         conf = os.environ.get("BOTHY_CONF", "/etc/bothy/bothy.conf")
         self.report(OK if os.path.isfile(conf) else WARN,
                     f"{conf} " + ("present" if os.path.isfile(conf) else "missing; using the built-in defaults"))
+        unchecked = []
         for path, owner_hint in (("/etc/bothy-settings/security.json", "Settings PIN"),
                                  ("/etc/bothy-settings/audit.key", "Settings audit key"),
                                  ("/etc/bothy-api-gateway/upstreams.json", "gateway tokens"),
                                  ("/etc/bothy-native-webbrowser/token", "browser token")):
-            exists = os.path.exists(path)
-            self.report(OK if exists else FAIL,
-                        f"{owner_hint}: {path}" + ("" if exists else " is missing. Run the installer again."))
-            if exists and os.stat(path).st_mode & 0o004:
+            try:
+                mode = os.stat(path).st_mode
+            except PermissionError:  # its folder is root's: only sudo can look (as it should be)
+                unchecked.append(owner_hint)
+                continue
+            except FileNotFoundError:
+                self.report(FAIL, f"{owner_hint}: {path} is missing. Run the installer again.")
+                continue
+            self.report(OK, f"{owner_hint}: {path}")
+            if mode & 0o004:
                 self.report(FAIL, f"{path} is readable by everyone; it should not be.")
+        if unchecked:
+            self.report(WARN, f"{', '.join(unchecked)}: only root can check these. Run: sudo bothy doctor")
         self.section("Content")
         content = bothy_conf.CONTENT
         if os.path.isdir(content):
@@ -151,10 +160,19 @@ class Doctor:
                     self.report(FAIL, f"{name} is {active}. Details: journalctl -u {name} -n 30")
             elif active in ("active", "activating"):
                 self.report(OK, f"{name} {active}")
-        nginx = subprocess.run(["nginx", "-t"], capture_output=True, text=True) if shutil.which("nginx") else None
-        if nginx is None:
+            if name.endswith(".timer"):  # the timer can be fine while the job it starts keeps failing
+                job = name[:-len(".timer")] + ".service"
+                result = subprocess.run(["systemctl", "show", job, "--property=Result", "--value"],
+                                        capture_output=True, text=True).stdout.strip()
+                if result not in ("", "success"):
+                    self.report(FAIL, f"{job} (started by {name}) failed on its last run. Details: journalctl -u {job} -n 30")
+        nginx_bin = shutil.which("nginx", path=os.environ.get("PATH", "") + ":/usr/sbin:/sbin")  # not in a user's PATH
+        if not nginx_bin:
             self.report(FAIL, "nginx isn't installed")
+        elif os.geteuid() != 0:  # nginx -t needs root (it reads root-only files)
+            self.report(OK, f"nginx installed ({nginx_bin}); sudo bothy doctor also tests its configuration")
         else:
+            nginx = subprocess.run([nginx_bin, "-t"], capture_output=True, text=True)
             self.report(OK if nginx.returncode == 0 else FAIL,
                         "nginx configuration " + ("valid" if nginx.returncode == 0 else "invalid: " + nginx.stderr.strip()[-200:]))
         self.section("Hardware")
