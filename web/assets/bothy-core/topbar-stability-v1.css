@@ -90,14 +90,17 @@ html[data-cd-page-boot="loading"] #cf-header *::after {
   max-width: 100%;
 }
 
-/* Opaque page boot surface. It starts below the header, so the complete topbar
- * remains visible and usable while each page initializes behind it. */
+/* Page boot surface. It starts below the header, so the complete topbar
+ * remains visible and usable while each page initializes behind it. It is
+ * see-through: the content behind it is already hidden (visibility rule below),
+ * and the page background stays visible, so switching pages never flashes a
+ * different colour. It still takes taps and shows the loading line. */
 #cdPersistentPageBoot {
   display: none;
   position: fixed;
   inset: calc(var(--cf-header-h, 70px) + env(safe-area-inset-top, 0px)) 0 0;
   z-index: 2147482000;
-  background: #061113;
+  background: transparent;
   opacity: 1;
   visibility: visible;
   filter: none;

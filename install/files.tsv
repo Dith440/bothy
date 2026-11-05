@@ -205,6 +205,7 @@ tools/deck/bin/bothy-web-manifest-v3	/usr/local/bin/bothy-web-manifest-v3	755	ro
 tools/deck/bin/bothy-web-validate-v3	/usr/local/bin/bothy-web-validate-v3	755	root:root	/usr/local/bin/cyberdeck-web-validate-v3
 web/ask/index.html	/var/www/html/ask/index.html	644	root:root	/var/www/html/ask/index.html
 web/assets/bothy-core/api-client-v1.js	/var/www/html/assets/bothy-core/api-client-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/api-client-v1.js
+web/assets/bothy-core/appearance-v1.css	/var/www/html/assets/bothy-core/appearance-v1.css	644	root:root	-
 web/assets/bothy-core/apps-active-v14.css	/var/www/html/assets/bothy-core/apps-active-v14.css	644	root:root	/var/www/html/assets/cyberdeck-core/apps-active-v14.css
 web/assets/bothy-core/apps-active-v14.js	/var/www/html/assets/bothy-core/apps-active-v14.js	644	root:root	/var/www/html/assets/cyberdeck-core/apps-active-v14.js
 web/assets/bothy-core/classic-core-v2.css	/var/www/html/assets/bothy-core/classic-core-v2.css	644	root:root	/var/www/html/assets/cyberdeck-core/classic-core-v2.css

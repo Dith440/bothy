@@ -2284,7 +2284,7 @@ html#case-root#case-root#case-root body section.kh-workspace > #khContentScroll:
    under <html data-rf-still> (the release check sets it, so its screenshots stay
    comparable). Timings are long enough to be seen on purpose (the first,
    shorter set read as no motion at all): press 90/200 ms, card lift 200 ms,
-   menus 240/140 ms, page 160 + 220 ms and content 360 ms, dialogs 300 ms,
+   menus 240/140 ms, page 220 ms and content 360 ms, dialogs 300 ms,
    EN/DE 200 ms. */
 
 /* EN/DE: one highlight that sits under the active language (same look as the
@@ -2324,10 +2324,12 @@ html#case-root#case-root#case-root body #cf-header .cf-lang:has(> [data-lang="de
     html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, #gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card, #mediaGrid > .media-card):hover:not(:active):not(#cd-o-x):not(#cd-o-y) { translate: 0 -3px !important; }
   }
 
-  /* Page changes: the top bar stays put (it has its own view-transition name),
-     the old page fades out, and the new content fades in once it is ready. Browsers
-     without page-to-page transitions (Firefox) still get the content fade-in. */
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-old(root) { animation: cd-motion-fade-out .16s cubic-bezier(.4, 0, 1, 1) both !important; }
+  /* Page changes: the top bar stays put (it has its own view-transition name), the
+     new page fades in over the old one, and its content fades in once it is ready.
+     The old page stays fully visible underneath until the new one covers it: fading
+     both at once let the background dim in between (a flash on every page change).
+     Browsers without page-to-page transitions (Firefox) still get the content fade-in. */
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-old(root) { animation: none !important; }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-new(root) { animation: cd-motion-fade-in .22s ease-out both !important; }
   html#case-root#case-root#case-root[data-cd-page-boot="ready"]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > :is(main, #cd-main):not(#cd-o-x) { animation: cd-motion-fade-in .36s cubic-bezier(.3, 0, .2, 1) backwards !important; }
 

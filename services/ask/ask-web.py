@@ -4141,10 +4141,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 }
 </style>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_END -->
-<link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
+<link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=169c993dea" data-cd-topbar-stability="1.1.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=171b548935" data-cd-ui-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=205ca7da21" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=0430f87580" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>

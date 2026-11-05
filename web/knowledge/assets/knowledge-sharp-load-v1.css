@@ -8,7 +8,7 @@
   navigation: none;
 }
 
-html[data-kh-sharp-load="v1.1"],
+/* Only the body: the page itself keeps the same base colour as every other page. */
 html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page {
   background: #061113 !important;
 }
@@ -37,13 +37,14 @@ html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *::after {
 }
 
 /* The boot surface begins below the header. The header remains fully visible
-   and usable while Knowledge builds underneath this opaque layer. */
+   and usable while Knowledge builds underneath. It is see-through, so the page
+   background never changes colour: .kh-app is hidden while it builds (below). */
 html[data-kh-sharp-load="v1.1"] #khBootScreen {
   display: none;
   position: fixed;
   inset: var(--cf-header-h, 72px) 0 0;
   z-index: 2147481000;
-  background: #061113 !important;
+  background: transparent !important;
   opacity: 1 !important;
   visibility: visible !important;
   filter: none !important;
