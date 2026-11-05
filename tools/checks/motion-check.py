@@ -181,7 +181,8 @@ class MotionChecker(rc.Checker):
         r['problems'] = ([f"worst frame {on['worst']} ms with motion, {off['worst']} ms without"]
                          if on['worst'] > LIMIT_MS and on['worst'] > off['worst'] + slack else []) + \
                         ([f"layout shift {on['cls']} (without motion up to {off_cls})"] if on['cls'] > off_cls + CLS_LIMIT else []) + \
-                        ([] if moved else ['nothing new moved'])
+                        ([] if moved else ['nothing new moved' + (
+                            f" (view transition {on['vt']}, content fade {on['fade']}, cards rising {on['rise']})" if navigates else '')])
         return r
 
 

@@ -49,17 +49,17 @@
     standard: { ...DEFAULTS },
     field: {
       theme: 'amber', background: 'grid', depth: 'standard', density: 'compact',
-      text: '100', corners: 'tactical', motion: 'reduced', shadows: 'soft',
+      text: '100', corners: 'tactical', motion: 'full', shadows: 'soft',
       header: 'solid', contrast: 'high', customAccent: ''
     },
     night: {
       theme: 'red', background: 'clean', depth: 'black', density: 'compact',
-      text: '100', corners: 'compact', motion: 'off', shadows: 'off',
+      text: '100', corners: 'compact', motion: 'full', shadows: 'off',
       header: 'solid', contrast: 'high', customAccent: ''
     },
     arctic: {
       theme: 'arctic', background: 'clean', depth: 'standard', density: 'comfortable',
-      text: '110', corners: 'rounded', motion: 'reduced', shadows: 'off',
+      text: '110', corners: 'rounded', motion: 'full', shadows: 'off',
       header: 'glass', contrast: 'high', customAccent: ''
     },
     violet: {

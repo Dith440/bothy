@@ -1553,8 +1553,10 @@ html#case-root#case-root#case-root body section.kh-workspace > #khContentScroll:
    never repaints the whole screen. Off when the system asks for reduced motion,
    when Settings → Appearance → Motion is Reduced or Off (data-cd-motion), and
    under <html data-rf-still> (the release check sets it, so its screenshots stay
-   comparable). Timings: press 90/160 ms, menus 160/110 ms,
-   page 90 + 180 ms, dialogs 200/140 ms, EN/DE 140 ms. */
+   comparable). Timings are long enough to be seen on purpose (the first,
+   shorter set read as no motion at all): press 90/200 ms, card lift 200 ms,
+   menus 240/140 ms, page 160 + 220 ms and content 360 ms, dialogs 300 ms,
+   EN/DE 200 ms. */
 
 /* EN/DE: one highlight that sits under the active language (same look as the
    old per-button background), so it can slide. */
@@ -1569,57 +1571,68 @@ html#case-root#case-root#case-root body #cf-header .cf-lang:has(> [data-lang="de
 
 @keyframes cd-motion-fade-in { from { opacity: 0; } }
 @keyframes cd-motion-fade-out { to { opacity: 0; } }
-@keyframes cd-motion-pop-in { from { opacity: 0; translate: 0 -6px; scale: .98; } }
+@keyframes cd-motion-pop-in { from { opacity: 0; translate: 0 -10px; scale: .94; } }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Press feedback: the deck has no hover, so a tapped control gives way slightly. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(button, summary, [role="button"], [role="tab"], #cf-header a, .cf-apps-menu a, a[class*="card"], a[class*="btn"], a[class*="item"]):not(:disabled):not([aria-disabled="true"]):not(#cd-o-x):not(#cd-o-y) {
-    transition-property: background-color, border-color, color, box-shadow, opacity, transform, scale !important;
-    transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .16s !important;
-    transition-timing-function: ease, ease, ease, ease, ease, ease, cubic-bezier(.2, .7, .2, 1) !important;
+    transition-property: background-color, border-color, color, box-shadow, opacity, transform, scale, translate !important;
+    transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .2s, .2s !important;
+    transition-timing-function: ease, ease, ease, ease, ease, ease, cubic-bezier(.2, .7, .2, 1), cubic-bezier(.2, .7, .2, 1) !important;
   }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(button, summary, [role="button"], [role="tab"], #cf-header a, .cf-apps-menu a, a[class*="card"], a[class*="btn"], a[class*="item"]):not(:disabled):not([aria-disabled="true"]):active:not(#cd-o-x):not(#cd-o-y) {
-    scale: .97 !important;
-    transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .09s !important;
+    scale: .95 !important;
+    transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .09s, .2s !important;
+  }
+  /* Cards lift a little under a mouse pointer (the deck's touch screen has no hover). The
+     transition list repeats the press rule's, because this rule outranks it. */
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, #gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card, #mediaGrid > .media-card):not(#cd-o-x):not(#cd-o-y) {
+    transition-property: background-color, border-color, color, box-shadow, opacity, transform, scale, translate !important;
+    transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .2s, .2s !important;
+    transition-timing-function: ease, ease, ease, ease, ease, ease, cubic-bezier(.2, .7, .2, 1), cubic-bezier(.2, .7, .2, 1) !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, #gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card, #mediaGrid > .media-card):hover:not(:active):not(#cd-o-x):not(#cd-o-y) { translate: 0 -3px !important; }
   }
 
   /* Page changes: the top bar stays put (it has its own view-transition name),
-     the old page fades out, and the new content fades in once it is ready. */
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-old(root) { animation: cd-motion-fade-out .09s cubic-bezier(.4, 0, 1, 1) both !important; }
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-new(root) { animation: cd-motion-fade-in .09s ease-out both !important; }
-  html#case-root#case-root#case-root[data-cd-page-boot="ready"]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > :is(main, #cd-main):not(#cd-o-x) { animation: cd-motion-fade-in .18s cubic-bezier(.2, .7, .2, 1) backwards !important; }
+     the old page fades out, and the new content fades in once it is ready. Browsers
+     without page-to-page transitions (Firefox) still get the content fade-in. */
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-old(root) { animation: cd-motion-fade-out .16s cubic-bezier(.4, 0, 1, 1) both !important; }
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still])::view-transition-new(root) { animation: cd-motion-fade-in .22s ease-out both !important; }
+  html#case-root#case-root#case-root[data-cd-page-boot="ready"]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > :is(main, #cd-main):not(#cd-o-x) { animation: cd-motion-fade-in .36s cubic-bezier(.3, 0, .2, 1) backwards !important; }
 
   /* Menus (Apps, status pill, Notes "more") and the battery panel grow out of their button. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details[open] > [id^="case-popover-panel"]:not(#cd-o-x):not(#cd-o-y) {
-    animation: cd-motion-pop-in .16s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: top center !important;
+    animation: cd-motion-pop-in .24s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: top center !important;
   }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details:has(> [id^="case-popover-panel"]):not(#cd-o-x)::details-content {
-    transition: content-visibility .11s allow-discrete, opacity .11s cubic-bezier(.4, 0, 1, 1) !important;
+    transition: content-visibility .14s allow-discrete, opacity .14s cubic-bezier(.4, 0, 1, 1) !important;
   }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details:not([open]):has(> [id^="case-popover-panel"]):not(#cd-o-x)::details-content { opacity: 0 !important; }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > #cd-ups-v3-panel:not(#cd-o-x) {
-    transition: opacity .11s cubic-bezier(.4, 0, 1, 1), display .11s allow-discrete !important;
+    transition: opacity .14s cubic-bezier(.4, 0, 1, 1), display .14s allow-discrete !important;
   }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > #cd-ups-v3-panel:not([data-open="1"]):not(#cd-o-x) { opacity: 0 !important; }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > #cd-ups-v3-panel[data-open="1"]:not(#cd-o-x):not(#cd-o-y) {
-    animation: cd-motion-pop-in .16s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: calc(100% - 48px) 0 !important;
+    animation: cd-motion-pop-in .24s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: calc(100% - 48px) 0 !important;
   }
 
-  /* Dialogs: the screen behind dims while the dialog rises into place (200 ms). They close at
+  /* Dialogs: the screen behind dims while the dialog rises into place (300 ms). They close at
      once: fading a large dialog out cost a long frame on the Pi, and closing should just get
      out of the way. No scale: re-drawing a large dialog sharp afterwards cost a long frame too. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) {
-    transition: opacity .2s cubic-bezier(.2, .7, .2, 1), translate .2s cubic-bezier(.2, .7, .2, 1) !important;
+    transition: opacity .3s cubic-bezier(.2, .7, .2, 1), translate .3s cubic-bezier(.2, .7, .2, 1) !important;
   }
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { transition: opacity .2s !important; }
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { transition: opacity .3s !important; }
   @starting-style {
-    html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) { opacity: 0 !important; translate: 0 12px !important; }
+    html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) { opacity: 0 !important; translate: 0 28px !important; }
     html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { opacity: 0 !important; }
   }
 
   /* EN/DE: the highlight slides. Only after a tap (focus is inside), so a page
      that opens in German doesn't slide on load. */
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body #cf-header .cf-lang:focus-within:not(#cd-o-x)::before { transition: translate .14s cubic-bezier(.2, .7, .2, 1) !important; }
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body #cf-header .cf-lang:focus-within:not(#cd-o-x)::before { transition: translate .2s cubic-bezier(.2, .7, .2, 1) !important; }
 }
 
 /* ── Motion, phase 2 ─────────────────────────────────────────────────────

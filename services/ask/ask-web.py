@@ -4144,8 +4144,8 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=2b890fdce9" data-cd-topbar-stability="1.1.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=9f3c0c583b" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=cb177b2806" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=171b548935" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=0430f87580" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
 </head>
@@ -4344,17 +4344,17 @@ html#case-root #bothy-ai-disabled-overlay .ask-recovery-activity.cf-panel { marg
     standard: { ...DEFAULTS },
     field: {
       theme: 'amber', background: 'grid', depth: 'standard', density: 'compact',
-      text: '100', corners: 'tactical', motion: 'reduced', shadows: 'soft',
+      text: '100', corners: 'tactical', motion: 'full', shadows: 'soft',
       header: 'solid', contrast: 'high', customAccent: ''
     },
     night: {
       theme: 'red', background: 'clean', depth: 'black', density: 'compact',
-      text: '100', corners: 'compact', motion: 'off', shadows: 'off',
+      text: '100', corners: 'compact', motion: 'full', shadows: 'off',
       header: 'solid', contrast: 'high', customAccent: ''
     },
     arctic: {
       theme: 'arctic', background: 'clean', depth: 'standard', density: 'comfortable',
-      text: '110', corners: 'rounded', motion: 'reduced', shadows: 'off',
+      text: '110', corners: 'rounded', motion: 'full', shadows: 'off',
       header: 'glass', contrast: 'high', customAccent: ''
     },
     violet: {
