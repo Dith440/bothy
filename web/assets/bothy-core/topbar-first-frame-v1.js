@@ -1,0 +1,163 @@
+/* BOTHY_TOPBAR_FIRST_FRAME_V1
+   Finishes the top bar before the browser draws it.
+
+   The language highlight, the German labels, the temperature and the battery were filled
+   in by page scripts after the first frame, so every page change showed an unfinished top
+   bar for a moment (EN grey, "--.-°C", "--%") and then the finished one: a flicker. This
+   runs in <head>, before the top bar is read in, and fills each part in as soon as it has
+   been read. MutationObserver callbacks run before the browser gets to draw, so the first
+   frame is already the finished top bar. The page scripts later set the same values, so
+   nothing changes on screen. Only sets what the page scripts would set; never adds
+   anything of its own. */
+(function () {
+  'use strict';
+  if (window.__BOTHY_TOPBAR_FIRST_FRAME_V1__ || document.readyState !== 'loading' || !window.MutationObserver) return;
+  window.__BOTHY_TOPBAR_FIRST_FRAME_V1__ = true;
+
+  var ROOT = document.documentElement;
+  var TEMP_KEY = 'bothy.topbar.temp';                // last temperature shown, this tab only
+  var UPS_KEY = 'bothy.ups.v3.lastStatus.3.3';       // the battery widget's own cache (widget.js)
+  var UPS_STALE_SECONDS = 45;                        // same as widget.js
+  var done = {};
+
+  function language() {
+    var saved = null;
+    try { saved = localStorage.getItem('bothy.lang'); } catch (_) {}
+    return String(saved || ROOT.lang || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+  }
+  var lang = language();
+  // The page language as well, as first-paint-bootstrap-v1.js does: Ask AI doesn't load that, and its
+  // scripts (polish.js) would otherwise label the top bar in English first, then in German.
+  ROOT.lang = lang;
+
+  // Every page keeps room for a scrollbar at the right edge (scrollbar-gutter: stable), so
+  // the top bar ends at the same place whether a page scrolls or not. Maps can't (its map
+  // would end short of the edge), so it pads its top bar instead. How wide that room is
+  // depends on the browser (0 with overlay scrollbars, 10-17 px otherwise): measure it here,
+  // where stylesheets have loaded but nothing is drawn yet, for that padding to use.
+  // (clientWidth ignores room kept for a scrollbar that isn't there, so a probe block measures it.)
+  try {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'display:block;position:static;height:0;margin:0;padding:0;border:0';
+    ROOT.appendChild(probe);
+    ROOT.style.setProperty('scrollbar-gutter', 'auto', 'important');
+    var full = probe.getBoundingClientRect().width;
+    ROOT.style.setProperty('scrollbar-gutter', 'stable', 'important');
+    var gutter = Math.max(0, Math.round(full - probe.getBoundingClientRect().width));
+    ROOT.style.removeProperty('scrollbar-gutter');
+    ROOT.removeChild(probe);
+    ROOT.style.setProperty('--cd-gutter', gutter + 'px');
+  } catch (_) {}
+
+  function sessionGet(key) { try { return sessionStorage.getItem(key); } catch (_) { return null; } }
+  function sessionSet(key, value) { try { sessionStorage.setItem(key, value); } catch (_) {} }
+
+  // EN/DE: the saved language is the active one (classic-runtime-v2.js labels()).
+  function syncLanguage(header) {
+    var buttons = header.querySelectorAll('.cf-lang [data-lang]');
+    if (buttons.length < 2) return false;
+    for (var i = 0; i < buttons.length; i += 1) {
+      var on = buttons[i].getAttribute('data-lang') === lang;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    return true;
+  }
+
+  // German: the labels the page carries for it (polish.js and labels() set the same text).
+  function syncLabels(header) {
+    if (lang !== 'de') return;
+    var links = header.querySelectorAll('.cf-nav > a[data-label-de]');
+    for (var i = 0; i < links.length; i += 1) {
+      var link = links[i], label = link.getAttribute('data-label-de');
+      if (link.__bothyLabelled || !label) continue;
+      for (var n = link.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.textContent.trim()) { n.textContent = label; link.__bothyLabelled = true; break; }
+      }
+    }
+    var apps = header.querySelector('[data-cd-apps-label]');
+    if (apps && apps.textContent !== 'Mehr') apps.textContent = 'Mehr';
+    var gear = header.querySelector('.cf-gear');
+    if (gear) { gear.title = 'Einstellungen'; gear.setAttribute('aria-label', 'Einstellungen'); }
+  }
+
+  // Temperature: the last value this tab showed, until the next reading arrives.
+  function syncTemperature(header) {
+    var el = header.querySelector('[data-cf-temp]');
+    if (!el || !el.firstChild) return false;
+    var last = sessionGet(TEMP_KEY);
+    if (last && el.textContent.trim().indexOf('--') === 0) el.textContent = last;
+    return true;
+  }
+
+  // Battery: the widget's cached reading, drawn the way widget.js render() draws it.
+  function syncBattery(header) {
+    var button = header.querySelector('#cd-ups-v3-button');
+    if (!button || !button.querySelector('.ups-v3-voltage')) return false;
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(UPS_KEY) || 'null'); } catch (_) { raw = null; }
+    if (!raw) return true;
+    var percent = Number(raw.percent), voltage = Number(raw.voltage);
+    var sampled = Number(raw.sampledAt) > 0 ? Number(raw.sampledAt) : Number(raw.savedAt);
+    if (!isFinite(percent) || !isFinite(voltage) || !isFinite(sampled)) return true;
+    if ((Date.now() - sampled) / 1000 > UPS_STALE_SECONDS) return true;   // stale: stays "offline", as widget.js shows it
+    percent = Math.max(0, Math.min(100, percent));
+    button.setAttribute('data-state', percent < 15 ? 'critical' : percent < 35 ? 'low' : 'normal');
+    button.setAttribute('data-external', raw.external === true ? '1' : '0');
+    var fill = button.querySelector('.ups-v3-fill');
+    if (fill) fill.setAttribute('width', String(Math.max(1, Math.round(17 * percent / 100))));
+    var p = button.querySelector('.ups-v3-percent');
+    if (p) p.textContent = Math.round(percent) + '%';
+    var v = button.querySelector('.ups-v3-voltage');
+    if (v) v.textContent = voltage.toFixed(2) + 'V';
+    return true;
+  }
+
+  // Apps: highlighted on the pages it lists (apps-active-v14.js) and on Settings.
+  var APP_PAGES = { ops: 1, translate: 1, media: 1, gaming: 1, vault: 1, tools: 1, transfer: 1, terminal: 1 };
+  var APP_PATH = /^\/(?:ops|translate|media|gaming|vault|tools|transfer|terminal)(?:\/|$)/;
+  function syncApps(header) {
+    var apps = header.querySelector('details.cf-apps');
+    var body = document.body;
+    if (!apps || !body) return false;
+    var page = body.getAttribute('data-page') || '';
+    if (APP_PAGES[page] || body.classList.contains('vault-page') || APP_PATH.test(location.pathname || '/')) {
+      apps.classList.add('active');
+      apps.setAttribute('data-app-active', '1');
+      var summary = apps.querySelector('summary');
+      if (summary) summary.setAttribute('aria-current', 'page');
+    } else if (page === 'settings') {
+      apps.classList.add('active');
+    }
+    return true;
+  }
+
+  // Tablet widths (900-1279 px) use a shorter top bar (polish.js tabletNavigation()).
+  function syncTablet(header) {
+    if (window.matchMedia) header.classList.toggle('case-tablet-nav', matchMedia('(min-width:900px) and (max-width:1279px)').matches);
+  }
+
+  function sync() {
+    var header = document.getElementById('cf-header');
+    if (!header) return;
+    if (!done.tablet) { syncTablet(header); done.tablet = true; }
+    if (!done.apps) done.apps = syncApps(header);
+    if (!done.lang) done.lang = syncLanguage(header);
+    syncLabels(header);
+    if (!done.temp) done.temp = syncTemperature(header);
+    if (!done.battery) done.battery = syncBattery(header);
+  }
+
+  var observer = new MutationObserver(sync);
+  observer.observe(ROOT, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function () {
+    sync();
+    observer.disconnect();
+    // Remember each temperature reading for the next page in this tab.
+    var temp = document.querySelector('#cf-header [data-cf-temp]');
+    if (!temp) return;
+    var save = function () { var t = temp.textContent.trim(); if (t && t.indexOf('--') !== 0) sessionSet(TEMP_KEY, t); };
+    save();
+    new MutationObserver(save).observe(temp, { childList: true, characterData: true, subtree: true });
+  }, { once: true });
+})();

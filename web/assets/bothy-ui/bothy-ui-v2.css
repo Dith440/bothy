@@ -2297,56 +2297,7 @@ html:is(#case-root, :root):has(> body[data-page="ask"])[data-cd-ui] body.bothy-f
 html:is(#case-root, :root):has(> body[data-page="ask"])[data-cd-ui] body.bothy-final :is(button,a,summary) {touch-action:manipulation}
 html:is(#case-root, :root):has(> body[data-page="ask"])[data-cd-ui] body.bothy-final .cf-dot {box-shadow:none!important}
 
-/* A single static header; stable geometry before any JavaScript executes. */
-html:is(#case-root, :root):has(> body[data-page="ask"])[data-cd-ui] body #cf-header.cf-header {
-  position:sticky!important;top:0!important;display:flex!important;align-items:center!important;
-  gap:8px!important;height:var(--case-header)!important;min-height:var(--case-header)!important;
-  width:100%!important;max-width:none!important;margin:0!important;padding:0 24px!important;
-  background:#171d1f!important;border:0!important;border-bottom:1px solid var(--case-line)!important;
-  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;
-  overflow:visible!important;z-index:1200; flex-wrap:nowrap!important;
-}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-brand {
-  display:inline-flex!important;gap:10px!important;align-items:center!important;
-  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
-  justify-content:flex-start!important;padding:0!important;text-align:left!important;
-  font-size:15px!important;font-weight:700!important;letter-spacing:-.02em!important;
-  color:var(--case-text)!important;margin:0 12px 0 0!important;min-height:44px;
-}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .case-brand-mark {
-  display:grid;place-items:center;width:28px!important;height:28px!important;flex:0 0 28px!important;border:1px solid var(--case-accent);
-  border-radius:7px;color:var(--case-accent);font-size:14px;letter-spacing:-.12em;
-}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-nav {display:flex!important;gap:2px!important;align-items:center;flex:0 1 auto!important;overflow:visible!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-spacer {flex:1 1 auto!important;min-width:0!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-nav>a,
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps>summary {
-  display:flex!important;align-items:center;justify-content:center;gap:6px!important;
-  height:44px!important;min-height:44px!important;padding:0 12px!important;
-  background:transparent!important;color:var(--case-muted)!important;border:1px solid transparent!important;
-  border-radius:8px!important;font:600 13px/1.2 var(--ui-font-body)!important;
-  box-shadow:none!important;text-transform:none!important;white-space:nowrap;
-}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-nav>a:is(.active,[aria-current="page"]),
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps.active>summary,
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps[open]>summary {
-  color:var(--case-accent)!important;background:var(--case-soft)!important;border-color:transparent!important;
-}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-nav>a:hover,
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps>summary:hover {background:var(--case-raised)!important;color:var(--case-text)!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-lang {height:44px!important;padding:3px!important;border:1px solid var(--case-line)!important;border-radius:8px!important;background:transparent!important;gap:0!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-lang button {height:36px!important;min-height:36px!important;min-width:36px!important;border-radius:5px!important;font-weight:600!important;box-shadow:none!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-lang button.active {background:var(--case-raised)!important;color:var(--case-text)!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-gear {flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;border-radius:8px!important;background:transparent!important;border:1px solid var(--case-line)!important;color:var(--case-muted)!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-gear svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-status {height:44px!important;min-height:44px!important;padding:0 8px!important;background:none!important;border:0!important;font:12px var(--ui-font-mono)!important;color:var(--case-muted)!important;gap:6px!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-status .cf-dot {display:none!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cd-ups-v3-slot {flex:0 0 112px!important;width:112px!important;min-width:112px!important;height:44px!important;min-height:44px!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header #cd-ups-v3-button {height:44px!important;min-height:44px!important;padding:0 10px!important;border:1px solid var(--case-line)!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-weight:600!important;gap:7px!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .ups-v3-voltage,html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .ups-v3-dot {display:none!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps-menu {background:var(--case-panel)!important;border:1px solid var(--case-line)!important;border-radius:12px!important;padding:8px!important;box-shadow:var(--ui-shadow-raised)!important;min-width:228px!important;max-height:calc(100dvh - var(--case-header) - 16px)!important;overflow:auto!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps-menu>a {min-height:46px!important;border-radius:7px!important;padding:10px 12px!important;font-size:14px!important;font-weight:500!important}
-html:is(#case-root, :root):has(> body[data-page="ask"]) #cf-header .cf-apps-menu>a.active {background:var(--case-soft)!important;color:var(--case-accent)!important}
+/* (Ask had its own top-bar block here; removed so Ask AI uses the same top bar as every page.) */
 
 /* Shared controls. Structural buttons (body-map hotspots, piano keys, map
    controls, etc.) deliberately keep their application-specific dimensions. */

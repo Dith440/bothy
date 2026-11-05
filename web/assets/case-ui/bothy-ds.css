@@ -1141,6 +1141,14 @@ html#case-root#case-root#case-root body #cf-header > .cf-lang { order: 11 !impor
 html#case-root#case-root#case-root body #cf-header > .cf-status { order: 12 !important; }
 html#case-root#case-root#case-root body #cf-header > .cd-ups-v3-slot { order: 13 !important; }
 html#case-root#case-root#case-root body #cf-header > .cf-gear { order: 14 !important; }
+/* The temperature box keeps one width: it used to grow with its text ("--.-°C" 56 px, "48.0°C" 65 px),
+   so every new reading moved EN/DE and the temperature sideways. Equal-width digits, centred. */
+@media (min-width: 900px) {
+  html#case-root#case-root#case-root body #cf-header .cf-status:not(#cd-o-x):not(#cd-o-y) {
+    flex: 0 0 72px !important; width: 72px !important; min-width: 72px !important; max-width: 72px !important;
+    justify-content: center !important; padding-inline: 0 !important; font-variant-numeric: tabular-nums !important;
+  }
+}
 html#case-root#case-root#case-root body #cf-header > .cd-mobile-menu-toggle { order: 15 !important; }
 html#case-root#case-root#case-root body #cf-header > .cf-status:not(#cd-tb-x) {
   height: 44px !important; min-height: 44px !important; padding: 0 12px !important; gap: 8px !important; align-items: center !important;
@@ -1516,7 +1524,9 @@ html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows) > :only
 /* System reserves the scrollbar gutter like every other page, so the top bar and content edge line up.
    Maps keeps its map edge to edge; its top bar gets the same 10 px on the right instead. */
 html#case-root#case-root#case-root:has(body main.cd-platform-shell) { scrollbar-gutter: stable !important; }
-@media (min-width: 900px) { html#case-root#case-root#case-root body.map-page #cf-header:not(#cd-o-x) { padding-right: 30px !important; } }
+/* Maps keeps no scrollbar room, so its top bar adds that room as padding: --cd-gutter is how wide the
+   browser makes it on the other pages (topbar-first-frame-v1.js), so the buttons line up everywhere. */
+@media (min-width: 900px) { html#case-root#case-root#case-root body.map-page #cf-header:not(#cd-o-x) { padding-right: calc(20px + var(--cd-gutter, 10px)) !important; } }
 /* UPS dialog: a long hint ("Power adapter detected") wraps instead of being cut off. */
 html#case-root#case-root#case-root body .ups-v3-metric-hint:not(#cd-o-x) { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; }
 /* Media: hold the Resume button's place while loading, like the Continue-watching row,
@@ -1572,6 +1582,17 @@ html#case-root#case-root#case-root body #cf-header .cf-lang:has(> [data-lang="de
 @keyframes cd-motion-fade-in { from { opacity: 0; } }
 @keyframes cd-motion-fade-out { to { opacity: 0; } }
 @keyframes cd-motion-pop-in { from { opacity: 0; translate: 0 -10px; scale: .94; } }
+
+/* While a page loads, the top bar never animates: the language highlight, battery and
+   temperature are set during loading, and fading those in made the top bar flicker on
+   every page change. Same promise as topbar-stability-v1.css; eight ids, because the
+   press rule below (six) would otherwise switch its transitions back on. */
+html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#cd-o-a):not(#cd-o-b):not(#cd-o-c):not(#cd-o-d),
+html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#cd-o-a):not(#cd-o-b):not(#cd-o-c):not(#cd-o-d) *,
+html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#cd-o-a):not(#cd-o-b):not(#cd-o-c):not(#cd-o-d) *::before,
+html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#cd-o-a):not(#cd-o-b):not(#cd-o-c):not(#cd-o-d) *::after {
+  transition: none !important; animation: none !important;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* Press feedback: the deck has no hover, so a tapped control gives way slightly. */
