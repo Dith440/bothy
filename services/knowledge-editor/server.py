@@ -1437,18 +1437,25 @@ def restart_media(body):
 # The YouTube download helper (yt-dlp, Deno) is an optional add-on. The Media tab can install it: the request file
 # starts bothy-knowledge-downloader-install.path (root), which writes the state ("running", "done", "failed") and log.
 DOWNLOADER_REQUEST = os.path.join(BUILD_OUT, "install-downloader")
-DOWNLOADER_STATE = os.path.join(BUILD_OUT, "downloader-install.state")
-DOWNLOADER_LOG = os.path.join(BUILD_OUT, "downloader-install.log")
+DOWNLOADER_OUT = "/var/lib/bothy-knowledge-downloader"
+DOWNLOADER_STATE = os.path.join(DOWNLOADER_OUT, "downloader-install.state")
+DOWNLOADER_LOG = os.path.join(DOWNLOADER_OUT, "downloader-install.log")
 
 
 def downloader_install_status(query=None):
     try:
-        state = open(DOWNLOADER_STATE, encoding="utf-8").read().strip()
+        requested = os.stat(DOWNLOADER_REQUEST).st_mtime_ns
     except OSError:
-        state = ""
-    if not state:  # asked for, not started yet (systemd picks the request up within a moment)
-        recent = os.path.exists(DOWNLOADER_REQUEST) and time.time() - os.path.getmtime(DOWNLOADER_REQUEST) < 120
-        state = "starting" if recent else "idle"
+        requested = 0
+    try:
+        with open(DOWNLOADER_STATE, encoding="utf-8") as status:
+            state = status.read().strip()
+            updated = os.fstat(status.fileno()).st_mtime_ns
+    except OSError:
+        state, updated = "", 0
+    if not state or requested > updated:
+        recent = requested and time.time_ns() - requested < 120 * 10**9
+        return {"state": "starting" if recent else "idle", "log": ""}
     try:
         lines = [line.strip() for line in open(DOWNLOADER_LOG, encoding="utf-8", errors="replace") if line.strip()]
     except OSError:
@@ -1459,11 +1466,6 @@ def downloader_install_status(query=None):
 def install_downloader(body):
     if downloader_install_status()["state"] in ("starting", "running"):
         return downloader_install_status()
-    for old in (DOWNLOADER_STATE, DOWNLOADER_LOG):  # the last run's result (root's files in our folder)
-        try:
-            os.remove(old)
-        except OSError:
-            pass
     with open(DOWNLOADER_REQUEST, "w", encoding="utf-8") as fh:
         fh.write(now() + "\n")
     return {"state": "starting", "log": ""}

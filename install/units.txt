@@ -39,3 +39,6 @@ bothy-knowledge-build.service
 bothy-gaming-helper.socket
 bothy-settings-helper.socket
 bothy-vault.socket
+
+bothy-library.service
+bothy-library-index.path

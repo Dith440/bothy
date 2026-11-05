@@ -1,0 +1,84 @@
+/* Scoped to avoid changing other dialogs or the shared top bar. */
+#library-downloads {
+  width: min(900px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--cf-line, #34464c);
+  border-radius: 16px;
+  background: var(--cf-panel, #1a2428);
+  color: var(--cf-text, #e9f0f2);
+  box-shadow: 0 24px 80px #0008;
+  overflow: hidden;
+}
+#library-downloads[open] { display: flex; flex-direction: column; }
+#library-downloads:not([open]), #library-downloads [hidden] { display: none !important; }
+#library-downloads::backdrop { background: #030a0dc4; backdrop-filter: blur(4px); }
+#library-downloads *, #library-downloads *::before, #library-downloads *::after { box-sizing: border-box; }
+#library-downloads .ld-header {
+  position: relative; display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 20px; padding: 20px; margin: 0; flex: 0 0 auto;
+  border-bottom: 1px solid var(--cf-line, #34464c); background: transparent;
+}
+#library-downloads h2 { font-size: 20px; line-height: 1.3; margin: 0 0 6px; }
+#library-downloads h3 { font-size: 15px; line-height: 1.4; margin: 0 0 6px; overflow-wrap: anywhere; }
+#library-downloads p { margin: 0; line-height: 1.5; }
+#library-downloads .ld-header p, #library-downloads small, #library-downloads .ld-hint,
+#library-downloads .ld-source, #library-downloads .ld-book-info p, #library-downloads .ld-job-heading p {
+  color: var(--cf-muted, #a9bbc2); font-size: 13px;
+}
+html#case-root body #library-downloads .ld-close {
+  --ds-h: 40px; --case-touch: 40px; --ui-control-h: 40px;
+  width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+  display: inline-flex !important; align-items: center; justify-content: center; flex: 0 0 40px;
+  padding: 0 !important; margin: 0 !important; position: static !important; transform: none !important;
+}
+html#case-root body #library-downloads .ld-close svg { width: 16px !important; height: 16px !important; margin: 0 !important; stroke: currentColor; stroke-width: 1.8; fill: none; }
+#library-downloads .ld-body { overflow-y: auto; min-height: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+#library-downloads .ld-source, #library-downloads .ld-job-heading, #library-downloads .ld-pagination {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+#library-downloads .ld-source strong { color: var(--cf-text, #e9f0f2); white-space: nowrap; font-weight: 500; }
+#library-downloads .ld-search { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 150px) minmax(150px, 190px) auto; gap: 12px; align-items: end; margin: 0; }
+#library-downloads label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; }
+#library-downloads input, #library-downloads select { width: 100%; min-width: 0; height: 44px; margin: 0; }
+#library-downloads .cf-btn { min-height: 44px; padding: 10px 14px; margin: 0; white-space: normal; line-height: 1.25; }
+#library-downloads .ld-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#library-downloads .ld-results { display: grid; gap: 0; }
+#library-downloads .ld-book { display: flex; align-items: center; gap: 20px; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--cf-line, #34464c); }
+#library-downloads .ld-book:first-child { padding-top: 0; }
+#library-downloads .ld-book-info { min-width: 0; flex: 1; }
+#library-downloads .ld-book-info p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 7px; overflow-wrap: anywhere; }
+#library-downloads .ld-book-action { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: 0 0 140px; }
+#library-downloads .ld-book-action strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+#library-downloads .ld-book-action button { width: 100%; }
+#library-downloads .ld-job, #library-downloads .ld-selection, #library-downloads .ld-message {
+  padding: 16px; border: 1px solid var(--cf-line, #34464c); border-radius: 12px;
+  background: var(--cf-bg, #101a1e); display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto;
+}
+#library-downloads .ld-selection { border-color: var(--cf-accent, #8fd7be); }
+#library-downloads .ld-selection p { margin-top: 6px; font-size: 14px; }
+#library-downloads progress { width: 100%; height: 7px; accent-color: var(--cf-accent, #8fd7be); border: 0; border-radius: 10px; overflow: hidden; }
+#library-downloads progress::-webkit-progress-bar { background: #ffffff12; }
+#library-downloads progress::-webkit-progress-value { background: var(--cf-accent, #8fd7be); }
+#library-downloads .ld-job-heading > div { min-width: 0; }
+#library-downloads .ld-job-heading strong { overflow-wrap: anywhere; }
+#library-downloads .ld-job-heading > span { font-size: 12px; color: var(--cf-muted, #a9bbc2); font-variant-numeric: tabular-nums; }
+#library-downloads .ld-warning, #library-downloads .ld-message { color: var(--cf-warning, #f0c36e); font-size: 13px; overflow-wrap: anywhere; }
+#library-downloads .ld-message a { color: inherit; text-decoration: underline; }
+#library-downloads .ld-empty { padding: 32px 12px; text-align: center; color: var(--cf-muted, #a9bbc2); }
+#library-downloads .ld-pagination > span { color: var(--cf-muted, #a9bbc2); font-size: 13px; }
+@media (max-width: 760px) {
+  #library-downloads .ld-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  #library-downloads .ld-search label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  #library-downloads { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 12px; }
+  #library-downloads .ld-header, #library-downloads .ld-body { padding: 16px; }
+  #library-downloads .ld-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #library-downloads .ld-search label:first-child { grid-column: 1 / -1; }
+  #library-downloads .ld-search > button { grid-column: 1 / -1; }
+  #library-downloads .ld-book { gap: 12px; align-items: flex-start; }
+  #library-downloads .ld-book-action { flex-basis: 110px; }
+}

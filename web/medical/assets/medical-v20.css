@@ -1164,3 +1164,23 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 
 /* A figure that isn't on this device yet (guideline figures are bring-your-own): a calm placeholder instead of a broken image. */
 .med20-visual-thumb.is-missing::before{content:attr(data-missing);position:absolute;inset:8px;display:grid;place-items:center;padding:12px;border:1px dashed var(--case-line);border-radius:var(--case-control-radius);color:var(--case-muted);font-size:.88rem;line-height:1.35;text-align:center}
+
+/* The page theme frames a neutral content surface, like the other workspaces. */
+html#case-root body.med20-page main.med20-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: calc(100dvh - var(--cf-header-h, 64px));
+}
+html#case-root body.med20-page .med20-workspace {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--rf-line-strong, var(--case-line));
+  border-radius: var(--ds-r-md, 12px);
+  background: var(--rf-panel, var(--case-panel));
+}
+@media (max-width: 600px) {
+  html#case-root body.med20-page .med20-workspace { padding: 12px; }
+}

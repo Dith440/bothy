@@ -421,3 +421,6 @@ html body.notes-page .notes-dialog-error{min-height:18px;margin:0;color:var(--no
   html body.notes-page .notes-trash-row,.notes-import-choice{grid-template-columns:1fr!important;}
   html body.notes-page .notes-trash-actions{justify-content:flex-start;}
 }
+
+/* Let the shared page background show through this workspace. */
+html#case-root body.notes-page .notes-shell { background: transparent !important; }

@@ -1,0 +1,11 @@
+[Unit]
+Description=Add downloaded books to the Kiwix catalogue
+After=bothy-kiwix.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/usr/local/lib/bothy
+StateDirectory=bothy-library-index
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy/refresh_library.py
+TimeoutStartSec=150

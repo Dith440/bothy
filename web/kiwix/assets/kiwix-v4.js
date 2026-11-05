@@ -176,11 +176,9 @@
     }
     if(!state.items.length){
       // Nothing in the catalogue at all: a fresh install. Say where ZIM files go instead of blaming the filter.
-      const root = esc((state.catalog && state.catalog.root) || 'the kiwix folder');
+
       const de = document.documentElement.lang === 'de';
-      grid.innerHTML = de
-        ? `<div class="kfv-empty"><strong>Noch keine ZIM-Dateien.</strong> Lade eine im Terminal herunter, zum Beispiel Wikipedia, MDwiki oder iFixit: <code>bothy content zim search wikipedia</code> zeigt die Namen, <code>sudo bothy content zim add NAME</code> lädt sie. Oder kopiere .zim-Dateien über Dateien oder einen USB-Stick nach <code>${root}</code> und aktualisiere die Liste mit <code>sudo bothy content refresh</code>.</div>`
-        : `<div class="kfv-empty"><strong>No ZIM files yet.</strong> Download one in the Terminal, for example Wikipedia, MDwiki or iFixit: <code>bothy content zim search wikipedia</code> lists the names, <code>sudo bothy content zim add NAME</code> downloads one. Or copy .zim files into <code>${root}</code> with Files or a USB stick, then update the list with <code>sudo bothy content refresh</code>.</div>`;
+      grid.innerHTML = `<div class="kfv-empty"><strong>${de ? 'Deine Offline-Bibliothek beginnt hier.' : 'Your offline library starts here.'}</strong><p>${de ? 'Lade Bücher von Kiwix direkt auf Bothy herunter und lies sie ohne Internet.' : 'Download books from Kiwix to Bothy and read them without internet.'}</p><button class="cf-btn primary" type="button" data-library-downloads>${de ? 'Bücher herunterladen' : 'Download books'}</button></div>`;
       return;
     }
     if(!items.length){
@@ -268,6 +266,8 @@
       $('searchResults').innerHTML = `<div class="kfv-empty">Could not parse local Kiwix search. <a href="${esc(nativeSearch)}">Open native results</a>.</div>`;
     }
   }
+
+  window.addEventListener('bothyLibraryUpdated', loadLibrary);
 
   document.addEventListener('DOMContentLoaded', async () => {
     $('nativeKiwix').href = nativeBase + '/';

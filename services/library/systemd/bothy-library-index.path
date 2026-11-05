@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for completed Library downloads
+
+[Path]
+PathChanged=/var/lib/bothy-library/refresh
+Unit=bothy-library-index.service
+
+[Install]
+WantedBy=multi-user.target

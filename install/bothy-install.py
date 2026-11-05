@@ -36,7 +36,7 @@ PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
 SYSTEM_USERS = ("bothy-settings", "bothy-vault")
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
-                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"))
+                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"), ("library", "library"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")

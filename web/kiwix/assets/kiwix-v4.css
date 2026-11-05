@@ -33,3 +33,28 @@
   .kfv-search-row{grid-template-columns:1fr}
   .kfv-search-row #nativeKiwix{grid-column:auto}
 }
+
+/* The page theme frames a neutral content surface, like the other workspaces. */
+html#case-root body.kiwix-v4-page main.kfv-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: calc(100dvh - var(--cf-header-h, 64px));
+}
+html#case-root body.kiwix-v4-page .kfv-workspace {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--rf-line-strong, var(--case-line));
+  border-radius: var(--ds-r-md, 12px);
+  background: var(--rf-panel, var(--case-panel));
+}
+@media (max-width: 600px) {
+  html#case-root body.kiwix-v4-page .kfv-workspace { padding: 12px; }
+}
+
+html#case-root body.kiwix-v4-page .kfv-workspace .kfv-empty {
+  background: var(--rf-raised, var(--case-raised)) !important;
+  border-color: var(--rf-line, var(--case-line)) !important;
+}

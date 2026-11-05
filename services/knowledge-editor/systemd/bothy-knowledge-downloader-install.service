@@ -6,5 +6,6 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+StateDirectory=bothy-knowledge-downloader
 TimeoutStartSec=20min
 ExecStart=/bin/sh /usr/local/lib/bothy-knowledge-media/run-downloader-install.sh

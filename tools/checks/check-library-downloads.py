@@ -1,0 +1,127 @@
+"""Isolated regression checks: no device content or services are changed."""
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import types
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+
+sys.modules['bothy_conf'] = types.SimpleNamespace(content=lambda *_: '/unused')
+spec = importlib.util.spec_from_file_location('library', Path(__file__).resolve().parents[2] / 'services/library/bothy_library.py')
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+raw = b'ZIM\x04' + bytes(range(256)) * 8192
+entry = {'id': 'fixture', 'title': 'Test book', 'filename': 'test-book.zim', 'size': len(raw),
+         'meta4': 'https://lb.download.kiwix.org/zim/devdocs/test-book.zim.meta4'}
+metal = '<metalink xmlns="urn:ietf:params:xml:ns:metalink"><file name="test-book.zim"><size>%s</size><hash type="sha-256">%s</hash></file></metalink>'
+original_open, original_xml = m.open_url, m.xml_url
+
+class Response(io.BytesIO):
+    def __init__(self, data, status=200, headers=None):
+        super().__init__(data)
+        self.status, self.headers = status, headers or {}
+
+with tempfile.TemporaryDirectory() as directory:
+    m.ROOT = Path(directory) / 'kiwix'
+    m.STATE = Path(directory) / 'state'
+    m.ROOT.mkdir(); m.STATE.mkdir()
+    m.reindex = lambda: None
+    checksum = hashlib.sha256(raw).hexdigest()
+    m.xml_url = lambda *_: ET.fromstring(metal % (len(raw), checksum))
+    requests = []
+    def opened(url, headers=None):
+        headers = headers or {}
+        requests.append(headers)
+        offset = int(headers['Range'][6:-1]) if 'Range' in headers else 0
+        return Response(raw[offset:], 206 if offset else 200,
+                        {'Content-Range': f'bytes {offset}-{len(raw)-1}/{len(raw)}'} if offset else {})
+    m.open_url = opened
+    def reset():
+        m.STOP.clear(); m.JOB.clear(); m.JOB.update(entry)
+        part, dest = m.paths(m.JOB)
+        part.unlink(missing_ok=True); dest.unlink(missing_ok=True)
+        return part, dest
+    part, dest = reset()
+    m.worker()
+    assert m.JOB['state'] == 'ready' and dest.read_bytes() == raw
+    print('PASS streaming download, SHA-256 check and publication')
+    part, dest = reset(); part.write_bytes(raw[:12345]); m.worker()
+    assert requests[-1]['Range'] == 'bytes=12345-' and dest.read_bytes() == raw
+    print('PASS partial download resumes at exact offset')
+    part, dest = reset(); part.write_bytes(raw[:12345]); m.STOP.set(); m.worker()
+    assert m.JOB['state'] == 'paused' and part.exists() and not dest.exists()
+    print('PASS pause keeps unfinished files out of Library')
+    part, dest = reset()
+    m.xml_url = lambda *_: ET.fromstring(metal % (len(raw), 'a'*64))
+    m.worker()
+    assert m.JOB['state'] == 'failed' and not part.exists() and not dest.exists()
+    print('PASS corrupt download rejected and removed')
+    part, dest = reset(); dest.write_bytes(b'existing-book'); m.worker()
+    assert dest.read_bytes() == b'existing-book'
+    print('PASS existing archives remain unchanged')
+    part.write_bytes(raw)
+    try: m.publish(part, dest)
+    except FileExistsError: pass
+    else: raise AssertionError('Concurrent import could be overwritten')
+    assert dest.read_bytes() == b'existing-book' and part.exists()
+    print('PASS atomic publication cannot overwrite a concurrent import')
+    for name in ['../bad.zim', '/tmp/bad.zim', 'bad.zim/xx', '.hidden.zim', 'bad.ZIM.exe']:
+        try: m.paths(dict(filename=name))
+        except m.Problem: pass
+        else: raise AssertionError(name)
+    for url in ['http://lb.download.kiwix.org/zim/x.zim.meta4', 'https://evil.example/zim/x.zim.meta4', 'https://lb.download.kiwix.org@evil.example/zim/x.zim.meta4']:
+        assert not m.official(url)
+    print('PASS filenames and untrusted source URLs rejected')
+    m.TOKEN = 'fixture-secret'
+    server = m.ThreadingHTTPServer(('127.0.0.1', 0), m.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}'
+    try:
+        try: urllib.request.urlopen(urllib.request.Request(url+'/api/download', data=b'{}'))
+        except urllib.error.HTTPError as exc: assert exc.code == 403
+        else: raise AssertionError('Unauthenticated mutation allowed')
+        request = urllib.request.Request(url+'/api/discard', data=b'{}', headers={'X-Bothy-Gateway': m.TOKEN})
+        assert json.load(urllib.request.urlopen(request))['ok']
+        assert dest.read_bytes() == b'existing-book'
+        print('PASS protected mutations and discard preserves completed books')
+    finally: server.shutdown(); server.server_close()
+    m.JOB.clear()
+    (m.STATE/'job.json').write_text(json.dumps(dict(entry, state='downloading', downloaded=12345)))
+    original_server = m.ThreadingHTTPServer
+    m.ThreadingHTTPServer = lambda *_: types.SimpleNamespace(serve_forever=lambda: None)
+    m.main()
+    assert m.JOB['state'] == 'paused' and m.JOB['filename'] == entry['filename']
+    m.ThreadingHTTPServer = original_server
+    print('PASS interrupted download state survives a service restart')
+
+# Real catalogue: pagination, trusted URLs and bounded responses.
+m.xml_url, m.open_url = original_xml, original_open
+if '--online' in sys.argv:
+    first = m.catalogue({'q':['devdocs'], 'language':['eng'], 'start':['0']})
+    second = m.catalogue({'q':['devdocs'], 'language':['eng'], 'start':['24']})
+    assert first['items'] and second['items'] and first['next'] == 24
+    assert {i['id'] for i in first['items']}.isdisjoint(i['id'] for i in second['items'])
+    assert all(i['size'] > 0 for i in first['items'])
+    print('PASS live Kiwix catalogue, sizes and pagination')
+    for category, language in [('wikivoyage','eng'),('iFixit','deu')]:
+        filtered = m.catalogue({'category':[category], 'language':[language]})
+        assert filtered['items'] and category in filtered['categories']
+        assert all(i['category'] == category and language in i['language'].split(',') for i in filtered['items'])
+    # Identical search/language pages in different categories must not share cache entries.
+    voyage = m.catalogue({'category':['wikivoyage'], 'language':['eng']})
+    repair = m.catalogue({'category':['iFixit'], 'language':['eng']})
+    assert repair['items'] and all(i['category'] == 'iFixit' for i in repair['items'])
+    assert voyage['items'] != repair['items']
+    first = m.catalogue({'category':['wikipedia'], 'language':['eng']})
+    assert first['next'] == 24
+    second = m.catalogue({'category':['wikipedia'], 'language':['eng'], 'start':['24']})
+    assert second['items'] and all(i['category'] == 'wikipedia' for i in second['items'])
+    assert {i['id'] for i in first['items']}.isdisjoint(i['id'] for i in second['items'])
+    print('PASS combined category/language filters, cache separation and category pagination')

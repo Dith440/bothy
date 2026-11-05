@@ -1523,3 +1523,10 @@ web/vault/index.html	/var/www/html/vault/index.html	644	root:root	/var/www/html/
 web/viewer/index.html	/var/www/html/viewer/index.html	644	root:root	/var/www/html/viewer/index.html
 web/webbrowser/header.html	/var/www/html/webbrowser/header.html	644	root:root	/var/www/html/webbrowser/header.html
 web/webbrowser/index.html	/var/www/html/webbrowser/index.html	644	root:root	/var/www/html/webbrowser/index.html
+services/library/bothy_library.py	/usr/local/lib/bothy/bothy_library.py	644	root:root	-
+services/library/refresh_library.py	/usr/local/lib/bothy/refresh_library.py	644	root:root	-
+services/library/systemd/bothy-library.service	/etc/systemd/system/bothy-library.service	644	root:root	-
+services/library/systemd/bothy-library-index.path	/etc/systemd/system/bothy-library-index.path	644	root:root	-
+services/library/systemd/bothy-library-index.service	/etc/systemd/system/bothy-library-index.service	644	root:root	-
+web/kiwix/assets/library-downloads.css	/var/www/html/kiwix/assets/library-downloads.css	644	root:root	-
+web/kiwix/assets/library-downloads.js	/var/www/html/kiwix/assets/library-downloads.js	644	root:root	-

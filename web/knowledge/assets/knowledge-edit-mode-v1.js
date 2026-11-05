@@ -713,7 +713,7 @@
       });
       m.el.append(h('div', {class: 'kem-mod-bar'}, h('span', {class: 'kem-mod-name', text: name}), handle,
         m.module === 'note' ? tool('◐', t('moduleLook'), () => lookDialog(m.note)) : null,
-        tool(m.wide ? '½' : '↔', m.wide ? t('makeNarrow') : t('makeWide'), () => toggleWide(i)),
+        tool(m.wide ? '½' : svgIcon('width', 'kem-width-icon'), m.wide ? t('makeNarrow') : t('makeWide'), () => toggleWide(i)),
         m.module === 'technical' ? null : tool('✕', t('removeModule'), () => removeModule(i), ' kem-mod-remove')));
     });
     grid.append(h('button', {type: 'button', class: 'kem-module-add', onclick: openPalette},

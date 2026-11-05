@@ -22,3 +22,6 @@
 /opt/bothy-mesh-settings              0755  root:root
 /opt/bothy-meshtastic-demo            0755  user:user
 /var/lib/bothy-knowledge              0755  user:user
+
+/var/lib/bothy-library                0750  user:user
+/var/lib/bothy-library-index          0755  root:root
