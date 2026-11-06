@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import threading
 import time
 import urllib.error
@@ -37,6 +38,8 @@ CATEGORIES = ("gutenberg", "iFixit", "mooc", "other", "phet", "psiram", "stack_e
               "wikiversity", "wikivoyage", "wiktionary")
 CATEGORY_CACHE = (0, CATEGORIES)
 JOB = {}
+REMOVAL = {}
+REMOVAL_ACTIVE = {"deleting", "indexing"}
 STOP = threading.Event()
 
 
@@ -168,15 +171,38 @@ def catalogue(query):
         CAT_LOCK.release()
 
 
+def archive_id(relative, info):
+    identity = (relative, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+
+
+def archives():
+    result = []
+    for folder, directories, filenames in os.walk(ROOT, followlinks=False):
+        directories[:] = [name for name in directories if not name.startswith(".")]
+        for name in filenames:
+            if not name.lower().endswith(".zim"):
+                continue
+            path = Path(folder) / name
+            try:
+                info = path.stat(follow_symlinks=False)
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+                relative = path.relative_to(ROOT).as_posix()
+                result.append({"id": archive_id(relative, info), "file": relative,
+                               "filename": name, "size": info.st_size})
+            except OSError:
+                continue
+    return sorted(result, key=lambda item: item["file"].lower())
+
+
 def inventory():
-    files = []
-    if ROOT.exists():
-        for path in ROOT.rglob("*.zim"):
-            if path.is_file() and not path.is_symlink():
-                files.append(path.name)
+    books = archives()
     with LOCK:
         job = {k: v for k, v in JOB.items() if k not in {"meta4", "sha256"}}
-    return {"ok": True, "files": files, "free": shutil.disk_usage(ROOT).free, "job": job}
+        removal = dict(REMOVAL)
+    return {"ok": True, "files": [book["filename"] for book in books], "archives": books,
+            "free": shutil.disk_usage(ROOT).free, "job": job, "removal": removal}
 
 
 def paths(job):
@@ -200,20 +226,19 @@ def cancelled():
         raise Problem("Download paused.")
 
 
-def publish(part, dest):
+def publish(part, dest, source_dir=-100, destination_dir=-100):
     # Linux renameat2 also protects files created by a concurrent USB/CLI import.
     # Unlike hard links it works when the content disk uses exFAT.
     libc = ctypes.CDLL(None, use_errno=True)
     rename = libc.renameat2
     rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
     rename.restype = ctypes.c_int
-    if rename(-100, os.fsencode(part), -100, os.fsencode(dest), 1):
+    if rename(source_dir, os.fsencode(part), destination_dir, os.fsencode(dest), 1):
         error = ctypes.get_errno()
         raise OSError(error, os.strerror(error), str(dest))
 
 
-def reindex():
-    update(state="indexing", error="")
+def refresh_index():
     ident = uuid.uuid4().hex
     atomic_json(STATE / "refresh", {"id": ident})
     deadline = time.monotonic() + 150
@@ -223,11 +248,102 @@ def reindex():
             result = json.loads(RESULT.read_text())
             if result.get("id") == ident:
                 if not result.get("ok"):
-                    raise Problem("The book is downloaded, but Library could not refresh. Try 'Add to Library' again.")
+                    raise Problem("Library could not refresh. Please try again.")
                 return
         except (OSError, ValueError):
             pass
-    raise Problem("The book is downloaded, but Library refresh timed out. Try 'Add to Library' again.")
+    raise Problem("Library refresh timed out. Please try again.")
+
+
+def reindex():
+    update(state="indexing", error="")
+    try:
+        refresh_index()
+    except Problem as exc:
+        raise Problem("The book is downloaded, but Library could not refresh. Try 'Add to Library' again.") from exc
+
+
+def removal_update(**changes):
+    with LOCK:
+        REMOVAL.update(changes, updated=time.time())
+        atomic_json(STATE / "removal.json", REMOVAL)
+
+
+def removal_worker():
+    try:
+        refresh_index()
+        removal_update(state="ready", error="")
+    except Exception:
+        removal_update(state="index_failed", error="The file was deleted, but Library could not refresh. Retry the refresh.")
+
+
+def delete_archive(book):
+    # Hold directory descriptors so symlinked parents cannot escape the ZIM root. The root
+    # itself is the owner's setting and may be a link to another disk.
+    root_fd = os.open(ROOT, os.O_RDONLY | os.O_DIRECTORY)
+    descriptors = [root_fd]
+    source_fd = root_fd
+    pending = uuid.uuid4().hex + ".pending"
+    moved = False
+    try:
+        parts = Path(book["file"]).parts
+        for component in parts[:-1]:
+            source_fd = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=source_fd)
+            descriptors.append(source_fd)
+        info = os.stat(parts[-1], dir_fd=source_fd, follow_symlinks=False)
+        if not stat.S_ISREG(info.st_mode) or archive_id(book["file"], info) != book["id"]:
+            raise Problem("This file changed. Close this dialog and select the book again.", 409)
+        try:
+            os.mkdir(".bothy-delete", mode=0o700, dir_fd=root_fd)
+        except FileExistsError:
+            pass
+        trash_fd = os.open(".bothy-delete", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=root_fd)
+        descriptors.append(trash_fd)
+        publish(parts[-1], pending, source_fd, trash_fd)
+        moved = True
+        actual = os.stat(pending, dir_fd=trash_fd, follow_symlinks=False)
+        # A rename changes ctime; compare the inode, size and content modification time.
+        if not stat.S_ISREG(actual.st_mode) or any(getattr(actual, key) != getattr(info, key)
+                for key in ("st_dev", "st_ino", "st_size", "st_mtime_ns")):
+            raise Problem("This file changed. Close this dialog and select the book again.", 409)
+        os.unlink(pending, dir_fd=trash_fd)
+        moved = False
+    finally:
+        if moved:
+            # Never overwrite a concurrent import while restoring an interrupted removal.
+            try:
+                publish(pending, parts[-1], trash_fd, source_fd)
+            except OSError:
+                pass  # Keep the file in the private holding directory; never delete a mismatch.
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
+def remove(body):
+    with LOCK:
+        if JOB.get("state") in ACTIVE or REMOVAL.get("state") in REMOVAL_ACTIVE:
+            raise Problem("Wait for the current Library operation to finish, then try again.", 409)
+        if body.get("retry") is True:
+            if REMOVAL.get("state") != "index_failed":
+                raise Problem("There is no Library refresh to retry.", 409)
+        else:
+            if body.get("confirmed") is not True:
+                raise Problem("Confirm the book deletion first.")
+            ident = body.get("id", "")
+            if not isinstance(ident, str) or not re.fullmatch(r"[a-f0-9]{64}", ident):
+                raise Problem("Invalid book identifier.")
+            book = next((item for item in archives() if item["id"] == ident), None)
+            if not book:
+                raise Problem("This file changed or was already deleted. Refresh the Library and try again.", 409)
+            delete_archive(book)
+            REMOVAL.clear()
+            REMOVAL.update(book)
+            if JOB.get("filename") == book["file"] and JOB.get("state") in {"ready", "index_failed"}:
+                JOB.clear()
+                atomic_json(STATE / "job.json", JOB)
+        removal_update(state="indexing", error="")
+        threading.Thread(target=removal_worker, daemon=True).start()
+    return {"ok": True, "removal": dict(REMOVAL)}
 
 
 def worker():
@@ -336,7 +452,7 @@ def worker():
 
 def start(body, resume=False):
     with LOCK:
-        if JOB.get("state") in ACTIVE:
+        if JOB.get("state") in ACTIVE or REMOVAL.get("state") in REMOVAL_ACTIVE:
             raise Problem("Another book is being downloaded. Pause it first.", 409)
         if resume:
             if not JOB or JOB.get("state") not in {"paused", "failed", "index_failed"}:
@@ -406,6 +522,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = start(body)
             elif self.path == "/api/resume":
                 result = start(body, resume=True)
+            elif self.path == "/api/remove":
+                result = remove(body)
             elif self.path == "/api/pause":
                 with LOCK:
                     if JOB.get("state") not in {"preparing", "downloading", "verifying", "pausing"}:
@@ -443,6 +561,14 @@ def main():
             JOB.update(saved)
             if JOB.get("state") in ACTIVE:
                 update(state="paused", error="Bothy restarted. Resume to continue.")
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        saved = json.loads((STATE / "removal.json").read_text())
+        if isinstance(saved, dict) and re.fullmatch(r"[a-f0-9]{64}", saved.get("id", "")):
+            REMOVAL.update(saved)
+            if REMOVAL.get("state") in REMOVAL_ACTIVE:
+                removal_update(state="index_failed", error="Bothy restarted. Refresh the Library to finish the removal.")
     except (OSError, ValueError, TypeError):
         pass
     server = ThreadingHTTPServer(("127.0.0.1", 8108), Handler)

@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import threading
+import time
 import types
 import urllib.error
 import urllib.request
@@ -100,6 +101,62 @@ with tempfile.TemporaryDirectory() as directory:
     assert m.JOB['state'] == 'paused' and m.JOB['filename'] == entry['filename']
     m.ThreadingHTTPServer = original_server
     print('PASS interrupted download state survives a service restart')
+
+with tempfile.TemporaryDirectory() as directory:
+    base = Path(directory)
+    m.ROOT = base/'kiwix'; m.STATE = base/'state'
+    m.ROOT.mkdir(); m.STATE.mkdir()
+    m.JOB.clear(); m.REMOVAL.clear()
+    m.refresh_index = lambda: None
+    good = m.ROOT/'manual.zim'; good.write_bytes(raw)
+    keep = m.ROOT/'keep.zim'; keep.write_bytes(b'keep')
+    (m.ROOT/'not-a-book.txt').write_text('keep')
+    outside = base/'outside'; outside.mkdir()
+    (outside/'external.zim').write_bytes(b'external')
+    (m.ROOT/'linked.zim').symlink_to(outside/'external.zim')
+    (m.ROOT/'linked-folder').symlink_to(outside, target_is_directory=True)
+    books = m.archives()
+    assert {b['filename'] for b in books} == {'manual.zim','keep.zim'}
+    book = next(b for b in books if b['filename']=='manual.zim')
+    for body in ({'id':book['id']}, {'id':book['id'],'confirmed':1}, {'id':'../keep.zim','confirmed':True}):
+        try: m.remove(body)
+        except m.Problem: pass
+        else: raise AssertionError('Unconfirmed or invalid removal was allowed')
+        assert good.exists()
+    good.write_bytes(raw+b'changed')
+    try: m.remove({'id':book['id'],'confirmed':True})
+    except m.Problem as exc: assert exc.code==409
+    else: raise AssertionError('Stale confirmation deleted a changed book')
+    assert good.exists()
+    book = next(b for b in m.archives() if b['filename']=='manual.zim')
+    m.JOB.update(filename='manual.zim',state='ready')
+    assert m.remove({'id':book['id'],'confirmed':True})['ok']
+    for _ in range(100):
+        if m.REMOVAL.get('state')=='ready': break
+        time.sleep(.01)
+    assert m.REMOVAL['state']=='ready' and not good.exists() and not m.JOB
+    assert keep.read_bytes()==b'keep' and (outside/'external.zim').read_bytes()==b'external'
+    assert (m.ROOT/'not-a-book.txt').exists()
+    print('PASS explicit delete confirmation, stale-file protection, symlink rejection and unrelated-file preservation')
+    for folder in ('one','two'):
+        (m.ROOT/folder).mkdir(); (m.ROOT/folder/'same.zim').write_bytes(folder.encode())
+    book=next(b for b in m.archives() if b['file']=='one/same.zim')
+    m.delete_archive(book)
+    assert not (m.ROOT/'one/same.zim').exists() and (m.ROOT/'two/same.zim').read_bytes()==b'two'
+    print('PASS duplicate filenames in subfolders target only the selected file')
+    fake={'file':'linked-folder/external.zim','id':m.archive_id('linked-folder/external.zim',(outside/'external.zim').stat())}
+    try: m.delete_archive(fake)
+    except OSError: pass
+    else: raise AssertionError('A symlinked directory was followed')
+    assert (outside/'external.zim').read_bytes()==b'external'
+    m.JOB.update(state='downloading')
+    book=next(b for b in m.archives() if b['filename']=='keep.zim')
+    try: m.remove({'id':book['id'],'confirmed':True})
+    except m.Problem as exc: assert exc.code==409
+    else: raise AssertionError('Removal raced an active download')
+    assert keep.exists()
+    m.JOB.clear()
+    print('PASS symlinked parent rejection and active-download exclusion')
 
 # Real catalogue: pagination, trusted URLs and bounded responses.
 m.xml_url, m.open_url = original_xml, original_open

@@ -30,7 +30,7 @@ CLS_LIMIT = 0.001
 RUNS = 3           # each case runs this often per mode and the median run counts (single runs are noisy)
 
 # Card grids that rise when a page opens (ENTER in bothy-icons.js).
-ENTER = ('.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, '
+ENTER = ('.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-tile, '
          '#gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card')
 
 BOOT = r"""

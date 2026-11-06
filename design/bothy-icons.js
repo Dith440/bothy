@@ -911,7 +911,7 @@
     const move = flying = ghost.animate([
       { translate: `${a.left - b.left}px ${a.top - b.top}px`, scale: `${a.width / b.width} ${a.height / b.height}` },
       { translate: '0 0', scale: '1 1' }
-    ], { duration: 180, easing: EASE });
+    ], { duration: 260, easing: EASE });
     move.finished.catch(() => {}).then(() => {
       // Hand over in one frame: the tab's own highlight appears exactly where the marker stops
       // (its colour fade is still stopped from the start).
@@ -929,8 +929,8 @@
     const across = Math.abs(a.top - b.top) < 2, dir = items.indexOf(next) > items.indexOf(prev) ? 1 : -1;
     const panel = panelOf(next, group);
     if (panel && panel.getClientRects().length) panel.animate([
-      { opacity: 0, translate: across ? `${14 * dir}px 0` : `0 ${10 * dir}px` }, { opacity: 1, translate: '0 0' }
-    ], { duration: 180, easing: EASE });
+      { opacity: 0, translate: across ? `${24 * dir}px 0` : `0 ${16 * dir}px` }, { opacity: 1, translate: '0 0' }
+    ], { duration: 280, easing: EASE });
   }
   // The content a tab shows: its aria-controls panel, or the column next to a sidebar.
   function panelOf(tab, group) {
@@ -962,9 +962,9 @@
     });
   }
 
-  // Opening a page: the card rows settle in one after another (200 ms + 40 ms a row),
+  // Opening a page: the card rows rise in one after another (340 ms + 60 ms a row),
   // once the page is ready. Not when coming back with the back button.
-  const ENTER = '.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, ' +
+  const ENTER = '.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-tile, ' +
     '#gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card';
   const entered = new WeakSet();
   let enterUntil = 0;
@@ -977,8 +977,8 @@
       return r.width > 0 && r.top < innerHeight && r.bottom > 0;
     });
     const rows = [...new Set(items.map((e) => Math.round(e.getBoundingClientRect().top)))].sort((x, y) => x - y);
-    items.forEach((e) => e.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }],
-      { duration: 200, delay: Math.min(rows.indexOf(Math.round(e.getBoundingClientRect().top)), 6) * 40, easing: EASE, fill: 'backwards' }));
+    items.forEach((e) => e.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 340, delay: Math.min(rows.indexOf(Math.round(e.getBoundingClientRect().top)), 6) * 60, easing: EASE, fill: 'backwards' }));
   }
   function pageReady() {
     if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
@@ -991,7 +991,7 @@
   function fillBattery(panel) {
     if (still()) return;
     const ring = panel.querySelector('.ups-v3-ring-meter'), bar = panel.querySelector('.ups-v3-progress-fill');
-    const o = { duration: 600, delay: 60, easing: EASE, fill: 'backwards' };
+    const o = { duration: 800, delay: 80, easing: EASE, fill: 'backwards' };
     if (ring) ring.animate([{ strokeDashoffset: ring.getAttribute('stroke-dasharray') + 'px' }, { strokeDashoffset: ring.getAttribute('stroke-dashoffset') + 'px' }], o);
     if (bar) bar.animate([{ scale: '0 1' }, { scale: '1 1' }], o);
   }
@@ -1020,7 +1020,7 @@
   }
 
   // Library and Media: the list fades in when it arrives after the page opened.
-  const LISTS = [['#bookGrid', '.kfv-book-card'], ['#mediaGrid', '.media-card']];
+  const LISTS = [['#bookGrid', '.kfv-book-tile'], ['#mediaGrid', '.media-card']];
   const listFilled = new WeakMap();
   function listScan() {
     LISTS.forEach(([sel, item]) => {
@@ -1029,7 +1029,7 @@
       const has = !!g.querySelector(':scope > ' + item), was = listFilled.get(g);
       listFilled.set(g, has);
       if (has && was === false && document.documentElement.dataset.cdPageBoot === 'ready' && performance.now() > enterUntil && !still()) {
-        g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+        g.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: EASE });
       }
     });
   }

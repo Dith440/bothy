@@ -251,6 +251,7 @@ class Route:
 
 
 ROUTES: dict[str, Route] = {
+    "/api/library/remove": Route("POST", "http://127.0.0.1:8108/api/remove", require_object, "library", 8, 15),
     "/api/library/download": Route("POST", "http://127.0.0.1:8108/api/download", require_object, "library", 8, 15),
     "/api/library/pause": Route("POST", "http://127.0.0.1:8108/api/pause", require_object, "library", 8, 15),
     "/api/library/resume": Route("POST", "http://127.0.0.1:8108/api/resume", require_object, "library", 8, 15),

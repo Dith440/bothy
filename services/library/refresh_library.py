@@ -7,6 +7,8 @@ import re
 import subprocess
 import tempfile
 
+import bothy_conf
+
 REQUEST = Path("/var/lib/bothy-library/refresh")
 OUTPUT = Path("/var/lib/bothy-library-index/result.json")
 
@@ -19,10 +21,17 @@ def main():
         raise SystemExit("Invalid refresh request.")
     result = {"id": ident, "ok": False}
     try:
-        command = subprocess.run(["/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--json"],
+        args = ["/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--json"]
+        root = Path(bothy_conf.content("kiwix"))
+        if not any(p.is_file() and not p.is_symlink() for p in root.rglob("*") if p.suffix.lower() == ".zim"):
+            # Stop serving the deleted last book, then index the empty folder without
+            # waiting for an HTTP server which intentionally sleeps until a ZIM exists.
+            subprocess.run(["systemctl", "restart", "bothy-kiwix.service"], check=True, timeout=20)
+            args.append("--no-restart")
+        command = subprocess.run(args,
                                  capture_output=True, text=True, timeout=140)
         result["ok"] = command.returncode == 0
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
         pass
     fd, name = tempfile.mkstemp(prefix=".result-", dir=OUTPUT.parent)
     try:

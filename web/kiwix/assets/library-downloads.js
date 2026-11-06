@@ -214,3 +214,149 @@
     if (dialog && !dialog.open) { dialog.remove(); dialog = null; items = []; }
   });
 })();
+
+/* Local-book removal uses a separate confirmation, also when the catalogue is offline. */
+(() => {
+  'use strict';
+  const t = (en, de) => document.documentElement.lang.startsWith('de') ? de : en;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const size = bytes => new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1})
+    .format(bytes >= 1e9 ? bytes / 1e9 : bytes / 1e6) + (bytes >= 1e9 ? ' GB' : ' MB');
+  let dialog, target, title, busy = false, timer, state = '', seen = '', opener;
+  const $ = id => dialog.querySelector('#' + id);
+
+  async function inventory() {
+    const response = await fetch('/api/library/downloads', {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error(t('Library controls are temporarily unavailable. Try again shortly.', 'Die Bibliotheks-Steuerung ist vorübergehend nicht verfügbar. Bitte erneut versuchen.'));
+    return response.json();
+  }
+
+  function create() {
+    dialog = document.createElement('dialog');
+    dialog.id = 'library-remove';
+    dialog.setAttribute('aria-labelledby', 'lr-title');
+    dialog.innerHTML = `<header class="lr-header"><h2 id="lr-title"></h2><button class="cf-btn lr-close" type="button" data-lr-close aria-label="${t('Close', 'Schließen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="lr-body"><div class="lr-book"><strong id="lr-book-title"></strong><span id="lr-filename"></span><span id="lr-size"></span></div><p id="lr-description"></p><div id="lr-error" role="alert" hidden></div><div class="lr-actions"><button class="cf-btn" type="button" id="lr-cancel" autofocus>${t('Cancel', 'Abbrechen')}</button><button class="cf-btn" type="button" id="lr-confirm">${t('Delete book', 'Buch löschen')}</button></div></div>`;
+    document.body.appendChild(dialog);
+    dialog.querySelector('[data-lr-close]').addEventListener('click', () => { if (!busy) dialog.close(); });
+    $('lr-cancel').addEventListener('click', () => { if (!busy) dialog.close(); });
+    $('lr-confirm').addEventListener('click', () => execute(state === 'index_failed'));
+    dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+    dialog.addEventListener('close', () => { if (opener?.isConnected) opener.focus({preventScroll: true}); });
+  }
+
+  function setState(next, error = '') {
+    state = next;
+    if (!dialog) return;
+    const processing = next === 'indexing', failed = next === 'index_failed', ready = next === 'ready';
+    $('lr-title').textContent = ready ? t('Book deleted', 'Buch gelöscht') : processing ? t('Refreshing Library…', 'Bibliothek wird aktualisiert…') : failed ? t('Refresh Library', 'Bibliothek aktualisieren') : t('Delete this book?', 'Dieses Buch löschen?');
+    $('lr-book-title').textContent = title || target?.filename || '';
+    $('lr-filename').textContent = target?.file || target?.filename || '';
+    $('lr-size').textContent = target ? size(target.size || 0) : '';
+    $('lr-description').textContent = ready ? t('The ZIM file has been removed from this device and the Library is up to date.', 'Die ZIM-Datei wurde von diesem Gerät entfernt und die Bibliothek ist aktuell.')
+      : processing ? t('The ZIM file has been deleted. Updating the local catalogue and reader…', 'Die ZIM-Datei wurde gelöscht. Der lokale Katalog und Leser werden aktualisiert…')
+      : failed ? t('The file was deleted. Retry the Library refresh; no further files will be removed.', 'Die Datei wurde gelöscht. Wiederhole die Aktualisierung der Bibliothek. Es werden keine weiteren Dateien entfernt.')
+      : t('This permanently removes this .zim file from Bothy. You can download the book again later.', 'Diese .zim-Datei wird dauerhaft von Bothy gelöscht. Du kannst das Buch später erneut herunterladen.');
+    $('lr-confirm').hidden = processing || ready || next === 'loading' || next === 'unavailable';
+    $('lr-confirm').textContent = failed ? t('Retry refresh', 'Aktualisierung wiederholen') : t('Delete book', 'Buch löschen');
+    $('lr-confirm').disabled = busy;
+    $('lr-cancel').textContent = next === 'confirm' ? t('Cancel', 'Abbrechen') : t('Close', 'Schließen');
+    $('lr-cancel').disabled = busy;
+    dialog.querySelector('[data-lr-close]').disabled = busy;
+    $('lr-error').hidden = !error;
+    $('lr-error').textContent = error;
+  }
+
+  function showError(error) {
+    const locked = [401, 403].includes(error.status);
+    setState(state || 'confirm', locked ? t('Unlock the administrator controls in Settings, then try again.', 'Entsperre die Administrator-Steuerung in den Einstellungen und versuche es erneut.') : error.message);
+    if (locked) {
+      const link = document.createElement('a');
+      link.href = '/settings/';
+      link.textContent = t('Open Settings', 'Einstellungen öffnen');
+      $('lr-error').append(' ', link);
+    }
+  }
+
+  function banner(removal) {
+    let box = document.getElementById('library-remove-status');
+    if (!box) {
+      const grid = document.getElementById('bookGrid');
+      if (!grid) return;
+      box = document.createElement('div'); box.id = 'library-remove-status'; box.setAttribute('role', 'status');
+      grid.before(box);
+    }
+    box.hidden = !['indexing', 'index_failed'].includes(removal?.state);
+    const markup = removal?.state === 'index_failed'
+      ? `<span>${t('A book was deleted, but the Library needs to refresh.', 'Ein Buch wurde gelöscht. Die Bibliothek muss noch aktualisiert werden.')}</span><button class="cf-btn" type="button" data-library-remove-retry>${t('Refresh Library', 'Bibliothek aktualisieren')}</button>`
+      : `<span>${t('Book deleted. Refreshing Library…', 'Buch gelöscht. Bibliothek wird aktualisiert…')}</span>`;
+    if (box.dataset.markup !== markup) { box.innerHTML = markup; box.dataset.markup = markup; }
+  }
+
+  async function poll() {
+    clearTimeout(timer);
+    try {
+      const data = await inventory();
+      const removal = data.removal || {};
+      banner(removal);
+      if (removal.state === 'ready' && seen !== removal.id) {
+        seen = removal.id;
+        window.dispatchEvent(new Event('bothyLibraryUpdated'));
+      }
+      if (removal.id === target?.id && ['indexing', 'index_failed', 'ready'].includes(removal.state)) setState(removal.state);
+      if (removal.state === 'indexing') timer = setTimeout(poll, 1200);
+    } catch (error) {
+      if (dialog?.open) showError(error);
+      if (state === 'indexing') timer = setTimeout(poll, 3000);
+    }
+  }
+
+  async function execute(retry = false) {
+    if (busy || (!retry && (!target || state !== 'confirm'))) return;
+    busy = true;
+    setState(state);
+    try {
+      await window.BothyProtectedAPI.request('/library/remove', {body: JSON.stringify(retry ? {retry: true} : {id: target.id, confirmed: true})});
+      busy = false;
+      setState('indexing');
+      await poll();
+    } catch (error) {
+      busy = false;
+      showError(error);
+    }
+  }
+
+  async function open(button, retry = false) {
+    if (busy) return;
+    opener = button;
+    if (dialog) dialog.remove();
+    create();
+    target = null; title = button.dataset.bookTitle || '';
+    setState('loading');
+    dialog.showModal();
+    $('lr-cancel').focus();
+    try {
+      const data = await inventory();
+      const removal = data.removal || {};
+      if (['indexing','index_failed'].includes(removal.state) && (retry || removal.state === 'indexing')) {
+        target = removal; title = removal.filename;
+        setState(removal.state);
+        if (removal.state === 'indexing') poll();
+        return;
+      }
+      const file = button.dataset.libraryRemove;
+      const matches = (data.archives || []).filter(book => book.file === file);
+      if (matches.length !== 1) throw new Error(t('This book is no longer available. Refresh the Library.', 'Dieses Buch ist nicht mehr verfügbar. Aktualisiere die Bibliothek.'));
+      target = matches[0];
+      setState('confirm');
+    } catch (error) {
+      setState('unavailable');
+      showError(error);
+    }
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-library-remove], [data-library-remove-retry]');
+    if (button) { event.preventDefault(); open(button, button.hasAttribute('data-library-remove-retry')); }
+  });
+  document.addEventListener('DOMContentLoaded', poll);
+})();

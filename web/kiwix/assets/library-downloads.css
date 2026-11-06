@@ -82,3 +82,40 @@ html#case-root body #library-downloads .ld-close svg { width: 16px !important; h
   #library-downloads .ld-book { gap: 12px; align-items: flex-start; }
   #library-downloads .ld-book-action { flex-basis: 110px; }
 }
+
+/* A separate action below the book link prevents accidental opening/deletion. */
+#bookGrid .kfv-book-tile { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#bookGrid .kfv-book-tile > .kfv-book-card { flex: 1; min-width: 0; }
+#bookGrid .kfv-book-actions { display: flex; justify-content: flex-end; }
+#bookGrid .kfv-remove { --rf-text: #eeaca2; --case-text: #eeaca2; }
+#library-remove {
+  width: min(520px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+  padding: 0; margin: auto; border: 1px solid var(--cf-line); border-radius: 16px;
+  color: var(--cf-text); background: var(--cf-panel); overflow-y: auto; box-shadow: 0 24px 80px #0008;
+}
+#library-remove:not([open]), #library-remove [hidden], #library-remove-status[hidden] { display: none !important; }
+#library-remove::backdrop { background: #030a0dc4; backdrop-filter: blur(4px); }
+#library-remove * { box-sizing: border-box; }
+#library-remove .lr-header { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid var(--cf-line); }
+#library-remove h2 { font-size: 20px; line-height: 1.3; margin: 0; }
+html#case-root body #library-remove .lr-close {
+  --ds-h: 40px; --case-touch: 40px; --ui-control-h: 40px;
+  width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  padding: 0 !important; margin: 0 !important; flex: 0 0 40px; position: static !important; transform: none !important;
+}
+html#case-root body #library-remove .lr-close svg { width: 16px !important; height: 16px !important; margin: 0 !important; stroke: currentColor; stroke-width: 1.8; fill: none; }
+#library-remove .lr-body { display: flex; flex-direction: column; gap: 18px; padding: 20px; }
+#library-remove .lr-book { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--cf-line); border-radius: 10px; background: var(--cf-bg); }
+#library-remove #lr-filename { font-size: 13px; overflow-wrap: anywhere; color: var(--cf-muted); }
+#library-remove #lr-size { font-size: 13px; color: var(--cf-muted); }
+#library-remove p { margin: 0; font-size: 14px; line-height: 1.5; }
+#library-remove .lr-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+#library-remove #lr-confirm { --rf-text: #ffb2a6; --case-text: #ffb2a6; --rf-line-strong: #81524b; }
+#library-remove #lr-error { color: var(--rf-warn, #e8c06a); font-size: 14px; overflow-wrap: anywhere; }
+#library-remove #lr-error a { color: inherit; text-decoration: underline; }
+#library-remove-status { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 16px; border: 1px solid var(--cf-line); border-radius: 10px; font-size: 14px; }
+@media (max-width: 600px) {
+  #library-remove { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  #library-remove .lr-header, #library-remove .lr-body { padding: 16px; }
+}

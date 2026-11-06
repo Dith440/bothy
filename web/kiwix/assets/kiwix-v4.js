@@ -149,6 +149,7 @@
 
   function renderFilters(){
     const categories = ['all', ...Array.from(new Set(state.items.map(item => item.category).filter(Boolean))).sort()];
+    if(!categories.includes(state.filter)) state.filter = 'all';
     const de=document.documentElement.lang==='de';
     const labels=de?{all:'Alle Bücher',medical:'Medizin',tech:'Praxiswissen',library:'Nachschlagewerke'}:{all:'All books',medical:'Medical',tech:'Practical skills',library:'Reference'};
     const box = $('categoryFilters');
@@ -163,7 +164,7 @@
     }));
   }
 
-  window.addEventListener('bothyLanguageChanged',renderFilters);
+  window.addEventListener('bothyLanguageChanged', () => { renderFilters(); renderBooks(); });
 
   function renderBooks(){
     const grid = $('bookGrid');
@@ -198,7 +199,9 @@
       const articleCount = Number.isFinite(Number(item.article_count)) && Number(item.article_count) > 0
         ? `<span class="kfv-file-note">${Number(item.article_count).toLocaleString()} articles</span>`
         : '';
-      return `<a class="kfv-book-card" href="${esc(wrapperUrl(item.url))}" title="${esc(item.filename || item.title)}">${cover}<h2>${esc(item.title)}</h2><p>${esc(item.description)}</p><span class="kfv-file-note">${esc(item.filename)}</span>${articleCount}<span class="kfv-book-meta">${metadata}</span></a>`;
+      const de = document.documentElement.lang.startsWith('de');
+      const remove = item.filename ? `<div class="kfv-book-actions"><button class="cf-btn kfv-remove" type="button" data-library-remove="${esc(item.file || item.filename)}" data-book-title="${esc(item.title)}" data-cd-icon="trash" aria-label="${esc((de ? 'Buch löschen: ' : 'Delete book: ') + item.title)}">${de ? 'Löschen' : 'Delete'}</button></div>` : '';
+      return `<div class="kfv-book-tile"><a class="kfv-book-card" href="${esc(wrapperUrl(item.url))}" title="${esc(item.filename || item.title)}">${cover}<h2>${esc(item.title)}</h2><p>${esc(item.description)}</p><span class="kfv-file-note">${esc(item.filename)}</span>${articleCount}<span class="kfv-book-meta">${metadata}</span></a>${remove}</div>`;
     }).join('');
     grid.querySelectorAll('img.kfv-cover').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once:true}));
   }

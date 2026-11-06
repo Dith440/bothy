@@ -964,7 +964,7 @@
 
   // Opening a page: the card rows rise in one after another (340 ms + 60 ms a row),
   // once the page is ready. Not when coming back with the back button.
-  const ENTER = '.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-card, ' +
+  const ENTER = '.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid > .kfv-book-tile, ' +
     '#gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card';
   const entered = new WeakSet();
   let enterUntil = 0;
@@ -1020,7 +1020,7 @@
   }
 
   // Library and Media: the list fades in when it arrives after the page opened.
-  const LISTS = [['#bookGrid', '.kfv-book-card'], ['#mediaGrid', '.media-card']];
+  const LISTS = [['#bookGrid', '.kfv-book-tile'], ['#mediaGrid', '.media-card']];
   const listFilled = new WeakMap();
   function listScan() {
     LISTS.forEach(([sel, item]) => {
