@@ -97,9 +97,9 @@
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(UPS_KEY) || 'null'); } catch (_) { raw = null; }
     if (!raw) return true;
-    var percent = Number(raw.percent), voltage = Number(raw.voltage);
+    var percent = Number(raw.percent), voltage = raw.voltage === null ? null : Number(raw.voltage);
     var sampled = Number(raw.sampledAt) > 0 ? Number(raw.sampledAt) : Number(raw.savedAt);
-    if (!isFinite(percent) || !isFinite(voltage) || !isFinite(sampled)) return true;
+    if (!isFinite(percent) || !isFinite(sampled)) return true;
     if ((Date.now() - sampled) / 1000 > UPS_STALE_SECONDS) return true;   // stale: stays "offline", as widget.js shows it
     percent = Math.max(0, Math.min(100, percent));
     button.setAttribute('data-state', percent < 15 ? 'critical' : percent < 35 ? 'low' : 'normal');
@@ -109,7 +109,7 @@
     var p = button.querySelector('.ups-v3-percent');
     if (p) p.textContent = Math.round(percent) + '%';
     var v = button.querySelector('.ups-v3-voltage');
-    if (v) v.textContent = voltage.toFixed(2) + 'V';
+    if (v && voltage !== null && isFinite(voltage)) v.textContent = voltage.toFixed(2) + 'V';
     return true;
   }
 

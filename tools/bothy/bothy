@@ -4,6 +4,7 @@
     bothy version     installed release
     bothy status      services and timers at a glance
     bothy doctor      checks the whole install and says what's wrong, in plain words
+    bothy hw          the hardware Bothy found and what it uses (read-only)
     bothy rollback    switches back to the previous release (needs sudo)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
@@ -19,6 +20,7 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../services/common"))
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_hardware  # noqa: E402
 
 # The settings placeholders in a repo checkout's files.tsv. Not spelled out as one string, so the installer (which
 # fills every placeholder in the files it installs) doesn't fill in this program's own code.
@@ -79,6 +81,52 @@ def cmd_status(_):
         active, enabled, condition = unit_state(name)
         skipped = condition == "no" and active not in ("active", "activating")
         print(f"  {'skipped' if skipped else active:<10} {enabled:<9} {name}")
+    return 0
+
+
+def cmd_hw(_):
+    model, memory = bothy_hardware.board()
+    print(f"Board     {model}" + (f", {memory} MB memory" if memory else ""))
+
+    setting = bothy_hardware.power_setting()
+    print(f"\nBattery   BOTHY_POWER={setting}")
+    try:
+        status = json.load(open("/run/bothy-ups-monitor/status.json"))
+    except (OSError, ValueError):
+        status = {}
+    if status.get("ok"):
+        battery = status.get("battery", {})
+        # A monitor from before the drivers (1.0) only knew the RP15 and didn't name it.
+        driver = status.get("driver") or ("mcuzone-rp15" if status.get("channels") else "unknown")
+        print(f"  in use  {driver}: {battery.get('model')}, ~{battery.get('estimated_percent')}%")
+    else:
+        print(f"  in use  none ({status.get('error', 'the battery monitor is not running')})")
+    for path in bothy_hardware.battery_folders():
+        print(f"  found   Linux battery {os.path.basename(path)}")
+    for bus in bothy_hardware.i2c_buses():
+        print(f"  found   I²C bus {bus}")
+
+    print(f"\nScreen    BOTHY_DISPLAY_SCALE={bothy_conf.get('BOTHY_DISPLAY_SCALE', 'auto')}")
+    screens = bothy_hardware.displays()
+    for name, width, height in screens:
+        print(f"  found   {name} {width}x{height}")
+    if not screens:
+        print("  found   no connected screen")
+    print(f"  scale   {bothy_hardware.display_scale()}")
+
+    print("\nMesh radio")
+    radios = bothy_hardware.serial_radios()
+    for radio in radios:
+        print(f"  found   {radio}")
+    if not radios:
+        print("  found   nothing on USB serial")
+
+    print("\nInput (pointers, touch screens, gamepads)")
+    devices = bothy_hardware.input_devices()
+    for name in devices:
+        print(f"  found   {name}")
+    if not devices:
+        print("  found   none")
     return 0
 
 
@@ -176,9 +224,12 @@ class Doctor:
             self.report(OK if nginx.returncode == 0 else FAIL,
                         "nginx configuration " + ("valid" if nginx.returncode == 0 else "invalid: " + nginx.stderr.strip()[-200:]))
         self.section("Hardware")
-        self.report(OK if os.path.exists("/dev/i2c-1") else WARN,
-                    "I²C bus " + ("present" if os.path.exists("/dev/i2c-1") else
-                                  "off; battery readings need it (sudo raspi-config nonint do_i2c 0)"))
+        if os.path.exists("/dev/i2c-1"):
+            self.report(OK, "I²C bus present")
+        elif bothy_hardware.power_setting() in ("linux-battery", "none") or bothy_hardware.battery_folders():
+            self.report(OK, "I²C bus off; not needed for this battery setup")
+        else:
+            self.report(WARN, "I²C bus off; a UPS board needs it (sudo raspi-config nonint do_i2c 0)")
         radios = [d for d in os.listdir("/dev") if d.startswith(("ttyACM", "ttyUSB"))]
         self.report(OK if radios else WARN, "Meshtastic radio " + (f"on /dev/{radios[0]}" if radios else "not connected"))
         if not shutil.which("ollama"):
@@ -250,7 +301,7 @@ def cmd_rollback(_):
 
 def main():
     commands = {"version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
-                "rollback": cmd_rollback}
+                "hw": cmd_hw, "rollback": cmd_rollback}
     if len(sys.argv) > 1 and sys.argv[1] == "content":
         import argparse
         import bothy_content

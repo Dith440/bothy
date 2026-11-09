@@ -39,6 +39,7 @@ services/backup/config/bothy-backup.json	/etc/bothy-backup.json	640	root:bothy-s
 services/backup/systemd/bothy-backup-restore.service	/etc/systemd/system/bothy-backup-restore.service	644	root:root	/etc/systemd/system/cyberdeck-backup-restore.service
 services/common/bothy-conf.sh	/usr/local/lib/bothy/bothy-conf.sh	644	root:root	-
 services/common/bothy_conf.py	/usr/local/lib/bothy/bothy_conf.py	644	root:root	-
+services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
 services/common/config/bothy.conf	/etc/bothy/bothy.conf	644	root:root	-
 services/gaming/bin/bothy-gaming-install-emulators	/usr/local/bin/bothy-gaming-install-emulators	755	root:root	/usr/local/bin/cyberdeck-gaming-install-emulators
 services/gaming/bin/bothy-gaming-install-gamecube	/usr/local/bin/bothy-gaming-install-gamecube	755	root:root	/usr/local/bin/cyberdeck-gaming-install-gamecube

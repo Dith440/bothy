@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Read-only monitor for the McuZone RP15 21700 5V5A UPS.
+"""Read-only battery monitor.
 
-The board exposes three INA219-compatible monitors on I2C bus 1. This program
-reads only the configuration, shunt-voltage and bus-voltage registers. It does
-not write INA219 registers and it never controls or shuts down the Raspberry Pi.
+BOTHY_POWER in /etc/bothy/bothy.conf picks the battery (docs/hardware.md):
+
+mcuzone-rp15   The McuZone RP15 21700 5V5A UPS. It exposes three INA219-compatible
+               monitors on I2C bus 1. This program reads only the configuration,
+               shunt-voltage and bus-voltage registers. It does not write INA219
+               registers and it never controls or shuts down the Raspberry Pi.
+linux-battery  Any battery Linux reports in /sys/class/power_supply.
+none           No battery: the top bar shows it as unavailable.
+auto           The RP15 if it answers, then a Linux battery, and keeps looking for
+               either while it finds nothing.
+
+Every driver writes the same status file, so nothing else depends on which one runs.
 """
 
 from __future__ import annotations
@@ -22,7 +31,12 @@ from pathlib import Path
 from collections.abc import Iterable, Mapping, MutableMapping
 from typing import Any, Dict, Optional
 
-VERSION = "1.0.0"
+sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
+import bothy_hardware  # noqa: E402
+
+VERSION = "1.1.0"
+AUTO_RECHECK_SECONDS = 30.0
 DEFAULT_CONFIG_PATH = Path("/etc/bothy-ups-monitor.json")
 DEFAULT_STATE_PATH = Path("/run/bothy-ups-monitor/status.json")
 EXPECTED_ADDRESSES = (0x40, 0x41, 0x44)
@@ -466,6 +480,16 @@ def format_text(payload: Mapping[str, Any]) -> str:
     diagnostics = payload["diagnostics"]
     state = str(payload["operating_state"]).replace("-", " ").upper()
     runtime = format_runtime(battery.get("estimated_runtime_hours"))
+    if not channels:  # a battery without measuring channels (linux-battery)
+        voltage = battery.get("voltage_v")
+        return "\n".join([
+            "BOTHY UPS MONITOR",
+            "=" * 64,
+            f"State              {state}",
+            f"Battery            {battery['model']}",
+            f"Charge             ~{battery['estimated_percent']:.1f}%   runtime {runtime}",
+            f"Voltage            {'unknown' if voltage is None else format(voltage, '.3f') + ' V'}",
+        ])
     lines = [
         "BOTHY UPS MONITOR",
         "=" * 64,
@@ -515,6 +539,88 @@ def format_text(payload: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def linux_battery_snapshot() -> Dict[str, Any]:
+    """The same status as read_snapshot(), from the first battery Linux reports."""
+    batteries = [b for b in map(bothy_hardware.read_battery, bothy_hardware.battery_folders()) if b]
+    if not batteries:
+        raise MonitorError("Linux reports no battery with a charge level")
+    battery = batteries[0]
+    mains = bothy_hardware.mains_online()
+    status = battery["status"]
+    if status == "charging":
+        operating_state, charger_present = "charging", True
+    elif status in ("full", "not charging") or (mains and status != "discharging"):
+        operating_state, charger_present = "external-power-balanced", True
+    else:
+        operating_state, charger_present = "on-battery", False
+
+    percent = battery["percent"]
+    power = battery["net_power_w"]
+    full_wh = battery["full_energy_wh"]
+    remaining_wh = None if full_wh is None else full_wh * percent / 100.0
+    runtime_hours: Optional[float] = None
+    if not charger_present:
+        if battery["seconds_to_empty"]:
+            runtime_hours = battery["seconds_to_empty"] / 3600.0
+        elif remaining_wh is not None and power is not None and power > 0.5:
+            runtime_hours = remaining_wh / power
+        if runtime_hours is not None and (not math.isfinite(runtime_hours) or runtime_hours > 240):
+            runtime_hours = None
+
+    def rounded(value: Optional[float], digits: int) -> Optional[float]:
+        return None if value is None else _round(value, digits)
+
+    return {
+        "ok": True,
+        "version": VERSION,
+        "driver": "linux-battery",
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp_epoch": time.time(),
+        "operating_state": operating_state,
+        "charger_present": charger_present,
+        "battery": {
+            "model": battery["model"],
+            "voltage_v": rounded(battery["voltage_v"], 4),
+            "estimated_percent": _round(percent, 1),
+            "rated_energy_wh": rounded(full_wh, 2),
+            "capacity_wh": rounded(full_wh, 2),
+            "estimated_remaining_wh": rounded(remaining_wh, 2),
+            "net_current_a": rounded(battery["net_current_a"], 4),
+            "net_power_w": rounded(power, 4),
+            "estimated_runtime_hours": rounded(runtime_hours, 2),
+        },
+        "channels": {},
+        # The names the battery API looks for (ups_widget_api.py best_semantic_numeric()).
+        "net_battery": {"power_w": rounded(power, 4), "current_a": rounded(battery["net_current_a"], 4)},
+        "diagnostics": {"read_only": True, "source": battery["name"]},
+    }
+
+
+def rp15_snapshot(config: Mapping[str, Any], include_raw: bool = False) -> Dict[str, Any]:
+    return {**read_snapshot(config, include_raw=include_raw), "driver": "mcuzone-rp15"}
+
+
+def choose_driver(config: Mapping[str, Any]) -> str:
+    """The battery to read. With auto, only a battery that answers counts."""
+    setting = bothy_hardware.power_setting()
+    if setting != "auto":
+        return setting
+    try:
+        rp15_snapshot(config)
+        return "mcuzone-rp15"
+    except Exception:  # no I2C, no board or a read error: all mean "not this one"
+        pass
+    return "linux-battery" if any(map(bothy_hardware.read_battery, bothy_hardware.battery_folders())) else "none"
+
+
+def snapshot(driver: str, config: Mapping[str, Any], include_raw: bool = False) -> Dict[str, Any]:
+    if driver == "mcuzone-rp15":
+        return rp15_snapshot(config, include_raw)
+    if driver == "linux-battery":
+        return linux_battery_snapshot()
+    raise MonitorError("No battery found")
+
+
 def daemon_loop(config: Mapping[str, Any], state_path: Path) -> int:
     stop = False
 
@@ -526,17 +632,23 @@ def daemon_loop(config: Mapping[str, Any], state_path: Path) -> int:
     signal.signal(signal.SIGINT, request_stop)
     interval = float(config["daemon_interval_seconds"])
     consecutive_errors = 0
+    driver = choose_driver(config)
+    checked = time.monotonic()
 
     while not stop:
         cycle_started = time.monotonic()
+        # A UPS that wasn't ready at boot, or a battery plugged in later, is picked up.
+        if driver == "none" and cycle_started - checked >= AUTO_RECHECK_SECONDS:
+            driver, checked = choose_driver(config), cycle_started
         try:
-            payload = read_snapshot(config, include_raw=True)
+            payload = snapshot(driver, config, include_raw=True)
             consecutive_errors = 0
         except Exception as exc:  # daemon must keep retrying after transient I2C errors
             consecutive_errors += 1
             payload = {
                 "ok": False,
                 "version": VERSION,
+                "driver": driver,
                 "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "timestamp_epoch": time.time(),
                 "error": str(exc),
@@ -562,19 +674,19 @@ def obtain_payload(
     include_raw: bool,
 ) -> Dict[str, Any]:
     if direct:
-        return read_snapshot(config, include_raw=include_raw)
+        return snapshot(choose_driver(config), config, include_raw)
     try:
         payload = read_state(state_path, float(config["state_max_age_seconds"]))
         if payload.get("diagnostics", {}).get("state_stale"):
-            return read_snapshot(config, include_raw=include_raw)
+            return snapshot(choose_driver(config), config, include_raw)
         return payload
     except MonitorError:
-        return read_snapshot(config, include_raw=include_raw)
+        return snapshot(choose_driver(config), config, include_raw)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Read-only McuZone RP15 UPS voltage/current monitor"
+        description="Read-only battery monitor (McuZone RP15 UPS or a Linux battery)"
     )
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     parser.add_argument("--watch", action="store_true", help="refresh terminal output continuously")

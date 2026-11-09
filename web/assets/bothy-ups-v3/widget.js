@@ -108,7 +108,7 @@
     const percent = finite(battery.estimated_percent ?? battery.percent);
     const voltage = finite(battery.voltage_v ?? battery.voltage);
     const epoch = finite(raw.timestamp_epoch ?? raw.updated_epoch);
-    if (percent === null || voltage === null || epoch === null) return null;
+    if (percent === null || epoch === null) return null;   // some batteries report no voltage
     const age = Math.max(0, Date.now() / 1000 - epoch);
     const power = finite(powerBlock.power_w);
     const current = finite(powerBlock.current_a);
@@ -188,12 +188,12 @@
   function loadCachedStatus() {
     try {
       const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (!raw || !Number.isFinite(Number(raw.percent)) || !Number.isFinite(Number(raw.voltage)) || !Number.isFinite(Number(raw.savedAt))) return null;
+      if (!raw || !Number.isFinite(Number(raw.percent)) || !Number.isFinite(Number(raw.savedAt))) return null;
       const sampledAt = Number.isFinite(Number(raw.sampledAt)) && Number(raw.sampledAt) > 0 ? Number(raw.sampledAt) : Number(raw.savedAt);
       const age = Math.max(0, (Date.now() - sampledAt) / 1000);
       return {
         percent: clamp(Number(raw.percent), 0, 100),
-        voltage: Number(raw.voltage),
+        voltage: finite(raw.voltage),
         external: raw.external === true,
         power: Number.isFinite(Number(raw.power)) ? Math.max(0, Number(raw.power)) : null,
         current: Number.isFinite(Number(raw.current)) ? Math.max(0, Number(raw.current)) : null,
@@ -367,7 +367,7 @@
         </div>
         <div class="ups-v3-metric">
           <span class="ups-v3-metric-label">${escapeHtml(t('voltage'))}</span>
-          <span class="ups-v3-metric-value">${usable ? `${s.voltage.toFixed(3)} V` : '—'}</span>
+          <span class="ups-v3-metric-value">${usable && s.voltage !== null ? `${s.voltage.toFixed(3)} V` : '—'}</span>
         </div>
       </div>
       <p class="ups-v3-note"><span class="ups-v3-note-icon" aria-hidden="true">◇</span><span>${escapeHtml(t('estimate'))} ${escapeHtml(t('powerEstimate'))}</span></p>`;
@@ -398,7 +398,7 @@
     button.dataset.state = state;
     button.dataset.external = external ? '1' : '0';
     const percentText = usable ? `${Math.round(status.percent)}%` : '--%';
-    const voltageText = usable ? `${status.voltage.toFixed(2)}V` : '--.--V';
+    const voltageText = usable && status.voltage !== null ? `${status.voltage.toFixed(2)}V` : '--.--V';
     const fill = button.querySelector('.ups-v3-fill');
     if (fill) fill.setAttribute('width', usable ? String(Math.max(1, Math.round(17 * status.percent / 100))) : '0');
     const percent = button.querySelector('.ups-v3-percent');
@@ -406,7 +406,7 @@
     if (percent) percent.textContent = percentText;
     if (voltage) voltage.textContent = voltageText;
     const copy = stateCopy(status);
-    let title = usable ? `${t('battery')}: ${Math.round(status.percent)}%, ${copy.title}, ${status.voltage.toFixed(2)} V` : copy.title;
+    let title = usable ? `${t('battery')}: ${Math.round(status.percent)}%, ${copy.title}${status.voltage !== null ? `, ${status.voltage.toFixed(2)} V` : ''}` : copy.title;
     if (usable && status.powerAvailable && Number.isFinite(status.power)) title += `, ${formatPower(status.power)}`;
     if (usable && !status.external && status.runtimeAvailable) title += `, ${formatRuntime(status)}`;
     button.title = title;

@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""What hardware this device has, read from Linux's own interfaces.
+
+Only reads: nothing here writes to a device or probes an I2C address. `bothy hw` prints the
+result, the UPS monitor uses it to find a battery, and the kiosk uses it for the screen scale.
+
+Settings in /etc/bothy/bothy.conf (see docs/hardware.md):
+    BOTHY_POWER=auto            auto | mcuzone-rp15 | linux-battery | none
+    BOTHY_DISPLAY_SCALE=auto    auto | a number such as 0.8
+
+    bothy_hardware.py scale     prints the kiosk's screen scale
+"""
+import glob
+import os
+import sys
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, os.path.dirname(os.path.realpath(__file__)))
+import bothy_conf  # noqa: E402
+
+POWER_DRIVERS = ("auto", "mcuzone-rp15", "linux-battery", "none")
+# Pages are laid out for 1280 CSS px. A narrower screen is scaled to fit, a wider one isn't enlarged.
+LAYOUT_WIDTH = 1280
+MIN_SCALE = 0.5
+
+
+def sys_root():
+    """/sys, or a stand-in folder for the checks."""
+    return os.environ.get("BOTHY_SYS_ROOT", "/sys")
+
+
+def proc_root():
+    return os.environ.get("BOTHY_PROC_ROOT", "/proc")
+
+
+def dev_root():
+    return os.environ.get("BOTHY_DEV_ROOT", "/dev")
+
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return handle.read().strip()
+    except OSError:
+        return None
+
+
+def read_number(path):
+    text = read_text(path)
+    try:
+        return float(text) if text not in (None, "") else None
+    except ValueError:
+        return None
+
+
+def power_setting():
+    value = str(bothy_conf.get("BOTHY_POWER", "auto")).strip().lower()
+    return value if value in POWER_DRIVERS else "auto"
+
+
+# ---- Battery -------------------------------------------------------------------------------
+
+def battery_folders():
+    """System batteries in /sys/class/power_supply. A wireless mouse's battery isn't one."""
+    found = []
+    for path in sorted(glob.glob(os.path.join(sys_root(), "class/power_supply/*"))):
+        if (read_text(os.path.join(path, "type")) or "").lower() != "battery":
+            continue
+        if (read_text(os.path.join(path, "scope")) or "").lower() == "device":
+            continue
+        if read_text(os.path.join(path, "present")) == "0":
+            continue
+        found.append(path)
+    return found
+
+
+def mains_online():
+    """True or False when a mains or USB supply reports its state, None when none does."""
+    state = None
+    for path in glob.glob(os.path.join(sys_root(), "class/power_supply/*")):
+        if (read_text(os.path.join(path, "type")) or "").lower() == "battery":
+            continue
+        online = read_text(os.path.join(path, "online"))
+        if online in ("0", "1"):
+            state = bool(state) or online == "1"
+    return state
+
+
+def read_battery(path):
+    """One battery in plain units, or None when it reports no charge level.
+
+    Linux reports microvolts, microamps, microwatts and micro-Wh or micro-Ah. Which of these
+    exist depends on the driver, and so does the sign of the current, so the direction comes
+    from the status text.
+    """
+    def value(name, scale=1e-6):
+        number = read_number(os.path.join(path, name))
+        return None if number is None else number * scale
+
+    voltage = value("voltage_now")
+    design_voltage = value("voltage_min_design")
+    energy_now, energy_full = value("energy_now"), value("energy_full")
+    charge_now, charge_full = value("charge_now"), value("charge_full")
+
+    percent = read_number(os.path.join(path, "capacity"))
+    if percent is None and energy_now is not None and energy_full:
+        percent = 100.0 * energy_now / energy_full
+    if percent is None and charge_now is not None and charge_full:
+        percent = 100.0 * charge_now / charge_full
+    if percent is None:
+        return None
+    percent = max(0.0, min(100.0, percent))
+
+    reference_voltage = voltage or design_voltage
+    if energy_full is None and charge_full is not None and reference_voltage:
+        energy_full = charge_full * reference_voltage
+
+    status = (read_text(os.path.join(path, "status")) or "Unknown").lower()
+    current = value("current_now")
+    power = value("power_now")
+    if power is None and current is not None and reference_voltage:
+        power = abs(current) * reference_voltage
+    direction = -1 if status == "charging" else 1
+    return {
+        "name": os.path.basename(path),
+        "model": read_text(os.path.join(path, "model_name")) or os.path.basename(path),
+        "status": status,
+        "percent": percent,
+        "voltage_v": voltage or design_voltage,
+        "net_current_a": None if current is None else direction * abs(current),
+        "net_power_w": None if power is None else direction * abs(power),
+        "full_energy_wh": energy_full,
+        "seconds_to_empty": read_number(os.path.join(path, "time_to_empty_now")),
+    }
+
+
+# ---- Screen --------------------------------------------------------------------------------
+
+def displays():
+    """Connected screens as (connector, width, height), using each one's preferred mode."""
+    found = []
+    for status in sorted(glob.glob(os.path.join(sys_root(), "class/drm/card*-*/status"))):
+        if read_text(status) != "connected":
+            continue
+        folder = os.path.dirname(status)
+        modes = (read_text(os.path.join(folder, "modes")) or "").splitlines()
+        size = modes[0].split("x") if modes else []
+        try:
+            width, height = int(size[0]), int(size[1].rstrip("ip"))
+        except (IndexError, ValueError):
+            continue
+        found.append((os.path.basename(folder).split("-", 1)[-1], width, height))
+    return found
+
+
+def scale_for(width):
+    return round(max(MIN_SCALE, min(1.0, width / LAYOUT_WIDTH)), 2)
+
+
+def display_scale():
+    """The kiosk's scale: the setting, or what fits the first connected screen."""
+    setting = str(bothy_conf.get("BOTHY_DISPLAY_SCALE", "auto")).strip().lower()
+    if setting != "auto":
+        try:
+            number = float(setting)
+            if 0.25 <= number <= 4:
+                return number
+        except ValueError:
+            pass
+    screens = displays()
+    return scale_for(screens[0][1]) if screens else 1.0
+
+
+# ---- Other devices -------------------------------------------------------------------------
+
+def serial_radios():
+    """USB serial devices a Meshtastic radio could be on, the stable names first."""
+    stable = sorted(glob.glob(os.path.join(dev_root(), "serial/by-id/*")))
+    if stable:
+        return stable
+    return sorted(glob.glob(os.path.join(dev_root(), "ttyACM*")) + glob.glob(os.path.join(dev_root(), "ttyUSB*")))
+
+
+def i2c_buses():
+    return sorted(glob.glob(os.path.join(dev_root(), "i2c-*")))
+
+
+def input_devices():
+    """Names of pointers, touch screens and gamepads. Plain keyboards aren't listed."""
+    text = read_text(os.path.join(proc_root(), "bus/input/devices")) or ""
+    found = []
+    for block in text.split("\n\n"):
+        name, handlers = "", ""
+        for line in block.splitlines():
+            if line.startswith("N: Name="):
+                name = line.split("=", 1)[1].strip().strip('"')
+            elif line.startswith("H: Handlers="):
+                handlers = line.split("=", 1)[1]
+        if name and ("mouse" in handlers or "js" in handlers):
+            found.append(name)
+    return found
+
+
+def board():
+    model = read_text(os.path.join(proc_root(), "device-tree/model")) or "unknown board"
+    meminfo = read_text(os.path.join(proc_root(), "meminfo")) or ""
+    memory = next((int(line.split()[1]) // 1024 for line in meminfo.splitlines() if line.startswith("MemTotal:")), None)
+    return model.rstrip("\x00"), memory
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["scale"]:
+        print(display_scale())
+    else:
+        print(__doc__.strip())

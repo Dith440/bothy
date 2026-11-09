@@ -335,7 +335,7 @@ class RuntimeEstimator:
                 current_score = cli_score
 
         derived = False
-        if power is None and current is not None:
+        if power is None and current is not None and voltage > 0:
             power = current * voltage
             power_source = f"derived:{current_source or 'current'}*battery.voltage_v"
             power_score = current_score - 5
@@ -558,12 +558,17 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("monitor reports not ok")
             if percent is None or not 0.0 <= percent <= 100.0:
                 raise ValueError("battery percent out of range")
-            if voltage is None or not 2.0 < voltage < 5.5:
+            # The RP15 is one cell, so anything else is a bad reading. A Linux battery can be
+            # a pack of several cells, and some drivers report no voltage at all.
+            pack = raw.get("driver") == "linux-battery"
+            if voltage is None and not pack:
+                raise ValueError("battery voltage out of range")
+            if voltage is not None and not 2.0 < voltage < (60.0 if pack else 5.5):
                 raise ValueError("battery voltage out of range")
             if epoch is None:
                 raise ValueError("monitor timestamp unavailable")
             external = raw.get("charger_present") is True
-            power, runtime = estimator.process(raw, voltage, percent, epoch, external)
+            power, runtime = estimator.process(raw, voltage or 0.0, percent, epoch, external)
             return 200, {
                 "ok": True,
                 "version": VERSION,

@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Checks hardware detection and the battery drivers against stand-in /sys and /proc folders.
+
+    python3 tools/checks/check-hardware.py
+"""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "services/common"))
+os.environ["BOTHY_CONF"] = os.devnull
+os.environ.pop("BOTHY_POWER", None)
+os.environ.pop("BOTHY_DISPLAY_SCALE", None)
+import bothy_hardware as hw  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("monitor", REPO / "services/power/monitor.py")
+monitor = importlib.util.module_from_spec(spec)
+sys.modules["monitor"] = monitor  # dataclasses look their module up here
+spec.loader.exec_module(monitor)
+
+
+def write(root, files):
+    for name, value in files.items():
+        path = Path(root) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(str(value) + "\n")
+
+
+def stand_in(files):
+    root = tempfile.TemporaryDirectory()
+    write(root.name, files)
+    os.environ["BOTHY_SYS_ROOT"] = os.environ["BOTHY_PROC_ROOT"] = os.environ["BOTHY_DEV_ROOT"] = root.name
+    return root
+
+
+LAPTOP = {
+    "class/power_supply/BAT0/type": "Battery", "class/power_supply/BAT0/capacity": 62,
+    "class/power_supply/BAT0/status": "Discharging", "class/power_supply/BAT0/voltage_now": 11400000,
+    "class/power_supply/BAT0/power_now": 8000000, "class/power_supply/BAT0/energy_full": 50000000,
+    "class/power_supply/BAT0/model_name": "Test pack",
+    "class/power_supply/AC/type": "Mains", "class/power_supply/AC/online": 0,
+}
+
+# Screens: the deck's panel keeps the scale it always had; big screens aren't shrunk or enlarged.
+for width, expected in ((1024, 0.8), (800, 0.62), (1280, 1.0), (1920, 1.0), (3840, 1.0), (320, 0.5)):
+    assert hw.scale_for(width) == expected, (width, hw.scale_for(width))
+with stand_in({"class/drm/card1-HDMI-A-1/status": "connected", "class/drm/card1-HDMI-A-1/modes": "1024x600\n800x480",
+               "class/drm/card1-HDMI-A-2/status": "disconnected"}):
+    assert hw.displays() == [("HDMI-A-1", 1024, 600)]
+    assert hw.display_scale() == 0.8
+    os.environ["BOTHY_DISPLAY_SCALE"] = "1.25"
+    assert hw.display_scale() == 1.25
+    os.environ["BOTHY_DISPLAY_SCALE"] = "nonsense"
+    assert hw.display_scale() == 0.8
+    os.environ.pop("BOTHY_DISPLAY_SCALE")
+with stand_in({"class/drm/card1-DSI-1/status": "connected", "class/drm/card1-DSI-1/modes": "1920x1080i"}):
+    assert hw.displays() == [("DSI-1", 1920, 1080)] and hw.display_scale() == 1.0
+with stand_in({}):
+    assert hw.displays() == [] and hw.display_scale() == 1.0
+print("PASS screen scale from the screen, the setting and with no screen")
+
+# Batteries: which ones count.
+with stand_in({**LAPTOP,
+               "class/power_supply/hidpp_battery_0/type": "Battery", "class/power_supply/hidpp_battery_0/scope": "Device",
+               "class/power_supply/hidpp_battery_0/capacity": 90,
+               "class/power_supply/BAT1/type": "Battery", "class/power_supply/BAT1/present": 0}):
+    assert [Path(p).name for p in hw.battery_folders()] == ["BAT0"]
+    assert hw.mains_online() is False
+print("PASS a mouse battery or an empty battery bay is not the system battery")
+
+# Linux battery: units, direction and runtime.
+with stand_in(LAPTOP):
+    data = monitor.linux_battery_snapshot()
+    assert data["driver"] == "linux-battery" and data["operating_state"] == "on-battery" and not data["charger_present"]
+    battery = data["battery"]
+    assert battery["estimated_percent"] == 62 and battery["voltage_v"] == 11.4 and battery["net_power_w"] == 8
+    assert battery["model"] == "Test pack" and battery["estimated_remaining_wh"] == 31 and battery["estimated_runtime_hours"] == 3.88
+    assert "Test pack" in monitor.format_text(data) and "62.0%" in monitor.format_text(data)
+    json.dumps(data)
+with stand_in({**LAPTOP, "class/power_supply/BAT0/status": "Charging", "class/power_supply/BAT0/current_now": -2000000,
+               "class/power_supply/AC/online": 1}):
+    data = monitor.linux_battery_snapshot()
+    assert data["operating_state"] == "charging" and data["charger_present"] and data["battery"]["estimated_runtime_hours"] is None
+    assert data["battery"]["net_power_w"] < 0, "charging counts as negative, like the RP15"
+with stand_in({**LAPTOP, "class/power_supply/BAT0/status": "Unknown", "class/power_supply/AC/online": 1}):
+    assert monitor.linux_battery_snapshot()["charger_present"]
+print("PASS Linux battery units, charging direction and runtime")
+
+# Sparse drivers: only charge figures, or no voltage at all.
+with stand_in({"class/power_supply/x/type": "Battery", "class/power_supply/x/charge_now": 1500000,
+               "class/power_supply/x/charge_full": 3000000, "class/power_supply/x/voltage_min_design": 3700000}):
+    battery = monitor.linux_battery_snapshot()["battery"]
+    assert battery["estimated_percent"] == 50 and battery["voltage_v"] == 3.7 and battery["rated_energy_wh"] == 11.1
+with stand_in({"class/power_supply/x/type": "Battery", "class/power_supply/x/capacity": 40}):
+    data = monitor.linux_battery_snapshot()
+    assert data["battery"]["voltage_v"] is None and "unknown" in monitor.format_text(data)
+with stand_in({"class/power_supply/x/type": "Battery"}):
+    assert not any(map(hw.read_battery, hw.battery_folders()))
+    try:
+        monitor.linux_battery_snapshot()
+    except monitor.MonitorError:
+        pass
+    else:
+        raise AssertionError("A battery with no charge level was reported")
+print("PASS batteries that report little, or no charge level at all")
+
+# Choosing the driver.
+original = monitor.read_snapshot
+
+
+def no_rp15(*_args, **_kwargs):
+    raise monitor.MonitorError("no board")
+
+
+monitor.read_snapshot = no_rp15
+with stand_in(LAPTOP):
+    assert monitor.choose_driver({}) == "linux-battery"
+    os.environ["BOTHY_POWER"] = "none"
+    assert monitor.choose_driver({}) == "none"
+    os.environ["BOTHY_POWER"] = "mcuzone-rp15"
+    assert monitor.choose_driver({}) == "mcuzone-rp15", "an explicit choice isn't second-guessed"
+    os.environ["BOTHY_POWER"] = "typo"
+    assert monitor.choose_driver({}) == "linux-battery", "an unknown value counts as auto"
+    os.environ.pop("BOTHY_POWER")
+with stand_in({}):
+    assert monitor.choose_driver({}) == "none"
+    try:
+        monitor.snapshot("none", {})
+    except monitor.MonitorError as exc:
+        assert "No battery" in str(exc)
+    else:
+        raise AssertionError("none must report no battery")
+monitor.read_snapshot = lambda *_args, **_kwargs: {"ok": True}
+with stand_in(LAPTOP):
+    assert monitor.choose_driver({}) == "mcuzone-rp15", "the RP15 goes first when it answers"
+    assert monitor.snapshot("mcuzone-rp15", {})["driver"] == "mcuzone-rp15"
+monitor.read_snapshot = original
+print("PASS driver choice: auto, explicit, unknown value and nothing found")
+
+# Other devices.
+with stand_in({"serial/by-id/usb-radio": "", "ttyACM0": "", "i2c-1": "",
+               "bus/input/devices": 'I: Bus=0003\nN: Name="Pad"\nH: Handlers=mouse0 event3\n\n'
+                                    'N: Name="Keys"\nH: Handlers=sysrq kbd event0\n\nN: Name="Stick"\nH: Handlers=event5 js0\n',
+               "meminfo": "MemTotal:        2097152 kB\n", "device-tree/model": "Raspberry Pi 5\x00"}):
+    assert [Path(p).name for p in hw.serial_radios()] == ["usb-radio"]
+    assert hw.input_devices() == ["Pad", "Stick"]
+    assert hw.board() == ("Raspberry Pi 5", 2048)
+    assert [Path(p).name for p in hw.i2c_buses()] == ["i2c-1"]
+with stand_in({"ttyUSB0": "", "ttyACM0": ""}):
+    assert [Path(p).name for p in hw.serial_radios()] == ["ttyACM0", "ttyUSB0"]
+print("PASS radios, input devices and board")

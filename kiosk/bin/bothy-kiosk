@@ -73,6 +73,9 @@ while true; do
     bothy_wait_for_external_kiosk
     continue
   fi
+  # Worked out on each start, so a screen plugged in later is measured too.
+  SCALE="$(python3 /usr/local/lib/bothy/bothy_hardware.py scale 2>/dev/null)" || SCALE=1
+  case "$SCALE" in ''|*[!0-9.]*) SCALE=1 ;; esac
   "$BROWSER" \
     --kiosk \
     --start-fullscreen \
@@ -83,7 +86,7 @@ while true; do
     --password-store=basic \
     --ozone-platform=wayland \
     --user-data-dir="$PROFILE" \
-    --force-device-scale-factor=0.80 \
+    --force-device-scale-factor="$SCALE" \
     "$URL" >> "$LOG" 2>&1
   sleep 2
 done

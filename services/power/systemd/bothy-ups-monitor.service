@@ -1,8 +1,7 @@
 [Unit]
-Description=Bothy read-only McuZone RP15 UPS monitor
+Description=Bothy read-only battery monitor
 Documentation=file:/usr/local/share/bothy-ups-monitor/README.md
 After=local-fs.target
-ConditionPathExists=/dev/i2c-1
 
 [Service]
 Type=simple

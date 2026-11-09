@@ -4149,7 +4149,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=29ea8f6a75" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final" data-page="ask" data-cd-ui-release="9a">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
