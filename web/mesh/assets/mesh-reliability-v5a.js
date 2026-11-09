@@ -82,8 +82,8 @@
     const health=status.serial_health||{};$('statusSerial').textContent=health.selected||status.serial||'--';$('statusSerial').title=health.stable_by_id?'Stable /dev/serial/by-id path':'Serial selection is not using a stable by-id path';
     $('statusNodes').textContent=status.node_count??'--';$('statusConnection').textContent=connectionText(status);$('statusConnection').className=status.connected?'mesh-online':'mesh-offline';
     $('statusQueue').textContent=`${status.queue_depth??0}/${status.queue_capacity??'--'}`;$('statusLast').textContent=status.last_packet?ago(status.last_packet):'--';
-    const stable=health.stable_by_id?'stable by-id':health.exists?'device path':'device missing';
-    $('sendHint').textContent=status.mode==='serial'?'Sent means accepted by the local radio, not end-to-end delivered.':'Demo mode: no real radio transmission.';
+    const stable=health.network?'network radio':health.stable_by_id?'stable by-id':health.exists?'device path':'device missing';
+    $('sendHint').textContent=['serial','tcp'].includes(status.mode)?'Sent means accepted by the local radio, not end-to-end delivered.':'Demo mode: no real radio transmission.';
     const retention=status.retention||{};$('meshRetentionNote').textContent=`RAM only · ${retention.message_limit||240} message limit · ${stable} · reconnects ${status.reconnect_attempts||0}`;
     scheduleRefresh();
   }

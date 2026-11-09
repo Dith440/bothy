@@ -73,7 +73,7 @@
     $('statusSerial').textContent=s.serial||'--';
     $('statusNodes').textContent=s.node_count??'--';
     $('statusLast').textContent=s.last_packet?ago(s.last_packet):'--';
-    $('sendHint').textContent=s.mode==='serial'?'Serial mode active.':'Demo/read-only mode.';
+    $('sendHint').textContent=s.mode==='serial'?'Serial mode active.':s.mode==='tcp'?'Network radio active.':s.mode==='none'?'No radio set up.':'Demo/read-only mode.';
   }
 
   function renderNodes(nodes){

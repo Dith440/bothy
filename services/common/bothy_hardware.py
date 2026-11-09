@@ -7,11 +7,13 @@ result, the UPS monitor uses it to find a battery, and the kiosk uses it for the
 Settings in /etc/bothy/bothy.conf (see docs/hardware.md):
     BOTHY_POWER=auto            auto | mcuzone-rp15 | linux-battery | none
     BOTHY_DISPLAY_SCALE=auto    auto | a number such as 0.8
+    BOTHY_MESH=auto             auto | serial | serial:/dev/... | tcp:host[:port] | demo | none
 
     bothy_hardware.py scale     prints the kiosk's screen scale
 """
 import glob
 import os
+import re
 import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
@@ -169,6 +171,46 @@ def display_scale():
             pass
     screens = displays()
     return scale_for(screens[0][1]) if screens else 1.0
+
+
+# ---- Mesh radio ----------------------------------------------------------------------------
+
+MESH_TCP_PORT = 4403  # Meshtastic's own TCP port
+_HOST = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\Z|\[[0-9A-Fa-f:]{2,45}\]\Z")
+
+
+def mesh_setting(value=None):
+    """BOTHY_MESH as a dict: kind (auto, serial, tcp, demo or none), path, host, port, label.
+
+    auto keeps the old behaviour: a USB serial radio, found by itself (or MESH_PORT in
+    /etc/default/bothy-meshtastic-demo). A value that can't be read counts as auto, and
+    `problem` says why, so a typo never leaves the mesh dead without a word.
+    """
+    raw = str(bothy_conf.get("BOTHY_MESH", "auto") if value is None else value).strip() or "auto"
+    kind, _, rest = raw.partition(":")
+    kind = kind.lower()
+    result = {"kind": "auto", "path": "", "host": "", "port": 0, "label": "auto", "problem": ""}
+    if kind in ("auto", "demo", "none") and not rest:
+        result.update(kind=kind, label=kind)
+    elif kind == "serial":
+        if not rest:
+            result.update(kind="serial", label="serial (found by itself)")
+        elif rest.startswith("/dev/") and ".." not in rest:
+            result.update(kind="serial", path=rest, label=rest)
+        else:
+            result["problem"] = f"BOTHY_MESH={raw}: a serial port starts with /dev/"
+    elif kind == "tcp":
+        host, port = rest, MESH_TCP_PORT
+        match = re.fullmatch(r"(.+):([0-9]{1,5})", rest)
+        if match and not rest.startswith("[") or (match and rest.startswith("[") and match.group(1).endswith("]")):
+            host, port = match.group(1), int(match.group(2))
+        if host and _HOST.match(host) and 0 < port < 65536:
+            result.update(kind="tcp", host=host.strip("[]"), port=port, label=f"{host}:{port}")
+        else:
+            result["problem"] = f"BOTHY_MESH={raw}: expected tcp:host or tcp:host:port"
+    else:
+        result["problem"] = f"BOTHY_MESH={raw}: unknown value, using auto"
+    return result
 
 
 # ---- Other devices -------------------------------------------------------------------------

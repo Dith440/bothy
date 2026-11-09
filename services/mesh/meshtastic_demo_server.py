@@ -28,10 +28,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List
 
-VERSION = "2.0.0-release5a"
+VERSION = "2.1.0"
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
+import bothy_hardware  # noqa: E402
 GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 MODE = os.environ.get("MESH_MODE", "demo").strip().lower()
 SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
+# BOTHY_MESH in /etc/bothy/bothy.conf (docs/hardware.md). auto keeps MESH_MODE and MESH_PORT above.
+MESH = bothy_hardware.mesh_setting()
+if MESH["kind"] == "serial":
+    MODE, SERIAL_PORT = "serial", MESH["path"] or SERIAL_PORT
+elif MESH["kind"] in ("tcp", "demo", "none"):
+    MODE = MESH["kind"]
+RADIO = MODE in ("serial", "tcp")  # a real radio, not the demo
 MAX_MESSAGES = max(20, min(int(os.environ.get("BOTHY_MESH_MESSAGE_LIMIT", "240")), 1000))
 MAX_QUEUE = max(1, min(int(os.environ.get("BOTHY_MESH_QUEUE_LIMIT", "20")), 100))
 MAX_DEDUP = max(50, min(int(os.environ.get("BOTHY_MESH_DEDUP_LIMIT", "512")), 5000))
@@ -47,7 +58,7 @@ STATE: Dict[str, Any] = {
     "version": VERSION,
     "mode": MODE,
     "api": "online",
-    "serial": SERIAL_PORT or "auto",
+    "serial": MESH["label"] if MODE == "tcp" else SERIAL_PORT or "auto",
     "connected": False,
     "device_name": "Bothy Demo Node",
     "battery": "--",
@@ -96,6 +107,9 @@ def selected_serial_path() -> str:
 
 
 def serial_health() -> Dict[str, Any]:
+    if MODE == "tcp":
+        return {"configured": MESH["label"], "selected": MESH["label"], "resolved": "", "exists": True,
+                "stable_by_id": False, "network": True, "available_by_id": []}
     selected = selected_serial_path()
     ports = []
     for item in by_id_ports():
@@ -300,28 +314,38 @@ def close_interface(interface: Any) -> None:
         pass
 
 
+def open_radio(selected: str) -> Any:
+    """The Meshtastic interface for this radio: USB serial, or TCP over the network."""
+    if MODE == "tcp":
+        import meshtastic.tcp_interface  # type: ignore
+        return meshtastic.tcp_interface.TCPInterface(hostname=MESH["host"], portNumber=MESH["port"])
+    import meshtastic.serial_interface  # type: ignore
+    return meshtastic.serial_interface.SerialInterface(devPath=None if selected == "auto" else selected)
+
+
 def serial_worker() -> None:
+    """Keeps the radio connected (serial or TCP) and reconnects with a growing pause."""
     global INTERFACE
     try:
         from pubsub import pub  # type: ignore
-        import meshtastic.serial_interface  # type: ignore
+        import meshtastic  # type: ignore  # noqa: F401
         pub.subscribe(on_receive, "meshtastic.receive")
     except Exception as exc:
         with LOCK:
-            STATE.update({"mode": "serial", "connected": False, "error": str(exc), "last_error_at": time.time()})
+            STATE.update({"mode": MODE, "connected": False, "error": str(exc), "last_error_at": time.time()})
         add_message("system", "Meshtastic modules unavailable: " + str(exc), "bothy", system=True)
         return
 
     backoff = RECONNECT_MIN
     first_attempt = True
     while not STOP_EVENT.is_set():
-        selected = selected_serial_path()
+        selected = MESH["label"] if MODE == "tcp" else selected_serial_path()
         with LOCK:
             STATE["connection_attempts"] += 1
             if not first_attempt:
                 STATE["reconnect_attempts"] += 1
             STATE.update({
-                "mode": "serial",
+                "mode": MODE,
                 "serial": selected,
                 "connected": False,
                 "error": "connecting",
@@ -330,20 +354,21 @@ def serial_worker() -> None:
         first_attempt = False
         local_interface = None
         try:
-            local_interface = meshtastic.serial_interface.SerialInterface(devPath=None if selected == "auto" else selected)
+            local_interface = open_radio(selected)
             INTERFACE = local_interface
             with LOCK:
                 STATE.update({
                     "connected": True,
                     "error": "",
-                    "device_name": "Meshtastic serial node",
+                    "device_name": "Meshtastic network node" if MODE == "tcp" else "Meshtastic serial node",
                     "connected_since": time.time(),
                     "next_reconnect_at": None,
                 })
-            add_message("system", "Serial connection opened.", "bothy", system=True)
+            add_message("system", f"Network connection to {selected} opened." if MODE == "tcp"
+                        else "Serial connection opened.", "bothy", system=True)
             backoff = RECONNECT_MIN
             while not STOP_EVENT.wait(5):
-                if selected != "auto" and not Path(selected).exists():
+                if MODE == "serial" and selected != "auto" and not Path(selected).exists():
                     raise RuntimeError(f"serial device disappeared: {selected}")
                 update_nodes(raise_errors=True)
         except Exception as exc:
@@ -354,7 +379,7 @@ def serial_worker() -> None:
                     "last_error_at": time.time(),
                     "connected_since": None,
                 })
-            add_message("system", "Serial bridge error: " + str(exc), "bothy", system=True)
+            add_message("system", ("Network" if MODE == "tcp" else "Serial") + " bridge error: " + str(exc), "bothy", system=True)
             traceback.print_exc()
         finally:
             close_interface(local_interface)
@@ -431,7 +456,7 @@ def queue_text(text: str, channel: int = 0, destination: str = "all") -> Dict[st
     record = add_message(
         "out",
         text,
-        "you/demo" if MODE != "serial" else "you",
+        "you" if RADIO else "you/demo",
         to=destination,
         delivery="pending",
         delivery_detail="queued for local radio",
@@ -454,8 +479,14 @@ def queue_text(text: str, channel: int = 0, destination: str = "all") -> Dict[st
 
 
 def start() -> None:
-    if MODE == "serial":
-        threading.Thread(target=serial_worker, daemon=True, name="mesh-serial").start()
+    if MESH["problem"]:
+        add_message("system", MESH["problem"], "bothy", system=True)
+    if RADIO:
+        threading.Thread(target=serial_worker, daemon=True, name="mesh-radio").start()
+    elif MODE == "none":
+        with LOCK:
+            STATE.update({"connected": False, "serial": "none", "device_name": "No radio",
+                          "error": "No radio set up (BOTHY_MESH=none)."})
     else:
         init_demo()
     threading.Thread(target=send_worker, daemon=True, name="mesh-send").start()

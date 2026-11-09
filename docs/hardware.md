@@ -26,6 +26,27 @@ the other services read. A new battery type only needs a new driver in
 
 `linux-battery` has only been tested against stand-in files, not on real batteries yet.
 
+## Mesh radio
+
+`BOTHY_MESH` (restart `bothy-meshtastic-demo` and `bothy-mesh-settings`):
+
+| Value              | Radio |
+| ------------------ | ----- |
+| `auto`             | A Meshtastic radio on USB, found by itself (or `MESH_PORT` in `/etc/default/bothy-meshtastic-demo`). |
+| `serial`           | The same, said explicitly. |
+| `serial:/dev/...`  | That serial port. `/dev/serial/by-id/...` names stay the same when you replug. |
+| `tcp:host`         | A radio on the network, such as one with Wi-Fi or Ethernet: `tcp:192.168.1.50` or `tcp:meshtastic.local`. Port 4403 unless you add one: `tcp:192.168.1.50:4403`. |
+| `demo`             | The built-in demo radio: no real transmission. |
+| `none`             | No radio. The Mesh page says so. |
+
+A value Bothy can't read counts as `auto`; `bothy hw` and `bothy doctor` name the problem.
+Meshtastic radios accept one network client at a time, so close the Meshtastic app on your
+phone if it holds the connection. Radio settings changes briefly stop the bridge, the same
+as on USB.
+
+`tcp` has been tested against a stand-in radio, not a real one yet. Bluetooth radios aren't
+supported yet.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):

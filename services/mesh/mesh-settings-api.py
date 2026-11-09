@@ -22,7 +22,9 @@ from typing import Any, Dict, List, Tuple
 import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_hardware  # noqa: E402
 
 API_HOST = os.environ.get("BOTHY_MESH_SETTINGS_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("BOTHY_MESH_SETTINGS_PORT", "8096"))
@@ -106,6 +108,12 @@ def start_bridge() -> None:
 
 
 def detect_serial() -> str:
+    """The radio the command line talks to: BOTHY_MESH first, then the older MESH_PORT."""
+    mesh = bothy_hardware.mesh_setting()
+    if mesh["kind"] == "tcp":
+        return "tcp:" + mesh["label"]
+    if mesh["kind"] == "serial" and mesh["path"]:
+        return mesh["path"]
     # Prefer explicit env/default config.
     for f in [Path("/etc/default/bothy-meshtastic-demo"), Path("/etc/default/bothy-mesh")]:
         if f.exists():
@@ -129,7 +137,9 @@ def detect_serial() -> str:
 def meshtastic_base_args() -> List[str]:
     serial = detect_serial()
     args: List[str] = []
-    if serial != "auto":
+    if serial.startswith("tcp:"):
+        args += ["--host", serial[4:]]
+    elif serial != "auto":
         args += ["--port", serial]
     return args
 

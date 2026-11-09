@@ -153,3 +153,85 @@ with stand_in({"serial/by-id/usb-radio": "", "ttyACM0": "", "i2c-1": "",
 with stand_in({"ttyUSB0": "", "ttyACM0": ""}):
     assert [Path(p).name for p in hw.serial_radios()] == ["ttyACM0", "ttyUSB0"]
 print("PASS radios, input devices and board")
+
+# ---- Mesh radio -----------------------------------------------------------------------------
+import threading  # noqa: E402
+import time  # noqa: E402
+import types  # noqa: E402
+
+cases = {
+    "auto": ("auto", "", "", 0), "": ("auto", "", "", 0), "demo": ("demo", "", "", 0), "none": ("none", "", "", 0),
+    "serial": ("serial", "", "", 0), "serial:/dev/ttyACM0": ("serial", "/dev/ttyACM0", "", 0),
+    "tcp:192.168.1.50": ("tcp", "", "192.168.1.50", 4403), "tcp:radio.local:4404": ("tcp", "", "radio.local", 4404),
+    "TCP:meshtastic.local": ("tcp", "", "meshtastic.local", 4403), "tcp:[fe80::1]:4403": ("tcp", "", "fe80::1", 4403),
+}
+for value, (kind, path, host, port) in cases.items():
+    got = hw.mesh_setting(value)
+    assert (got["kind"], got["path"], got["host"], got["port"]) == (kind, path, host, port) and not got["problem"], (value, got)
+for bad in ("tcp:", "tcp:a b", "tcp:host:99999", "tcp:fe80::1", "serial:ttyACM0", "serial:/dev/../etc/passwd", "bluetooth", "tcp:-x"):
+    got = hw.mesh_setting(bad)
+    assert got["kind"] == "auto" and got["problem"], (bad, got)
+print("PASS BOTHY_MESH values, and typos fall back to auto with a reason")
+
+
+class StandInRadio:
+    """Records how the bridge opens the radio, like meshtastic.tcp_interface.TCPInterface."""
+    opened = []
+
+    def __init__(self, **kwargs):
+        StandInRadio.opened.append(kwargs)
+        self.nodes = {"!a1b2c3d4": {"user": {"longName": "Hill hut", "shortName": "HUT"}}}
+
+    def close(self):
+        pass
+
+
+def bridge(mesh):
+    os.environ["BOTHY_MESH"] = mesh
+    os.environ["MESH_MODE"] = "serial"
+    sys.modules["pubsub"] = types.SimpleNamespace(pub=types.SimpleNamespace(subscribe=lambda *a, **k: None))
+    package = types.ModuleType("meshtastic")
+    package.tcp_interface = types.SimpleNamespace(TCPInterface=StandInRadio)
+    sys.modules["meshtastic"] = package
+    sys.modules["meshtastic.tcp_interface"] = package.tcp_interface
+    spec = importlib.util.spec_from_file_location("bridge_" + str(len(StandInRadio.opened)) + mesh.replace(":", "_").replace(".", "_"),
+                                                  REPO / "services/mesh/meshtastic_demo_server.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+tcp = bridge("tcp:192.168.1.50:4404")
+tcp.start()
+for _ in range(100):
+    if tcp.STATE["connected"]:
+        break
+    time.sleep(0.02)
+assert StandInRadio.opened == [{"hostname": "192.168.1.50", "portNumber": 4404}], StandInRadio.opened
+status = tcp.status()
+assert status["connected"] and status["mode"] == "tcp" and status["serial"] == "192.168.1.50:4404", status
+assert tcp.serial_health()["network"] and any("Network connection" in m["text"] for m in tcp.MESSAGES)
+assert tcp.queue_text("hello")["ok"] and tcp.MESSAGES[-1]["from"] == "you"
+tcp.STOP_EVENT.set()
+print("PASS the bridge opens a network radio at the right host and port, and reports it connected")
+
+none = bridge("none")
+none.start()
+assert not none.STATE["connected"] and "BOTHY_MESH=none" in none.STATE["error"] and len(StandInRadio.opened) == 1
+assert none.MESSAGES == [] or all(m["from"] != "Field Pack" for m in none.MESSAGES), "none must not start the demo"
+none.STOP_EVENT.set()
+typo = bridge("bluetooth")
+assert typo.MODE == "serial" and typo.MESH["problem"]
+typo.STOP_EVENT.set()
+print("PASS none starts no radio and no demo; a typo keeps the USB behaviour")
+
+os.environ["BOTHY_MESH"] = "tcp:radio.local"
+spec = importlib.util.spec_from_file_location("mesh_settings", REPO / "services/mesh/mesh-settings-api.py")
+settings = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(settings)
+assert settings.meshtastic_base_args() == ["--host", "radio.local:4403"], settings.meshtastic_base_args()
+os.environ["BOTHY_MESH"] = "serial:/dev/ttyUSB3"
+assert settings.meshtastic_base_args() == ["--port", "/dev/ttyUSB3"]
+os.environ.pop("BOTHY_MESH")
+print("PASS radio settings reach a network radio with --host and a chosen port with --port")
