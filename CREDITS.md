@@ -11,6 +11,7 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 | Protomaps basemaps (style code, sprites) | `web/maps/assets/vendor/basemaps.js`, `basemaps-assets/sprites/` | BSD-3-Clause *(licence of the sprite set to confirm before 0.1.0)* |
 | Noto Sans map glyphs | `web/maps/assets/vendor/basemaps-assets/fonts/` | SIL OFL 1.1 (`OFL.txt` alongside) |
 | python-qrcode | `services/transfer/vendor/qrcode/` | BSD-3-Clause (`THIRD_PARTY_QRCODE_LICENSE.txt`) |
+| Figtree (Cabin's typeface) | `web/assets/fonts/Figtree.ttf` | SIL OFL 1.1 (`LICENSE-Figtree.txt`) |
 | Roboto | `web/assets/fonts/`, `design/` | Apache-2.0 (`LICENSE-Roboto.txt`) |
 | DejaVu Sans Mono | `web/assets/fonts/`, `design/` | Bitstream Vera / DejaVu licence (`LICENSE-DejaVu.txt`) |
 | Icon shapes | `design/bothy-icons.*`, built by `design/build-icons.py` | Drawn after Lucide, ISC License |

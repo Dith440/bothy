@@ -124,8 +124,6 @@
     if(page==='home')disclosure(document.querySelector('.cf-system'),'Status','Status');
     if(page==='translate')disclosure(document.querySelector('.tr-engine'),'Status','Status');
     if(page==='translate'){
-      const action=document.getElementById('translateButton'),head=document.querySelector('.tr-workbench-head');
-      if(action&&head&&!head.contains(action))head.append(action);
       const focus=document.getElementById('focusInput');if(focus&&!focus.dataset.polishEn)label(focus,'Enter text','Text eingeben');
     }
     if(page==='media')disclosure(document.querySelector('.media-telemetry'),'Status','Status');

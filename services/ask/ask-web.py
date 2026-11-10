@@ -112,6 +112,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
 <html lang="en" data-cd-ui="v2" data-case-polish="1" id="case-root" data-case-design="1" data-cd-persistent-topbar="1" data-cd-page-boot="loading" data-case-refinement="1">
 <head>
   <meta charset="utf-8">
+  <script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png">
@@ -4144,11 +4145,12 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=169c993dea" data-cd-topbar-stability="1.1.0">
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final" data-page="ask" data-cd-ui-release="9a">
@@ -4300,6 +4302,7 @@ html#case-root #bothy-ai-disabled-overlay .ask-recovery-activity.cf-panel { marg
    It applies saved settings immediately, then adds an Appearance panel to /settings/. */
 (function () {
   'use strict';
+  if (window.BothyLook) return;  // the Cabin look (/assets/cabin/look-v1.js) replaced this engine
 
   const VERSION = 1;
   const STORAGE_KEY = 'bothy.appearance.v1';

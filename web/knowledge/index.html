@@ -49,7 +49,8 @@
     #khBootScreen{display:none;position:fixed;inset:var(--cf-header-h,72px) 0 0;z-index:25;background:transparent}
     html[data-kh-boot="loading"] #khBootScreen{display:block}
   </style>
-  <script src="/assets/bothy-core/customization-v2.js?v=06e7ed21c8" data-cd-early-appearance="1"></script>
+<script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
+  <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" data-cd-early-appearance="1"></script>
 <link href="/assets/bothy-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
   <link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
   <link href="/assets/bothy-core/classic-core-v2.css?v=ace7fdef9c" rel="stylesheet"/>
@@ -77,11 +78,11 @@
   <script src="/knowledge/assets/knowledge-structure-v1.js?v=f5673db8e4" defer></script>
   <script src="/knowledge/data/content.js" defer></script>
   <script src="/knowledge/assets/knowledge-media-config-v1.js?v=eabe5f8b3a" defer></script>
-  <script src="/knowledge/assets/knowledge-media-v1.js?v=c73b9e9469" defer></script>
+  <script src="/knowledge/assets/knowledge-media-v1.js?v=7d2d2c5494" defer></script>
   <link href="/knowledge/assets/knowledge-edit-mode-v1.css?v=97c3e523109c" rel="stylesheet"/>
   <script src="/assets/bothy-core/protected-api-v1.js?v=3cc5d7b192" defer></script>
   <script src="/knowledge/assets/knowledge-edit-mode-v1.js?v=11bc491fa244" defer></script>
-  <script src="/knowledge/assets/knowledge-hub-shell-v1.js?v=03aba65e7d" defer></script>
+  <script src="/knowledge/assets/knowledge-hub-shell-v1.js?v=fc174277ab" defer></script>
   <script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=0947ff97e9"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020"/>
@@ -124,12 +125,13 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <link rel="stylesheet" href="/knowledge/assets/navigation-stability-v1.css?v=50c3cceb53">
-<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final knowledge-hub-page" data-page="knowledge">
@@ -229,30 +231,100 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
   <symbol id="kh-icon-lexicon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><path d="M7 5v14"/></symbol>
   <symbol id="kh-icon-sources" viewBox="0 0 24 24"><path d="M4 6.5 12 3l8 3.5L12 10zM4 11l8 3.5 8-3.5M4 15.5 12 19l8-3.5"/></symbol>
   <symbol id="kh-icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
-  <symbol id="kh-icon-water" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9 15c.5 1.2 1.4 1.8 2.7 2"/></symbol>
-  <symbol id="kh-icon-fire" viewBox="0 0 24 24"><path d="M13 2c1 4-2 5-1 8 1-1 2-2 4-2 2 2 3 4 3 6a7 7 0 0 1-14 0c0-4 3-7 7-11 0 3 1 4 1 4"/><path d="M10 18c-1-2 0-4 2-6 0 2 2 2 2 4a2 2 0 0 1-4 2z"/></symbol>
-  <symbol id="kh-icon-shelter" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></symbol>
-  <symbol id="kh-icon-food" viewBox="0 0 24 24"><path d="M8 3v8M5 3v5a3 3 0 0 0 6 0V3M8 11v10M16 3v18M16 3c3 1 4 4 4 7h-4"/></symbol>
-  <symbol id="kh-icon-knot" viewBox="0 0 24 24"><path d="M7 7c3-3 7 1 4 4l-4 4c-3 3-7-1-4-4zM17 17c-3 3-7-1-4-4l4-4c3-3 7 1 4 4z"/><path d="m9 15 6-6"/></symbol>
-  <symbol id="kh-icon-navigation" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 8-2 5-5 2 2-5z"/></symbol>
-  <symbol id="kh-icon-tools" viewBox="0 0 24 24"><path d="m14 6 4-4 4 4-4 4zM13 7 3 17l4 4 10-10"/><path d="m4 4 6 6M3 3l4 1 1 4"/></symbol>
-  <symbol id="kh-icon-communications" viewBox="0 0 24 24"><path d="M8 16a6 6 0 0 1 0-8M5 19a10 10 0 0 1 0-14M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="2"/></symbol>
-  <symbol id="kh-icon-plant" viewBox="0 0 24 24"><path d="M12 21V9M12 13c-4 0-7-2-8-6 5-1 8 1 8 6zM12 10c4 0 7-2 8-6-5-1-8 1-8 6z"/></symbol>
-  <symbol id="kh-icon-mushroom" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 16 0zM9 11v4l-2 5h10l-2-5v-4"/><path d="M7 11c1 1 2 1 3 0M14 11c1 1 2 1 3 0"/></symbol>
-  <symbol id="kh-icon-tracking" viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="4" ry="5"/><circle cx="6" cy="8" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="8" r="2"/></symbol>
-  <symbol id="kh-icon-weather" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z"/><path d="M8 4V2M3 8H1M5 5 3.5 3.5M17 5l1.5-1.5"/></symbol>
-  <symbol id="kh-icon-gardening" viewBox="0 0 24 24"><path d="M12 21v-8M12 14c-4 0-7-2-8-6 5-1 8 1 8 6zM12 11c4 0 7-2 8-6-5-1-8 1-8 6zM4 21h16"/></symbol>
-  <symbol id="kh-icon-livestock" viewBox="0 0 24 24"><path d="M5 10c0-4 3-6 7-6s7 2 7 6v6H5z"/><path d="M7 16v4M17 16v4M4 9 2 7M20 9l2-2M8 9h.01M16 9h.01M10 13h4"/></symbol>
-  <symbol id="kh-icon-construction" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9h14v12M8 9V5h8v4M9 13h2M13 13h2M9 17h2M13 17h2"/></symbol>
-  <symbol id="kh-icon-clothing" viewBox="0 0 24 24"><path d="m8 4 4 2 4-2 4 3-3 4v10H7V11L4 7z"/><path d="M10 6c0 2 4 2 4 0"/></symbol>
-  <symbol id="kh-icon-radiation" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 4a8 8 0 0 1 4 1l-3 5M5 16a8 8 0 0 1-1-4h6M19 16a8 8 0 0 1-3 3l-3-5"/></symbol>
-  <symbol id="kh-icon-energy" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
-  <symbol id="kh-icon-electrical" viewBox="0 0 24 24"><path d="M8 3v6M16 3v6M6 9h12v3a6 6 0 0 1-12 0zM12 18v3"/></symbol>
-  <symbol id="kh-icon-measurement" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 7v4M11 7v2M15 7v4M19 7v2"/></symbol>
-  <symbol id="kh-icon-planning" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 3v3M15 3v3M9 10h6M9 14h6M9 18h4"/></symbol>
-  <symbol id="kh-icon-sanitation" viewBox="0 0 24 24"><path d="M5 4h14M7 4v5a5 5 0 0 0 10 0V4M9 14v6M15 14v6M7 20h10"/></symbol>
-  <symbol id="kh-icon-care" viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></symbol>
-  <symbol id="kh-icon-security" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="kh-icon-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol><symbol id="kh-icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol><symbol id="kh-icon-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="kh-icon-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m21 15.5-4.5-4.5L7 20"/></symbol><symbol id="kh-icon-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol><symbol id="kh-icon-steps" viewBox="0 0 24 24"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5.5 5.5 4.5v4.5M3.8 14.3a1.4 1.4 0 0 1 2.5.6c0 1.2-2.5 1.8-2.5 3.6h2.6"/></symbol><symbol id="kh-icon-backpack" viewBox="0 0 24 24"><path d="M5.5 10a6.5 6.5 0 0 1 13 0v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z"/><path d="M9.5 3.6V3h5v.6M8.5 14h7v4h-7z"/></symbol><symbol id="kh-icon-book" viewBox="0 0 24 24"><path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h5a2 2 0 0 1 2 2v14a1.6 1.6 0 0 0-1.6-1.6H3.5zM20.5 5.5A1.5 1.5 0 0 0 19 4h-5a2 2 0 0 0-2 2v14a1.6 1.6 0 0 1 1.6-1.6h6.9z"/></symbol><symbol id="kh-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol><symbol id="kh-icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol><symbol id="kh-icon-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol><symbol id="kh-icon-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></symbol><symbol id="kh-icon-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/></symbol><symbol id="kh-icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="kh-icon-water" viewBox="0 0 24 24">
+    <path d="M12 3c-3.3 4.1-6.2 7.1-6.2 11a6.2 6.2 0 0 0 12.4 0C18.2 10.1 15.3 7.1 12 3zM9 14.5a3 3 0 0 0 2.1 2.8"/>
+  </symbol>
+  <symbol id="kh-icon-fire" viewBox="0 0 24 24">
+    <path d="M12 2.8c1.8 3.5 1.2 5.1-.2 7 1.9-.1 3-1.1 3.7-2.4 2.3 2.1 3.6 4.3 3.6 7.1a7.1 7.1 0 0 1-14.2 0c0-2.8 1.2-5.3 3.4-7 .1 1.5.4 2.6 1.3 3.3C10 7.3 12.1 6 12 2.8z"/>
+    <path d="M12.3 13.4c.6 2 2.4 2.8 2.4 4.7a2.7 2.7 0 0 1-5.4 0c0-1.4 1.4-3.2 3-4.7z"/>
+  </symbol>
+  <symbol id="kh-icon-shelter" viewBox="0 0 24 24">
+    <path d="M2.7 19.5h18.6L12 4.5l-9.3 15zM8.2 19.5l3.8-7 3.8 7M10.5 7l2.7-4.3"/>
+  </symbol>
+  <symbol id="kh-icon-food" viewBox="0 0 24 24">
+    <rect x="6" y="3.5" width="12" height="3.5" rx="1"/>
+    <path d="M7 7v1.5L5.8 10A3 3 0 0 0 5 12v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a3 3 0 0 0-.8-2L17 8.5V7M5 12.5h14M5 17h14"/>
+  </symbol>
+  <symbol id="kh-icon-knot" viewBox="0 0 24 24">
+    <path d="M3 18.5c2.9 0 4.1-1.5 6.3-3.8l7-7.3a2.8 2.8 0 1 0-4-3.9l-1.5 1.6M21 5.5c-2.9 0-4.1 1.5-6.3 3.8l-7 7.3a2.8 2.8 0 1 0 4 3.9l1.5-1.6"/>
+    <path d="M9.7 11.2 7.5 9a2.8 2.8 0 0 1 4-4l.9.9M14.3 12.8l2.2 2.2a2.8 2.8 0 0 1-4 4l-.9-.9"/>
+  </symbol>
+  <symbol id="kh-icon-navigation" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.8"/>
+    <path d="m16 7.8-2.2 6-6 2.2 2.2-6 6-2.2zM10.1 10.1l3.8 3.8"/>
+  </symbol>
+  <symbol id="kh-icon-tools" viewBox="0 0 24 24">
+    <path d="M20.5 8.4a5.2 5.2 0 0 1-6.6 5l-6.5 6.5a2.2 2.2 0 1 1-3.1-3.1l6.5-6.5a5.2 5.2 0 0 1 6.9-6.3l-3 3 .5 2.3 2.3.5 3-3c.1.5 0 1 0 1.6z"/>
+  </symbol>
+  <symbol id="kh-icon-communications" viewBox="0 0 24 24">
+    <rect x="5.5" y="7" width="11" height="14" rx="2"/>
+    <path d="M8.5 7V3M13.5 7V5.5M8.5 11h5M8.5 14h5M8.5 17h2M19 5.5a4.5 4.5 0 0 1 1.8 3.7"/>
+  </symbol>
+  <symbol id="kh-icon-plant" viewBox="0 0 24 24">
+    <path d="M5 20c4.3-1.6 8-6.1 10-11M11 15C7 15 4 12 4 8c4.3 0 7.4 2.4 7 7zM13 12c.2-4.5 2.6-7.4 7-8-.1 4.7-2.5 7.6-7 8z"/>
+  </symbol>
+  <symbol id="kh-icon-mushroom" viewBox="0 0 24 24">
+    <path d="M4 12h16a1 1 0 0 0 1-1c-.5-4.2-4.3-7.5-9-7.5S3.5 6.8 3 11a1 1 0 0 0 1 1zM10 12v3.1l-1.3 3.4A1.5 1.5 0 0 0 10.1 20.5h3.8a1.5 1.5 0 0 0 1.4-2l-1.3-3.4V12M8.5 8h.1M14.5 7.5h.1"/>
+  </symbol>
+  <symbol id="kh-icon-tracking" viewBox="0 0 24 24">
+    <g fill="currentColor" stroke="none">
+      <ellipse cx="5.2" cy="9" rx="1.9" ry="2.6" transform="rotate(-27 5.2 9)"/>
+      <ellipse cx="9.6" cy="5.7" rx="1.9" ry="2.7" transform="rotate(-9 9.6 5.7)"/>
+      <ellipse cx="14.4" cy="5.7" rx="1.9" ry="2.7" transform="rotate(9 14.4 5.7)"/>
+      <ellipse cx="18.8" cy="9" rx="1.9" ry="2.6" transform="rotate(27 18.8 9)"/>
+      <path d="M12 11c2.1 0 3.2 1.9 4.8 3.4 1.7 1.6 2 4 .3 5.3-1.6 1.3-3.2-.2-5.1-.2s-3.5 1.5-5.1.2c-1.7-1.3-1.4-3.7.3-5.3C8.8 12.9 9.9 11 12 11z"/>
+    </g>
+  </symbol>
+  <symbol id="kh-icon-weather" viewBox="0 0 24 24">
+    <path d="M6.4 14.5a3.4 3.4 0 0 1-.2-6.8 5.6 5.6 0 0 1 10.6-.8h.6a3.8 3.8 0 0 1 0 7.6h-11zM8.6 17.5l-1.3 2.6M12.9 17.5l-1.3 2.6M17.2 17.5l-1.3 2.6"/>
+  </symbol>
+  <symbol id="kh-icon-gardening" viewBox="0 0 24 24">
+    <path d="M12 13V8M12 10C8.7 10 6.5 8 6 4.5c3.6 0 6 1.8 6 5.5zM12 8c0-3 2.3-4.8 6-5-.3 3.3-2.4 5-6 5zM6 13h12M7 13l1.2 6.8a1.5 1.5 0 0 0 1.5 1.2h4.6a1.5 1.5 0 0 0 1.5-1.2L17 13"/>
+  </symbol>
+  <symbol id="kh-icon-livestock" viewBox="0 0 24 24">
+    <path d="M7 7c-1.3-.6-2.1-1.7-2.5-3M17 7c1.3-.6 2.1-1.7 2.5-3M7 8H3.5c0 2.4 1.2 3.9 3.5 4.2M17 8h3.5c0 2.4-1.2 3.9-3.5 4.2M7 15V9.5c0-1.7 1.4-3 3-3h4c1.6 0 3 1.3 3 3V15M9.5 11.6h.1M14.4 11.6h.1"/>
+    <rect x="7" y="15" width="10" height="5.5" rx="2.2"/>
+    <path d="M10 17.8h.1M13.9 17.8h.1"/>
+  </symbol>
+  <symbol id="kh-icon-construction" viewBox="0 0 24 24">
+    <path d="M3 10.5 12 4l9 6.5M5.5 9v11m13-11v11M3 20h18M5.5 13h13M12 13v7M12 4v6.5"/>
+  </symbol>
+  <symbol id="kh-icon-clothing" viewBox="0 0 24 24">
+    <path d="m8.4 4-4.1 2.3-1.9 9.3 4.2.8.9-4v7.1h9v-7.1l.9 4 4.2-.8-1.9-9.3L15.6 4a4 4 0 0 1-7.2 0zM12 7v12.5"/>
+  </symbol>
+  <symbol id="kh-icon-radiation" viewBox="0 0 24 24">
+    <g fill="currentColor" stroke="none">
+      <path d="M10.6 8.9 8 4.4a8.6 8.6 0 0 1 8 0l-2.6 4.5a3.4 3.4 0 0 0-2.8 0z"/>
+      <path d="M10.6 8.9 8 4.4a8.6 8.6 0 0 1 8 0l-2.6 4.5a3.4 3.4 0 0 0-2.8 0z" transform="rotate(120 12 12)"/>
+      <path d="M10.6 8.9 8 4.4a8.6 8.6 0 0 1 8 0l-2.6 4.5a3.4 3.4 0 0 0-2.8 0z" transform="rotate(240 12 12)"/>
+      <circle cx="12" cy="12" r="1.9"/>
+    </g>
+  </symbol>
+  <symbol id="kh-icon-energy" viewBox="0 0 24 24">
+    <rect x="3" y="6.5" width="16" height="11" rx="2"/>
+    <path d="M21 10v4m-8.9-5-2.5 3.5h3l-2.5 2.5"/>
+  </symbol>
+  <symbol id="kh-icon-electrical" viewBox="0 0 24 24">
+    <path d="M8.5 3.5v5M15.5 3.5v5M5.5 8.5h13M7 8.5v3.8a5 5 0 0 0 10 0V8.5M12 17.3v3.2"/>
+  </symbol>
+  <symbol id="kh-icon-measurement" viewBox="0 0 24 24">
+    <path d="m3.2 15.8 12.6-12.6 5 5L8.2 20.8l-5-5zM7 12l1.7 1.7m1-4.4 1 1m1.7-3.7 1.7 1.7"/>
+  </symbol>
+  <symbol id="kh-icon-planning" viewBox="0 0 24 24">
+    <path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V7a1.5 1.5 0 0 0-1.5-1.5H15M8.5 12.5l1.2 1.2 2.3-2.4m1.5 1.2h2M8.5 17h7"/>
+    <rect x="9" y="3.5" width="6" height="4" rx="1"/>
+  </symbol>
+  <symbol id="kh-icon-sanitation" viewBox="0 0 24 24">
+    <rect x="7.5" y="10" width="10" height="11" rx="2"/>
+    <path d="M12.5 10V4.5h4.7c1.1 0 1.8.4 2.3 1.2M7.5 14h10M5 7h.1"/>
+  </symbol>
+  <symbol id="kh-icon-care" viewBox="0 0 24 24">
+    <rect x="3.5" y="7" width="17" height="13" rx="2"/>
+    <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M12 10.5v6M9 13.5h6"/>
+  </symbol>
+  <symbol id="kh-icon-security" viewBox="0 0 24 24">
+    <path d="M12 3.3 4.8 6.6v4.9c0 4.2 2.9 7.3 7.2 9.2 4.3-1.9 7.2-5 7.2-9.2V6.6L12 3.3zM8.9 12.2l2.1 2.1 4.1-4.2"/>
+  </symbol><symbol id="kh-icon-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol><symbol id="kh-icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol><symbol id="kh-icon-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="kh-icon-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m21 15.5-4.5-4.5L7 20"/></symbol><symbol id="kh-icon-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol><symbol id="kh-icon-steps" viewBox="0 0 24 24"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M4 5.5 5.5 4.5v4.5M3.8 14.3a1.4 1.4 0 0 1 2.5.6c0 1.2-2.5 1.8-2.5 3.6h2.6"/></symbol><symbol id="kh-icon-backpack" viewBox="0 0 24 24"><path d="M5.5 10a6.5 6.5 0 0 1 13 0v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z"/><path d="M9.5 3.6V3h5v.6M8.5 14h7v4h-7z"/></symbol><symbol id="kh-icon-book" viewBox="0 0 24 24"><path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h5a2 2 0 0 1 2 2v14a1.6 1.6 0 0 0-1.6-1.6H3.5zM20.5 5.5A1.5 1.5 0 0 0 19 4h-5a2 2 0 0 0-2 2v14a1.6 1.6 0 0 1 1.6-1.6h6.9z"/></symbol><symbol id="kh-icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol><symbol id="kh-icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol><symbol id="kh-icon-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol><symbol id="kh-icon-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></symbol><symbol id="kh-icon-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/></symbol><symbol id="kh-icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
   <symbol id="kh-icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></symbol>
   <symbol id="kh-icon-width" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
   <symbol id="kh-icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>

@@ -78,25 +78,7 @@
     if (savedLanguage) ROOT.lang = String(savedLanguage).toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
   } catch (_) {}
 
-  var raw = null;
-  try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { raw = null; }
-  if (!raw) raw = readCookie();
-  var settings = normalize(raw);
-
-  if (!sameAsDefaults(settings)) {
-    ROOT.dataset.cdCustomized = '1';
-    ATTRS.forEach(function (key) { ROOT.setAttribute('data-cd-' + key, settings[key]); });
-    if (settings.customAccent) {
-      var rgb = hexToRgb(settings.customAccent);
-      ROOT.style.setProperty('--cd-custom-accent', settings.customAccent);
-      ROOT.style.setProperty('--cd-custom-accent-rgb', rgb.join(','));
-      ROOT.style.setProperty('--cd-custom-accent-text', readableOn(settings.customAccent));
-    }
-  }
-
-  var accent = settings.customAccent || THEMES[settings.theme] || THEMES.mint;
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute('content', settings.depth === 'black' ? '#020405' : accent);
+  // The look itself (theme, accent, sizes) is applied by /assets/cabin/look-v1.js, loaded next.
 
   ROOT.dataset.cdFirstPaint = 'loading';
   var style = document.createElement('style');

@@ -108,8 +108,8 @@
       downloaderLimited: 'YouTube import available with limited format support',
       downloaderMissing: 'YouTube importer unavailable',
       downloaderMissingHelp: 'Importing from a link needs the download helper (yt-dlp), an optional add-on that is not installed on this Bothy. Installing it needs an internet connection and takes a minute or two.',
-      installDownloader: 'Install download helper', installing: 'Installing …', installDone: 'The download helper is installed. You can import links now.',
-      installFailed: 'The installation did not work: {detail}. Is this Bothy connected to the internet?', manualInstall: 'Or on the Pi:',
+      installDownloader: 'Install download helper', installing: 'Installing …', installUnavailable: 'The installer finished, but the media service could not start the download helper.',
+      installFailed: 'Could not enable the download helper: {detail}', manualInstall: 'Or on the Pi:',
       jobQueued: 'Download queued…',
       jobProbing: 'Reading video information…',
       jobDownloading: 'Downloading video…',
@@ -252,8 +252,8 @@
       downloaderLimited: 'YouTube-Import mit eingeschränkter Formatauswahl verfügbar',
       downloaderMissing: 'YouTube-Import nicht verfügbar',
       downloaderMissingHelp: 'Zum Importieren über einen Link braucht es den Download-Helfer (yt-dlp), einen optionalen Zusatz, der auf diesem Bothy nicht installiert ist. Die Installation braucht eine Internetverbindung und dauert ein, zwei Minuten.',
-      installDownloader: 'Download-Helfer installieren', installing: 'Wird installiert …', installDone: 'Der Download-Helfer ist installiert. Du kannst jetzt Links importieren.',
-      installFailed: 'Die Installation hat nicht geklappt: {detail}. Ist dieser Bothy mit dem Internet verbunden?', manualInstall: 'Oder auf dem Pi:',
+      installDownloader: 'Download-Helfer installieren', installing: 'Wird installiert …', installUnavailable: 'Die Installation ist abgeschlossen, aber der Mediendienst konnte den Download-Helfer nicht starten.',
+      installFailed: 'Der Download-Helfer konnte nicht aktiviert werden: {detail}', manualInstall: 'Oder auf dem Pi:',
       jobQueued: 'Download eingereiht…',
       jobProbing: 'Videoinformationen werden gelesen…',
       jobDownloading: 'Video wird heruntergeladen…',
@@ -1139,8 +1139,15 @@
         if (generation !== mountGeneration) return;
         const s = await api.request('/knowledge-editor/media/downloader', {method: 'GET'});
         if (s.state === 'done') {
-          say(tr(config.lang, 'installDone'), 'ok');
-          await load(root, config, generation);
+          const status = await request('/api/status', {}, 20000);
+          if (generation !== mountGeneration || !root.isConnected) return;
+          if (!status.downloader?.available) {
+            say(tr(config.lang, 'installUnavailable'), 'error');
+            return;
+          }
+          config.status = status;
+          setConnected(root, status, config.lang);
+          progress.hidden = true;
           return;
         }
         if (s.state === 'failed') throw new Error(s.log || 'failed');

@@ -37,6 +37,7 @@ from typing import Any, Iterator
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_update  # noqa: E402  (Settings > Updates)
 
 VERSION = "2.5.0"
 USER_NAME = bothy_conf.USER
@@ -1817,6 +1818,11 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ActionError("args must be an object")
+    if command == "software-update":
+        try:
+            return bothy_update.start_update(str(args.get("tag", "")), str(args.get("digest", "")))
+        except bothy_update.UpdateError as exc:
+            raise ActionError(str(exc)) from exc
     if command == "self-test":
         return self_test()
     if command == "service":

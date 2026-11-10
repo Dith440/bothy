@@ -10,6 +10,10 @@ Group=@BOTHY_USER@
 Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=PYTHONUNBUFFERED=1
 Environment=HOME=/tmp
+# The standalone yt-dlp unpacks shared libraries into TMPDIR before starting.
+CacheDirectory=bothy-knowledge-media
+CacheDirectoryMode=0700
+Environment=TMPDIR=/var/cache/bothy-knowledge-media
 Environment=DENO_DIR=/tmp/bothy-deno-cache
 EnvironmentFile=-/etc/default/bothy-knowledge-media
 WorkingDirectory=@BOTHY_CONTENT@/knowledge/media

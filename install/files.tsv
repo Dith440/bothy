@@ -123,6 +123,7 @@ services/power/systemd/bothy-power-restore.timer	/etc/systemd/system/bothy-power
 services/power/systemd/bothy-ups-monitor.service	/etc/systemd/system/bothy-ups-monitor.service	644	root:root	/etc/systemd/system/cyberdeck-ups-monitor.service
 services/power/systemd/bothy-ups-widget-v3-api.service	/etc/systemd/system/bothy-ups-widget-v3-api.service	644	root:root	/etc/systemd/system/cyberdeck-ups-widget-v3-api.service
 services/power/ups_widget_api.py	/usr/local/lib/bothy-ups-widget-v3/ups_widget_api.py	755	root:root	/usr/local/lib/cyberdeck-ups-widget-v3/ups_widget_api.py
+services/settings/bothy_update.py	/usr/local/lib/bothy/bothy_update.py	644	root:root	-
 services/settings/bin/bothy-settings-set-pin	/usr/local/sbin/bothy-settings-set-pin	755	root:root	/usr/local/sbin/cyberdeck-settings-set-pin
 services/settings/libexec/bothy-settings-helper	/usr/local/libexec/bothy-settings-helper	755	root:root	/usr/local/libexec/cyberdeck-settings-helper
 services/settings/settings-api.py	/opt/bothy-settings/settings-api.py	755	root:root	/opt/cyberdeck-settings/settings-api.py
@@ -262,6 +263,9 @@ web/assets/bothy-viewer/viewer-shell-v5b4.js	/var/www/html/assets/bothy-viewer/v
 web/assets/bothy-viewer/viewer-toolbar-polish-v1.css	/var/www/html/assets/bothy-viewer/viewer-toolbar-polish-v1.css	644	root:root	/var/www/html/assets/cyberdeck-viewer/viewer-toolbar-polish-v1.css
 web/assets/bothy-webbrowser/webbrowser.css	/var/www/html/assets/bothy-webbrowser/webbrowser.css	644	root:root	/var/www/html/assets/cyberdeck-webbrowser/webbrowser.css
 web/assets/bothy-webbrowser/webbrowser.js	/var/www/html/assets/bothy-webbrowser/webbrowser.js	644	root:root	/var/www/html/assets/cyberdeck-webbrowser/webbrowser.js
+web/assets/cabin/appearance-v1.js	/var/www/html/assets/cabin/appearance-v1.js	644	root:root	-
+web/assets/cabin/cabin.css	/var/www/html/assets/cabin/cabin.css	644	root:root	-
+web/assets/cabin/look-v1.js	/var/www/html/assets/cabin/look-v1.js	644	root:root	-
 web/assets/case-ui/ask-bridge.js	/var/www/html/assets/case-ui/ask-bridge.js	644	root:root	/var/www/html/assets/case-ui/ask-bridge.js
 web/assets/case-ui/bothy-ds.css	/var/www/html/assets/case-ui/bothy-ds.css	644	root:root	/var/www/html/assets/case-ui/cyberdeck-ds.css
 web/assets/case-ui/bothy-icons.css	/var/www/html/assets/case-ui/bothy-icons.css	644	root:root	/var/www/html/assets/case-ui/cyberdeck-icons.css
@@ -275,6 +279,8 @@ web/assets/case-ui/refinement.js	/var/www/html/assets/case-ui/refinement.js	644	
 web/assets/case-ui/shell.js	/var/www/html/assets/case-ui/shell.js	644	root:root	/var/www/html/assets/case-ui/shell.js
 web/assets/fonts/DejaVuSansMono.ttf	/var/www/html/assets/fonts/DejaVuSansMono.ttf	644	root:root	/var/www/html/assets/fonts/DejaVuSansMono.ttf
 web/assets/fonts/LICENSE-DejaVu.txt	/var/www/html/assets/fonts/LICENSE-DejaVu.txt	644	root:root	/var/www/html/assets/fonts/LICENSE-DejaVu.txt
+web/assets/fonts/Figtree.ttf	/var/www/html/assets/fonts/Figtree.ttf	644	root:root	-
+web/assets/fonts/LICENSE-Figtree.txt	/var/www/html/assets/fonts/LICENSE-Figtree.txt	644	root:root	-
 web/assets/fonts/LICENSE-Roboto.txt	/var/www/html/assets/fonts/LICENSE-Roboto.txt	644	root:root	/var/www/html/assets/fonts/LICENSE-Roboto.txt
 web/assets/fonts/Roboto-Bold.ttf	/var/www/html/assets/fonts/Roboto-Bold.ttf	644	root:root	/var/www/html/assets/fonts/Roboto-Bold.ttf
 web/assets/fonts/Roboto-Medium.ttf	/var/www/html/assets/fonts/Roboto-Medium.ttf	644	root:root	/var/www/html/assets/fonts/Roboto-Medium.ttf

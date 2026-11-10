@@ -1901,3 +1901,36 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar] [data-case-side-head]>p:not(:first-child){display:none!important}
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar] .gaming-sidebar-head{display:block!important}
 }
+
+/* Reuse the shared surfaces where legacy app styles still supply their own tint. */
+html#case-root[data-case-design][data-cd-ui] body.settings-page :is(
+  .settings-facts > div, .settings-kiosk-state > div, .settings-audio-output-facts-v1 > div,
+  .settings-input-toggle-v1, .cd-custom-quick
+),
+html#case-root[data-case-design][data-cd-ui] body.field-tools-v3-page .ft4-method-grid > div,
+html#case-root[data-case-design][data-cd-ui] body.med20-page .med20-mini-note,
+html#case-root[data-case-design][data-cd-ui] body.knowledge-viewer-page .kv-empty code {
+  background:var(--ui-control)!important;
+  border-color:var(--ui-border)!important;
+}
+
+html#case-root[data-case-design][data-cd-ui] body.map-page .map-stage,
+html#case-root[data-case-design][data-cd-ui] body.knowledge-viewer-page .kv-stage,
+html#case-root[data-case-design][data-cd-ui] body.cd-viewer-page .cdv-error {
+  background:var(--ui-page)!important;
+}
+
+html#case-root[data-case-design][data-cd-ui] body.knowledge-viewer-page :is(.kv-toolbar,.kv-stage),
+html#case-root[data-case-design][data-cd-ui] body.cd-viewer-page .cdv-error-card {
+  border-color:var(--ui-border)!important;
+}
+
+html#case-root[data-case-design][data-cd-ui] body.knowledge-viewer-page .kv-toolbar,
+html#case-root[data-case-design][data-cd-ui] body.cd-viewer-page .cdv-error-card {
+  background:var(--ui-panel)!important;
+}
+
+html#case-root[data-case-design][data-cd-ui] body.map-page #map .maplibregl-popup {
+  --map-popup-surface:var(--ui-panel-raised);
+  --map-popup-line:var(--ui-border);
+}

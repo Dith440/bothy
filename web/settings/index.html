@@ -39,15 +39,16 @@
   html[data-settings-boot="loading"] body.settings-page *::before,
   html[data-settings-boot="loading"] body.settings-page *::after{animation:none!important;transition:none!important}
 </style>
-<script src="/assets/bothy-core/customization-v2.js?v=06e7ed21c8" data-cd-early-appearance="1"></script>
+<script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
+<script src="/assets/bothy-core/customization-v2.js?v=e672f69277" data-cd-early-appearance="1"></script>
 <!-- BOTHY_RELEASE8A_RECOVERY_KIT_V1 -->
 <!-- BOTHY_GLOBAL_FIRST_PAINT_V1 -->
-<script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=8672b471ca" data-cd-first-paint-bootstrap="v1"></script>
+<script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=4c3da72da1" data-cd-first-paint-bootstrap="v1"></script>
 <link href="/assets/bothy-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=ab90d07f9d" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=288603f878" rel="stylesheet"/>
-<link href="/settings/assets/settings-static-v4.css?v=a9123e2978" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=21037014bb" rel="stylesheet"/>
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=4fa9370051" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=ea0e9ec32d" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0aa9a3fdc4" rel="stylesheet"/>
@@ -279,11 +280,12 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
 <link href="/settings/assets/settings-no-badges-v1.css?v=2b18b4d064" rel="stylesheet" data-cy-settings-no-badges="1"/>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=a8f048cc33" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=e9bd300f4c" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final settings-page settings-layout-v3-active" data-page="settings">
@@ -343,6 +345,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <button type="button" data-settings-category-target="appearance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M12 3a9 9 0 1 0 0 18h1.4a2.1 2.1 0 0 0 0-4.2h-1.2a1.8 1.8 0 0 1 0-3.6H15A6 6 0 0 0 15 3z"/><path d="M7.5 9h.01M9.5 6.5h.01M14.5 6.5h.01M17 9h.01"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Appearance</strong><small>Themes and layout</small></span></button>
 <button type="button" data-settings-category-target="input" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"/><path d="M12 3v6M8 13h8M8 17h5"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Input</strong><small>Trackpad speed and scrolling</small></span></button>
 <button type="button" data-settings-category-target="maintenance" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M14.7 6.3a4.2 4.2 0 0 0-5.1-5.1L12 3.6 9.6 6 7.2 3.6a4.2 4.2 0 0 0 5.1 5.1L20 16.4a2.5 2.5 0 1 1-3.6 3.6l-7.7-7.7a4.2 4.2 0 0 0-5.1-5.1L6 9.6 3.6 12 1.2 9.6a4.2 4.2 0 0 0 5.1 5.1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Maintenance</strong><small>Safe actions and shutdown</small></span></button>
+<button type="button" data-settings-category-target="updates" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Updates</strong><small>Bothy releases</small></span></button>
 <button type="button" data-settings-category-target="operations" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M4 19h16M5 16l4-4 3 3 6-8 1 1"/><circle cx="5" cy="16" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="12" cy="15" r="1"/><circle cx="18" cy="7" r="1"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Operations</strong><small>Health and diagnostics</small></span></button>
 <button type="button" data-settings-category-target="backup" data-cds-item data-cd-ui-nav-item="1" data-case-side-item="1"><svg aria-hidden="true" viewBox="0 0 24 24" data-cds-leading><path d="M3 7h18v13H3z"/><path d="M2 3h20v4H2zM9 11h6"/></svg><span class="settings-nav-label-v5" data-cds-label><strong>Backup</strong><small>USB backup and restore</small></span></button>
 </nav>
@@ -446,6 +449,27 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <section class="cf-panel settings-card danger-zone" id="maintenancePowerControl"><div class="settings-head"><div><p class="cf-kicker">Power control</p><h2>Shutdown</h2></div><span class="settings-pill danger">confirm</span></div><p class="settings-muted">These actions are scheduled only after browser confirmation.</p><div class="button-grid two"><button type="button" class="cf-btn" data-cd-icon="reboot" id="rebootBtn">Reboot Pi</button><button type="button" class="cf-btn danger" data-cd-icon="shutdown" id="shutdownBtn">Shutdown Pi</button></div></section>
 </div>
 <section class="cf-panel settings-log-panel settings-maintenance-log-v3"><div class="settings-head"><div><p class="cf-kicker">Activity</p><h2>Settings log</h2></div><button type="button" class="cf-btn" data-cd-icon="delete" id="clearLog" data-polish-ui-en="Clear" data-polish-ui-de="Leeren" data-polish-ui-source="Clear">Clear</button></div><pre class="settings-log" id="settingsLog" aria-live="polite">Ready.</pre></section>
+</section>
+
+<section class="settings-pane-v3" data-settings-category="updates" aria-hidden="true">
+  <header class="settings-pane-heading-v3">
+    <div><h2>Software updates</h2><p>Check for the latest stable Bothy release on GitHub.</p></div>
+  </header>
+  <div class="settings-pane-grid-v3 single">
+    <section class="cf-panel settings-card" id="bothyUpdateCard">
+      <div class="settings-head"><div><h2 data-polish-ui-en="Bothy version" data-polish-ui-de="Bothy-Version" data-polish-ui-source="Bothy version">Bothy version</h2></div></div>
+      <div class="settings-facts">
+        <div><small data-polish-ui-en="Installed" data-polish-ui-de="Installiert" data-polish-ui-source="Installed">Installed</small><strong id="bothyUpdateCurrent">—</strong></div>
+        <div><small data-polish-ui-en="Latest release" data-polish-ui-de="Neuester Release" data-polish-ui-source="Latest release">Latest release</small><strong id="bothyUpdateLatest">—</strong></div>
+      </div>
+      <p class="settings-muted bothy-update-message" id="bothyUpdateMessage" role="status" aria-live="polite"></p>
+      <div class="bothy-update-actions">
+        <button type="button" class="cf-btn primary" id="bothyUpdateCheck"><span data-polish-ui-en="Check for updates" data-polish-ui-de="Nach Updates suchen" data-polish-ui-source="Check for updates">Check for updates</span></button>
+        <button type="button" class="cf-btn" id="bothyUpdateInstall" hidden><span></span></button>
+        <a class="cf-btn" href="https://github.com/Dith440/bothy/releases" target="_blank" rel="noopener noreferrer" data-cd-ui-button="1"><span data-polish-ui-en="GitHub releases" data-polish-ui-de="GitHub-Releases" data-polish-ui-source="GitHub releases">GitHub releases</span></a>
+      </div>
+    </section>
+  </div>
 </section>
 
 <section class="settings-pane-v3" data-settings-category="operations" aria-hidden="true">
@@ -684,11 +708,11 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
-<script src="/settings/assets/settings.js?v=3a38e44d24" defer></script>
+<script src="/settings/assets/settings.js?v=6352b04067" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=f5c2104209" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=98b9cbcab1" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-bothy-audio-output-v1="script" defer></script>
-<script src="/settings/assets/settings-static-v4.js?v=d2f1b0c01b" defer></script>
+<script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=7ebceea605" defer></script>
 <script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
 <script id="cdSettingsBootReveal">
@@ -713,5 +737,6 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
+<script src="/assets/cabin/appearance-v1.js?v=db689def89" defer data-cab-appearance="v1"></script>
 </body>
 </html>

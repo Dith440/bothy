@@ -18,6 +18,7 @@
       appearance:'Appearance',appearanceSub:'Themes and layout',appearanceDesc:'Colors, spacing, contrast and interface profiles.',
       input:'Input',inputSub:'Trackpad controls',inputDesc:'Pointer speed, scrolling speed and scrolling direction.',
       maintenance:'Maintenance',maintenanceSub:'Backups and shutdown',maintenanceDesc:'Safe maintenance actions, activity log and power control.',
+      updates:'Updates',updatesSub:'Bothy releases',updatesDesc:'Check GitHub for the latest stable Bothy release.',
       operations:'Operations',operationsSub:'Health and recovery',operationsDesc:'Read-only health history, external recovery and privacy-filtered diagnostics.',
       current:'Selected'
     },
@@ -30,6 +31,7 @@
       appearance:'Darstellung',appearanceSub:'Design und Layout',appearanceDesc:'Farben, Abstände, Kontrast und Oberflächenprofile.',
       input:'Eingabe',inputSub:'Trackpad-Steuerung',inputDesc:'Zeigergeschwindigkeit, Scrolltempo und Scrollrichtung.',
       maintenance:'Wartung',maintenanceSub:'Backups und Ausschalten',maintenanceDesc:'Sichere Wartung, Aktivitätsprotokoll und Energieaktionen.',
+      updates:'Updates',updatesSub:'Bothy-Releases',updatesDesc:'Auf GitHub nach der neuesten stabilen Bothy-Version suchen.',
       operations:'Betrieb',operationsSub:'Zustand und Wiederherstellung',operationsDesc:'Schreibgeschützte Zustandsdaten, externe Wiederherstellung und datensparsame Diagnose.',
       current:'Ausgewählt'
     }

@@ -3,6 +3,8 @@
    It applies saved settings immediately, then adds an Appearance panel to /settings/. */
 (function () {
   'use strict';
+  // The Cabin look (/assets/cabin/look-v1.js) replaced this engine and its panel.
+  if (window.BothyLook) return;
 
   const VERSION = 1;
   const STORAGE_KEY = 'bothy.appearance.v1';

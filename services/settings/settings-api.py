@@ -47,6 +47,8 @@ import sys
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
+import bothy_update
+
 API_VERSION = "2.6.0"
 USER_NAME = bothy_conf.USER
 USER_HOME = Path(os.environ.get("BOTHY_HOME", f"/home/{USER_NAME}"))
@@ -1011,6 +1013,18 @@ class Handler(BaseHTTPRequestHandler):
                 "api_version": API_VERSION,
             }, headers=headers)
             return
+        if path in {"/api/update", "/api/update/check"}:
+            if self.require_session() is None:
+                return
+            try:
+                result = (bothy_update.latest_release() if path.endswith('/check') else {
+                    "current": bothy_update.installed_version(), "simulation": bothy_update.SIMULATION,
+                    "job": bothy_update.job_status(),
+                })
+                self.end_json({"ok": True, **result})
+            except (OSError, bothy_update.UpdateError) as exc:
+                self.end_json({"ok": False, "error": str(exc)}, 502)
+            return
         if path == "/api/status":
             session = self.require_session()
             if session is None:
@@ -1335,6 +1349,11 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError("Unknown connectivity action")
 
     def perform_action(self, action: str, request: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        if action == "software-update":
+            result = helper_call("software-update", {"tag": str(request.get("tag", "")),
+                                                     "digest": str(request.get("digest", ""))}, timeout=12)
+            return self.success(action, "accepted", "Software update started.", result), 202
+
         if action == "profile":
             mode = str(request.get("mode", ""))
             if mode not in POWER_MODES:

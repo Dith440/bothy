@@ -8,7 +8,10 @@ previous run. Writes ~/rf-checks/<run>/index.html.
 
 Only views things: it clicks tabs and dialog openers, never forms or actions.
 
-  python3 render-check.py [--base http://127.0.0.1] [--only /tools/,/ops/]
+  python3 render-check.py [--base http://127.0.0.1] [--only /tools/,/ops/] [--look '{"theme": "peat"}']
+
+--look renders with that Appearance (Settings › Appearance, bothy.look.v1) instead of the default;
+such a run is kept apart and never becomes the baseline.
 """
 import argparse, base64, datetime, glob, html, json, os, select, shutil, socket, struct
 import subprocess, sys, time, urllib.request
@@ -17,6 +20,7 @@ W, H = 1280, 750   # the kiosk: 1024x600 panel at device scale 0.8
 PORT = 9333
 OUT_ROOT = os.path.expanduser('~/rf-checks')
 PROFILE = '/tmp/rf-check-profile'
+LOOK = None   # --look: an Appearance to render with
 NOISE = 0.1   # % of pixels; the live temperature, clock and UPS readouts change about 0.01-0.05 %
 
 PAGES = [
@@ -255,7 +259,10 @@ class Checker:
     def lang(self, code):
         if self.boot_id:
             self.c.send('Page.removeScriptToEvaluateOnNewDocument', identifier=self.boot_id)
-        self.boot_id = self.c.send('Page.addScriptToEvaluateOnNewDocument', source=BOOT % json.dumps(code))['identifier']
+        source = BOOT % json.dumps(code)
+        if LOOK:
+            source = 'try { localStorage.setItem("bothy.look.v1", %s); } catch (e) {}\n' % json.dumps(json.dumps(LOOK)) + source
+        self.boot_id = self.c.send('Page.addScriptToEvaluateOnNewDocument', source=source)['identifier']
 
     step = 'start'
 
@@ -480,13 +487,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://127.0.0.1')
     ap.add_argument('--only', default='')
+    ap.add_argument('--look', default='', help='Appearance as JSON, such as {"theme": "night"}')
     a = ap.parse_args()
+    global LOOK
+    LOOK = json.loads(a.look) if a.look else None
     pages = [p for p in PAGES if not a.only or p[1] in a.only.split(',') or p[0] in a.only.split(',')]
     runs = sorted(d for d in glob.glob(os.path.join(OUT_ROOT, '2*')) if os.path.isfile(os.path.join(d, 'results.json')))
     prev = runs[-1] if runs else None
     run = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     # A partial run (--only) is compared with the last full run but never becomes the baseline.
-    out = os.path.join(OUT_ROOT, ('partial-' if a.only else '') + run)
+    out = os.path.join(OUT_ROOT, ('look-' if LOOK else 'partial-' if a.only else '') + run)
     try:
         release = json.load(open('/var/lib/bothy-release/active.json')).get('id', '?')
     except Exception:

@@ -693,7 +693,165 @@
     return $('backupDestination')?.value || 'primary';
   }
 
+  function wireSoftwareUpdates() {
+    const pane = document.querySelector('[data-settings-category="updates"]');
+    const checkButton = $('bothyUpdateCheck');
+    const installButton = $('bothyUpdateInstall');
+    if (!pane || !checkButton || !installButton) return;
+    const words = {
+      en: {
+        idle: 'Check GitHub for a newer stable release.',
+        simulation: 'Docker downloads and verifies the package, then tests it in a temporary directory.',
+        checking: 'Checking GitHub…', unpublished: 'GitHub currently offers no public Bothy release.',
+        current: 'The installed version is up to date.',
+        incompatible: 'The latest release has no compatible package with a published checksum.',
+        'rate-limited': 'GitHub has limited requests. Try again later.',
+        available: 'An update is ready to download.', download: 'Downloading the verified release package…',
+        validate: 'Checking the package and testing the installer…', install: 'Installing. Bothy may briefly disconnect.',
+        tested: 'The package passed the test installation in Docker.',
+        installed: 'Update complete. Reload this page to use the new version.',
+        start: 'Install update', test: 'Download and test',
+        confirmInstall: 'Install Bothy {version}? Bothy services will restart during the update.',
+        confirmTest: 'Download Bothy {version} and test the installer in Docker?',
+        error: 'The update check or installation failed.', reconnect: 'Waiting for Bothy to respond…',
+      },
+      de: {
+        idle: 'Auf GitHub nach einer neueren stabilen Version suchen.',
+        simulation: 'Docker lädt das Paket herunter, prüft es und testet die Installation in einem temporären Ordner.',
+        checking: 'GitHub wird geprüft …', unpublished: 'GitHub bietet derzeit keinen öffentlichen Bothy-Release an.',
+        current: 'Die installierte Version ist auf dem neuesten Stand.',
+        incompatible: 'Der neueste Release enthält kein passendes Paket mit veröffentlichter Prüfsumme.',
+        'rate-limited': 'GitHub hat die Anfragen begrenzt. Versuche es später erneut.',
+        available: 'Ein Update steht zum Download bereit.', download: 'Release-Paket wird heruntergeladen …',
+        validate: 'Paket und Installer werden geprüft …', install: 'Update läuft. Bothy kann kurz nicht erreichbar sein.',
+        tested: 'Die Testinstallation in Docker war erfolgreich.',
+        installed: 'Update abgeschlossen. Lade die Seite neu, um die neue Version zu verwenden.',
+        start: 'Update installieren', test: 'Herunterladen und testen',
+        confirmInstall: 'Bothy {version} installieren? Die Bothy-Dienste werden dabei neu gestartet.',
+        confirmTest: 'Bothy {version} herunterladen und die Installation in Docker testen?',
+        error: 'Die Update-Prüfung oder Installation ist fehlgeschlagen.', reconnect: 'Warte auf die Verbindung zu Bothy …',
+      },
+    };
+    const tr = key => (words[document.documentElement.lang.startsWith('de') ? 'de' : 'en'][key] || '');
+    const message = (key, detail = '') => setText('bothyUpdateMessage', [tr(key), detail].filter(Boolean).join(' '));
+    const activePhases = new Set(['download', 'validate', 'install']);
+    let release = null;
+    let working = false;
+    let observing = false;
+
+    function renderVersion(data) {
+      setText('bothyUpdateCurrent', data.current || '—');
+      installButton.querySelector('span').textContent = tr(data.simulation ? 'test' : 'start');
+    }
+
+    async function watchJob(id) {
+      working = true;
+      checkButton.disabled = true;
+      installButton.hidden = true;
+      const deadline = Date.now() + 31 * 60 * 1000;
+      try {
+        while (Date.now() < deadline) {
+          try {
+            const data = await request('/update', {signal: AbortSignal.timeout(6000)});
+            renderVersion(data);
+            const job = data.job;
+            if (job?.id === id) {
+              setText('bothyUpdateLatest', job.tag);
+              message(job.phase === 'failed' ? 'error' : job.phase, job.message);
+              if (!activePhases.has(job.phase)) return;
+            }
+          } catch (error) {
+            if (error.status === 401) return;
+            message('reconnect');
+          }
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+        message('error');
+      } finally {
+        working = false;
+        checkButton.disabled = false;
+      }
+    }
+
+    async function showStatus() {
+      if (working || observing || !pane.classList.contains('active')) return;
+      observing = true;
+      try {
+        if (!await ensureAuth()) return;
+        const data = await request('/update', {signal: AbortSignal.timeout(6000)});
+        renderVersion(data);
+        if (data.job?.tag) setText('bothyUpdateLatest', data.job.tag);
+        if (activePhases.has(data.job?.phase)) {
+          void watchJob(data.job.id);
+        } else if (!release) {
+          const phase = data.job?.phase;
+          message(phase === 'failed' ? 'error' : phase || (data.simulation ? 'simulation' : 'idle'), data.job?.message);
+        }
+      } catch (error) {
+        message('error', error.message);
+      } finally {
+        observing = false;
+      }
+    }
+
+    checkButton.addEventListener('click', async () => {
+      if (working) return;
+      working = true;
+      checkButton.disabled = true;
+      installButton.hidden = true;
+      release = null;
+      message('checking');
+      try {
+        if (!await ensureAuth()) return;
+        const data = await request('/update/check', {signal: AbortSignal.timeout(22000)});
+        renderVersion(data);
+        setText('bothyUpdateLatest', data.tag || '—');
+        message(data.status);
+        if (data.status === 'available') {
+          release = data;
+          installButton.hidden = false;
+        }
+      } catch (error) {
+        message('error', error.message);
+      } finally {
+        working = false;
+        checkButton.disabled = false;
+      }
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (working || !release) return;
+      const prompt = tr(release.simulation ? 'confirmTest' : 'confirmInstall').replace('{version}', release.tag);
+      if (!window.confirm(prompt)) return;
+      working = true;
+      checkButton.disabled = true;
+      installButton.disabled = true;
+      try {
+        if (!await ensureAuth()) return;
+        const response = await request('/action', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'software-update', tag: release.tag, digest: release.digest}),
+          signal: AbortSignal.timeout(16000),
+        });
+        release = null;
+        message('download');
+        await watchJob(response.details.id);
+      } catch (error) {
+        message('error', error.message);
+      } finally {
+        working = false;
+        checkButton.disabled = false;
+        installButton.disabled = false;
+      }
+    });
+
+    new MutationObserver(showStatus).observe(pane, {attributes: true, attributeFilter: ['class']});
+    void showStatus();
+  }
+
+
   function wireEvents() {
+    wireSoftwareUpdates();
     $('settingsAuthForm')?.addEventListener('submit', login);
     $('settingsPinChangeForm')?.addEventListener('submit', changeLanPin);
     $('lockSettings')?.addEventListener('click', logout);

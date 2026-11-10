@@ -194,6 +194,12 @@ body.settings-page.settings-layout-v3-active .button-grid{gap:8px!important;marg
 body.settings-page.settings-layout-v3-active .settings-row{padding:9px 0!important}
 body.settings-page.settings-layout-v3-active .service-list{gap:7px!important}
 body.settings-page.settings-layout-v3-active .service-item{padding:9px 10px!important}
+
+/* Use the shared subpanel surface for every service state. */
+html#case-root[data-case-design] body.settings-page [data-settings-category="services"] .service-item {
+  background:var(--ui-control)!important;
+  border-color:var(--ui-border)!important;
+}
 body.settings-page.settings-layout-v3-active .range-row,
 body.settings-page.settings-layout-v3-active .split-row{gap:8px!important;margin:7px 0 11px!important}
 body.settings-page.settings-layout-v3-active .settings-log-panel{grid-column:1/-1}
@@ -219,3 +225,12 @@ body.settings-page.settings-layout-v3-active .cd-customization-card{grid-column:
 
 /* The static page has no legacy staging grid. */
 body.settings-page.settings-layout-v3-active .settings-layout-v3{visibility:visible!important;opacity:1!important}
+
+/* Once the auth strip moves into the page header, the empty grid row needs no gap. */
+html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-content-v3:not(:has(> #settingsAuthStrip)) {
+  row-gap:0!important;
+}
+
+#bothyUpdateCard .bothy-update-actions {display:flex;flex-wrap:wrap;gap:8px}
+#bothyUpdateCard .bothy-update-message {min-height:1.5em;margin:12px 0}
+#bothyUpdateCard [hidden] {display:none!important}
