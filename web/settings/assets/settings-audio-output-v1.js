@@ -4,7 +4,12 @@
   if(window.__BOTHY_AUDIO_OUTPUT_SETTINGS_V1__) return;
   window.__BOTHY_AUDIO_OUTPUT_SETTINGS_V1__=true;
 
-  const API='http://127.0.0.1:8791';
+  // Through the Settings service (needs a Settings session, the PIN off the device), not the helper itself.
+  const API='/api/settings';
+  async function csrf(){
+    try{const r=await fetch('/api/settings/auth/status',{credentials:'same-origin',cache:'no-store'});const d=await r.json();return String(d.csrf_token||'');}
+    catch(_){return '';}
+  }
   const $=id=>document.getElementById(id);
   let lastOutputs=[];
   let busy=false;
@@ -14,8 +19,8 @@
     catch(_){return 'en';}
   }
   const COPY={
-    en:{title:'Audio',sub:'Output device',desc:'Choose where Bothy audio is played.',kicker:'Audio output',card:'Playback device',copy:'Select the default output used by the Bothy. USB, HDMI, analog and connected Bluetooth outputs appear automatically.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',backend:'Audio backend',loading:'Detecting audio outputs…',none:'No playback outputs detected.',unavailable:'Audio control helper is unavailable. Restart its user service or reboot the Pi.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'This control is available on the Pi kiosk because the audio helper listens only on the local machine.'},
-    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Bothy-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Standard-Ausgabegerät für den Bothy auswählen. USB-, HDMI-, Analog- und verbundene Bluetooth-Ausgänge erscheinen automatisch.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',backend:'Audio-Backend',loading:'Audioausgänge werden erkannt…',none:'Keine Audioausgänge erkannt.',unavailable:'Der lokale Audio-Helfer ist nicht erreichbar. Dienst neu starten oder den Pi neu starten.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Diese Steuerung ist am Pi-Kiosk verfügbar, da der Audio-Helfer nur lokal erreichbar ist.'}
+    en:{title:'Audio',sub:'Output device',desc:'Choose where Bothy audio is played.',kicker:'Audio output',card:'Playback device',copy:'Select the default output used by the Bothy. USB, HDMI, analog and connected Bluetooth outputs appear automatically.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',backend:'Audio backend',loading:'Detecting audio outputs…',none:'No playback outputs detected.',unavailable:'The audio helper is unavailable. Restart the device, or unlock Settings with the PIN first.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'Works on the deck and, after the Settings PIN, from other devices too. It changes the sound of the deck itself.'},
+    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Bothy-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Standard-Ausgabegerät für den Bothy auswählen. USB-, HDMI-, Analog- und verbundene Bluetooth-Ausgänge erscheinen automatisch.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',backend:'Audio-Backend',loading:'Audioausgänge werden erkannt…',none:'Keine Audioausgänge erkannt.',unavailable:'Der Audio-Helfer ist nicht erreichbar. Gerät neu starten oder zuerst die Einstellungen mit der PIN entsperren.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Funktioniert am Gerät und, nach der Einstellungs-PIN, auch von anderen Geräten. Es ändert den Ton des Geräts selbst.'}
   };
   const t=key=>(COPY[lang()]||COPY.en)[key]||COPY.en[key]||key;
   function setText(id,value){const el=$(id);if(el)el.textContent=value;}
@@ -36,7 +41,8 @@
   async function request(path,options={}){
     const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),3500);
     try{
-      const response=await fetch(API+path,{...options,signal:controller.signal,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+      const token=options.method&&options.method!=='GET'?await csrf():'';
+      const response=await fetch(API+path,{...options,credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json',...(token?{'X-Bothy-CSRF':token}:{}),...(options.headers||{})}});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||data.ok===false) throw new Error(data.error||`HTTP ${response.status}`);
       return data;
@@ -65,7 +71,7 @@
 
   async function refresh(){
     if(busy)return; setState(t('loading'));
-    try{render(await request('/api/audio'));}
+    try{render(await request('/audio'));}
     catch(error){
       setText('audioOutputCurrent','--');setText('audioOutputBackend','--');
       const select=$('audioOutputSelect');if(select){select.replaceChildren();const opt=document.createElement('option');opt.textContent=t('unavailable');select.append(opt);select.disabled=true;}
@@ -75,7 +81,7 @@
 
   async function apply(){
     if(busy)return; const name=$('audioOutputSelect')?.value||''; if(!name)return; busy=true; $('audioOutputApply').disabled=true; setState('Applying…');
-    try{const data=await request('/api/audio/default',{method:'POST',body:JSON.stringify({name})});render(data);setState(t('applied'),'ok');}
+    try{const data=await request('/audio/default',{method:'POST',body:JSON.stringify({name})});render(data);setState(t('applied'),'ok');}
     catch(error){setState(`${t('failed')} ${error.message||''}`.trim(),'error');}
     finally{busy=false;if($('audioOutputApply')&&lastOutputs.length)$('audioOutputApply').disabled=false;}
   }

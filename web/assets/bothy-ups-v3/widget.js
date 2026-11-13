@@ -430,7 +430,9 @@
         const body = await response.json().catch(() => null);
         return body && body.driver === 'none' ? { noBattery: true } : null;
       }
-      return normalize(await response.json());
+      const body = await response.json();
+      if (body && body.ok === false && body.driver === 'none') return { noBattery: true };
+      return normalize(body);
     } catch (_) {
       return null;
     } finally {

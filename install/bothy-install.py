@@ -147,6 +147,13 @@ class Installer:
             if line.startswith("MemTotal:"):
                 mem_kb = int(line.split()[1])
         self.mem_kb = mem_kb
+        if self.args.profile:  # a typo should stop the install now, not halfway through
+            import bothy_profiles
+            try:
+                profile = bothy_profiles.read(REPO, self.args.profile)
+            except bothy_profiles.ProfileError as exc:
+                sys.exit(f"{exc} Profiles: " + ", ".join(n for n, _ in bothy_profiles.available(REPO)))
+            print(f"  profile {profile['name']}: {profile['about']}")
 
     def warn_or_stop(self, msg):
         if self.args.force:
@@ -176,6 +183,16 @@ class Installer:
             print(f"  created {conf}")
         else:
             print(f"  keeping {conf}")
+        if self.args.profile:
+            import bothy_profiles
+            report = bothy_profiles.apply(REPO, self.args.profile, self.root)
+            print(f"  profile {self.args.profile}: " + ", ".join(f"{k}={v}" for k, v in report["settings"].items()))
+            for line in report["boot_added"]:
+                print(f"    added to {bothy_profiles.BOOT_CONFIG}: {line}")
+            for line, why in report["boot_skipped"]:
+                self.notes.append(f"Profile line not added: {line} ({why}).")
+            if report["reboot"]:
+                self.notes.append(f"The profile changed {bothy_profiles.BOOT_CONFIG}; restart the device for it to take effect.")
         os.environ["BOTHY_CONF"] = conf
         import bothy_conf
         self.user, self.content = bothy_conf.USER, bothy_conf.CONTENT
@@ -297,7 +314,8 @@ class Installer:
         shutil.rmtree(staging, ignore_errors=True)
         extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/dirs.txt",
                  "install/render.py",
-                 "services/common/bothy_conf.py"]
+                 "services/common/bothy_conf.py",
+                 *sorted(os.path.join("profiles", f) for f in os.listdir(os.path.join(REPO, "profiles")))]
         for repo_path in [r[0] for r in self.rows] + extra:
             src, dst = os.path.join(REPO, repo_path), os.path.join(staging, repo_path)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -615,6 +633,7 @@ def main():
     parser.add_argument("--no-packages", action="store_true", help="skip apt packages and Python environments")
     parser.add_argument("--no-kiosk", action="store_true", help="don't turn on desktop autologin for the kiosk")
     parser.add_argument("--force", action="store_true", help="install on an untested system")
+    parser.add_argument("--profile", help="apply a device profile from profiles/ (bothy profile lists them)")
     parser.add_argument("--plain", action="store_true", help="use plain-text output")
     pin = parser.add_mutually_exclusive_group()
     pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")

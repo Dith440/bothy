@@ -42,6 +42,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
+import urllib.error
+import urllib.request
 import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
@@ -549,6 +551,27 @@ def apps_status() -> dict[str, Any]:
     return {"off": [a for a in bothy_apps.APPS if a in off],
             "list": [{"id": app, "en": en, "de": de, "services": len(units), "on": app not in off}
                      for app, (en, de, units) in bothy_apps.APPS.items()]}
+
+
+# The audio output helper runs as the desktop user's own service on 127.0.0.1:8791. The page reaches
+# it only through these Settings routes, so a Settings session (and the PIN off the device) is needed.
+AUDIO_HELPER = "http://127.0.0.1:8791"
+
+
+def audio_call(path: str, body: dict[str, Any] | None = None) -> tuple[int, dict[str, Any]]:
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(AUDIO_HELPER + path, data=data, method="GET" if body is None else "POST",
+                                     headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=8) as response:
+            return response.status, json.loads(response.read(256 * 1024) or b"{}")
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, json.loads(exc.read(64 * 1024) or b"{}")
+        except ValueError:
+            return exc.code, {"ok": False, "error": f"audio helper answered {exc.code}"}
+    except (OSError, ValueError) as exc:
+        return 503, {"ok": False, "error": f"audio helper unavailable: {exc}"}
 
 
 class HelperError(RuntimeError):
@@ -1087,6 +1110,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send_file(resolved, str(latest.get("filename") or resolved.name))
             return
+        if path == "/api/audio":
+            if self.require_session() is None:
+                return
+            code, payload = audio_call("/api/audio")
+            self.end_json(payload, code)
+            return
         if path == "/api/connectivity":
             if self.require_session() is None:
                 return
@@ -1248,6 +1277,24 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:  # pragma: no cover - defensive boundary
                 append_audit(action, "failed", "Unexpected connectivity error.", {"kind": "connectivity"}, bool(session.get("local")))
                 self.end_json({"ok": False, "outcome": "failed", "error": f"Unexpected connectivity error: {exc}"}, 500)
+            return
+        if path == "/api/audio/default":
+            session = self.require_session(require_csrf=True)
+            if session is None:
+                return
+            try:
+                name = str(self.read_json().get("name", "")).strip()
+            except ValueError as exc:
+                self.end_json({"ok": False, "error": str(exc)}, 400)
+                return
+            if not name or len(name) > 256:
+                self.end_json({"ok": False, "error": "No audio output selected"}, 400)
+                return
+            code, payload = audio_call("/api/audio/default", {"name": name})
+            append_audit("audio-output", "active" if code == 200 else "failed",
+                         "Audio output changed." if code == 200 else str(payload.get("error") or "Audio output not changed."),
+                         {"kind": "audio"}, bool(session.get("local")))
+            self.end_json(payload, code)
             return
         if path != "/api/action":
             self.end_json({"ok": False, "error": "not found"}, 404)

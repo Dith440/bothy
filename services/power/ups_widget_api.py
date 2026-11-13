@@ -584,6 +584,8 @@ class Handler(BaseHTTPRequestHandler):
                 "runtime": runtime,
             }
         except Exception as exc:
+            if driver == "none":  # no battery is a fact about the device, not a failure: 200, no console error
+                return 200, {"ok": False, "version": VERSION, "driver": "none", "error": "No battery on this device"}
             return 503, {
                 "ok": False,
                 "version": VERSION,

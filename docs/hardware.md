@@ -81,3 +81,24 @@ Translate off, because together they need about 2.3 GB. Switch them on with
 App names: `medical maps knowledge library ask mesh notes tools translate transfer vault webbrowser
 media gaming terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
 switching them off only hides them.
+
+## Profiles
+
+A profile sets all of the above for one kind of device at once, plus the lines the Raspberry Pi's
+boot configuration needs (such as I²C for a UPS board). `profiles/README.md` lists them.
+
+```bash
+bothy profile                       # the profiles in this release
+sudo bothy profile survival-deck    # apply one; restart the device afterwards
+sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
+```
+
+The files a profile changes (`/etc/bothy/bothy.conf`, `/boot/firmware/config.txt`) are backed up
+next to themselves first (`*.before-profile-DATE`). Boot lines are only added when they're missing,
+and a trackpad or screen overlay only when its file is in `/boot/firmware/overlays`.
+
+## Audio output
+
+Settings → Audio picks the speaker or headphones the deck plays through. The page goes through the
+Settings service, so from another device it needs the Settings PIN like every other setting. The
+audio helper itself (port 8791, the desktop user's own service) answers only the Settings service.

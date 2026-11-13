@@ -7,6 +7,7 @@
     bothy doctor      checks the whole install and says what's wrong, in plain words
     bothy hw          the hardware Bothy found and what it uses (read-only)
     bothy apps        which apps are on and off; sudo bothy apps off|on APP... switches them
+    bothy profile     device profiles (profiles/); sudo bothy profile NAME applies one
     bothy rollback    switches back to the previous release (needs sudo)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
@@ -23,6 +24,7 @@ sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_apps  # noqa: E402  (apps that can be switched off)
 import bothy_cli  # noqa: E402
+import bothy_profiles  # noqa: E402  (device profiles)
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_hardware  # noqa: E402
 
@@ -369,6 +371,46 @@ def cmd_apps(args):
     return 1 if failed else 0
 
 
+def cmd_profile(args):
+    """bothy profile [NAME]: list the device profiles, or apply one (needs sudo)."""
+    rel = release_dir() or os.path.join(os.path.dirname(os.path.realpath(__file__)), "../..")
+    if not args:
+        profiles = bothy_profiles.available(rel)
+        if not profiles:
+            print("This release has no profiles.")
+            return 1
+        width = max(len(n) for n, _ in profiles)
+        for name, about in profiles:
+            print(f"  {name:<{width}}  {about}")
+        print()
+        print("Apply one with: sudo bothy profile NAME   (profiles/README.md in the release explains them)")
+        return 0
+    if os.geteuid() != 0:
+        print(f"Run with sudo: sudo bothy profile {args[0]}", file=sys.stderr)
+        return 1
+    try:
+        report = bothy_profiles.apply(rel, args[0])
+    except bothy_profiles.ProfileError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    for key, value in report["settings"].items():
+        print(f"  {key}={value}")
+    for line in report["boot_added"]:
+        print(f"  added to {bothy_profiles.BOOT_CONFIG}: {line}")
+    for line, why in report["boot_skipped"]:
+        print(f"  not added: {line} ({why})")
+    for backup in report["backups"]:
+        print(f"  backup: {backup}")
+    if "BOTHY_APPS_OFF" in report["settings"]:
+        wanted = bothy_apps.off()
+        bothy_apps.write_page_data(wanted)
+        bothy_apps.apply(wanted, {name for name, _ in units()})
+    print(f"Profile {args[0]} applied. " + ("Restart the device: the boot configuration changed."
+                                            if report["reboot"] else
+                                            "Restart the device (or the services docs/hardware.md names) to use it."))
+    return 0
+
+
 def cmd_content(args):
     import argparse
     import bothy_content
@@ -467,7 +509,8 @@ def cmd_menu(args):
 
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
-                "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps}
+                "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
+                "profile": cmd_profile}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2

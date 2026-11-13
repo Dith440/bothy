@@ -1,0 +1,158 @@
+"""Profiles: a saved set of hardware and app choices for a kind of device.
+
+A profile is a file in profiles/ of the release, NAME.conf:
+
+    # One line that says what the profile is for.
+    BOTHY_POWER=mcuzone-rp15
+    BOTHY_DISPLAY_SCALE=0.8
+    boot: dtparam=i2c_arm=on
+
+KEY=value lines are written into /etc/bothy/bothy.conf (only the BOTHY_ settings a profile may set).
+"boot:" lines are added to the Raspberry Pi's /boot/firmware/config.txt if they aren't there yet; a
+dtoverlay line only when its overlay file is installed. Both files are backed up first. Nothing else
+in them changes, so a profile can be applied again, or another one applied later.
+
+    install.sh --profile survival-deck          on install
+    sudo bothy profile survival-deck            later (bothy profile lists them)
+"""
+import os
+import re
+import shutil
+import time
+
+import bothy_apps
+
+ALLOWED = ("BOTHY_POWER", "BOTHY_MESH", "BOTHY_DISPLAY_SCALE", "BOTHY_APPS_OFF")
+BOOT_CONFIG = "/boot/firmware/config.txt"
+NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+
+
+class ProfileError(ValueError):
+    pass
+
+
+def folder(release):
+    return os.path.join(release, "profiles")
+
+
+def available(release):
+    """[(name, one-line description)] of the profiles in a release."""
+    found = []
+    try:
+        names = sorted(f[:-5] for f in os.listdir(folder(release)) if f.endswith(".conf"))
+    except OSError:
+        return found
+    for name in names:
+        try:
+            found.append((name, read(release, name)["about"]))
+        except ProfileError:
+            continue
+    return found
+
+
+def read(release, name):
+    """{'about', 'settings': {KEY: value}, 'boot': [lines]} for one profile."""
+    if not NAME.match(name or ""):
+        raise ProfileError(f"Not a profile name: {name!r}")
+    path = os.path.join(folder(release), name + ".conf")
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        raise ProfileError(f"No profile called {name}. `bothy profile` lists them.") from None
+    about, settings, boot = "", {}, []
+    for number, raw in enumerate(lines, 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            about = about or line.lstrip("# ").strip()
+            continue
+        if line.startswith("boot:"):
+            value = line[5:].strip()
+            if not re.match(r"^(dtparam|dtoverlay|display_auto_detect|hdmi_[a-z_]+|disable_[a-z_]+)=[\w,.=-]+$", value):
+                raise ProfileError(f"{name}.conf line {number}: boot line not allowed: {value}")
+            boot.append(value)
+            continue
+        key, sep, value = line.partition("=")
+        if not sep or key.strip() not in ALLOWED:
+            raise ProfileError(f"{name}.conf line {number}: only {', '.join(ALLOWED)} and boot: lines")
+        settings[key.strip()] = value.strip().strip("\"'")
+    unknown = bothy_apps.parse(settings.get("BOTHY_APPS_OFF", ""))[1]
+    if unknown:
+        raise ProfileError(f"{name}.conf names apps that don't exist: {' '.join(unknown)}")
+    return {"name": name, "about": about, "settings": settings, "boot": boot}
+
+
+def conf_text(text, settings):
+    """bothy.conf's text with the profile's settings set (lines replaced in place, missing ones added)."""
+    for key, value in settings.items():
+        line = f"{key}={value}"
+        if re.search(rf"^{key}=.*$", text, flags=re.M):
+            text = re.sub(rf"^{key}=.*$", lambda _m: line, text, count=1, flags=re.M)
+        else:
+            text = (text if text.endswith("\n") or not text else text + "\n") + line + "\n"
+    return text
+
+
+def boot_missing(config_text, lines, overlays_dir):
+    """(lines to add, lines skipped with the reason) for config.txt."""
+    present = {re.sub(r"\s+", "", l) for l in config_text.splitlines() if l.strip() and not l.lstrip().startswith("#")}
+    add, skipped = [], []
+    for line in lines:
+        if re.sub(r"\s+", "", line) in present:
+            continue
+        if line.startswith("dtoverlay="):
+            overlay = line.split("=", 1)[1].split(",", 1)[0]
+            if not os.path.exists(os.path.join(overlays_dir, overlay + ".dtbo")):
+                skipped.append((line, f"{overlay}.dtbo isn't installed in {overlays_dir}"))
+                continue
+        add.append(line)
+    return add, skipped
+
+
+def _backup(path):
+    if os.path.exists(path):
+        copy = f"{path}.before-profile-{time.strftime('%Y%m%d-%H%M%S')}"
+        shutil.copy2(path, copy)
+        return copy
+    return None
+
+
+def apply(release, name, root="/"):
+    """Write a profile into bothy.conf and config.txt. Returns a report: what changed, backups, notes."""
+    profile = read(release, name)
+    report = {"profile": name, "settings": profile["settings"], "boot_added": [], "boot_skipped": [],
+              "backups": [], "reboot": False}
+    conf = os.path.join(root, "etc/bothy/bothy.conf")
+    try:
+        text = open(conf, encoding="utf-8").read()
+    except FileNotFoundError:
+        text = ""
+    new = conf_text(text, profile["settings"])
+    if new != text:
+        backup = _backup(conf)
+        if backup:
+            report["backups"].append(backup)
+        os.makedirs(os.path.dirname(conf), exist_ok=True)
+        tmp = f"{conf}.tmp-{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(new)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, conf)
+    boot = os.path.join(root, BOOT_CONFIG.lstrip("/"))
+    if profile["boot"]:
+        if not os.path.isfile(boot):
+            report["boot_skipped"] = [(l, f"no {BOOT_CONFIG}: not a Raspberry Pi") for l in profile["boot"]]
+        else:
+            current = open(boot, encoding="utf-8").read()
+            add, skipped = boot_missing(current, profile["boot"], os.path.join(os.path.dirname(boot), "overlays"))
+            report["boot_skipped"] = skipped
+            if add:
+                report["backups"].append(_backup(boot))
+                block = (("" if current.endswith("\n") or not current else "\n")
+                         + f"\n# Bothy profile {name} (added by bothy profile)\n" + "\n".join(add) + "\n")
+                with open(boot, "a", encoding="utf-8") as fh:
+                    fh.write(block)
+                report["boot_added"] = add
+                report["reboot"] = True
+    return report

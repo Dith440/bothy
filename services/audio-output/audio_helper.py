@@ -70,16 +70,25 @@ def restore_saved():
 class Handler(BaseHTTPRequestHandler):
     server_version='BothyAudioOutput/1.0'
     def log_message(self,fmt,*args):print('%s - %s'%(self.address_string(),fmt%args),flush=True)
+    # Only the Settings service talks to this helper (/api/settings/audio, which needs a Settings session).
+    # No CORS headers, and any request a browser sent itself (it carries Origin) is refused, so web pages
+    # opened on the deck can't change the audio output.
     def cors(self):
-        self.send_header('Access-Control-Allow-Origin','*');self.send_header('Access-Control-Allow-Methods','GET,POST,OPTIONS');self.send_header('Access-Control-Allow-Headers','Content-Type');self.send_header('Access-Control-Allow-Private-Network','true');self.send_header('Cache-Control','no-store')
+        self.send_header('Cache-Control','no-store')
+    def from_browser(self):
+        if self.headers.get('Origin') or self.headers.get('Sec-Fetch-Site'):
+            self.send_json(403,{'ok':False,'error':'use Settings > Audio'});return True
+        return False
     def send_json(self,status,obj):
         body=json.dumps(obj,separators=(',',':')).encode();self.send_response(status);self.cors();self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
-    def do_OPTIONS(self):self.send_response(204);self.cors();self.end_headers()
+    def do_OPTIONS(self):self.send_json(403,{'ok':False,'error':'use Settings > Audio'})
     def do_GET(self):
+        if self.from_browser():return
         if self.path.rstrip('/')!='/api/audio':return self.send_json(404,{'ok':False,'error':'not found'})
         try:self.send_json(200,snapshot())
         except Exception as e:self.send_json(503,{'ok':False,'error':str(e)})
     def do_POST(self):
+        if self.from_browser():return
         if self.path.rstrip('/')!='/api/audio/default':return self.send_json(404,{'ok':False,'error':'not found'})
         try:
             length=min(int(self.headers.get('Content-Length','0') or 0),4096); data=json.loads(self.rfile.read(length) or b'{}'); name=str(data.get('name','')).strip()

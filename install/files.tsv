@@ -40,6 +40,7 @@ services/backup/systemd/bothy-backup-restore.service	/etc/systemd/system/bothy-b
 services/common/bothy-conf.sh	/usr/local/lib/bothy/bothy-conf.sh	644	root:root	-
 services/common/bothy_conf.py	/usr/local/lib/bothy/bothy_conf.py	644	root:root	-
 services/common/bothy_apps.py	/usr/local/lib/bothy/bothy_apps.py	644	root:root	-
+services/common/bothy_profiles.py	/usr/local/lib/bothy/bothy_profiles.py	644	root:root	-
 services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
 services/common/bothy_cli.py	/usr/local/lib/bothy/bothy_cli.py	644	root:root	-
 services/common/config/bothy.conf	/etc/bothy/bothy.conf	644	root:root	-
