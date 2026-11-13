@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/assets/bothy-final/final-v3.min.css?v=101f3aa405">
   <link rel="stylesheet" href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5">
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=6380a7188a">
-  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=2af32ae2ee">
+  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=1d881b9022">
   <link rel="stylesheet" href="/vault/assets/vault-recovery-v2.css?v=5ded118b9b">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=cc4e785d74" data-cd-ui-bundle="v2">
   <script src="/assets/bothy-ui/components-v2.js?v=517ff4baca" data-cd-ui-components="v2" defer></script>
@@ -37,10 +37,24 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<style>
+  .vault-lock-mark {
+    display: grid;
+    place-items: center;
+    background: var(--cab-accent-soft, var(--vault-panel));
+    border-color: var(--cab-edge, var(--vault-line-2));
+    border-radius: var(--cab-r-card, 12px);
+    color: var(--cab-accent-text, var(--vault-accent));
+  }
+  .vault-lock-mark::before, .vault-lock-mark::after { content: none; }
+  .vault-lock-mark svg { display: block; width: 44px; height: 53px; }
+</style>
 </head>
 <!-- BOTHY_RELEASE2A_VAULT_LOCAL_ONLY_V1 -->
 <!-- BOTHY_RELEASE7B_VAULT_RECOVERY_V1 -->
@@ -90,7 +104,14 @@
 <main class="vault-page-shell" id="vaultRoot">
   <section class="vault-offline" id="vaultOffline" hidden>
     <div class="vault-offline-card">
-      <span class="vault-lock-mark" aria-hidden="true"></span>
+      <span class="vault-lock-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 19v-6a11 11 0 0 1 22 0v6"/>
+          <path d="M12.5 19v-5.5a7.5 7.5 0 0 1 15 0V19"/>
+          <rect x="5" y="19" width="30" height="25" rx="3"/>
+          <path d="M18.5 32.55a3.4 3.4 0 1 1 3 0V36.5a1.5 1.5 0 0 1-3 0Z"/>
+        </svg>
+      </span>
       <p class="vault-kicker" data-i18n="localOnly">Local-only vault</p>
       <h1 data-i18n="unavailableTitle">Vault API unavailable</h1>
       <p data-i18n="unavailableText">Open this page on the Raspberry Pi kiosk. The encrypted vault deliberately does not accept remote network connections.</p>
@@ -477,7 +498,7 @@
 <script src="/vault/assets/vault-recovery-v2.js?v=67b8995860" defer></script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 </body>
 </html>

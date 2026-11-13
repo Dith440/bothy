@@ -328,6 +328,66 @@ def install_pair(source: str, target: str, force: bool = False, index: list[dict
     return True
 
 
+def estimate_missing(group: str) -> tuple[list[tuple[tuple[str, str], dict]], int]:
+    installed = installed_packages()
+    missing = [pair for pair in GROUPS[group] if pair not in installed]
+    if not missing:
+        return [], 0
+    index = fetch_index()
+    plan = []
+    total = 0
+    for pair in missing:
+        entry = choose_entry(index, *pair)
+        for link in entry.get("links", []):
+            if not isinstance(link, str) or not link.startswith("https://"):
+                continue
+            size = 0
+            for method in ("HEAD", "GET"):
+                headers = {"User-Agent": "Bothy-Translator/2.0", "Accept-Encoding": "identity"}
+                if method == "GET":
+                    headers["Range"] = "bytes=0-0"
+                try:
+                    request = urllib.request.Request(link, method=method, headers=headers)
+                    with urllib.request.urlopen(request, timeout=8) as response:
+                        if response.status == 206:
+                            size = int(response.headers.get("Content-Range", "").rsplit("/", 1)[-1])
+                        else:
+                            size = int(response.headers.get("Content-Length") or 0)
+                except (OSError, ValueError):
+                    continue
+                if size > 0:
+                    break
+            if size > 0:
+                plan.append((pair, dict(entry, links=[link])))
+                total += size
+                break
+        else:
+            raise ValueError(f"Could not check the download size for {pair[0]} → {pair[1]}.")
+    return plan, total
+
+
+def install_missing(pair: tuple[str, str], entry: dict) -> None:
+    """Install one official missing direction as the translator service user."""
+    if pair in installed_packages():
+        return
+    with tempfile.TemporaryDirectory(prefix=".bothy-pack-", dir=PACKAGES_ROOT.parent) as work:
+        work = Path(work)
+        archive_path = download_entry(entry, work / "package.argosmodel")
+        with zipfile.ZipFile(archive_path) as archive:
+            secure_zip_members(archive)
+            archive.extractall(work / "extracted")
+        roots = package_roots(work / "extracted")
+        if len(roots) != 1:
+            raise ValueError("Expected one model in the official archive.")
+        root = roots[0]
+        data = read_metadata(root)
+        if (data["from_code"], data["to_code"]) != pair:
+            raise ValueError("The model archive contains a different translation direction.")
+        if pair not in installed_packages():
+            root.rename(PACKAGES_ROOT / safe_name(data))
+
+
+
 def install_group(name: str, force: bool = False) -> None:
     require_root()
     pairs = GROUPS[name]

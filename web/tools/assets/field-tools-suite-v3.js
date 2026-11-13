@@ -38,7 +38,7 @@ const getNum=id=>num(getValue(id));
 function storeGet(key,fallback){try{const value=localStorage.getItem(STORE_PREFIX+key);return value===null?fallback:JSON.parse(value);}catch(_){return fallback;}}
 function storeSet(key,value){try{localStorage.setItem(STORE_PREFIX+key,JSON.stringify(value));}catch(_){}}
 function storeRemove(key){try{localStorage.removeItem(STORE_PREFIX+key);}catch(_){}}
-function toast(message,type='ok'){
+function toast(message,type='ok'){if(liveRun&&type==='error')return;
   const el=$('ft3Toast'); if(!el)return;
   el.textContent=message; el.className='ft3-toast'+(type==='ok'?'':' '+type); el.hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{el.hidden=true;},2400);
@@ -65,7 +65,8 @@ function selectField(id,label,options,selected=''){return `<label class="ft3-fie
 function resultBox(label,id,value='—'){return `<div class="ft3-result"><span>${label}</span><strong id="${id}">${esc(value)}</strong></div>`;}
 function actionButton(id,label,primary=false,extra=''){return `<button class="ft3-button${primary?' primary':''}" id="${id}" type="button" ${extra}>${label}</button>`;}
 function panel(title,description,body,extra=''){return `<section class="ft3-panel${body.includes('ft3-calculator')?' case-calculator-panel':''}"><header class="ft3-panel-head"><div><h3>${title}</h3>${description?`<p>${description}</p>`:''}</div></header>${body}${extra}</section>`;}
-function linkButton(href,label){return `<a class="ft3-button" href="${href}">${icon('open')}${label}</a>`;}
+// A link to another Bothy app: a quiet button with the label and a small chevron, at the end of its row.
+function linkButton(href,label){return `<a class="ft3-button ft3-link-button" href="${href}">${label}${icon('back','ft3-link-chevron')}</a>`;}
 
 const CATEGORIES=[
   {id:'favorites',icon:'star',en:'Favorites',de:'Favoriten',kickerEn:'PINNED',kickerDe:'ANGEHEFTET',descEn:'Your most-used tools in one place.',descDe:'Deine meistgenutzten Werkzeuge an einem Ort.'},
@@ -283,7 +284,7 @@ BINDERS.mapscale=()=>{$('ft3-scale-ground').onclick=()=>{const scale=getNum('ft3
 
 /* ---------- tool renderers: measurement ---------- */
 RENDERERS.calculator=()=>panel(txt('Calculator','Rechner'),txt('A clean basic keypad. Scientific functions stay collapsed until needed. Expressions are parsed locally without eval().','Ein übersichtliches Grundtastenfeld. Wissenschaftliche Funktionen bleiben bis zur Nutzung eingeklappt. Ausdrücke werden lokal ohne eval() verarbeitet.'),
-  `<div class="ft3-calculator"><div class="ft3-calc-main"><input class="ft3-input ft3-calc-expression" id="ft3-calc-expression" inputmode="text" placeholder="0"><div class="ft3-calc-result" id="ft3-calc-result">0</div><div class="ft3-keypad" id="ft3-keypad">
+  `<div class="ft3-calculator"><div class="ft3-calc-main"><input class="ft3-input ft3-calc-expression" id="ft3-calc-expression" inputmode="text" placeholder="0"><div class="ft3-calc-result" id="ft3-calc-result">0</div><div class="ft3-keypad" id="ft3-keypad" data-rf-no-icons>
    <button data-action="clear">C</button><button data-action="back">⌫</button><button class="op" data-insert="%">%</button><button class="op" data-insert="/">÷</button>
    <button data-insert="7">7</button><button data-insert="8">8</button><button data-insert="9">9</button><button class="op" data-insert="*">×</button>
    <button data-insert="4">4</button><button data-insert="5">5</button><button data-insert="6">6</button><button class="op" data-insert="-">−</button>
@@ -535,12 +536,96 @@ function renderBrowser(){
   $('ft3Empty').hidden=tools.length>0;
   renderSidebar();updateSearchState();
 }
+// BOTHY_TOOLS_POLISH_V1: after a tool is drawn, its calculating tools answer as you type (the button stays for an
+// explicit run), units move from the labels into the fields, and results show their unit small beside the figure.
+let liveRun=false;
+// Buttons that only compute from the fields beside them; running them while typing changes nothing else.
+const LIVE_ACTIONS=/^ft3-(?:coord-convert|utm-convert|dist-calc|route-calc|sun-calc|unit-convert|tri-calc|slope-calc|gear-calc|bmi-calc|dose-calc|inf-calc|water-calc|ration-calc|radio-calc|time-convert|div-calc|bat-calc|sol-calc|vd-calc|wc-calc|hi-calc|dp-calc|bft-calc|moon-calc|base-convert|nato-run|hash-text-run)$/;
+const UNIT_IN_LABEL=/^(.*\S)\s*\(([^()]{1,14})\)$/;
+// "Voltage V": a bare electrical symbol after the name is a unit too.
+const SYMBOL_IN_LABEL=/^(.*\S)\s+(V|A|W|Ω|mA|Ah|Wh|Hz|MHz)$/;
+function formatResult(el){
+  if(el.dataset.ft3Formatting)return;
+  const text=el.textContent.trim();
+  const match=text.match(/^([-+−]?[\d.,:]+(?:\s?[\d.,]+)*)\s+([^\d\s][^\d]{0,9})$/);
+  el.dataset.ft3Formatting='1';
+  if(match&&!el.querySelector('.ft3-unit')){
+    el.textContent=match[1];
+    const unit=document.createElement('small');unit.className='ft3-unit';unit.textContent=' '+match[2];el.append(unit);
+  }
+  el.classList.toggle('ft3-long',text.length>14);
+  delete el.dataset.ft3Formatting;
+}
+function enhanceText(root){
+  // Units: "Wind speed (km/h)" becomes "Wind speed" with "km/h" inside the field.
+  root.querySelectorAll('.ft3-field').forEach(field=>{
+    const label=field.querySelector(':scope > span'),control=field.querySelector('input');
+    if(!label||!control||control.type==='checkbox')return;
+    const m=label.textContent.trim().match(UNIT_IN_LABEL)||label.textContent.trim().match(SYMBOL_IN_LABEL);
+    if(!m||/^[A-ZÄÖÜ][a-zäöü]{3,}/.test(m[2]))return;  // a word in brackets is a note, not a unit
+    field.dataset.label=label.textContent;label.textContent=m[1];field.dataset.unit=m[2];
+  });
+  // Results: the figure large, its unit small; long values a size smaller instead of breaking mid-number.
+  root.querySelectorAll('.ft3-result > strong').forEach(formatResult);
+}
+// Back to the template's own text, so a language change can translate it (enhanceText runs again after).
+function plainText(root){
+  root.querySelectorAll('.ft3-field[data-label]').forEach(field=>{
+    const label=field.querySelector(':scope > span');if(label)label.textContent=field.dataset.label;
+    delete field.dataset.label;delete field.dataset.unit;
+  });
+  root.querySelectorAll('.ft3-result > strong').forEach(el=>{el.dataset.ft3Formatting='1';el.textContent=el.textContent;delete el.dataset.ft3Formatting;});
+}
+// Every action carries an icon that says what it does; the icon layer would otherwise guess from the label.
+const ACTION_ICONS=[
+  [/-(?:calc|ground|map)$/,'calculator'],[/-(?:convert)$/,'convert'],[/-swap$/,'swap'],[/-copy$/,'copy'],
+  [/-(?:clear|clear-history)$/,'eraser'],[/-reset$/,'reset'],[/-lap$/,'flag'],[/^ft3-route-calc$/,'navigation'],
+  [/^ft3-nato-run$/,'type'],[/^ft3-morse-(?:encode|decode)$/,'convert'],[/^ft3-msg-build$/,'edit'],
+  [/^ft3-hash-(?:text|file)-run$/,'hash'],[/^ft3-pass-generate$/,'key'],[/^ft3-rand-/,'dice'],
+  [/-add$/,'add'],[/-apply$/,'check'],[/-export$/,'export'],[/^ft3-signal-copy$/,'copy']
+];
+// Buttons that throw data away read as such.
+const DANGER_ACTIONS=/^ft3-(?:wp-clear|eq-clear|data-reset)$/;
+function startIcon(button){return /pause|stop|stopp/i.test(button.textContent)?'pause':'play';}
+function decorateActions(root){
+  root.querySelectorAll('.ft3-actions > button.ft3-button[id]').forEach(button=>{
+    let name=/-start$/.test(button.id)?startIcon(button):'';
+    if(!name)for(const [re,icon] of ACTION_ICONS)if(re.test(button.id)){name=icon;break;}
+    if(name&&!button.querySelector('svg')){button.dataset.cdIcon=name;button.dataset.rfIcon='1';}
+    if(DANGER_ACTIONS.test(button.id))button.dataset.ft3Tone='danger';
+    // Start turns into Pause and back: the icon follows the label.
+    if(/-start$/.test(button.id)&&!button.dataset.ft3Watched){
+      button.dataset.ft3Watched='1';
+      new MutationObserver(()=>{const next=startIcon(button);if(button.dataset.cdIcon!==next)button.dataset.cdIcon=next;}).observe(button,{childList:true,characterData:true,subtree:true});
+    }
+  });
+}
+function enhanceTool(){
+  const root=$('ft3ToolContent');if(!root)return;
+  enhanceText(root);
+  decorateActions(root);
+  const results=[...root.querySelectorAll('.ft3-result > strong')];
+  const watch=new MutationObserver(records=>records.forEach(r=>{const el=r.target.nodeType===1?r.target.closest('.ft3-result > strong'):r.target.parentElement?.closest('.ft3-result > strong');if(el)formatResult(el);}));
+  results.forEach(el=>watch.observe(el,{childList:true,characterData:true,subtree:true}));
+  // Live results.
+  root.querySelectorAll('button[id]').forEach(button=>{
+    if(!LIVE_ACTIONS.test(button.id))return;
+    const scope=button.closest('.ft3-panel')||root;
+    let timer;
+    // A field being cleared is a field being retyped: wait for a value instead of answering for zero.
+    const run=event=>{clearTimeout(timer);if(event?.target?.type==='number'&&event.target.value==='')return;timer=setTimeout(()=>{if(!button.isConnected)return;liveRun=true;try{button.click();}finally{liveRun=false;}},280);};
+    scope.querySelectorAll('input:not([type="checkbox"]):not([type="file"]),select,textarea').forEach(control=>{
+      control.addEventListener(control.tagName==='SELECT'?'change':'input',run);
+    });
+    scope.classList.add('ft3-live');
+  });
+}
 function cleanupTimers(){Object.keys(timers).forEach(key=>{clearInterval(timers[key]);clearTimeout(timers[key]);delete timers[key];});}
 function openTool(id,pushHash=true){
   const tool=TOOL_BY_ID[id];if(!tool)return;
   currentTool=id;cleanupTimers();$('ft3Browser').hidden=true;$('ft3ToolView').hidden=false;
   $('ft3ToolHeadingIcon').innerHTML=icon(tool.icon);$('ft3ToolCategory').textContent=categoryLabel(CATEGORY_BY_ID[tool.cat]);$('ft3ToolTitle').textContent=toolLabel(tool);$('ft3ToolDescription').textContent=toolDescription(tool);$('ft3PinTool').classList.toggle('is-pinned',favorites.has(id));$('ft3ToolContent').innerHTML=currentToolMarkup=(RENDERERS[id]||(()=>panel(toolLabel(tool),toolDescription(tool),`<div class="ft3-note">${txt('This tool is not available in this build.','Dieses Werkzeug ist in diesem Build nicht verfügbar.')}</div>`)))();
-  try{BINDERS[id]?.();}catch(error){console.error('Field tool initialization failed',id,error);$('ft3ToolContent').innerHTML=panel(toolLabel(tool),toolDescription(tool),`<div class="ft3-warning ft3-danger-note">${txt('The tool could not be initialized. Open diagnostics or restore the previous version.','Das Werkzeug konnte nicht initialisiert werden. Diagnose öffnen oder vorherige Version wiederherstellen.')}</div>`);}
+  try{BINDERS[id]?.();enhanceTool();}catch(error){console.error('Field tool initialization failed',id,error);$('ft3ToolContent').innerHTML=panel(toolLabel(tool),toolDescription(tool),`<div class="ft3-warning ft3-danger-note">${txt('The tool could not be initialized. Open diagnostics or restore the previous version.','Das Werkzeug konnte nicht initialisiert werden. Diagnose öffnen oder vorherige Version wiederherstellen.')}</div>`);}
   if(pushHash)history.replaceState(null,'',`#${encodeURIComponent(id)}`);
   $('ft3ToolContent').scrollTop=0;
 }
@@ -578,7 +663,7 @@ function updateToolLanguage(){
       if(live&&content.contains(live))sync(child,newChildren[index],live);
     });
   }
-  sync(before.content,after.content,content);currentToolMarkup=next;
+  plainText(content);sync(before.content,after.content,content);currentToolMarkup=next;enhanceText(content);decorateActions(content);
 }
 function applyLanguage(){document.documentElement.lang=language();renderSidebar();if(currentTool)updateToolLanguage();else renderBrowser();$('ft3Search').placeholder=txt('Find a tool…','Werkzeug suchen…');$('ft3Search').setAttribute('aria-label',txt('Find a tool','Werkzeug suchen'));$('ft3SearchClear').setAttribute('aria-label',txt('Clear search','Suche löschen'));qsa('[data-i18n]').forEach(el=>{const key=el.dataset.i18n,strings={kicker:['OFFLINE FIELD KIT','OFFLINE-FELDKIT'],title:['Tools','Werkzeuge'],intro:['Calculators, checklists and references. All available offline.','Rechner, Checklisten und Nachschlagehilfen. Alles offline verfügbar.'],localOnly:['Browser-only · no service','Nur Browser · kein Dienst'],resetFavorites:['Reset favorites','Favoriten zurücksetzen'],noResults:['No matching tools','Keine passenden Werkzeuge'],noResultsHint:['Try another search term or category.','Anderen Suchbegriff oder Kategorie versuchen.']};if(strings[key])el.textContent=language()==='de'?strings[key][1]:strings[key][0];});qsa('[data-i18n-placeholder]').forEach(el=>{if(el.dataset.i18nPlaceholder==='search')el.placeholder=txt('Find a tool…','Werkzeug suchen…');});}
 function parseHash(){const raw=decodeURIComponent(location.hash.replace(/^#/,''));if(TOOL_BY_ID[raw])return{tool:raw};if(CATEGORY_BY_ID[raw])return{category:raw};return{};}

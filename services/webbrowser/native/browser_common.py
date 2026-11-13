@@ -16,6 +16,14 @@ APPEARANCE_VALUES = {
     'corners': ['rounded','compact','tactical'], 'motion': ['full','reduced','off'],
     'shadows': ['soft','off'], 'header': ['glass','solid'], 'contrast': ['standard','high'],
 }
+CABIN_VALUES = {
+    'theme': ['stone', 'peat', 'night', 'snow'],
+    'accent': ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate', 'custom'],
+    'text': ['90', '95', '100', '105', '110', '115', '120', '125', '130'],
+    'density': ['comfortable', 'compact'], 'corners': ['rounded', 'small', 'square'],
+    'background': ['plain', 'grid', 'lines'], 'dark': ['peat', 'black'],
+    'motion': ['full', 'reduced', 'off'], 'contrast': ['standard', 'strong'],
+}
 DEFAULT_PALETTE = dict(bg='#111516', panel='#1a2022', raised='#222a2d', line='#354044',
                        muted='#aebbbd', text='#edf2ef', accent='#68e5c5', soft='#233835', header='#171d1f')
 
@@ -50,7 +58,23 @@ def validate_appearance(value):
     language = value.get('language', 'en')
     if language not in {'en','de'}:
         raise ValueError('Invalid browser language.')
-    return dict(settings=clean, palette=colors, language=language)
+    result = dict(settings=clean, palette=colors, language=language)
+    look = value.get('look')
+    if look is not None:
+        if not isinstance(look, dict):
+            raise ValueError('Invalid Cabin appearance.')
+        cabin = {}
+        for name, choices in CABIN_VALUES.items():
+            if name in look:
+                if look[name] not in choices:
+                    raise ValueError('Invalid Cabin appearance setting.')
+                cabin[name] = look[name]
+        custom = look.get('custom', '')
+        if not isinstance(custom, str) or (custom and not re.fullmatch(r'#[0-9a-fA-F]{6}', custom)):
+            raise ValueError('Invalid Cabin accent.')
+        cabin['custom'] = custom
+        result['look'] = cabin
+    return result
 
 
 def validate_display_scale(value):

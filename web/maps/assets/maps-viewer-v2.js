@@ -18,14 +18,13 @@ const VERSION = 'bothy-ui-v3-map';
       lang: document.getElementById('langSelect'),
       theme: document.getElementById('themeSelect'),
       icons: document.getElementById('iconSelect'),
-      fit: document.getElementById('fitBtn'),
-      info: document.getElementById('infoBtn')
+      fit: document.getElementById('fitBtn')
     };
     els.lang.value = lang; els.theme.value = theme; els.icons.value = iconMode;
     enhanceSelects();
     const MAP_COPY={
-      en:{title:'Offline Map',checking:'Checking map…',search:'Search visible area / loaded places',searchTitle:'Searches only map features currently loaded in the visible area',searchButton:'Search',labelLanguage:'Label language',local:'Local names',english:'English',german:'German',theme:'Map theme',dark:'Dark',light:'Light',grayscale:'Grayscale',icons:'POI icons',iconsNormal:'Icons normal',iconsMore:'Icons more',iconsMax:'Icons max',fit:'Fit',waypoints:'Waypoints',info:'Info',noResult:'No loaded feature found',zoomHint:'Zoom in and wait for labels/POIs to load, then search again.'},
-      de:{title:'Offline-Karte',checking:'Karte wird geprüft…',search:'Sichtbaren Bereich / geladene Orte durchsuchen',searchTitle:'Durchsucht nur Kartenmerkmale, die im sichtbaren Bereich geladen sind',searchButton:'Suchen',labelLanguage:'Beschriftungssprache',local:'Lokale Namen',english:'Englisch',german:'Deutsch',theme:'Kartendesign',dark:'Dunkel',light:'Hell',grayscale:'Graustufen',icons:'POI-Symbole',iconsNormal:'Symbole normal',iconsMore:'Mehr Symbole',iconsMax:'Maximale Symbole',fit:'Einpassen',waypoints:'Wegpunkte',info:'Info',noResult:'Kein geladenes Merkmal gefunden',zoomHint:'Hineinzoomen und auf Beschriftungen/POIs warten, dann erneut suchen.'}
+      en:{title:'Offline Map',checking:'Checking map…',search:'Search visible area / loaded places',searchTitle:'Searches only map features currently loaded in the visible area',searchButton:'Search',labelLanguage:'Label language',local:'Local names',english:'English',german:'German',theme:'Map theme',dark:'Dark',light:'Light',grayscale:'Grayscale',icons:'POI icons',iconsNormal:'Icons normal',iconsMore:'Icons more',iconsMax:'Icons max',fit:'Fit',waypoints:'Waypoints',noResult:'No loaded feature found',zoomHint:'Zoom in and wait for labels/POIs to load, then search again.'},
+      de:{title:'Offline-Karte',checking:'Karte wird geprüft…',search:'Sichtbaren Bereich / geladene Orte durchsuchen',searchTitle:'Durchsucht nur Kartenmerkmale, die im sichtbaren Bereich geladen sind',searchButton:'Suchen',labelLanguage:'Beschriftungssprache',local:'Lokale Namen',english:'Englisch',german:'Deutsch',theme:'Kartendesign',dark:'Dunkel',light:'Hell',grayscale:'Graustufen',icons:'POI-Symbole',iconsNormal:'Symbole normal',iconsMore:'Mehr Symbole',iconsMax:'Maximale Symbole',fit:'Einpassen',waypoints:'Wegpunkte',noResult:'Kein geladenes Merkmal gefunden',zoomHint:'Hineinzoomen und auf Beschriftungen/POIs warten, dann erneut suchen.'}
     };
     function interfaceLang(){try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
     function applyMapCopy(){
@@ -39,7 +38,7 @@ const VERSION = 'bothy-ui-v3-map';
       const languageLabels = {local: c.local, en: c.english, de: c.german};
       for (const option of els.lang.options) option.textContent = languageLabels[option.value];
       options(els.theme,[c.dark,c.light,c.grayscale]);options(els.icons,[c.iconsNormal,c.iconsMore,c.iconsMax]);
-      els.fit.textContent=c.fit;els.info.textContent=c.info;
+      els.fit.textContent=c.fit;
       document.querySelector('[data-map-waypoint-button]')?.setAttribute('data-map-waypoint-label',c.waypoints);
       document.querySelectorAll('.cyber-select').forEach(node=>node.remove());document.querySelectorAll('select.cyber-native-select').forEach(node=>{node.dataset.enhanced='';node.classList.remove('cyber-native-select');});enhanceSelects();
     }
@@ -330,12 +329,6 @@ const VERSION = 'bothy-ui-v3-map';
       }));
     }
 
-    function info(){
-      const layers = Array.from(sourceLayers).sort().join(', ') || 'metadata not available';
-      const fieldInfo = window.BothyMapTools ? window.BothyMapTools.infoText() : 'preflight: unavailable';
-      show('<h2>Map info</h2><pre>viewer: ' + VERSION + '\nfile: ' + esc(file) + '\nzoom: ' + esc(header?.minZoom) + ' - ' + esc(header?.maxZoom) + '\nbounds: ' + esc([header?.minLon, header?.minLat, header?.maxLon, header?.maxLat].join(',')) + '\nlayers: ' + esc(layers) + '\n' + esc(fieldInfo) + '</pre>');
-    }
-
     function setLabelLanguage(language){
       els.lang.value = language;
       if (lang === language) return;
@@ -395,6 +388,5 @@ const VERSION = 'bothy-ui-v3-map';
     els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem('bothy.map.theme', theme); rebuildStyle(); });
     els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('bothy.map.icons', iconMode); rebuildStyle(); });
     els.fit.addEventListener('click', () => fit(true));
-    els.info.addEventListener('click', info);
 
     boot();

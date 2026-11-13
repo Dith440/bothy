@@ -29,9 +29,12 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/transfer/assets/transfer-packs-v1.css?v=940ca101b3" data-tpk-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final transfer-page" data-page="transfer" data-transfer-release="9b1-field-exchange-redesign-v1">
@@ -120,6 +123,10 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 14h5l2 3h2l2-3h5"/></svg>
     <span class="settings-nav-label-v5"><strong data-i18n="tabInbox">Inbox</strong><small data-polish-ui-en="Local exchange inbox" data-polish-ui-de="Gemeinsamer Dateieingang" data-polish-ui-source="Local exchange inbox">Inbox</small></span>
   </button>
+  <button type="button" data-tab="packs" aria-selected="false" id="transfer-tab-packs" aria-controls="transfer-panel-packs" data-case-side-item="1">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
+    <span class="settings-nav-label-v5"><strong data-polish-ui-en="Packs" data-polish-ui-de="Pakete" data-polish-ui-source="Packs">Packs</strong><small data-polish-ui-en="Guides and protocols" data-polish-ui-de="Anleitungen und Protokolle" data-polish-ui-source="Guides and protocols">Guides and protocols</small></span>
+  </button>
   <button type="button" data-tab="hotspot" aria-selected="false" id="transfer-tab-hotspot" aria-controls="transfer-panel-hotspot" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9.5a10 10 0 0 1 14 0"/><path d="M8 13a6 6 0 0 1 8 0"/><path d="M11 16.5a2 2 0 0 1 2 0"/><circle cx="12" cy="19" r="1"/></svg>
     <span class="settings-nav-label-v5"><strong data-i18n="tabHotspot">Hotspot</strong><small data-polish-ui-en="Direct phone connection" data-polish-ui-de="Telefon direkt verbinden" data-polish-ui-source="Direct phone connection">Direct phone connection</small></span>
@@ -207,6 +214,9 @@
         </div>
       </section>
 
+      <!-- BOTHY_PACK_MANAGER_V1: filled by transfer-packs-v1.js -->
+      <section class="transfer-panel cf-panel tpk-panel" data-cd-ui-panel data-panel="packs" hidden id="transfer-panel-packs" role="tabpanel" aria-labelledby="transfer-tab-packs"></section>
+
       <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="hotspot" hidden id="transfer-panel-hotspot" role="tabpanel" aria-labelledby="transfer-tab-hotspot">
         <div class="transfer-section-head transfer-hotspot-heading">
           <div>
@@ -245,7 +255,7 @@
               <div class="transfer-hotspot-actions">
                 <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn" id="hotspotConfigure" type="button" data-i18n="hotspotConfigure">Edit setup</button>
                 <button data-cd-ui-button data-cd-variant="danger" class="cf-btn danger" id="hotspotStop" type="button" data-i18n="hotspotStop" hidden>Stop hotspot</button>
-                <a data-cd-ui-button class="cf-btn" id="hotspotUnlock" href="/settings/" data-i18n="unlockSettings" hidden>Unlock Settings</a>
+                <button type="button" class="cf-btn" id="hotspotUnlock" data-i18n="unlockSettings" hidden>Unlock Settings</button>
               </div>
             </section>
 
@@ -341,11 +351,13 @@
   </div>
 </dialog>
 <div class="transfer-toast" id="transferToast" role="status" aria-live="polite" hidden></div>
-<script src="/transfer/assets/transfer-v8c.js?v=56b3ac508f" defer></script>
+<script src="/transfer/assets/transfer-v8c.js?v=511657affe" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
+<script src="/transfer/assets/transfer-packs-v1.js?v=e620750985" defer></script>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
 <script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 </body></html>

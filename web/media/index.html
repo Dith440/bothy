@@ -19,8 +19,8 @@
 <script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
 <link href="/assets/bothy-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
-<link href="/media/assets/media.css?v=a850df61a7" rel="stylesheet"/>
-<link href="/media/assets/media-performance-v2.css?v=d311e94444" rel="stylesheet"/>
+<link href="/media/assets/media.css?v=9318532061" rel="stylesheet"/>
+<link href="/media/assets/media-performance-v2.css?v=e2075b0d17" rel="stylesheet"/>
 <link href="/media/assets/media-reliability-v4b.css?v=6d6b295097" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
@@ -257,9 +257,11 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final media-page media-performance-v2" data-page="media">
@@ -346,18 +348,8 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 <section aria-label="Media controls" class="media-toolbar">
 <label class="media-search" for="mediaSearch">
 <span aria-hidden="true" class="media-search-icon">⌕</span>
-<input autocomplete="off" data-i18n-placeholder="search" id="mediaSearch" placeholder="Search the vault…" spellcheck="false" type="search"/>
-<kbd>/</kbd>
+<input autocomplete="off" data-i18n-placeholder="search" id="mediaSearch" placeholder="Search media…" spellcheck="false" type="search"/>
 </label>
-<div aria-label="Media categories" class="media-filters" id="mediaFilters" role="group">
-<button class="media-chip active" data-filter="all" data-i18n="all" type="button">All</button>
-<button class="media-chip" data-filter="movie" data-i18n="movies" type="button">Movies</button>
-<button class="media-chip" data-filter="series" data-i18n="series" type="button">Series</button>
-<button class="media-chip" data-filter="photo" data-i18n="photos" type="button">Photos</button>
-<button class="media-chip" data-filter="music" data-i18n="music" type="button">Music</button>
-<button class="media-chip" data-filter="recording" data-i18n="recordings" type="button">Recordings</button>
-<button class="media-chip" data-filter="favorite" type="button"><span aria-hidden="true">★</span><span data-i18n="favorites">Favorites</span></button>
-</div>
 <div aria-label="View" class="media-view-switch" role="group">
 <button aria-label="Grid view" class="active" id="gridView" title="Grid view" type="button">▦</button>
 <button aria-label="List view" id="listView" title="List view" type="button">☷</button>
@@ -380,6 +372,7 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 <button class="media-side-item" data-side-filter="photo" type="button" data-case-side-item="1"><span class="media-side-glyph"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 16 5-5 5 5 3-3 5 5"/></svg></span><span data-i18n="photos">Photos</span><strong id="sidePhotos">0</strong></button>
 <button class="media-side-item" data-side-filter="music" type="button" data-case-side-item="1"><span class="media-side-glyph"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="18" cy="16" rx="3" ry="3"/></svg></span><span data-i18n="music">Music</span><strong id="sideMusic">0</strong></button>
 <button class="media-side-item" data-side-filter="recording" type="button" data-case-side-item="1"><span class="media-side-glyph"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></span><span data-i18n="recordings">Recordings</span><strong id="sideRecordings">0</strong></button>
+<button class="media-side-item" data-side-filter="favorite" type="button" data-case-side-item="1"><span class="media-side-glyph"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 2.9a.6.6 0 0 1 1 0l2.6 5.3 5.8.8a.6.6 0 0 1 .3 1l-4.2 4.1 1 5.8a.6.6 0 0 1-.8.6L12 17.8l-5.2 2.7a.6.6 0 0 1-.8-.6l1-5.8-4.2-4.1a.6.6 0 0 1 .3-1l5.8-.8z"/></svg></span><span data-i18n="favorites">Favorites</span></button>
 </section>
 <section class="media-side-panel media-source-panel">
 <div aria-hidden="true" class="media-source-icon">◫</div>
@@ -468,15 +461,15 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 </section>
 </div>
 <div aria-live="polite" class="media-toast" id="mediaToast" role="status"></div>
-<script src="/assets/bothy-core/protected-api-v1.js?v=5496011efa" defer></script>
-<script src="/media/assets/media-v2.js?v=98c9a660f0" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
+<script src="/media/assets/media-v2.js?v=1e9ed2832e" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->
 
 <!-- /BOTHY_FIELD_SUITE_LITE_V2_SCRIPT --><script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script><script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script><script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 </body>
 </html>

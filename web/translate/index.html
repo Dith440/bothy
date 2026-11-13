@@ -48,10 +48,76 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<style>
+  html#case-root#case-root#case-root[data-cab-theme] body.translator-page #swapLanguages {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    position: relative;
+  }
+  html#case-root#case-root#case-root[data-cab-theme] body.translator-page #swapLanguages::before {
+    position: absolute;
+    inset: 0;
+    margin: auto !important;
+    transform: none !important;
+  }
+  @media (min-width: 901px) {
+    html#case-root#case-root#case-root[data-cab-theme] body.translator-page .tr-panes {
+      column-gap: 62px !important;
+    }
+  }
+</style>
+<style>
+  /* Offline language packs */
+  html[data-cab-theme] #packModal .tr-modal-backdrop {
+    background: var(--cab-scrim) !important;
+  }
+  html[data-cab-theme] #packModal .tr-pack-dialog {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 44px);
+    background: var(--cab-surface);
+    color: var(--cab-ink);
+    border-color: var(--cab-edge);
+    border-radius: var(--cab-r-card);
+  }
+  html[data-cab-theme] #packModal .tr-pack-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    background: var(--cab-sunken);
+    border-color: var(--cab-rule);
+    border-radius: var(--cab-r-ctl);
+  }
+  html[data-cab-theme] #packModal :is(.tr-pack-row strong, .tr-pack-meta, code) {
+    overflow-wrap: anywhere;
+  }
+  html[data-cab-theme] #packModal :is(.tr-dialog-intro, .tr-pack-meta, .tr-pack-direction, .tr-dialog-footer, code) {
+    color: var(--cab-muted);
+  }
+  html[data-cab-theme] #packModal .tr-pack-direction i {
+    background: var(--cab-faint);
+  }
+  html[data-cab-theme] #packModal :is(.tr-pack-direction.is-installed, .tr-command-card > span) {
+    color: var(--cab-accent-text);
+  }
+  html[data-cab-theme] #packModal .tr-pack-direction.is-installed i {
+    background: var(--cab-accent);
+  }
+  html[data-cab-theme] #packModal :is(.tr-offline-install, .tr-dialog-footer) {
+    border-color: var(--cab-rule);
+  }
+  #packModal .tr-dialog-footer { justify-content: flex-end; }
+  html[data-cab-theme] #packModal .tr-offline-install {
+    background: var(--cab-sunken);
+    border-style: solid;
+    border-radius: var(--cab-r-card);
+  }
+</style>
 </head>
 <body class="bothy-final translator-page" data-page="translate">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -255,35 +321,34 @@
 </header>
 <p class="tr-dialog-intro" data-ui="packDialogIntro">Free text uses small Argos-compatible translation packages. Install both directions for each language you need.</p>
 <div class="tr-command-cards">
-<button class="tr-command-card" data-copy-command="sudo bothy-translator-models install core" type="button">
-<span data-ui="corePack">CORE PACK</span><strong>DE · ES · FR ↔ EN</strong><code>sudo bothy-translator-models install core</code>
+<button class="tr-command-card" data-pack-group="core" type="button">
+<span data-ui="corePack">CORE PACK</span><strong>DE · ES · FR ↔ EN</strong><span data-polish-ui-en="Check download size" data-polish-ui-de="Downloadgröße prüfen">Check download size</span>
 </button>
-<button class="tr-command-card" data-copy-command="sudo bothy-translator-models install all" type="button">
-<span data-ui="allPacks">ALL LANGUAGES</span><strong data-ui="allDirections">20 English-hub directions</strong><code>sudo bothy-translator-models install all</code>
+<button class="tr-command-card" data-pack-group="all" type="button">
+<span data-ui="allPacks">ALL LANGUAGES</span><strong data-ui="allDirections">20 English-hub directions</strong><span data-polish-ui-en="Check download size" data-polish-ui-de="Downloadgröße prüfen">Check download size</span>
 </button>
+</div>
+<div class="tr-offline-install" style="display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px" id="packDownloadPanel" hidden>
+<span role="status" id="packDownloadStatus"></span>
+<button class="tr-button primary" id="packDownloadConfirm" type="button" hidden data-polish-ui-en="Download and install" data-polish-ui-de="Herunterladen und installieren">Download and install</button>
 </div>
 <div class="tr-pack-table" id="packTable"></div>
-<div class="tr-offline-install">
-<strong data-ui="offlineInstallTitle">Install a downloaded package</strong>
-<code>sudo bothy-translator-models install-file /path/model.argosmodel</code>
-<button class="tr-button tr-small-button" data-copy-command="sudo bothy-translator-models install-file /path/model.argosmodel" data-ui="copyCommand" type="button">Copy command</button>
-</div>
 <footer class="tr-dialog-footer">
-<span data-ui="commandHint">Tap any command card to copy it.</span>
+
 <button class="tr-button tr-button-primary" data-close-packs="" data-ui="done" type="button">Done</button>
 </footer>
 </section>
 </div>
 <div aria-live="polite" class="tr-toast" hidden="" id="toast" role="status"></div>
-<script src="/assets/bothy-core/protected-api-v1.js?v=5496011efa" defer></script>
-<script src="assets/translator.js?v=ce47bd92ca" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
+<script src="assets/translator.js?v=83821c3286" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->
 
 <!-- /BOTHY_FIELD_SUITE_LITE_V2_SCRIPT --><script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script><script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script><script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 </body>
 </html>

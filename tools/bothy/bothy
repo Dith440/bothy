@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """The bothy command: check and manage an installed Bothy.
 
+    bothy menu        open the interactive device menu
     bothy version     installed release
     bothy status      services and timers at a glance
     bothy doctor      checks the whole install and says what's wrong, in plain words
     bothy hw          the hardware Bothy found and what it uses (read-only)
+    bothy apps        which apps are on and off; sudo bothy apps off|on APP... switches them
     bothy rollback    switches back to the previous release (needs sudo)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
@@ -19,6 +21,8 @@ import sys
 sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../services/common"))
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
+import bothy_apps  # noqa: E402  (apps that can be switched off)
+import bothy_cli  # noqa: E402
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_hardware  # noqa: E402
 
@@ -178,6 +182,15 @@ class Doctor:
                 self.report(FAIL, f"{path} is readable by everyone; it should not be.")
         if unchecked:
             self.report(WARN, f"{', '.join(unchecked)}: only root can check these. Run: sudo bothy doctor")
+        apps_off = bothy_apps.off()
+        if apps_off:
+            self.report(OK, "switched off: " + ", ".join(bothy_apps.APPS[a][0] for a in apps_off) + " (bothy apps)")
+        for word in bothy_apps.unknown():
+            self.report(WARN, f"BOTHY_APPS_OFF names \"{word}\", which isn't an app (bothy apps lists them)")
+        if not os.path.isfile(bothy_apps.PAGE_DATA):
+            self.report(FAIL, f"{bothy_apps.PAGE_DATA} is missing, so pages can't tell which apps are off. "
+                              "Run: sudo bothy apps")
+        off_units = {u for a in apps_off for u in bothy_apps.APPS[a][2]}
         self.section("Content")
         content = bothy_conf.CONTENT
         if os.path.isdir(content):
@@ -197,6 +210,8 @@ class Doctor:
             pass
         for name, hardware in units():
             if hardware == "iqs550" and "dtoverlay=iqs550" not in overlays:
+                continue
+            if name in off_units:  # its app is switched off, so it's meant to be stopped
                 continue
             active, enabled, condition = unit_state(name)
             if enabled != "enabled":
@@ -237,7 +252,9 @@ class Doctor:
             self.report(WARN, "I²C bus off; a UPS board needs it (sudo raspi-config nonint do_i2c 0)")
         radios = [d for d in os.listdir("/dev") if d.startswith(("ttyACM", "ttyUSB"))]
         mesh = bothy_hardware.mesh_setting()
-        if mesh["problem"]:
+        if "mesh" in apps_off:
+            pass
+        elif mesh["problem"]:
             self.report(WARN, mesh["problem"])
         if mesh["kind"] == "tcp":
             self.report(OK, f"Meshtastic radio over the network at {mesh['label']} (bothy hw; the Mesh page shows if it answers)")
@@ -245,7 +262,7 @@ class Doctor:
             self.report(OK, f"Meshtastic radio: {mesh['kind']} (BOTHY_MESH)")
         else:
             self.report(OK if radios else WARN, "Meshtastic radio " + (f"on /dev/{radios[0]}" if radios else "not connected"))
-        if not shutil.which("ollama"):
+        if "ask" not in apps_off and not shutil.which("ollama"):
             self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
         return self.summary()
 
@@ -312,15 +329,145 @@ def cmd_rollback(_):
     return 0
 
 
+def cmd_apps(args):
+    """bothy apps [off|on APP...]: list the apps, or switch some off or on (needs sudo)."""
+    color = bothy_cli.color_enabled()
+    current = bothy_apps.off()
+    if not args:
+        width = max(len(v[0]) for v in bothy_apps.APPS.values())
+        for app, (name, _, units_) in bothy_apps.APPS.items():
+            state_ = bothy_cli.style("off", "33", color) if app in current else bothy_cli.style("on ", "32", color)
+            note = "only hidden" if not units_ else ", ".join(u for u in units_ if bothy_apps.installed(u)) or "-"
+            print(f"  {state_}  {name:<{width}}  {app:<11} {note}")
+        print()
+        print("Switch apps with: sudo bothy apps off ask translate   (and: sudo bothy apps on ask)")
+        if os.geteuid() == 0:  # keep the pages' copy in step with the setting
+            bothy_apps.write_page_data(current)
+        return 0
+    verb, names = args[0], [a.lower() for a in args[1:]]
+    if verb not in ("on", "off") or not names:
+        print("Use: sudo bothy apps off APP...  or  sudo bothy apps on APP...  (bothy apps lists them)", file=sys.stderr)
+        return 2
+    wrong = [a for a in names if a not in bothy_apps.APPS]
+    if wrong:
+        print(f"Not an app: {', '.join(wrong)}. These are: {' '.join(bothy_apps.APPS)}", file=sys.stderr)
+        return 2
+    if os.geteuid() != 0:
+        print(f"Run with sudo: sudo bothy apps {verb} {' '.join(names)}", file=sys.stderr)
+        return 1
+    wanted = set(current) | set(names) if verb == "off" else set(current) - set(names)
+    bothy_apps.save(wanted)
+    bothy_apps.write_page_data(wanted)
+    enabled = {name for name, _ in units()}
+    failed = 0
+    for unit, action, ok, message in bothy_apps.apply(wanted, enabled):
+        if not ok:
+            failed += 1
+            print(f"  {unit}: couldn't be {action}: {message}", file=sys.stderr)
+    names_ = ", ".join(bothy_apps.APPS[a][0] for a in names)
+    print(f"{names_} {'switched off' if verb == 'off' else 'switched on'}. Pages show it after a reload.")
+    return 1 if failed else 0
+
+
+def cmd_content(args):
+    import argparse
+    import bothy_content
+
+    parser = argparse.ArgumentParser(prog="bothy")
+    bothy_content.add_parser(parser.add_subparsers(dest="cmd", required=True))
+    return bothy_content.run(parser.parse_args(["content", *args]))
+
+
+def menu_choice(title, labels, exit_label):
+    color = bothy_cli.color_enabled()
+    print(f"\n  {bothy_cli.style(title, '1', color)}")
+    choices = {}
+    for index, label in enumerate(labels):
+        number = str(index + 1)
+        choices[number] = index
+        print(f"  {bothy_cli.style(number.rjust(2), '36', color)}  {label}")
+    print(f"  {bothy_cli.style(' 0', '36', color)}  {exit_label}")
+    while True:
+        choice = input("\n  Select a number > ").strip()
+        if choice == "0":
+            return None
+        if choice in choices:
+            return choices[choice]
+        print("  Choose one of the listed numbers.")
+
+
+def run_menu(title, actions, exit_label):
+    labels = [label for label, _ in actions]
+    while True:
+        choice = menu_choice(title, labels, exit_label)
+        if choice is None:
+            return
+        try:
+            actions[choice][1]()
+        except OSError as exc:
+            print(f"  Could not run this action. {exc}", file=sys.stderr)
+
+
+def choose_service():
+    names = sorted({name for name, _ in units() if name.startswith("bothy-") and name.endswith(".service")})
+    if not names:
+        print("  No Bothy services found in the active release.")
+        return None
+    choice = menu_choice("Select a service", names, "Back")
+    return names[choice] if choice is not None else None
+
+
+def menu_restart():
+    name = choose_service()
+    if name is None:
+        return
+    answer = input(f"  Restart {name}? This also starts it if stopped. [y/N] ").strip().lower()
+    if answer not in ("y", "yes"):
+        print("  Restart cancelled.")
+        return
+    command = ["systemctl", "restart", "--", name]
+    if os.geteuid() != 0:
+        command.insert(0, "sudo")
+    result = subprocess.run(command, check=False)
+    if result.returncode == 0:
+        print(f"  Restart command completed for {name}.")
+    else:
+        print(f"  Restart failed for {name} (exit {result.returncode}).")
+
+
+def menu_logs():
+    name = choose_service()
+    if name is not None:
+        subprocess.run(["journalctl", "--no-pager", "--lines=30", "--unit", name], check=False)
+
+
+def cmd_menu(args):
+    if args:
+        print("Usage: bothy menu")
+        return 0 if args in (["-h"], ["--help"]) else 2
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        print("Open bothy menu in an interactive terminal.", file=sys.stderr)
+        return 1
+
+    def services():
+        run_menu("Services", (("View service status", lambda: cmd_status([])),
+                              ("Restart a service", menu_restart),
+                              ("Read recent service logs", menu_logs)), "Back")
+
+    bothy_cli.banner("Device menu", version() or "No active release")
+    try:
+        run_menu("Device menu", (("Services", services),
+                                 ("Run diagnostics", lambda: Doctor().run()),
+                                 ("View hardware", lambda: cmd_hw([])),
+                                 ("Check content", lambda: cmd_content(["status"]))), "Quit")
+    except (EOFError, KeyboardInterrupt):
+        print()
+    return 0
+
+
 def main():
-    commands = {"version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
-                "hw": cmd_hw, "rollback": cmd_rollback}
-    if len(sys.argv) > 1 and sys.argv[1] == "content":
-        import argparse
-        import bothy_content
-        parser = argparse.ArgumentParser(prog="bothy")
-        bothy_content.add_parser(parser.add_subparsers(dest="cmd", required=True))
-        return bothy_content.run(parser.parse_args())
+    commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
+                "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2

@@ -123,7 +123,7 @@
       noSourcesTitle:'No sources yet',noSourcesAllCopy:'Sources appear here once guides cite them.',noSourcesCopy:'Sources appear here once guides on this shelf cite them.',
       filterSearch:'Search',filterCategory:'Category',filterLanguage:'Language',allCategories:'All categories',allLanguages:'All languages',allSections:'All sections',
       name:'Name',type:'Type',status:'Status',empty:'Empty',preparedFolder:'Prepared folder',sourceFolderNote:'The persistent PDF folder is ready for future documents.',
-      guidePageTitle:'All practical guides',guidePageLead:'Every guide on this Bothy: written here, or brought in from the community collection.',
+      uploadPackZip:'Upload pack ZIP',guidePageTitle:'All practical guides',guidePageLead:'Every guide on this Bothy: written here, or brought in from the community collection.',
       lexiconPageTitle:'Lexicon',lexiconPageLead:'Terms and what they mean, from every shelf.',
       sourcePageTitle:'Source library',sourcePageLead:'The books, documents and websites the guides cite. Their PDFs come with the guide packs.',
       entries:'entries',noEntries:'0 entries',
@@ -170,7 +170,7 @@
       noSourcesTitle:'Noch keine Quellen',noSourcesAllCopy:'Quellen erscheinen hier, sobald Anleitungen sie zitieren.',noSourcesCopy:'Quellen erscheinen hier, sobald Anleitungen in diesem Regal sie zitieren.',
       filterSearch:'Suchen',filterCategory:'Kategorie',filterLanguage:'Sprache',allCategories:'Alle Kategorien',allLanguages:'Alle Sprachen',allSections:'Alle Bereiche',
       name:'Name',type:'Typ',status:'Status',empty:'Leer',preparedFolder:'Vorbereiteter Ordner',sourceFolderNote:'Der dauerhafte PDF-Ordner ist für spätere Dokumente bereit.',
-      guidePageTitle:'Alle praktischen Anleitungen',guidePageLead:'Alle Anleitungen auf diesem Bothy: hier geschrieben oder aus der Community-Sammlung geholt.',
+      uploadPackZip:'Paket-ZIP hochladen',guidePageTitle:'Alle praktischen Anleitungen',guidePageLead:'Alle Anleitungen auf diesem Bothy: hier geschrieben oder aus der Community-Sammlung geholt.',
       lexiconPageTitle:'Lexikon',lexiconPageLead:'Begriffe und was sie bedeuten, aus allen Regalen.',
       sourcePageTitle:'Quellenbibliothek',sourcePageLead:'Die Bücher, Dokumente und Webseiten, auf die sich die Anleitungen stützen. Ihre PDFs kommen mit den Anleitungspaketen.',
       entries:'Einträge',noEntries:'0 Einträge',
@@ -832,7 +832,7 @@
 
   function renderGuides(){
     setContext(tr('allGuides'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('allGuides'));
-    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><p>${escapeHtml(tr('guidePageLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(allGuides.length,'guides'))}</span></header>${allGuides.length?`<div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
+    content.innerHTML=`${globalHead('guides',tr('guidePageTitle'),tr('guidePageLead'))}<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('allGuides'))}</h3><span class="kh-count">${escapeHtml(countOf(allGuides.length,'guides'))}</span><p>${escapeHtml(tr('guidePageLead'))}</p></div><div class="kh-guide-import"><button class="cf-btn" type="button" data-cd-icon="upload" data-upload-knowledge-pack>${escapeHtml(tr('uploadPackZip'))}</button></div></header>${allGuides.length?`<div class="kh-guide-grid">${allGuides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section>`;
   }
 
   function renderLexicons(){
@@ -863,20 +863,17 @@
     const section=sectionOf(currentRoute.categoryId,currentRoute.sectionId);
     const entry=contentFor(category.id);
     const secEntry=entry?.sections?.[section.id];
+    const description=label(secEntry?.description);
     const guides=guidesFor(category.id,section.id);
     const refs=referencesFor(category.id,section.id);
     setContext(label(section.title),[{label:tr('breadcrumbHome'),route:'#/dashboard'},{label:label(group.title),route:`#/group/${group.id}`},{label:label(category.title),route:`#/category/${category.id}/overview`}]);
     setTitle(label(section.title));
-    if(!entry||!secEntry){
-      content.innerHTML=`${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2></div></div><div class="kh-page-stats">${pageStat('0',tr('guides'))}${pageStat('0',tr('categoryReference'))}${pageStat('0',tr('sources'))}</div></section><div class="kh-section-page-grid"><section class="kh-page-panel" style="margin-top:0">${emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}</section><aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr('contentStatusCopy'))}</p></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(tr('sourceCoverageCopy'))}</p></section></aside></div>`;
-      return;
-    }
     const refsMarkup=refs.length?`<div class="kh-reference-stack" style="margin-top:10px">${refs.map(renderReferenceBlock).join('')}</div>`:'';
-    const sourceList=categorySourceList(category.id);
+    const sourceList=(secEntry||guides.length||refs.length)?categorySourceList(category.id):[];
     content.innerHTML=`
-      ${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2><p>${escapeHtml(label(secEntry.description))}</p></div></div><div class="kh-page-stats">${pageStat(String(guides.length),tr('guides'))}${pageStat(String(refs.length),tr('references'))}${pageStat(String(sourceList.length),tr('sources'))}</div></section>
+      ${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2>${description?`<p>${escapeHtml(description)}</p>`:''}</div></div><div class="kh-page-stats">${pageStat(String(guides.length),tr('guides'))}${pageStat(String(refs.length),tr('references'))}${pageStat(String(sourceList.length),tr('sources'))}</div></section>
       <div class="kh-section-page-grid">
-        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3><p>${escapeHtml(label(secEntry.description))}</p></div></header>${guides.length?`<div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
+        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3>${description?`<p>${escapeHtml(description)}</p>`:''}</div></header>${guides.length?`<div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
         <aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr(guides.length?'categoryReadyCopy':'contentStatusCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('guideCount'))}</span><strong>${guides.length}</strong></div><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>${refs.length}</strong></div></div></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(label(sourceList[0]?.limits||'')||(sourceList.length?'':tr('sourceCoverageCopy')))}</p></section></aside>
       </div>`;
   }
@@ -1169,7 +1166,7 @@
 
   function setTextSize(large,notify=false){
     document.documentElement.dataset.khText=large?'large':'default';
-    textSize.setAttribute('aria-pressed',String(large));
+    if(textSize)textSize.setAttribute('aria-pressed',String(large));
     writeJson('knowledgeHub.largeText',large);
     if(notify)showToast(large?tr('largerTextOn'):tr('largerTextOff'));
   }
@@ -1264,18 +1261,25 @@
   });
   search.addEventListener('input',runSearch);
   homeButton.addEventListener('click',()=>go({type:'dashboard'}));
-  textSize.addEventListener('click',()=>setTextSize(textSize.getAttribute('aria-pressed')!=='true',true));
+  if(textSize)textSize.addEventListener('click',()=>setTextSize(textSize.getAttribute('aria-pressed')!=='true',true));
   window.addEventListener('hashchange',render);
   window.addEventListener('bothyLanguageChanged',event=>{currentLang=event.detail?.lang==='de'?'de':'en';render();runSearch();});
 
   // BOTHY_KNOWLEDGE_RELOAD_IN_PLACE_V1: edit mode asks for the freshly built content after a change and the page is
   // drawn again where it was, instead of reloading the whole page. Shelves and sections that are gone need a reload.
+  // fetchContent and applyContent split it in two, so edit mode can fetch what else it needs first and then draw
+  // the page and its edit controls in the same frame.
   window.BothyKnowledgeHub={
     async reloadContent(){
+      this.applyContent(await this.fetchContent());
+    },
+    async fetchContent(){
       const response=await fetch('/knowledge/data/content.js',{cache:'no-store'});
       if(!response.ok)throw new Error(`HTTP ${response.status}`);
       const text=await response.text();
-      const fresh=JSON.parse(text.slice(text.indexOf('=')+1).trim().replace(/;\s*$/,''));
+      return JSON.parse(text.slice(text.indexOf('=')+1).trim().replace(/;\s*$/,''));
+    },
+    applyContent(fresh){
       window.KNOWLEDGE_HUB_CONTENT=fresh;
       published=fresh;
       addPackStructure();
@@ -1286,7 +1290,9 @@
     }
   };
 
-  setTextSize(Boolean(readJson('knowledgeHub.largeText',false)),false);
+  // The Larger text switch is gone (text size is set for every page in Settings > Appearance); a page that
+  // was left enlarged returns to the normal size.
+  setTextSize(false,false);
   if(!location.hash)history.replaceState(null,'','#/dashboard');
   render();
   finishBoot();

@@ -8,10 +8,11 @@ set -Eeuo pipefail
 YES=0
 UPDATE=1
 DRY=0
+ESTIMATE=0
 
 usage() {
   cat <<'USAGE'
-Usage: sudo bothy-gaming-install-emulators [--yes] [--no-update] [--dry-run]
+Usage: sudo bothy-gaming-install-emulators [--yes] [--no-update] [--dry-run | --estimate]
 
 Installs available native emulator packages for the Bothy Gaming Hub.
 The helper skips packages that are listed in APT metadata but have no
@@ -25,6 +26,7 @@ while [ "$#" -gt 0 ]; do
     --yes|-y) YES=1 ;;
     --no-update) UPDATE=0 ;;
     --dry-run) DRY=1 ;;
+    --estimate) ESTIMATE=1 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -124,6 +126,109 @@ fi
 echo
 echo "Games and BIOS files are not included. Use dumps you are legally entitled to use."
 
+official_cores() {
+  python3 - "$1" <<'PY'
+import os
+import platform
+import shutil
+import struct
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+from gaming_common import SYSTEMS, core_paths
+
+arch = platform.machine().lower()
+machine = {"x86_64": 62, "aarch64": 183}.get(arch)
+mode = sys.argv[1]
+if machine is None:
+    print("0 0" if mode == "estimate" else f"Additional Libretro builds are unavailable for {arch}.")
+    sys.exit(0)
+
+source = f"https://buildbot.libretro.com/nightly/linux/{arch}/latest/"
+destination = Path("/usr/local/lib/libretro")
+limit = 64 * 1024 * 1024
+targets = {"megadrive": "genesis_plus_gx", "psx": "pcsx_rearmed", "ps2": "play"}
+installed = core_paths()
+total = count = 0
+failed = []
+
+for system, core in targets.items():
+    if any(name in installed for name in SYSTEMS[system]["core_candidates"]):
+        continue
+    filename = f"{core}_libretro.so"
+    url = source + filename + ".zip"
+    try:
+        request = urllib.request.Request(url, method="HEAD" if mode == "estimate" else "GET")
+        with urllib.request.urlopen(request, timeout=30) as response:
+            if response.url != url:
+                raise ValueError("Unexpected archive redirect")
+            size = int(response.headers.get("Content-Length") or 0)
+            if mode == "estimate":
+                if not 0 < size <= limit:
+                    raise ValueError("Archive size unavailable or exceeds the download limit")
+                total += size
+                count += 1
+                continue
+            with tempfile.TemporaryFile() as archive_file:
+                remaining = limit
+                while chunk := response.read(min(remaining + 1, 1024 * 1024)):
+                    remaining -= len(chunk)
+                    if remaining < 0:
+                        raise ValueError("Archive exceeds the download limit")
+                    archive_file.write(chunk)
+                with zipfile.ZipFile(archive_file) as archive:
+                    member = archive.getinfo(filename)
+                    if member.file_size > limit:
+                        raise ValueError("Extracted core exceeds the size limit")
+                    destination.mkdir(parents=True, exist_ok=True)
+                    with archive.open(member) as binary, tempfile.NamedTemporaryFile(dir=destination) as staged:
+                        header = binary.read(20)
+                        if (len(header) != 20 or header[:6] != b"\x7fELF\x02\x01"
+                                or struct.unpack_from("<HH", header, 16) != (3, machine)):
+                            raise ValueError("Archive does not contain a compatible shared library")
+                        staged.write(header)
+                        shutil.copyfileobj(binary, staged)
+                        staged.flush()
+                        os.fchmod(staged.fileno(), 0o644)
+                        try:
+                            os.link(staged.name, destination / filename)
+                        except FileExistsError:
+                            print(f"Already installed: {filename}")
+                        else:
+                            print(f"Installed {filename} from the official Libretro build server.")
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            print(f"No official {arch} build available for {core}.", file=sys.stderr)
+        else:
+            failed.append(f"{core}: {error}")
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+        failed.append(f"{core}: {error}")
+if failed:
+    print("\n".join(failed), file=sys.stderr)
+    sys.exit(1)
+if mode == "estimate":
+    print(total, count)
+PY
+}
+
+
+if [ "$ESTIMATE" -eq 1 ]; then
+  bytes=0
+  if [ "${#installable[@]}" -gt 0 ]; then
+    uris="$(apt-get --print-uris --download-only --no-remove install -y --no-install-recommends "${installable[@]}")"
+    bytes="$(awk '$1 ~ /^\047/ && $3 ~ /^[0-9]+$/ { total += $3 } END { printf "%.0f", total }' <<< "$uris")"
+  fi
+  core_estimate="$(official_cores estimate)"
+  read -r core_bytes core_count <<< "$core_estimate"
+  printf 'BOTHY_EMULATOR_ESTIMATE %s %s\n' "$((bytes + core_bytes))" "$((${#installable[@]} + core_count))"
+  exit 0
+fi
+
 if [ "$DRY" -eq 1 ]; then
   echo "Dry run complete; nothing was installed."
   exit 0
@@ -146,13 +251,13 @@ else
   # one transaction first. In the unlikely event repository metadata changes
   # between the checks and installation, retry packages individually so one
   # optional package cannot block all working emulators.
-  if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${installable[@]}"; then
+  if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove --no-install-recommends "${installable[@]}"; then
     echo
     echo "The combined APT transaction failed. Retrying packages individually..." >&2
     failed=()
     installed_now=()
     for pkg in "${installable[@]}"; do
-      if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$pkg"; then
+      if DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove --no-install-recommends "$pkg"; then
         installed_now+=("$pkg")
       else
         failed+=("$pkg")
@@ -178,6 +283,9 @@ if [ "${#frontends[@]}" -eq 0 ]; then
   exit 1
 fi
 
+core_result=0
+official_cores install || core_result=$?
+
 # Ensure the Gaming Hub user can access ordinary controllers and graphics devices.
 for group in input render video audio; do
   if getent group "$group" >/dev/null 2>&1; then
@@ -195,3 +303,5 @@ Packages without a valid candidate were skipped and did not block the installati
 Reboot once if controller or graphics group membership was changed.
 Open Apps -> Gaming -> Setup to review the detected cores and controller.
 DONE
+
+exit "$core_result"

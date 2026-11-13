@@ -12,7 +12,8 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: 0 9px 25px rgba(0,0,0,.22);
-  contain: paint;
+  /* layout, not paint: paint containment clipped the search field's focus ring at the toolbar edge. */
+  contain: layout;
 }
 
 .media-page.media-performance-v2 .media-hero {

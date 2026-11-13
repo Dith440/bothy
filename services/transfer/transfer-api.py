@@ -224,6 +224,9 @@ def list_items(base: Path) -> list[dict[str, Any]]:
         content = directory / "content"
         if not isinstance(meta, dict) or not content.is_file():
             continue
+        # Keep export downloads at their existing URLs and show deleted exports in Files Trash.
+        if base == INBOX_ROOT and (meta.get("purpose") == "pack-export" or meta.get("client") == "Knowledge editor"):
+            continue
         row = dict(meta)
         row["size"] = content.stat().st_size
         rows.append(row)

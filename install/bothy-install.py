@@ -32,6 +32,9 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "services/common"))
+import bothy_cli  # noqa: E402
+
 PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
 SYSTEM_USERS = ("bothy-settings", "bothy-vault")
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
@@ -55,6 +58,12 @@ class Installer:
         self.version = open(os.path.join(REPO, "VERSION")).read().strip()
         self.notes = []
         self.pin = None  # chosen Settings PIN; None means generate one
+        self.pretty = not args.plain and bothy_cli.color_enabled() and shutil.get_terminal_size().columns >= 52
+        if self.pretty:
+            try:
+                "─━◆✓".encode(sys.stdout.encoding or "ascii")
+            except UnicodeEncodeError:
+                self.pretty = False
 
     # Paths and commands --------------------------------------------------------------------------------
 
@@ -68,8 +77,39 @@ class Installer:
             return subprocess.CompletedProcess(cmd, 0, "", "")
         return subprocess.run(cmd, check=check, text=True, **kw)
 
-    def step(self, title):
-        print(f"\n== {title}")
+    def style(self, text, code):
+        return bothy_cli.style(text, code, self.pretty)
+
+    def banner(self):
+        mode = "First install"
+        if self.test:
+            mode = "Test install"
+        elif os.path.islink(self.path("/opt/bothy/current")):
+            mode = "Update"
+        bothy_cli.banner("Installer", f"{self.version}  /  {mode}", plain=self.args.plain)
+
+    def step(self, number, total, title):
+        label = f"[{number:02}/{total:02}]"
+        if self.pretty:
+            progress = self.style("━" * (number - 1) + "◆", "36") + "─" * (total - number)
+            print(f"\n  {self.style(label, '36')}  {progress}  {self.style(title, '1')}", flush=True)
+        else:
+            print(f"\n== {label} {title}", flush=True)
+
+    def finish(self):
+        message = (f"Test install complete in {self.root}" if self.test
+                   else f"Bothy {self.version} is installed.")
+        if self.pretty:
+            print("\n" + self.style("  " + "─" * 46, "36"))
+            print(f"  {self.style('✓', '1;32')}  {self.style(message, '1')}")
+        else:
+            print(f"\n{message}")
+        for note in self.notes:
+            print(f"  {self.style('Note', '1;33')}  {note}")
+        if not self.test:
+            if not self.args.no_kiosk:
+                print("  Restart the device to start the kiosk.")
+            print(f"  Open the device menu with {self.style('bothy menu', '1')}.")
 
     def chown(self, p, owner):
         if self.test:
@@ -80,7 +120,6 @@ class Installer:
     # Steps ---------------------------------------------------------------------------------------------
 
     def preflight(self):
-        self.step("Checking the system")
         if not self.test and os.geteuid() != 0:
             sys.exit("Run the installer with sudo.")
         release = {}
@@ -107,9 +146,7 @@ class Installer:
         for line in open("/proc/meminfo"):
             if line.startswith("MemTotal:"):
                 mem_kb = int(line.split()[1])
-        if mem_kb and mem_kb < 3_500_000:
-            self.notes.append(f"{mem_kb // 1024} MB of memory: Ask AI and Translate will be slow; "
-                              "you can turn them off in Settings.")
+        self.mem_kb = mem_kb
 
     def warn_or_stop(self, msg):
         if self.args.force:
@@ -118,7 +155,6 @@ class Installer:
             sys.exit(msg + " Use --force to install anyway.")
 
     def settings(self):
-        self.step("Settings")
         conf = self.path("/etc/bothy/bothy.conf")
         if not os.path.exists(conf):
             user = self.args.user or os.environ.get("SUDO_USER") or ""
@@ -127,6 +163,12 @@ class Installer:
             text = open(os.path.join(REPO, "services/common/config/bothy.conf")).read()
             text = re.sub(r"^BOTHY_USER=.*$", f"BOTHY_USER={user}", text, flags=re.M)
             text = re.sub(r"^BOTHY_CONTENT=.*$", f"BOTHY_CONTENT={self.args.content}", text, flags=re.M)
+            import bothy_apps
+            if 0 < getattr(self, "mem_kb", 0) < bothy_apps.LOW_MEMORY_KB:
+                # Ask AI and Translate need about 2.3 GB between them: on a 2 GB Pi they start switched off.
+                text = bothy_apps.conf_text_with(text, bothy_apps.LOW_MEMORY_OFF)
+                self.notes.append(f"{self.mem_kb // 1024} MB of memory, so Ask AI and Translate start switched off. "
+                                  "To use them anyway: sudo bothy apps on ask translate")
             os.makedirs(os.path.dirname(conf), exist_ok=True)
             with open(conf, "w") as fh:
                 fh.write(text)
@@ -135,7 +177,6 @@ class Installer:
         else:
             print(f"  keeping {conf}")
         os.environ["BOTHY_CONF"] = conf
-        sys.path.insert(0, os.path.join(REPO, "services/common"))
         import bothy_conf
         self.user, self.content = bothy_conf.USER, bothy_conf.CONTENT
         self.home = bothy_conf.HOME
@@ -149,8 +190,8 @@ class Installer:
         if os.path.exists(self.path("/etc/bothy-settings/security.json")):
             if self.args.pin_file:
                 self.notes.append("--pin-file was ignored: this device already has a Settings PIN (change it in Settings).")
+            print("  keeping the existing Settings PIN")
             return
-        self.step("Settings PIN")
         if self.args.pin_file:
             try:
                 with open(self.args.pin_file, encoding="utf-8") as fh:
@@ -164,7 +205,10 @@ class Installer:
             if os.stat(self.args.pin_file).st_mode & 0o077:
                 self.notes.append(f"{self.args.pin_file} can be read by other users; delete it now that the PIN is set.")
             return
-        if self.args.generate_pin or self.test or not sys.stdin.isatty():  # never wait for an answer in tests
+        if self.test:
+            print("  skipped for test install")
+            return
+        if self.args.generate_pin or not sys.stdin.isatty():
             print("  a random PIN will be generated and shown at the end")
             return
         print("  The PIN unlocks Settings and the Knowledge editor from other devices; the Bothy screen itself\n"
@@ -175,8 +219,6 @@ class Installer:
                 again = getpass.getpass("  Repeat it: ").strip() if PIN_RULE.match(first) else ""
             except EOFError:  # no more input: generate one
                 first = ""
-            except KeyboardInterrupt:
-                sys.exit("\nInstallation cancelled. Run the installer again to continue.")
             if not first:
                 print("  a random PIN will be generated and shown at the end")
                 return
@@ -191,7 +233,6 @@ class Installer:
             return
 
     def packages(self):
-        self.step("Packages")
         if self.args.no_packages or self.test:
             print("  skipped")
             return
@@ -213,7 +254,6 @@ class Installer:
                  env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
 
     def users(self):
-        self.step("Users")
         for name in SYSTEM_USERS:
             if self.test:
                 print(f"  [test] skip: system user {name}")
@@ -244,7 +284,6 @@ class Installer:
                 self.run("usermod", "-a", "-G", group, self.user)
 
     def release(self):
-        self.step(f"Release {self.version}")
         self.rows = []
         for line in open(os.path.join(REPO, "install/files.tsv")):
             if line.startswith("#") or not line.strip():
@@ -306,7 +345,6 @@ class Installer:
         return install_path.startswith("/etc/") and not install_path.startswith(("/etc/systemd/", "/etc/nginx/"))
 
     def place(self):
-        self.step("Files")
         state = self.load_state()
         linked, copied, kept, displaced = 0, 0, 0, 0
         placed = []
@@ -369,7 +407,6 @@ class Installer:
         created.append(path)
 
     def make_secrets(self):
-        self.step("Secrets for this device")
         created = []
         settings_dir = self.path("/etc/bothy-settings")
         os.makedirs(settings_dir, exist_ok=True)
@@ -422,7 +459,6 @@ class Installer:
         print("  created: " + (", ".join(created) if created else "nothing, all present"))
 
     def state_dirs(self):
-        self.step("State folders")
         count = 0
         for line in open(os.path.join(REPO, "install/dirs.txt")):
             parts = line.split("#", 1)[0].split()
@@ -437,7 +473,6 @@ class Installer:
         print(f"  {count} folders")
 
     def content_dirs(self):
-        self.step("Content folders")
         for sub in CONTENT_DIRS:
             p = self.path(os.path.join(self.content, sub))
             os.makedirs(p, exist_ok=True)
@@ -448,18 +483,26 @@ class Installer:
         print(f"  {len(CONTENT_DIRS)} folders under {self.content}")
 
     def venvs(self):
-        self.step("Python environments")
         if self.args.no_packages or self.test:
             print("  skipped")
             return
         for venv, requirements in VENVS:
             if not os.path.exists(os.path.join(venv, "bin/python")):
                 self.run("python3", "-m", "venv", venv)
-            self.run(os.path.join(venv, "bin/pip"), "install", "--quiet", "-r", os.path.join(REPO, requirements))
+            print(f"  Installing {os.path.basename(requirements)}...", flush=True)
+            try:
+                self.run(os.path.join(venv, "bin/pip"), "install", "--quiet", "-r", os.path.join(REPO, requirements),
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            except subprocess.CalledProcessError as exc:
+                if exc.stdout:
+                    print(exc.stdout.rstrip(), file=sys.stderr)
+                raise
 
     def services(self):
-        self.step("Services")
-        enable = []
+        import bothy_apps
+        apps_off = bothy_apps.off(self.path("/etc/bothy/bothy.conf"))
+        off_units = {u for a in apps_off for u in bothy_apps.APPS[a][2]}
+        enable, disable = [], []
         overlays = ""
         try:
             overlays = open("/boot/firmware/config.txt").read()
@@ -471,7 +514,7 @@ class Installer:
                 continue
             if len(parts) > 1 and parts[1] == "iqs550" and "dtoverlay=iqs550" not in overlays:
                 continue
-            enable.append(parts[0])
+            (disable if parts[0] in off_units else enable).append(parts[0])
         nginx_site = self.path("/etc/nginx/sites-enabled/bothy-main.conf")
         if not os.path.lexists(nginx_site):
             os.makedirs(os.path.dirname(nginx_site), exist_ok=True)
@@ -493,6 +536,11 @@ class Installer:
         self.own_home_dirs()
         self.run("systemctl", "daemon-reload")
         self.run("systemctl", "enable", *enable)
+        if disable:  # apps switched off in bothy.conf (bothy apps) keep their services off
+            for unit in disable:
+                bothy_apps.unboot(unit, self.root)  # not `systemctl disable`: it deletes linked unit files
+            self.run("systemctl", "stop", *disable, check=False)
+        bothy_apps.write_page_data(apps_off, self.path(bothy_apps.PAGE_DATA))
         # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
         if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)
@@ -503,7 +551,7 @@ class Installer:
         self.run("systemctl", "reload-or-restart", "nginx")
         self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket", ".path"))], check=False)
         self.run("systemctl", "restart", *[u for u in enable if u.endswith(".service")], check=False)
-        print(f"  {len(enable)} units enabled")
+        print(f"  {len(enable)} units enabled" + (f"; switched off: {' '.join(apps_off)}" if apps_off else ""))
 
     def own_home_dirs(self):
         """Folders the installer created in the home folder must belong to the desktop user."""
@@ -535,24 +583,29 @@ class Installer:
             return {}
 
     def main(self):
-        self.preflight()
-        self.settings()
-        self.choose_pin()
-        self.packages()
-        self.users()
-        self.release()
-        self.place()
-        self.make_secrets()
-        self.state_dirs()
-        self.content_dirs()
-        self.venvs()
-        self.services()
-        self.save_state()
-        print(f"\nBothy {self.version} is installed." + (" (test install into " + self.root + ")" if self.test else ""))
-        for note in self.notes:
-            print("  note:", note)
-        if not self.test:
-            print("Restart the device to start the kiosk. Check everything with: bothy doctor")
+        steps = (
+            ("Checking the system", self.preflight),
+            ("Device settings", self.settings),
+            ("Settings PIN", self.choose_pin),
+            ("System packages", self.packages),
+            ("System accounts", self.users),
+            ("Stage release", self.release),
+            ("Place files", self.place),
+            ("Device secrets", self.make_secrets),
+            ("State folders", self.state_dirs),
+            ("Content folders", self.content_dirs),
+            ("Python environments", self.venvs),
+            ("Enable services", self.services),
+            ("Record installation", self.save_state),
+        )
+        self.banner()
+        for number, (title, action) in enumerate(steps, 1):
+            self.step(number, len(steps), title)
+            try:
+                action()
+            except (OSError, subprocess.CalledProcessError) as exc:
+                raise SystemExit(f"\nInstallation stopped at {title}.\n{exc}") from None
+        self.finish()
 
 
 def main():
@@ -562,11 +615,15 @@ def main():
     parser.add_argument("--no-packages", action="store_true", help="skip apt packages and Python environments")
     parser.add_argument("--no-kiosk", action="store_true", help="don't turn on desktop autologin for the kiosk")
     parser.add_argument("--force", action="store_true", help="install on an untested system")
+    parser.add_argument("--plain", action="store_true", help="use plain-text output")
     pin = parser.add_mutually_exclusive_group()
     pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")
     pin.add_argument("--generate-pin", action="store_true", help="first install: generate the Settings PIN, don't ask")
     parser.add_argument("--root", help="install into this folder instead of / (tests only)")
-    Installer(parser.parse_args()).main()
+    try:
+        Installer(parser.parse_args()).main()
+    except KeyboardInterrupt:
+        sys.exit("\nInstallation cancelled. Run the installer again to continue.")
 
 
 if __name__ == "__main__":

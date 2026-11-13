@@ -258,6 +258,8 @@
       : t('This permanently removes this .zim file from Bothy. You can download the book again later.', 'Diese .zim-Datei wird dauerhaft von Bothy gelöscht. Du kannst das Buch später erneut herunterladen.');
     $('lr-confirm').hidden = processing || ready || next === 'loading' || next === 'unavailable';
     $('lr-confirm').textContent = failed ? t('Retry refresh', 'Aktualisierung wiederholen') : t('Delete book', 'Buch löschen');
+    $('lr-confirm').toggleAttribute('data-cab-delete', next === 'confirm');
+    $('lr-confirm').toggleAttribute('data-retry-refresh', failed);
     $('lr-confirm').disabled = busy;
     $('lr-cancel').textContent = next === 'confirm' ? t('Cancel', 'Abbrechen') : t('Close', 'Schließen');
     $('lr-cancel').disabled = busy;

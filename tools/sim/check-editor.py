@@ -15,6 +15,7 @@ import hmac
 import io
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -33,6 +34,8 @@ OUT = "/var/lib/bothy-knowledge"
 TEST_PACK, TEST_MED, COPY_PREFIX = "zz-editor-check", "zz-editor-med", "zz-roundtrip-"
 INBOX = os.path.join(bothy_conf.content("bothy-transfer"), "inbox")
 KEPT = os.path.join(os.path.dirname(PACKS), ".replaced")
+TRASH_PACKS = os.path.join(os.path.dirname(PACKS), ".trash-packs")  # removed packs, restorable from Files › Packs
+STARTED = time.time()  # trash entries the check itself makes are newer than this
 failures = []
 
 
@@ -68,16 +71,22 @@ def call(path, body=None, query="", cookie=True, csrf=True, direct=False, token=
     if body is not None:
         data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            return r.status, json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        raw = e.read()
+    for attempt in range(3):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
         try:
-            return e.code, json.loads(raw)
-        except ValueError:
-            return e.code, {"raw": raw[:200].decode("utf-8", "replace")}
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            raw = e.read()
+            try:
+                answer = json.loads(raw)
+            except ValueError:
+                return e.code, {"raw": raw[:200].decode("utf-8", "replace")}
+            # The gateway's rate limit is part of what's checked elsewhere; here the checks just wait for it.
+            if e.code == 429 and attempt < 2:
+                time.sleep(min(int(answer.get("retry_after") or 5), 70) + 1)
+                continue
+            return e.code, answer
 
 
 def check(name, cond, detail=""):
@@ -112,13 +121,27 @@ def cleanup():
     for name in os.listdir(os.path.join(OUT, "history")):
         if name.startswith(COPY_PREFIX):
             shutil.rmtree(os.path.join(OUT, "history", name))
-    for item in os.listdir(INBOX) if os.path.isdir(INBOX) else []:
-        meta_path = os.path.join(INBOX, item, "metadata.json")
-        if os.path.exists(meta_path) and json.load(open(meta_path)).get("name", "").startswith("zz-"):
-            shutil.rmtree(os.path.join(INBOX, item))
+    for box in (INBOX, os.path.join(os.path.dirname(INBOX), "trash")):  # the test's pack files, and their older copies
+        for item in os.listdir(box) if os.path.isdir(box) else []:
+            meta_path = os.path.join(box, item, "metadata.json")
+            if os.path.exists(meta_path) and json.load(open(meta_path)).get("name", "").startswith("zz-"):
+                shutil.rmtree(os.path.join(box, item))
     for name in os.listdir(KEPT) if os.path.isdir(KEPT) else []:
         if name.startswith("zz-"):
             shutil.rmtree(os.path.join(KEPT, name))
+    for name in os.listdir(TRASH_PACKS) if os.path.isdir(TRASH_PACKS) else []:
+        path = os.path.join(TRASH_PACKS, name)
+        # The check's own packs, and the empty My guides it made (and removed) when the device had none.
+        made_here = (name.startswith("my-guides-") and os.path.getmtime(path) >= STARTED
+                     and not any("guide.json" in files for _, _, files in os.walk(path)))
+        if name.startswith("zz-") or made_here:
+            shutil.rmtree(path)
+    registry = os.path.join(os.path.dirname(PACKS), "shared-releases.json")  # the test's shared releases
+    if os.path.isfile(registry):
+        releases = json.load(open(registry))
+        kept = {k: v for k, v in releases.items() if not json.loads(k)[0].startswith("zz-")}
+        if kept != releases:
+            json.dump(kept, open(registry, "w"), indent=1)
 
 
 def guide_body(gid, section, title="Test guide", figures=()):
@@ -243,10 +266,16 @@ def main():
     status, res = call("/history", query=f"pack={TEST_PACK}&category={other_cat}&id=editor-check-renamed")
     deleted = [v for v in res.get("versions", []) if v.get("deleted")]
     check("deleted guide kept in history", len(deleted) == 1, res)
+    status, res = call("/deleted", query=f"pack={TEST_PACK}")
+    check("deleted guide listed for its pack", status == 200 and any(
+        g["category"] == other_cat and g["id"] == "editor-check-renamed" for g in res.get("guides", [])), res)
     if deleted:
         status, res = call("/history/restore", {"pack": TEST_PACK, "category": other_cat, "id": "editor-check-renamed", "version": deleted[0]["version"]})
         restored = os.path.join(PACKS, TEST_PACK, other_cat, "editor-check-renamed")
         check("restore deleted guide, with its picture", status == 200 and os.path.exists(os.path.join(restored, pic)), res)
+        status, res = call("/deleted", query=f"pack={TEST_PACK}")
+        check("a restored guide isn't listed as deleted", status == 200 and not any(
+            g["id"] == "editor-check-renamed" for g in res.get("guides", [])), res)
     if first_version:
         status, res = call("/history/restore", {"pack": TEST_PACK, "category": cat, "id": "editor-check", "version": first_version})
         check("restore an older version", status == 200 and "A short test." in open(os.path.join(PACKS, TEST_PACK, cat, "editor-check", "guide.en.md")).read(), res)
@@ -272,16 +301,30 @@ def main():
             body = r.read()
         check("the pack file downloads from Files", body[:2] == b"PK" and len(body) == res.get("size"), len(body))
     status, res = call("/export", {"pack": TEST_PACK, "scope": "guide", "category": cat, "guide": "editor-check",
-                                   "mode": "shareable", "id": "zz-shared-guide", "toFiles": True})
+                                   "mode": "shareable", "title": "Zz shared guide", "toFiles": True})
     check("shareable export leaves out the private picture", status == 200 and res.get("leftOut") == 1
           and res.get("summary", {}).get("pictures") == 1 and res.get("summary", {}).get("guides") == 1, res)
-    status, res = call("/export", {"pack": TEST_MED, "mode": "shareable", "toFiles": True})
+    # A shared pack takes its id from its name (plus a random part) and counts its releases: 1.0.1, 1.0.2 …
+    shared_name = res.get("name", "")
+    check("a shared pack is named after its title, as its first release",
+          re.fullmatch(r"zz-shared-guide-[0-9a-f]{32}-1\.0\.\d+\.bothy-pack\.zip", shared_name), shared_name)
+    status, res = call("/export", {"pack": TEST_MED, "mode": "shareable", "title": "Zz shared med", "toFiles": True})
     check("shareable export without an open text licence: refused", status == 400, res)
     status, res = call("/files")
-    found = {f["name"]: f for f in res.get("files", [])}
-    check("the exports are listed for import", backup_name in found and "zz-shared-guide-1.0.0.bothy-pack.zip" in found, sorted(found))
+    # The editor's own exports are listed apart from files that arrived (Files keeps them under Packs).
+    found = {f["name"]: f for f in res.get("files", []) + res.get("exports", [])}
+    check("exports come with their download link", all(f.get("download") for f in res.get("exports", [])), res.get("exports"))
+    check("the exports are listed for import", backup_name in found and shared_name in found, sorted(found))
     if backup_name in found:
-        source = {"source": "files", "id": found[backup_name]["id"]}
+        # Exports are imported the way any pack file arrives: a copy in the Inbox, as an upload puts it there.
+        upload_id = "1" * 32
+        os.makedirs(os.path.join(INBOX, upload_id), exist_ok=True)
+        shutil.copyfile(os.path.join(INBOX, found[backup_name]["id"], "content"), os.path.join(INBOX, upload_id, "content"))
+        json.dump({"id": upload_id, "name": backup_name, "size": os.path.getsize(os.path.join(INBOX, upload_id, "content")),
+                   "created_utc": "2026-01-01T00:00:00Z"}, open(os.path.join(INBOX, upload_id, "metadata.json"), "w"))
+        status, res = call("/import/inspect", {"source": "files", "id": found[backup_name]["id"]})
+        check("an export itself is not imported (download and upload it)", status == 400, res)
+        source = {"source": "files", "id": upload_id}
         status, res = call("/import/inspect", source)
         check("inspect: the pack is already installed", status == 200 and res.get("exists") is True
               and res.get("summary", {}).get("guides") == 2, res)
@@ -294,8 +337,8 @@ def main():
         status, res = call("/import/install", {**source, "mode": "replace"})
         check("import replacing the pack (old one kept aside)", status == 200 and res.get("keptOld") is True, res)
         status, res = call("/packs/remove", {"pack": "zz-editor-copy"})
-        check("remove a pack (kept aside)", status == 200 and not os.path.exists(os.path.join(PACKS, "zz-editor-copy"))
-              and any(n.startswith("zz-editor-copy-") for n in os.listdir(KEPT)), res)
+        check("remove a pack (it goes to the packs' trash)", status == 200 and not os.path.exists(os.path.join(PACKS, "zz-editor-copy"))
+              and any(n.startswith("zz-editor-copy-") for n in os.listdir(TRASH_PACKS)), res)
     bad_id = "0" * 32
     os.makedirs(os.path.join(INBOX, bad_id), exist_ok=True)
     import zipfile
@@ -583,8 +626,63 @@ def main():
     check("medically reviewed without a name: refused", status == 400, res)
     status, res = call("/protocol/save", {"pack": TEST_PACK, "protocol": protocol})
     check("protocol into a knowledge pack: refused", status == 400, res)
+    # BOTHY_MEDICAL_EDIT_MODE_V1: sections of its own, modules, history and restore, as the Medical page uses them.
+    with_modules = dict(protocol, notes=[{"title": pair("At night", "Nachts"), "text": pair("Use a torch.\nKeep warm.", "Lampe nutzen.\nWarm halten.")},
+                                         {"title": pair("Kit", "Ausrüstung"), "text": pair("Gloves\nMask", "Handschuhe\nMaske"), "style": "list"}],
+                        layout=[{"module": "steps", "wide": True}, {"module": "note", "wide": False}, {"module": "red", "wide": False},
+                                {"module": "note", "wide": True}])
+    status, res = call("/protocol/save", {"pack": TEST_MED, "protocol": with_modules})
+    check("protocol with its own sections and a layout", status == 200, res)
+    status, res = call("/protocol", query=f"pack={TEST_MED}&id=editor-check")
+    back = res.get("protocol", {})
+    check("its own sections and layout come back as saved", back.get("notes") == with_modules["notes"] and back.get("layout") == with_modules["layout"], back)
+    shown = {p["id"]: p for p in compiled_medical()["protocols"]}.get("editor-check", {})
+    check("the Medical content has them", shown.get("notes") == with_modules["notes"] and shown.get("layout") == with_modules["layout"], shown)
+    status, res = call("/protocol/save", {"pack": TEST_MED, "protocol": dict(protocol, layout=[{"module": "map", "wide": True}])})
+    check("an unknown module: refused", status == 400, res)
+    status, res = call("/protocol/save", {"pack": TEST_MED, "protocol": dict(protocol, notes=[{"title": pair("a", "b"), "text": pair("", ""), "style": "chart"}])})
+    check("an unknown form of an own section: refused", status == 400, res)
+    table = [{"title": pair("Dose", "Dosis"), "text": pair("Pat. | Dose\nAdult | 1 mg", "Pat. | Dosis\nErw. | 1 mg"), "style": "table",
+              "icon": "list", "color": "teal"}]
+    status, res = call("/protocol/save", {"pack": TEST_MED, "protocol": dict(protocol, notes=table, layout=[{"module": "note", "wide": True}])})
+    check("a table section: saved", status == 200, res)
+    shown = {p["id"]: p for p in compiled_medical()["protocols"]}.get("editor-check", {})
+    check("the Medical content has the table", shown.get("notes") == table, shown)
+    status, res = call("/protocol/history", query=f"pack={TEST_MED}&id=editor-check")
+    versions = res.get("versions", [])
+    check("the protocol's earlier versions are listed", status == 200 and len(versions) >= 1, res)
+    if versions:
+        status, res = call("/protocol/restore", {"pack": TEST_MED, "id": "editor-check", "version": versions[-1]["version"]})
+        status2, again = call("/protocol", query=f"pack={TEST_MED}&id=editor-check")
+        check("restore an earlier version of a protocol", status == 200 and "notes" not in again.get("protocol", {}), res)
+    status, res = call("/protocol/create", {"pack": TEST_MED, "title": "Editor check new", "lang": "en", "category": "trauma"})
+    created = res.get("id")
+    check("a new protocol from a title", status == 200 and created and created in {p["id"] for p in compiled_medical()["protocols"]}, res)
+    status, res = call("/protocol/create", {"pack": TEST_PACK, "title": "Wrong pack"})
+    check("a new protocol in a knowledge pack: refused", status == 400, res)
+    if created:
+        call("/protocol/delete", {"pack": TEST_MED, "id": created})
     status, res = call("/protocol/delete", {"pack": TEST_MED, "id": "editor-check"})
     check("delete protocol", status == 200 and "editor-check" not in {p["id"] for p in compiled_medical()["protocols"]}, res)
+    status, res = call("/protocol/deleted", query=f"pack={TEST_MED}")
+    gone = [p for p in res.get("protocols", []) if p["id"] == "editor-check"]
+    check("deleted protocol listed", status == 200 and len(gone) == 1, res)
+    if gone:
+        status, res = call("/protocol/restore", {"pack": TEST_MED, "id": "editor-check", "version": gone[0]["version"]})
+        check("restore a deleted protocol", status == 200 and "editor-check" in {p["id"] for p in compiled_medical()["protocols"]}, res)
+        call("/protocol/delete", {"pack": TEST_MED, "id": "editor-check"})
+
+    print("Pack files")
+    status, first = call("/export", {"pack": TEST_MED, "mode": "backup", "toFiles": True})
+    status, res = call("/packfiles")
+    check("pack files and installed packs listed together", status == 200 and isinstance(res.get("files"), list)
+          and any(p["id"] == TEST_PACK for p in res.get("packs", [])), res if status != 200 else "")
+    ours = [f for f in res.get("exports", []) if f.get("name") == first.get("name")]
+    check("an export is listed under the exports, with its download", len(ours) == 1 and ours[0].get("download"), res.get("exports"))
+    status, second = call("/export", {"pack": TEST_MED, "mode": "backup", "toFiles": True})
+    status, res = call("/packfiles")
+    same_name = [f for f in res.get("files", []) + res.get("exports", []) if f.get("name") == second.get("name")]
+    check("exporting the same pack again leaves one file of that name in the Inbox", status == 200 and len(same_name) == 1, same_name)
 
     if "--roundtrip" in sys.argv:
         print("Round trip: every installed guide saved unchanged")

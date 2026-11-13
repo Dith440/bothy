@@ -1184,3 +1184,331 @@ html#case-root body.med20-page .med20-workspace {
 @media (max-width: 600px) {
   html#case-root body.med20-page .med20-workspace { padding: 12px; }
 }
+
+/* BOTHY_MEDICAL_PROTOCOL_PAGE_V1: an open protocol is a page of its own in the workspace (no popup). While it's open the
+   tab row, shortcuts and tab panels step aside; the navigation script keeps its panel states untouched. */
+/* V2: inside the Protocols tab, in place of the cards (the tab row, heading and filters stay). */
+:is(html#case-root#case-root#case-root, html) body #panel-protocols[data-protocol-open] > :is(#protocolGrid, #protocolEmpty) { display: none !important; }
+.med20-protocol-page { display: block; min-width: 0; margin-top: 4px; padding: 16px 0 0; border-top: 1px solid var(--cab-rule, var(--med20-line)); }
+.med20-protocol-page[hidden] { display: none !important; }
+.med20-protocol-back { margin-bottom: 14px; }
+
+/* BOTHY_MEDICAL_XABCDE_V1: an own section in the form of a table (e.g. dosages): flat, one rule per row. */
+.med20-note-table-wrap { overflow-x: auto; margin: 0; }
+.med20-note-table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.4; }
+.med20-note-table th, .med20-note-table td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cab-rule, var(--med20-line)); }
+.med20-note-table th { font-weight: 650; color: var(--cab-muted, var(--med20-muted)); white-space: nowrap; }
+.med20-note-table tr:last-child td { border-bottom: 0; }
+
+/* BOTHY_MEDICAL_NO_FILE_V1: a cited document without a copy on this device is shown, not linked */
+.med20-no-file{cursor:default}
+.med20-doc-card.med20-no-file:hover,.med20-search-result.med20-no-file:hover,.med20-source-link.med20-no-file:hover{transform:none;background:inherit;border-color:inherit}
+
+/* BOTHY_MEDICAL_READABLE_V1: protocols read at a glance — steps as numbered circles in the module's colour, bullets as
+   small coloured dots, bold leads, calm spacing; an explanation ("Kurz erklärt") reads as a short intro. */
+.med20-modal-section { --tone-ink: var(--tone, var(--med20-accent)); }
+.med20-modal-section .med20-lead { font-weight: 650; color: var(--cab-ink, var(--ui-text, #e8efee)); }
+.med20-modal-section .med20-arrow { color: var(--tone-ink); font-weight: 700; padding: 0 1px; }
+:is(html#case-root, html) body .med20-modal-section > ul { list-style: none !important; padding-left: 0 !important; margin: 0 !important; }
+:is(html#case-root, html) body .med20-modal-section > ul > li { position: relative; padding-left: 18px; }
+:is(html#case-root, html) body .med20-modal-section > ul > li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--tone-ink); opacity: .85; }
+:is(html#case-root, html) body .med20-modal-section > ol { list-style: none !important; padding-left: 0 !important; margin: 0 !important; counter-reset: med20-step; }
+:is(html#case-root, html) body .med20-modal-section > ol > li { position: relative; padding-left: 34px; min-height: 24px; counter-increment: med20-step; }
+:is(html#case-root, html) body .med20-modal-section > ol > li::before { content: counter(med20-step); position: absolute; left: 0; top: 0; width: 23px; height: 23px;
+  display: grid; place-items: center; border-radius: 50%; font-size: .75rem; font-weight: 700; line-height: 1;
+  color: var(--tone-ink); background: color-mix(in srgb, var(--tone-ink) 16%, transparent); border: 1px solid color-mix(in srgb, var(--tone-ink) 40%, transparent); }
+:is(html#case-root, html) body .med20-modal-section > :is(ul, ol) > li + li { margin-top: 9px !important; }
+.med20-modal-section > .med20-note-text + .med20-note-text { margin-top: 8px !important; }
+.med20-modal-section > .med20-note-text { margin: 0; }
+/* An explanation module (lightbulb): a soft tinted intro, slightly larger text. */
+:is(html#case-root, html) body .med20-modal-section[data-style="text"]:has(> h3 > svg) :is(.med20-note-text) { line-height: 1.6 !important; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.med20-explain { background: color-mix(in srgb, var(--tone-ink) 9%, var(--case-bg, transparent)) !important;
+  border-color: color-mix(in srgb, var(--tone-ink) 35%, var(--case-line, transparent)) !important; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.med20-explain .med20-note-text { font-size: .95rem !important; }
+/* The source note: small print at the end. */
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.med20-fineprint { padding: 10px 14px !important; border-style: dashed !important; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.med20-fineprint h3 { font-size: .8rem !important; margin-bottom: 4px !important; color: var(--med20-muted) !important; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.med20-fineprint .med20-note-text { font-size: .78rem !important; color: var(--med20-muted) !important; line-height: 1.45 !important; }
+/* Tables: a tinted header, zebra rows. */
+.med20-note-table th { background: color-mix(in srgb, var(--tone-ink) 12%, transparent); color: var(--cab-ink, var(--ui-text, #e8efee)); }
+.med20-note-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--tone-ink) 4%, transparent); }
+.med20-note-table td:first-child { font-weight: 600; }
+
+/* The region list: the count is a round badge, the number exactly in its middle, the badge in the middle of its column. */
+:is(html#case-root#case-root#case-root, html) body #regionList .med20-region-button > .med20-region-count:not(#med20-x):not(#med20-y) {
+  justify-self: center !important; align-self: center !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-sizing: border-box !important; width: 24px !important; min-width: 24px !important; height: 24px !important; padding: 0 !important;
+  border-radius: 50% !important; line-height: 1 !important; font-size: 12px !important; font-variant-numeric: tabular-nums; text-align: center !important; }
+
+/* BOTHY_MEDICAL_BODY_MAP_V3: list | figures | detail, each the same fixed height, so choosing a region never moves the
+   page; the detail scrolls inside itself. Narrower: list and figures side by side, the detail below at a fixed height. */
+#panel-body { --bm-h: clamp(620px, calc(100vh - 250px), 760px); }
+:is(html#case-root#case-root#case-root, html) body #panel-body .med20-body-layout.med20-body-layout {
+  display: grid !important; grid-template-columns: 224px minmax(280px, 1fr) minmax(300px, 1.1fr) !important; gap: 16px !important; align-items: stretch !important; }
+:is(html#case-root#case-root#case-root, html) body #panel-body :is(.med20-region-panel, .med20-bm-card, .med20-region-detail).med20-x-height,
+:is(html#case-root#case-root#case-root, html) body #panel-body :is(.med20-region-panel, .med20-bm-card, .med20-region-detail) {
+  height: var(--bm-h) !important; min-height: 0 !important; max-height: var(--bm-h) !important; }
+:is(html#case-root#case-root#case-root, html) body #panel-body .med20-region-panel { overflow: auto !important; }
+:is(html#case-root#case-root#case-root, html) body #panel-body .med20-region-detail { overflow: auto !important; overscroll-behavior: contain; scrollbar-gutter: stable; }
+:is(html#case-root#case-root#case-root, html) body #panel-body .med20-bm-card { display: flex !important; flex-direction: column !important; padding: 16px !important; overflow: hidden !important; }
+.med20-bm-figures { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.med20-bm-figure { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.med20-bm-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; overflow: visible; }
+.med20-bm-figure figcaption { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--med20-muted); }
+.med20-bm-region { cursor: pointer; outline: none; fill: color-mix(in srgb, var(--med20-text, #e8efee) 24%, var(--case-bg, #151a18));
+  stroke: var(--case-bg, #151a18); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.med20-bm-region.is-hover, .med20-bm-region:focus-visible { fill: color-mix(in srgb, var(--med20-text, #e8efee) 40%, var(--case-bg, #151a18)); }
+.med20-bm-region.is-marked { fill: var(--med20-accent, #68e5c5); }
+.med20-bm-figures.is-skin .med20-bm-region.is-marked { fill: var(--med20-warn, #f1c96b); }
+/* Pressing a region does nothing visible: no press effect, no movement, no glow (the page's buttons have one). */
+/* The page's buttons shrink a little while pressed (bothy-ui.css, for anything with role="button"). The regions of
+   the body map are role="button" too, but must not move: this outranks that rule (more ids). */
+:is(html#case-root#case-root#case-root, html) body #bodyFigures :is(svg, path, figure, .med20-bm-region):is(:active, :focus, :hover, *):not(#bm-a):not(#bm-b):not(#bm-c):not(#bm-d):not(#bm-e) {
+  transform: none !important; translate: none !important; scale: none !important; animation: none !important; transition: none !important;
+  filter: none !important; box-shadow: none !important; }
+#bodyFigures, #bodyFigures * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+@media (max-width: 1180px) {
+  :is(html#case-root#case-root#case-root, html) body #panel-body .med20-body-layout.med20-body-layout { grid-template-columns: 224px minmax(0, 1fr) !important; }
+  :is(html#case-root#case-root#case-root, html) body #panel-body .med20-region-detail { grid-column: 1 / -1 !important; --bm-h: 440px; }
+}
+@media (max-width: 700px) {
+  #panel-body { --bm-h: 460px; }
+  :is(html#case-root#case-root#case-root, html) body #panel-body .med20-body-layout.med20-body-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  :is(html#case-root#case-root#case-root, html) body #panel-body .med20-region-panel { height: auto !important; max-height: none !important; }
+}
+
+/* BOTHY_MEDICAL_TIDY_V1: icons sit exactly in the middle of their tile everywhere on the page, the tiles are one size,
+   and the search results are a plain aligned list on the page's own surface. */
+:is(html#case-root#case-root#case-root, html) body.med20-page [data-rf-glyph]:not(#m-x):not(#m-y) { place-content: center !important; place-items: center !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page :is(.med20-card-icon, .med20-search-result-icon):not(#m-x):not(#m-y) {
+  box-sizing: border-box !important; display: grid !important; place-content: center !important; place-items: center !important; flex: none !important;
+  width: 36px !important; min-width: 36px !important; max-width: 36px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important; margin: 0 !important;
+  overflow: hidden !important; white-space: nowrap !important; text-align: center !important; border: 0 !important; border-radius: 10px !important;
+  background: var(--case-soft, var(--cab-hover, rgba(255,255,255,.06))) !important; color: var(--case-accent, var(--med20-accent)) !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page :is(.med20-card-icon, .med20-search-result-icon):not([data-rf-glyph]):not(#m-x):not(#m-y) {
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace !important; letter-spacing: -.02em !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-results:not([hidden]):not(#m-x):not(#m-y) {
+  display: grid !important; gap: 2px !important; padding: 8px !important; border: 1px solid var(--cab-edge, var(--case-line, rgba(255,255,255,.14))) !important;
+  border-radius: 14px !important; background: var(--cab-surface, var(--case-panel, #1a1e1c)) !important; box-shadow: 0 18px 46px rgba(0,0,0,.45) !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-results[hidden]:not(#m-x):not(#m-y) { display: none !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-result:not(#m-x):not(#m-y) {
+  display: grid !important; grid-template-columns: 36px minmax(0, 1fr) auto !important; align-items: center !important; justify-content: stretch !important;
+  justify-items: start !important; gap: 12px !important; width: 100% !important; min-height: 56px !important; height: auto !important; margin: 0 !important; padding: 8px 10px !important;
+  border: 0 !important; border-radius: 10px !important; background: transparent !important; box-shadow: none !important; text-align: left !important;
+  white-space: normal !important; transform: none !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-result:is(:hover, :focus-visible):not(.med20-no-file):not(#m-x):not(#m-y) { background: var(--cab-hover, rgba(255,255,255,.06)) !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-result > span:nth-child(2) { min-width: 0; justify-self: stretch !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-result :is(strong, small) { display: block !important; text-align: left !important; white-space: normal !important; }
+:is(html#case-root#case-root#case-root, html) body.med20-page .med20-search-result-kind { justify-self: end !important; }
+/* The region list switches its highlight at once, like the map (no colour fade, no press spring). */
+:is(html#case-root#case-root#case-root, html) body #regionList .med20-region-button:not(#bm-a):not(#bm-b):not(#bm-c):not(#bm-d):not(#bm-e),
+:is(html#case-root#case-root#case-root, html) body #regionList .med20-region-button:not(#bm-a):not(#bm-b):not(#bm-c):not(#bm-d):not(#bm-e) * { transition: none !important; animation: none !important; scale: none !important; transform: none !important; }
+
+/* BOTHY_MEDICAL_MEDICATIONS_V1: the Medication tab – a pharmacy shelf of medicines from the medical packs.
+   Colours come from the page theme (cab / case tokens); each aisle adds one hue (--mdl-h) for its icon and band. */
+[data-cd-icon="pill"]{--cd-icon-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%2216%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M6%207v13a2%202%200%200%200%202%202h8a2%202%200%200%200%202-2V7%22%2F%3E%3Cpath%20d%3D%22M18%2011h-4a1%201%200%200%200-1%201v5a1%201%200%200%200%201%201h4%22%2F%3E%3C%2Fsvg%3E")}
+#panel-medication{--mdl-ink:var(--cab-ink,var(--case-text,var(--med20-text)));--mdl-muted:var(--cab-muted,var(--case-muted,var(--med20-muted)));--mdl-surface:var(--cab-surface,var(--case-panel,var(--med20-panel)));--mdl-sunken:var(--cab-sunken,var(--case-soft,rgba(0,0,0,.18)));--mdl-edge:var(--cab-edge,var(--case-line,var(--med20-line)));--mdl-rule:var(--cab-rule,var(--case-line,var(--med20-line)));--mdl-hover:var(--cab-hover,rgba(127,127,127,.08));--mdl-r:var(--cab-r-card,14px);--mdl-r-pill:var(--cab-r-pill,999px);--mdl-accent-of:hsl(var(--mdl-h,178) 62% 52%)}
+#panel-medication#panel-medication#panel-medication#panel-medication[data-med-open] .mdl-shop{display:none!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-toolbar{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important;margin:4px 0 14px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-select{min-height:46px!important;padding:0 14px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-sunken)!important;color:var(--mdl-ink)!important;font:inherit!important;font-size:.9rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-toggle{display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:46px!important;padding:0 14px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r-pill)!important;color:var(--mdl-ink)!important;font-size:.9rem!important;cursor:pointer!important;user-select:none!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-toggle input{width:18px!important;height:18px!important;margin:0!important;accent-color:var(--med20-accent)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-count{margin-left:auto!important;color:var(--mdl-muted)!important;font-size:.85rem!important;font-variant-numeric:tabular-nums!important}
+
+/* Aisles */
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisles{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 2px 12px!important;margin-bottom:6px!important;scrollbar-width:thin!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle{flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:42px!important;padding:6px 12px 6px 8px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-surface)!important;color:var(--mdl-ink)!important;font:inherit!important;font-size:.86rem!important;cursor:pointer!important;transition:background .15s,border-color .15s!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle:hover{background:var(--mdl-hover)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle.active{border-color:var(--mdl-accent-of)!important;background:color-mix(in srgb,var(--mdl-accent-of) 16%,var(--mdl-surface))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle-icon{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;border-radius:50%!important;background:color-mix(in srgb,var(--mdl-accent-of) 18%,transparent)!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle-icon svg,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-icon svg,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-icon svg,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-icon svg,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-form svg,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-badge svg,.mdl-search-icon svg{width:60%!important;height:60%!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle-count{min-width:24px!important;padding:1px 7px!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-sunken)!important;color:var(--mdl-muted)!important;font-size:.75rem!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
+
+/* Shelves */
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf{margin:0 0 26px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head{display:flex!important;align-items:center!important;gap:12px!important;padding:0 0 10px!important;margin-bottom:12px!important;border-bottom:2px solid color-mix(in srgb,var(--mdl-accent-of) 45%,var(--mdl-rule))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head h3{margin:0!important;font-size:1.05rem!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head p{margin:2px 0 0!important;color:var(--mdl-muted)!important;font-size:.82rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head > div{flex:1!important;min-width:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-icon{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:12px!important;background:color-mix(in srgb,var(--mdl-accent-of) 16%,transparent)!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-see-all{flex:0 0 auto!important}
+
+/* Product cards: a medicine box with a coloured top */
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))!important;gap:12px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;min-height:0!important;height:100%!important;padding:0!important;margin:0!important;overflow:hidden!important;text-align:left!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r)!important;background:var(--mdl-surface)!important;color:var(--mdl-ink)!important;font:inherit!important;cursor:pointer!important;transition:border-color .15s,transform .15s,box-shadow .15s!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card:hover,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card:focus-visible{border-color:var(--mdl-accent-of)!important;box-shadow:0 6px 18px -12px var(--mdl-accent-of)!important;outline:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 12px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--mdl-accent-of) 22%,var(--mdl-surface)),color-mix(in srgb,var(--mdl-accent-of) 8%,var(--mdl-surface)))!important;border-bottom:1px solid color-mix(in srgb,var(--mdl-accent-of) 30%,var(--mdl-edge))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-icon{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;border-radius:10px!important;background:var(--mdl-surface)!important;color:var(--mdl-accent-of)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--mdl-accent-of) 35%,transparent)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-forms{display:flex!important;gap:4px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-form{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;border-radius:50%!important;background:color-mix(in srgb,var(--mdl-surface) 75%,transparent)!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-body{display:flex!important;flex-direction:column!important;gap:4px!important;padding:11px 12px 6px!important;flex:1!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-name{font-size:1rem!important;line-height:1.2!important;font-weight:650!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-class{font-size:.78rem!important;color:var(--mdl-muted)!important;line-height:1.3!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-also{font-size:.78rem!important;color:var(--mdl-ink)!important;opacity:.86!important;line-height:1.35!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-also b{font-weight:600!important;color:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-fx{display:flex!important;flex-wrap:wrap!important;gap:4px!important;margin-top:4px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-fx span{padding:2px 8px!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-sunken)!important;color:var(--mdl-muted)!important;font-size:.72rem!important;line-height:1.4!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-badges{display:flex!important;gap:6px!important;padding:4px 12px 11px!important;min-height:8px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-badge{display:inline-flex!important;align-items:center!important;gap:5px!important;padding:2px 9px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r-pill)!important;font-size:.72rem!important;font-weight:600!important;color:var(--mdl-muted)!important;line-height:1.5!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-badge svg{width:14px!important;height:14px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-badge-who{border-color:color-mix(in srgb,#4ea3ff 55%,var(--mdl-edge))!important;color:color-mix(in srgb,#4ea3ff 75%,var(--mdl-ink))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-empty{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-empty p{margin:0!important}
+
+/* Sources under the shelf */
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources-note{margin-top:18px!important;padding:12px 16px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r)!important;background:var(--mdl-surface)!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources-note summary{cursor:pointer!important;font-weight:600!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources-note h4{margin:14px 0 6px!important;font-size:.85rem!important;color:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-sources-note,.mdl-sources) ul{list-style:none!important;margin:10px 0 0!important;padding:0!important;display:grid!important;gap:8px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-sources-note,.mdl-sources) li{display:grid!important;gap:2px!important;font-size:.85rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-sources-note,.mdl-sources) li span{color:var(--mdl-muted)!important;font-size:.8rem!important}
+
+/* Medicine page */
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-page:not([hidden]){display:block!important}#panel-medication#panel-medication#panel-medication#panel-medication .mdl-page[hidden]{display:none!important}#panel-medication#panel-medication#panel-medication#panel-medication #medPageContent{display:grid!important;gap:14px!important}#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero h2#medPageTitle{font-size:clamp(1.5rem,2.8vw,2.1rem)!important;font-weight:700!important;letter-spacing:-.01em!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-back{justify-self:start!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero{display:flex!important;gap:18px!important;align-items:flex-start!important;padding:20px!important;border:1px solid color-mix(in srgb,var(--mdl-accent-of) 40%,var(--mdl-edge))!important;border-radius:calc(var(--mdl-r) + 4px)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--mdl-accent-of) 18%,var(--mdl-surface)),var(--mdl-surface) 70%)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-icon{display:grid!important;place-items:center!important;flex:0 0 64px!important;width:64px!important;height:64px!important;border-radius:18px!important;background:var(--mdl-surface)!important;color:var(--mdl-accent-of)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--mdl-accent-of) 40%,transparent)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-text{flex:1!important;min-width:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero h2{margin:2px 0 4px!important;font-size:clamp(1.4rem,2.6vw,2rem)!important;line-height:1.1!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-class{margin:0!important;color:var(--mdl-muted)!important;font-size:.92rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-summary{margin:10px 0 0!important;color:var(--mdl-ink)!important;font-size:.98rem!important;line-height:1.45!important;max-width:70ch!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-badges{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin-top:14px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-protocol{margin-left:auto!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-names{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))!important;gap:12px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-names > div,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-related,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources{padding:14px 16px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r)!important;background:var(--mdl-surface)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-page h3{margin:0 0 10px!important;font-size:.78rem!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chips,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-related-list{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip{display:inline-flex!important;align-items:center!important;padding:4px 11px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-sunken)!important;color:var(--mdl-ink)!important;font:inherit!important;font-size:.86rem!important;line-height:1.35!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip-none{color:var(--mdl-muted)!important;font-style:italic!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip-link{cursor:pointer!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip-link:hover{border-color:var(--med20-accent)!important;background:var(--mdl-hover)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sections{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important;gap:12px!important;align-items:start!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec ul{margin:0!important;padding:0 0 0 18px!important;display:grid!important;gap:6px!important;color:var(--mdl-ink)!important;font-size:.93rem!important;line-height:1.4!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-fx ul{list-style:none!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-fx li{padding:4px 11px!important;border-radius:var(--mdl-r-pill)!important;background:var(--mdl-sunken)!important;font-size:.86rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-serious{border-color:color-mix(in srgb,var(--cab-danger,#e5484d) 45%,var(--mdl-edge))!important;background:color-mix(in srgb,var(--cab-danger,#e5484d) 7%,var(--mdl-surface))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-serious h3{color:var(--cab-danger,#e5484d)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-caution{border-color:color-mix(in srgb,var(--cab-warn,#e5a50a) 45%,var(--mdl-edge))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-caution h3{color:color-mix(in srgb,var(--cab-warn,#e5a50a) 85%,var(--mdl-ink))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-dose{grid-column:1/-1!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-fine{margin:10px 0 0!important;color:var(--mdl-muted)!important;font-size:.78rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-levels{display:grid!important;gap:12px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level{display:flex!important;gap:10px!important;align-items:flex-start!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level div{display:grid!important;gap:2px!important;font-size:.9rem!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level strong{font-size:.78rem!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level small{color:var(--mdl-muted)!important;font-size:.8rem!important;line-height:1.35!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level-dot{flex:0 0 12px!important;width:12px!important;height:12px!important;margin-top:4px!important;border-radius:50%!important;background:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level[data-level="ok"] .mdl-level-dot{background:var(--cab-ok,#2fa36b)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level[data-level="care"] .mdl-level-dot{background:var(--cab-warn,#e5a50a)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level[data-level="avoid"] .mdl-level-dot{background:#ef7d3c!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level[data-level="no"] .mdl-level-dot{background:var(--cab-danger,#e5484d)!important}
+.mdl-search-icon{color:hsl(var(--mdl-h,178) 62% 52%)!important}
+@media (max-width:640px){
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero{flex-direction:column!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-protocol{margin-left:0!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-count{margin-left:0!important;width:100%!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head{flex-wrap:wrap!important}
+}
+@media (prefers-reduced-motion:reduce){#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle{transition:none!important}}
+/* BOTHY_MEDICAL_MEDICATIONS_V1: six tabs in the phone row (the shared rule has five). */
+@media (max-width: 599px) {
+  html#case-root#case-root#case-root body nav.med20-tabs:not(#cd-o-x):not(#cd-o-y):not(#cd-o-z) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+}
+
+/* BOTHY_MEDICAL_MEDICATIONS_THEME_V1: the Medication tab in the page theme – one accent colour, neutral surfaces,
+   icons in the accent on the neutral well (no tinted squares or colour per aisle), the search field is the page's
+   own search box (.med20-searchbox, styled by the theme like every other search). */
+#panel-medication{--mdl-accent-of:var(--cab-accent-text,var(--med20-accent));--mdl-well:var(--cab-well,var(--mdl-sunken))}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-searchbox{flex:1 1 300px!important;width:auto!important;max-width:none!important;margin:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-select,.mdl-toggle){min-height:46px!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--cab-r-ctl,10px)!important;background:var(--mdl-surface)!important;color:var(--mdl-ink)!important;box-shadow:none!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-select{padding:0 36px 0 14px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-toggle input{accent-color:var(--cab-accent,var(--med20-accent))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle{border-radius:var(--cab-r-ctl,10px)!important;background:var(--mdl-surface)!important;border-color:var(--mdl-edge)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle:hover{background:var(--mdl-hover)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle.active{background:var(--cab-accent,var(--med20-accent))!important;border-color:var(--cab-accent,var(--med20-accent))!important;color:var(--cab-on-accent,#fff)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle-icon{background:transparent!important;color:var(--mdl-accent-of)!important;width:22px!important;height:22px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-aisle.active :is(.mdl-aisle-icon,.mdl-aisle-count){color:var(--cab-on-accent,#fff)!important;background:transparent!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-head{border-bottom:1px solid var(--mdl-rule)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-shelf-icon{background:var(--mdl-well)!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card:hover,#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card:focus-visible{border-color:var(--mdl-edge)!important;background:var(--mdl-hover)!important;box-shadow:none!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card:focus-visible{outline:2px solid var(--cab-accent-text,var(--med20-accent))!important;outline-offset:2px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-top{background:var(--mdl-sunken)!important;border-bottom:1px solid var(--mdl-rule)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-card-icon{background:var(--mdl-well)!important;box-shadow:none!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-form{background:transparent!important;color:var(--mdl-muted)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-badge-who{border-color:color-mix(in srgb,var(--mdl-accent-of) 50%,var(--mdl-edge))!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero{background:var(--mdl-surface)!important;border-color:var(--mdl-edge)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-icon{background:var(--mdl-well)!important;box-shadow:none!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-chip,.mdl-card-fx span,.mdl-sec-fx li){background:var(--mdl-well)!important;border-color:transparent!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip-link:hover{background:var(--mdl-hover)!important;border-color:var(--mdl-edge)!important}
+.mdl-search-icon{color:var(--cab-accent-text,var(--med20-accent))!important}
+
+/* BOTHY_MEDICAL_MEDICATIONS_LAYOUT_V2: the medicine page as one grid – same gap (12px) between all blocks, same
+   padding (18px) inside each, same section header (accent icon + title), rows of a pair at equal height. */
+#panel-medication{--mdl-gap:12px;--mdl-pad:18px}
+#panel-medication#panel-medication#panel-medication#panel-medication #medPageContent{display:grid!important;gap:var(--mdl-gap)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-back{justify-self:start!important;margin:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero{display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:start!important;gap:16px!important;padding:var(--mdl-pad)!important;margin:0!important;border-radius:var(--mdl-r)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-icon{width:56px!important;height:56px!important;flex:none!important;border-radius:14px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero h2{margin:0 0 4px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-summary{margin:8px 0 0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero-badges{margin-top:12px!important;gap:6px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-protocol{margin:0!important;align-self:start!important;white-space:nowrap!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-layout{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--mdl-gap)!important;align-items:stretch!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-layout > .mdl-sec{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding:var(--mdl-pad)!important;border:1px solid var(--mdl-edge)!important;border-radius:var(--mdl-r)!important;background:var(--mdl-surface)!important;min-width:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-layout > .mdl-wide{grid-column:1/-1!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-head{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:0 0 12px!important;border-bottom:1px solid var(--mdl-rule)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-head h3{margin:0!important;font-size:.9rem!important;font-weight:650!important;letter-spacing:0!important;text-transform:none!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-icon{display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:8px!important;background:var(--mdl-well)!important;color:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-icon svg{width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-body{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important;padding:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-list{list-style:none!important;margin:0!important;padding:0!important;display:grid!important;gap:8px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-list li{position:relative!important;margin:0!important;padding:0 0 0 16px!important;font-size:.92rem!important;line-height:1.45!important;color:var(--mdl-ink)!important;background:none!important;border:0!important;border-radius:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-list li::before{content:""!important;position:absolute!important;left:2px!important;top:.62em!important;width:6px!important;height:6px!important;border-radius:50%!important;background:var(--mdl-accent-of)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-serious .mdl-sec-icon{color:var(--cab-danger,#e5484d)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-serious .mdl-list li::before{background:var(--cab-danger,#e5484d)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-caution .mdl-sec-icon{color:var(--cab-warn,#e5a50a)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-caution .mdl-list li::before{background:var(--cab-warn,#e5a50a)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication :is(.mdl-sec-serious,.mdl-sec-caution) h3{color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-serious{background:color-mix(in srgb,var(--cab-danger,#e5484d) 6%,var(--mdl-surface))!important;border-color:color-mix(in srgb,var(--cab-danger,#e5484d) 35%,var(--mdl-edge))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sec-caution{background:color-mix(in srgb,var(--cab-warn,#e5a50a) 5%,var(--mdl-surface))!important;border-color:color-mix(in srgb,var(--cab-warn,#e5a50a) 35%,var(--mdl-edge))!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-chip{min-height:30px!important;padding:4px 12px!important;font-size:.86rem!important;border-radius:var(--cab-r-pill,999px)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-levels{display:grid!important;gap:12px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-level strong{font-size:.78rem!important;letter-spacing:0!important;text-transform:none!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-fine{margin:0!important;padding-top:10px!important;border-top:1px solid var(--mdl-rule)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-source-list{list-style:none!important;margin:0!important;padding:0!important;display:grid!important;gap:10px!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-source-list li{display:grid!important;gap:2px!important;font-size:.86rem!important;color:var(--mdl-ink)!important}
+#panel-medication#panel-medication#panel-medication#panel-medication .mdl-source-list li span{color:var(--mdl-muted)!important;font-size:.8rem!important}
+#panel-medication#panel-medication#panel-medication#panel-medication #medPageContent > .med20-safety-note{margin:0!important}
+@media (max-width:720px){
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-layout{grid-template-columns:minmax(0,1fr)!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-hero{grid-template-columns:auto 1fr!important}
+  #panel-medication#panel-medication#panel-medication#panel-medication .mdl-protocol{grid-column:1/-1!important;justify-self:start!important}
+}
+
+/* The link and its action share one card surface. */
+.med20-uploaded-file {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  min-width: 0;
+  min-height: 240px;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--case-line);
+  border-radius: var(--case-control-radius);
+  background: var(--case-bg);
+}
+.med20-uploaded-file:has(> :is(.med20-doc-card, .med20-visual-card):hover) { border-color: var(--cab-accent); }
+html#case-root#case-root#case-root[data-cab-theme] body .med20-uploaded-file > :is(.med20-doc-card, .med20-visual-card) {
+  border: 0 !important;
+  background: transparent !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.med20-uploaded-file-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+#medicalUploadDeleteDialog [data-upload-delete-name] { font-weight: 650; overflow-wrap: anywhere; }
+.med20-upload-delete-error { color: var(--cab-danger); }
+.med20-upload-delete-error:empty { display: none; }

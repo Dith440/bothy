@@ -7,13 +7,14 @@
   if(window.__BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__) return;
   window.__BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1__=true;
 
-  const ORDER=['dashboard','body','protocols','visuals','library'];
+  const ORDER=['dashboard','body','protocols','visuals','library','medication'];  // BOTHY_MEDICAL_MEDICATIONS_V1: sixth tab
   const ALIASES=new Map([
     ['dashboard','dashboard'],['home','dashboard'],['overview','dashboard'],
     ['body','body'],['bodymap','body'],['body-map','body'],['körperkarte','body'],['koerperkarte','body'],
     ['protocol','protocols'],['protocols','protocols'],['protokoll','protocols'],['protokolle','protocols'],
     ['visual','visuals'],['visuals','visuals'],['graphic','visuals'],['graphics','visuals'],['grafik','visuals'],['grafiken','visuals'],
-    ['library','library'],['bibliothek','library'],['documents','library'],['document','library']
+    ['library','library'],['bibliothek','library'],['documents','library'],['document','library'],
+    ['medication','medication'],['medications','medication'],['medikamente','medication'],['medikament','medication'],['medicines','medication']
   ]);
 
   function clean(value){
@@ -56,12 +57,12 @@
   function boot(){
     const app=document.getElementById('medicalApp')||document.querySelector('.med20-page main')||document;
     const candidates=[...app.querySelectorAll('.med20-tabs,[data-medical-tabs],[role="tablist"]')];
-    const tablist=candidates.find(node=>node.querySelectorAll('button,[role="tab"]').length>=5)
-      || [...app.querySelectorAll('nav')].find(node=>node.querySelectorAll('button').length>=5);
+    const tablist=candidates.find(node=>node.querySelectorAll('button,[role="tab"]').length>=ORDER.length)
+      || [...app.querySelectorAll('nav')].find(node=>node.querySelectorAll('button').length>=ORDER.length);
     if(!tablist) return;
 
-    let tabs=[...tablist.querySelectorAll('button,[role="tab"]')].slice(0,5);
-    if(tabs.length<5) return;
+    let tabs=[...tablist.querySelectorAll('button,[role="tab"]')].slice(0,ORDER.length);
+    if(tabs.length<ORDER.length) return;
 
     const panelCandidates=[...app.querySelectorAll('.med20-panel,[role="tabpanel"],section[id^="panel-"]')];
     const panelMap=new Map();

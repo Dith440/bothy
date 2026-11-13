@@ -71,25 +71,23 @@
     p.textContent=t('Keyboard: use Tab to focus a body region, then Enter or Space to select it. The region list is the non-visual alternative.','Tastatur: Mit Tab eine Körperregion fokussieren und mit Enter oder Leertaste auswählen. Die Regionenliste ist die nicht-visuelle Alternative.');
     card.append(p); card.setAttribute('aria-describedby','med5bBodyHelp');
   }
-  function addJump(){
-    const head=document.querySelector('#panel-library .med20-section-head'); if(!head||document.getElementById('medicalOpenSourceSearch'))return;
-    const button=document.createElement('button');button.type='button';button.id='medicalOpenSourceSearch';button.className='cdref-jump';
-    button.textContent=t('Search inside PDFs','In PDFs suchen');
-    button.addEventListener('click',()=>{document.getElementById('medicalReferenceAssurance')?.scrollIntoView({block:'start'});setTimeout(()=>refApi?.focus(),50);});
-    head.append(button);
-  }
   function refreshLabels(){
-    const b=document.getElementById('medicalOpenSourceSearch');if(b)b.textContent=t('Search inside PDFs','In PDFs suchen');
     const h=document.getElementById('med5bBodyHelp');if(h)h.textContent=t('Keyboard: use Tab to focus a body region, then Enter or Space to select it. The region list is the non-visual alternative.','Tastatur: Mit Tab eine Körperregion fokussieren und mit Enter oder Leertaste auswählen. Die Regionenliste ist die nicht-visuelle Alternative.');
     setTimeout(()=>{decorateCards();decorateProtocolModal();},20);
   }
-  function decorateAll(){decorateCards();decorateProtocolModal();decorateVisual();addBodyHelp();addJump();rewriteLinks();}
+  function decorateAll(){decorateCards();decorateProtocolModal();decorateVisual();addBodyHelp();rewriteLinks();}
   async function boot(){
     if(!window.BothyReferenceAssurance)return;
     refApi=window.BothyReferenceAssurance.mount({
       root:'#medicalReferenceAssurance',manifestUrl:MANIFEST,indexUrl:'/medical/reference-index-v5b.json',viewerPath:VIEWER,backUrl:'/medical/',
       labels:{en:{title:'Search original medical source pages',lead:'Search the supplied guideline and device PDFs. Results are page references, not diagnosis or authorization.'},de:{title:'Originale medizinische Quellseiten durchsuchen',lead:'Die mitgelieferten Leitlinien- und Geräte-PDFs durchsuchen. Treffer sind Seitenverweise, keine Diagnose oder Handlungsbefugnis.'}},
-      onManifest(value){manifest=value;byFile=new Map(value.documents.map(doc=>[doc.file,doc]));decorateAll();}
+      onManifest(value, state){
+        manifest=value;
+        byFile=new Map(value.documents.map(doc=>[doc.file,doc]));
+        state.root.hidden=!value.documents.length;
+        state.root.toggleAttribute('data-no-indexed-pages', !value.page_count);
+        decorateAll();
+      }
     });
     const observer=new MutationObserver(()=>queueMicrotask(decorateAll));
     ['libraryGrid','protocolModalContent','visualModal','hotspotLayer'].forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});});

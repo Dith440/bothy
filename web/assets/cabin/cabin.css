@@ -685,3 +685,417 @@ html#case-root#case-root#case-root[data-cab-theme] body .settings-pane-heading-v
 html#case-root#case-root#case-root[data-cab-theme] body :is(button, a):is(.primary, [data-cd-variant="primary"], [class*="btn-primary"]):not(#cab-x):not(#cab-y) { box-shadow: none !important; }
 /* An idle or locked status dot in the faint colour (it was see-through white). */
 html#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="off"]:not(#cab-x):not(#cab-y) { background: var(--cab-faint) !important; box-shadow: none !important; }
+
+/* ---- 17. Where you are: top bar, sidebars and tab rows -------------------------------------------
+   One quiet marker everywhere: the chosen item is written in the text colour, slightly bolder, with a
+   2 px accent line (under the label in the top bar and tab rows, at the left edge in a sidebar). No
+   tinted fills. Items you can pick but haven't are in the muted colour; hover shows the hover tone.
+   Top bar labels all keep one weight, so no item moves when the page changes. */
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#cab-x):not(#cab-y) {
+  position: relative !important; background: transparent !important; border-color: transparent !important;
+  box-shadow: none !important; color: var(--cab-muted) !important; font-weight: 600 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#cab-x):not(#cab-y):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary):not(#cab-x):not(#cab-y) {
+  background: transparent !important; color: var(--cab-ink) !important; font-weight: 600 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary):not(#cab-x):not(#cab-y)::after {
+  content: "" !important; position: absolute !important; left: 11px; right: 11px; bottom: 5px; height: 2px;
+  border-radius: 2px; background: var(--cab-accent-text) !important; pointer-events: none;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header .cf-apps.active > summary:not(#cab-x):not(#cab-y)::after { left: 8px; right: 8px; }
+
+/* Sidebars (every app's, [data-case-side-item] and the older classes). */
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):not(#cab-x):not(#cab-y) {
+  background: transparent !important; box-shadow: none !important; color: var(--cab-muted) !important;
+  border-radius: 2px var(--cab-r-ctl) var(--cab-r-ctl) 2px !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):not(#cab-x):not(#cab-y):hover {
+  background: var(--cab-hover) !important; color: var(--cab-ink) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#cab-x):not(#cab-y) {
+  background: transparent !important; color: var(--cab-ink) !important; font-weight: 650 !important;
+  box-shadow: inset 2px 0 0 var(--cab-accent-text) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body [data-case-side-item]:is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]) > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child:not(#cab-x):not(#cab-y) {
+  background: var(--cab-well) !important; color: var(--cab-ink) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body [data-case-side-item] > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child:not(#cab-x):not(#cab-y) {
+  background: var(--cab-sunken) !important; color: var(--cab-muted) !important;
+}
+
+/* Tab rows (Medical, Knowledge shelves). */
+html#case-root#case-root#case-root[data-cab-theme] body :is(.med20-tabs > button, .kh-tabs .kh-tab):not(#cab-x):not(#cab-y) {
+  background: transparent !important; box-shadow: none !important; color: var(--cab-muted) !important;
+  border-radius: var(--cab-r-ctl) var(--cab-r-ctl) 0 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(.med20-tabs > button, .kh-tabs .kh-tab):not(#cab-x):not(#cab-y):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body :is(.med20-tabs > button, .kh-tabs .kh-tab):is(.active, .is-active, [aria-selected="true"]):not(#cab-x):not(#cab-y) {
+  background: transparent !important; color: var(--cab-ink) !important; font-weight: 650 !important;
+  box-shadow: inset 0 -2px 0 var(--cab-accent-text) !important;
+}
+
+/* The marker that slides to a newly chosen item (bothy-icons.js slideTab) is the same line, never a solid
+   block: a block over the sidebar hid the item texts while it moved. */
+html#case-root#case-root#case-root[data-cab-theme] body > .cd-tab-ghost:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border-radius: 0 !important; box-shadow: inset 2px 0 0 var(--cab-accent-text) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body > .cd-tab-ghost[data-axis="row"]:not(#cab-x):not(#cab-y) { box-shadow: inset 0 -2px 0 var(--cab-accent-text) !important; }
+
+/* Mesh: room between the message field, Send and the note under it. */
+html#case-root#case-root#case-root[data-cab-theme] body #messageText + .mesh-actions:not(#cab-x) { margin-top: 12px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .mesh-actions + #sendHint:not(#cab-x) { display: block; margin-top: 8px !important; }
+
+/* ---- 18. Knowledge -------------------------------------------------------------------------------
+   Knowledge's own colour family (--kh-*) follows the palette; the shelf's sticky tab row sits on the
+   card colour (it was a fixed dark teal); the shelf symbol on the neutral well, not a tinted square. */
+html#case-root#case-root#case-root[data-cab-theme],
+html#case-root#case-root#case-root[data-cab-theme] body {
+  --kh-bg: var(--cab-bg) !important; --kh-panel: var(--cab-surface) !important; --kh-panel-2: var(--cab-sunken) !important;
+  --kh-panel-3: var(--cab-well) !important; --kh-line: var(--cab-rule) !important; --kh-line-2: var(--cab-edge) !important;
+  --kh-text: var(--cab-ink) !important; --kh-muted: var(--cab-muted) !important; --kh-soft: var(--cab-faint) !important;
+  --kh-accent: var(--cab-accent-text) !important; --kh-accent-rgb: var(--cab-accent-rgb) !important;
+  --kh-danger: var(--cab-danger) !important; --kh-warn: var(--cab-warn) !important;
+  --kh-font: var(--cab-font) !important; --kh-radius: var(--cab-r-card) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .kh-content > .kh-tabs:not(#cab-x):not(#cab-y) {
+  background: var(--cab-surface) !important; border-color: var(--cab-rule) !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .kh-page-icon:not(#cab-x):not(#cab-y) {
+  background: var(--cab-well) !important; border-color: transparent !important; color: var(--cab-accent-text) !important;
+}
+
+/* ---- 19. Search fields: one focus ring ----------------------------------------------------------
+   A search box that wraps an icon and a field (Tools, Knowledge, Media, Games, Files, Medical, Vault…)
+   shows the same single accent ring as a plain field such as Maps' search; the field inside it draws
+   no ring, edge or fill of its own, so there are never two highlighted boxes. */
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-cd-ui-search-shell], .kh-search-wrap, .transfer-search, .media-search, .ft3-search, .med20-searchbox, .med20-inline-search, .vault-search-wrap, .gaming-search):not(#cab-x):not(#cab-y):not(#cab-z) {
+  background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; box-shadow: none !important;
+  border-radius: var(--cab-r-ctl) !important; outline: 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-cd-ui-search-shell], .kh-search-wrap, .transfer-search, .media-search, .ft3-search, .med20-searchbox, .med20-inline-search, .vault-search-wrap, .gaming-search):not(#cab-x):not(#cab-y):not(#cab-z):focus-within {
+  outline: 2px solid var(--cab-accent-text) !important; outline-offset: 2px !important; border-color: var(--cab-edge) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is([data-cd-ui-search-shell], .kh-search-wrap, .transfer-search, .media-search, .ft3-search, .med20-searchbox, .med20-inline-search, .vault-search-wrap, .gaming-search) :is(input, input:focus, input:focus-visible):not(#cab-x):not(#cab-y):not(#cab-z) {
+  outline: 0 !important; box-shadow: none !important; border-color: transparent !important; background: transparent !important;
+}
+
+/* ---- 20. Tools ------------------------------------------------------------------------------------
+   Links to other Bothy apps ("Open map", "Open Medical dashboard", "Open Mesh") are quiet buttons with
+   a small chevron at the end of their row, never a stretched box; tool symbols sit without a tinted
+   square; the category list scrolls with a thin neutral bar and wraps long names; the file picker
+   looks like the other buttons. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > a.ft3-link-button:not(#cab-x):not(#cab-y):not(#cab-z) {
+  flex: 0 0 auto !important; width: auto !important; height: auto !important; min-height: 40px !important;
+  padding: 0 12px 0 14px !important; gap: 6px !important; margin-left: auto !important;
+  background: transparent !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-ctl) !important;
+  color: var(--cab-accent-text) !important; font-weight: 650 !important; font-size: .875rem !important; text-decoration: none !important;
+  box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > a.ft3-link-button:not(#cab-x):not(#cab-y):not(#cab-z):hover { background: var(--cab-hover) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > a.ft3-link-button:only-child:not(#cab-x):not(#cab-y):not(#cab-z) { margin-left: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > a.ft3-link-button > svg.ft3-link-chevron {
+  width: 16px !important; height: 16px !important; flex: 0 0 16px !important; transform: rotate(180deg);
+  fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; stroke-linecap: round; stroke-linejoin: round;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > a.ft3-link-button::before { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body :is(.ft3-card-icon, .ft3-tool-heading-icon):not(#cab-x):not(#cab-y) {
+  background: transparent !important; border-color: transparent !important; color: var(--cab-accent-text) !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(.ft3-sidebar, .ft3-category-list, [data-case-sidebar]) :is(nav, [data-cds-nav], .ft3-category-list) {
+  scrollbar-width: thin !important; scrollbar-color: var(--cab-edge) transparent !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-category-button:not(#cab-x) :is(span, strong):first-of-type { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html#case-root#case-root#case-root[data-cab-theme] body input[type="file"]::file-selector-button {
+  margin-right: 10px; padding: 7px 12px; border: 1px solid var(--cab-edge); border-radius: var(--cab-r-ctl);
+  background: var(--cab-surface); color: var(--cab-ink); font: 600 .8125rem var(--cab-font); cursor: pointer;
+}
+html#case-root#case-root#case-root[data-cab-theme] body input[type="file"]:not(#cab-x):not(#cab-y) { background: var(--cab-sunken) !important; color: var(--cab-muted) !important; border: 1px dashed var(--cab-edge) !important; }
+
+/* ---- 21. Files -------------------------------------------------------------------------------------
+   One rhythm in every Files panel (Inbox, Hotspot, USB import, USB export, Activity): 16 px between
+   the rows of a panel, 12 px between fields of a row, buttons lined up with the fields beside them,
+   and the device and bundle fields sharing a row fairly. Only the open panel is laid out. */
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-panel.active:not([hidden]):not(#cab-x):not(#cab-y) {
+  display: flex !important; flex-direction: column !important; gap: 16px !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-panel.active:not([hidden]) > *:not(#cab-x):not(#cab-y) { margin-top: 0 !important; margin-bottom: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-controls-row:not(#cab-x):not(#cab-y) {
+  display: flex !important; flex-wrap: wrap !important; align-items: flex-end !important; gap: 12px !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-controls-row > label:not(#cab-x):not(#cab-y) { flex: 1 1 220px !important; min-width: 0 !important; gap: 6px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-controls-row > label.transfer-grow:not(#cab-x):not(#cab-y) { flex: 1 1 260px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-controls-row > :is(button, .cf-btn):not(#cab-x):not(#cab-y) { flex: 0 0 auto !important; min-height: 44px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-controls-row :is(select, input):not(#cab-x):not(#cab-y) { width: 100% !important; min-width: 0 !important; text-overflow: ellipsis; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-selection-head:not(#cab-x):not(#cab-y) {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; flex-wrap: wrap !important; gap: 12px !important;
+  padding-top: 14px !important; border-top: 1px solid var(--cab-rule) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-section-head:not(#cab-x):not(#cab-y) { align-items: flex-start !important; gap: 16px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-section-head > :last-child:not(:first-child):not(#cab-x) { flex: 0 0 auto; }
+html#case-root#case-root#case-root[data-cab-theme] body .transfer-manifest-list:not(#cab-x):not(#cab-y) { gap: 8px !important; }
+
+/* Use the theme's danger colour for trash and delete actions. */
+html#case-root#case-root#case-root[data-cab-theme] body
+:is(button, [role="button"]):is(
+  [data-cd-icon="trash"], [data-cd-icon="delete"], .tpk-pack-danger,
+  [data-library-remove], [data-cab-delete],
+  .map-library-actions > button, [data-map-copy="remove"], [data-action="delete"],
+  [data-trash-id], [data-trash-delete], #notesEmptyTrash,
+  [data-media-delete], [data-media-auth-remove], .kem-add-danger, .mem-danger,
+  [data-pack-remove], [data-wp-remove], [data-eq-remove], [data-bluetooth-remove],
+  .vault-danger-outline, .vault-danger#confirmAccept
+):not(#openTrash):not([data-trash-restore]):not([data-retry-refresh]):not([data-favorite-id]):not(#cab-x) {
+  --cab-delete-tint: 9%;
+  color: var(--cab-danger) !important;
+  border-color: color-mix(in srgb, var(--cab-danger) 45%, var(--cab-edge)) !important;
+  background: color-mix(in srgb, var(--cab-danger) var(--cab-delete-tint), var(--cab-surface)) !important;
+  box-shadow: none !important;
+  &:is(:hover, :focus-visible) { --cab-delete-tint: 15%; }
+}
+
+/* ---- 22. Tools, refined -------------------------------------------------------------------------
+   A tool reads as one quiet sheet: no box inside the box, sections parted by a hairline, results as one
+   readout strip (small label, large figure), notes as plain text with a thin edge, the method details and
+   other disclosures as quiet rows with a chevron, and a calculator whose keys say what they do. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content > .ft3-panel:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  padding: 0 !important; margin: 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content:not(#cab-x):not(#cab-y) { display: flex !important; flex-direction: column !important; gap: 22px !important; padding: 18px 20px 22px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content > .ft3-panel + .ft3-panel:not(#cab-x):not(#cab-y) { border-top: 1px solid var(--cab-rule) !important; padding-top: 20px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-panel-head:not(#cab-x):not(#cab-y) { margin: 0 0 14px !important; padding: 0 !important; border: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-panel-head h3:not(#cab-x):not(#cab-y) { margin: 0 0 3px !important; font-size: 1rem !important; font-weight: 700 !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-panel-head p:not(#cab-x):not(#cab-y) { margin: 0 !important; font-size: .875rem !important; line-height: 1.45 !important; color: var(--cab-muted) !important; max-width: 70ch; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-section-title:not(#cab-x):not(#cab-y) { margin: 18px 0 8px !important; font-size: .8125rem !important; font-weight: 700 !important; color: var(--cab-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+/* Fields: the label small and muted above the field, one gap everywhere. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-form-grid:not(#cab-x):not(#cab-y) { gap: 12px 14px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field:not(#cab-x):not(#cab-y) { gap: 6px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field > span:not(#cab-x):not(#cab-y) { font-size: .8125rem !important; font-weight: 600 !important; color: var(--cab-muted) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions:not(#cab-x):not(#cab-y) { margin-top: 14px !important; gap: 8px !important; }
+
+/* Results: one strip on the recessed colour, figures large and even-width, a hairline between them. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result-grid:not(#cab-x):not(#cab-y) {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; gap: 0 !important;
+  margin-top: 16px !important; background: var(--cab-sunken) !important; border: 1px solid var(--cab-rule) !important;
+  border-radius: var(--cab-r-card) !important; overflow: hidden;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result-grid > .ft3-result:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 12px 16px 14px !important; box-shadow: inset 1px 0 0 var(--cab-rule) !important; min-width: 0;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result > span:not(#cab-x):not(#cab-y) { display: block; font-size: .75rem !important; font-weight: 600 !important; color: var(--cab-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result > strong:not(#cab-x):not(#cab-y) {
+  display: block; margin-top: 4px; font-size: 1.375rem !important; font-weight: 700 !important; line-height: 1.2 !important;
+  color: var(--cab-ink) !important; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(.ft3-output, .ft3-score-box):not(#cab-x):not(#cab-y) {
+  background: var(--cab-sunken) !important; border: 1px solid var(--cab-rule) !important; border-radius: var(--cab-r-card) !important;
+  box-shadow: none !important; color: var(--cab-ink) !important; padding: 12px 16px !important; font-variant-numeric: tabular-nums;
+}
+
+/* Notes and warnings: text with a thin edge at the left, no tinted box. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-note:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; border-left: 2px solid var(--cab-edge) !important; border-radius: 0 !important;
+  padding: 2px 0 2px 12px !important; margin-top: 16px !important; color: var(--cab-muted) !important; font-size: .8125rem !important; line-height: 1.5 !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-warning:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; border-left: 2px solid var(--cab-warn) !important; border-radius: 0 !important;
+  padding: 2px 0 2px 12px !important; margin-top: 16px !important; color: var(--cab-ink) !important; font-size: .8125rem !important; line-height: 1.5 !important; box-shadow: none !important;
+}
+
+/* Method details and other disclosures: a quiet row with a chevron that turns when open. */
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure):not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--cab-rule) !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure) > summary:not(#cab-x):not(#cab-y) {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  min-height: 44px !important; padding: 0 2px !important; list-style: none !important; cursor: pointer;
+  color: var(--cab-muted) !important; font-size: .875rem !important; font-weight: 650 !important; background: transparent !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure) > summary::-webkit-details-marker { display: none; }
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure) > summary:hover:not(#cab-x) { color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body details.ft4-method-card > summary > span[aria-hidden="true"]:not(#cab-x),
+html#case-root#case-root#case-root[data-cab-theme] body details.ft3-disclosure > summary > span:last-child:not(:first-child):not(#cab-x) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure) > summary:not(#cab-x):not(#cab-y)::after {
+  content: "" !important; display: block !important; position: static !important; width: 16px !important; height: 16px !important; flex: 0 0 16px;
+  margin-left: auto; background: currentColor !important; border: 0 !important; transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .18s ease;
+}
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure)[open] > summary:not(#cab-x):not(#cab-y)::after { transform: rotate(180deg); }
+html#case-root#case-root#case-root[data-cab-theme] body :is(details.ft4-method-card, details.ft3-disclosure) > :not(summary):not(#cab-x) { padding: 4px 2px 14px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft4-method-grid:not(#cab-x):not(#cab-y) { gap: 12px 20px !important; font-size: .8125rem !important; color: var(--cab-muted) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft4-method-grid :is(b, strong):not(#cab-x) { color: var(--cab-ink) !important; font-weight: 650 !important; }
+
+/* Calculator: digits on the surface, operators in the well with the accent, = in the accent. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-calc-result:not(#cab-x):not(#cab-y) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 6px 4px 10px !important;
+  font-size: 2rem !important; font-weight: 700 !important; text-align: right !important; color: var(--cab-ink) !important; font-variant-numeric: tabular-nums;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-keypad:not(#cab-x):not(#cab-y) { gap: 8px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-keypad > button:not(#cab-x):not(#cab-y):not(#cab-z) {
+  width: 100% !important; min-height: 52px !important; padding: 0 !important; border-radius: var(--cab-r-ctl) !important;
+  background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; color: var(--cab-ink) !important;
+  font-size: 1.25rem !important; font-weight: 600 !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-keypad > button.op:not(#cab-x):not(#cab-y):not(#cab-z) { font-size: 1.5rem !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-keypad > button.op:not(#cab-x):not(#cab-y):not(#cab-z) { background: var(--cab-well) !important; border-color: transparent !important; color: var(--cab-accent-text) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-keypad > button.equals:not(#cab-x):not(#cab-y):not(#cab-z) { background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+
+/* Segmented choices, tables, reference cards and lists in the same calm style. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-segmented:not(#cab-x):not(#cab-y) { display: inline-flex !important; gap: 2px !important; padding: 3px !important; border-radius: calc(var(--cab-r-ctl) + 3px) !important; background: var(--cab-well) !important; border: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-segmented > button:not(#cab-x):not(#cab-y):not(#cab-z) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--cab-muted) !important; min-height: 36px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-segmented > button:is(.active, [aria-pressed="true"], [aria-selected="true"]):not(#cab-x):not(#cab-y):not(#cab-z) { background: var(--cab-surface) !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-table-wrap:not(#cab-x):not(#cab-y) { border: 1px solid var(--cab-rule) !important; border-radius: var(--cab-r-card) !important; background: var(--cab-surface) !important; box-shadow: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-table th:not(#cab-x):not(#cab-y) { background: var(--cab-sunken) !important; color: var(--cab-muted) !important; font-size: .75rem !important; font-weight: 650 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-table :is(td, th):not(#cab-x):not(#cab-y) { border-color: var(--cab-rule) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-card:not(#cab-x):not(#cab-y) { background: var(--cab-surface) !important; border: 1px solid var(--cab-rule) !important; border-radius: var(--cab-r-card) !important; box-shadow: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-card h4:not(#cab-x):not(#cab-y) { font-size: .8125rem !important; font-weight: 700 !important; color: var(--cab-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body :is(.ft3-log-row, .ft3-check-row):not(#cab-x):not(#cab-y) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--cab-rule) !important; border-radius: 0 !important; box-shadow: none !important; }
+/* Disclosures in a tool keep only their label; the chevron replaces the "＋" glyph. */
+html#case-root#case-root#case-root[data-cab-theme] body details.ft3-disclosure > summary > span:not(#cab-x):not(#cab-y) { display: none !important; }
+/* Checkboxes in the tools: a drawn box with the edge colour, the accent with a white tick when checked. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content input[type="checkbox"]:not(#cab-x):not(#cab-y) {
+  appearance: none !important; -webkit-appearance: none !important; flex: 0 0 18px; width: 18px !important; height: 18px !important; margin: 0 !important;
+  border: 1.5px solid var(--cab-edge) !important; border-radius: 4px !important; background: var(--cab-surface) !important; cursor: pointer;
+  display: inline-grid; place-content: center;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content input[type="checkbox"]:checked:not(#cab-x):not(#cab-y) {
+  background: var(--cab-accent) !important; border-color: var(--cab-accent) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content input[type="checkbox"]:checked::before {
+  content: ""; width: 10px; height: 10px; background: var(--cab-on-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row:not(#cab-x):not(#cab-y) { display: flex !important; align-items: center !important; gap: 12px !important; min-height: 48px !important; padding: 0 4px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row > .ft3-check-text:not(#cab-x) { flex: 1 1 auto; font-size: .9375rem !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row:has(input:checked) > .ft3-check-text:not(#cab-x) { color: var(--cab-muted) !important; text-decoration: line-through; text-decoration-color: var(--cab-faint); }
+/* The tap counter's target: a large recessed area with a dashed edge, the hint in the middle. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tap-button:not(#cab-x):not(#cab-y):not(#cab-z) {
+  background: var(--cab-sunken) !important; border: 1.5px dashed var(--cab-edge) !important; border-radius: var(--cab-r-card) !important;
+  color: var(--cab-muted) !important; font-size: 1rem !important; font-weight: 650 !important; box-shadow: none !important;
+  display: grid !important; place-items: center !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tap-button:not(:disabled):not(#cab-x):not(#cab-y):not(#cab-z):active { background: var(--cab-hover) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tap-button:not(#cab-x):not(#cab-y):not(#cab-z) { width: 100% !important; min-height: 210px !important; align-self: stretch !important; height: auto !important; }
+/* A checklist row's remove button: a quiet × that turns red under the pointer, not a red box on every row. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row > .ft3-small-action:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+  width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--cab-faint) !important; font-size: 1.125rem !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row > .ft3-small-action:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w):is(:hover, :focus-visible) { color: var(--cab-danger) !important; background: var(--cab-hover) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-check-row > .ft3-small-action::before { display: none !important; }
+
+/* ---- 23. Tools, polished ------------------------------------------------------------------------
+   The header names the tool once; the tool's own longer explanation replaces the header's short one.
+   Results lead with their main figure, units sit inside the fields, one primary action per row with the
+   others as quiet text buttons, and the overview is a compact list like the Home page. */
+
+/* One title: the header's, with the first section's explanation under it (BOTHY_TOOLS_POLISH_V1). */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content > .ft3-panel:first-child > .ft3-panel-head h3:not(#cab-x):not(#cab-y) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view:has(.ft3-tool-content > .ft3-panel:first-child > .ft3-panel-head p) #ft3ToolDescription:not(#cab-x):not(#cab-y) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-content > .ft3-panel:first-child > .ft3-panel-head:not(#cab-x):not(#cab-y) { margin-bottom: 16px !important; }
+/* Header: no symbol (the sidebar shows the category), back and star without a frame until pointed at. */
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolHeadingIcon:not(#cab-x):not(#cab-y) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view-head:not(#cab-x):not(#cab-y) { align-items: center !important; gap: 10px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view-head h2:not(#cab-x):not(#cab-y) { font-size: 1.25rem !important; font-weight: 750 !important; letter-spacing: -.005em !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view-head > .ft3-icon-button:not(#cab-x):not(#cab-y):not(#cab-z) {
+  background: transparent !important; border-color: transparent !important; box-shadow: none !important; color: var(--cab-muted) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view-head > .ft3-icon-button:not(#cab-x):not(#cab-y):not(#cab-z):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-tool-view-head > #ft3PinTool.is-pinned:not(#cab-x):not(#cab-y):not(#cab-z) { color: var(--cab-accent-text) !important; }
+
+/* Units inside the field, at its right edge. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field[data-unit]:not(#cab-x):not(#cab-y) { position: relative !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field[data-unit]::after {
+  content: attr(data-unit); position: absolute; right: 12px; bottom: 0; height: 44px; display: flex; align-items: center;
+  font-size: .8125rem; font-weight: 600; color: var(--cab-faint); pointer-events: none;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field[data-unit] > input:not(#cab-x):not(#cab-y) { padding-right: 4.2em !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field[data-unit] > input[type="number"]:not(#cab-x):not(#cab-y) { -moz-appearance: textfield; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-field[data-unit] > input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Results: the first figure is the answer; the others are context, a size smaller. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result-grid > .ft3-result:first-child > strong:not(#cab-x):not(#cab-y) { font-size: 1.75rem !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result-grid > .ft3-result:not(:first-child) > strong:not(#cab-x):not(#cab-y) { font-size: 1.125rem !important; color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result > strong .ft3-unit { font-size: .6em; font-weight: 650; color: var(--cab-muted); }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result > strong.ft3-long:not(#cab-x):not(#cab-y) { font-size: 1rem !important; overflow-wrap: normal !important; word-break: normal !important; line-height: 1.35 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-result-grid > .ft3-result:first-child > strong.ft3-long:not(#cab-x):not(#cab-y) { font-size: 1.125rem !important; }
+
+/* Actions are easy to spot: the main one filled with the accent, the others tinted with it, each with an icon
+   that says what it does. Buttons that throw data away are tinted red. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button:not(.primary):not(.ft3-link-button):not(#cab-x):not(#cab-y):not(#cab-z) {
+  background: color-mix(in srgb, var(--cab-accent) 13%, transparent) !important; border-color: transparent !important; box-shadow: none !important;
+  color: var(--cab-accent-text) !important; font-weight: 650 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button:not(.primary):not(.ft3-link-button):not(#cab-x):not(#cab-y):not(#cab-z):hover { background: color-mix(in srgb, var(--cab-accent) 22%, transparent) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button[data-ft3-tone="danger"]:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+  background: color-mix(in srgb, var(--cab-danger) 13%, transparent) !important; color: var(--cab-danger) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button[data-ft3-tone="danger"]:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w):hover { background: color-mix(in srgb, var(--cab-danger) 22%, transparent) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button:not(.ft3-link-button):not(#cab-x):not(#cab-y) { display: inline-flex !important; align-items: center !important; gap: 8px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-actions > .ft3-button[data-cd-icon]:not(.ft3-link-button) { --cd-icon-size: 17px; padding-left: 14px !important; }
+
+/* Overview: a compact list, two columns, hairlines between rows (like Home). */
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid.ft3-tool-grid:not(#cab-x):not(#cab-y) {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0 !important;
+  border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-card) !important; overflow: hidden; background: var(--cab-surface) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card:not(#cab-x):not(#cab-y):not(#cab-z) {
+  display: grid !important; grid-template-columns: 22px minmax(0, 1fr) auto !important; align-items: center !important; gap: 0 12px !important;
+  min-height: 60px !important; height: auto !important; padding: 8px 8px 8px 14px !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: inset 0 -1px 0 var(--cab-rule) !important; transform: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card:nth-child(odd):not(#cab-x):not(#cab-y):not(#cab-z) { box-shadow: inset 0 -1px 0 var(--cab-rule), inset -1px 0 0 var(--cab-rule) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card:not(#cab-x):not(#cab-y):not(#cab-z):hover { background: var(--cab-hover) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card .ft3-card-icon:not(#cab-x):not(#cab-y) { width: 22px !important; height: 22px !important; border: 0 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card .ft3-card-icon svg:not(#cab-x) { width: 20px !important; height: 20px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card h3:not(#cab-x):not(#cab-y) { margin: 0 !important; font-size: .9375rem !important; font-weight: 700 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card p:not(#cab-x):not(#cab-y) {
+  margin: 1px 0 0 !important; font-size: .8125rem !important; color: var(--cab-muted) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block !important; -webkit-line-clamp: unset !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card .ft3-card-meta:not(#cab-x):not(#cab-y) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card .ft3-pin:not(#cab-x):not(#cab-y):not(#cab-z) {
+  position: static !important; width: 36px !important; height: 36px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--cab-faint) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card .ft3-pin.is-pinned:not(#cab-x):not(#cab-y):not(#cab-z) { color: var(--cab-accent-text) !important; }
+@media (max-width: 760px) {
+  html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid.ft3-tool-grid:not(#cab-x):not(#cab-y) { grid-template-columns: minmax(0, 1fr) !important; }
+  html#case-root#case-root#case-root[data-cab-theme] body #ft3ToolGrid > .ft3-tool-card:nth-child(odd):not(#cab-x):not(#cab-y):not(#cab-z) { box-shadow: inset 0 -1px 0 var(--cab-rule) !important; }
+}
+
+/* Small details. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-meter:has(> #ft3-pack-meter:is([style*="width: 0%"], [style*="width:0%"], :not([style]))) { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-meter:not(#cab-x):not(#cab-y) { height: 4px !important; border: 0 !important; background: var(--cab-well) !important; border-radius: 2px !important; margin-top: 16px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-meter > span:not(#cab-x):not(#cab-y) { background: var(--cab-accent) !important; border-radius: 2px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid:has(> .ft3-reference-card.ft3-button):not(#cab-x):not(#cab-y) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button:not(#cab-x):not(#cab-y):not(#cab-z) {
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-end !important; gap: 4px !important;
+  min-height: 104px !important; padding: 14px 16px !important; text-align: left !important; font-weight: 700 !important; font-size: 1rem !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button :is(small, span, p):not(#cab-x) { font-weight: 500 !important; font-size: .8125rem !important; color: var(--cab-muted) !important; }
+/* Screen light: three equal tiles, each with a swatch of its colour instead of a stray symbol. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button:not(#cab-x):not(#cab-y):not(#cab-z) { width: 100% !important; max-width: none !important; justify-self: stretch !important; position: relative !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button[data-flash]::before {
+  display: block !important; content: "" !important; position: absolute !important; top: 14px !important; left: 16px !important; width: 18px !important; height: 18px !important;
+  border-radius: 50% !important; border: 1px solid var(--cab-edge) !important; -webkit-mask: none !important; mask: none !important; margin: 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button[data-flash="#ffffff"]::before { background: #ffffff !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button[data-flash="#ff2a1a"]::before { background: #ff2a1a !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button[data-flash="#ffb000"]::before { background: #ffb000 !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button[data-flash] > svg { display: none !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-reference-grid > .ft3-reference-card.ft3-button h4:not(#cab-x) { margin: 0 !important; font-size: 1rem !important; font-weight: 700 !important; color: var(--cab-ink) !important; }
+/* A disclosure that follows a result gets the same breathing room as the method row. */
+html#case-root#case-root#case-root[data-cab-theme] body .ft3-panel > details.ft3-disclosure:not(#cab-x):not(#cab-y):not(#cab-z) { margin-top: 16px !important; }
+
+/* ---- 24. Media: one category list ---------------------------------------------------------------
+   The categories (and Favorites) live in the sidebar only; the search reads like every other search. */
+html#case-root#case-root#case-root[data-cab-theme] body .media-search input:not(#cab-x):not(#cab-y):not(#cab-z) { font-weight: 400 !important; font-size: .9375rem !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .media-search input::placeholder { font-weight: 400 !important; color: var(--cab-faint) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .media-toolbar > .media-search:not(#cab-x):not(#cab-y) { max-width: 420px !important; }

@@ -58,7 +58,40 @@
 .media-player{position:relative;width:min(1180px,calc(100vw - 24px));height:min(760px,calc(100vh - 24px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border:1px solid var(--cf-line2);border-radius:24px;background:#02090b;box-shadow:0 38px 140px rgba(0,0,0,.72)}.media-player-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 68px 13px 18px;border-bottom:1px solid var(--cf-line);background:rgba(6,20,23,.94)}.media-player-head .cf-kicker{margin:0 0 3px!important;font-size:.63rem!important}.media-player-head h2{margin:0;font-size:1.1rem}.media-player .media-close{top:10px}.media-player-stage{min-height:0;display:grid;place-items:center;background:#000;overflow:hidden}.media-player-stage video,.media-player-stage img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}.media-player-stage audio{width:min(720px,85%)}.media-audio-stage{width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:22px;background:radial-gradient(circle at 50% 36%,rgba(104,229,197,.2),transparent 28rem),linear-gradient(145deg,#0a292c,#02090b)}.media-audio-disc{width:150px;height:150px;display:grid;place-items:center;border:1px solid rgba(104,229,197,.38);border-radius:50%;color:var(--cf-accent);font-size:3rem;background:repeating-radial-gradient(circle,rgba(104,229,197,.04) 0 4px,rgba(104,229,197,.1) 5px 6px);box-shadow:0 0 65px rgba(104,229,197,.14)}.media-player-foot{display:flex;justify-content:space-between;gap:16px;padding:10px 16px;border-top:1px solid var(--cf-line);background:rgba(6,20,23,.94);color:var(--cf-muted);font-size:.7rem}.media-player-foot span:first-child{color:var(--cf-text)}
 
 .media-folder-modal>section{position:relative;width:min(720px,calc(100vw - 30px));max-height:calc(100vh - 30px);overflow:auto;border:1px solid var(--cf-line2);border-radius:24px;background:linear-gradient(145deg,#0b292d,#041114);padding:30px;box-shadow:0 34px 110px rgba(0,0,0,.62)}.media-folder-modal h2{margin:5px 0 10px;font-size:1.8rem}.media-folder-modal>section>p:not(.cf-kicker){color:var(--cf-muted)}.media-folder-modal pre{margin:18px 0 0;padding:18px;border:1px solid rgba(104,229,197,.18);border-radius:15px;background:#020c0f;color:var(--cf-text);font:700 .82rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto}.media-folder-notes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.media-folder-notes span{padding:6px 8px;border:1px solid rgba(104,229,197,.14);border-radius:8px;color:var(--cf-muted);font-size:.7rem}
-.media-toast{position:fixed;z-index:2147483300;right:18px;bottom:18px;max-width:420px;transform:translateY(16px);opacity:0;pointer-events:none;padding:12px 15px;border:1px solid var(--cf-line2);border-radius:13px;background:rgba(5,24,27,.97);color:var(--cf-text);box-shadow:0 20px 70px rgba(0,0,0,.45);font-weight:850;transition:opacity .18s ease,transform .18s ease}.media-toast.show{opacity:1;transform:none}.media-toast.error{border-color:rgba(255,118,118,.5);color:#ffd5d5}.media-toast.ok{border-color:rgba(104,229,197,.5)}
+.media-toast {
+  position: fixed;
+  z-index: 2147483300;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  max-width: min(420px, calc(100% - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--cab-edge, var(--cf-line2));
+  border-radius: var(--cab-r-card, 12px);
+  background: var(--cab-surface, var(--cf-panel));
+  color: var(--cab-ink, var(--cf-text));
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+.media-toast.show { opacity: 1; }
+.media-toast::before {
+  content: "";
+  flex: 0 0 .5em;
+  height: .5em;
+  margin-top: .45em;
+  border-radius: 50%;
+  background: var(--cab-accent, var(--cf-accent));
+}
+.media-toast.error::before { background: var(--cab-danger, var(--cf-danger, #f09a84)); }
+html:is([data-cd-motion="reduced"], [data-cd-motion="off"]) .media-toast { transition: none; }
 
 @keyframes mediaPulse{0%,100%{opacity:.42;transform:scale(.88)}50%{opacity:1;transform:scale(1)}}
 @keyframes mediaSkeleton{0%{background-position:100% 0}100%{background-position:-120% 0}}

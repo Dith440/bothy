@@ -32,7 +32,8 @@ SOCKET_NAME = "bothy-native-webbrowser-" + str(getattr(os,'getuid',lambda:0)())
 PROFILE_DIR = pathlib.Path.home()/'.config/bothy-native-webbrowser'
 CACHE_DIR = pathlib.Path.home()/'.cache/bothy-native-webbrowser'
 DOWNLOAD_DIR = pathlib.Path.home()/'Downloads'
-HEADER_URL = QUrl(os.environ.get('BOTHY_WEB_ORIGIN','http://127.0.0.1')+"/webbrowser/header.html?v=refinement-20261018-1")
+BOTHY_ORIGIN = os.environ.get('BOTHY_WEB_ORIGIN', 'http://127.0.0.1').rstrip('/')
+HEADER_URL = QUrl(BOTHY_ORIGIN + "/webbrowser/header.html?v=cabin-20261110")
 DEFAULT_HEADER_HEIGHT = 64
 HOME_URL = QUrl("https://duckduckgo.com/")
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
@@ -57,20 +58,21 @@ def launch_appearance():
 
 
 def appearance_script(appearance):
-    origin = HEADER_URL.adjusted(QUrl.UrlFormattingOption.RemovePath | QUrl.UrlFormattingOption.RemoveQuery).toString().rstrip('/')
     return """(() => {
       if (location.origin !== ORIGIN) return;
       const appearance = APPEARANCE;
       if (!appearance) return;
       try {
-        localStorage.setItem('bothy.appearance.v1', JSON.stringify(appearance.settings));
+        if (appearance.look) localStorage.setItem('bothy.look.v1', JSON.stringify(appearance.look));
+        else localStorage.setItem('bothy.appearance.v1', JSON.stringify(appearance.settings));
         localStorage.setItem('bothy.lang', appearance.language);
       } catch (_) {}
       function apply() {
-        if (window.bothyAppearance) window.bothyAppearance.save(appearance.settings);
+        if (appearance.look && window.BothyLook) window.BothyLook.save(appearance.look);
+        else if (!window.BothyLook && window.bothyAppearance) window.bothyAppearance.save(appearance.settings);
         // The Pi's older WebEngine does not support CSS color-mix. Carry the
         // resolved surface color from Chromium instead of losing active states.
-        if (!CSS.supports('color', 'color-mix(in srgb, black, white)')) {
+        if (!window.BothyLook && !CSS.supports('color', 'color-mix(in srgb, black, white)')) {
           const root = document.documentElement;
           if (appearance.palette.soft) root.style.setProperty('--case-soft', appearance.palette.soft, 'important');
           if (window.__cdBrowserSoftListener) window.removeEventListener('bothyAppearanceChanged', window.__cdBrowserSoftListener);
@@ -91,20 +93,32 @@ def appearance_script(appearance):
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, {once:true});
       else apply();
-    })()""".replace('ORIGIN', json.dumps(origin)).replace('APPEARANCE', json.dumps(appearance))
+    })()""".replace('ORIGIN', json.dumps(BOTHY_ORIGIN)).replace('APPEARANCE', json.dumps(appearance))
 
 LOCAL_HIDE_JS = r"""
 (() => {
-  if (document.getElementById('cd-native-browser-hide-inner-header')) return;
-  const style = document.createElement('style');
-  style.id = 'cd-native-browser-hide-inner-header';
-  style.textContent = `
-    #cf-header, .cf-header, header[data-cd-header-version] { display:none !important; }
-    html, body { margin-top:0 !important; padding-top:0 !important; }
-    :root { --cf-header-height:0px !important; --cd-header-height:0px !important; --header-height:0px !important; }
-  `;
-  (document.head || document.documentElement).appendChild(style);
-  document.documentElement.dataset.cdNativeBrowserShell = '1';
+  if (location.origin !== ORIGIN) return;
+  function hideInnerHeader() {
+    const root = document.documentElement;
+    if (!root) return false;
+    const style = document.createElement('style');
+    style.id = 'cd-native-browser-hide-inner-header';
+    // Important rules in a layer take priority over Bothy's unlayered header styles.
+    style.textContent = `
+      @layer native-browser {
+        #cf-header, .cf-header, header[data-cd-header-version] { display: none !important; }
+        html, body { margin-top: 0 !important; padding-top: 0 !important; }
+        :root { --cf-header-height: 0px !important; --cd-header-height: 0px !important; --header-height: 0px !important; }
+      }
+    `;
+    root.appendChild(style);
+    root.dataset.cdNativeBrowserShell = '1';
+    return true;
+  }
+  if (!hideInnerHeader()) {
+    const observer = new MutationObserver(() => { if (hideInnerHeader()) observer.disconnect(); });
+    observer.observe(document, { childList: true });
+  }
 })();
 """
 
@@ -154,7 +168,12 @@ class BrowserView(QWebEngineView):
         self.setPage(page)
         self.setZoomFactor(getattr(self.window(), 'ui_scale', logical_zoom(DISPLAY_SCALE, self.devicePixelRatioF())))
         self.titleChanged.connect(self._title_changed)
-        self.loadFinished.connect(self._after_load)
+        script = QWebEngineScript()
+        script.setName('bothy-browser-hide-inner-header')
+        script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
+        script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+        script.setSourceCode(LOCAL_HIDE_JS.replace('ORIGIN', json.dumps(BOTHY_ORIGIN)))
+        page.scripts().insert(script)
 
     def _open_new_tab(self, url: QUrl) -> None:
         window = self.window()
@@ -163,13 +182,6 @@ class BrowserView(QWebEngineView):
 
     def _title_changed(self, title: str) -> None:
         self.title_for_tab.emit(title or self.url().host() or "New tab")
-
-    def _after_load(self, ok: bool) -> None:
-        if not ok:
-            return
-        url = self.url()
-        if url.host() in LOCAL_HOSTS and not url.path().startswith("/webbrowser/header"):
-            self.page().runJavaScript(LOCAL_HIDE_JS)
 
 
 class MainWindow(QMainWindow):
@@ -402,7 +414,7 @@ class MainWindow(QMainWindow):
           // Test state rather than popup height: the closed header's viewport
           // is deliberately short, so a menu might initially be clipped.
           const menuOpen = nodes.some(el => el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
-          const ready = !!(header && window.__cdBrowserHeaderPaintReady && window.bothyAppearance
+          const ready = !!(header && window.__cdBrowserHeaderPaintReady && window.BothyLook
             && getComputedStyle(header).display === 'flex' && headerRect.height >= 48);
           const palette = {}, styles = getComputedStyle(document.documentElement);
           for (const name of ['bg','panel','raised','line','muted','text','accent','soft']) {
@@ -410,8 +422,9 @@ class MainWindow(QMainWindow):
             if (/^#[0-9a-f]{3}$/i.test(color)) color = '#'+[...color.slice(1)].map(c=>c+c).join('');
             if (/^#[0-9a-f]{6}$/i.test(color)) palette[name] = color;
           }
-          return {height:Math.max(1,Math.ceil(headerRect.height || 64)), menuOpen, ready,
-            appearance: window.bothyAppearance ? {settings:window.bothyAppearance.get(),palette,language:document.documentElement.lang==='de'?'de':'en'} : null};
+          return {height:headerRect.height || 64, menuOpen, ready,
+            appearance: window.BothyLook ? {look:window.BothyLook.current(),settings:window.bothyAppearance?.get() || {},
+              palette,language:document.documentElement.lang==='de'?'de':'en'} : null};
         })()
         """
         self.header_request_pending=True
@@ -432,17 +445,17 @@ class MainWindow(QMainWindow):
             try:
                 appearance = validate_appearance(state['appearance'])
                 palette = dict(self.palette, **appearance['palette'])
-                settings_changed = (self.appearance or {}).get('settings') != appearance['settings']
-                if palette != self.palette or settings_changed:
+                appearance['palette'] = palette
+                if appearance != self.appearance:
                     self.palette = palette
-                    self.appearance = dict(appearance, palette=palette)
+                    self.appearance = appearance
                     self._install_appearance_script()
                     self._sync_display_scale(force=True)
             except (ValueError, TypeError):
                 pass
         measured = state.get("height", DEFAULT_HEADER_HEIGHT)
         try:
-            measured_height = max(48, min(96, int(round(float(measured)))))
+            measured_height = max(1, float(measured))
         except (TypeError, ValueError):
             measured_height = DEFAULT_HEADER_HEIGHT
         self.header_height=measured_height

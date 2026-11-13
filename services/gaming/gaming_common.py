@@ -552,7 +552,7 @@ def detect_engines(config: GamingConfig | None = None) -> dict[str, dict[str, An
     cores = core_paths()
     retroarch = shutil.which("retroarch")
     pcsxr = shutil.which("pcsxr")
-    mupen = shutil.which("mupen64plus")
+    mupen = shutil.which("mupen64plus") or shutil.which("/usr/games/mupen64plus")
     dolphin = find_dolphin_binary()
     result: dict[str, dict[str, Any]] = {}
     for system, definition in SYSTEMS.items():

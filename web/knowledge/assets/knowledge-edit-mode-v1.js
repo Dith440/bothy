@@ -62,7 +62,7 @@
       heading: 'Heading', text: 'Text', deletePage: 'Delete page', deletePageTitle: 'Delete this page?',
       deletePageText: 'It disappears from this shelf.', communityPage: 'This page comes from the community collection.',
       guideIn: 'New guide in “{section}”',
-      editGuides: 'Edit guides', editing: 'Edit mode', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
+      editGuides: 'Edit guides', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage guides', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
       writing: 'Writing in English — choose DE at the top for German.', done: 'Done', undo: 'Undo', share: 'Share',
       getGuides: 'Get guides', deleteGuide: 'Delete guide', copyToMine: 'Copy to My guides',
       community: 'This guide comes from the community collection, so it can’t be changed here.',
@@ -79,21 +79,65 @@
       dropHere: 'Drop a picture here or tap', author: 'Made by', origin: 'Where it comes from', licence: 'Licence',
       otherLicence: 'Other (can’t be shared)', licenceName: 'Licence name', pictureNeeds: 'Fill in who made the picture, where it comes from and its licence.',
       tooBig: 'That picture is larger than 20 MB.', uploading: 'Adding the picture…', removePicture: 'Remove this picture?',
-      deleteTitle: 'Delete this guide?', deleteText: 'It disappears from Knowledge. Undo is not possible, but History in the advanced editor keeps it.',
+      deleteTitle: 'Delete this guide?', deleteText: 'This removes only this guide from {pack}. You can restore it from All guides → Deleted guides. Copies in other packs and exported files stay available.',
       undoTitle: 'Undo the last change?', undoText: 'The guide goes back to how it was before the last save.', nothingToUndo: 'Nothing to undo yet.',
       pinTitle: 'Unlock editing', pinLead: 'Enter the Settings PIN. On the Bothy screen itself this isn’t needed.', pin: 'Settings PIN',
       unlock: 'Unlock', wrongPin: 'That PIN is not right.',
       shareTitle: 'Share with the community', shareLead: 'Bothy makes a file with your guides, leaving out pictures that aren’t free to share. Then you send it with your phone or laptop.',
-      shareWhat: 'What to share', thisGuide: 'This guide', thisShelf: 'This shelf from {pack}', allMine: 'Everything in {pack}',
+      shareAuthor: 'Author (optional)', shareWhat: 'What to share', thisGuide: 'This guide', thisShelf: 'This shelf from {pack}', allMine: 'Everything in {pack}',
       shareName: 'Name for the shared guides', shareNameHint: 'Shown to others, for example “Water purification basics”.',
       makeFile: 'Make the file', making: 'Making the file…', leftOut: '{n} pictures without an open licence were left out.',
-      step1: '1. Get the file on your phone or laptop', step1Hint: 'Scan the code (same network as Bothy), or find it in the Files app.',
+      step1: '1. Get the file on your phone or laptop', step1Hint: 'Scan the code (same network as Bothy), or find it under Files → Packs → Exports.',
       step2: '2. Send it to the community', step2Hint: 'Open the form, sign in to GitHub (free), and attach the file. A robot checks it and replies within minutes.',
       download: 'Download the file', openForm: 'Open the form', noShareable: 'Only guides you wrote can be shared from here.',
       getTitle: 'Guides from the community', getLead: 'Guides other Bothy users shared. Installed ones update from here.',
       offline: 'Can’t reach the community collection right now (no internet?).', none: 'The collection doesn’t offer any guides yet.',
       install: 'Install', update: 'Update to {v}', installed: 'Installed', taken: 'One of your packs uses this name',
       guides1: '1 guide', guidesN: '{n} guides', protocols: 'protocols',
+      packs: 'Packs', packsTitle: 'Packs on this Bothy', noPacks: 'There are no packs yet.', back: 'Back', open: 'Open', leave: 'Leave', stay: 'Stay',
+      packsLead: 'Guides and Medical protocols come in packs. Here you make, export, import and remove packs, and write protocols.',
+      kindKnowledge: 'Knowledge guides', kindMedical: 'Medical protocols', protocol1: '1 protocol', protocolsN: '{n} protocols',
+      ownPack: 'Your own', communityPack: 'From the community collection, read-only', builtInPack: 'Built in, read-only',
+      versionOf: 'version {v}', textsUnder: 'texts under {licence}', packBroken: 'Doesn’t load: {error}',
+      allPacks: 'Files › Packs', newPack: 'New pack', newPackLead: 'An empty pack of your own, for guides or for Medical protocols.',
+      packId: 'Pack id', idHint: 'Lowercase letters, digits and hyphens.', packKind: 'Kind', packLicence: 'Licence for its texts',
+      packAuthor: 'Author (optional)', packMade: 'Pack created.', exportPack: 'Export', removePack: 'Remove pack',
+      removePackTitle: 'Remove “{name}”?', removePackText: 'What it holds disappears from this Bothy. The pack is kept aside on the device, not deleted.',
+      packRemoved: 'Pack removed.', makeCopy: 'Make an editable copy',
+      copyLead: 'A pack of your own with the same contents, which you can change. Your own packs come first when both have the same guide.',
+      copyDone: 'Copy made. You can change it now.', readOnlyPack: 'This pack can’t be changed here.',
+      protocolsTitle: 'Protocols', noProtocols: 'No protocols in this pack yet.', newProtocol: 'New protocol',
+      deletedTitle: 'Deleted guides', deletedLead: 'Kept in the pack’s history. Restore brings a guide back where it was.',
+      noDeleted: 'No deleted guides.', restore: 'Restore', restored: 'Restored.', deletedOn: 'deleted {when}',
+      history: 'History', historyTitle: 'Earlier versions', historyEmpty: 'No earlier versions yet.', deletedVersion: 'deleted',
+      historyLead: 'Each save keeps the version before it. Restore brings one back; the version you have now is kept as well.',
+      newProtocolMenu: 'A Medical protocol', newProtocolHint: 'For the Medical app: red flags, steps and what to avoid.',
+      protocolNew: 'New protocol', inPack: 'Pack', protocolId: 'Protocol id', shortLabel: 'Short label', category: 'Category',
+      severity: 'Severity', severities: {standard: 'Standard', urgent: 'Urgent', critical: 'Critical', professional: 'Professional'},
+      professional: 'For trained people only', redFlags: 'Red flags', avoid: 'Avoid', addRow: 'Add',
+      review: 'Review', reviewDraft: 'Draft', reviewReady: 'Ready for review', reviewReviewed: 'Medically reviewed',
+      reviewedBy: 'Reviewed by', reviewNote: 'Review note', reviewedByName: 'reviewed by {name}',
+      medicalReviewed: 'A protocol counts as medically reviewed only with the name of the qualified person who checked it.',
+      savedMedical: 'Saved. The Medical app is updated.', openMedical: 'Open Medical', deleteProtocol: 'Delete protocol',
+      deleteProtocolTitle: 'Delete this protocol?', deleteProtocolText: 'It disappears from the Medical app.', protocolDeleted: 'Protocol deleted.',
+      needTitle: 'Give it a title first.', leaveUnsaved: 'What you changed here isn’t saved. Leave anyway?',
+      exportTitle: 'Export a pack file', exportWhat: 'What', wholePack: 'The whole pack', shelfOnly: 'This shelf: {name}',
+      guideOnly: 'This guide: {name}', exportKind: 'Kind', backup: 'Backup', backupHint: 'Everything, as it is, for your own decks.',
+      shareable: 'Shareable', shareableHint: 'Only pictures with an open licence, for passing on and the community collection.',
+      textLicence: 'Licence for the texts', textLicenceHint: 'Only if you wrote the texts or may share them.',
+      fileName: 'Name in the file', fileId: 'Pack id in the file', saveTo: 'Save to', toFiles: 'Files (download it from any device)',
+      toDrive: 'USB stick', noDrive: 'No USB stick', exportBtn: 'Export', exporting: 'Exporting… a large pack can take a minute.',
+      exported: 'Pack file ready', savedOn: 'Saved on {where}.', inFiles: 'It is also in the Files app.', picturesN: 'pictures: {n}',
+      importTitle: 'Import a pack file', importBtn: 'Import', openFiles: 'Open Files', noPackFiles: 'No pack files found.',
+      importLead: 'Pack files in the Files app and on USB sticks. Add one from a phone or laptop in the Files app; packs others shared are under Get guides.',
+      filesApp: 'Files app', checking: 'Checking the file…', packInfo: '{kind} · version {version} · {count} · pictures: {pics} ({open} openly licensed)',
+      licenceTexts: 'Texts: {licence}', alreadyHere: 'This pack is already installed (version {version}).', replacePack: 'Replace it',
+      replaceHint: 'The installed pack is kept aside, not deleted.', asCopy: 'Import as a copy', copyId: 'Id for the copy',
+      imported: 'Pack imported.', importedZipTrashed: 'The ZIP was moved to Files Trash.', importedZipLeft: 'The ZIP is still in the Inbox.', notShareable: '{n} reasons it can’t be shared as it is.', notShareable1: '1 reason it can’t be shared as it is.',
+      details: 'Details', detailsTitle: 'About this guide', detailsLead: 'Where the guide stands, how risky it is, what finds it, and who checked it.',
+      risk: 'Risk', risks: {normal: 'Normal', caution: 'Caution', 'high-consequence': 'High consequence', critical: 'Critical'},
+      keywords: 'Search words', keywordsHint: 'Separated by commas, in the language you write in.', keywordsBoth: 'Search words (both languages)',
+      guideReviewed: 'Reviewed', guideReviewedBy: 'A reviewed guide needs the name of the person who checked it.',
     },
     de: {
       typeHere: 'Hier tippen', notSaved: 'Nicht gespeichert', figuresField: 'Bilder', stepsField: 'Schritte', sourcesField: 'Quellen',
@@ -138,7 +182,7 @@
       heading: 'Überschrift', text: 'Text', deletePage: 'Seite löschen', deletePageTitle: 'Diese Seite löschen?',
       deletePageText: 'Sie verschwindet aus diesem Regal.', communityPage: 'Diese Seite stammt aus der Community-Sammlung.',
       guideIn: 'Neue Anleitung in „{section}“',
-      editGuides: 'Anleitungen bearbeiten', editing: 'Bearbeiten', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
+      editGuides: 'Anleitungen bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Anleitungen verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
       writing: 'Du schreibst Deutsch – oben EN wählen für Englisch.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
       getGuides: 'Anleitungen holen', deleteGuide: 'Anleitung löschen', copyToMine: 'In Meine Anleitungen kopieren',
       community: 'Diese Anleitung stammt aus der Community-Sammlung und lässt sich hier nicht ändern.',
@@ -155,21 +199,65 @@
       dropHere: 'Bild hierher ziehen oder tippen', author: 'Erstellt von', origin: 'Herkunft', licence: 'Lizenz',
       otherLicence: 'Andere (nicht teilbar)', licenceName: 'Name der Lizenz', pictureNeeds: 'Gib an, wer das Bild gemacht hat, woher es stammt und die Lizenz.',
       tooBig: 'Das Bild ist größer als 20 MB.', uploading: 'Bild wird hinzugefügt …', removePicture: 'Dieses Bild entfernen?',
-      deleteTitle: 'Diese Anleitung löschen?', deleteText: 'Sie verschwindet aus Wissen. Rückgängig geht nicht, aber der Verlauf im erweiterten Editor behält sie.',
+      deleteTitle: 'Diese Anleitung löschen?', deleteText: 'Nur diese Anleitung wird aus „{pack}“ entfernt. Du kannst sie unter Alle Anleitungen → Gelöschte Anleitungen wiederherstellen. Kopien in anderen Paketen und exportierte Dateien bleiben erhalten.',
       undoTitle: 'Letzte Änderung rückgängig machen?', undoText: 'Die Anleitung kehrt zum Stand vor dem letzten Speichern zurück.', nothingToUndo: 'Noch nichts rückgängig zu machen.',
       pinTitle: 'Bearbeiten entsperren', pinLead: 'Gib die Einstellungs-PIN ein. Am Bothy-Bildschirm selbst ist das nicht nötig.', pin: 'Einstellungs-PIN',
       unlock: 'Entsperren', wrongPin: 'Diese PIN stimmt nicht.',
       shareTitle: 'Mit der Community teilen', shareLead: 'Bothy erstellt eine Datei mit deinen Anleitungen und lässt Bilder weg, die nicht frei teilbar sind. Dann schickst du sie mit Handy oder Laptop.',
-      shareWhat: 'Was geteilt wird', thisGuide: 'Diese Anleitung', thisShelf: 'Dieses Regal aus {pack}', allMine: 'Alles in {pack}',
+      shareAuthor: 'Autor (optional)', shareWhat: 'Was geteilt wird', thisGuide: 'Diese Anleitung', thisShelf: 'Dieses Regal aus {pack}', allMine: 'Alles in {pack}',
       shareName: 'Name der geteilten Anleitungen', shareNameHint: 'Für andere sichtbar, z. B. „Wasser aufbereiten – Grundlagen“.',
       makeFile: 'Datei erstellen', making: 'Datei wird erstellt …', leftOut: '{n} Bilder ohne freie Lizenz wurden weggelassen.',
-      step1: '1. Datei aufs Handy oder den Laptop holen', step1Hint: 'Code scannen (im selben Netz wie Bothy) oder in der Dateien-App finden.',
+      step1: '1. Datei aufs Handy oder den Laptop holen', step1Hint: 'Code scannen (im selben Netz wie Bothy) oder unter Dateien → Pakete → Exporte finden.',
       step2: '2. An die Community schicken', step2Hint: 'Formular öffnen, bei GitHub anmelden (kostenlos) und die Datei anhängen. Ein Roboter prüft sie und antwortet in wenigen Minuten.',
       download: 'Datei herunterladen', openForm: 'Formular öffnen', noShareable: 'Von hier lassen sich nur Anleitungen teilen, die du geschrieben hast.',
       getTitle: 'Anleitungen aus der Community', getLead: 'Anleitungen, die andere Bothy-Nutzer geteilt haben. Installierte werden hier aktualisiert.',
       offline: 'Die Community-Sammlung ist gerade nicht erreichbar (kein Internet?).', none: 'Die Sammlung bietet noch keine Anleitungen an.',
       install: 'Installieren', update: 'Auf {v} aktualisieren', installed: 'Installiert', taken: 'Eines deiner Pakete hat diesen Namen',
       guides1: '1 Anleitung', guidesN: '{n} Anleitungen', protocols: 'Protokolle',
+      packs: 'Pakete', packsTitle: 'Pakete auf diesem Bothy', noPacks: 'Noch keine Pakete.', back: 'Zurück', open: 'Öffnen', leave: 'Verwerfen', stay: 'Bleiben',
+      packsLead: 'Anleitungen und Medizin-Protokolle kommen in Paketen. Hier legst du Pakete an, exportierst, importierst und entfernst sie und schreibst Protokolle.',
+      kindKnowledge: 'Wissens-Anleitungen', kindMedical: 'Medizin-Protokolle', protocol1: '1 Protokoll', protocolsN: '{n} Protokolle',
+      ownPack: 'Dein eigenes', communityPack: 'Aus der Community-Sammlung, schreibgeschützt', builtInPack: 'Eingebaut, schreibgeschützt',
+      versionOf: 'Version {v}', textsUnder: 'Texte unter {licence}', packBroken: 'Lädt nicht: {error}',
+      allPacks: 'Dateien › Pakete', newPack: 'Neues Paket', newPackLead: 'Ein leeres eigenes Paket, für Anleitungen oder für Medizin-Protokolle.',
+      packId: 'Paket-ID', idHint: 'Kleinbuchstaben, Ziffern und Bindestriche.', packKind: 'Art', packLicence: 'Lizenz der Texte',
+      packAuthor: 'Autor (optional)', packMade: 'Paket angelegt.', exportPack: 'Exportieren', removePack: 'Paket entfernen',
+      removePackTitle: '„{name}“ entfernen?', removePackText: 'Was darin ist, verschwindet von diesem Bothy. Das Paket wird auf dem Gerät beiseitegelegt, nicht gelöscht.',
+      packRemoved: 'Paket entfernt.', makeCopy: 'Bearbeitbare Kopie anlegen',
+      copyLead: 'Ein eigenes Paket mit demselben Inhalt, das du ändern kannst. Haben beide dieselbe Anleitung, kommen deine eigenen Pakete zuerst.',
+      copyDone: 'Kopie angelegt. Du kannst sie jetzt ändern.', readOnlyPack: 'Dieses Paket lässt sich hier nicht ändern.',
+      protocolsTitle: 'Protokolle', noProtocols: 'Dieses Paket hat noch keine Protokolle.', newProtocol: 'Neues Protokoll',
+      deletedTitle: 'Gelöschte Anleitungen', deletedLead: 'Im Verlauf des Pakets aufbewahrt. Zurückholen stellt eine Anleitung wieder an ihren Platz.',
+      noDeleted: 'Keine gelöschten Anleitungen.', restore: 'Zurückholen', restored: 'Zurückgeholt.', deletedOn: 'gelöscht {when}',
+      history: 'Verlauf', historyTitle: 'Frühere Fassungen', historyEmpty: 'Noch keine früheren Fassungen.', deletedVersion: 'gelöscht',
+      historyLead: 'Jedes Speichern bewahrt die Fassung davor auf. Zurückholen stellt eine wieder her; die jetzige bleibt ebenfalls erhalten.',
+      newProtocolMenu: 'Ein Medizin-Protokoll', newProtocolHint: 'Für die Medizin-App: Warnzeichen, Schritte und was zu vermeiden ist.',
+      protocolNew: 'Neues Protokoll', inPack: 'Paket', protocolId: 'Protokoll-ID', shortLabel: 'Kurzzeichen', category: 'Kategorie',
+      severity: 'Dringlichkeit', severities: {standard: 'Normal', urgent: 'Dringend', critical: 'Kritisch', professional: 'Fachpersonal'},
+      professional: 'Nur für Ausgebildete', redFlags: 'Warnzeichen', avoid: 'Vermeiden', addRow: 'Hinzufügen',
+      review: 'Prüfung', reviewDraft: 'Entwurf', reviewReady: 'Bereit zur Prüfung', reviewReviewed: 'Medizinisch geprüft',
+      reviewedBy: 'Geprüft von', reviewNote: 'Prüfnotiz', reviewedByName: 'geprüft von {name}',
+      medicalReviewed: 'Ein Protokoll gilt nur dann als medizinisch geprüft, wenn die qualifizierte Person, die es geprüft hat, namentlich genannt ist.',
+      savedMedical: 'Gespeichert. Die Medizin-App ist aktualisiert.', openMedical: 'Medizin öffnen', deleteProtocol: 'Protokoll löschen',
+      deleteProtocolTitle: 'Dieses Protokoll löschen?', deleteProtocolText: 'Es verschwindet aus der Medizin-App.', protocolDeleted: 'Protokoll gelöscht.',
+      needTitle: 'Gib ihm zuerst einen Titel.', leaveUnsaved: 'Deine Änderungen hier sind nicht gespeichert. Trotzdem verlassen?',
+      exportTitle: 'Paketdatei exportieren', exportWhat: 'Was', wholePack: 'Das ganze Paket', shelfOnly: 'Dieses Regal: {name}',
+      guideOnly: 'Diese Anleitung: {name}', exportKind: 'Art', backup: 'Sicherung', backupHint: 'Alles, wie es ist, für deine eigenen Geräte.',
+      shareable: 'Teilbar', shareableHint: 'Nur Bilder mit freier Lizenz, zum Weitergeben und für die Community-Sammlung.',
+      textLicence: 'Lizenz der Texte', textLicenceHint: 'Nur wenn du die Texte geschrieben hast oder teilen darfst.',
+      fileName: 'Name in der Datei', fileId: 'Paket-ID in der Datei', saveTo: 'Speichern in', toFiles: 'Dateien (von jedem Gerät herunterladen)',
+      toDrive: 'USB-Stick', noDrive: 'Kein USB-Stick', exportBtn: 'Exportieren', exporting: 'Exportiert … ein großes Paket kann eine Minute dauern.',
+      exported: 'Paketdatei bereit', savedOn: 'Gespeichert auf {where}.', inFiles: 'Sie liegt auch in der Dateien-App.', picturesN: 'Bilder: {n}',
+      importTitle: 'Paketdatei importieren', importBtn: 'Importieren', openFiles: 'Dateien öffnen', noPackFiles: 'Keine Paketdateien gefunden.',
+      importLead: 'Paketdateien in der Dateien-App und auf USB-Sticks. Vom Handy oder Laptop fügst du sie in der Dateien-App hinzu; was andere geteilt haben, steht unter Anleitungen holen.',
+      filesApp: 'Dateien-App', checking: 'Datei wird geprüft …', packInfo: '{kind} · Version {version} · {count} · Bilder: {pics} ({open} frei lizenziert)',
+      licenceTexts: 'Texte: {licence}', alreadyHere: 'Dieses Paket ist schon installiert (Version {version}).', replacePack: 'Ersetzen',
+      replaceHint: 'Das installierte Paket wird beiseitegelegt, nicht gelöscht.', asCopy: 'Als Kopie importieren', copyId: 'ID der Kopie',
+      imported: 'Paket importiert.', importedZipTrashed: 'Die ZIP-Datei wurde in den Datei-Papierkorb verschoben.', importedZipLeft: 'Die ZIP-Datei liegt noch im Eingang.', notShareable: '{n} Gründe, warum es so nicht teilbar ist.', notShareable1: '1 Grund, warum es so nicht teilbar ist.',
+      details: 'Details', detailsTitle: 'Über diese Anleitung', detailsLead: 'Wo die Anleitung steht, wie riskant sie ist, womit man sie findet und wer sie geprüft hat.',
+      risk: 'Risiko', risks: {normal: 'Normal', caution: 'Vorsicht', 'high-consequence': 'Folgenschwer', critical: 'Kritisch'},
+      keywords: 'Suchwörter', keywordsHint: 'Durch Kommas getrennt, in der Sprache, in der du schreibst.', keywordsBoth: 'Suchwörter (beide Sprachen)',
+      guideReviewed: 'Geprüft', guideReviewedBy: 'Eine geprüfte Anleitung braucht den Namen der Person, die sie geprüft hat.',
     },
   };
 
@@ -227,7 +315,18 @@
   const card = h('div', {class: 'kem-card'});
   dlg.append(card);
   document.body.append(dlg);
+  // A view with unsaved changes sets dialogGuard; Esc then asks first. A pack change made in a dialog sets
+  // reloadOnClose, so the page shows it once the dialog is closed.
+  let dialogGuard = null;
+  let reloadOnClose = false;
+  dlg.addEventListener('cancel', (e) => { if (dialogGuard && dialogGuard() === false) e.preventDefault(); });
+  dlg.addEventListener('close', () => setTimeout(() => {
+    if (dlg.open || !reloadOnClose) return;
+    reloadOnClose = false;
+    reloadKeepingPlace();
+  }, 0));
   function dialog(...kids) {
+    dialogGuard = null;
     card.replaceChildren(...kids.flat().filter(Boolean));
     if (!dlg.open) dlg.showModal();
     const first = card.querySelector('textarea, input:not([type=radio]):not([type=checkbox]), select');
@@ -301,6 +400,25 @@
   async function reloadKeepingPlace(focus, hard = false) {
     const top = scroller ? scroller.scrollTop : 0;
     const hub = window.BothyKnowledgeHub;
+    // BOTHY_KNOWLEDGE_EDIT_SMOOTH_V1: everything the redrawn page needs (the content and, on a guide, the guide
+    // itself) is fetched first; then the page is drawn and decorated in one go, so it never shows a frame without
+    // its edit controls, and the scroll position stays where it was.
+    if (!hard && hub && hub.fetchContent && hub.applyContent) {
+      try {
+        store.set(FOCUS_KEY, focus || null);
+        const route = routeNow();
+        const [fresh, guide] = await Promise.all([hub.fetchContent(), route.type === 'guide' ? loadGuide(route) : null]);
+        hub.applyContent(fresh);
+        staleHub = false;
+        current = guide;
+        loadedKey = route.type === 'guide' ? routeKey(route) : '';
+        if (scroller) scroller.scrollTop = top;
+        await refresh(route.type !== 'guide');
+        if (scroller && !focus) scroller.scrollTop = top;
+        document.documentElement.classList.remove('kem-saving');
+        return;
+      } catch (_) { /* fall back to the older ways below */ }
+    }
     if (!hard && hub && hub.reloadContent) {
       try {
         store.set(FOCUS_KEY, focus || null);
@@ -496,7 +614,11 @@
     const g = current.guide;
     const intro = content.querySelector('.kh-guide-intro');
     if (!intro) return;
-    inline(intro.querySelector('h2'), g.title, (v) => quickSave((x) => setLang(x, 'title', v)), {name: t('title')});
+    const heading = intro.querySelector('h2');
+    inline(heading, g.title, (v) => quickSave((x) => setLang(x, 'title', v)), {name: t('title')});
+    const pack = current.located;
+    const origin = t('fromPack', {pack: label(pack.packTitle) || pack.pack});
+    heading?.after(h('p', {class: 'kem-guide-language', text: origin + ' · ' + t('guideLanguage'), title: t('writing')}));
     for (const key of ['summary', 'outcome', 'time', 'level']) {
       const host = intro.querySelector(`[data-field="${key}"]`);
       if (!host || !has(key)) continue;
@@ -1047,13 +1169,15 @@
     const heading = panel.querySelector('.kh-section-heading');
     if (grid) grid.prepend(add); else if (heading) heading.after(add); else panel.prepend(add);
   }
-  // "All guides" with none yet: a start card above the notice.
   function decorateAllGuides() {
-    if (content.querySelector('.kh-guide-card')) return;
     const panel = content.querySelector('.kh-page-panel');
-    const add = bigCard('+ ' + t('startWriting'), t('startWritingHint'), () => newGuideDialog());
-    const empty = panel?.querySelector('.kh-empty-state');
-    if (empty) empty.before(add); else (panel || content).append(add);
+    if (!panel) return;
+    const controls = h('div', {class: 'kem-collection-actions'},
+      button(t('new'), newMenu, true), button(t('getGuides'), getGuidesDialog),
+      button(t('deletedTitle'), deletedDialog), button(t('share'), shareDialog),
+      h('a', {class: 'cf-btn', href: '/transfer/?tab=packs'}, t('packs')));
+    const heading = panel.querySelector('.kh-section-heading');
+    if (heading) heading.after(controls); else panel.prepend(controls);
   }
 
   // Shelves, sections and pages ----------------------------------------------------------------------------------
@@ -1089,9 +1213,9 @@
     if (loose.length) select.append(h('optgroup', {label: '…'}, loose.map((s) => h('option', {value: s.id, selected: s.id === selected}, label(s.title)))));
     return select;
   }
-  function formDialog(title, lead, fields, onCreate) {
+  function formDialog(title, lead, fields, onCreate, okText = t('next')) {
     const error = h('p', {class: 'kem-error', hidden: true});
-    const go = button(t('next'), async () => {
+    const go = button(okText, async () => {
       go.disabled = true;
       error.hidden = true;
       try { await onCreate(); } catch (err) { error.textContent = err.message; error.hidden = false; go.disabled = false; }
@@ -1185,7 +1309,8 @@
       choice(t('newGuide'), t('newGuideHint'), () => newGuideDialog()),
       choice(t('newSection'), t('newSectionHint'), () => newSectionDialog()),
       choice(t('newPage'), t('newPageHint'), () => newPageDialog()),
-      choice(t('newShelf'), t('newShelfHint'), () => newShelfDialog())),
+      choice(t('newShelf'), t('newShelfHint'), () => newShelfDialog()),
+      choice(t('newProtocolMenu'), t('newProtocolHint'), () => newProtocolStart())),
       actions(button(t('cancel'), closeDialog)));
   }
   function bigCard(title, hint, onclick) {
@@ -1400,6 +1525,7 @@
     if (mine) options.push({value: 'pack', label: t('allMine', {pack: label(mine.title)}), pack: 'my-guides'});
     if (!options.length) { toast(t('noShareable'), true); return; }
     let choice = options[0];
+    const author = h('input', {maxlength: 120});
     const name = h('input', {value: choice.value === 'guide' ? label(current.guide.title) : ''});
     const radios = h('div', {class: 'kem-choice'}, options.map((o, i) => h('label', {},
       h('input', {type: 'radio', name: 'kemShare', checked: i === 0, onchange: () => {
@@ -1411,13 +1537,11 @@
     const make = button(t('makeFile'), async () => {
       const title = name.value.trim();
       if (!title) { name.focus(); return; }
-      const id = title.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
-        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'guides';
       make.disabled = true;
       make.textContent = t('making');
       error.hidden = true;
       try {
-        const body = {pack: choice.pack, scope: choice.value, mode: 'shareable', id, title, toFiles: true};
+        const body = {pack: choice.pack, scope: choice.value, mode: 'shareable', title, author: author.value.trim(), toFiles: true};
         if (choice.value !== 'pack') { body.category = loc.category; body.guide = loc.id; }
         const r = await post('/export', body);
         let host = location.host;
@@ -1448,7 +1572,7 @@
     dialog(h('h2', {text: t('shareTitle')}), h('p', {class: 'kem-note', text: t('shareLead')}),
       h('div', {class: 'kem-field'}, h('span', {text: t('shareWhat')}), radios),
       h('label', {class: 'kem-field'}, h('span', {text: t('shareName')}), name, h('small', {text: t('shareNameHint')})),
-      error, result, actions(button(t('close'), closeDialog), make));
+      field(t('shareAuthor'), author), error, result, actions(button(t('close'), closeDialog), make));
   }
   async function getGuidesDialog() {
     let data;
@@ -1468,7 +1592,558 @@
       actions(button(t('close'), closeDialog)));
   }
 
+  // Packs, Medical protocols, history and a guide's details ---------------------------------------------------------
+  // BOTHY_KNOWLEDGE_PACKS_IN_EDIT_MODE_V1: what the separate editor page used to do, now in edit mode. The
+  // Packs dialog moves between views (the packs, one pack, a protocol, export, import) inside the one dialog; status
+  // is said in words at the top of the view it leads to.
+  const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+  const slugify = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+  const sizeText = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes || 0) / 1e3))} kB`;
+  const when = (version) => {
+    const m = String(version || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})/);
+    return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]))
+      .toLocaleString(lang() === 'de' ? 'de-DE' : 'en-GB', {dateStyle: 'medium', timeStyle: 'short'}) : String(version || '');
+  };
+  const countOf = (p) => p.kind === 'medical'
+    ? (p.protocols === 1 ? t('protocol1') : t('protocolsN', {n: p.protocols ?? 0}))
+    : (p.guides === 1 ? t('guides1') : t('guidesN', {n: p.guides ?? 0}));
+  const kindOf = (kind) => (kind === 'medical' ? t('kindMedical') : t('kindKnowledge'));
+  const ownerOf = (p) => (p.community ? t('communityPack') : p.readOnly ? t('builtInPack') : t('ownPack'));
+  const notice = (text, bad = false) => (text ? h('p', {class: 'kem-notice', role: 'status', 'data-bad': bad || null, text}) : null);
+  const subhead = (text) => h('h3', {class: 'kem-subhead', text});
+  const row = (main, ...buttons) => h('div', {class: 'kem-row'}, h('span', {class: 'kem-row-main'}, ...main),
+    buttons.some(Boolean) ? h('span', {class: 'kem-row-buttons'}, ...buttons) : null);
+  const words = (...parts) => parts.filter(Boolean).join(' · ');
+  function radios(name, options, selected, onchange) {
+    return h('div', {class: 'kem-choice'}, options.map((o) => h('label', {},
+      h('input', {type: 'radio', name, value: o.value, checked: o.value === selected, onchange: () => onchange(o.value)}),
+      h('span', {class: 'kem-choice-text'}, h('strong', {text: o.label}), o.hint ? h('small', {text: o.hint}) : null))));
+  }
+  function reviewWords(review, medical) {
+    const state = review?.state || 'draft';
+    if (state === 'reviewed') return (medical ? t('reviewReviewed') : t('guideReviewed')) + (review.by ? ', ' + t('reviewedByName', {name: review.by}) : '');
+    return state === 'ready' ? (medical ? t('reviewReady') : t('stateReady')) : t('reviewDraft');
+  }
+  // A question asked inside the view, so what was typed in it stays.
+  function inlineConfirm() {
+    const text = h('p');
+    let onOk = null;
+    const ok = button('', () => { el.hidden = true; if (onOk) onOk(); }, true);
+    const el = h('div', {class: 'kem-confirm', role: 'alert', hidden: true}, text,
+      actions(button(t('cancel'), () => { el.hidden = true; }), ok));
+    return {el, ask(question, okText, fn) {
+      text.textContent = question;
+      ok.textContent = okText;
+      onOk = fn;
+      el.hidden = false;
+      el.scrollIntoView({block: 'nearest'});
+    }};
+  }
+  // A pack's name; with its id when another pack has the same name (a copy keeps the name it was copied from).
+  const packName = (p, all) => {
+    const name = label(p.title) || p.id;
+    return (all || []).some((x) => x.id !== p.id && (label(x.title) || x.id) === name) ? `${name} (${p.id})` : name;
+  };
+  async function shelfNames() {
+    try { const data = await shelfData(); return (id) => label(data.shelves.find((s) => s.id === id)?.title) || id; }
+    catch (_) { return (id) => id; }
+  }
+
+  // BOTHY_PACK_MANAGER_V2: packs are listed and managed in one place, Files › Packs. What used to lead back to the list
+  // of packs here says its message and closes.
+  function packsDialog(message = '', bad = false) {
+    closeDialog();
+    if (message) toast(message, bad);
+  }
+  // Deleted guides of all your Knowledge packs, with Restore.
+  async function deletedDialog() {
+    let packs = [];
+    try { packs = ((await get('/packs')).packs || []).filter((p) => p.kind !== 'medical' && !p.readOnly); } catch (err) { toast(err.message, true); return; }
+    const shelfName = await shelfNames();
+    const rows = [];
+    for (const p of packs) {
+      let gone = [];
+      try { gone = (await get('/deleted', {pack: p.id})).guides || []; } catch (_) { /* shown as none */ }
+      for (const g of gone) rows.push(row([h('strong', {text: label(g.title) || g.id}),
+        h('small', {text: words(packName(p, packs), shelfName(g.category), t('deletedOn', {when: when(g.version)}))})],
+        button(t('restore'), async (e) => {
+          e.currentTarget.disabled = true;
+          try {
+            await post('/history/restore', {pack: p.id, category: g.category, id: g.id, version: g.version});
+            closeDialog();
+            goTo(`#/guide/${g.category}/${g.id}`);
+          } catch (err) { toast(err.message, true); }
+        })));
+    }
+    dialog(h('h2', {text: t('deletedTitle')}), h('p', {class: 'kem-note', text: t('deletedLead')}),
+      rows.length ? h('div', {class: 'kem-rows'}, rows) : h('p', {class: 'kem-note', text: t('noDeleted')}),
+      actions(button(t('close'), closeDialog)));
+  }
+
+  async function packView(id, message = '', bad = false) {
+    let pack, list;
+    try { [pack, list] = await Promise.all([get('/pack', {id}), get('/packs')]); } catch (err) { packsDialog(err.message, true); return; }
+    const info = (list.packs || []).find((p) => p.id === id) || {id, kind: pack.kind};
+    const meta = pack.meta || {};
+    const ro = Boolean(meta.readOnly);
+    const parts = [];
+    if (pack.kind === 'medical') {
+      const protocols = pack.protocols || [];
+      parts.push(subhead(t('protocolsTitle')), protocols.length
+        ? h('div', {class: 'kem-rows'}, protocols.map((p) => row([h('strong', {text: p.title || p.id}),
+          h('small', {text: words(p.category, reviewWords(p.review, true))})], button(t('open'), () => protocolEditor(id, p.id)))))
+        : h('p', {class: 'kem-note', text: t('noProtocols')}));
+      if (!ro) parts.push(h('div', {}, h('button', {type: 'button', class: 'kem-add', onclick: () => protocolEditor(id, null)}, t('newProtocol'))));
+    } else if (!ro) {
+      let gone = [];
+      try { gone = (await get('/deleted', {pack: id})).guides || []; } catch (_) { /* shown as none */ }
+      const shelfName = await shelfNames();
+      parts.push(subhead(t('deletedTitle')), h('p', {class: 'kem-note', text: t('deletedLead')}), gone.length
+        ? h('div', {class: 'kem-rows'}, gone.map((g) => row([h('strong', {text: label(g.title) || g.id}),
+          h('small', {text: words(shelfName(g.category), t('deletedOn', {when: when(g.version)}))})],
+          button(t('restore'), async (e) => {
+            const b = e.currentTarget;
+            b.disabled = true;
+            try {
+              await post('/history/restore', {pack: id, category: g.category, id: g.id, version: g.version});
+              closeDialog();
+              goTo(`#/guide/${g.category}/${g.id}`);
+            } catch (err) { packView(id, err.message, true); }
+          }))))
+        : h('p', {class: 'kem-note', text: t('noDeleted')}));
+    }
+    dialog(h('h2', {text: packName({id, title: meta.title}, list.packs)}), notice(message, bad),
+      h('p', {class: 'kem-note', text: words(kindOf(pack.kind), countOf(info), ownerOf(info),
+        meta.version ? t('versionOf', {v: meta.version}) : '', meta.licence ? t('textsUnder', {licence: meta.licence}) : '')}),
+      h('div', {class: 'kem-row-buttons'}, button(t('exportPack'), () => exportDialog(pack)),
+        ro ? button(t('makeCopy'), () => copyPackDialog(pack)) : null,
+        pack.kind === 'medical' ? h('a', {class: 'cf-btn', href: '/medical/'}, t('openMedical')) : null,
+        button(t('removePack'), () => removePackDialog(pack))),
+      ...parts,
+      actions(h('a', {class: 'cf-btn', href: '/transfer/?tab=packs'}, t('allPacks')), button(t('close'), closeDialog)));
+  }
+
+  function newPackDialog(kind = 'knowledge', then = null) {
+    const name = h('input', {});
+    const id = h('input', {});
+    let auto = true;
+    name.addEventListener('input', () => { if (auto) id.value = slugify(name.value); });
+    id.addEventListener('input', () => { auto = false; });
+    const kindSel = h('select', {}, h('option', {value: 'knowledge', selected: kind === 'knowledge'}, t('kindKnowledge')),
+      h('option', {value: 'medical', selected: kind === 'medical'}, t('kindMedical')));
+    const licence = h('select', {}, OPEN_LICENCES.map((l) => h('option', {value: l, selected: l === 'CC BY-SA 4.0'}, l)),
+      h('option', {value: 'private'}, t('privateLicence')));
+    const author = h('input', {});
+    formDialog(t('newPack'), t('newPackLead'), [field(t('name'), name), field(t('packId'), id, t('idHint')), field(t('packKind'), kindSel),
+      field(t('packLicence'), licence), field(t('packAuthor'), author)], async () => {
+      if (!name.value.trim()) { name.focus(); throw new Error(t('name')); }
+      const r = await post('/packs/create', {id: id.value.trim(), title: name.value.trim(), kind: kindSel.value,
+        licence: licence.value, author: author.value.trim()});
+      if (then && kindSel.value === 'medical') then(r.pack); else packView(r.pack, t('packMade'));
+    });
+  }
+
+  function copyPackDialog(pack) {
+    const title = label(pack.meta?.title) || pack.pack;
+    const name = h('input', {value: `${title} (${lang() === 'de' ? 'Kopie' : 'copy'})`});
+    const id = h('input', {value: `${pack.pack}-mine`});
+    formDialog(t('makeCopy'), t('copyLead'), [field(t('name'), name), field(t('packId'), id, t('idHint'))], async () => {
+      const r = await post('/packs/copy', {pack: pack.pack, newId: id.value.trim(), title: name.value.trim()});
+      reloadOnClose = true;
+      packView(r.pack, t('copyDone'));
+    });
+  }
+
+  function removePackDialog(pack) {
+    const name = label(pack.meta?.title) || pack.pack;
+    const error = h('p', {class: 'kem-error', hidden: true});
+    const go = button(t('removePack'), async () => {
+      go.disabled = true;
+      try {
+        await post('/packs/remove', {pack: pack.pack});
+        reloadOnClose = true;
+        packsDialog(t('packRemoved'));
+      } catch (err) { error.textContent = err.message; error.hidden = false; go.disabled = false; }
+    }, true);
+    dialog(h('h2', {text: t('removePackTitle', {name})}), h('p', {text: t('removePackText')}), error,
+      actions(button(t('cancel'), () => packView(pack.pack)), go));
+  }
+
+  async function exportDialog(pack) {
+    let drives = [];
+    try { drives = ((await get('/files')).drives || []).filter((d) => d.writable); } catch (_) { /* no USB sticks */ }
+    const meta = pack.meta || {};
+    const packTitle = label(meta.title) || pack.pack;
+    const loc = current?.located && current.located.pack === pack.pack ? current.located : null;
+    const here = where().shelf;
+    const shelf = loc ? loc.category : (here && (pack.categories || {})[here] ? here : '');
+    const shelfName = await shelfNames();
+    const guideName = loc ? (label(current.guide?.title) || loc.id) : '';
+    const opt = {scope: 'pack', mode: 'backup', licence: 'CC BY-SA 4.0'};
+    const scopes = [{value: 'pack', label: t('wholePack')}];
+    if (pack.kind !== 'medical' && shelf) scopes.push({value: 'category', label: t('shelfOnly', {name: shelfName(shelf)})});
+    if (pack.kind !== 'medical' && loc) scopes.push({value: 'guide', label: t('guideOnly', {name: guideName})});
+    const idInput = h('input', {value: pack.pack});
+    const titleInput = h('input', {value: packTitle, maxlength: 120});
+    const author = h('input', {maxlength: 120});
+    const authorField = field(t('shareAuthor'), author);
+    const idField = field(t('fileId'), idInput, t('idHint'));
+    authorField.hidden = true;
+    const suggest = () => {
+      idInput.value = opt.scope === 'category' ? `${pack.pack}-${shelf}` : opt.scope === 'guide' ? loc.id : pack.pack;
+      titleInput.value = opt.scope === 'category' ? `${packTitle} · ${shelfName(shelf)}` : opt.scope === 'guide' ? guideName : packTitle;
+    };
+    const licenceBox = field(t('textLicence'), h('select', {onchange: (e) => { opt.licence = e.target.value; }},
+      OPEN_LICENCES.slice(0, 3).map((l) => h('option', {value: l, selected: l === opt.licence}, l))), t('textLicenceHint'));
+    licenceBox.hidden = true;
+    const showLicence = () => { licenceBox.hidden = !(opt.mode === 'shareable' && !OPEN_LICENCES.includes(meta.licence)); };
+    const toFiles = h('input', {type: 'checkbox', checked: true});
+    const driveSel = h('select', {}, h('option', {value: ''}, t('noDrive')), drives.map((d) => h('option', {value: d.id}, d.label)));
+    const status = h('p', {class: 'kem-note', role: 'status', hidden: true});
+    const result = h('div', {class: 'kem-result'});
+    const go = button(t('exportBtn'), async () => {
+      go.disabled = true;
+      status.className = 'kem-note';
+      status.textContent = t('exporting');
+      status.hidden = false;
+      result.replaceChildren();
+      try {
+        const body = {pack: pack.pack, scope: opt.scope, mode: opt.mode, id: idInput.value.trim(), toFiles: toFiles.checked,
+          drive: driveSel.value || null, licence: licenceBox.hidden ? null : opt.licence, title: titleInput.value.trim(), author: opt.mode === 'shareable' ? author.value.trim() : undefined};
+        if (opt.scope !== 'pack') { body.category = shelf; if (loc) body.guide = loc.id; }
+        const r = await post('/export', body);
+        const s = r.summary || {};
+        status.hidden = true;
+        result.replaceChildren(...[h('h3', {text: t('exported')}),
+          h('p', {}, h('strong', {text: r.name}), ` · ${sizeText(r.size)} · ${countOf(s)} · ${t('picturesN', {n: s.pictures ?? 0})}`),
+          r.leftOut ? h('p', {class: 'kem-note', text: t('leftOut', {n: r.leftOut})}) : null,
+          r.download ? h('p', {}, h('a', {class: 'cf-btn primary', href: r.download, download: r.name}, t('download')), ' ',
+            h('span', {class: 'kem-note', text: t('inFiles')})) : null,
+          r.drive ? h('p', {class: 'kem-note', text: t('savedOn', {where: r.drive})}) : null].filter(Boolean));
+        result.scrollIntoView({block: 'nearest'});
+      } catch (err) {
+        status.className = 'kem-error';
+        status.textContent = err.message;
+      }
+      go.disabled = false;
+    }, true);
+    dialog(h('h2', {text: t('exportTitle')}), h('p', {class: 'kem-note', text: packTitle}),
+      h('div', {class: 'kem-field'}, h('span', {text: t('exportWhat')}), radios('kemScope', scopes, opt.scope, (v) => { opt.scope = v; suggest(); })),
+      h('div', {class: 'kem-field'}, h('span', {text: t('exportKind')}), radios('kemMode', [
+        {value: 'backup', label: t('backup'), hint: t('backupHint')},
+        {value: 'shareable', label: t('shareable'), hint: t('shareableHint')}], opt.mode, (v) => { opt.mode = v; showLicence(); authorField.hidden = v !== 'shareable'; idField.hidden = v === 'shareable'; })),
+      licenceBox, field(t('fileName'), titleInput), idField, authorField,
+      h('div', {class: 'kem-field'}, h('span', {text: t('saveTo')}), h('label', {class: 'kem-check'}, toFiles, h('span', {text: t('toFiles')})),
+        drives.length ? field(t('toDrive'), driveSel) : null),
+      status, result,
+      actions(button(t('back'), () => packView(pack.pack)), go));
+  }
+
+  function uploadPackZip(button) {
+    window.BothyPackUpload(button, async file => {
+      await API.ensureUnlocked();
+      await inspectFile(file);
+    }, (message, bad) => toast(message, bad));
+  }
+
+  content.addEventListener('click', event => {
+    const button = event.target.closest('[data-upload-knowledge-pack]');
+    if (button) uploadPackZip(button);
+  });
+
+  async function importDialog(message = '', bad = false) {
+    let sources;
+    try { sources = await get('/files'); } catch (err) { packsDialog(err.message, true); return; }
+    const rows = [];
+    const add = (file, place) => rows.push(row([h('strong', {text: file.name}), h('small', {text: words(place, sizeText(file.size))})],
+      button(t('importBtn'), () => inspectFile(file))));
+    for (const f of sources.files || []) add(f, t('filesApp'));
+    for (const d of sources.drives || []) for (const f of d.files || []) add(f, d.label);
+    dialog(h('h2', {text: t('importTitle')}), notice(message, bad), h('p', {class: 'kem-note', text: t('importLead')}),
+      rows.length ? h('div', {class: 'kem-rows'}, rows) : h('p', {class: 'kem-note', text: t('noPackFiles')}),
+      actions(button(t('back'), () => packsDialog()),
+        button(lang() === 'de' ? 'Paket-ZIP hochladen' : 'Upload pack ZIP', event => uploadPackZip(event.currentTarget)),
+        h('a', {class: 'cf-btn', href: '/transfer/'}, t('openFiles'))));
+  }
+
+  async function inspectFile(file) {
+    dialog(h('h2', {text: t('importTitle')}), h('p', {class: 'kem-note', role: 'status', text: t('checking')}));
+    let info;
+    try { info = await post('/import/inspect', file); } catch (err) { importDialog(err.message, true); return; }
+    const s = info.summary || {};
+    const opt = {mode: info.exists ? 'replace' : 'new'};
+    const copyId = h('input', {value: `${s.id}-copy`});
+    const copyBox = field(t('copyId'), copyId, t('idHint'));
+    copyBox.hidden = true;
+    const error = h('p', {class: 'kem-error', hidden: true});
+    const go = button(t('importBtn'), async () => {
+      go.disabled = true;
+      error.hidden = true;
+      try {
+        const r = await post('/import/install', {...file, mode: opt.mode, newId: copyId.value.trim(), archiveInbox: file.source === 'files'});
+        reloadOnClose = true;
+        const inbox = r.inbox === 'trashed' ? t('importedZipTrashed') : r.inbox === 'left' ? t('importedZipLeft') : '';
+        if (r.inbox === 'trashed' || r.inbox === 'removed') window.dispatchEvent(new CustomEvent('bothyInboxChanged'));
+        packView(r.installed, [t('imported'), inbox].filter(Boolean).join(' '));
+      } catch (err) { error.textContent = err.message; error.hidden = false; go.disabled = false; }
+    }, true);
+    dialog(h('h2', {text: label(s.title) || s.id}), h('p', {class: 'kem-note'}, h('code', {text: s.id || ''})),
+      h('p', {text: t('packInfo', {kind: kindOf(s.kind), version: s.version || '?', count: countOf(s), pics: s.pictures ?? 0, open: s.openPictures ?? 0})}),
+      h('p', {class: 'kem-note', text: t('licenceTexts', {licence: s.licence || '—'})}),
+      info.shareProblems?.length ? h('p', {class: 'kem-note', text: info.shareProblems.length === 1 ? t('notShareable1')
+        : t('notShareable', {n: info.shareProblems.length})}) : null,
+      info.exists ? h('p', {class: 'kem-warn-note', text: t('alreadyHere', {version: info.installed?.version || '?'})}) : null,
+      info.exists ? radios('kemImportMode', [{value: 'replace', label: t('replacePack'), hint: t('replaceHint')},
+        {value: 'copy', label: t('asCopy')}], opt.mode, (v) => { opt.mode = v; copyBox.hidden = v !== 'copy'; }) : null,
+      info.exists ? copyBox : null, error,
+      actions(button(t('back'), () => importDialog()), go));
+  }
+
+  // Medical protocols: written in a form (the Medical app shows them), one language at a time like the guides.
+  const SEVERITIES = ['standard', 'urgent', 'critical', 'professional'];
+  const toRows = (lists) => Array.from({length: Math.max(lists?.en?.length || 0, lists?.de?.length || 0)},
+    (_, i) => ({en: lists.en?.[i] || '', de: lists.de?.[i] || ''}));
+  const fromRows = (rows) => {
+    const kept = rows.filter((r) => LANGS.some((l) => String(r[l] || '').trim()));
+    return {en: kept.map((r) => r.en), de: kept.map((r) => r.de)};
+  };
+  async function newProtocolStart() {
+    let packs = [];
+    try { packs = (await get('/packs')).packs || []; } catch (err) { toast(err.message, true); return; }
+    const mine = packs.filter((p) => p.kind === 'medical' && !p.readOnly);
+    if (!mine.length) { newPackDialog('medical', (id) => protocolEditor(id, null)); return; }
+    protocolEditor(mine[0].id, null, mine);
+  }
+  async function protocolEditor(packId, protocolId, choices = null) {
+    let pack, data = null;
+    try {
+      [pack, data] = await Promise.all([get('/pack', {id: packId}), protocolId ? get('/protocol', {pack: packId, id: protocolId}) : null]);
+    } catch (err) { packView(packId, err.message, true); return; }
+    const ro = Boolean(pack.meta?.readOnly) || null;
+    const isNew = !protocolId;
+    const l = lang();
+    const p = data ? data.protocol : {id: '', icon: '', category: '', severity: 'standard', professional: false, title: pair(), summary: pair(),
+      red: {en: [], de: []}, steps: {en: [], de: []}, avoid: {en: [], de: []}, sources: [], visuals: []};
+    const review = {state: 'draft', ...(data?.review || {})};
+    const rows = {red: toRows(p.red), steps: toRows(p.steps), avoid: toRows(p.avoid)};
+    let target = packId;
+    let dirty = false;
+    let autoId = isNew;
+    const touch = () => { dirty = true; };
+    const text = (key, area = false) => {
+      p[key] = p[key] && typeof p[key] === 'object' ? p[key] : pair();
+      return h(area ? 'textarea' : 'input', {value: p[key][l] || '', rows: area ? 3 : null, disabled: ro, placeholder: p[key][other()] || null,
+        oninput: (e) => { p[key][l] = e.target.value; touch(); }});
+    };
+    const plain = (key, attrs = {}) => h('input', {value: p[key] ?? '', disabled: ro, ...attrs,
+      oninput: (e) => { p[key] = e.target.value.trim(); touch(); }});
+    const lines = (arr, name) => {
+      const box = h('div', {class: 'kem-lines'});
+      const draw = () => box.replaceChildren(...arr.map((r, i) => h('div', {class: 'kem-line'},
+        h('span', {class: 'kem-line-num', text: String(i + 1)}),
+        h('input', {value: r[l] || '', placeholder: r[other()] || null, 'aria-label': `${name} ${i + 1}`, disabled: ro,
+          oninput: (e) => { r[l] = e.target.value; touch(); }}),
+        ro ? null : itemTools(arr, i, (fn) => { fn(arr); touch(); draw(); }))));
+      draw();
+      return h('div', {class: 'kem-field'}, h('span', {text: name}), box, ro ? null : h('button', {type: 'button', class: 'kem-add', onclick: () => {
+        arr.push(pair());
+        touch();
+        draw();
+        box.lastElementChild?.querySelector('input')?.focus();
+      }}, t('addRow')));
+    };
+    const idInput = plain('id', {disabled: ro || !isNew || null});
+    idInput.addEventListener('input', () => { autoId = false; });
+    const titleInput = text('title');
+    titleInput.addEventListener('input', () => {
+      if (autoId) { p.id = slugify(p.title.en || p.title.de); idInput.value = p.id; }
+    });
+    const categories = [...new Set((pack.protocols || []).map((x) => x.category).filter(Boolean))];
+    const severities = SEVERITIES.includes(p.severity) || !p.severity ? SEVERITIES : SEVERITIES.concat([p.severity]);
+    const severity = h('select', {disabled: ro, onchange: (e) => { p.severity = e.target.value; touch(); }},
+      severities.map((s) => h('option', {value: s, selected: s === (p.severity || 'standard')}, t('severities')[s] || s)));
+    const professional = h('label', {class: 'kem-check'}, h('input', {type: 'checkbox', checked: p.professional, disabled: ro,
+      onchange: (e) => { p.professional = e.target.checked; touch(); }}), h('span', {text: t('professional')}));
+    const by = h('input', {value: review.by || '', disabled: ro, oninput: (e) => { review.by = e.target.value; touch(); }});
+    const note = h('input', {value: review.note || '', disabled: ro, oninput: (e) => { review.note = e.target.value; touch(); }});
+    const reviewBox = ro ? h('p', {class: 'kem-note', text: `${t('review')}: ${reviewWords(review, true)}`}) : h('div', {class: 'kem-field'},
+      h('span', {text: t('review')}),
+      radios('kemProtocolReview', [{value: 'draft', label: t('reviewDraft')}, {value: 'ready', label: t('reviewReady')},
+        {value: 'reviewed', label: t('reviewReviewed')}], review.state, (v) => { review.state = v; touch(); }),
+      h('div', {class: 'kem-grid'}, field(t('reviewedBy'), by), field(t('reviewNote'), note)),
+      h('small', {text: t('medicalReviewed')}));
+    const confirm = inlineConfirm();
+    const error = h('p', {class: 'kem-error', role: 'alert', hidden: true});
+    const show = (message) => { error.textContent = message; error.hidden = false; error.scrollIntoView({block: 'nearest'}); };
+    const leave = (to) => { if (!dirty) to(); else confirm.ask(t('leaveUnsaved'), t('leave'), () => { dirty = false; to(); }); };
+    const save = ro ? null : button(t('save'), async () => {
+      const out = JSON.parse(JSON.stringify(p));
+      if (!LANGS.some((x) => String(out.title?.[x] || '').trim())) return show(t('needTitle'));
+      if (!ID_RE.test(out.id || '')) return show(`${t('protocolId')}: ${t('idHint')}`);
+      if (review.state === 'reviewed' && !String(review.by || '').trim()) return show(t('medicalReviewed'));
+      for (const key of ['red', 'steps', 'avoid']) out[key] = fromRows(rows[key]);
+      save.disabled = true;
+      try {
+        await post('/protocol/save', {pack: target, protocol: out, review});
+        dirty = false;
+        packView(target, t('savedMedical'));
+      } catch (err) { show(err.message); save.disabled = false; }
+    }, true);
+    const remove = isNew || ro ? null : button(t('deleteProtocol'), () => confirm.ask(`${t('deleteProtocolTitle')} ${t('deleteProtocolText')}`,
+      t('deleteProtocol'), async () => {
+        try { await post('/protocol/delete', {pack: packId, id: protocolId}); dirty = false; packView(packId, t('protocolDeleted')); }
+        catch (err) { show(err.message); }
+      }));
+    const packSel = isNew && choices && choices.length > 1 ? h('select', {onchange: (e) => { target = e.target.value; }},
+      choices.map((c) => h('option', {value: c.id, selected: c.id === packId}, packName(c, choices)))) : null;
+    dialog(h('h2', {text: isNew ? t('protocolNew') : (label(p.title) || p.id)}),
+      h('p', {class: 'kem-note', text: words(label(pack.meta?.title) || packId, t('language'))}),
+      ro ? notice(t('readOnlyPack')) : null,
+      packSel ? field(t('inPack'), packSel) : null,
+      field(t('title'), titleInput), field(t('summary'), text('summary', true)),
+      h('div', {class: 'kem-grid'}, field(t('protocolId'), idInput, isNew ? t('idHint') : null),
+        field(t('shortLabel'), plain('icon')),
+        field(t('category'), plain('category', {list: 'kemProtocolCategories'})), field(t('severity'), severity)),
+      h('datalist', {id: 'kemProtocolCategories'}, categories.map((c) => h('option', {value: c}))),
+      professional,
+      lines(rows.red, t('redFlags')), lines(rows.steps, t('stepsField')), lines(rows.avoid, t('avoid')),
+      reviewBox, confirm.el, error,
+      actions(remove, button(t('back'), () => leave(() => packView(packId))), save));
+    dialogGuard = () => {
+      if (!dirty) return true;
+      confirm.ask(t('leaveUnsaved'), t('leave'), () => { dirty = false; closeDialog(); });
+      return false;
+    };
+  }
+
+  // A guide's earlier versions.
+  async function historyDialog() {
+    const loc = current?.located;
+    if (!loc) return;
+    let versions = [];
+    try { versions = (await get('/history', {pack: loc.pack, category: loc.category, id: loc.id})).versions || []; }
+    catch (err) { toast(err.message, true); return; }
+    const error = h('p', {class: 'kem-error', role: 'alert', hidden: true});
+    const rows = versions.map((v) => row([h('strong', {text: when(v.version)}),
+      h('small', {text: words(v.title, v.deleted ? t('deletedVersion') : '')})],
+      loc.readOnly ? null : button(t('restore'), async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        await saveChain;
+        try {
+          await post('/history/restore', {pack: loc.pack, category: loc.category, id: loc.id, version: v.version});
+          closeDialog();
+          toast(t('restored'));
+          reloadKeepingPlace();
+        } catch (err) { error.textContent = err.message; error.hidden = false; b.disabled = false; }
+      })));
+    dialog(h('h2', {text: t('historyTitle')}), h('p', {class: 'kem-note', text: t('historyLead')}),
+      rows.length ? h('div', {class: 'kem-rows'}, rows) : h('p', {class: 'kem-note', text: t('historyEmpty')}), error,
+      actions(button(t('close'), closeDialog)));
+  }
+
+  // A guide's details: its shelf and section (moving it), risk, search words, and who reviewed it.
+  const RISKS = ['normal', 'caution', 'high-consequence', 'critical'];
+  async function detailsDialog() {
+    const loc = current?.located;
+    if (!loc || loc.readOnly) return;
+    let data;
+    try { data = await shelfData(); } catch (err) { toast(err.message, true); return; }
+    const g = current.guide;
+    const l = lang();
+    const shelfSel = shelfSelect(data, loc.category);
+    const sectionSel = h('select', {});
+    const fill = (keep) => {
+      const shelf = data.shelves.find((s) => s.id === shelfSel.value);
+      const sections = (shelf?.sections || []).map((s) => ({id: s.id, title: label(s.title) || s.id}));
+      if (keep && !sections.some((s) => s.id === keep)) sections.push({id: keep, title: keep});
+      sectionSel.replaceChildren(...sections.map((s) => h('option', {value: s.id, selected: s.id === keep}, s.title)));
+    };
+    fill(g.sectionId);
+    shelfSel.addEventListener('change', () => fill(''));
+    const riskValues = RISKS.includes(g.risk) || !g.risk ? RISKS : RISKS.concat([g.risk]);
+    const riskSel = h('select', {}, riskValues.map((r) => h('option', {value: r, selected: r === (g.risk || 'normal')}, t('risks')[r] || r)));
+    const toText = (list_) => (list_ || []).join(', ');
+    const parse = (value) => value.split(',').map((x) => x.trim()).filter(Boolean);
+    const kw = g.keywords;
+    const both = Array.isArray(kw) && kw.length > 0 && kw.every((k) => typeof k === 'string');
+    const lists = both ? null : Array.isArray(kw) ? {en: kw.map((k) => k.en || ''), de: kw.map((k) => k.de || '')} : {en: kw?.en || [], de: kw?.de || []};
+    const kwInput = h('input', {value: both ? toText(kw) : toText(lists[l]), placeholder: both ? null : toText(lists[other()]) || null});
+    const kwBefore = kwInput.value;
+    const review = {state: 'draft', ...(current.review || {})};
+    const by = h('input', {value: review.by || ''});
+    const note = h('input', {value: review.note || ''});
+    formDialog(t('detailsTitle'), t('detailsLead'), [
+      h('div', {class: 'kem-grid'}, field(t('shelf'), shelfSel), field(t('section'), sectionSel)),
+      field(t('risk'), riskSel),
+      field(both ? t('keywordsBoth') : t('keywords'), kwInput, both ? null : t('keywordsHint')),
+      h('div', {class: 'kem-field'}, h('span', {text: t('review')}),
+        radios('kemGuideReview', [{value: 'draft', label: t('stateDraft')}, {value: 'ready', label: t('stateReady')},
+          {value: 'reviewed', label: t('guideReviewed')}], review.state, (v) => { review.state = v; })),
+      h('div', {class: 'kem-grid'}, field(t('reviewedBy'), by), field(t('reviewNote'), note)),
+    ], async () => {
+      const nextReview = {state: review.state};
+      if (by.value.trim()) nextReview.by = by.value.trim();
+      if (note.value.trim()) nextReview.note = note.value.trim();
+      if (nextReview.state === 'reviewed' && !nextReview.by) throw new Error(t('guideReviewedBy'));
+      const toShelf = shelfSel.value;
+      const toSection = sectionSel.value;
+      if (!toSection) throw new Error(t('section'));
+      await saveChain;
+      const copy = JSON.parse(JSON.stringify(current.guide));
+      if (copy.risk || riskSel.value !== 'normal') copy.risk = riskSel.value;
+      if (kwInput.value !== kwBefore) {
+        if (both) copy.keywords = parse(kwInput.value);
+        else {
+          const next = {...lists, [l]: parse(kwInput.value)};
+          copy.keywords = Array.isArray(kw) && next.en.length === next.de.length ? next.en.map((x, i) => ({en: x, de: next.de[i]})) : next;
+        }
+      }
+      if (toShelf === loc.category) copy.sectionId = toSection;
+      await post('/guide/save', {...guidePayload(copy), review: nextReview});
+      current.review = nextReview;
+      if (toShelf !== loc.category) {
+        await post('/guide/move', {pack: loc.pack, category: loc.category, id: loc.id, toCategory: toShelf, toSection});
+        closeDialog();
+        goTo(`#/guide/${toShelf}/${loc.id}`);
+        return;
+      }
+      closeDialog();
+      reloadKeepingPlace();
+    }, t('save'));
+  }
+
   // The bar -----------------------------------------------------------------------------------------------------
+  function barDisclosure(label, className, ...children) {
+    const trigger = h('summary', {class: 'cf-btn'}, label, h('span', {'aria-hidden': 'true'}, '⌄'));
+    const disclosure = h('details', {class: 'kem-bar-disclosure ' + className}, trigger,
+      h('div', {class: 'kem-bar-popover'}, children));
+    trigger.addEventListener('click', () => {
+      bar.querySelectorAll('.kem-bar-disclosure[open]').forEach((open) => {
+        if (open !== disclosure) open.open = false;
+      });
+    });
+    return disclosure;
+  }
+
+  document.addEventListener('click', (event) => {
+    bar.querySelectorAll('.kem-bar-disclosure[open]').forEach((open) => {
+      if (!open.contains(event.target)) open.open = false;
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = bar.querySelector('.kem-bar-disclosure[open]');
+    if (!open) return;
+    const hadFocus = open.contains(document.activeElement);
+    open.open = false;
+    if (hadFocus) {
+      event.preventDefault();
+      open.querySelector('summary').focus();
+    }
+  });
+
   function renderBar() {
     bar.hidden = !on;
     if (!on) return;
@@ -1485,14 +2160,24 @@
           reloadKeepingPlace();
         } catch (err) { toast(err.message, true); }
       }));
-      guideButtons.push(button(t('deleteGuide'), async () => {
-        if (!(await ask(t('deleteTitle'), t('deleteText'), t('deleteGuide')))) return;
+      const deleteGuide = button(t('deleteGuide'), async () => {
+        if (!(await ask(t('deleteTitle'), t('deleteText', {pack: label(loc.packTitle) || loc.pack}), t('deleteGuide')))) return;
         try {
           await post('/guide/delete', {pack: loc.pack, category: loc.category, id: loc.id});
           location.hash = `#/section/${loc.category}/${current.guide.sectionId}`;
           location.reload();
         } catch (err) { toast(err.message, true); }
-      }));
+      });
+      deleteGuide.dataset.cdIcon = 'trash';
+      const more = barDisclosure(t('more'), 'kem-bar-more',
+        button(t('details'), detailsDialog), button(t('history'), historyDialog),
+        button(t('share'), shareDialog), h('hr', {class: 'kem-menu-divider'}), deleteGuide);
+      more.querySelector('.kem-bar-popover').addEventListener('click', (event) => {
+        if (!event.target.closest('button')) return;
+        more.open = false;
+        more.querySelector('summary').focus();
+      }, {capture: true});
+      guideButtons.push(more);
     }
     if (loc && loc.readOnly) {
       guideButtons.push(h('span', {class: 'kem-bar-note', text: t('community')}));
@@ -1507,12 +2192,18 @@
         try { await post('/shelf/delete', {category: shelfContext.categoryId}); goTo('#/dashboard'); } catch (err) { toast(err.message, true); }
       }));
     }
+    bar.setAttribute('aria-label', t('editing'));
+    const editable = loc && !loc.readOnly;
+    const onGuideList = routeNow().type === 'guides';
+    const help = editable ? barDisclosure(t('shortcuts'), 'kem-bar-help',
+      h('p', {text: t('hint')})) : null;
     bar.replaceChildren(
-      h('div', {class: 'kem-bar-text'}, h('div', {class: 'kem-bar-title'}, h('strong', {}, t('editing'), ' ', h('span', {class: 'kem-status'})), stateButton(loc)),
-        h('span', {text: loc && !loc.readOnly ? t('hint') : ''}), h('small', {text: t('writing')})),
-      h('div', {class: 'kem-bar-buttons'}, button(t('new'), newMenu, true),
-        loc && !loc.readOnly ? button(t('addModule'), openPalette) : null, ...guideButtons, button(t('share'), shareDialog),
-        button(t('getGuides'), getGuidesDialog), button(t('done'), () => setMode(false))));
+      h('div', {class: 'kem-bar-text'}, h('div', {class: 'kem-bar-title'},
+        h('strong', {text: t('editing')}), help, stateButton(loc), h('span', {class: 'kem-status', role: 'status'}))),
+      h('div', {class: 'kem-bar-buttons'},
+        editable ? button(t('addModule'), openPalette, true) : null, ...guideButtons,
+        !loc && !onGuideList ? h('a', {class: 'cf-btn', href: '#/guides'}, t('manageGuides')) : null,
+        button(t('done'), () => setMode(false))));
   }
 
   // Draft or ready to share: what the author says about a guide of theirs; the pages mark drafts.
@@ -1526,7 +2217,7 @@
       button(ready ? t('markDraft') : t('markReady'), () => {
         current.review = {state: ready ? 'draft' : 'ready'};
         saveGuide(() => {}).then(() => toast(ready ? t('markedDraft') : t('markedReady')));
-      }, !ready));
+      }));
   }
 
   // Following the Knowledge pages --------------------------------------------------------------------------------
@@ -1540,7 +2231,7 @@
   let busy = false;
   let loadedKey = '';
   function cleanup() {
-    content.querySelectorAll('.kem-pencil, .kem-tools, .kem-add, .kem-add-guide, .kem-picture-slot, .kem-figure-tools, .kem-bar-mark, .kem-card-tools, .kem-tab-add, .kem-page-adds, .kem-warn-note')
+    content.querySelectorAll('.kem-pencil, .kem-tools, .kem-add, .kem-add-guide, .kem-picture-slot, .kem-figure-tools, .kem-bar-mark, .kem-card-tools, .kem-tab-add, .kem-page-adds, .kem-warn-note, .kem-guide-language, .kem-collection-actions')
       .forEach((el) => el.remove());
     content.querySelectorAll('.kem-inline').forEach((el) => {
       const host = el.parentElement;
@@ -1557,6 +2248,15 @@
       el.removeAttribute('data-kem-empty');
     });
   }
+  const routeKey = (route) => `${route.type}/${route.category}/${route.id || route.section || route.tab}`;
+  // The guide a route shows, as the editor service has it (null when it isn't one of the editable packs).
+  async function loadGuide(route) {
+    let located = null;
+    try { located = await get('/locate', {category: route.category, id: route.id}); } catch (_) { located = null; }
+    if (!located) return null;
+    const data = await get('/guide', {pack: located.pack, category: located.category, id: located.id});
+    return {route, located, guide: data.guide, review: data.review};
+  }
   async function refresh(force = false) {
     labelToggle();
     document.documentElement.classList.toggle('kem-on', on);
@@ -1568,15 +2268,10 @@
     cleanup();  // the page may still show the last decoration (a language switch doesn't always redraw it)
     try {
       const route = routeNow();
-      const key = `${route.type}/${route.category}/${route.id || route.section || route.tab}`;
+      const key = routeKey(route);
       if (route.type === 'guide') {
         if (!current || loadedKey !== key || force) {
-          let located = null;
-          try { located = await get('/locate', {category: route.category, id: route.id}); } catch (_) { located = null; }
-          if (located) {
-            const data = await get('/guide', {pack: located.pack, category: located.category, id: located.id});
-            current = {route, located, guide: data.guide, review: data.review};
-          } else current = null;
+          current = await loadGuide(route);
           loadedKey = key;
         }
         if (current && !current.located.readOnly) decorateGuide();

@@ -275,6 +275,9 @@ ROUTES: dict[str, Route] = {
     "/api/media/scan/cancel": Route("POST", "http://127.0.0.1:8097/api/scan/cancel", empty_body, "media", 15, 12),
     "/api/media/progress": Route("POST", "http://127.0.0.1:8097/api/progress", media_progress, "media", 15, 180),
     "/api/media/favorite": Route("POST", "http://127.0.0.1:8097/api/favorite", media_favorite, "media", 15, 60),
+    "/api/translator/packs/estimate": Route("POST", "http://127.0.0.1:8098/api/packs/estimate", require_object, "translator", 8, 12),
+    "/api/translator/packs/download": Route("POST", "http://127.0.0.1:8098/api/packs/download", require_object, "translator", 8, 12),
+    "/api/translator/packs/status": Route("POST", "http://127.0.0.1:8098/api/packs/status", require_object, "translator", 8, 60),
     "/api/translator/worker/stop": Route("POST", "http://127.0.0.1:8098/api/worker/stop", empty_body, "translator", 20, 8),
     "/api/translator/cache/clear": Route("POST", "http://127.0.0.1:8098/api/cache/clear", empty_body, "translator", 30, 4),
 }

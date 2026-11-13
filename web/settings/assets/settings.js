@@ -318,7 +318,7 @@
     // Overview summary here so the legacy renderer cannot disable or relabel
     // the guided USB controls while their controller is refreshing.
     if (document.querySelector('.settings-backup-pane-v1')) {
-      setText('backupSummary', !controllerOk ? 'status unavailable' : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : 'no backup yet');
+      setText('backupSummary', !controllerOk ? (document.documentElement.lang.startsWith('de') ? 'Status nicht verfügbar' : 'status unavailable') : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : (document.documentElement.lang.startsWith('de') ? 'noch keine Sicherung' : 'no backup yet'));
       return;
     }
     const select = $('backupDestination');
@@ -364,7 +364,7 @@
       verifyButton.setAttribute('aria-disabled', String(!canVerify));
       verifyButton.title = canVerify ? '' : ready ? 'No backup archive is available to verify.' : detail;
     }
-    setText('backupSummary', !controllerOk ? 'status unavailable' : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : 'no backup yet');
+    setText('backupSummary', !controllerOk ? (document.documentElement.lang.startsWith('de') ? 'Status nicht verfügbar' : 'status unavailable') : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : (document.documentElement.lang.startsWith('de') ? 'noch keine Sicherung' : 'no backup yet'));
   }
 
   function relativeTime(value) {

@@ -6,12 +6,12 @@
 html.kh-media-modal-open,html.kh-media-modal-open body{overflow:hidden}
 
 .kh-media-panel{min-height:380px;padding:14px}
-.kh-media-library-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:13px;border-bottom:1px solid var(--kh-line)}
-.kh-media-library-title{min-width:0}
+.kh-media-library-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-bottom:13px;border-bottom:1px solid var(--kh-line)}
+.kh-media-library-title{flex:1 1 220px;min-width:0}
 .kh-media-library-title .kh-kicker{margin:0 0 5px;color:var(--kh-accent);font:850 .54rem/1.2 var(--kh-mono);letter-spacing:.1em;text-transform:uppercase}
 .kh-media-library-title h3{margin:0;color:var(--kh-text);font-size:1.05rem;line-height:1.1}
 .kh-media-library-title>p:last-child{max-width:690px;margin:6px 0 0;color:var(--kh-muted);font-size:.69rem;line-height:1.45}
-.kh-media-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.kh-media-head-actions{display:flex;flex:0 0 auto;max-width:100%;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 
 .kh-media-service{min-height:36px;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:1px solid var(--kh-line);border-radius:999px;background:var(--kh-bg);color:var(--kh-soft);font:800 .55rem/1 var(--kh-mono);white-space:nowrap}
 .kh-media-service::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
@@ -268,4 +268,17 @@ html[data-kh-text="large"] .kh-media-dialog-head h3,html[data-kh-text="large"] .
   .kh-media-drop-icon{width:42px;height:42px}
   .kh-media-loading,.kh-media-empty,.kh-media-offline{min-height:165px}
   .kh-media-player{padding:9px}
+}
+
+@media (min-width: 901px) {
+  .kh-media-head-actions { flex-wrap: nowrap; }
+  .kh-media-head-actions .kh-media-action { flex: none; }
+  .kh-media-head-actions .kh-media-service {
+    display: block;
+    min-width: 0;
+    line-height: 34px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kh-media-head-actions .kh-media-service::before { display: inline-block; margin-inline-end: 7px; }
 }

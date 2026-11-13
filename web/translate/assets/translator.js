@@ -420,8 +420,63 @@
 
   function openPresentation(){const text=el.targetText.value.trim();if(!text){toast(t('noResult'));return;}el.presentationLanguage.textContent=`${t('targetLanguage')} · ${languageName(el.targetLang.value).toUpperCase()}`;el.presentationText.textContent=text;setTextDirection();el.presentationModal.hidden=false;el.presentationModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
   function closePresentation(){el.presentationModal.hidden=true;el.presentationModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-  function openPackModal(){renderPackTable();el.packModal.hidden=false;el.packModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
-  function closePackModal(){el.packModal.hidden=true;el.packModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+  let packJob;
+  let packPoll;
+  let packRevision = 0;
+  const packProgress = $('packDownloadStatus');
+  const packConfirm = $('packDownloadConfirm');
+  const packButtons = [...document.querySelectorAll('[data-pack-group]')];
+  const packText = (en, de) => document.documentElement.lang === 'de' ? de : en;
+  function showPackJob(job) {
+    packJob = job;
+    clearTimeout(packPoll);
+    const active = ['estimating', 'downloading'].includes(job.state);
+    packButtons.forEach(button => { button.disabled = active; });
+    packConfirm.hidden = job.state !== 'estimated' || !job.total;
+    const size = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 1 }).format(job.bytes / 1048576);
+    const messages = {
+      estimating: packText('Checking download size…', 'Downloadgröße wird geprüft…'),
+      estimated: job.total
+        ? packText(`${job.total} missing directions · ${size} MiB download`, `${job.total} fehlende Richtungen · ${size} MiB Download`)
+        : packText('All directions in this pack are installed.', 'Alle Richtungen dieses Pakets sind installiert.'),
+      downloading: packText(`Installing ${job.direction || ''} · ${job.completed} of ${job.total}`, `Installation ${job.direction || ''} · ${job.completed} von ${job.total}`),
+      complete: packText('Language packs installed.', 'Sprachpakete installiert.'),
+      error: job.error,
+    };
+    packProgress.textContent = messages[job.state] || '';
+    packProgress.parentElement.hidden = !job.state;
+    if (active && !el.packModal.hidden) packPoll = setTimeout(pollPackJob, 1500);
+    if (job.state === 'complete' || job.state === 'error') refreshStatus(true);
+  }
+  async function packRequest(action, payload = {}, prompt = true) {
+    const revision = ++packRevision;
+    try {
+      const result = await window.BothyProtectedAPI.request('/translator/packs/' + action, {
+        body: JSON.stringify(payload), prompt,
+      });
+      if (revision === packRevision) showPackJob(result.job);
+    } catch (error) {
+      if (revision !== packRevision) return;
+      if (action === 'status' && error.authenticationRequired) return;
+      showPackJob({state:'error', error:error.message});
+    }
+  }
+  function pollPackJob() { return packRequest('status', {}, false); }
+  packButtons.forEach(button => button.addEventListener('click', () => {
+    if (packButtons.some(button => button.disabled)) return;
+    packButtons.forEach(button => { button.disabled = true; });
+    packConfirm.hidden = true;
+    packRequest('estimate', {group:button.dataset.packGroup});
+  }));
+  packConfirm.addEventListener('click', () => {
+    packConfirm.hidden = true;
+    packButtons.forEach(button => { button.disabled = true; });
+    packRequest('download', {id:packJob.id});
+  });
+
+
+  function openPackModal(){renderPackTable();el.packModal.hidden=false;el.packModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';pollPackJob();}
+  function closePackModal(){clearTimeout(packPoll);el.packModal.hidden=true;el.packModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 
   async function releaseMemory(){try{if(!window.BothyProtectedAPI)throw new Error('Protected controls are unavailable. Reload the page.');await window.BothyProtectedAPI.request('/translator/worker/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});toast(t('memoryReleased'));await refreshStatus(true);}catch(error){toast(error&&error.authenticationRequired?window.BothyProtectedAPI.authMessage():error.message);}}
 

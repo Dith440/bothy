@@ -364,3 +364,92 @@ html[data-cd-ui="v2"] body.cd-viewer-page .cdv-stage {
     white-space: nowrap !important;
   }
 }
+
+/* Cabin toolbar for the local PDF routes. */
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-app {
+  grid-template-rows: auto minmax(0, 1fr) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-toolbar {
+  grid-template: "context status actions" auto / auto minmax(0, 1fr) auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  gap: 12px !important;
+  padding: 8px 12px !important;
+  background: var(--cab-surface) !important;
+  border-bottom: 1px solid var(--cab-rule) !important;
+  box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-toolbar :is(.cdv-context, .cdv-status, .cdv-actions) {
+  height: auto !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-context {
+  grid-area: context;
+  min-height: 44px !important;
+  padding: 0 12px 0 36px !important;
+  background: transparent !important;
+  border-radius: var(--cab-r-ctl, 8px) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-context::after {
+  content: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-context::before {
+  left: 12px;
+  color: var(--cab-accent-text) !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-status {
+  grid-area: status;
+  padding: 0 0 0 16px !important;
+  gap: 4px !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-status::before {
+  left: 4px;
+  background: var(--cab-accent);
+  box-shadow: none;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-status[data-state="error"]::before {
+  background: var(--cab-danger);
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] :is(.cdv-context-label, .cdv-status-title) {
+  color: var(--cab-ink) !important;
+  font-family: inherit !important;
+  font-size: .875rem !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] :is(.cdv-status-detail, .cdv-context-kicker) {
+  color: var(--cab-muted) !important;
+  font-size: .78rem !important;
+  font-weight: 500 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-actions {
+  grid-area: actions;
+  padding: 0 !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-action {
+  min-height: 44px !important;
+  height: auto !important;
+  padding-inline: 12px !important;
+  border: 1px solid var(--cab-edge) !important;
+  border-radius: var(--cab-r-ctl, 8px) !important;
+  color: var(--cab-ink) !important;
+  background: var(--cab-surface) !important;
+  box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] :is(.cdv-context, .cdv-action):is(:hover, :focus-visible) {
+  background: var(--cab-accent-soft) !important;
+  transform: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] :is(.cdv-context, .cdv-action):focus-visible {
+  outline: 2px solid var(--cab-accent) !important;
+  outline-offset: 1px;
+}
+@media (max-width: 720px) {
+  html#case-root#case-root#case-root[data-cab-theme] body[data-viewer-kind="pdf"] .cdv-toolbar {
+    grid-template: "context actions" auto "status status" auto / minmax(0, 1fr) auto !important;
+    gap: 8px !important;
+  }
+}

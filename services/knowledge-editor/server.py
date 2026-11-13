@@ -39,6 +39,7 @@ KNOWLEDGE_DIR = os.path.dirname(PACKS)
 STAGING = os.path.join(KNOWLEDGE_DIR, ".imports")    # same disk as the packs, so installing is a quick move
 KEPT = os.path.join(KNOWLEDGE_DIR, ".replaced")       # packs replaced or removed, kept until the next few
 INBOX = os.environ.get("BOTHY_TRANSFER_INBOX", os.path.join(bothy_conf.content("bothy-transfer"), "inbox"))
+TRASH = os.path.join(os.path.dirname(INBOX), "trash")  # the Files app's trash
 DRIVE_FOLDER = "Bothy packs"
 CATALOGUE = bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE", bothy_pack_files.DEFAULT_CATALOGUE)
 # Where people send guides to the community collection (a GitHub form; the deck shows it as a link and QR code).
@@ -58,6 +59,8 @@ NOTE_ICONS = ("guides", "info", "alert", "check", "xcircle", "backpack", "steps"
               "lexicon", "table", "folder", "media", "pin")
 NOTE_COLORS = ("teal", "green", "blue", "violet", "amber", "red", "grey")
 NOTE_STYLES = ("text", "list", "numbered")
+PROTOCOL_MODULES = ("red", "steps", "avoid", "note")
+MY_PROTOCOLS = "my-protocols"  # where protocols written on the Medical page go, unless they're in another pack of yours
 LOCK = threading.Lock()
 MY_PACK = "my-guides"  # where guides written on the Knowledge pages go, unless they're in another pack of yours
 
@@ -203,12 +206,18 @@ def list_packs(_):
         if not meta:
             continue
         item = {"id": name, "kind": meta.get("kind"), "title": meta.get("title"), "private": meta.get("private", True),
-                "readOnly": bool(meta.get("readOnly")), "licence": meta.get("licence", "")}
+                "readOnly": bool(meta.get("readOnly")), "licence": meta.get("licence", ""), "version": meta.get("version", ""),
+                "community": bool((meta.get("origin") or {}).get("catalogue")),
+                "imported": bool((meta.get("origin") or {}).get("imported")), "authors": meta.get("authors", [])}
         if meta.get("kind") == "knowledge":
             item["guides"] = sum(len(read_json(os.path.join(PACKS, name, c, "category.json"), {}).get("guideOrder", []))
                                  for c in meta.get("categoryOrder", []))
         else:
             item["protocols"] = len(meta.get("protocolOrder", []))
+            # BOTHY_PACK_MEDICATIONS_V1: medicines of the Medication library, if the pack has any.
+            meds = read_json(os.path.join(PACKS, name, "medications.json"), {})
+            if isinstance(meds, dict) and meds.get("medications"):
+                item["medications"] = len(meds["medications"])
         out.append(item)
     build = read_json(os.path.join(BUILD_OUT, "build.json"), {})
     return {"packs": out, "build": build, "packsFolder": PACKS}
@@ -291,7 +300,8 @@ def locate(query):
     """Which pack a page shows a guide (category + id) or protocol (id) from; the Knowledge pages link here."""
     cat, item = query.get("category"), slug(query.get("id"), "guide")
     for name, meta in packs_in_order():
-        flags = {"readOnly": bool(meta.get("readOnly")), "community": bool((meta.get("origin") or {}).get("catalogue"))}
+        flags = {"readOnly": bool(meta.get("readOnly")), "community": bool((meta.get("origin") or {}).get("catalogue")),
+                 "packTitle": meta.get("title")}
         if cat and meta.get("kind") == "knowledge" and cat in meta.get("categoryOrder", []):
             if item in read_json(os.path.join(PACKS, name, cat, "category.json"), {}).get("guideOrder", []):
                 return {"pack": name, "kind": "knowledge", "category": cat, "id": item, **flags}
@@ -1053,6 +1063,37 @@ def history(query):
     return {"versions": out}
 
 
+def deleted_guides(query):
+    """The guides of a pack that were deleted and are still kept in its history, newest first."""
+    pack_id = slug(query.get("pack"), "pack")
+    path = os.path.join(PACKS, pack_id)
+    meta = read_json(os.path.join(path, "pack.json"), {})
+    root = os.path.join(HISTORY, pack_id)
+    out = []
+    if meta.get("kind") != "knowledge" or not os.path.isdir(root):
+        return {"guides": out}
+    shelves = structure(path)  # a guide comes back only onto a shelf that is still there
+    for cat in sorted(os.listdir(root)):
+        if cat not in shelves or not os.path.isdir(os.path.join(root, cat)):
+            continue
+        present = set(read_json(os.path.join(path, cat, "category.json"), {}).get("guideOrder", []))
+        for gid in sorted(os.listdir(os.path.join(root, cat))):
+            gdir = os.path.join(root, cat, gid)
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", gid) or gid in present or not os.path.isdir(gdir):
+                continue  # kept shelf and page data (_shelf, _pages) aren't guides
+            versions = sorted((v for v in os.listdir(gdir) if v != "removed-pictures"), reverse=True)
+            if not versions or not versions[0].endswith("-deleted") or not os.path.isfile(os.path.join(gdir, versions[0], "guide.json")):
+                continue
+            title = {}
+            for lang in bothy_packs.LANGS:
+                md = os.path.join(gdir, versions[0], f"guide.{lang}.md")
+                if os.path.exists(md):
+                    title[lang] = bothy_packs._parse_markdown(open(md, encoding="utf-8").read())[0].get("title", "")
+            out.append({"category": cat, "id": gid, "title": title, "version": versions[0]})
+    out.sort(key=lambda g: g["version"], reverse=True)
+    return {"guides": out}
+
+
 def restore(body):
     pack_id, cat, gid, version = body.get("pack"), body.get("category"), body.get("id"), body.get("version", "")
     if not re.fullmatch(r"[0-9TZ-]+-(before-save|deleted)", version or ""):
@@ -1156,6 +1197,19 @@ def save_protocol(body):
         protocol.setdefault(key, {"en": "", "de": ""})
     for key in ("red", "steps", "avoid"):
         protocol.setdefault(key, {"en": [], "de": []})
+    if "layout" in protocol:  # the order and width of the protocol's modules
+        layout = protocol["layout"]
+        if not isinstance(layout, list) or len(layout) > 100 or not all(
+                isinstance(m, dict) and m.get("module") in PROTOCOL_MODULES and isinstance(m.get("wide"), bool)
+                and not set(m) - {"module", "wide"} for m in layout):
+            raise Problem("The protocol's layout isn't readable.")
+    for note in protocol.get("notes") or []:
+        if not isinstance(note, dict) or set(note) - {"title", "text", "style", "icon", "color"} \
+                or note.get("style", "text") not in NOTE_STYLES + ("table",) or note.get("icon", "info") not in NOTE_ICONS \
+                or note.get("color", "teal") not in NOTE_COLORS:
+            raise Problem("A section of the protocol's own has a look this Bothy doesn't know.")
+        note.setdefault("title", {"en": "", "de": ""})
+        note.setdefault("text", {"en": "", "de": ""})
     for key, default in (("icon", pid[:3].upper()), ("category", "medical"), ("severity", "standard"),
                          ("professional", False), ("sources", []), ("visuals", [])):
         protocol.setdefault(key, default)
@@ -1193,6 +1247,231 @@ def delete_protocol(body):
     return {"deleted": pid, "build": report}
 
 
+# Protocols written on the Medical page (BOTHY_MEDICAL_EDIT_MODE_V1) ----------------------------------------------
+
+def upload_medical_attachment(body):
+    """Add a local reference to a private Medical pack."""
+    import uuid
+
+    kind = body.get("kind")
+    if kind not in ("pdf", "image"):
+        raise Problem("Choose a PDF or image.")
+    try:
+        data = base64.b64decode(body.get("data", ""), validate=True)
+    except (TypeError, ValueError):
+        raise Problem("The file did not arrive complete.")
+    if not data or len(data) > 20 * 1024 * 1024:
+        raise Problem("Choose a file up to 20 MiB.")
+    if kind == "pdf":
+        if not re.match(rb"%PDF-[12]\.[0-9]", data) or b"%%EOF" not in data[-1024:]:
+            raise Problem("Choose a valid PDF file.")
+        extension, folder, catalog = ".pdf", bothy_packs.PACK_FILES, "docs.json"
+    else:
+        if not (data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")) or
+                data.startswith(b"RIFF") and data[8:12] == b"WEBP"):
+            raise Problem("Choose a PNG, JPEG, or WebP image.")
+        extension, data = picture_bytes(data)
+        folder, catalog = "images", "visuals.json"
+    title = tidy(os.path.splitext(os.path.basename(str(body.get("name", ""))))[0])[:120] or "Local reference"
+    item_id = "local-medical-" + uuid.uuid4().hex
+    filename = item_id + extension
+    label = {"en": title, "de": title}
+    note = {"en": "Local upload · Not medically reviewed", "de": "Lokaler Upload · Nicht medizinisch geprüft"}
+    item = {"id": item_id, "title": label, "local": True}
+    if kind == "pdf":
+        item.update(file=filename, summary=note, status="unreviewed", code="PDF")
+    else:
+        item.update(image=filename, thumb=filename, desc=note)
+    pack_id = "local-medical-files"
+    with LOCK:
+        path = os.path.join(PACKS, pack_id)
+        if not os.path.isdir(path):
+            create_pack({"id": pack_id, "kind": "medical", "title": "Local medical files", "licence": "All rights reserved"})
+        path, meta = pack_dir(pack_id, "medical")
+        if not meta.get("private"):
+            raise Problem("The local Medical files pack is not private.")
+        catalog_path = os.path.join(path, catalog)
+        entries = read_json(catalog_path)
+        target = os.path.join(path, folder, filename)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        try:
+            with open(target, "xb") as output:
+                output.write(data)
+            write_json(catalog_path, [*entries, item])
+        except Exception:
+            if os.path.isfile(target):
+                os.unlink(target)
+            raise
+        rebuild(pack_id)
+    return {"id": item_id}
+
+
+
+def delete_medical_attachment(body):
+    item_id = str(body.get("id", ""))
+    if body.get("confirmed") is not True:
+        raise Problem("Confirm deletion first.")
+    kind = body.get("kind", "pdf")
+    if kind not in ("pdf", "image") or not re.fullmatch(r"local-medical-[0-9a-f]{32}", item_id):
+        raise Problem("Choose an uploaded file.")
+    pack_id = "local-medical-files"
+    pdf = kind == "pdf"
+    filename = item_id + (".pdf" if pdf else ".webp")
+    folder, catalog_name = (bothy_packs.PACK_FILES, "docs.json") if pdf else ("images", "visuals.json")
+    with LOCK:
+        path, meta = pack_dir(pack_id, "medical")
+        if not meta.get("private"):
+            raise Problem("The local Medical files pack is not private.")
+        catalog = os.path.join(path, catalog_name)
+        entries = read_json(catalog)
+        item = next((row for row in entries if row.get("id") == item_id), None)
+        fields = ("file",) if pdf else ("image", "thumb")
+        if not item or item.get("local") is not True or any(item.get(field) != filename for field in fields):
+            raise Problem("That uploaded file is no longer available.")
+        target = os.path.join(path, folder, filename)
+        staged = target + ".deleting"
+        os.rename(target, staged)
+        try:
+            write_json(catalog, [row for row in entries if row.get("id") != item_id])
+            rebuild(pack_id)
+            os.unlink(staged)
+        except Exception:
+            os.rename(staged, target)
+            write_json(catalog, entries)
+            rebuild(pack_id)
+            raise
+    return {"deleted": item_id}
+
+
+def ensure_my_protocols():
+    """The pack for protocols written on the Medical page; made the first time it's needed."""
+    path = os.path.join(PACKS, MY_PROTOCOLS)
+    if not os.path.isfile(os.path.join(path, "pack.json")):
+        create_pack({"id": MY_PROTOCOLS, "kind": "medical", "title": "My protocols", "licence": "CC BY-SA 4.0"})
+        meta = read_json(os.path.join(path, "pack.json"))
+        meta["title"] = {"en": "My protocols", "de": "Meine Protokolle"}
+        write_json(os.path.join(path, "pack.json"), meta)
+    return path
+
+
+def free_protocol_id(text):
+    """A protocol id from a title that no medical pack uses yet."""
+    import unicodedata
+    base = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", base.replace("ß", "ss")).strip("-")[:60].strip("-") or "protocol"
+    taken = set()
+    for _, meta in packs_in_order():
+        if meta.get("kind") == "medical":
+            taken |= set(meta.get("protocolOrder", []))
+    pid, n = base, 2
+    while pid in taken:
+        pid, n = f"{base}-{n}", n + 1
+    return pid
+
+
+def create_protocol(body):
+    """A new protocol with red flags, steps and things to avoid, still empty; the Medical page then fills it in.
+    It goes into the pack named (one of your own medical packs) or into My protocols."""
+    title = tidy(body.get("title") or "")
+    if not title:
+        raise Problem("Give the protocol a title.")
+    lang = body.get("lang") if body.get("lang") in bothy_packs.LANGS else "en"
+    pack_id = body.get("pack") or MY_PROTOCOLS
+    if pack_id == MY_PROTOCOLS:
+        ensure_my_protocols()
+    pack_dir(pack_id, "medical")  # refuses a pack that isn't yours or isn't medical
+    pid = free_protocol_id(title)
+    titles = {"en": "", "de": ""}
+    titles[lang] = title
+    protocol = {"id": pid, "icon": "", "category": body.get("category") or "medical", "severity": "standard",
+                "professional": False, "title": titles, "summary": {"en": "", "de": ""},
+                "red": {"en": [], "de": []}, "steps": {"en": [], "de": []}, "avoid": {"en": [], "de": []},
+                "sources": [], "visuals": []}
+    result = save_protocol({"pack": pack_id, "protocol": protocol, "review": {"state": "draft"}})
+    return {"pack": pack_id, "id": pid, "build": result["build"]}
+
+
+def protocol_history(query):
+    root = os.path.join(HISTORY, slug(query.get("pack"), "pack"), "protocols", slug(query.get("id"), "protocol"))
+    versions = sorted(os.listdir(root), reverse=True) if os.path.isdir(root) else []
+    out = []
+    for v in versions:
+        md = os.path.join(root, v, "protocol.en.md")
+        title = ""
+        if os.path.exists(md):
+            title = bothy_packs._parse_markdown(open(md, encoding="utf-8").read().split("\n## ", 1)[0] + "\n")[0].get("title", "")
+        out.append({"version": v, "title": title, "deleted": v.endswith("-deleted")})
+    return {"versions": out}
+
+
+def protocol_restore(body):
+    pack_id, pid, version = body.get("pack"), slug(body.get("id"), "protocol"), body.get("version", "")
+    if not re.fullmatch(r"[0-9TZ-]+-(before-save|deleted)", version or ""):
+        raise Problem("Pick a version to restore.")
+    with LOCK:
+        path, meta = pack_dir(pack_id, "medical")
+        src = os.path.join(HISTORY, pack_id, "protocols", pid, version)
+        if not os.path.isfile(os.path.join(src, "protocol.json")):
+            raise Problem("That version doesn't exist any more.")
+        pdir = os.path.join(path, "protocols", pid)
+        snapshot(os.path.join(pack_id, "protocols", pid), pdir, "before-save")
+        os.makedirs(pdir, exist_ok=True)
+        for name in os.listdir(src):
+            if os.path.isfile(os.path.join(src, name)):
+                shutil.copy2(os.path.join(src, name), pdir)
+        if pid not in meta["protocolOrder"]:
+            meta["protocolOrder"].append(pid)
+            write_json(os.path.join(path, "pack.json"), meta)
+        report = rebuild(pack_id)
+    return {"restored": version, "build": report}
+
+
+def deleted_protocols(query):
+    """The protocols of your medical packs that were deleted and are still kept in their history, newest first."""
+    out = []
+    for name, meta in packs_in_order():
+        if meta.get("kind") != "medical" or meta.get("readOnly") or (query.get("pack") and name != query.get("pack")):
+            continue
+        root = os.path.join(HISTORY, name, "protocols")
+        for pid in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+            if pid in meta.get("protocolOrder", []) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", pid):
+                continue
+            versions = sorted(os.listdir(os.path.join(root, pid)), reverse=True)
+            if not versions or not versions[0].endswith("-deleted") \
+                    or not os.path.isfile(os.path.join(root, pid, versions[0], "protocol.json")):
+                continue
+            title = {}
+            for lang in bothy_packs.LANGS:
+                md = os.path.join(root, pid, versions[0], f"protocol.{lang}.md")
+                if os.path.exists(md):
+                    title[lang] = bothy_packs._parse_markdown(open(md, encoding="utf-8").read().split("\n## ", 1)[0] + "\n")[0].get("title", "")
+            out.append({"pack": name, "packTitle": meta.get("title"), "id": pid, "title": title, "version": versions[0]})
+    out.sort(key=lambda p: p["version"], reverse=True)
+    return {"protocols": out}
+
+
+def copy_protocol(body):
+    """Copy a protocol you can't change in place (from the community collection) into My protocols. Your own packs
+    come first, so the copy is the one the Medical page shows."""
+    src_pack, pid = slug(body.get("pack"), "pack"), slug(body.get("id"), "protocol")
+    src = os.path.join(PACKS, src_pack, "protocols", pid)
+    if not os.path.isfile(os.path.join(src, "protocol.json")):
+        raise Problem("That protocol doesn't exist.")
+    ensure_my_protocols()
+    with LOCK:
+        path, meta = pack_dir(MY_PROTOCOLS, "medical")
+        if os.path.exists(os.path.join(path, "protocols", pid)):
+            raise Problem("This protocol is already in My protocols.")
+        shutil.copytree(src, os.path.join(path, "protocols", pid))
+        structure_ = read_json(os.path.join(path, "protocols", pid, "protocol.json"))
+        structure_["reviewState"] = {"state": "draft", "at": now()}  # your copy hasn't been reviewed by anyone yet
+        write_json(os.path.join(path, "protocols", pid, "protocol.json"), structure_)
+        meta["protocolOrder"].append(pid)
+        write_json(os.path.join(path, "pack.json"), meta)
+        report = rebuild(MY_PROTOCOLS)
+    return {"pack": MY_PROTOCOLS, "id": pid, "build": report}
+
+
 # Pack files: export, import, remove -------------------------------------------------------------------------
 
 def drives():
@@ -1208,34 +1487,60 @@ def drive(drive_id, writable=False):
     raise Problem("That USB stick isn't connected any more.")
 
 
+def is_pack_export(meta):
+    # Older exports already carry the Knowledge editor client label.
+    return meta.get("purpose") == "pack-export" or meta.get("client") == "Knowledge editor"
+
+
 def inbox_add(path, name):
     """Put a file into the Files app's inbox, the way the Files app stores uploads."""
     import uuid
+    digest = hashlib.sha256()
+    with open(path, "rb") as src:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            digest.update(chunk)
+    # One pack file per name (BOTHY_PACK_FILES_TIDY_V1): the same file again is the one already there; an older file
+    # of that name made here goes to the Files app's trash, where it can still be restored.
+    for other in sorted(os.listdir(INBOX)) if os.path.isdir(INBOX) else []:
+        old = read_json(os.path.join(INBOX, other, "metadata.json"), {})
+        if old.get("name") != name or not is_pack_export(old):
+            continue
+        if old.get("sha256") == digest.hexdigest() and os.path.isfile(os.path.join(INBOX, other, "content")):
+            return other
+        try:
+            os.makedirs(TRASH, exist_ok=True)
+            old["trashed_utc"] = now()
+            write_json(os.path.join(INBOX, other, "metadata.json"), old)
+            os.replace(os.path.join(INBOX, other), os.path.join(TRASH, other))
+        except OSError:
+            pass  # kept in the inbox, then
     item_id = uuid.uuid4().hex
     temp, final = os.path.join(INBOX, f".{item_id}.partial"), os.path.join(INBOX, item_id)
     os.makedirs(temp, mode=0o700)
-    digest = hashlib.sha256()
-    with open(path, "rb") as src, open(os.path.join(temp, "content"), "xb") as out:
-        for chunk in iter(lambda: src.read(1024 * 1024), b""):
-            digest.update(chunk)
-            out.write(chunk)
+    shutil.copyfile(path, os.path.join(temp, "content"))
     meta = {"id": item_id, "name": name, "size": os.path.getsize(path), "sha256": digest.hexdigest(),
-            "created_utc": now(), "client": "Knowledge editor"}
+            "created_utc": now(), "client": "Knowledge editor", "purpose": "pack-export"}
     write_json(os.path.join(temp, "metadata.json"), meta)
     os.replace(temp, final)
     return item_id
 
 
 def pack_file_sources(_):
-    """Pack files the editor can import: in the Files inbox and on USB sticks."""
-    files = []
+    """Incoming pack files and local exports. Both retain their existing download links."""
+    files, exports = [], []
     if os.path.isdir(INBOX):
         for item in os.listdir(INBOX):
             meta = read_json(os.path.join(INBOX, item, "metadata.json"), {})
             if str(meta.get("name", "")).lower().endswith(".zip") and os.path.isfile(os.path.join(INBOX, item, "content")):
-                files.append({"source": "files", "id": item, "name": meta["name"], "size": meta.get("size"),
-                              "added": meta.get("created_utc")})
-    files.sort(key=lambda f: f.get("added") or "", reverse=True)
+                exported = is_pack_export(meta)
+                row = {"source": "export" if exported else "files", "id": item, "name": meta["name"],
+                       "size": meta.get("size"), "added": meta.get("created_utc")}
+                if exported:
+                    exports.append(dict(row, download=f"/api/transfer/inbox/{item}/download"))
+                else:
+                    files.append(row)
+    for rows in (files, exports):
+        rows.sort(key=lambda row: row.get("added") or "", reverse=True)
     out = []
     for d in drives():
         found = []
@@ -1251,7 +1556,74 @@ def pack_file_sources(_):
             if len(found) > 200:
                 break
         out.append({"id": d["id"], "label": d["label"], "writable": d["writable"], "files": found})
-    return {"files": files, "drives": out}
+    return {"files": files, "exports": exports, "drives": out}
+
+
+def peek_pack_file(path):
+    """What a pack file says it is (the pack.json in it), without checking or unpacking the rest."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(path) as z:
+            names = [n for n in z.namelist() if n.count("/") == 1 and n.endswith("/pack.json")]
+            if len(names) != 1 or z.getinfo(names[0]).file_size > 512 * 1024:
+                return None
+            meta = json.loads(z.read(names[0]).decode("utf-8"))
+    except (zipfile.BadZipFile, OSError, ValueError, UnicodeDecodeError, KeyError):
+        return None
+    if not isinstance(meta, dict) or meta.get("kind") not in ("knowledge", "medical"):
+        return None
+    return {"id": str(meta.get("id") or names[0].split("/")[0]), "kind": meta["kind"], "version": str(meta.get("version", "")),
+            "title": meta.get("title"), "shareable": meta.get("private") is False}
+
+
+def pack_files_status(_):
+    """Everything the pack manager shows in one go: the packs installed, and the pack files in the Files inbox and
+    on USB sticks, each compared with them: new, an update, the same version, an older one, or not a pack file."""
+    have = bothy_pack_files.installed(PACKS)
+
+    def status(entry, path):
+        peek = peek_pack_file(path)
+        if not peek:
+            return dict(entry, state="unreadable")
+        mine = have.get(peek["id"])
+        if not mine:
+            state = "new"
+        else:
+            a, b = bothy_pack_files.version_key(peek["version"]), bothy_pack_files.version_key(mine.get("version"))
+            state = "update" if a > b else "same" if a == b else "older"
+        return dict(entry, pack=peek, state=state, installedVersion=mine.get("version") if mine else None)
+
+    sources = pack_file_sources(None)
+    def checked(entry):
+        try:
+            return status(entry, pack_file_path(entry))
+        except Problem:
+            return dict(entry, state="unreadable")
+
+    files = [checked(f) for f in sources["files"]]
+    for d in sources["drives"]:
+        d["files"] = [checked(f) for f in d["files"]]
+    listing = list_packs(None)
+    return {"files": files, "exports": sources["exports"], "drives": sources["drives"],
+            "packs": listing["packs"], "build": listing["build"], "trash": list_trashed_packs()}
+
+
+def pack_file_trash(body):
+    """Move an incoming pack file or an export to the Files app's trash."""
+    source = body.get("source")
+    if source not in ("files", "export"):
+        raise Problem("Only files in the Files app can be put away here.")
+    item = str(body.get("id", ""))
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", item) or not os.path.isdir(os.path.join(INBOX, item)):
+        raise Problem("That file isn't there any more.")
+    meta = read_json(os.path.join(INBOX, item, "metadata.json"), {})
+    if is_pack_export(meta) != (source == "export"):
+        raise Problem("That file is no longer in this list.")
+    meta["trashed_utc"] = now()
+    os.makedirs(TRASH, exist_ok=True)
+    write_json(os.path.join(INBOX, item, "metadata.json"), meta)
+    os.replace(os.path.join(INBOX, item), os.path.join(TRASH, item))
+    return {"trashed": item}
 
 
 def pack_file_path(body):
@@ -1259,6 +1631,9 @@ def pack_file_path(body):
         item = str(body.get("id", ""))
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", item):
             raise Problem("Pick a file.")
+        meta = read_json(os.path.join(INBOX, item, "metadata.json"), {})
+        if is_pack_export(meta):
+            raise Problem("This file is an export. To import it, download it and upload it to the Inbox.")
         path = os.path.join(INBOX, item, "content")
     elif body.get("source") == "drive":
         d = drive(body.get("drive"))
@@ -1283,25 +1658,98 @@ def import_install(body):
     mode = body.get("mode", "new")
     if mode not in ("new", "replace", "copy"):
         raise Problem("Choose how to import the pack.")
-    path = pack_file_path(body)
     with LOCK:
+        path = pack_file_path(body)
         try:
             result = bothy_pack_files.install(path, PACKS, STAGING, mode=mode, new_id=body.get("newId"), keep_root=KEPT)
         except bothy_packs.PackError as exc:
             raise Problem(f"The pack wasn't imported: {exc}")
         report = rebuild(result["id"])
-    return {"installed": result["id"], "summary": result["summary"], "keptOld": bool(result["replaced"]), "build": report}
+        inbox = None
+        if body.get("archiveInbox") is True and body.get("source") == "files":
+            try:
+                pack_file_trash({"source": "files", "id": body.get("id")})
+                inbox = "trashed"
+            except (OSError, Problem):
+                # The installed pack is already committed. Report cleanup separately.
+                inbox = "left" if os.path.isfile(path) else "removed"
+    return {"installed": result["id"], "summary": result["summary"], "keptOld": bool(result["replaced"]),
+            "build": report, "inbox": inbox}
+
+
+TRASH_PACKS = os.path.join(KNOWLEDGE_DIR, ".trash-packs")
+REMOVED_PACK = re.compile(r"([a-z0-9][a-z0-9-]{0,79})-(\d{4}-\d{2}-\d{2}T\d{6}-\d{6})-removed")
+
+
+def trashed_pack(root, name):
+    match = REMOVED_PACK.fullmatch(name)
+    if not match:
+        return None
+    path = os.path.join(root, name)
+    if not os.path.isdir(path) or os.path.islink(path):
+        return None
+    meta = read_json(os.path.join(path, "pack.json"), {})
+    if not isinstance(meta, dict) or meta.get("id") != match[1] or meta.get("kind") not in ("medical", "knowledge"):
+        return None
+    return {"trashId": name, "id": match[1], "title": meta.get("title"), "kind": meta["kind"],
+            "version": meta.get("version"), "removed": match[2]}
+
+
+def list_trashed_packs():
+    entries = {}
+    for root in (KEPT, TRASH_PACKS):
+        if os.path.isdir(root):
+            for name in os.listdir(root):
+                entry = trashed_pack(root, name)
+                if entry:
+                    entries[name] = entry
+    return sorted(entries.values(), key=lambda entry: entry["removed"], reverse=True)
+
+
+def change_trashed_pack(body, permanent=False):
+    name = str(body.get("trashId", ""))
+    with LOCK:
+        for root in (TRASH_PACKS, KEPT):
+            entry = trashed_pack(root, name)
+            if entry:
+                break
+        else:
+            raise Problem("That pack is no longer in Trash.")
+        source = os.path.join(root, name)
+        if permanent:
+            if body.get("confirmed") is not True:
+                raise Problem("Confirm permanent deletion first.")
+            shutil.rmtree(source)
+            return {"deleted": name}
+        destination = os.path.join(PACKS, entry["id"])
+        if os.path.lexists(destination):
+            raise Problem("A pack with that ID is already installed. Move it to Trash before restoring this one.")
+        os.rename(source, destination)
+        try:
+            rebuild(entry["id"])
+        except Exception:
+            os.rename(destination, source)
+            rebuild()
+            raise
+        return {"restored": entry["id"]}
+
 
 
 def remove_pack(body):
     pack_id = slug(body.get("pack"), "pack")
     path = os.path.join(PACKS, pack_id)
-    if not os.path.isfile(os.path.join(path, "pack.json")):
-        raise Problem(f"There's no pack called {pack_id}.")
     with LOCK:
-        os.makedirs(KEPT, exist_ok=True)
-        os.rename(path, os.path.join(KEPT, f"{pack_id}-{stamp('removed')}"))
-        report = rebuild()
+        if not os.path.isfile(os.path.join(path, "pack.json")):
+            raise Problem(f"There's no pack called {pack_id}.")
+        os.makedirs(TRASH_PACKS, exist_ok=True)
+        target = os.path.join(TRASH_PACKS, f"{pack_id}-{stamp('removed')}")
+        os.rename(path, target)
+        try:
+            report = rebuild()
+        except Exception:
+            os.rename(target, path)
+            rebuild()
+            raise
     return {"removed": pack_id, "build": report}
 
 
@@ -1318,6 +1766,26 @@ def drafts_in(path, categories=None, guides=None):
     return count
 
 
+def next_shared_release(pack_id, scope, selection, title):
+    """One identity per local source, selection and share name, with ordered releases."""
+    import unicodedata
+    import uuid
+
+    key = json.dumps([pack_id, scope, selection, unicodedata.normalize("NFKC", title).casefold()], ensure_ascii=False)
+    registry = os.path.join(KNOWLEDGE_DIR, "shared-releases.json")
+    with LOCK:
+        releases = read_json(registry, {})
+        release = releases.get(key)
+        if release is None:
+            prefix = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+            prefix = re.sub(r"[^a-z0-9]+", "-", prefix).strip("-")[:40].rstrip("-") or "pack"
+            release = {"id": f"{prefix}-{uuid.uuid4().hex}", "revision": 0}
+        release["revision"] += 1
+        releases[key] = release
+        write_json(registry, releases)
+    return release["id"], f"1.0.{release['revision']}"
+
+
 def export_pack(body):
     pack_id = slug(body.get("pack"), "pack")
     scope = body.get("scope", "pack")
@@ -1331,19 +1799,27 @@ def export_pack(body):
         guides = [f"{slug(body.get('category'), 'category')}/{slug(body.get('guide'), 'guide')}"]
     elif scope != "pack":
         raise Problem("Choose what to export.")
+    shareable = body.get("mode") == "shareable"
+    title = tidy(str(body.get("title") or ""))[:120] or None
+    author = tidy(str(body.get("author") or ""))[:120]
     new_id = body.get("id") or None
-    if new_id:
+    if not shareable and new_id:
         slug(new_id, "pack")
     to_files, to_drive = bool(body.get("toFiles", True)), body.get("drive")
     if not to_files and not to_drive:
         raise Problem("Choose where to save the pack file.")
     target_drive = drive(to_drive, writable=True) if to_drive else None
     work = os.path.join(KNOWLEDGE_DIR, ".exports")
+    version = None
+    if shareable:
+        if not title:
+            raise Problem("Give the shared pack a name.")
+        new_id, version = next_shared_release(pack_id, scope, categories or guides or [], title)
     try:
         report = bothy_pack_files.export(path, work, categories=categories, guides=guides,
-                                         shareable=body.get("mode") == "shareable", new_id=new_id,
-                                         title=tidy(body.get("title") or "") or None,
-                                         text_licence=body.get("licence") or None)
+                                         shareable=shareable, new_id=new_id, title=title,
+                                         text_licence=body.get("licence") or None,
+                                         authors=[author] if author else None, shared_version=version)
     except bothy_packs.PackError as exc:
         raise Problem(f"The pack wasn't exported: {exc}")
     out = {"name": report["name"], "size": report["size"], "summary": report["summary"], "shareable": report["shareable"],
@@ -1473,13 +1949,16 @@ def install_downloader(body):
 
 # HTTP --------------------------------------------------------------------------------------------------------
 
-GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history,
+GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history, "/deleted": deleted_guides,
+              "/protocol/history": protocol_history, "/packfiles": pack_files_status, "/protocol/deleted": deleted_protocols,
               "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/addresses": lan_addresses,
               "/shelves": shelves, "/page": get_page, "/lexicon": get_lexicon, "/sources": get_sources,
               "/structure": lambda q: {"structure": structure()}, "/media/downloader": downloader_install_status}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
                "/guide/move": move_guide, "/history/restore": restore, "/image/upload": upload_image,
-               "/protocol/save": save_protocol, "/protocol/delete": delete_protocol, "/packs/remove": remove_pack,
+               "/medical/attachment": upload_medical_attachment, "/medical/attachment/delete": delete_medical_attachment, "/protocol/save": save_protocol, "/protocol/delete": delete_protocol,
+               "/protocol/create": create_protocol, "/protocol/restore": protocol_restore, "/protocol/copy": copy_protocol, "/packfiles/trash": pack_file_trash, "/packs/remove": remove_pack,
+               "/packs/restore": change_trashed_pack, "/packs/delete": lambda body: change_trashed_pack(body, permanent=True),
                "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install,
                "/community/install": community_install, "/packs/copy": copy_pack,
                "/guide/create": create_guide, "/guide/copy": copy_guide,

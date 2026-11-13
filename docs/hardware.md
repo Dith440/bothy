@@ -58,3 +58,23 @@ supported yet.
 
 `auto` uses the screen's preferred mode. If a panel reports a larger mode than it really shows,
 set the number by hand.
+
+## Apps
+
+`BOTHY_APPS_OFF` lists the apps that are switched off, separated by spaces. An app that is off is
+hidden from the top bar, the Apps menu and Home, its page says that it is off, and its background
+services are stopped and don't start at boot. Nothing is deleted.
+
+```bash
+bothy apps                          # what is on and off, and the services each app runs
+sudo bothy apps off ask translate   # switch apps off
+sudo bothy apps on ask              # and on again
+```
+
+On a Pi with less than about 3.5 GB of memory (a 2 GB board), a first install switches Ask AI and
+Translate off, because together they need about 2.3 GB. Switch them on with
+`sudo bothy apps on ask translate` to try them anyway.
+
+App names: `medical maps knowledge library ask mesh notes tools translate transfer vault webbrowser
+media gaming terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
+switching them off only hides them.

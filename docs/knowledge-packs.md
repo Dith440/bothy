@@ -140,6 +140,23 @@ summary: Start chest compressions and get a defibrillator.
 
 German section names: *Warnzeichen*, *Schritte*, *Vermeiden*. A protocol counts as medically reviewed only when a named, qualified reviewer signed it off; otherwise the app shows it as not reviewed.
 
+A protocol may also have sections of its own, under `## Notes` (*Notizen*), written like a guide's: `1. **Heading** text`, further lines indented by three spaces. Their look is in `protocol.json` under `"notes"`, as for a guide's: `icon`, `color` and `style` (`text`, `list`: one bullet per line, `numbered`, `table`: one row per line, cells split by `|`, the first line the header row). `"layout"` in `protocol.json` holds the order and width of the protocol's modules: `[{"module": "red" | "steps" | "avoid" | "note", "wide": false}, ...]`, the n-th `note` being the n-th own section. Without a layout the page shows red flags, steps and things to avoid, then the own sections.
+
+A protocol's `category` is one of `survey` (primary survey, xABCDE), `resus`, `airway`, `medical`, `trauma`, `obstetric`, `skills`, `medication` and `basics`; the Medical page has a filter for each. A document in `docs.json` with a `"file"` that the pack carries in `_files/` opens from the pack, at the cited page.
+
+## Writing protocols on the Medical page
+
+The Medical page has an edit mode of its own that works like the Knowledge one. **Edit** (beside the search field) turns it on; as for Knowledge, other devices need the Settings PIN.
+
+- **New protocol** (in the bar, or **Write a new protocol** before the protocol cards): give it a title and a category. It goes into **My protocols**, made the first time, or another Medical pack of yours, and opens right away.
+- A protocol opens in the Protocols tab, in place of the protocol cards (its address is `/medical/#/protocol/<id>`); the tabs and filters stay. **Back** and the browser's back button return to where it was opened from.
+- In an open protocol, tap any text and type: title, summary, each red flag, step and thing to avoid, and the headings and texts of its own sections. Lists have **Add an item**, ↑ ↓ and ✕. Bothy saves a moment after you stop typing.
+- The protocol is built from **modules**, each with its own icon and colour: red flags, immediate priorities, cautions, and sections of its own. **Add a module** (in the bar, and at the end of the protocol) opens the module palette: drag a module to where it should go, or tap it to add it at the end. A kind the protocol already has comes in again as an own section that looks like it ("+ another"). For medication and procedure cards the palette also has ready-made modules: indications, contraindications, a dosage table, side effects and target values. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list, a numbered list (one line per item) or a table (one row per line, cells split by `|`, the first line the header). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it.
+- The bar also has **Undo**, **History** (every earlier version, with **Restore**), **Details** (category, short label, severity, for trained people only, review), **Delete protocol**, and **Mark as ready** / **Back to draft**. **Deleted protocols** (with no protocol open) brings deleted ones back.
+- A protocol from a pack that can't be changed here (the community collection) has **Copy to My protocols**.
+
+Changes are drawn in place; the page doesn't reload.
+
 ## Writing guides on the Knowledge pages
 
 A new install has every shelf (Water, Shelter, ...) with its sections, and no guides. You write them right on the Knowledge pages:
@@ -166,11 +183,16 @@ You write in the language chosen at the top (EN or DE). Texts that exist only in
 
 New guides go into a pack called **My guides**, made the first time you add one. A guide from one of your other packs is changed in that pack. A guide from the community collection can't be changed in place: **Copy to My guides** makes your own copy, which is then the one Knowledge shows.
 
-The advanced editor at `/knowledge/edit/` remains for Medical protocols and for managing packs (import and export of pack files, history).
+On a guide, the bar also has **History** (every earlier version, each with **Restore**) and **Details**: the guide's shelf and section (choosing others moves it), its risk, its search words, and who reviewed it.
+
+**Packs** in the bar lists every pack on this Bothy, what it holds and whose it is (your own, from the community collection, or built in), and says in words when a pack doesn't load. **New pack** makes an empty one, for guides or for Medical protocols; **Import a pack file** is described under *Pack files*. Open a pack for **Export**, **Make an editable copy** (packs that can't be changed here), **Remove pack**, and:
+
+- in a Knowledge pack of your own, its **Deleted guides**, each with **Restore**, which puts the guide back where it was;
+- in a Medical pack, its **Protocols**. **New** › *A Medical protocol* (or **+ New protocol** in the pack) and **Open** on a protocol lead to its form: title, summary, red flags, steps and what to avoid, in the language chosen at the top (the other language shows as a hint); the protocol id, short label, category, severity and whether it is for trained people only; and its review. A protocol counts as medically reviewed only with the name of the person who checked it. The Medical app shows a saved protocol straight away.
 
 The editor service (`bothy-knowledge-editor`) listens only on the device itself. Browsers reach it through the Settings gateway, which checks the Settings session, the form token and a rate limit; the service also requires the gateway's own token. Its history lives in `/var/lib/bothy-knowledge/history`.
 
-`tools/sim/check-editor.py` checks all of this on the simulator: access rules, pictures, adding guides from a section, fields and sections of a guide's own, sources with PDFs, lexicon terms, saving, renaming, moving, deleting, restoring, copying community guides, protocols, and that every installed guide comes back unchanged when saved without edits (`--roundtrip`).
+`tools/sim/check-editor.py` checks all of this on the simulator: access rules, pictures, adding guides from a section, fields and sections of a guide's own, sources with PDFs, lexicon terms, saving, renaming, moving, deleting, listing and restoring deleted guides, restoring earlier versions, copying community guides, protocols, and that every installed guide comes back unchanged when saved without edits (`--roundtrip`).
 
 ## Sharing your guides
 
@@ -181,9 +203,19 @@ In edit mode, **Share** makes a shareable file of one guide, its shelf, or every
 
 A robot on GitHub checks the file within minutes and replies on the form: what to fix, or that it has prepared the addition. A maintainer reads the guides before they go live, and from then on every Bothy can install them with **Get guides**.
 
+## Managing packs
+
+**Files › Packs** is the one place for packs. It lists:
+
+- **Pack files** in the Inbox and on USB sticks, each compared with what's installed: *Not installed*, *Newer than the installed …*, *Installed* or *Older than the installed …*, or *Not a pack file*. **Install** and **Update** install it after the usual checks; **Replace…** replaces an installed pack of the same version or installs the file as a copy; **Put away** moves a file from the Inbox to its trash. In the Inbox itself, every pack file has **Install…**, which leads here.
+- **Installed** packs, with **Export** (backup or shareable; the file goes into the Inbox) and **Remove** (kept aside on the device, not deleted).
+- The **Community collection**: **Check for updates** lists its packs with Install and Update.
+
+Exporting the same pack again doesn't pile up files: an older file of the same name made by Bothy goes to the Inbox trash, and an identical one is simply reused. The Packs dialog in Knowledge's edit mode does the same for one pack at a time.
+
 ## Pack files
 
-A pack travels as one zip file, `<id>-<version>.bothy-pack.zip`, with the pack's folder inside. In the editor, **Export** and **Import** sit under the pack picker.
+A pack travels as one zip file, `<id>-<version>.bothy-pack.zip`, with the pack's folder inside. In edit mode, **Packs** in the bar has **Import a pack file**, and each pack has **Export**.
 
 **Export** a whole pack, one shelf, or one guide, as:
 
@@ -206,7 +238,7 @@ When two packs have the same guide on the same shelf, the Knowledge pages show o
 
 Shared packs live in a separate repository, [bothy-knowledge](https://github.com/Dith440/bothy-knowledge). Each pack is a folder there, so changes read like any other pull request. GitHub checks every contribution: the format, open licences for texts and pictures, real pictures, sizes, a higher version when a pack changes, and, for medical protocols, a named qualified reviewer. After a merge it publishes the pack files and `catalogue.json` (version, size and SHA-256 of each).
 
-On a deck, **Import** in the editor lists the collection under *Community collection*, with Install and Update buttons; on the command line, `bothy content knowledge list`, `sudo bothy content knowledge add ID` and `sudo bothy content knowledge update`. Every download is checked against the catalogue's size and SHA-256, then like any pack file.
+On a deck, **Get guides** in edit mode lists the collection, with Install and Update buttons; on the command line, `bothy content knowledge list`, `sudo bothy content knowledge add ID` and `sudo bothy content knowledge update`. Every download is checked against the catalogue's size and SHA-256, then like any pack file.
 
 Packs from the collection are installed read-only and remember their origin and version (`"origin"` in `pack.json`), so an update can replace them. A pack of your own is never replaced, even with the same id. To change a community pack for yourself, use **Make an editable copy**; your own packs come first when both have the same guide. The catalogue address is the `BOTHY_KNOWLEDGE_CATALOGUE` setting.
 

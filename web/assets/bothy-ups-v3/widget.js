@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const VERSION = '3.3.1';
-  const ENDPOINT = 'http://127.0.0.1:18788/status.json';
+  // Through nginx, so the reading also arrives on a phone or PC, not only on the deck itself.
+  const ENDPOINT = '/api/ups/status.json';
   const POLL_MS = 5000;
   const STALE_SECONDS = 45;
   const BUTTON_ID = 'cd-ups-v3-button';

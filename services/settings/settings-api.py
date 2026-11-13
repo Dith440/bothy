@@ -1251,6 +1251,9 @@ class Handler(BaseHTTPRequestHandler):
             request = self.read_json()
             action = str(request.get("action", ""))
             response, code = self.perform_action(action, request)
+            if action == "gaming-emulators-status":
+                self.end_json(response, code)
+                return
             write_state(last_action={
                 "action": action,
                 "outcome": response.get("outcome"),
@@ -1349,6 +1352,11 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError("Unknown connectivity action")
 
     def perform_action(self, action: str, request: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        if action in ("gaming-emulators-estimate", "gaming-emulators-install", "gaming-emulators-status"):
+            phase = action.rsplit("-", 1)[-1]
+            result = helper_call("gaming-emulators", {"phase": phase, "estimate": request.get("estimate", "")}, timeout=12)
+            return self.success(action, "active", "Emulator setup status.", result), 200
+
         if action == "software-update":
             result = helper_call("software-update", {"tag": str(request.get("tag", "")),
                                                      "digest": str(request.get("digest", ""))}, timeout=12)

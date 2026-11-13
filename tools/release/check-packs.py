@@ -250,7 +250,9 @@ with tempfile.TemporaryDirectory() as tmp:
           and {g["id"] for g in water["guides"]} >= {"my-own-guide", "boil-water"}, water.get("intro"))
 
     bothy_packs.medical_pack_from_content(MEDICAL, os.path.join(tmp, "m"), {"id": "med"}, copy, lambda src: {})
-    problems = bothy_packs.diff(MEDICAL, bothy_packs.read_medical_pack(os.path.join(tmp, "m")))
+    # A pack without medications.json reads back with empty medication lists (the Medication tab's shape).
+    expected = {**{key: [] for key in bothy_packs.MEDICATION_KEYS}, **MEDICAL}
+    problems = bothy_packs.diff(expected, bothy_packs.read_medical_pack(os.path.join(tmp, "m")))
     print(f"medical pack: {len(problems)} difference(s)")
     for p in problems:
         print("  FAIL", p)

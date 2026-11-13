@@ -235,3 +235,40 @@ os.environ["BOTHY_MESH"] = "serial:/dev/ttyUSB3"
 assert settings.meshtastic_base_args() == ["--port", "/dev/ttyUSB3"]
 os.environ.pop("BOTHY_MESH")
 print("PASS radio settings reach a network radio with --host and a chosen port with --port")
+
+# Apps that can be switched off (bothy apps, BOTHY_APPS_OFF).
+import tempfile  # noqa: E402
+sys.path.insert(0, str(REPO / "services/common"))
+import bothy_apps  # noqa: E402
+assert bothy_apps.parse("translate, ask  gaming") == (["ask", "translate", "gaming"], [])
+assert bothy_apps.parse("ask chess") == (["ask"], ["chess"])
+assert bothy_apps.parse("") == ([], [])
+with tempfile.TemporaryDirectory() as tmp:
+    conf = os.path.join(tmp, "bothy.conf")
+    with open(conf, "w") as fh:
+        fh.write("BOTHY_CONTENT=/data\nBOTHY_MESH=auto")  # an older file without the setting or a final newline
+    bothy_apps.save(["translate", "ask"], conf)
+    text = open(conf).read()
+    assert text.startswith("BOTHY_CONTENT=/data\nBOTHY_MESH=auto\n") and text.endswith("BOTHY_APPS_OFF=ask translate\n"), text
+    bothy_apps.save([], conf)
+    assert open(conf).read().count("BOTHY_APPS_OFF=") == 1 and "BOTHY_APPS_OFF=\n" in open(conf).read()
+    assert bothy_apps.off(conf) == []
+    data = os.path.join(tmp, "apps.js")
+    bothy_apps.write_page_data(["gaming"], data)
+    assert 'window.BOTHY_APPS_OFF = ["gaming"];' in open(data).read()
+    # unboot removes only the start-at-boot links, never the (linked) unit file itself.
+    units = os.path.join(tmp, "etc/systemd/system")
+    os.makedirs(os.path.join(units, "multi-user.target.wants"))
+    target = os.path.join(tmp, "bothy-gaming.service")
+    open(target, "w").close()
+    os.symlink(target, os.path.join(units, "bothy-gaming.service"))
+    os.symlink(os.path.join(units, "bothy-gaming.service"), os.path.join(units, "multi-user.target.wants/bothy-gaming.service"))
+    assert bothy_apps.unboot("bothy-gaming.service", tmp) == 1
+    assert os.path.islink(os.path.join(units, "bothy-gaming.service"))
+    assert not os.path.lexists(os.path.join(units, "multi-user.target.wants/bothy-gaming.service"))
+assert set(bothy_apps.LOW_MEMORY_OFF) <= set(bothy_apps.APPS)
+print("PASS apps: the setting is read and saved in place, pages get the list, unboot keeps unit files")
+import re as _re  # noqa: E402
+page_ids = _re.findall(r"^    (\w+): \['", (REPO / "web/assets/bothy-core/apps-off-v1.js").read_text(), flags=_re.M)
+assert page_ids == list(bothy_apps.APPS), ("apps-off-v1.js and bothy_apps.APPS list different apps", page_ids)
+print("PASS apps: the pages and bothy apps know the same apps")

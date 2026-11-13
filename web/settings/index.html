@@ -52,7 +52,7 @@
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=4fa9370051" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=ea0e9ec32d" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0aa9a3fdc4" rel="stylesheet"/>
-<link href="/settings/assets/settings-connectivity-v7c.css?v=7f2941032c" rel="stylesheet"/>
+<link href="/settings/assets/settings-connectivity-v7c.css?v=ba0e24dae4" rel="stylesheet"/>
 <link href="/settings/assets/settings-backup-v1.css?v=bd8226cba6" rel="stylesheet"/>
 <link href="/settings/assets/settings-input-v1.css?v=2669edacb4" rel="stylesheet"/>
 <link rel="stylesheet" href="/settings/assets/settings-audio-output-v1.css?v=74c98a3ada" data-bothy-audio-output-v1="style"/>
@@ -283,10 +283,57 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<style>
+  html#case-root#case-root#case-root body #connectivityManager [data-connectivity-panel] {
+    gap: 14px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #connectivityManager .settings-connectivity-facts-v7c {
+    gap: 0;
+    border: 1px solid var(--cab-edge);
+    border-radius: var(--cab-r-card);
+    background: var(--cab-surface);
+    overflow: hidden;
+  }
+  #connectivityManager .settings-connectivity-facts-v7c > div {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #connectivityManager .settings-connectivity-facts-v7c > div + div { border-inline-start: 1px solid var(--cab-rule); }
+  #connectivityManager .settings-connectivity-facts-v7c span { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  #connectivityManager .settings-connectivity-tabs-v7c { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #connectivityManager .settings-connectivity-tabs-v7c .cf-btn { min-width: 0; }
+  #connectivityManager .settings-connectivity-warning-v7c { grid-template-columns: auto minmax(0,1fr); font-size: .8125rem; }
+  #connectivityManager .settings-connectivity-warning-v7c.neutral { background: transparent; }
+  #connectivityManager .connectivity-networks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: start; }
+  #connectivityManager .connectivity-networks .settings-connectivity-item-v7c { grid-template-columns: minmax(0,1fr); }
+  #connectivityManager .connectivity-networks .settings-connectivity-item-actions-v7c { justify-content: flex-start; }
+  #connectivityManager .settings-connectivity-section-head-v7c .settings-pill { min-width: 0; padding-inline: 8px; }
+  #connectivityManager .settings-connectivity-empty-v7c { border: 0; text-align: start; place-items: start; min-height: 0; padding: 8px 0 2px; }
+  #connectivityManager .settings-hotspot-card-v7d { background: var(--cab-surface); border-color: var(--cab-edge); }
+  #connectivityManager .settings-hotspot-facts-v7d > div { min-height: 0; background: var(--cab-sunken); }
+  @media (min-width: 681px) {
+    #connectivityManager .settings-connectivity-facts-v7c { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  }
+  @media (max-width: 680px) {
+    #connectivityManager .connectivity-networks,
+    #connectivityManager .settings-connectivity-warning-v7c { grid-template-columns: minmax(0,1fr); }
+    #connectivityManager .settings-connectivity-facts-v7c > div:nth-child(3) { border-inline-start: 0; }
+    #connectivityManager .settings-connectivity-facts-v7c > div:nth-child(n+3) { border-top: 1px solid var(--cab-rule); }
+    #connectivityManager .settings-hotspot-facts-v7d { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+</style>
 </head>
 <body class="bothy-final settings-page settings-layout-v3-active" data-page="settings">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -372,7 +419,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-head"><div><p class="cf-kicker">Radios</p><h2>Wireless</h2></div><span class="settings-pill" id="wifiState">--</span></div>
 <div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
 <div class="settings-row settings-radio-row-v7c"><span>Bluetooth</span><strong id="btDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="bluetooth-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openBluetoothManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
-<p class="settings-muted warn">Changing Wi-Fi can disconnect this browser. Use Ethernet or the Pi screen when switching networks.</p>
+<p class="settings-muted warn">Changing Wi-Fi can disconnect this browser. Use Ethernet or the device’s screen when switching networks.</p>
 </section></div>
 </section>
 
@@ -583,7 +630,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-connectivity-layer-v7c" id="connectivityManager" hidden data-cd-ui-dialog-layer aria-hidden="true">
   <section class="settings-connectivity-dialog-v7c" data-cd-ui-dialog role="dialog" aria-modal="true" aria-labelledby="connectivityTitle">
     <header class="settings-connectivity-head-v7c">
-      <div><p class="cf-kicker">Local connectivity</p><h2 id="connectivityTitle">Wi-Fi + Bluetooth</h2><p id="connectivitySubtitle">Connect the Bothy to local networks and nearby devices.</p></div>
+      <div><p class="cf-kicker">Connectivity</p><h2 id="connectivityTitle">Wi-Fi + Bluetooth</h2><p id="connectivitySubtitle">Connect the Bothy to local networks and nearby devices.</p></div>
       <button class="cf-btn settings-connectivity-close-v7c" id="connectivityClose" type="button" aria-label="Close connectivity manager">×</button>
     </header>
     <div class="settings-connectivity-tabs-v7c" role="tablist" aria-label="Connectivity type">
@@ -592,12 +639,42 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
     </div>
     <div class="settings-connectivity-body-v7c">
       <section class="settings-connectivity-panel-v7c active" id="connectivityPanelWifi" role="tabpanel" aria-labelledby="connectivityTabWifi" data-connectivity-panel="wifi">
-        <div class="settings-connectivity-warning-v7c"><strong>Connection warning</strong><span>Connecting, disconnecting or forgetting Wi-Fi can interrupt LAN access. The dashboard remains available after the Pi joins the selected network.</span></div>
+        <div class="settings-connectivity-warning-v7c"><strong>Connection warning</strong><span>Connecting, disconnecting or forgetting Wi-Fi can interrupt LAN access. Use Ethernet or the device’s screen if Wi-Fi is your only connection.</span></div>
         <div class="settings-connectivity-facts-v7c">
           <div><span>Radio</span><strong id="wifiManagerRadio">--</strong></div>
           <div><span>Device</span><strong id="wifiManagerDevice">--</strong></div>
           <div><span data-polish-ui-en="Connection" data-polish-ui-de="Verbindung" data-polish-ui-source="Connection">Connection</span><strong id="wifiManagerCurrent">--</strong></div>
           <div><span>IPv4</span><strong id="wifiManagerIp">--</strong></div>
+        </div>
+        <div class="settings-connectivity-actions-v7c">
+          <button class="cf-btn primary" id="wifiScan" type="button">Scan networks</button>
+          <button class="cf-btn" id="wifiOther" type="button">Other / hidden network</button>
+          <button class="cf-btn" id="wifiDisconnect" type="button">Disconnect</button>
+          <button class="cf-btn" id="wifiRadioOn" type="button">Turn Wi-Fi on</button>
+        </div>
+        <form class="settings-connectivity-form-v7c" id="wifiConnectForm" hidden>
+          <div class="settings-connectivity-form-head-v7c"><div><p class="cf-kicker">Connect</p><h3 id="wifiConnectHeading">Wi-Fi network</h3></div><button class="cf-btn" id="wifiConnectCancel" type="button">Cancel</button></div>
+          <input id="wifiConnectUuid" type="hidden"/>
+          <label for="wifiConnectSsid">Network name (SSID)</label>
+          <input id="wifiConnectSsid" type="text" maxlength="32" autocomplete="off" required/>
+          <label for="wifiConnectPassword" id="wifiPasswordLabel">Password</label>
+          <input id="wifiConnectPassword" type="password" maxlength="128" autocomplete="new-password"/>
+          <div class="settings-connectivity-checks-v7c">
+            <label class="settings-connectivity-check-v7c"><input id="wifiConnectHidden" type="checkbox"/> Hidden network</label>
+            <label class="settings-connectivity-check-v7c"><input id="wifiPasswordShow" type="checkbox"/> Show password</label>
+          </div>
+          <p class="settings-capability-note" id="wifiConnectHint">The password is sent only to the local Settings service and is not written to the Settings log.</p>
+          <button class="cf-btn primary" id="wifiConnectSubmit" type="submit">Connect</button>
+        </form>
+        <div class="connectivity-networks">
+        <div class="settings-connectivity-section-v7c">
+          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Nearby</p><h3>Available networks</h3></div><span class="settings-pill" id="wifiNetworkCount">0</span></div>
+          <div class="settings-connectivity-list-v7c" id="wifiNetworks"><p class="settings-muted">Open the manager or scan to list networks.</p></div>
+        </div>
+        <div class="settings-connectivity-section-v7c">
+          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Remembered</p><h3>Saved Wi-Fi profiles</h3></div><span class="settings-pill" id="wifiSavedCount">0</span></div>
+          <div class="settings-connectivity-list-v7c" id="wifiSaved"><p class="settings-muted">No saved profiles loaded.</p></div>
+        </div>
         </div>
         <section class="settings-hotspot-card-v7d" id="wifiHotspotCard">
           <div class="settings-connectivity-section-head-v7c settings-hotspot-head-v7d">
@@ -625,47 +702,19 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
             <div class="settings-connectivity-checks-v7c"><label class="settings-connectivity-check-v7c"><input id="wifiHotspotShowPassword" type="checkbox"/> Show password</label></div>
             <label for="wifiHotspotBandSelect">Wi-Fi band</label>
             <select class="cf-select" id="wifiHotspotBandSelect"><option value="bg">2.4 GHz — widest compatibility</option><option value="a">5 GHz — shorter range</option></select>
-            <div class="settings-connectivity-warning-v7c"><strong>Connection switch</strong><span>Starting or stopping the hotspot disconnects the current Wi-Fi path. Use the Pi screen or Ethernet when possible. After starting, open <b>http://10.42.0.1/</b> from connected devices.</span></div>
+            <div class="settings-connectivity-warning-v7c"><strong>Connection switch</strong><span>Starting or stopping the hotspot disconnects the current Wi-Fi path. Use the device’s screen or Ethernet when possible. After starting, open <b>http://10.42.0.1/</b> from connected devices.</span></div>
             <p class="settings-capability-note">The passphrase is sent only to the local privileged helper and is not written to Settings history. The hotspot never starts automatically.</p>
             <button class="cf-btn primary" id="wifiHotspotStart" type="submit">Start field hotspot</button>
           </form>
           <div class="settings-hotspot-clients-v7d" id="wifiHotspotClients" hidden>
-            <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Local devices</p><h3>Clients seen by the Pi</h3></div><span class="settings-pill" id="wifiHotspotClientBadge">0</span></div>
+            <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Local devices</p><h3>Connected devices</h3></div><span class="settings-pill" id="wifiHotspotClientBadge">0</span></div>
             <div class="settings-connectivity-list-v7c" id="wifiHotspotClientList"><div class="settings-connectivity-empty-v7c">No clients have been seen yet.</div></div>
           </div>
         </section>
-        <div class="settings-connectivity-actions-v7c">
-          <button class="cf-btn primary" id="wifiScan" type="button">Scan networks</button>
-          <button class="cf-btn" id="wifiOther" type="button">Other / hidden network</button>
-          <button class="cf-btn" id="wifiDisconnect" type="button">Disconnect</button>
-          <button class="cf-btn" id="wifiRadioOn" type="button">Turn Wi-Fi on</button>
-        </div>
-        <form class="settings-connectivity-form-v7c" id="wifiConnectForm" hidden>
-          <div class="settings-connectivity-form-head-v7c"><div><p class="cf-kicker">Connect</p><h3 id="wifiConnectHeading">Wi-Fi network</h3></div><button class="cf-btn" id="wifiConnectCancel" type="button">Cancel</button></div>
-          <input id="wifiConnectUuid" type="hidden"/>
-          <label for="wifiConnectSsid">Network name (SSID)</label>
-          <input id="wifiConnectSsid" type="text" maxlength="32" autocomplete="off" required/>
-          <label for="wifiConnectPassword" id="wifiPasswordLabel">Password</label>
-          <input id="wifiConnectPassword" type="password" maxlength="128" autocomplete="new-password"/>
-          <div class="settings-connectivity-checks-v7c">
-            <label class="settings-connectivity-check-v7c"><input id="wifiConnectHidden" type="checkbox"/> Hidden network</label>
-            <label class="settings-connectivity-check-v7c"><input id="wifiPasswordShow" type="checkbox"/> Show password</label>
-          </div>
-          <p class="settings-capability-note" id="wifiConnectHint">The password is sent only to the local Settings service and is not written to the Settings log.</p>
-          <button class="cf-btn primary" id="wifiConnectSubmit" type="submit">Connect</button>
-        </form>
-        <div class="settings-connectivity-section-v7c">
-          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Nearby</p><h3>Available networks</h3></div><span class="settings-pill" id="wifiNetworkCount">0</span></div>
-          <div class="settings-connectivity-list-v7c" id="wifiNetworks"><p class="settings-muted">Open the manager or scan to list networks.</p></div>
-        </div>
-        <div class="settings-connectivity-section-v7c">
-          <div class="settings-connectivity-section-head-v7c"><div><p class="cf-kicker">Remembered</p><h3>Saved Wi-Fi profiles</h3></div><span class="settings-pill" id="wifiSavedCount">0</span></div>
-          <div class="settings-connectivity-list-v7c" id="wifiSaved"><p class="settings-muted">No saved profiles loaded.</p></div>
-        </div>
       </section>
 
       <section class="settings-connectivity-panel-v7c" id="connectivityPanelBluetooth" role="tabpanel" aria-labelledby="connectivityTabBluetooth" data-connectivity-panel="bluetooth" hidden>
-        <div class="settings-connectivity-warning-v7c neutral"><strong>Pairing mode</strong><span>Put the device into pairing mode before scanning. Most headphones, mice and controllers pair directly; devices that require a displayed keyboard code may still need the Pi screen or bluetoothctl.</span></div>
+        <div class="settings-connectivity-warning-v7c neutral"><strong>Pairing mode</strong><span>Put the device into pairing mode before scanning. Most headphones, mice and controllers pair directly; devices that require a displayed keyboard code may still need the device’s screen or bluetoothctl.</span></div>
         <div class="settings-connectivity-facts-v7c">
           <div><span>Radio</span><strong id="bluetoothManagerRadio">--</strong></div>
           <div><span>Controller</span><strong id="bluetoothManagerController">--</strong></div>
@@ -708,9 +757,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
-<script src="/settings/assets/settings.js?v=6352b04067" defer></script>
+<script src="/settings/assets/settings.js?v=6e3ef67880" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=f5c2104209" defer></script>
-<script src="/settings/assets/settings-connectivity-v7c.js?v=98b9cbcab1" defer></script>
+<script src="/settings/assets/settings-connectivity-v7c.js?v=8deb2e8f8e" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=7ebceea605" defer></script>
@@ -735,7 +784,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 <script src="/assets/cabin/appearance-v1.js?v=db689def89" defer data-cab-appearance="v1"></script>
 </body>

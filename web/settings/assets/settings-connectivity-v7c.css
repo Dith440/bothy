@@ -366,3 +366,57 @@ body.settings-connectivity-open-v7c{overflow:hidden!important;}
   .settings-hotspot-password-row-v7d{grid-template-columns:minmax(0,1fr);}
   .settings-hotspot-password-row-v7d .cf-btn{width:100%;}
 }
+
+/* Keep the dialog frame stable across both tabs. */
+html#case-root[data-cab-theme] #connectivityManager {
+  --connectivity-inset: 14px;
+  background: var(--cab-scrim);
+}
+html#case-root#case-root#case-root[data-cab-theme] body #connectivityManager .settings-connectivity-dialog-v7c {
+  width: min(880px, 100%) !important;
+  height: min(660px, calc(100dvh - 24px)) !important;
+  max-height: calc(100dvh - 24px) !important;
+  padding: 0 !important;
+  border: 1px solid var(--cab-edge) !important;
+  border-radius: var(--cab-r-card) !important;
+  background: var(--cab-surface) !important;
+  box-shadow: none !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #connectivityManager :is(.settings-connectivity-head-v7c, .settings-connectivity-tabs-v7c, .settings-connectivity-foot-v7c) {
+  padding: 10px var(--connectivity-inset) !important;
+  border-color: var(--cab-rule);
+  background: var(--cab-surface);
+}
+html#case-root#case-root#case-root[data-cab-theme] body #connectivityManager .settings-connectivity-body-v7c {
+  padding: var(--connectivity-inset) !important;
+  background: var(--cab-sunken) !important;
+  scrollbar-gutter: stable;
+}
+html#case-root#case-root#case-root[data-cab-theme] body #connectivityManager :is(#connectivityTabWifi, #connectivityTabBluetooth)[aria-selected="true"] {
+  color: var(--cab-accent-text) !important;
+  border-color: var(--cab-accent) !important;
+  background: var(--cab-accent-soft) !important;
+}
+#connectivityManager .settings-connectivity-close-v7c {
+  display: grid !important;
+  place-items: center;
+}
+#connectivityManager .settings-connectivity-list-v7c {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+#connectivityManager .settings-connectivity-empty-v7c { min-height: 48px; padding: 10px 12px; }
+#connectivityManager .settings-connectivity-facts-v7c > div { min-height: 0; }
+#connectivityManager .settings-connectivity-actions-v7c .cf-btn { flex: 0 1 auto; }
+@media (max-width: 680px) {
+  html#case-root[data-cab-theme] #connectivityManager { --connectivity-inset: 12px; }
+  #connectivityManager .settings-connectivity-facts-v7c { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #connectivityManager .settings-connectivity-actions-v7c .cf-btn { flex: 1 1 135px; }
+}
+
+#connectivityManager .settings-connectivity-panel-v7c { gap: 10px; }
+#connectivityManager :is(.settings-connectivity-section-v7c, .settings-connectivity-form-v7c) { padding: 12px; }
+#connectivityManager :is(.settings-connectivity-section-head-v7c, .settings-connectivity-form-head-v7c) { margin-bottom: 8px; }
+#connectivityManager .settings-connectivity-warning-v7c { padding: 10px 12px; }

@@ -4146,11 +4146,13 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=c78c0c1908" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=9250778448" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=caf21e82b8" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final" data-page="ask" data-cd-ui-release="9a">
@@ -4229,7 +4231,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   </section>
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty">Sources will appear here after a search.</div></div></section>
 </main>
-<script src="/assets/bothy-core/protected-api-v1.js?v=5496011efa"></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55"></script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */
@@ -4848,7 +4850,7 @@ html#case-root #bothy-ai-disabled-overlay .ask-recovery-activity.cf-panel { marg
   window.__BOTHY_CLASSIC_RUNTIME_V1__=true;
   const APP_PAGES=apps=>new Set([...apps.querySelectorAll('[data-page]')].map(el=>el.dataset.page));
   let statusTimer=0;
-  const base=()=>location.protocol+'//'+location.hostname;
+  const base=()=>location.origin; /* origin keeps the port (the simulator serves on :8088) */
   function pageId(){
     const b=document.body?.dataset?.page||'';
     if(b)return b;

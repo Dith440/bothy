@@ -13,7 +13,7 @@
       home:'Home', mediaVault:'Media', offlineArchive:'Offline archive', title:'Media', connecting:'Connecting', online:'Online', offline:'Offline',
       lead:'Films, series, photos, music, and field recordings — indexed locally and available without the internet.', resume:'Resume', scan:'Scan library', scanning:'Scanning', cancelScan:'Cancel scan', cancellingScan:'Cancelling scan', folderLayout:'Folder layout',
       vaultStatus:'Vault status', readOnly:'READ ONLY', free:'free', movies:'Movies', series:'Series', photos:'Photos', audio:'Audio', lastScan:'Last scan', indexSize:'Index', artCache:'Art cache',
-      search:'Search the vault…', all:'All', music:'Music', recordings:'Recordings', favorites:'Favorites', pickUp:'Pick up where you left off', continueWatching:'Continue watching', showAll:'Show all', showMore:'Show more', remaining:'remaining',
+      search:'Search media…', all:'All', music:'Music', recordings:'Recordings', favorites:'Favorites', pickUp:'Pick up where you left off', continueWatching:'Continue watching', showAll:'Show all', showMore:'Show more', remaining:'remaining',
       library:'Library', overview:'Overview', source:'Media source', checking:'checking', connected:'connected', missing:'missing', fieldTip:'Field tip',
       fieldTipText:'Pre-convert video to H.264/AAC MP4 for smooth direct playback on the Pi.', localCollection:'Local collection', recentlyIndexed:'Recently indexed', items:'items',
       vaultEmpty:'Vault empty', noMedia:'No media indexed yet.', emptyHelp:'Add files to the folders below, then scan the library. Existing files are never renamed, moved, or deleted.', scanNow:'Scan now',
@@ -31,7 +31,7 @@
       home:'Home', mediaVault:'Medien', offlineArchive:'Offline-Archiv', title:'Medien', connecting:'Verbinden', online:'Online', offline:'Offline',
       lead:'Filme, Serien, Fotos, Musik und Feldaufnahmen — lokal indexiert und ohne Internet verfügbar.', resume:'Fortsetzen', scan:'Bibliothek scannen', scanning:'Scan läuft', cancelScan:'Scan abbrechen', cancellingScan:'Scan wird abgebrochen', folderLayout:'Ordnerstruktur',
       vaultStatus:'Archivstatus', readOnly:'NUR LESEN', free:'frei', movies:'Filme', series:'Serien', photos:'Fotos', audio:'Audio', lastScan:'Letzter Scan', indexSize:'Index', artCache:'Bildcache',
-      search:'Archiv durchsuchen…', all:'Alle', music:'Musik', recordings:'Aufnahmen', favorites:'Favoriten', pickUp:'Dort weitermachen', continueWatching:'Weiter ansehen', showAll:'Alle anzeigen', showMore:'Mehr anzeigen', remaining:'verbleibend',
+      search:'Medien durchsuchen…', all:'Alle', music:'Musik', recordings:'Aufnahmen', favorites:'Favoriten', pickUp:'Dort weitermachen', continueWatching:'Weiter ansehen', showAll:'Alle anzeigen', showMore:'Mehr anzeigen', remaining:'verbleibend',
       library:'Bibliothek', overview:'Übersicht', source:'Medienquelle', checking:'wird geprüft', connected:'verbunden', missing:'fehlt', fieldTip:'Feldhinweis',
       fieldTipText:'Videos vorab als H.264/AAC-MP4 konvertieren, damit sie auf dem Pi flüssig direkt abgespielt werden.', localCollection:'Lokale Sammlung', recentlyIndexed:'Zuletzt indexiert', items:'Einträge',
       vaultEmpty:'Archiv leer', noMedia:'Noch keine Medien indexiert.', emptyHelp:'Dateien in die Ordner unten kopieren und anschließend die Bibliothek scannen. Vorhandene Dateien werden nie umbenannt, verschoben oder gelöscht.', scanNow:'Jetzt scannen',
@@ -96,19 +96,13 @@
 
   async function protectedRequest(path, payload = {}, timeout = 15000) {
     if (!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeout);
-    try {
-      return await window.BothyProtectedAPI.request(`/media${path}`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify(payload || {}),
-        signal: controller.signal,
-      });
-    } catch (error) {
-      if (error && error.authenticationRequired) throw new Error(window.BothyProtectedAPI.authMessage());
-      throw error;
-    } finally { clearTimeout(timer); }
+    return window.BothyProtectedAPI.request(`/media${path}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload || {}),
+      timeout,
+      prompt: path !== '/progress',
+    });
   }
 
   function setLanguage(lang) {
@@ -868,7 +862,7 @@
 
   function bindEvents() {
     $('mediaSearch').addEventListener('input', handleSearch);
-    $('mediaFilters').addEventListener('click', event => {
+    $('mediaFilters')?.addEventListener('click', event => {
       const button = event.target.closest('[data-filter]');
       if (button) setFilter(button.dataset.filter);
     });

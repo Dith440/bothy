@@ -16,7 +16,7 @@
 <script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
 <link href="/assets/bothy-final/final-v3.min.css?v=101f3aa405" rel="stylesheet"/>
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=6dc4067af5" rel="stylesheet"/>
-<link href="assets/medical-v20.css?v=56f9866be755" rel="stylesheet"/>
+<link href="assets/medical-v20.css?v=5fd493ed1b" rel="stylesheet"/>
 <link href="/assets/bothy-reference/reference-assurance-v5b.css?v=e5fddc7fe1" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
@@ -48,10 +48,36 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=5de7305818" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=6e16ca3eb7" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b66af6e7ca" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=a2f2b49897" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=43a54a47f5" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/medical/assets/medical-edit-mode-v1.css?v=4275d7b7f8" data-mem-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
+<script src="/bothy/apps.js"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<style>
+  #libraryGrid > .med20-empty-state { grid-column: 1 / -1; }
+  #panel-library:not(:has(.med20-doc-card, #medicalReferenceAssurance:not([hidden]))) .med20-archive-note,
+  #medicalReferenceAssurance[hidden],
+  #panel-library:has(#medicalReferenceAssurance:not([hidden])) #libraryGrid > .med20-empty-state,
+  #medicalReferenceAssurance[data-no-indexed-pages] :is([data-cdref-form], [data-cdref-status], [data-cdref-results], .cdref-hint) {
+    display: none !important;
+  }
+</style>
+<style>
+  .med20-file-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:0 14px; }
+  .med20-file-actions [role="status"]:empty { display:none; }
+  #visualGrid > .med20-empty-state { grid-column:1 / -1; }
+  .med20-doc-card:has(.med20-doc-status.unreviewed) .med20-doc-meta { display:none; }
+</style>
+<link rel="stylesheet" href="/transfer/assets/transfer-packs-v1.css?v=940ca101b3">
+<style>
+  #medicalPacksDialog { box-sizing:border-box; width:min(760px,calc(100% - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:0; }
+  #medicalPacksDialog::backdrop { background:var(--cab-scrim); }
+  #medicalPacksDialog .medical-packs-content { padding:18px; }
+  #medicalPacksDialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #medicalPacksDialog h2 { margin:0; }
+</style>
 </head>
 <body class="bothy-final med20-page" data-page="medical">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -91,7 +117,7 @@
 </button>
 <!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
-<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+<div class="cf-status" title="Device temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_START -->
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
@@ -114,13 +140,6 @@
 <button aria-label="Clear search" class="med20-search-clear" id="clearSearch" type="button">×</button>
 </label>
 <div class="med20-search-results" hidden="" id="searchResults"></div>
-<div class="med20-emergency-line">
-<span class="med20-emergency-number">112</span>
-<div>
-<strong data-ui="emergencyLabel">Emergency services</strong>
-<span data-ui="emergencyText">Use local emergency services for a real emergency.</span>
-</div>
-</div>
 </div>
 </section>
 <div class="med20-workspace">
@@ -144,16 +163,17 @@
 <button type="button" id="medical-tab-protocols" role="tab" aria-controls="panel-protocols" aria-selected="false"><span>03</span><b data-ui="tabProtocols">Protocols</b></button>
 <button type="button" id="medical-tab-visuals" role="tab" aria-controls="panel-visuals" aria-selected="false"><span>04</span><b data-ui="tabVisuals">Visuals</b></button>
 <button type="button" id="medical-tab-library" role="tab" aria-controls="panel-library" aria-selected="false"><span>05</span><b data-ui="tabLibrary">Library</b></button>
+<button type="button" id="medical-tab-medication" role="tab" aria-controls="panel-medication" aria-selected="false" data-cd-icon="pill"><span>06</span><b data-ui="tabMedication">Medication</b></button>
 </nav>
 <section class="med20-panel active" data-panel="dashboard" id="panel-dashboard" role="tabpanel" aria-labelledby="medical-tab-dashboard">
 <div class="med20-section-head">
 <div>
 <p class="med20-kicker" data-ui="primarySurveyKicker">FIRST MINUTES</p>
-<h2 data-ui="primarySurveyTitle">Primary survey (cABCDE)</h2>
+<h2 data-ui="primarySurveyTitle">Primary survey (xABCDE)</h2>
 </div>
-<button class="med20-button" data-open-visual="cabcd" data-ui="showCabcde" type="button">Show cABCDE graphic</button>
+<button class="med20-button" data-open-visual="cabcd" data-ui="showCabcde" type="button">Show xABCDE graphic</button>
 </div>
-<div aria-label="cABCDE primary survey" class="med20-cabcde" id="cabcdeRail"></div>
+<div aria-label="xABCDE primary survey" class="med20-cabcde" id="cabcdeRail"></div>
 <div class="med20-section-head med20-section-spaced">
 <div>
 <p class="med20-kicker" data-ui="priorityKicker">QUICK ACCESS</p>
@@ -184,19 +204,11 @@
 <div><p class="med20-kicker" data-ui="regionKicker">NAVIGATION</p><h2 data-ui="regionTitle">Body regions</h2></div>
 <button class="med20-icon-button" data-ui-title="resetRegion" id="resetRegion" title="Reset region" type="button" aria-label="Reset region"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 </div>
-<div class="med20-region-list" data-case-side-nav="1" id="regionList"></div>
+<div class="med20-region-list" data-case-side-nav="1" data-cd-no-slide id="regionList"></div>
 <div class="med20-mini-note" data-ui="bodyNote">Select a region to find related emergency topics. The map is a navigation aid, not a diagnostic tool.</div>
 </aside>
-<section aria-label="Interactive body map" class="med20-body-card">
-<div aria-label="Body view" class="med20-segmented" role="group">
-<button class="active" data-ui="front" id="frontView" type="button">Front</button>
-<button data-ui="back" id="backView" type="button">Back</button>
-</div>
-<div class="med20-body-frame" id="bodyFrame">
-<img alt="Human silhouette body map" draggable="false" id="humanImage" src="assets/human-front-v14.webp?v=e54cc07b22"/>
-<div class="med20-hotspot-layer" id="hotspotLayer"></div>
-</div>
-<div class="med20-body-view-label" id="bodyViewLabel">FRONT VIEW</div>
+<section aria-label="Interactive body map" class="med20-body-card med20-bm-card">
+<div class="med20-bm-figures" id="bodyFigures"></div>
 </section>
 <section aria-live="polite" class="med20-region-detail" id="regionDetail"></section>
 </div>
@@ -212,14 +224,22 @@
 </div>
 <div class="med20-card-grid" id="protocolGrid"></div>
 <div class="med20-empty-state" hidden="" id="protocolEmpty"></div>
+<!-- BOTHY_MEDICAL_PROTOCOL_PAGE_V2: an open protocol shows here, in place of the protocol cards -->
+<section class="med20-protocol-page" id="protocolPage" aria-labelledby="protocolModalTitle" hidden><div id="protocolPageContent"></div></section>
 </section>
 <section class="med20-panel" data-panel="visuals" id="panel-visuals" role="tabpanel" aria-labelledby="medical-tab-visuals" hidden>
 <div class="med20-section-head">
 <div>
 <p class="med20-kicker" data-ui="visualKicker">SOURCE GRAPHICS</p>
 <h2 data-ui="visualTitle">Visual reference wall</h2>
-<p class="med20-section-copy" data-ui="visualCopy">Low-resolution previews stay light on the Pi. Open a graphic for a larger offline view and the original PDF page.</p>
+<p class="med20-section-copy" data-ui="visualCopy">Open a figure for a larger offline view and its source when available.</p>
 </div>
+</div>
+<div class="med20-file-actions">
+<button type="button" class="cf-btn" data-open-medical-packs data-cd-icon="download" data-ui="getMedicalPacks">Get medical packs</button>
+<button class="cf-btn" type="button" data-cd-icon="upload" data-medical-upload="image" data-ui="uploadImage">Upload image</button>
+<input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<span role="status" class="med20-mini-note"></span>
 </div>
 <div class="med20-visual-grid" id="visualGrid"></div>
 </section>
@@ -228,19 +248,47 @@
 <div>
 <p class="med20-kicker" data-ui="libraryKicker">ORIGINAL DOCUMENTS</p>
 <h2 data-ui="libraryTitle">Offline guideline library</h2>
-<p class="med20-section-copy" data-ui="libraryCopy">The source documents are installed under /medical/docs. Status badges distinguish current material from review-due, archived and manufacturer material.</p>
+<p class="med20-section-copy" data-ui="libraryCopy">Browse installed guidelines and check each document’s review status.</p>
 </div>
-<label class="med20-inline-search" for="librarySearch">
-<span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
-<input autocomplete="off" data-ui-placeholder="librarySearch" id="librarySearch" placeholder="Filter library..." type="search"/>
-</label>
+</div>
+<div class="med20-file-actions">
+<button type="button" class="cf-btn" data-open-medical-packs data-cd-icon="download" data-ui="getMedicalPacks">Get medical packs</button>
+<button class="cf-btn" type="button" data-cd-icon="upload" data-medical-upload="pdf" data-ui="uploadPdf">Upload PDF</button>
+<input type="file" accept="application/pdf,.pdf" hidden>
+<span role="status" class="med20-mini-note"></span>
 </div>
 <div class="med20-library-grid" id="libraryGrid"></div>
-<section aria-label="Medical source-page search and provenance" class="cdref-panel" id="medicalReferenceAssurance"></section>
+<section aria-label="Medical source-page search and provenance" class="cdref-panel" id="medicalReferenceAssurance" hidden></section>
 <aside class="med20-archive-note">
 <strong data-ui="archiveTitle">Source-age warning</strong>
 <p data-ui="archiveText">Older or expired documents remain available for historical reference only and are clearly marked. Prefer the newest authorised local protocol when sources conflict.</p>
 </aside>
+</section>
+<!-- BOTHY_MEDICAL_MEDICATIONS_V1: the medication library (medications from the medical packs) -->
+<section class="med20-panel" data-panel="medication" id="panel-medication" role="tabpanel" aria-labelledby="medical-tab-medication" hidden data-rf-no-icons>
+<div class="mdl-shop">
+<div class="med20-section-head med20-section-head-stack">
+<div>
+<p class="med20-kicker" data-med-ui="kicker">PHARMACY SHELF</p>
+<h2 data-med-ui="title">Medication library</h2>
+<p class="med20-section-copy" data-med-ui="copy">Browse by aisle or search any name.</p>
+</div>
+</div>
+<div class="mdl-toolbar">
+<label class="med20-searchbox mdl-searchbox" for="medSearch">
+<span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
+<input autocomplete="off" id="medSearch" placeholder="Search name, brand or use…" spellcheck="false" type="search"/>
+<button aria-label="Clear search" class="med20-search-clear" id="medClearSearch" type="button" data-cd-icon="close" data-cd-icon-only="1"></button>
+</label>
+<select id="medForm" class="mdl-select" aria-label="Form"></select>
+<label class="mdl-toggle"><input id="medEssential" type="checkbox"><span id="medEssentialLabel">WHO essential only</span></label>
+<span class="mdl-count" id="medCount" role="status"></span>
+</div>
+<nav class="mdl-aisles" id="medGroups" aria-label="Aisles"></nav>
+<div id="medShelf"></div>
+<details class="mdl-sources-note" id="medSourcesNote" hidden></details>
+</div>
+<section class="mdl-page" id="medPage" aria-labelledby="medPageTitle" hidden><div id="medPageContent"></div></section>
 </section>
 <footer class="med20-footer">
 <span data-ui="footerLeft">BOTHY MEDICAL · OFFLINE REFERENCE</span>
@@ -248,13 +296,6 @@
 </footer>
 </div>
 </main>
-<div aria-hidden="true" class="med20-modal" hidden="" id="protocolModal">
-<div class="med20-modal-backdrop" data-close-modal=""></div>
-<section aria-labelledby="protocolModalTitle" aria-modal="true" class="med20-modal-card med20-protocol-modal-card" role="dialog">
-<button aria-label="Close" class="med20-modal-close" data-cd-icon="close" data-close-modal="" type="button" data-polish-ui-aria-label-en="Close" data-polish-ui-aria-label-de="Schließen" data-polish-ui-aria-label-source="Close"></button>
-<div id="protocolModalContent"></div>
-</section>
-</div>
 <div aria-hidden="true" class="med20-modal" hidden="" id="visualModal">
 <div class="med20-modal-backdrop" data-close-visual=""></div>
 <section aria-labelledby="visualModalTitle" aria-modal="true" class="med20-modal-card med20-visual-modal-card" role="dialog">
@@ -280,18 +321,42 @@
 <div class="med20-noscript">JavaScript is required for the bilingual dashboard and interactive references. The PDFs remain available under /medical/docs/.</div>
 </noscript>
 <script src="/medical/data/content.js" defer></script>
-<script src="assets/medical-v20.js?v=7925bacbfd" defer></script>
+<script src="assets/medical-v20.js?v=fe6d1610e3" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
+<script src="/transfer/assets/transfer-packs-v1.js?v=e620750985" defer></script>
+<script src="/medical/assets/medical-edit-mode-v1.js?v=c0d9f65318" defer></script>
 <!-- BOTHY_MEDICAL_NAVIGATION_RECOVERY_V1_0_1 -->
-<script src="/medical/assets/medical-navigation-recovery-v1.js?v=7e51cfdb2d" data-medical-navigation-recovery="v1.0.1"></script>
+<script src="/medical/assets/medical-navigation-recovery-v1.js?v=cd3f151522" data-medical-navigation-recovery="v1.0.1"></script>
 <script src="/assets/bothy-reference/reference-assurance-v5b.js?v=0969e8c3ee" defer></script>
-<script src="/medical/assets/medical-assurance-v5b.js?v=4bacb32c97" defer></script>
+<script src="/medical/assets/medical-assurance-v5b.js?v=9dc052083d" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->
 
 <!-- /BOTHY_FIELD_SUITE_LITE_V2_SCRIPT --><script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script><script src="/assets/bothy-core/classic-runtime-v2.js?v=762ec9d9ab" defer></script><script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=0f1c6882cf" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
+<dialog class="tpk-dialog" id="medicalUploadDeleteDialog" aria-labelledby="medicalUploadDeleteTitle" aria-describedby="medicalUploadDeleteLead">
+  <div class="tpk-card">
+    <h2 id="medicalUploadDeleteTitle" data-ui="deletePdfTitle">Delete uploaded PDF?</h2>
+    <p id="medicalUploadDeleteLead" data-ui="deletePdfLead">This permanently removes this uploaded file from the Medical Library.</p>
+    <p data-upload-delete-name></p>
+    <p role="alert" class="med20-upload-delete-error"></p>
+    <div class="tpk-actions">
+      <button type="button" class="cf-btn" data-cancel-upload-delete data-ui="cancelFileDelete" autofocus>Cancel</button>
+      <button type="button" class="cf-btn" data-confirm-upload-delete data-cd-icon="trash" data-ui="deletePdf">Delete PDF</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="medicalPacksDialog" aria-labelledby="medicalPacksTitle">
+  <div class="medical-packs-content">
+    <header>
+      <h2 id="medicalPacksTitle" data-ui="getMedicalPacks">Get medical packs</h2>
+      <button type="button" class="cf-btn" data-close-medical-packs data-cd-icon="close" aria-label="Close" autofocus>×</button>
+    </header>
+    <div class="tpk-panel"></div>
+  </div>
+</dialog>
 </body>
 </html>

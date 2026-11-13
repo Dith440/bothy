@@ -126,7 +126,8 @@
       }
     }
     probe.remove();
-    return {settings, palette, language:document.documentElement.lang === 'de' ? 'de' : 'en'};
+    const look = window.BothyLook?.current();
+    return {settings, look, palette, language:document.documentElement.lang === 'de' ? 'de' : 'en'};
   }
   async function open(value) {
     if (busy) return;

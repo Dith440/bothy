@@ -1,0 +1,73 @@
+/* BOTHY_PACK_MANAGER_V1: Files › Packs. Cabin: flat rows with one edge, status said in words, no tinted squares. */
+.tpk-panel { --tpk-edge: var(--cab-edge, var(--ui-border, rgba(255,255,255,.14))); --tpk-ink: var(--cab-ink, var(--ui-text, #e8efee));
+  --tpk-muted: var(--cab-muted, var(--ui-text-muted, #9aaaaa)); --tpk-accent: var(--cab-accent-text, var(--ui-accent, #4fbfb4));
+  --tpk-warn: var(--cab-warn, #d9a441); --tpk-bad: var(--cab-danger, #e06c5c); --tpk-ok: var(--cab-ok, #8cc59e);
+  --tpk-r: var(--cab-r-ctl, 8px); }
+.tpk-section { display: grid; gap: 8px; margin-top: 18px; }
+.tpk-section > h3 { margin: 0; font-size: 1rem; }
+.tpk-note { margin: 0; font-size: 13px; color: var(--tpk-muted); }
+.tpk-error { margin: 0; color: var(--tpk-bad); }
+.tpk-notice { margin: 12px 0 0; padding: 9px 12px; border: 1px solid var(--tpk-edge); border-radius: var(--tpk-r); color: var(--tpk-ink); }
+.tpk-notice[data-bad] { border-color: var(--tpk-bad); color: var(--tpk-bad); }
+.tpk-locked { display: grid; gap: 10px; justify-items: start; margin-top: 14px; padding: 14px; border: 1px solid var(--tpk-edge); border-radius: var(--tpk-r); }
+.tpk-locked p { margin: 0; color: var(--tpk-muted); }
+.tpk-rows { display: grid; gap: 8px; }
+.tpk-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--tpk-edge);
+  border-radius: var(--tpk-r); transition: box-shadow .3s; }
+.tpk-row.tpk-focus { box-shadow: inset 2px 0 0 var(--tpk-accent); }
+.tpk-row-main { display: grid; gap: 2px; min-width: 0; }
+.tpk-row-main strong { overflow-wrap: anywhere; }
+.tpk-row-main small { color: var(--tpk-muted); font-size: 13px; overflow-wrap: anywhere; }
+.tpk-row-main .tpk-state[data-state="new"], .tpk-row-main .tpk-state[data-state="update"] { color: var(--tpk-ink); font-weight: 600; }
+.tpk-row-main .tpk-state[data-state="older"] { color: var(--tpk-warn); }
+.tpk-row-main .tpk-state[data-state="unreadable"] { color: var(--tpk-bad); }
+.tpk-row-buttons { display: flex; flex-wrap: wrap; gap: 6px; flex: none; justify-content: flex-end; }
+.tpk-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.tpk-actions.tpk-left { justify-content: flex-start; }
+.tpk-dialog { border: 1px solid var(--cab-edge, rgba(255,255,255,.16)); border-radius: var(--cab-r-card, 12px); padding: 0; width: min(560px, calc(100vw - 32px));
+  background: var(--cab-surface, #0f1b1d); color: var(--cab-ink, #e8efee); }
+.tpk-dialog::backdrop { background: var(--cab-scrim, rgba(0,0,0,.6)); }
+.tpk-card { display: grid; gap: 12px; padding: 18px; }
+.tpk-card [hidden] { display: none !important; }
+.tpk-card h2 { margin: 0; font-size: 19px; }
+.tpk-card p { margin: 0; }
+.tpk-field { display: grid; gap: 4px; font-size: 13px; color: var(--cab-muted, #9aaaaa); }
+.tpk-field > span { font-weight: 600; }
+.tpk-card input:not([type=radio]) { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px; font: inherit; font-size: 16px;
+  color: var(--cab-ink, #e8efee); background: var(--cab-surface, transparent); border: 1px solid var(--cab-edge, rgba(255,255,255,.16)); border-radius: var(--cab-r-ctl, 6px); }
+.tpk-choice { display: grid; gap: 6px; }
+.tpk-choice label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; min-height: 44px; border: 1px solid var(--cab-edge, rgba(255,255,255,.14));
+  border-radius: var(--cab-r-ctl, 6px); cursor: pointer; }
+.tpk-choice label:has(input:checked) { box-shadow: inset 2px 0 0 var(--cab-accent-text, #4fbfb4); }
+.tpk-choice span { display: grid; gap: 2px; }
+.tpk-choice small { color: var(--cab-muted, #9aaaaa); font-size: 13px; }
+@media (max-width: 640px) { .tpk-row { flex-wrap: wrap; } .tpk-row-buttons { justify-content: flex-start; } }
+/* In the Inbox: a pack file's way to Packs, as a quiet link under its name (the row's actions keep their width). */
+:is(html#case-root#case-root#case-root, html) body .tpk-inbox-link.tpk-inbox-link { display: inline !important; width: auto !important; min-height: 0 !important; height: auto !important;
+  margin: 2px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+  color: var(--cab-accent-text, var(--ui-accent, #4fbfb4)) !important; font: inherit; font-size: 12px !important; text-align: left; text-decoration: underline; cursor: pointer; }
+:is(html#case-root#case-root#case-root, html) body .tpk-inbox-link::before { display: none !important; }
+
+/* BOTHY_PACK_MANAGER_V2: how packs work in three lines; your packs first, with New pack beside the heading. */
+.tpk-how { margin-top: 14px; padding: 10px 14px; border: 1px solid var(--tpk-edge, rgba(255,255,255,.14)); border-radius: var(--tpk-r, 8px); }
+.tpk-how > summary { cursor: pointer; font-weight: 600; }
+.tpk-how > ol { margin: 8px 0 2px; padding-left: 1.3rem; display: grid; gap: 6px; color: var(--tpk-muted, #9aaaaa); font-size: 14px; line-height: 1.45; }
+.tpk-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tpk-section-head > h3 { margin: 0; font-size: 1rem; }
+
+.tpk-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.tpk-kind {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid var(--tpk-edge);
+  border-radius: var(--cab-r-pill, 999px);
+  color: var(--tpk-ink);
+  background: var(--cab-well, transparent);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tpk-kind[data-kind="medical"] {
+  color: var(--tpk-accent);
+  background: var(--cab-accent-soft, transparent);
+}

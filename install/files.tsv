@@ -39,7 +39,9 @@ services/backup/config/bothy-backup.json	/etc/bothy-backup.json	640	root:bothy-s
 services/backup/systemd/bothy-backup-restore.service	/etc/systemd/system/bothy-backup-restore.service	644	root:root	/etc/systemd/system/cyberdeck-backup-restore.service
 services/common/bothy-conf.sh	/usr/local/lib/bothy/bothy-conf.sh	644	root:root	-
 services/common/bothy_conf.py	/usr/local/lib/bothy/bothy_conf.py	644	root:root	-
+services/common/bothy_apps.py	/usr/local/lib/bothy/bothy_apps.py	644	root:root	-
 services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
+services/common/bothy_cli.py	/usr/local/lib/bothy/bothy_cli.py	644	root:root	-
 services/common/config/bothy.conf	/etc/bothy/bothy.conf	644	root:root	-
 services/gaming/bin/bothy-gaming-install-emulators	/usr/local/bin/bothy-gaming-install-emulators	755	root:root	/usr/local/bin/cyberdeck-gaming-install-emulators
 services/gaming/bin/bothy-gaming-install-gamecube	/usr/local/bin/bothy-gaming-install-gamecube	755	root:root	/usr/local/bin/cyberdeck-gaming-install-gamecube
@@ -224,6 +226,7 @@ web/assets/bothy-core/sha256-v1.js	/var/www/html/assets/bothy-core/sha256-v1.js	
 web/assets/bothy-core/static-i18n-v1.js	/var/www/html/assets/bothy-core/static-i18n-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/static-i18n-v1.js
 web/assets/bothy-core/topbar-stability-v1.css	/var/www/html/assets/bothy-core/topbar-stability-v1.css	644	root:root	/var/www/html/assets/cyberdeck-core/topbar-stability-v1.css
 web/assets/bothy-core/topbar-stability-v1.js	/var/www/html/assets/bothy-core/topbar-stability-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/topbar-stability-v1.js
+web/assets/bothy-core/apps-off-v1.js	/var/www/html/assets/bothy-core/apps-off-v1.js	644	root:root	-
 web/assets/bothy-core/topbar-first-frame-v1.js	/var/www/html/assets/bothy-core/topbar-first-frame-v1.js	644	root:root	-
 web/assets/bothy-final/final-v3.min.css	/var/www/html/assets/bothy-final/final-v3.min.css	644	root:root	/var/www/html/assets/cyberdeck-final/final-v3.min.css
 web/assets/bothy-final/final.css	/var/www/html/assets/bothy-final/final.css	644	root:root	/var/www/html/assets/cyberdeck-final/final.css
@@ -403,9 +406,6 @@ web/knowledge/assets/knowledge-viewer-shell-v1.js	/var/www/html/knowledge/assets
 web/knowledge/assets/navigation-stability-v1.css	/var/www/html/knowledge/assets/navigation-stability-v1.css	644	root:root	/var/www/html/knowledge/assets/navigation-stability-v1.css
 web/knowledge/data/content-schema.json	/var/www/html/knowledge/data/content-schema.json	644	root:root	/var/www/html/knowledge/data/content-schema.json
 web/knowledge/index.html	/var/www/html/knowledge/index.html	644	root:root	/var/www/html/knowledge/index.html
-web/knowledge/edit/index.html	/var/www/html/knowledge/edit/index.html	644	root:root	-
-web/knowledge/edit/assets/knowledge-editor-v2.css	/var/www/html/knowledge/edit/assets/knowledge-editor-v2.css	644	root:root	-
-web/knowledge/edit/assets/knowledge-editor-v2.js	/var/www/html/knowledge/edit/assets/knowledge-editor-v2.js	644	root:root	-
 web/knowledge/viewer.html	/var/www/html/knowledge/viewer.html	644	root:root	/var/www/html/knowledge/viewer.html
 web/manifest.webmanifest	/var/www/html/manifest.webmanifest	644	root:root	/var/www/html/manifest.webmanifest
 web/maps/assets/maps-field-v1.css	/var/www/html/maps/assets/maps-field-v1.css	644	root:root	/var/www/html/maps/assets/maps-field-v1.css
@@ -1466,6 +1466,8 @@ web/medical/assets/medical-assurance-v5b.js	/var/www/html/medical/assets/medical
 web/medical/assets/medical-navigation-recovery-v1.js	/var/www/html/medical/assets/medical-navigation-recovery-v1.js	644	root:root	/var/www/html/medical/assets/medical-navigation-recovery-v1.js
 web/medical/assets/medical-v20.css	/var/www/html/medical/assets/medical-v20.css	644	root:root	/var/www/html/medical/assets/medical-v20.css
 web/medical/assets/medical-v20.js	/var/www/html/medical/assets/medical-v20.js	644	root:root	/var/www/html/medical/assets/medical-v20.js
+web/medical/assets/medical-edit-mode-v1.css	/var/www/html/medical/assets/medical-edit-mode-v1.css	644	root:root	-
+web/medical/assets/medical-edit-mode-v1.js	/var/www/html/medical/assets/medical-edit-mode-v1.js	644	root:root	-
 web/medical/index.html	/var/www/html/medical/index.html	644	root:root	/var/www/html/medical/index.html
 web/medical/reference-index-v5b.json	/var/www/html/medical/reference-index-v5b.json	644	root:root	-
 web/medical/reference-manifest-v5b.json	/var/www/html/medical/reference-manifest-v5b.json	644	root:root	-
@@ -1516,6 +1518,8 @@ web/tools/index.html	/var/www/html/tools/index.html	644	root:root	/var/www/html/
 web/transfer/assets/transfer-settings-sidebar-v2.css	/var/www/html/transfer/assets/transfer-settings-sidebar-v2.css	644	root:root	/var/www/html/transfer/assets/transfer-settings-sidebar-v2.css
 web/transfer/assets/transfer-v8c.css	/var/www/html/transfer/assets/transfer-v8c.css	644	root:root	/var/www/html/transfer/assets/transfer-v8c.css
 web/transfer/assets/transfer-v8c.js	/var/www/html/transfer/assets/transfer-v8c.js	644	root:root	/var/www/html/transfer/assets/transfer-v8c.js
+web/transfer/assets/transfer-packs-v1.css	/var/www/html/transfer/assets/transfer-packs-v1.css	644	root:root	-
+web/transfer/assets/transfer-packs-v1.js	/var/www/html/transfer/assets/transfer-packs-v1.js	644	root:root	-
 web/transfer/index.html	/var/www/html/transfer/index.html	644	root:root	/var/www/html/transfer/index.html
 web/translate/assets/phrasebook.json	/var/www/html/translate/assets/phrasebook.json	644	root:root	/var/www/html/translate/assets/phrasebook.json
 web/translate/assets/translator-reliability-v4b.css	/var/www/html/translate/assets/translator-reliability-v4b.css	644	root:root	/var/www/html/translate/assets/translator-reliability-v4b.css

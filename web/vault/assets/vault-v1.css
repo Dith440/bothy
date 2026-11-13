@@ -35,8 +35,6 @@ body.vault-page [hidden]{display:none!important}
 .vault-offline-card{width:min(680px,calc(100vw - 30px));padding:34px;border:1px solid var(--vault-line);border-radius:24px;background:var(--vault-panel);text-align:center}
 .vault-offline-card h1{margin:12px 0 10px;font-size:34px;letter-spacing:-.04em}.vault-offline-card p:not(.vault-kicker){color:var(--vault-muted);line-height:1.55}
 .vault-lock-mark{display:block;width:68px;height:68px;margin:0 auto 20px;border:1px solid var(--vault-line-2);border-radius:22px;background:rgba(104,229,197,.07);position:relative}
-.vault-lock-mark::before{content:"";position:absolute;left:20px;right:20px;top:28px;bottom:16px;border:2px solid var(--vault-accent);border-radius:5px}
-.vault-lock-mark::after{content:"";position:absolute;width:22px;height:20px;left:22px;top:12px;border:2px solid var(--vault-accent);border-bottom:0;border-radius:14px 14px 0 0}
 .vault-gate{display:block}
 .vault-gate-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.75fr);gap:12px;margin-bottom:12px}
 .vault-gate-copy,.vault-gate-status,.vault-auth-card,.vault-principles-card{border:1px solid var(--vault-line);border-radius:22px;background:var(--vault-panel);min-width:0}

@@ -45,7 +45,8 @@ li.kem-text, .kh-step-card { position: relative; }
 figcaption.kem-text, .kh-figure-legend li { position: relative; }
 
 /* While a change is being saved, nothing else can be changed (the page reloads when it's in). */
-html.kem-saving #khContent, html.kem-saving .kem-bar { pointer-events: none; opacity: .6; }
+/* While a change is saved: no second change, but no dimming either (the page is redrawn in place). */
+html.kem-saving #khContent, html.kem-saving .kem-bar { pointer-events: none; }
 html.kem-saving { cursor: progress; }
 
 /* The bar */
@@ -296,3 +297,87 @@ html.kem-dragging .kem-palette { opacity: .3; }
 
 /* Center the full-width control by its SVG bounds, independent of font glyph metrics. */
 .kem-width-icon { display: grid; place-items: center; width: calc(var(--kem-x, 30px) - 2px); height: calc(var(--kem-x, 30px) - 2px); }
+
+/* Packs, Medical protocols, history and a guide's details (BOTHY_KNOWLEDGE_PACKS_IN_EDIT_MODE_V1).
+   Cabin: flat surfaces with one edge, no tinted squares, status said in words. */
+.kem-card [hidden] { display: none !important; }
+.kem-subhead { margin: 6px 0 0 !important; padding-top: 12px; border-top: 1px solid var(--ui-border, rgba(255,255,255,.12)); font-size: 15px; }
+.kem-notice { padding: 9px 12px; border: 1px solid var(--ui-border, rgba(255,255,255,.12)); border-radius: var(--ui-radius-sm, 6px);
+  color: var(--ui-text, #e6eeee); font-size: 14px; }
+.kem-notice[data-bad] { border-color: var(--kem-bad); color: var(--kem-bad); }
+.kem-row-main { display: grid; gap: 2px; min-width: 0; }
+.kem-row-main strong { overflow-wrap: anywhere; }
+.kem-row-main small { color: var(--ui-text-muted, #9aaaaa); font-size: 13px; overflow-wrap: anywhere; }
+.kem-row-main small.kem-bad-word { color: var(--kem-bad); }
+.kem-row-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: none; }
+.kem-card > .kem-row-buttons { flex: initial; }
+.kem-row { background: transparent; }
+.kem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
+.kem-field > .kem-add { justify-self: start; }
+.kem-check { display: flex; gap: 10px; align-items: center; min-height: 40px; font-size: 15px; color: var(--ui-text, #e6eeee); cursor: pointer; }
+.kem-card .kem-check input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
+.kem-choice-text { display: grid; gap: 2px; }
+.kem-choice-text small { font-size: 13px; color: var(--ui-text-muted, #9aaaaa); }
+/* The choice lists in these views: the chosen one gets the edge in the accent, no tinted fill. */
+.kem-card .kem-choice label:has(input:checked) { background: transparent; }
+.kem-lines { display: grid; gap: 6px; }
+.kem-line { display: flex; gap: 8px; align-items: center; }
+.kem-line > input { flex: 1 1 auto; min-width: 0; }
+.kem-line-num { flex: none; min-width: 1.6em; text-align: right; color: var(--ui-text-muted, #9aaaaa); font-size: 13px; font-variant-numeric: tabular-nums; }
+.kem-line > .kem-tools { margin-left: 0; flex: none; }
+.kem-confirm { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--kem-bad); border-radius: var(--ui-radius-sm, 6px); }
+.kem-field > small { font-size: 12px; color: var(--ui-text-muted, #9aaaaa); }
+@media (max-width: 560px) {
+  .kem-grid { grid-template-columns: 1fr; }
+  .kem-row { flex-wrap: wrap; }
+}
+
+/* Guide editor controls */
+.kem-bar-text { flex: 1 1 auto; min-width: 0; }
+.kem-bar-title { row-gap: 6px; }
+.kem-bar-buttons, .kem-collection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kem-bar-buttons { margin-inline-start: auto; }
+.kem-collection-actions { margin-block: 12px; }
+.kem-guide-language { margin: 6px 0 0; font-size: .8rem; color: var(--cab-muted); }
+.kem-status:empty { display: none; }
+.kem-bar-disclosure { position: relative; }
+.kem-bar-disclosure > summary::-webkit-details-marker { display: none; }
+.kem-bar-disclosure > summary { list-style: none; cursor: pointer; }
+.kem-bar-popover {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: calc(100vw - 36px);
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--cab-edge);
+  border-radius: var(--cab-r-ctl, 8px);
+  background: var(--cab-surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .2);
+}
+.kem-bar-help .kem-bar-popover { inset-inline: 0 auto; width: min(220px, 48vw); padding: 12px; }
+.kem-bar-help p { margin: 0; font-size: .83rem; color: var(--cab-muted); }
+.kem-menu-divider { margin: 4px 0; border: 0; border-top: 1px solid var(--cab-rule); }
+html#case-root#case-root#case-root body .kem-bar .kem-bar-buttons > .cf-btn.cf-btn,
+html#case-root#case-root#case-root body .kem-bar .kem-bar-disclosure > summary.cf-btn {
+  min-height: 44px !important;
+  height: auto !important;
+}
+html#case-root#case-root#case-root body .kem-bar-popover > button.cf-btn { justify-content: flex-start !important; }
+@media (max-width: 640px) {
+  .kem-bar-text, .kem-bar-buttons { flex-basis: 100%; }
+  .kem-bar-buttons { margin-inline-start: 0; }
+}
+@media (max-width: 640px) {
+  .kem-bar-disclosure { position: static; }
+  .kem-bar-popover { inset-inline-end: 0; }
+  .kem-bar-help .kem-bar-popover { inset-inline: 0 auto; }
+}
+@media (max-width: 420px) {
+  .kem-bar-buttons:has(.kem-bar-more) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kem-bar-more > summary { width: 100%; box-sizing: border-box; }
+  html.kem-on:has(.kem-bar-more) .kh-content-scroll { padding-bottom: 176px; }
+}

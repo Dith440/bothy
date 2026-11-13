@@ -1813,11 +1813,60 @@ def self_test() -> dict[str, Any]:
     return {"ok": all(checks.values()), "version": VERSION, "checks": checks, "message": "Privileged helper self-test completed."}
 
 
+def emulator_installer(phase: str, estimate: str = "") -> dict[str, Any]:
+    unit = "bothy-emulator-setup.service"
+    with Path("/run/bothy-emulator-setup.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _, raw, _ = run(["systemctl", "show", unit, "-p", "ActiveState", "-p", "SubState",
+                         "-p", "Description", "-p", "InvocationID"])
+        current = dict(line.split("=", 1) for line in raw.splitlines() if "=" in line)
+        state = current.get("ActiveState")
+        estimating = current.get("Description") == "Bothy emulator estimate"
+        job = {"state": "idle"}
+        if state == "activating" or (state == "active" and current.get("SubState") == "running"):
+            job = {"state": "estimating" if estimating else "installing"}
+        elif state == "failed":
+            job = {"state": "error", "message": "The emulator setup job failed. Check the system journal for bothy-emulator-setup."}
+        elif state == "active":
+            job = {"state": "complete"}
+            if estimating:
+                invocation = current.get("InvocationID", "")
+                if not re.fullmatch(r"[a-f0-9]{32}", invocation):
+                    raise ActionError("Could not identify the size check.")
+                log = require_ok(["journalctl", "-q", "--no-pager", "-o", "cat",
+                                  "_SYSTEMD_INVOCATION_ID=" + invocation])
+                match = re.search(r"^BOTHY_EMULATOR_ESTIMATE (\d+) (\d+)$", log, re.MULTILINE)
+                if not match:
+                    return {"ok": True, "state": "error", "message": "Could not read the emulator download size."}
+                job = {"state": "estimated", "id": invocation, "bytes": int(match[1]), "packages": int(match[2])}
+        if phase == "status":
+            return {"ok": True, **job}
+        if job["state"] in ("estimating", "installing"):
+            raise ActionError("Emulator setup is already running.")
+        if phase == "install":
+            if job["state"] != "estimated" or not job["packages"] or estimate != job["id"]:
+                raise ActionError("Check the download size before installing.")
+            description, flags = "Bothy emulator install", ["--yes", "--no-update"]
+        elif phase == "estimate":
+            description, flags = "Bothy emulator estimate", ["--estimate"]
+        else:
+            raise ActionError("Unknown emulator setup action.")
+        if state in ("active", "failed"):
+            require_ok(["systemctl", "stop", unit], timeout=8)
+        require_ok(["systemd-run", "--quiet", "--unit=" + unit, "--description=" + description,
+                    "--property=Type=exec", "--remain-after-exit", "/usr/local/bin/bothy-gaming-install-emulators",
+                    *flags], timeout=8)
+        return {"ok": True, "state": "estimating" if phase == "estimate" else "installing"}
+
+
+
 def dispatch(request: dict[str, Any]) -> dict[str, Any]:
     command = str(request.get("command", ""))
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ActionError("args must be an object")
+    if command == "gaming-emulators":
+        return emulator_installer(str(args.get("phase", "")), str(args.get("estimate", "")))
     if command == "software-update":
         try:
             return bothy_update.start_update(str(args.get("tag", "")), str(args.get("digest", "")))

@@ -1,0 +1,263 @@
+/* BOTHY_MEDICAL_EDIT_MODE_V1: edit mode on the Medical page. Cabin: flat surfaces with one edge, no tinted squares,
+   status in words, the chosen item marked by a 2 px accent line. Colours come from the Cabin palette (--cab-*), with
+   the older tokens as a fallback. */
+:root {
+  --mem-surface: var(--cab-surface, var(--ui-panel, #0f1b1d)); --mem-sunken: var(--cab-sunken, #0b1416);
+  --mem-edge: var(--cab-edge, var(--ui-border, rgba(255,255,255,.14))); --mem-ink: var(--cab-ink, var(--ui-text, #e8efee));
+  --mem-muted: var(--cab-muted, var(--ui-text-muted, #9aaaaa)); --mem-faint: var(--cab-faint, #6c7b7b);
+  --mem-accent: var(--cab-accent-text, var(--ui-accent, #4fbfb4)); --mem-hover: var(--cab-hover, rgba(255,255,255,.05));
+  --mem-warn: var(--cab-warn, #d9a441); --mem-bad: var(--cab-danger, #e06c5c);
+  --mem-r: var(--cab-r-card, 10px); --mem-r-ctl: var(--cab-r-ctl, 7px);
+}
+html.mem-on .med20-shell { padding-bottom: 140px; }
+/* Edit in one row with the search field, at its height (BOTHY_MEDICAL_EDIT_MODULES_V2). */
+.mem-search-row { display: flex; gap: 10px; align-items: stretch; min-width: 0; }
+:is(html#case-root#case-root#case-root, html) body .med20-hero-tools > .mem-search-row { width: 100%; justify-self: stretch; grid-column: 1 / -1; }
+.mem-search-row > .med20-searchbox { flex: 1 1 auto; min-width: 0; }
+:is(html#case-root#case-root#case-root, html) body .mem-search-row > .mem-toggle.mem-toggle { flex: none; align-self: stretch; height: auto !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 14px !important; display: inline-flex !important; align-items: center; gap: 8px; white-space: nowrap; }
+.mem-toggle-word { font-weight: 600; }
+html.mem-on .mem-toggle { box-shadow: inset 0 -2px 0 var(--mem-accent) !important; }
+
+/* The bar */
+.mem-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1200; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: var(--mem-r); border: 1px solid var(--mem-edge); background: var(--mem-surface); color: var(--mem-ink); }
+.mem-bar[hidden] { display: none; }
+.mem-bar-text { display: grid; gap: 2px; flex: 1; min-width: 220px; }
+:is(html#case-root#case-root#case-root, html) body .mem-bar > .mem-bar-text { flex: 1 1 260px !important; min-width: min(220px, 100%) !important; }
+.mem-bar-text > span, .mem-bar-text > small { color: var(--mem-muted); font-size: 13px; }
+.mem-bar-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mem-bar-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mem-status { font-weight: 400; font-size: 13px; color: var(--mem-muted); }
+.mem-status[data-state="failed"] { color: var(--mem-bad); }
+.mem-state-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mem-state { font-size: 13px; font-weight: 650; color: var(--mem-ink); }
+.mem-state[data-state="draft"] { color: var(--mem-warn); }
+:is(html#case-root#case-root#case-root, html) body .mem-state-group > .cf-btn.cf-btn { min-height: 30px !important; height: 30px !important; padding: 0 10px !important; font-size: 13px !important; }
+
+/* While a change is saved: no second change */
+html.mem-saving #protocolPage, html.mem-saving .mem-bar { pointer-events: none; }
+html.mem-saving { cursor: progress; }
+
+/* Texts you can change */
+.mem-inline { display: inline-block; min-width: 4ch; padding: 1px 4px; margin: -1px -4px; border-radius: 4px; outline: none; cursor: text;
+  white-space: pre-wrap; color: inherit; }
+.mem-inline.mem-lines, h2 > .mem-inline, .med20-modal-summary > .mem-inline { display: block; }
+.mem-inline:hover { background: var(--mem-hover); }
+.mem-inline:focus { background: var(--mem-sunken); box-shadow: 0 0 0 2px var(--mem-accent); }
+.mem-inline:empty::before { content: attr(data-placeholder); color: var(--mem-faint); font-style: italic; font-weight: 400; }
+.mem-text[data-mem-missing] > .mem-inline:empty::before { color: var(--mem-warn); }
+.mem-text { position: relative; }
+li.mem-text { display: flex; align-items: flex-start; gap: 6px; }
+li.mem-text > .mem-inline { flex: 1 1 auto; margin: 0; }
+.mem-tools { display: inline-flex; gap: 4px; flex: none; }
+:is(html#case-root#case-root#case-root, html) body :is(.mem-tool, .mem-mod-tool).mem-tool,
+:is(html#case-root#case-root#case-root, html) body :is(.mem-tool, .mem-mod-tool).mem-mod-tool {
+  box-sizing: border-box !important; display: inline-grid !important; place-items: center !important; width: 26px !important; min-width: 26px !important;
+  height: 26px !important; min-height: 26px !important; padding: 0 !important; margin: 0 !important; border-radius: var(--mem-r-ctl) !important;
+  border: 1px solid var(--mem-edge) !important; background: transparent !important; color: var(--mem-ink) !important; font-size: 13px !important;
+  line-height: 1 !important; box-shadow: none !important; cursor: pointer; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-tool.mem-mod-tool { width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important; font-size: 15px !important; }
+:is(html#case-root#case-root#case-root, html) body :is(.mem-tool, .mem-mod-tool)::before { width: 55% !important; height: 55% !important; min-width: 0 !important; margin: 0 !important; flex: none; }
+.mem-tool:disabled, .mem-mod-tool:disabled { opacity: .35; cursor: default; }
+.mem-tool:not(:disabled):hover, .mem-mod-tool:not(:disabled):hover { border-color: var(--mem-accent) !important; color: var(--mem-accent) !important; }
+.mem-mod-remove:not(:disabled):hover { border-color: var(--mem-bad) !important; color: var(--mem-bad) !important; }
+.mem-add { display: inline-flex; margin-top: 8px; padding: 6px 12px; min-height: 36px; border-radius: var(--mem-r-ctl); cursor: pointer; font: inherit;
+  font-size: 14px; border: 1px solid var(--mem-edge); background: transparent; color: var(--mem-accent); }
+.mem-add:hover { background: var(--mem-hover); }
+
+/* Modules in the open protocol */
+.med20-modal-grid > .med20-module-wide { grid-column: 1 / -1; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.mem-module.mem-module { position: relative; padding-top: 50px !important; }
+/* The bar stays below the open protocol, not over its end. */
+
+.mem-mod-bar { position: absolute; top: 8px; right: 8px; left: 8px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.mem-mod-name { margin-right: auto; font-size: 12px; color: var(--mem-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mem-module-add { grid-column: 1 / -1; display: grid; gap: 4px; place-items: center; min-height: 80px; padding: 14px; cursor: pointer; font: inherit;
+  border: 1px dashed var(--mem-edge); border-radius: var(--mem-r); background: transparent; color: var(--mem-accent); }
+:is(html#case-root#case-root#case-root, html) body .mem-module-add.mem-module-add { display: grid !important; height: auto !important; white-space: normal !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-module-add::before { display: none !important; }
+.mem-module-add span { color: var(--mem-muted); font-size: 13px; }
+.mem-module-add:hover { background: var(--mem-hover); }
+.mem-locked { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--mem-edge); border-radius: var(--mem-r-ctl); color: var(--mem-warn); }
+.med20-note-text { margin: 0; white-space: pre-line; line-height: 1.48; }
+
+/* "Write a new protocol" on the page */
+:is(html#case-root#case-root#case-root, html) body .mem-new-card.mem-new-card { display: grid !important; gap: 4px; align-content: center; justify-items: start;
+  min-height: 120px; height: auto !important; padding: 16px !important; text-align: left; white-space: normal !important; cursor: pointer; font: inherit;
+  border: 1px dashed var(--mem-edge) !important; border-radius: var(--mem-r) !important; background: transparent !important; color: var(--mem-accent) !important; box-shadow: none !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-new-card::before { display: none !important; }
+.mem-new-card strong { font-size: 16px; }
+.mem-new-card span { color: var(--mem-muted); font-size: 13px; }
+
+/* Dialogs */
+.mem-dialog { border: 0; padding: 0; background: transparent; color: var(--mem-ink); width: min(600px, calc(100vw - 32px)); margin: auto; inset: 0; }
+.mem-dialog::backdrop { background: var(--cab-scrim, rgba(0,0,0,.6)); }
+.mem-card { display: grid; gap: 12px; padding: 18px; max-height: 85vh; overflow: auto; border-radius: var(--mem-r); background: var(--mem-surface);
+  border: 1px solid var(--mem-edge); }
+.mem-card [hidden] { display: none !important; }
+.mem-card h2 { margin: 0; font-size: 19px; }
+.mem-card h3 { margin: 0; font-size: 15px; }
+.mem-card p { margin: 0; }
+.mem-field { display: grid; gap: 4px; font-size: 13px; color: var(--mem-muted); }
+.mem-field > span { font-weight: 600; }
+.mem-field > small { font-size: 12px; }
+.mem-card :is(input:not([type=radio]):not([type=checkbox]), textarea, select) { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px;
+  font: inherit; font-size: 16px; color: var(--mem-ink); background: var(--mem-surface); border: 1px solid var(--mem-edge); border-radius: var(--mem-r-ctl); }
+.mem-note { font-size: 13px; color: var(--mem-muted); }
+.mem-error { color: var(--mem-bad); }
+.mem-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.mem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
+.mem-check { display: flex; gap: 10px; align-items: center; min-height: 40px; font-size: 15px; cursor: pointer; }
+.mem-check input { width: 20px; height: 20px; margin: 0; flex: none; }
+.mem-choice { display: grid; gap: 6px; }
+.mem-choice label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; min-height: 44px; border-radius: var(--mem-r-ctl); cursor: pointer;
+  border: 1px solid var(--mem-edge); color: var(--mem-ink); font-size: 15px; }
+.mem-choice label:has(input:checked) { box-shadow: inset 2px 0 0 var(--mem-accent); }
+.mem-choice-text { display: grid; gap: 2px; }
+.mem-choice-text small { font-size: 13px; color: var(--mem-muted); }
+.mem-rows { display: grid; gap: 8px; }
+.mem-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px; border-radius: var(--mem-r-ctl); border: 1px solid var(--mem-edge); }
+.mem-row-main { display: grid; gap: 2px; min-width: 0; }
+.mem-row-main small { color: var(--mem-muted); font-size: 13px; }
+.mem-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+:is(html#case-root#case-root#case-root, html) body .mem-tile.mem-tile { display: grid !important; gap: 3px; justify-items: start; align-content: start; text-align: left;
+  height: auto !important; min-height: 64px; padding: 10px 12px !important; white-space: normal !important; cursor: pointer; font: inherit;
+  border: 1px solid var(--mem-edge) !important; border-radius: var(--mem-r-ctl) !important; background: transparent !important; color: var(--mem-ink) !important; box-shadow: none !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-tile::before { display: none !important; }
+.mem-tile span { font-size: 12px; color: var(--mem-muted); }
+.mem-tile:not(:disabled):hover { border-color: var(--mem-accent) !important; }
+.mem-tile-here { opacity: .55; cursor: default !important; }
+.mem-own { display: grid; gap: 8px; justify-items: start; padding-top: 12px; border-top: 1px solid var(--mem-edge); }
+.mem-own .mem-choice { width: 100%; }
+.mem-toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 1300; padding: 10px 16px; border-radius: var(--mem-r-ctl);
+  background: var(--mem-surface); color: var(--mem-ink); border: 1px solid var(--mem-edge); }
+.mem-toast[data-bad] { border-color: var(--mem-bad); color: var(--mem-bad); }
+@media (max-width: 640px) {
+  .mem-bar { left: 6px; right: 6px; bottom: 6px; padding: 8px 10px; gap: 8px; }
+  .mem-bar-text > span, .mem-bar-text > small { display: none; }
+  :is(html#case-root#case-root#case-root, html) body .mem-bar-buttons > .cf-btn.cf-btn { min-height: 36px !important; height: 36px !important; padding: 0 10px !important; font-size: 13px !important; }
+  .mem-grid { grid-template-columns: 1fr; }
+  .med20-modal-grid > .med20-modal-section { grid-column: 1 / -1; }
+}
+
+/* Modules as on the Knowledge pages (BOTHY_MEDICAL_EDIT_MODULES_V2). Each module's icon is drawn in its colour, with no
+   tinted squares; on light themes the tones are darker so they stay readable. */
+[data-tone] { --tone: var(--mem-accent); }
+[data-tone="green"] { --tone: #6ec987; } [data-tone="blue"] { --tone: #68a5f0; } [data-tone="violet"] { --tone: #a88ef5; }
+[data-tone="amber"] { --tone: var(--cab-warn, #d9a441); } [data-tone="red"] { --tone: var(--cab-danger, #e07462); } [data-tone="grey"] { --tone: var(--mem-muted); }
+html[data-cab-theme="stone"] [data-tone="green"], html[data-cab-theme="snow"] [data-tone="green"] { --tone: #2e6b45; }
+html[data-cab-theme="stone"] [data-tone="blue"], html[data-cab-theme="snow"] [data-tone="blue"] { --tone: #2c5fa8; }
+html[data-cab-theme="stone"] [data-tone="violet"], html[data-cab-theme="snow"] [data-tone="violet"] { --tone: #6142b8; }
+html[data-cab-theme="night"] [data-tone] { --tone: var(--cab-ink); }
+.med20-modal-section > h3 { display: flex; align-items: center; gap: 8px; }
+.med20-modal-section > h3 > .med20-module-icon { flex: none; width: 19px; height: 19px; color: var(--tone); }
+.med20-modal-section > h3 > .med20-module-title { flex: 1 1 auto; min-width: 0; }
+
+/* The module bar */
+:is(html#case-root#case-root#case-root, html) body .mem-mod-handle.mem-mod-handle { cursor: grab !important; touch-action: none; font-size: 17px !important; }
+.mem-width-icon { display: grid; place-items: center; width: 17px; height: 17px; }
+.mem-width-icon svg, .mem-icon svg { width: 100%; height: 100%; display: block; }
+
+/* The palette, beside the protocol */
+.mem-palette { position: fixed; right: 16px; bottom: 150px; z-index: 1250; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 240px);
+  overflow: auto; box-sizing: border-box; padding: 14px; display: grid; gap: 10px; align-content: start;
+  border: 1px solid var(--mem-edge); border-radius: var(--mem-r); background: var(--mem-surface); color: var(--mem-ink); }
+.mem-palette[hidden] { display: none; }
+.mem-palette header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mem-palette h2 { margin: 0; font-size: 17px; }
+.mem-palette .mem-note { margin: 0; }
+.mem-palette-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+:is(html#case-root#case-root#case-root, html) body .mem-palette-tile.mem-palette-tile {
+  display: grid !important; grid-template-columns: 22px minmax(0, 1fr) !important; align-items: start !important; column-gap: 10px !important;
+  text-align: left !important; white-space: normal !important; height: auto !important; min-height: 64px !important; padding: 10px 11px !important;
+  cursor: grab; touch-action: none; font: inherit; border: 1px solid var(--mem-edge) !important; border-radius: var(--mem-r-ctl) !important;
+  background: transparent !important; color: var(--mem-ink) !important; box-shadow: none !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-palette-tile::before { display: none !important; }
+.mem-palette-tile:hover, .mem-palette-tile:focus-visible { border-color: var(--mem-accent) !important; }
+.mem-tile-custom { border-style: dashed !important; }
+.mem-look-mark { display: grid; place-items: center; width: 22px; height: 22px; color: var(--tone); }
+.mem-look-mark .mem-icon { width: 20px; height: 20px; }
+.mem-tile-text { display: grid; gap: 2px; min-width: 0; }
+.mem-tile-text strong { font-size: 14px; }
+.mem-tile-text span { font-size: 12px; color: var(--mem-muted); line-height: 1.3; }
+.mem-tile-more { font-style: normal; font-size: 11px; font-weight: 700; color: var(--mem-accent); }
+
+/* Dragging */
+.mem-drag-ghost { position: fixed; left: 0; top: 0; z-index: 1400; pointer-events: none; padding: 7px 12px; border-radius: var(--mem-r-ctl); white-space: nowrap;
+  background: var(--mem-surface); color: var(--mem-ink); border: 1px solid var(--mem-accent); font-weight: 650; font-size: 14px; }
+.mem-drop-marker { position: fixed; z-index: 1390; pointer-events: none; border-radius: 2px; background: var(--mem-accent); }
+.mem-drop-marker[hidden] { display: none; }
+html.mem-dragging, html.mem-dragging * { cursor: grabbing !important; user-select: none !important; }
+html.mem-dragging .mem-palette { opacity: .35; }
+.mem-drag-source { opacity: .35; }
+
+/* An own module's look */
+.mem-look-preview { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--mem-edge); border-radius: var(--mem-r-ctl); }
+.mem-look-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.mem-look-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+:is(html#case-root#case-root#case-root, html) body .mem-look-choice.mem-look-choice { display: grid !important; place-items: center !important;
+  width: 40px !important; min-width: 40px !important; height: 40px !important; min-height: 40px !important; padding: 0 !important;
+  border-radius: var(--mem-r-ctl) !important; border: 1px solid var(--mem-edge) !important; background: transparent !important; color: var(--mem-ink) !important; box-shadow: none !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-look-choice::before { display: none !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-look-choice.mem-look-choice[aria-pressed="true"] { border-color: var(--mem-accent) !important; box-shadow: inset 0 -2px 0 var(--mem-accent) !important; }
+.mem-look-choice .mem-icon { width: 20px; height: 20px; }
+.mem-swatch { width: 20px; height: 20px; border-radius: 50%; background: var(--tone); }
+@media (max-width: 560px) { .mem-palette-tiles { grid-template-columns: 1fr; } .mem-mod-name { display: none; } .mem-palette { bottom: 120px; } }
+
+/* Calmer editing (BOTHY_MEDICAL_EDIT_SMOOTH_V2). In edit mode each module's one edge turns dashed, so you see what can be
+   moved; its tools sit in its heading row (no extra strip above it). On a mouse or trackpad the tools of a module and of
+   a list item step back until you point at them; on a touch screen they stay. */
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.mem-module.mem-module {
+  position: relative; padding-top: 16px !important; border-style: dashed !important; border-color: var(--mem-edge) !important; }
+:is(html#case-root#case-root#case-root, html) body .med20-modal-section.mem-module.mem-module:focus-within { border-style: solid !important; border-color: var(--mem-accent) !important; }
+.mem-module > h3 { padding-right: 132px; min-height: 30px; }
+.mem-mod-bar { left: auto !important; top: 10px !important; right: 10px !important; gap: 2px !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool { border-color: transparent !important; width: 30px !important; min-width: 30px !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool:hover,
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool:focus-visible { border-color: var(--mem-edge) !important; }
+.mem-mod-name { display: none; }
+.mem-form-hint { margin-top: 8px; }
+.mem-module:not(:focus-within) > .mem-form-hint { display: none; }
+li.mem-text { align-items: center; min-height: 32px; }
+li.mem-text + li.mem-text { margin-top: 2px; }
+/* Adding: a quiet line under the list, in the accent, like a link. */
+:is(html#case-root#case-root#case-root, html) body .mem-add.mem-add { min-height: 32px !important; height: auto !important; margin-top: 6px !important;
+  padding: 4px 8px 4px 4px !important; border-color: transparent !important; background: transparent !important; color: var(--mem-accent) !important; font-size: 14px !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-add.mem-add:hover { background: var(--mem-hover) !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-module-add.mem-module-add { min-height: 64px !important; border-color: var(--mem-edge) !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-module-add.mem-module-add strong::before { content: "+ "; }
+:is(html#case-root#case-root#case-root, html) body .mem-bar .cf-btn.mem-danger.mem-danger:not(:disabled):not(#mem-x):not(#mem-y):not(#mem-z) { color: var(--mem-bad) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .mem-mod-bar { opacity: .35; transition: opacity .12s ease-out; }
+  .mem-module:hover > .mem-mod-bar, .mem-module:focus-within > .mem-mod-bar { opacity: 1; }
+  li.mem-text > .mem-tools { opacity: 0; transition: opacity .12s ease-out; }
+  li.mem-text:hover > .mem-tools, li.mem-text:focus-within > .mem-tools { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mem-mod-bar, li.mem-text > .mem-tools { transition: none; } }
+
+/* BOTHY_MEDICAL_MODBAR_AS_KNOWLEDGE_V1: a module's bar is the Knowledge one, exactly: a small raised pill in the module's
+   top right corner with the module's name, then ⠿ ◐ ↔ ✕ as framed 30px buttons, each glyph or icon centred. */
+.mem-mod-bar.mem-mod-bar { position: absolute; top: 8px !important; right: 8px !important; left: auto !important; z-index: 4;
+  display: flex; align-items: center; justify-content: flex-start; gap: 4px !important; padding: 3px 3px 3px 9px;
+  border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); border-radius: 12px;
+  background: var(--cab-sunken, var(--ui-panel-raised, #11191b)); box-shadow: 0 4px 14px rgba(0,0,0,.25); font-size: 14px; opacity: 1; }
+.mem-mod-bar .mem-mod-name.mem-mod-name { display: inline; margin: 0 3px 0 0; font-size: 11px; color: var(--ui-text-muted, #9aaaaa);
+  white-space: nowrap; overflow: visible; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool {
+  box-sizing: border-box !important; display: inline-grid !important; place-items: center !important; place-content: center !important;
+  width: 30px !important; min-width: 30px !important; max-width: 30px !important; height: 30px !important; min-height: 30px !important;
+  max-height: 30px !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; line-height: 1 !important;
+  font-size: 15px !important; border-radius: 8px !important; flex: none; text-align: center;
+  border: 1px solid var(--ui-border, rgba(255,255,255,.12)) !important; background: transparent !important; color: var(--ui-text, #e8efee) !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool:hover,
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool.mem-mod-tool:focus-visible { border-color: var(--mem-accent) !important; color: var(--mem-accent) !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-remove.mem-mod-tool:hover { border-color: var(--mem-bad) !important; color: var(--mem-bad) !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-handle.mem-mod-handle { font-size: 18px !important; cursor: grab !important; }
+:is(html#case-root#case-root#case-root, html) body .mem-mod-bar .mem-mod-tool::before {
+  width: 16.5px !important; height: 16.5px !important; min-width: 0 !important; margin: 0 !important; flex: none; }
+.mem-mod-bar .mem-width-icon { display: grid; place-items: center; width: 28px; height: 28px; }
+.mem-mod-bar .mem-width-icon svg { width: 55%; height: 55%; display: block; }
+.mem-module > h3 { padding-right: 170px; }
+@media (hover: hover) and (pointer: fine) { .mem-mod-bar.mem-mod-bar { opacity: 1; } }
+@media (max-width: 560px) { .mem-mod-bar .mem-mod-name.mem-mod-name { display: none; } .mem-module > h3 { padding-right: 130px; } }

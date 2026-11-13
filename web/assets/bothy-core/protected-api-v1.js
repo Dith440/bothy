@@ -7,6 +7,7 @@
   const GATEWAY_BASE = '/api/settings/gateway';
   let authCache = null;
   let authCachedAt = 0;
+  let pendingUnlock;
 
   class ProtectedAPIError extends Error {
     constructor(message, status = 0, data = null) {
@@ -44,48 +45,118 @@
   }
 
   function authMessage() {
-    return 'Administrator session required. Open Settings, unlock the controls, then try again.';
+    return document.documentElement.lang === 'de' ? 'Administrator-PIN erforderlich.' : 'Administrator PIN required.';
   }
 
-  async function request(route, options = {}) {
-    if (!String(route || '').startsWith('/')) throw new TypeError('Protected API route must start with /');
-    let auth = await authStatus(false);
-    const method = String(options.method || 'POST').toUpperCase();
-    const headers = new Headers(options.headers || {});
-    headers.set('Accept', 'application/json');
-    if (!['GET', 'HEAD'].includes(method)) {
-      if (!auth.csrf_token) auth = await authStatus(true);
-      if (!auth.csrf_token) throw new ProtectedAPIError(authMessage(), 401, {authentication_required: true});
-      headers.set('X-Bothy-CSRF', auth.csrf_token);
-      if (options.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  function promptForPin() {
+    if (pendingUnlock) return pendingUnlock;
+    const de = document.documentElement.lang === 'de';
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('aria-labelledby', 'bothy-unlock-title');
+    dialog.style.cssText = 'box-sizing:border-box;width:min(600px,calc(100vw - 32px));max-height:85dvh;padding:0;margin:auto;inset:0';
+    dialog.style.setProperty('border-color', 'var(--ui-border-strong, var(--cab-edge, currentColor))', 'important');
+    dialog.innerHTML = `<form style="display:grid;gap:12px;padding:18px">
+      <h2 id="bothy-unlock-title" style="margin:0;font-size:19px">${de ? 'Einstellungen entsperren' : 'Unlock Settings'}</h2>
+      <p style="margin:0;color:var(--cab-muted,currentColor)">${de ? 'Gib die Einstellungen-PIN ein, um fortzufahren.' : 'Enter the Settings PIN to continue.'}</p>
+      <label style="display:grid;gap:4px">${de ? 'Einstellungen-PIN' : 'Settings PIN'}
+        <input type="password" inputmode="numeric" autocomplete="current-password" required autofocus style="width:100%;min-width:0;min-height:44px;box-sizing:border-box">
+      </label>
+      <p role="alert" hidden style="margin:0;color:var(--cab-danger,currentColor)"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" class="cf-btn">${de ? 'Abbrechen' : 'Cancel'}</button>
+        <button type="submit" class="cf-btn primary">${de ? 'Entsperren' : 'Unlock'}</button>
+      </div>
+    </form>`;
+    const input = dialog.querySelector('input');
+    const submit = dialog.querySelector('[type="submit"]');
+    const feedback = dialog.querySelector('[role="alert"]');
+    const previousFocus = document.activeElement;
+    let session;
+    pendingUnlock = new Promise((resolve, reject) => {
+      dialog.addEventListener('close', () => {
+        input.value = '';
+        dialog.remove();
+        if (previousFocus?.isConnected) previousFocus.focus();
+        if (session) resolve(session);
+        else reject(new ProtectedAPIError(de ? 'Entsperren abgebrochen.' : 'Unlock cancelled.'));
+      }, {once: true});
+      dialog.querySelector('[type="button"]').onclick = () => dialog.close();
+      dialog.querySelector('form').onsubmit = async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        feedback.hidden = true;
+        try {
+          const response = await fetch('/api/settings/auth/login', {
+            method: 'POST', credentials: 'same-origin', cache: 'no-store',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({pin: input.value}),
+            signal: AbortSignal.timeout(10000),
+          });
+          input.value = '';
+          const data = await parseResponse(response);
+          if (!data.csrf_token) throw new Error(authMessage());
+          if (!dialog.open) return;
+          session = authCache = data;
+          authCachedAt = Date.now();
+          dialog.close();
+        } catch (error) {
+          feedback.textContent = error.message;
+          feedback.hidden = false;
+          input.focus();
+          input.select();
+        } finally {
+          submit.disabled = false;
+        }
+      };
+      document.body.append(dialog);
+      dialog.showModal();
+    }).finally(() => { pendingUnlock = null; });
+    return pendingUnlock;
+  }
+
+  async function ensureUnlocked(prompt = true) {
+    try {
+      const auth = await authStatus();
+      if (auth.csrf_token) return auth;
+    } catch (error) {
+      if (!error.authenticationRequired || !prompt) throw error;
     }
-    const response = await fetch(GATEWAY_BASE + route, {
-      ...options,
-      method,
-      headers,
-      cache: 'no-store',
-      credentials: 'same-origin',
-    });
-    if (response.status === 401 || response.status === 403) invalidate();
-    return parseResponse(response);
+    if (prompt) return promptForPin();
+    throw new ProtectedAPIError(authMessage(), 401, {authentication_required: true});
   }
 
-  async function settingsAction(payload) {
-    let auth = await authStatus(false);
-    if (!auth.csrf_token) auth = await authStatus(true);
-    const response = await fetch('/api/settings/action', {
-      method: 'POST',
-      cache: 'no-store',
-      credentials: 'same-origin',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'X-Bothy-CSRF': auth.csrf_token || '',
-      },
-      body: JSON.stringify(payload || {}),
-    });
-    if (response.status === 401 || response.status === 403) invalidate();
-    return parseResponse(response);
+  async function send(url, options) {
+    const {prompt = true, timeout, ...init} = options;
+    const method = String(init.method || 'POST').toUpperCase();
+    const headers = new Headers(init.headers || {});
+    const fetchWithSession = async auth => {
+      if (!['GET', 'HEAD'].includes(method)) {
+        headers.set('X-Bothy-CSRF', auth.csrf_token);
+        if (init.body !== undefined && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+      }
+      const signal = timeout ? AbortSignal.timeout(timeout) : init.signal;
+      const response = await fetch(url, {...init, method, headers, signal, cache: 'no-store', credentials: 'same-origin'});
+      if (response.status === 401 || response.status === 403) invalidate();
+      return parseResponse(response);
+    };
+    const auth = await ensureUnlocked(prompt);
+    try {
+      return await fetchWithSession(auth);
+    } catch (error) {
+      // Only replay a request the server explicitly rejected before executing it.
+      if (!prompt || error.status !== 401 || !error.authenticationRequired) throw error;
+      return fetchWithSession(await ensureUnlocked());
+    }
+  }
+
+  function request(route, options = {}) {
+    if (!String(route || '').startsWith('/')) throw new TypeError('Protected API route must start with /');
+    return send(GATEWAY_BASE + route, options);
+  }
+
+  function settingsAction(payload) {
+    return send('/api/settings/action', {body: JSON.stringify(payload)});
   }
 
   function invalidate() {
@@ -99,6 +170,8 @@
     request,
     settingsAction,
     authStatus,
+    ensureUnlocked,
+    settingsConnectivity: payload => send('/api/settings/connectivity', {body: JSON.stringify(payload)}),
     invalidate,
     openSettings,
     authMessage,

@@ -59,7 +59,7 @@
       hotspotCommandSent: 'The hotspot command was sent. Reconnect through http://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.',
       hotspotSwitching: 'Network switching. The hotspot may already be active; connect to BOTHY-PI and open 10.42.0.1.',
       hotspotStatusUnavailable: 'Live status is temporarily unavailable. The last confirmed hotspot state is still shown.',
-      hotspotUnlockHint: 'Unlock Settings with the LAN PIN, then return here to start or stop the hotspot.',
+      hotspotUnlockHint: 'Unlock with the administrator PIN to manage the hotspot.',
       hotspotNoWifi: 'No NetworkManager Wi-Fi adapter is available.',
     },
     de: {
@@ -100,7 +100,7 @@
       hotspotCommandSent: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über http://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.',
       hotspotSwitching: 'Das Netzwerk wird gewechselt. Der Hotspot kann bereits aktiv sein; mit BOTHY-PI verbinden und 10.42.0.1 öffnen.',
       hotspotStatusUnavailable: 'Der Live-Status ist vorübergehend nicht erreichbar. Der zuletzt bestätigte Hotspot-Status bleibt sichtbar.',
-      hotspotUnlockHint: 'Einstellungen mit der LAN-PIN entsperren und anschließend hierher zurückkehren.',
+      hotspotUnlockHint: 'Mit der Administrator-PIN entsperren, um den Hotspot zu verwalten.',
       hotspotNoWifi: 'Kein NetworkManager-WLAN-Adapter verfügbar.',
     },
   };
@@ -172,9 +172,7 @@
     return data;
   }
   async function connectivityAction(action, payload = {}) {
-    if (!state.authenticated) await settingsAuth();
-    if (!state.authenticated) { const e = new Error(t('hotspotUnlockHint')); e.status = 401; throw e; }
-    return settingsRequest('/connectivity', { method: 'POST', body: JSON.stringify({ action, ...payload }) });
+    return window.BothyProtectedAPI.settingsConnectivity({ action, ...payload });
   }
 
   async function copyText(text) {
@@ -245,7 +243,7 @@
     const total = state.inbox.reduce((sum,item) => sum + Number(item.size || 0), 0);
     $('inboxSummary').textContent = `${state.inbox.length} ${state.inbox.length === 1 ? t('fileOne') : t('files')} · ${bytes(total)}`;
     $('inboxRows').innerHTML = rows.map((item) => `<tr>
-      <td><div class="transfer-file-name"><strong>${esc(item.name)}</strong><small>${esc(item.client || 'LAN')}</small></div></td>
+      <td><div class="transfer-file-name"><strong>${esc(item.name)}</strong><small>${esc(item.client || 'LAN')}</small>${/[.]bothy-pack[.]zip$/i.test(item.name || '') ? `<button class="tpk-inbox-link" type="button" data-pack-id="${esc(item.id)}">${lang()==='de'?'Pack-Datei · unter Pakete installieren':'Pack file · install it in Packs'}</button>` : ''}</div></td>
       <td>${bytes(item.size)}</td>
       <td><code class="transfer-hash" title="${esc(item.sha256)}">${esc(String(item.sha256 || '').slice(0,12))}…</code></td>
       <td>${esc(when(item.created_utc))}</td>
@@ -258,6 +256,8 @@
     if (!state.inbox.length) { empty.querySelector('strong').textContent = t('inboxEmptyTitle'); empty.querySelector('span').textContent = t('inboxEmptyText'); }
     else if (!rows.length) { empty.querySelector('strong').textContent = t('hiddenByFilter'); empty.querySelector('span').textContent = ''; }
     document.querySelectorAll('[data-trash-id]').forEach((b) => { b.onclick = () => trashItem(b.dataset.trashId); });
+    // BOTHY_PACK_MANAGER_V1: a pack file opens Packs, where it can be installed.
+    document.querySelectorAll('[data-pack-id]').forEach((b) => { b.onclick = () => { showTab('packs'); window.BothyPackManager?.focusFile(b.dataset.packId); }; });
     document.querySelectorAll('[data-copy-id]').forEach((b) => { b.onclick = async () => { await copyText(`${location.origin}${TRANSFER_API}/inbox/${encodeURIComponent(b.dataset.copyId)}/download`); toast(t('copied')); }; });
   }
   async function trashItem(id) {
@@ -436,7 +436,8 @@
     if (!panel || panel.hidden || document.hidden) return;
     state.hotspotPoll = setTimeout(() => loadHotspot({ quiet: true }), delay);
   }
-  async function readHotspotStatus() {
+  async function readHotspotStatus(prompt = false) {
+    if (prompt) await window.BothyProtectedAPI.ensureUnlocked();
     await settingsAuth();
     if (!state.authenticated) {
       const error = new Error(t('hotspotUnlockHint'));
@@ -448,7 +449,7 @@
   }
   async function loadHotspot({ quiet = false } = {}) {
     try {
-      const hotspot = await readHotspotStatus();
+      const hotspot = await readHotspotStatus(!quiet);
       state.hotspot = hotspot;
       renderHotspot();
       if (!quiet) setHotspotMessage(hotspot?.message || t('hotspotReady'), hotspot?.active ? 'success' : '');
@@ -605,7 +606,7 @@
     document.querySelectorAll('[data-panel]').forEach((panel)=>{const active=panel.dataset.panel===name;panel.classList.toggle('active',active);panel.hidden=!active;});
     const url=new URL(location.href);if(name==='inbox')url.searchParams.delete('tab');else url.searchParams.set('tab',name);history.replaceState(null,'',url);
     clearTimeout(state.hotspotPoll);clearTimeout(usbPollTimer);
-    if(name==='jobs')loadJobs();if(name==='usb'||name==='export')loadUsb(true,true).finally(()=>scheduleUsbPoll());if(name==='hotspot')loadHotspot({quiet:true});
+    if(name==='packs')window.BothyPackManager?.show();if(name==='jobs')loadJobs();if(name==='usb'||name==='export')loadUsb(true,true).finally(()=>scheduleUsbPoll());if(name==='hotspot')loadHotspot();
   }
   function select(selector,value){document.querySelectorAll(selector).forEach((node)=>{node.checked=value;node.dispatchEvent(new Event('change'));});}
 
@@ -621,11 +622,12 @@
     $('openTrash').onclick=openTrash;$('closeTrash').onclick=()=>$('trashDialog').close();$('trashDialog').onclick=(event)=>{if(event.target===$('trashDialog'))$('trashDialog').close();};
     $('scanUsb').onclick=()=>loadUsb(true,false);$('usbDevice').onchange=()=>{renderBundles();updateDeviceNote();};$('inspectBundle').onclick=inspectBundle;$('selectAllBundle').onclick=()=>select('[data-bundle-id]',true);$('selectNoneBundle').onclick=()=>select('[data-bundle-id]',false);$('stageBundle').onclick=stageBundle;
     $('selectAllExport').onclick=()=>select('[data-export-id]',true);$('selectNoneExport').onclick=()=>select('[data-export-id]',false);$('exportUsb').onclick=exportUsb;$('refreshJobs').onclick=loadJobs;
+    $('hotspotUnlock').onclick = () => loadHotspot();
     $('refreshHotspot').onclick=()=>loadHotspot();$('hotspotConfigure').onclick=()=>{$('hotspotPassword').focus();};$('hotspotForm').onsubmit=startHotspot;$('hotspotStop').onclick=stopHotspot;$('hotspotGenerate').onclick=generateHotspotPassword;
     $('hotspotName').addEventListener('input',()=>{$('hotspotName').dataset.userChanged='1';renderWifiQr();});$('hotspotPassword').addEventListener('input',renderWifiQr);$('hotspotBandSelect').addEventListener('change',()=>{$('hotspotBandSelect').dataset.userChanged='1';});
     $('hotspotShowPassword').onclick=()=>{const visible=$('hotspotPassword').type==='text';$('hotspotPassword').type=visible?'password':'text';$('hotspotShowPassword').textContent=visible?t('show'):t('hide');$('hotspotShowPassword').setAttribute('aria-pressed',String(!visible));};
     $('copyHotspotUrl').onclick=async()=>{await copyText(state.hotspot?.url||HOTSPOT_URL);toast(t('copied'));};
-    window.addEventListener('bothyLanguageChanged',applyLanguage);window.addEventListener('online',()=>{if(!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});window.addEventListener('beforeunload',()=>{clearTimeout(state.hotspotPoll);clearTimeout(usbPollTimer);revokeQr('wifi');revokeQr('dashboard');});
+    window.addEventListener('bothyLanguageChanged',applyLanguage);window.addEventListener('bothyInboxChanged',loadInbox);window.addEventListener('online',()=>{if(!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('[data-panel="hotspot"]')?.hidden)loadHotspot({quiet:true});});window.addEventListener('beforeunload',()=>{clearTimeout(state.hotspotPoll);clearTimeout(usbPollTimer);revokeQr('wifi');revokeQr('dashboard');});
   }
 
   async function boot(){
@@ -634,7 +636,7 @@
     renderDashboardQr(HOTSPOT_URL);renderWifiQr();
     await Promise.all([loadHealth(),loadInbox(),loadJobs()]);
     const requested = new URLSearchParams(location.search).get('tab');
-    if (['inbox','hotspot','usb','export','jobs'].includes(requested || '')) showTab(requested);
+    if (['inbox','hotspot','usb','export','jobs','packs'].includes(requested || '')) showTab(requested);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

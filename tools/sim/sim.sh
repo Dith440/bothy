@@ -36,7 +36,8 @@ case "${1:-}" in
     ;;
   install)
     docker exec "$NAME" rm -rf /home/user/bothy
-    (cd "$REPO" && git ls-files -z | tar --null -cf - -T -) | docker exec -i "$NAME" sh -c \
+    # The working tree as it is: new files too, and tracked files deleted but not yet committed are left out.
+    (cd "$REPO" && git ls-files -z --cached --others --exclude-standard | tar --null --ignore-failed-read -cf - -T - 2> /dev/null) | docker exec -i "$NAME" sh -c \
       'mkdir -p /home/user/bothy && tar -xf - -C /home/user/bothy && chown -R user:user /home/user/bothy'
     shift
     docker exec -e SUDO_USER=user "$NAME" sh /home/user/bothy/install.sh --force "$@"  # --force: not a Pi

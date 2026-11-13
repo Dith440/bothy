@@ -168,7 +168,7 @@
   const MED = '.med20-priority-icon, .med20-card-icon';
   const BY_PROTOCOL = {
     cpr: 'medical', bleeding: 'droplet', anaphylaxis: 'syringe', sepsis: 'thermometer', airway: 'wind', asthma: 'wind',
-    shock: 'activity', burns: 'flame', trauma: 'bandage', childbirth: 'baby', pregnancy: 'baby', io: 'syringe', cabcde: 'list'
+    shock: 'activity', burns: 'flame', trauma: 'bandage', childbirth: 'baby', pregnancy: 'baby', io: 'syringe', cabcde: 'list', xabcde: 'list'
   };
   function decorateMedical(el) {
     const id = (el.closest('[data-open-protocol]') || {}).dataset?.openProtocol;
@@ -892,12 +892,17 @@
     return el;
   }
   function slideTab(group, prev, next, items) {
+    // A list that only picks what the page shows next to it (the Medical body map's regions) opts out with
+    // data-cd-no-slide: the choice changes at once, nothing flies and nothing slides in.
+    if (group.closest('[data-cd-no-slide]')) return;
     const a = prev.getBoundingClientRect(), b = next.getBoundingClientRect(), clip = clipOf(group);
     if (!inside(a, clip) || !inside(b, clip)) return;
     // The marker copies the new tab's highlight. Its colour fade (phase 1) is stopped first,
     // so the copy is the finished look; the press spring-back keeps running.
     next.style.setProperty('transition', `scale .16s ${EASE}`, 'important');
     const look = lookOf(next), ghost = overlay('i', 'cd-tab-ghost');
+    // Which way it flies: Cabin draws the marker as a line, at the left edge in a sidebar or under a row tab.
+    ghost.dataset.axis = Math.abs(a.top - b.top) < 2 ? 'row' : 'column';
     Object.assign(ghost.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px',
       background: look.bg, boxShadow: look.shadow, borderRadius: look.radius, visibility: 'visible' });
     // The marker is the old highlight now, so the old tab lets go at once instead of fading.

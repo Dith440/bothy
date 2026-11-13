@@ -32,8 +32,8 @@
       9: 'Compact', 12: 'Standard', 13: 'Detailed', 15: 'Full detail (zoom 15)', dach: 'Germany, Austria & Switzerland', 'central-europe': 'Central Europe',
       basemap: 'Base map', open: 'Open', current: 'Open now', remove: 'Remove', keep: 'Keep map',
       confirm: 'Remove {name} from this device? It will need to be added again for offline use.',
-      progress: 'Download progress', cancel: 'Cancel download', unlock: 'Unlock in Settings', retry: 'Try again',
-      auth: 'Unlock Settings to manage downloads and remove maps, then return here.',
+      progress: 'Download progress', cancel: 'Cancel download', unlock: 'Unlock Settings', retry: 'Try again',
+      auth: 'Unlock with the administrator PIN to manage offline maps.',
       unavailable: 'The map library is unavailable. Check that Bothy is running and try again.',
       preparing: 'Preparing {name}…', estimating: 'Checking the size of {name}…',
       downloading: 'Downloading {name}…', cancelling: 'Cancelling the download…',
@@ -52,8 +52,8 @@
       9: 'Kompakt', 12: 'Standard', 13: 'Detailliert', 15: 'Volle Details (Zoom 15)', dach: 'Deutschland, Österreich und Schweiz', 'central-europe': 'Mitteleuropa',
       basemap: 'Basiskarte', open: 'Öffnen', current: 'Geöffnet', remove: 'Entfernen', keep: 'Karte behalten',
       confirm: '{name} von diesem Gerät entfernen? Für die Offline-Nutzung musst du sie erneut hinzufügen.',
-      progress: 'Downloadfortschritt', cancel: 'Download abbrechen', unlock: 'In den Einstellungen entsperren', retry: 'Erneut versuchen',
-      auth: 'Entsperre die Einstellungen, um Karten herunterzuladen oder zu entfernen, und kehre dann hierher zurück.',
+      progress: 'Downloadfortschritt', cancel: 'Download abbrechen', unlock: 'Einstellungen entsperren', retry: 'Erneut versuchen',
+      auth: 'Mit der Administrator-PIN entsperren, um Offline-Karten zu verwalten.',
       unavailable: 'Die Kartenbibliothek ist gerade nicht verfügbar. Prüfe, ob Bothy läuft, und versuche es erneut.',
       preparing: '{name} wird vorbereitet…', estimating: 'Größe von {name} wird ermittelt…',
       downloading: '{name} wird heruntergeladen…', cancelling: 'Download wird abgebrochen…',
@@ -292,7 +292,7 @@
       done?.(result);
       await refresh();
     } catch (error) {
-      const locked = error.authenticationRequired || error.status === 401 || error.status === 403;
+      const locked = error.authenticationRequired;
       showFeedback(locked ? tr('auth') : error.message.slice(0, 240), locked);
       if (locked) unlock.focus();
       else if (error.status === 409) await refresh();
@@ -355,6 +355,15 @@
       showFeedback(tr('removed'));
       dialog.querySelector('.map-library-close').focus();
     });
+  });
+  unlock.addEventListener('click', async () => {
+    try {
+      await window.BothyProtectedAPI.ensureUnlocked();
+      showFeedback();
+      refresh();
+    } catch (error) {
+      showFeedback(error.message, true);
+    }
   });
   languageChanged();
   window.addEventListener('bothyLanguageChanged', languageChanged);

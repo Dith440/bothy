@@ -19,6 +19,7 @@ import re
 import select
 import signal
 import sqlite3
+import socket
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,62 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
+
+PACK_LOCK = threading.Lock()
+PACK_JOB: dict[str, Any] = {}
+PACK_PLAN: list = []
+
+
+def run_pack_job(group: str, phase: str, plan: list) -> None:
+    global PACK_PLAN
+    try:
+        if phase == "estimating":
+            plan, size = model_manager.estimate_missing(group)
+            with PACK_LOCK:
+                PACK_PLAN = plan
+                PACK_JOB.update(state="estimated", total=len(plan), bytes=size)
+            return
+        for count, (pair, entry) in enumerate(plan, 1):
+            with PACK_LOCK:
+                PACK_JOB["direction"] = " → ".join(pair).upper()
+            model_manager.install_missing(pair, entry)
+            with PACK_LOCK:
+                PACK_JOB["completed"] = count
+        with PACK_LOCK:
+            PACK_JOB["state"] = "complete"
+    except (Exception, SystemExit) as exc:
+        log(f"Language pack {phase} failed: {exc}")
+        with PACK_LOCK:
+            PACK_JOB.update(state="error", error=str(exc))
+
+
+def pack_action(action: str, payload: dict) -> dict:
+    with PACK_LOCK:
+        if action == "status":
+            return {"ok": True, "job": dict(PACK_JOB)}
+        if PACK_JOB.get("state") in {"estimating", "downloading"}:
+            raise RequestError(HTTPStatus.CONFLICT, "A language pack operation is already running.")
+        if action == "estimate":
+            group = payload.get("group")
+            if group not in ("core", "all"):
+                raise RequestError(HTTPStatus.BAD_REQUEST, "Unknown language pack group.")
+            PACK_JOB.clear()
+            PACK_JOB.update(id=uuid.uuid4().hex, group=group, state="estimating", completed=0)
+            plan = []
+        elif action == "download":
+            if PACK_JOB.get("state") != "estimated" or payload.get("id") != PACK_JOB.get("id") or not PACK_PLAN:
+                raise RequestError(HTTPStatus.CONFLICT, "Check the download size first.")
+            group = PACK_JOB["group"]
+            plan = PACK_PLAN
+            PACK_JOB.update(state="downloading", completed=0)
+        else:
+            raise RequestError(HTTPStatus.NOT_FOUND, "Unknown language pack action.")
+        threading.Thread(target=run_pack_job, args=(group, PACK_JOB["state"], plan), daemon=True).start()
+        return {"ok": True, "job": dict(PACK_JOB)}
+
+
+
+import model_manager
 
 VERSION = "2.1.0-release4b"
 GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
@@ -447,6 +504,7 @@ class WorkerManager:
         self.route_file: Path | None = None
         self.last_used = 0.0
         self.ready: dict[str, Any] = {}
+        self.pending = b""  # what the worker has written and _read_line has not handed out yet
         self.runtime_dir = Path(CONFIG["cache_db"]).parent / "runtime"
         self.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.stop_event = threading.Event()
@@ -470,22 +528,26 @@ class WorkerManager:
         if not self.process or not self.process.stdout:
             raise WorkerError("Translation worker is not running")
         deadline = time.monotonic() + max(0.1, timeout)
-        while True:
+        # The worker's lines are read straight from its pipe into our own buffer. (Reading through the buffered text
+        # stream and waiting with select() loses lines: several lines arrive in one read, the stream keeps the rest,
+        # and select() then waits for output that is already here, until the request times out.)
+        fd = self.process.stdout.fileno()
+        while b"\n" not in self.pending:
             if cancellable and CANCEL_EVENT.is_set():
                 raise TranslationCancelled("Translation cancelled")
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Translation worker timed out")
-            wait_for = min(0.25, remaining) if cancellable else remaining
-            ready, _, _ = select.select([self.process.stdout], [], [], wait_for)
-            if ready:
-                break
-            if not cancellable:
-                raise TimeoutError("Translation worker timed out")
-        line = self.process.stdout.readline()
-        if not line:
-            code = self.process.poll()
-            raise WorkerError(f"Translation worker stopped unexpectedly (exit {code})")
+            ready, _, _ = select.select([fd], [], [], min(0.25, remaining))
+            if not ready:
+                continue
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                code = self.process.poll()
+                raise WorkerError(f"Translation worker stopped unexpectedly (exit {code})")
+            self.pending += chunk
+        raw, self.pending = self.pending.split(b"\n", 1)
+        line = raw.decode("utf-8", "replace")
         try:
             data = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -527,6 +589,7 @@ class WorkerManager:
                 bufsize=1,
                 close_fds=True,
             )
+            self.pending = b""
             self.route_file = route_file
             self.route_id = wanted
             self.route_label = label
@@ -569,8 +632,8 @@ class WorkerManager:
                         return event
                     elif kind == "error":
                         raise WorkerError(str(event.get("error") or "Translation failed"))
-            except TranslationCancelled:
-                self._stop_locked()
+            except (TranslationCancelled, TimeoutError):
+                self._stop_locked()  # a worker that was cut off mid-request starts afresh next time
                 raise
 
     def request_cancel(self) -> bool:
@@ -585,6 +648,7 @@ class WorkerManager:
     def _stop_locked(self) -> None:
         process = self.process
         self.process = None
+        self.pending = b""
         self.route_id = ""
         self.route_label = ""
         self.ready = {}
@@ -893,6 +957,11 @@ class Handler(BaseHTTPRequestHandler):
                     "message": "Translation cancellation requested" if active else "No translation is running",
                 })
                 return
+            if parsed.path.startswith("/api/packs/"):
+                if not self.gateway_ok():
+                    raise RequestError(HTTPStatus.FORBIDDEN, "authenticated gateway required")
+                self.send_json(HTTPStatus.OK, pack_action(parsed.path.rsplit("/", 1)[-1], payload))
+                return
             if parsed.path == "/api/worker/stop":
                 if not self.gateway_ok():
                     raise RequestError(HTTPStatus.FORBIDDEN, "authenticated gateway required")
@@ -917,6 +986,22 @@ class Handler(BaseHTTPRequestHandler):
         if not TRANSLATE_LOCK.acquire(blocking=False):
             raise RequestError(HTTPStatus.CONFLICT, "Translator is busy; try again in a moment")
         BUSY.set()
+        # If the page goes away (reload, closed tab), stop translating at once, so the next request isn't told
+        # "busy" for as long as the abandoned one would have run.
+        gone = threading.Event()
+
+        def watch_client() -> None:
+            sock = self.connection
+            while not gone.wait(0.5):
+                try:
+                    readable, _, _ = select.select([sock], [], [], 0)
+                    if readable and sock.recv(1, socket.MSG_PEEK) == b"":
+                        get_worker().request_cancel()
+                        return
+                except (OSError, ValueError):
+                    return
+
+        threading.Thread(target=watch_client, name="translator-client-watch", daemon=True).start()
         try:
             if not stream:
                 started = time.monotonic()
@@ -965,6 +1050,7 @@ class Handler(BaseHTTPRequestHandler):
                 log(f"Streaming translation failed: {type(exc).__name__}: {exc}")
                 send_event({"event": "error", "status": 500, "error": str(exc), "type": type(exc).__name__})
         finally:
+            gone.set()
             BUSY.clear()
             CANCEL_EVENT.clear()
             TRANSLATE_LOCK.release()
