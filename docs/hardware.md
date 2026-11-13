@@ -18,7 +18,9 @@ values below in `/etc/bothy/bothy.conf`, then restart the service named next to 
 | `auto`          | The McuZone RP15 if it answers, then a Linux battery. While it finds neither, it keeps looking every 30 seconds. |
 | `mcuzone-rp15`  | McuZone RP15 21700 UPS on I²C bus 1. Its settings, such as the battery model, are in `/etc/bothy-ups-monitor.json`. |
 | `linux-battery` | Any battery Linux reports in `/sys/class/power_supply`: laptops, and UPS boards with a kernel driver. |
-| `none`          | No battery. The top bar shows it as unavailable. |
+| `none`          | No battery. The top bar leaves the battery button out. |
+
+With `auto`, the button also stays out while no battery is found, and comes back once one is.
 
 Every driver writes the same `/run/bothy-ups-monitor/status.json`, which is all the top bar and
 the other services read. A new battery type only needs a new driver in
@@ -63,7 +65,8 @@ set the number by hand.
 
 `BOTHY_APPS_OFF` lists the apps that are switched off, separated by spaces. An app that is off is
 hidden from the top bar, the Apps menu and Home, its page says that it is off, and its background
-services are stopped and don't start at boot. Nothing is deleted.
+services are stopped and don't start at boot. Nothing is deleted. Switch them in Settings → Services
+→ Apps (with the Settings PIN), or on the command line:
 
 ```bash
 bothy apps                          # what is on and off, and the services each app runs

@@ -4153,7 +4153,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=46035f410b" data-cd-topbar-first-frame="v1"></script>
 </head>
 <body class="bothy-final" data-page="ask" data-cd-ui-release="9a">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">

@@ -38,6 +38,7 @@ from typing import Any, Iterator
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_update  # noqa: E402  (Settings > Updates)
+import bothy_apps  # noqa: E402  (Settings > Services > Apps; the same as `bothy apps`)
 
 VERSION = "2.5.0"
 USER_NAME = bothy_conf.USER
@@ -205,6 +206,31 @@ def manage_service(key: str, enable: bool) -> dict[str, Any]:
         "active": actual,
         "message": f"{key} {'started' if enable else 'stopped'} and verified ({actual}).",
     }
+
+
+def set_app(app: str, enable: bool) -> dict[str, Any]:
+    """Switch one app on or off, exactly as `sudo bothy apps on|off APP` does."""
+    if app not in bothy_apps.APPS:
+        raise ActionError("Unknown app")
+    current = set(bothy_apps.off())
+    wanted = current - {app} if enable else current | {app}
+    bothy_apps.save(wanted)
+    bothy_apps.write_page_data(wanted)
+    enabled_units = set()
+    try:
+        for line in open("/opt/bothy/current/install/units.txt", encoding="utf-8"):
+            parts = line.split("#", 1)[0].split()
+            if parts:
+                enabled_units.add(parts[0])
+    except OSError:
+        pass
+    rows = bothy_apps.apply(wanted, enabled_units)
+    failed = [f"{unit}: {message or action}" for unit, action, ok, message in rows if not ok]
+    name = bothy_apps.APPS[app][0]
+    if failed:
+        raise ActionError(f"{name}: some services didn't follow", {"failed": failed, "off": sorted(wanted)})
+    return {"ok": True, "app": app, "enabled": enable, "off": [a for a in bothy_apps.APPS if a in wanted],
+            "message": f"{name} switched {'on' if enable else 'off'}."}
 
 
 def _radio_kind(value: Any) -> str | None:
@@ -1876,6 +1902,8 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
         return self_test()
     if command == "service":
         return manage_service(str(args.get("service", "")), bool(args.get("enable")))
+    if command == "apps":
+        return set_app(str(args.get("app", "")), bool(args.get("enable")))
     if command == "radio-status":
         return radio_status()
     if command == "radio":

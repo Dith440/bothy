@@ -11,6 +11,7 @@
   const PANEL_ID = 'cd-ups-v3-panel';
   const RING_CIRCUMFERENCE = 175.93;
   const CACHE_KEY = 'bothy.ups.v3.lastStatus.3.3';
+  const NONE_KEY = 'bothy.ups.none';  // '1' while the device has no battery (read by topbar-first-frame-v1.js)
 
   if (window.__bothyUpsHeaderV3 === VERSION) return;
   window.__bothyUpsHeaderV3 = VERSION;
@@ -424,7 +425,11 @@
     const timeout = setTimeout(() => controller.abort(), 2500);
     try {
       const response = await fetch(`${ENDPOINT}?t=${Date.now()}`, { cache:'no-store', mode:'cors', credentials:'omit', signal:controller.signal, headers:{Accept:'application/json'} });
-      if (!response.ok) return null;
+      if (!response.ok) {
+        // No battery on this device: say so, so the top bar can leave the button out.
+        const body = await response.json().catch(() => null);
+        return body && body.driver === 'none' ? { noBattery: true } : null;
+      }
       return normalize(await response.json());
     } catch (_) {
       return null;
@@ -433,8 +438,25 @@
     }
   }
 
+  // A device without a battery shows no battery button. It comes back by itself when a battery
+  // turns up (BOTHY_POWER=auto keeps looking).
+  function setNoBattery(none) {
+    try { if (none) localStorage.setItem(NONE_KEY, '1'); else localStorage.removeItem(NONE_KEY); } catch (_) {}
+    const slot = button && button.closest('[data-cd-ups-v3-slot]');
+    const target = slot || button;
+    if (!target) return;
+    if (none) target.style.setProperty('display', 'none', 'important');
+    else target.style.removeProperty('display');
+    if (none && panel && panel.dataset.open === '1') panel.dataset.open = '0';
+  }
+
   async function poll() {
     const status = await fetchStatus();
+    if (status && status.noBattery) {
+      setNoBattery(true);
+      return;
+    }
+    setNoBattery(false);
     if (status) {
       cacheStatus(status);
       render(status);

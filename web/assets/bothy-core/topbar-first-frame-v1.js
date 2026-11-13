@@ -94,6 +94,14 @@
   function syncBattery(header) {
     var button = header.querySelector('#cd-ups-v3-button');
     if (!button || !button.querySelector('.ups-v3-voltage')) return false;
+    // A device without a battery: widget.js leaves the button out; do the same before the first frame.
+    var none = null;
+    try { none = localStorage.getItem('bothy.ups.none'); } catch (_) {}
+    if (none === '1') {
+      var slot = button.closest('[data-cd-ups-v3-slot]') || button;
+      slot.style.setProperty('display', 'none', 'important');
+      return true;
+    }
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(UPS_KEY) || 'null'); } catch (_) { raw = null; }
     if (!raw) return true;

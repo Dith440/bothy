@@ -288,7 +288,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=fa577993c9" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=f5a0cda915" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=2a9451bde8" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=46035f410b" data-cd-topbar-first-frame="v1"></script>
 <style>
   html#case-root#case-root#case-root body #connectivityManager [data-connectivity-panel] {
     gap: 14px;
@@ -425,7 +425,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 
 <section class="settings-pane-v3" data-settings-category="services" aria-hidden="true">
 <header class="settings-pane-heading-v3"><div><h2>Services</h2><p>Start or stop all current Bothy modules.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
-<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Services</p><h2>Current service catalog</h2></div><span class="settings-pill">verified systemd</span></div><p class="settings-muted">Critical control services are visible but cannot be stopped from this page.</p><div class="service-list" id="serviceList"><p class="settings-muted">Loading services…</p></div></section></div>
+<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card" id="appsCard"><div class="settings-head"><div><p class="cf-kicker" data-polish-ui-en="Apps" data-polish-ui-de="Apps">Apps</p><h2 data-polish-ui-en="Apps on this device" data-polish-ui-de="Apps auf diesem Gerät">Apps on this device</h2></div></div><p class="settings-muted" data-polish-ui-en="An app that is switched off disappears from the top bar, the Apps menu and Home, and its services stop. Nothing is deleted." data-polish-ui-de="Eine ausgeschaltete App verschwindet aus der Leiste oben, dem Apps-Menü und der Startseite, und ihre Dienste halten an. Es wird nichts gelöscht.">An app that is switched off disappears from the top bar, the Apps menu and Home, and its services stop. Nothing is deleted.</p><div class="service-list" id="appList"><p class="settings-muted">Loading apps…</p></div></section><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Services</p><h2>Current service catalog</h2></div><span class="settings-pill">verified systemd</span></div><p class="settings-muted">Critical control services are visible but cannot be stopped from this page.</p><div class="service-list" id="serviceList"><p class="settings-muted">Loading services…</p></div></section></div>
 </section>
 
 <section class="settings-pane-v3" data-settings-category="display" aria-hidden="true">
@@ -757,7 +757,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
-<script src="/settings/assets/settings.js?v=6e3ef67880" defer></script>
+<script src="/settings/assets/settings.js?v=29c6f0ea6b" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=f5c2104209" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=8deb2e8f8e" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=13b26e1fcd" data-bothy-audio-output-v1="script" defer></script>
@@ -784,7 +784,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=53d06d5c70" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=11ecfbb882" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=0fa93c52ca" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=41ebaaf7f2" defer></script>
 <script src="/assets/cabin/appearance-v1.js?v=db689def89" defer data-cab-appearance="v1"></script>
 </body>

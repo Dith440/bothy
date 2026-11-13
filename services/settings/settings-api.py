@@ -46,6 +46,7 @@ import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_apps  # noqa: E402  (apps that can be switched off)
 
 import bothy_update
 
@@ -538,7 +539,16 @@ def status_payload() -> dict[str, Any]:
         "power": power,
         "backups": backups,
         "last_action": read_state().get("last_action"),
+        "apps": apps_status(),
     }
+
+
+def apps_status() -> dict[str, Any]:
+    """The apps that can be switched off, for Settings > Services (the same list as `bothy apps`)."""
+    off = set(bothy_apps.off())
+    return {"off": [a for a in bothy_apps.APPS if a in off],
+            "list": [{"id": app, "en": en, "de": de, "services": len(units), "on": app not in off}
+                     for app, (en, de, units) in bothy_apps.APPS.items()]}
 
 
 class HelperError(RuntimeError):
@@ -1376,6 +1386,14 @@ class Handler(BaseHTTPRequestHandler):
             blocked = bool(request.get("blocked"))
             result = helper_call("radio", {"radio": radio, "blocked": blocked}, timeout=30)
             return self.success(action, "active", result.get("message", f"{radio} updated."), result), 200
+
+        if action == "app":
+            app = str(request.get("app", ""))
+            if app not in bothy_apps.APPS:
+                raise ValueError("Unknown app")
+            enable = bool(request.get("enable"))
+            result = helper_call("apps", {"app": app, "enable": enable}, timeout=180)
+            return self.success(action, "active", result.get("message", "App updated."), result), 200
 
         if action == "service":
             key = str(request.get("service", ""))

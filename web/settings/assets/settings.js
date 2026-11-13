@@ -278,6 +278,27 @@
     }).join('');
   }
 
+  // Settings > Services > Apps: the same switch as `sudo bothy apps on|off APP`.
+  function renderApps(apps) {
+    const container = $('appList');
+    if (!container) return;
+    const de = document.documentElement.lang.startsWith('de');
+    if (!apps || !Array.isArray(apps.list)) {
+      container.innerHTML = `<p class="settings-muted">${de ? 'Diese Version meldet keine Apps.' : 'This version reports no apps.'}</p>`;
+      return;
+    }
+    container.innerHTML = apps.list.map(app => {
+      const name = escapeHtml(de ? app.de : app.en);
+      const note = app.services ? (de ? `${app.services} ${app.services === 1 ? 'Dienst' : 'Dienste'}` : `${app.services} ${app.services === 1 ? 'service' : 'services'}`)
+        : (de ? 'nur ausgeblendet' : 'only hidden');
+      const state = app.on ? (de ? 'an' : 'on') : (de ? 'aus' : 'off');
+      const label = app.on ? (de ? 'Ausschalten' : 'Switch off') : (de ? 'Einschalten' : 'Switch on');
+      return `<div class="service-item ${app.on ? 'service-active' : 'service-inactive'}" data-app-row="${escapeHtml(app.id)}"><div class="service-copy"><strong>${name}</strong><small>${escapeHtml(note)}</small></div>`
+        + `<span class="settings-pill ${app.on ? 'ok' : 'muted'}">${state}</span>`
+        + `<button class="cf-btn" data-cd-icon="power" data-app-toggle="${escapeHtml(app.id)}" data-enable="${app.on ? '0' : '1'}">${label}</button></div>`;
+    }).join('');
+  }
+
   function setCapability(kind, capability) {
     const available = Boolean(capability?.available);
     const wrapper = $(`${kind}Capability`);
@@ -620,6 +641,7 @@
 
     renderKiosk(status.kiosk);
     renderServices(status.service_catalog || Object.values(status.services || {}));
+    renderApps(status.apps);
     renderBackups(status.backups || {});
     setText('controlPlaneState', 'protected');
   }
@@ -648,6 +670,7 @@
   function actionBusyLabel(action, payload) {
     if (action === 'profile') return `Applying ${payload.mode || ''}…`;
     if (action === 'service') return payload.enable ? 'Starting…' : 'Stopping…';
+    if (action === 'app') return document.documentElement.lang.startsWith('de') ? (payload.enable ? 'Schalte ein…' : 'Schalte aus…') : (payload.enable ? 'Switching on…' : 'Switching off…');
     if (action === 'radio') return 'Switching…';
     if (action === 'kiosk') return 'Saving…';
     if (action === 'backup') return 'Backing up…';
@@ -917,6 +940,11 @@
     $('clearLog')?.addEventListener('click', () => { if (logEl) logEl.textContent = 'Ready.'; toast('Log cleared.', 'active'); });
 
     document.addEventListener('click', event => {
+      const appButton = event.target.closest('[data-app-toggle]');
+      if (appButton) {
+        act('app', {app:appButton.dataset.appToggle, enable:appButton.dataset.enable === '1'}, appButton);
+        return;
+      }
       const serviceButton = event.target.closest('[data-service]');
       if (serviceButton) {
         act('service', {service:serviceButton.dataset.service, enable:serviceButton.dataset.enable === '1'}, serviceButton);

@@ -546,10 +546,12 @@ class Handler(BaseHTTPRequestHandler):
     def payload(self) -> tuple[int, dict[str, object]]:
         source: Path = self.server.source  # type: ignore[attr-defined]
         estimator: RuntimeEstimator = self.server.estimator  # type: ignore[attr-defined]
+        driver = None
         try:
             raw = json.loads(source.read_text(encoding="utf-8"))
             if not isinstance(raw, Mapping):
                 raise ValueError("monitor JSON is not an object")
+            driver = raw.get("driver") if isinstance(raw.get("driver"), str) else None
             battery = raw.get("battery") if isinstance(raw.get("battery"), Mapping) else {}
             voltage = finite(battery.get("voltage_v", battery.get("voltage")))
             percent = finite(battery.get("estimated_percent", battery.get("percent")))
@@ -587,6 +589,9 @@ class Handler(BaseHTTPRequestHandler):
                 "version": VERSION,
                 "error": "UPS status unavailable",
                 "detail": str(exc)[:160],
+                # "none": this device has no battery (BOTHY_POWER=none, or auto found none), so the
+                # top bar leaves the battery button out instead of showing it as unavailable.
+                "driver": driver,
             }
 
     def do_OPTIONS(self) -> None:
