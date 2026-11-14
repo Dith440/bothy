@@ -5,8 +5,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=@BOTHY_USER@
-Group=@BOTHY_USER@
+User=bothy
+Group=bothy
 WorkingDirectory=@BOTHY_CONTENT@/kiwix
 ExecStart=/usr/local/bin/bothy-kiwix-serve
 Restart=on-failure

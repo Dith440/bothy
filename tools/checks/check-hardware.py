@@ -276,7 +276,7 @@ print("PASS apps: the pages and bothy apps know the same apps")
 # Device profiles (profiles/, bothy profile, install.sh --profile).
 import bothy_profiles  # noqa: E402
 names = [n for n, _ in bothy_profiles.available(str(REPO))]
-assert {"survival-deck", "pi-hdmi"} <= set(names), names
+assert {"bothy-deck", "pi-hdmi"} <= set(names), names
 for n in names:
     p = bothy_profiles.read(str(REPO), n)
     assert p["about"], f"{n}.conf needs a first comment line saying what it is for"
@@ -294,7 +294,7 @@ with tempfile.TemporaryDirectory() as tmp:
         fh.write("BOTHY_CONTENT=/data\nBOTHY_POWER=auto\nBOTHY_APPS_OFF=ask translate\n")
     with open(os.path.join(tmp, "boot/firmware/config.txt"), "w") as fh:
         fh.write("[all]\ndtparam=audio=on\n")
-    report = bothy_profiles.apply(str(REPO), "survival-deck", tmp)
+    report = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
     conf = open(os.path.join(tmp, "etc/bothy/bothy.conf")).read()
     assert "BOTHY_POWER=mcuzone-rp15\n" in conf and "BOTHY_DISPLAY_SCALE=0.8\n" in conf and "BOTHY_APPS_OFF=\n" in conf, conf
     assert conf.startswith("BOTHY_CONTENT=/data\n") and conf.count("BOTHY_POWER=") == 1
@@ -302,9 +302,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "dtparam=i2c_arm=on" in boot and "dtoverlay=iqs550" not in boot, boot  # no overlay file: not added
     assert report["reboot"] and report["boot_skipped"] and len(report["backups"]) == 2
     open(os.path.join(tmp, "boot/firmware/overlays/iqs550.dtbo"), "w").close()
-    again = bothy_profiles.apply(str(REPO), "survival-deck", tmp)
+    again = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
     boot = open(os.path.join(tmp, "boot/firmware/config.txt")).read()
     assert again["boot_added"] == ["dtoverlay=iqs550,reset=17"] and boot.count("dtparam=i2c_arm=on") == 1, boot
-    third = bothy_profiles.apply(str(REPO), "survival-deck", tmp)
+    third = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
     assert not third["boot_added"] and not third["reboot"] and not third["backups"], third
 print("PASS profiles: both read, apply writes settings and boot lines once, skips a missing overlay, refuses bad names")

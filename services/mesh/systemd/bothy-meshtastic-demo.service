@@ -6,8 +6,9 @@ After=network.target
 
 [Service]
 Type=simple
-User=@BOTHY_USER@
-Group=@BOTHY_USER@
+User=bothy
+Group=bothy
+SupplementaryGroups=dialout
 WorkingDirectory=/opt/bothy-meshtastic-demo
 EnvironmentFile=-/etc/default/bothy-meshtastic-demo
 EnvironmentFile=/etc/bothy-api-gateway/mesh-bridge.env

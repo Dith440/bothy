@@ -28,6 +28,7 @@ import pwd
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -36,13 +37,20 @@ sys.path.insert(0, os.path.join(REPO, "services/common"))
 import bothy_cli  # noqa: E402
 
 PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
-SYSTEM_USERS = ("bothy-settings", "bothy-vault")
+# bothy runs the services that read outside data (ZIM files, map downloads, the mesh radio, Ask AI), so a
+# fault in one of them can't reach the desktop user's home folder, keys or browser profile.
+SERVICE_USER = "bothy"
+SYSTEM_USERS = ("bothy-settings", "bothy-vault", SERVICE_USER)
+# Content folders those services write to (Library downloads ZIMs, Maps downloads maps) and the desktop user
+# fills too: the folder's group is bothy, setgid, and group-writable, so either side can add and remove files.
+SHARED_CONTENT = ("kiwix", "maps/pmtiles")
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
                    ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"), ("library", "library"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
-DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth")
+DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth",
+                  SERVICE_USER)  # so the desktop user can manage the files the bothy services write
 CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos",
                 "media/recordings", "gaming/roms", "gaming/bios", "library", "knowledge/pdfs", "knowledge/images",
                 "knowledge/media", "knowledge/packs", "backups", "bothy-transfer", "bothy-imports")
@@ -201,6 +209,10 @@ class Installer:
             self.home = f"/home/{self.user}"
         self.values = {"BOTHY_CONTENT": self.content, "BOTHY_USER": self.user, "BOTHY_HOME": self.home}
         print(f"  desktop user {self.user} ({self.home}), content in {self.content}")
+        if (self.content + "/").startswith(self.home.rstrip("/") + "/"):
+            self.notes.append(f"The content folder is inside {self.home}: Library, Maps and Ask AI run as the "
+                              f"{SERVICE_USER} user and can only read it if {self.home} lets others through "
+                              f"(chmod o+x {self.home}). /data or a drive of its own avoids this.")
 
     def choose_pin(self):
         """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
@@ -487,8 +499,28 @@ class Installer:
             os.makedirs(target, exist_ok=True)
             os.chmod(target, int(mode, 8))
             self.chown(target, self.fill_owner(owner))
+            if int(mode, 8) & 0o2000:  # setgid: files inside share the folder's group (also after it changed)
+                self.regroup(target, self.fill_owner(owner).partition(":")[2], 0)
             count += 1
         print(f"  {count} folders")
+
+    def regroup(self, top, group, add_mode):
+        """Give everything below top the group (owners stay) and add_mode's group bits; folders get setgid."""
+        if self.test:
+            return
+        gid = grp.getgrnam(group).gr_gid
+        for folder, dirs, files in os.walk(top):
+            for name in [*dirs, *files]:
+                p = os.path.join(folder, name)
+                st = os.lstat(p)
+                if stat.S_ISLNK(st.st_mode):
+                    continue
+                if st.st_gid != gid:
+                    os.chown(p, -1, gid)
+                is_dir = stat.S_ISDIR(st.st_mode)
+                mode = stat.S_IMODE(st.st_mode) | (add_mode | (0o2010 if add_mode else 0) if is_dir else add_mode)
+                if mode != stat.S_IMODE(st.st_mode):
+                    os.chmod(p, mode)
 
     def content_dirs(self):
         for sub in CONTENT_DIRS:
@@ -498,7 +530,13 @@ class Installer:
             parts = sub.split("/")
             for depth in range(1, len(parts) + 1):
                 self.chown(self.path(os.path.join(self.content, *parts[:depth])), f"{self.user}:{self.user}")
-        print(f"  {len(CONTENT_DIRS)} folders under {self.content}")
+        for sub in SHARED_CONTENT:
+            p = self.path(os.path.join(self.content, sub))
+            self.chown(p, f"{self.user}:{SERVICE_USER}")
+            os.chmod(p, 0o2775)
+            self.regroup(p, SERVICE_USER, 0o060)  # files: group read/write; folders also get x and setgid
+        print(f"  {len(CONTENT_DIRS)} folders under {self.content}"
+              f" ({', '.join(SHARED_CONTENT)} shared with the {SERVICE_USER} service user)")
 
     def venvs(self):
         if self.args.no_packages or self.test:

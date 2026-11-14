@@ -202,6 +202,7 @@ class Doctor:
             zims = [f for root, _, fs in os.walk(os.path.join(content, "kiwix")) for f in fs if f.endswith(".zim")]
             self.report(OK if zims else WARN, f"{len(zims)} ZIM files" + ("" if zims else
                         f"; the Library (Wikipedia and other ZIM files) stays empty until you add some: bothy content zim search wikipedia"))
+            self.shared_content(content)
         else:
             self.report(FAIL, f"content folder {content} doesn't exist")
         self.section("Services")
@@ -267,6 +268,38 @@ class Doctor:
         if "ask" not in apps_off and not shutil.which("ollama"):
             self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
         return self.summary()
+
+    def shared_content(self, content):
+        """Library, Maps and Kiwix run as the bothy user: they must be able to read (and the first two write) these."""
+        import grp
+        try:
+            gid = grp.getgrnam("bothy").gr_gid
+        except KeyError:
+            self.report(FAIL, "the bothy service user is missing, so Library, Maps, Ask AI and Mesh can't start. "
+                              "Run the installer again.")
+            return
+        for sub, app in (("kiwix", "Library"), ("maps/pmtiles", "Maps")):
+            folder = os.path.join(content, sub)
+            try:
+                st = os.stat(folder)
+            except OSError:
+                continue
+            if st.st_gid != gid or not st.st_mode & 0o070 == 0o070:
+                self.report(WARN, f"{folder} isn't shared with the bothy service user, so {app} can't add files. "
+                                  f"Fix: sudo chgrp -R bothy {folder} && sudo chmod -R g+rwX,g+s {folder}")
+                continue
+            hidden = []
+            for root, _, files in os.walk(folder):
+                for name in files:
+                    try:
+                        f = os.stat(os.path.join(root, name))
+                    except OSError:
+                        continue
+                    if not (f.st_mode & 0o004 or (f.st_gid == gid and f.st_mode & 0o040)):
+                        hidden.append(name)
+            if hidden:
+                self.report(WARN, f"{len(hidden)} file(s) in {folder} can't be read by the bothy service user "
+                                  f"(e.g. {hidden[0]}). Fix: sudo chgrp -R bothy {folder} && sudo chmod -R g+rX {folder}")
 
     def check_files(self, rel):
         missing, foreign = 0, 0

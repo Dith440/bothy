@@ -7,8 +7,8 @@ Wants=ollama.service bothy-kiwix.service
 
 [Service]
 Type=simple
-User=@BOTHY_USER@
-Group=@BOTHY_USER@
+User=bothy
+Group=bothy
 WorkingDirectory=/usr/local/lib/bothy-ask
 Environment=ASK_MODEL=tinyllama
 Environment=ASK_ALLOWED_MODELS=tinyllama,qwen2.5:1.5b,smollm2:1.7b

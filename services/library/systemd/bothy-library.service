@@ -3,8 +3,8 @@ Description=Bothy Library download manager
 After=network.target
 
 [Service]
-User=@BOTHY_USER@
-Group=@BOTHY_USER@
+User=bothy
+Group=bothy
 EnvironmentFile=/etc/bothy-api-gateway/library.env
 Environment=PYTHONPATH=/usr/local/lib/bothy
 StateDirectory=bothy-library
@@ -15,7 +15,7 @@ Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
 PrivateTmp=true
-UMask=0077
+UMask=0002
 
 [Install]
 WantedBy=multi-user.target

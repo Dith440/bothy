@@ -12,8 +12,8 @@ KEY=value lines are written into /etc/bothy/bothy.conf (only the BOTHY_ settings
 dtoverlay line only when its overlay file is installed. Both files are backed up first. Nothing else
 in them changes, so a profile can be applied again, or another one applied later.
 
-    install.sh --profile survival-deck          on install
-    sudo bothy profile survival-deck            later (bothy profile lists them)
+    install.sh --profile bothy-deck          on install
+    sudo bothy profile bothy-deck            later (bothy profile lists them)
 """
 import os
 import re

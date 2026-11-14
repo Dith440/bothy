@@ -53,7 +53,7 @@ html[data-cab-theme] {
   --cab-muted: var(--cab-muted0);
   --cab-edge: var(--cab-edge0);
   --cab-font: "Figtree", "Bothy UI", "Roboto", "Noto Sans", system-ui, sans-serif;
-  --cab-mono: "Cyberdeck Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --cab-mono: "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
 }
 /* Stronger text and edges: muted text and lines move towards the text colour. */
 html[data-cab-theme][data-cab-contrast="strong"] {

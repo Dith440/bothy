@@ -89,7 +89,7 @@ boot configuration needs (such as I²C for a UPS board). `profiles/README.md` li
 
 ```bash
 bothy profile                       # the profiles in this release
-sudo bothy profile survival-deck    # apply one; restart the device afterwards
+sudo bothy profile bothy-deck    # apply one; restart the device afterwards
 sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
 ```
 

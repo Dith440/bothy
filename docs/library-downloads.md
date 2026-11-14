@@ -33,7 +33,7 @@ Implementation:
 - Official catalogue: `https://opds.library.kiwix.org/catalog/v2/entries`.
 - Download metadata: official `download.kiwix.org` / `lb.download.kiwix.org` ZIM
   Metalinks over HTTPS. Transfers use Kiwix's selected download mirror.
-- Service: `bothy-library.service`, loopback port 8108, desktop user, 160 MB limit.
+- Service: `bothy-library.service`, loopback port 8108, the `bothy` service user, 160 MB limit. ZIM files go into the shared `kiwix/` folder (group `bothy`).
 - Public read-only endpoints: `/api/library/catalogue`, `/api/library/downloads`.
 - Protected gateway routes: `/library/download`, `/library/pause`,
   `/library/resume`, `/library/discard`, `/library/remove` via `BothyProtectedAPI`.

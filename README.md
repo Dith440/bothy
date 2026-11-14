@@ -99,10 +99,23 @@ Everything specific to one deck lives in `/etc/bothy/bothy.conf`, as plain `KEY=
 
 Python code reads them through `bothy_conf` and shell scripts through `bothy-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@BOTHY_…@` placeholders that `install/render.py` fills in at install time.
 
+### Accounts
+
+The installer adds system accounts for the services, so a fault in one can't reach the rest:
+
+| Account | Runs |
+|---|---|
+| `bothy` | Library (Kiwix and its downloads), Maps, Ask AI and the mesh radio bridge: the services that read outside data. They can't open the desktop user's home folder. |
+| `bothy-settings` | The Settings page and the gateway in front of the other services. |
+| `bothy-vault` | The Vault. |
+| the desktop user | Its own session's services (Terminal, trackpad, web browser, sound) and the ones that work on its files and USB drives (File exchange, Games, the knowledge editor and media downloads). |
+
+`kiwix/` and `maps/pmtiles/` in the content folder are shared: their group is `bothy` (setgid, group-writable) and the desktop user is in that group, so you can add or delete files there and so can the Library and Maps downloads. `bothy doctor` warns when a file there can't be read by `bothy`. Group membership takes effect at the next login.
+
 ## Roadmap
 
 1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
-2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; next are a test run on a spare microSD card, a parity report against the original deck, and a separate service user.
+2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; the separate `bothy` service user is in place; next are a Pi 4 test and a parity report against the original deck.
 3. **Content:** empty states, services that start without content, download helpers.
 4. **Knowledge editor:** guides as files, a built-in editor, pack files with a licence check, and the community collection (done; the collection goes public with the release).
 5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.

@@ -49,7 +49,7 @@ def kiwix_search(query, lang, max_chars):
 def ask_ollama(model, question, context, lang):
     if lang == "de":
         system = (
-            "Du bist ein offline Assistent für eine Survival-Bothy-Bibliothek. "
+            "Du bist der Offline-Assistent der Bothy-Bibliothek, eines Offline-Feldcomputers. "
             "Antworte auf Deutsch. Nutze nur den bereitgestellten Kiwix-Kontext. "
             "Wenn die Antwort nicht im Kontext steht, sage klar, dass du es in den lokalen Quellen nicht gefunden hast. "
             "Bei Medizin: keine Diagnose stellen; empfehle Erste Hilfe, professionelle Hilfe und die Originalquelle zu prüfen."

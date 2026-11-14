@@ -93,6 +93,20 @@ with tempfile.TemporaryDirectory() as root:
             fail(f"secret readable by everyone: /{secret}")
     print("secrets: checked")
 
+    # The services that read outside data run as the bothy service user, never as the desktop user (or root); the
+    # ones that need the desktop session or its USB drives stay with the desktop user.
+    service_user = {"bothy-ask", "bothy-kiwix", "bothy-maps", "bothy-library", "bothy-meshtastic-demo"}
+    desktop_user = {"bothy-terminal", "bothy-trackpad-settings", "bothy-transfer", "bothy-gaming",
+                    "bothy-native-webbrowser", "bothy-knowledge-editor", "bothy-knowledge-media"}
+    for unit in sorted(service_user | desktop_user):
+        p = resolve(root, os.path.join(root, "etc/systemd/system", unit + ".service"))
+        text = open(p).read() if os.path.isfile(p) else ""
+        user = (re.search(r"^User=(\S+)", text, re.M) or [None, None])[1]
+        want = "bothy" if unit in service_user else "user"
+        if user != want:
+            fail(f"{unit} runs as {user}, not {want}")
+    print(f"service user: {len(service_user)} services run as bothy, {len(desktop_user)} as the desktop user")
+
     second = install(root)
     m = re.search(r"(\d+) new links, \d+ unchanged, (\d+) settings files created", second)
     if not m or m.groups() != ("0", "0") or "created: nothing, all present" not in second:

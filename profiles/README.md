@@ -5,7 +5,7 @@ scale, which apps start switched off, and the lines the Raspberry Pi's boot conf
 
 ```bash
 bothy profile                        # list the profiles
-sudo bothy profile survival-deck     # apply one (backs up the files it changes)
+sudo bothy profile bothy-deck     # apply one (backs up the files it changes)
 sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
 ```
 
@@ -16,7 +16,7 @@ only when its overlay file is installed. The first comment line describes the pr
 
 | Profile         | For |
 | --------------- | --- |
-| `survival-deck` | The original deck: Pi 5, McuZone RP15 UPS, USB Meshtastic radio, 1024x600 screen, IQS550 trackpad |
+| `bothy-deck` | The original deck: Pi 5, McuZone RP15 UPS, USB Meshtastic radio, 1024x600 screen, IQS550 trackpad |
 | `pi-hdmi`       | A Pi 4 or 5 on an HDMI screen, keyboard and mouse, no battery |
 
 A new profile for your own build is welcome: one file, plus a row here.
