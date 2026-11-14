@@ -38,6 +38,8 @@ the other services read. A new battery type only needs a new driver in
 | `serial`           | The same, said explicitly. |
 | `serial:/dev/...`  | That serial port. `/dev/serial/by-id/...` names stay the same when you replug. |
 | `tcp:host`         | A radio on the network, such as one with Wi-Fi or Ethernet: `tcp:192.168.1.50` or `tcp:meshtastic.local`. Port 4403 unless you add one: `tcp:192.168.1.50:4403`. |
+| `ble`              | The only Meshtastic radio in Bluetooth range. |
+| `ble:ADDRESS`      | That Bluetooth radio, by its address (`ble:AA:BB:CC:DD:EE:FF`) or the name it shows (`ble:Meshtastic_1a2b`). |
 | `demo`             | The built-in demo radio: no real transmission. |
 | `none`             | No radio. The Mesh page says so. |
 
@@ -46,8 +48,21 @@ Meshtastic radios accept one network client at a time, so close the Meshtastic a
 phone if it holds the connection. Radio settings changes briefly stop the bridge, the same
 as on USB.
 
-`tcp` has been tested against a stand-in radio, not a real one yet. Bluetooth radios aren't
-supported yet.
+### Bluetooth
+
+1. Turn Bluetooth on in the radio's settings (the Meshtastic app, or its screen).
+2. `bothy mesh scan` lists the radios in range with their addresses.
+3. Pair it once, so the device remembers it: `sudo bluetoothctl`, then `pair AA:BB:CC:DD:EE:FF`
+   (type the PIN the radio shows, or 123456 if it has no screen), `trust AA:BB:CC:DD:EE:FF`, `quit`.
+4. Set `BOTHY_MESH=ble:AA:BB:CC:DD:EE:FF` in `/etc/bothy/bothy.conf` and restart
+   `bothy-meshtastic-demo`.
+
+Each connection attempt scans for about ten seconds first, so the Mesh page takes a little longer to
+show the radio than on USB. A radio connected to the bridge stops showing up to phones; disconnect it
+there first if the phone app holds it. `bothy doctor` warns when the device has no Bluetooth adapter or
+Bluetooth is off.
+
+`tcp` and `ble` have been tested against a stand-in radio, not a real one yet.
 
 ## Screen
 

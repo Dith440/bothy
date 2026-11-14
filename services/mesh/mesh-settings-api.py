@@ -112,6 +112,8 @@ def detect_serial() -> str:
     mesh = bothy_hardware.mesh_setting()
     if mesh["kind"] == "tcp":
         return "tcp:" + mesh["label"]
+    if mesh["kind"] == "ble":
+        return "ble:" + (mesh["address"] or "any")
     if mesh["kind"] == "serial" and mesh["path"]:
         return mesh["path"]
     # Prefer explicit env/default config.
@@ -139,6 +141,8 @@ def meshtastic_base_args() -> List[str]:
     args: List[str] = []
     if serial.startswith("tcp:"):
         args += ["--host", serial[4:]]
+    elif serial.startswith("ble:"):
+        args += ["--ble", serial[4:]]
     elif serial != "auto":
         args += ["--port", serial]
     return args

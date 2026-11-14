@@ -7,7 +7,8 @@ result, the UPS monitor uses it to find a battery, and the kiosk uses it for the
 Settings in /etc/bothy/bothy.conf (see docs/hardware.md):
     BOTHY_POWER=auto            auto | mcuzone-rp15 | linux-battery | none
     BOTHY_DISPLAY_SCALE=auto    auto | a number such as 0.8
-    BOTHY_MESH=auto             auto | serial | serial:/dev/... | tcp:host[:port] | demo | none
+    BOTHY_MESH=auto             auto | serial | serial:/dev/... | tcp:host[:port] | ble | ble:ADDRESS-or-NAME
+                                | demo | none
 
     bothy_hardware.py scale     prints the kiosk's screen scale
 """
@@ -176,11 +177,13 @@ def display_scale():
 # ---- Mesh radio ----------------------------------------------------------------------------
 
 MESH_TCP_PORT = 4403  # Meshtastic's own TCP port
+_BLE_ADDRESS = re.compile(r"[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}\Z")
+_BLE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,39}\Z")
 _HOST = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\Z|\[[0-9A-Fa-f:]{2,45}\]\Z")
 
 
 def mesh_setting(value=None):
-    """BOTHY_MESH as a dict: kind (auto, serial, tcp, demo or none), path, host, port, label.
+    """BOTHY_MESH as a dict: kind (auto, serial, tcp, ble, demo or none), path, host, port, address, label.
 
     auto keeps the old behaviour: a USB serial radio, found by itself (or MESH_PORT in
     /etc/default/bothy-meshtastic-demo). A value that can't be read counts as auto, and
@@ -189,7 +192,7 @@ def mesh_setting(value=None):
     raw = str(bothy_conf.get("BOTHY_MESH", "auto") if value is None else value).strip() or "auto"
     kind, _, rest = raw.partition(":")
     kind = kind.lower()
-    result = {"kind": "auto", "path": "", "host": "", "port": 0, "label": "auto", "problem": ""}
+    result = {"kind": "auto", "path": "", "host": "", "port": 0, "address": "", "label": "auto", "problem": ""}
     if kind in ("auto", "demo", "none") and not rest:
         result.update(kind=kind, label=kind)
     elif kind == "serial":
@@ -208,9 +211,24 @@ def mesh_setting(value=None):
             result.update(kind="tcp", host=host.strip("[]"), port=port, label=f"{host}:{port}")
         else:
             result["problem"] = f"BOTHY_MESH={raw}: expected tcp:host or tcp:host:port"
+    elif kind == "ble":
+        # Bluetooth: the radio's address (AA:BB:CC:DD:EE:FF) or the name it advertises; nothing means
+        # the only Meshtastic radio in range. It has to be paired once first (docs/hardware.md).
+        if not rest:
+            result.update(kind="ble", label="Bluetooth (the only radio in range)")
+        elif _BLE_ADDRESS.match(rest) or _BLE_NAME.match(rest):
+            result.update(kind="ble", address=rest.upper() if _BLE_ADDRESS.match(rest) else rest,
+                          label=f"Bluetooth {rest.upper() if _BLE_ADDRESS.match(rest) else rest}")
+        else:
+            result["problem"] = f"BOTHY_MESH={raw}: expected ble, ble:AA:BB:CC:DD:EE:FF or ble:the radio's name"
     else:
         result["problem"] = f"BOTHY_MESH={raw}: unknown value, using auto"
     return result
+
+
+def bluetooth_adapters():
+    """The device's Bluetooth adapters (hci0, ...)."""
+    return sorted(os.path.basename(p) for p in glob.glob(os.path.join(sys_root(), "class/bluetooth/hci*")))
 
 
 # ---- Other devices -------------------------------------------------------------------------

@@ -164,6 +164,7 @@ cases = {
     "serial": ("serial", "", "", 0), "serial:/dev/ttyACM0": ("serial", "/dev/ttyACM0", "", 0),
     "tcp:192.168.1.50": ("tcp", "", "192.168.1.50", 4403), "tcp:radio.local:4404": ("tcp", "", "radio.local", 4404),
     "TCP:meshtastic.local": ("tcp", "", "meshtastic.local", 4403), "tcp:[fe80::1]:4403": ("tcp", "", "fe80::1", 4403),
+    "ble": ("ble", "", "", 0), "ble:aa:bb:cc:dd:ee:0f": ("ble", "", "", 0), "BLE:Meshtastic_1a2b": ("ble", "", "", 0),
 }
 for value, (kind, path, host, port) in cases.items():
     got = hw.mesh_setting(value)
@@ -171,16 +172,33 @@ for value, (kind, path, host, port) in cases.items():
 for bad in ("tcp:", "tcp:a b", "tcp:host:99999", "tcp:fe80::1", "serial:ttyACM0", "serial:/dev/../etc/passwd", "bluetooth", "tcp:-x"):
     got = hw.mesh_setting(bad)
     assert got["kind"] == "auto" and got["problem"], (bad, got)
-print("PASS BOTHY_MESH values, and typos fall back to auto with a reason")
+assert hw.mesh_setting("ble:aa:bb:cc:dd:ee:0f")["address"] == "AA:BB:CC:DD:EE:0F"
+assert hw.mesh_setting("ble:Meshtastic_1a2b")["address"] == "Meshtastic_1a2b" and hw.mesh_setting("ble")["address"] == ""
+for bad in ("ble:a;b", "ble:" + "x" * 41, "ble:-radio", "ble:aa:bb:cc:dd:ee"):
+    got = hw.mesh_setting(bad)
+    assert got["kind"] == "auto" and got["problem"], (bad, got)
+with tempfile.TemporaryDirectory() as fake_sys:
+    os.environ["BOTHY_SYS_ROOT"] = fake_sys
+    assert hw.bluetooth_adapters() == []
+    os.makedirs(os.path.join(fake_sys, "class/bluetooth/hci0"))
+    assert hw.bluetooth_adapters() == ["hci0"]
+    os.environ.pop("BOTHY_SYS_ROOT")
+print("PASS BOTHY_MESH values (USB, network, Bluetooth), and typos fall back to auto with a reason")
 
 
 class StandInRadio:
     """Records how the bridge opens the radio, like meshtastic.tcp_interface.TCPInterface."""
     opened = []
 
-    def __init__(self, **kwargs):
-        StandInRadio.opened.append(kwargs)
+    sent = []
+
+    def __init__(self, address=None, **kwargs):
+        StandInRadio.opened.append(kwargs if address is None else {"ble": address})
         self.nodes = {"!a1b2c3d4": {"user": {"longName": "Hill hut", "shortName": "HUT"}}}
+        self.client = object()  # BLEInterface sets this to None when the connection drops
+
+    def sendText(self, text, **kwargs):
+        StandInRadio.sent.append(text)
 
     def close(self):
         pass
@@ -192,8 +210,10 @@ def bridge(mesh):
     sys.modules["pubsub"] = types.SimpleNamespace(pub=types.SimpleNamespace(subscribe=lambda *a, **k: None))
     package = types.ModuleType("meshtastic")
     package.tcp_interface = types.SimpleNamespace(TCPInterface=StandInRadio)
+    package.ble_interface = types.SimpleNamespace(BLEInterface=StandInRadio)
     sys.modules["meshtastic"] = package
     sys.modules["meshtastic.tcp_interface"] = package.tcp_interface
+    sys.modules["meshtastic.ble_interface"] = package.ble_interface
     spec = importlib.util.spec_from_file_location("bridge_" + str(len(StandInRadio.opened)) + mesh.replace(":", "_").replace(".", "_"),
                                                   REPO / "services/mesh/meshtastic_demo_server.py")
     module = importlib.util.module_from_spec(spec)
@@ -213,12 +233,36 @@ status = tcp.status()
 assert status["connected"] and status["mode"] == "tcp" and status["serial"] == "192.168.1.50:4404", status
 assert tcp.serial_health()["network"] and any("Network connection" in m["text"] for m in tcp.MESSAGES)
 assert tcp.queue_text("hello")["ok"] and tcp.MESSAGES[-1]["from"] == "you"
+for _ in range(100):  # a network radio really sends (it once only pretended to, like the demo)
+    if StandInRadio.sent:
+        break
+    time.sleep(0.02)
+assert StandInRadio.sent == ["hello"] and tcp.MESSAGES[-1]["delivery"] == "sent", (StandInRadio.sent, tcp.MESSAGES[-1])
 tcp.STOP_EVENT.set()
-print("PASS the bridge opens a network radio at the right host and port, and reports it connected")
+print("PASS the bridge opens a network radio at the right host and port, reports it connected and sends through it")
+
+ble = bridge("ble:AA:BB:CC:DD:EE:0F")
+ble.start()
+for _ in range(100):
+    if ble.STATE["connected"]:
+        break
+    time.sleep(0.02)
+assert StandInRadio.opened[-1] == {"ble": "AA:BB:CC:DD:EE:0F"}, StandInRadio.opened
+status = ble.status()
+assert status["connected"] and status["mode"] == "ble" and status["serial"] == "Bluetooth AA:BB:CC:DD:EE:0F", status
+assert ble.serial_health()["bluetooth"] and any("Bluetooth connection" in m["text"] for m in ble.MESSAGES)
+assert ble.queue_text("over bluetooth")["ok"]
+for _ in range(100):
+    if "over bluetooth" in StandInRadio.sent:
+        break
+    time.sleep(0.02)
+assert "over bluetooth" in StandInRadio.sent
+ble.STOP_EVENT.set()
+print("PASS the bridge opens a Bluetooth radio by its address, reports it connected and sends through it")
 
 none = bridge("none")
 none.start()
-assert not none.STATE["connected"] and "BOTHY_MESH=none" in none.STATE["error"] and len(StandInRadio.opened) == 1
+assert not none.STATE["connected"] and "BOTHY_MESH=none" in none.STATE["error"] and len(StandInRadio.opened) == 2
 assert none.MESSAGES == [] or all(m["from"] != "Field Pack" for m in none.MESSAGES), "none must not start the demo"
 none.STOP_EVENT.set()
 typo = bridge("bluetooth")
@@ -233,8 +277,12 @@ spec.loader.exec_module(settings)
 assert settings.meshtastic_base_args() == ["--host", "radio.local:4403"], settings.meshtastic_base_args()
 os.environ["BOTHY_MESH"] = "serial:/dev/ttyUSB3"
 assert settings.meshtastic_base_args() == ["--port", "/dev/ttyUSB3"]
+os.environ["BOTHY_MESH"] = "ble:AA:BB:CC:DD:EE:0F"
+assert settings.meshtastic_base_args() == ["--ble", "AA:BB:CC:DD:EE:0F"], settings.meshtastic_base_args()
+os.environ["BOTHY_MESH"] = "ble"
+assert settings.meshtastic_base_args() == ["--ble", "any"]
 os.environ.pop("BOTHY_MESH")
-print("PASS radio settings reach a network radio with --host and a chosen port with --port")
+print("PASS radio settings reach a network radio with --host, a Bluetooth one with --ble and a chosen port with --port")
 
 # Apps that can be switched off (bothy apps, BOTHY_APPS_OFF).
 import tempfile  # noqa: E402

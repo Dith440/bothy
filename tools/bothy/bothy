@@ -8,6 +8,7 @@
     bothy hw          the hardware Bothy found and what it uses (read-only)
     bothy apps        which apps are on and off; sudo bothy apps off|on APP... switches them
     bothy profile     device profiles (profiles/); sudo bothy profile NAME applies one
+    bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
     bothy rollback    switches back to the previous release (needs sudo)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
@@ -124,13 +125,18 @@ def cmd_hw(_):
     print(f"\nMesh radio  BOTHY_MESH={bothy_conf.get('BOTHY_MESH', 'auto')}")
     if mesh["problem"]:
         print(f"  problem {mesh['problem']}")
-    if mesh["kind"] in ("tcp", "demo", "none") or mesh["path"]:
+    if mesh["kind"] in ("tcp", "ble", "demo", "none") or mesh["path"]:
         print(f"  in use  {mesh['kind']}: {mesh['label']}")
     radios = bothy_hardware.serial_radios()
     for radio in radios:
         print(f"  found   {radio}")
     if not radios:
         print("  found   nothing on USB serial")
+    adapters = bothy_hardware.bluetooth_adapters()
+    for adapter in adapters:
+        print(f"  found   Bluetooth adapter {adapter} (sudo bothy mesh scan lists radios in range)")
+    if not adapters:
+        print("  found   no Bluetooth adapter")
 
     print("\nInput (pointers, touch screens, gamepads)")
     devices = bothy_hardware.input_devices()
@@ -255,19 +261,29 @@ class Doctor:
             self.report(WARN, "I²C bus off; a UPS board needs it (sudo raspi-config nonint do_i2c 0)")
         radios = [d for d in os.listdir("/dev") if d.startswith(("ttyACM", "ttyUSB"))]
         mesh = bothy_hardware.mesh_setting()
-        if "mesh" in apps_off:
-            pass
-        elif mesh["problem"]:
+        if "mesh" not in apps_off:
+            self.mesh_radio(mesh, radios)
+        if "ask" not in apps_off and not shutil.which("ollama"):
+            self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
+        return self.summary()
+
+    def mesh_radio(self, mesh, radios):
+        if mesh["problem"]:
             self.report(WARN, mesh["problem"])
         if mesh["kind"] == "tcp":
             self.report(OK, f"Meshtastic radio over the network at {mesh['label']} (bothy hw; the Mesh page shows if it answers)")
+        elif mesh["kind"] == "ble":
+            if not bothy_hardware.bluetooth_adapters():
+                self.report(WARN, f"BOTHY_MESH asks for {mesh['label']}, but this device has no Bluetooth adapter")
+            elif unit_state("bluetooth.service")[0] != "active":
+                self.report(WARN, "Bluetooth is off, so the mesh radio can't connect (sudo systemctl enable --now bluetooth)")
+            else:
+                self.report(OK, f"Meshtastic radio over {mesh['label']} (paired once with bluetoothctl; the Mesh page "
+                                "shows if it answers)")
         elif mesh["kind"] in ("demo", "none"):
             self.report(OK, f"Meshtastic radio: {mesh['kind']} (BOTHY_MESH)")
         else:
             self.report(OK if radios else WARN, "Meshtastic radio " + (f"on /dev/{radios[0]}" if radios else "not connected"))
-        if "ask" not in apps_off and not shutil.which("ollama"):
-            self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
-        return self.summary()
 
     def shared_content(self, content):
         """Library, Maps and Kiwix run as the bothy user: they must be able to read (and the first two write) these."""
@@ -402,6 +418,41 @@ def cmd_apps(args):
     names_ = ", ".join(bothy_apps.APPS[a][0] for a in names)
     print(f"{names_} {'switched off' if verb == 'off' else 'switched on'}. Pages show it after a reload.")
     return 1 if failed else 0
+
+
+MESH_CLI = "/opt/bothy-meshtastic-demo/venv/bin/meshtastic"
+
+
+def cmd_mesh(args):
+    """bothy mesh scan: the Meshtastic radios in Bluetooth range, and how to use one."""
+    if args[:1] != ["scan"]:
+        print("Use: bothy mesh scan   (lists Meshtastic radios in Bluetooth range)", file=sys.stderr)
+        return 2
+    if not bothy_hardware.bluetooth_adapters():
+        print("This device has no Bluetooth adapter.", file=sys.stderr)
+        return 1
+    if not os.access(MESH_CLI, os.X_OK):
+        print(f"The Meshtastic tools aren't installed ({MESH_CLI}). Run the installer again.", file=sys.stderr)
+        return 1
+    print("Scanning for Meshtastic radios for about 10 seconds...", flush=True)
+    result = subprocess.run([MESH_CLI, "--ble-scan"], capture_output=True, text=True, timeout=60)
+    found = re.findall(r"name='([^']*)' address='([^']*)'", result.stdout)
+    if result.returncode != 0 and not found:
+        print((result.stderr or result.stdout).strip()[-400:] or "The scan failed.", file=sys.stderr)
+        print("Is Bluetooth on? sudo systemctl enable --now bluetooth", file=sys.stderr)
+        return 1
+    if not found:
+        print("No Meshtastic radio in range. Is the radio on, with Bluetooth enabled in its settings?")
+        return 1
+    for name, address in found:
+        print(f"  {address}  {name}")
+    address = found[0][1]
+    print(f"""
+To use one: pair it once (the radio shows its PIN, or uses 123456), then set it in /etc/bothy/bothy.conf:
+  sudo bluetoothctl            then: pair {address}   trust {address}   quit
+  sudo nano /etc/bothy/bothy.conf      BOTHY_MESH=ble:{address}
+  sudo systemctl restart bothy-meshtastic-demo""")
+    return 0
 
 
 def cmd_profile(args):
@@ -543,7 +594,7 @@ def cmd_menu(args):
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
-                "profile": cmd_profile}
+                "profile": cmd_profile, "mesh": cmd_mesh}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2

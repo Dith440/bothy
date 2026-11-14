@@ -40,9 +40,10 @@ SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
 MESH = bothy_hardware.mesh_setting()
 if MESH["kind"] == "serial":
     MODE, SERIAL_PORT = "serial", MESH["path"] or SERIAL_PORT
-elif MESH["kind"] in ("tcp", "demo", "none"):
+elif MESH["kind"] in ("tcp", "ble", "demo", "none"):
     MODE = MESH["kind"]
-RADIO = MODE in ("serial", "tcp")  # a real radio, not the demo
+RADIO = MODE in ("serial", "tcp", "ble")  # a real radio, not the demo
+LINK = {"serial": "Serial", "tcp": "Network", "ble": "Bluetooth"}.get(MODE, "Serial")  # for messages
 MAX_MESSAGES = max(20, min(int(os.environ.get("BOTHY_MESH_MESSAGE_LIMIT", "240")), 1000))
 MAX_QUEUE = max(1, min(int(os.environ.get("BOTHY_MESH_QUEUE_LIMIT", "20")), 100))
 MAX_DEDUP = max(50, min(int(os.environ.get("BOTHY_MESH_DEDUP_LIMIT", "512")), 5000))
@@ -58,7 +59,7 @@ STATE: Dict[str, Any] = {
     "version": VERSION,
     "mode": MODE,
     "api": "online",
-    "serial": MESH["label"] if MODE == "tcp" else SERIAL_PORT or "auto",
+    "serial": MESH["label"] if MODE in ("tcp", "ble") else SERIAL_PORT or "auto",
     "connected": False,
     "device_name": "Bothy Demo Node",
     "battery": "--",
@@ -107,9 +108,9 @@ def selected_serial_path() -> str:
 
 
 def serial_health() -> Dict[str, Any]:
-    if MODE == "tcp":
+    if MODE in ("tcp", "ble"):
         return {"configured": MESH["label"], "selected": MESH["label"], "resolved": "", "exists": True,
-                "stable_by_id": False, "network": True, "available_by_id": []}
+                "stable_by_id": False, "network": MODE == "tcp", "bluetooth": MODE == "ble", "available_by_id": []}
     selected = selected_serial_path()
     ports = []
     for item in by_id_ports():
@@ -315,16 +316,38 @@ def close_interface(interface: Any) -> None:
 
 
 def open_radio(selected: str) -> Any:
-    """The Meshtastic interface for this radio: USB serial, or TCP over the network."""
+    """The Meshtastic interface for this radio: USB serial, TCP over the network, or Bluetooth."""
+    if MODE == "ble":
+        import meshtastic.ble_interface  # type: ignore
+        # Scans for about ten seconds, then connects; no address means the only Meshtastic radio in range.
+        return meshtastic.ble_interface.BLEInterface(MESH["address"] or None)
     if MODE == "tcp":
         import meshtastic.tcp_interface  # type: ignore
         return meshtastic.tcp_interface.TCPInterface(hostname=MESH["host"], portNumber=MESH["port"])
     import meshtastic.serial_interface  # type: ignore
-    return meshtastic.serial_interface.SerialInterface(devPath=None if selected == "auto" else selected)
+    radio = meshtastic.serial_interface.SerialInterface(devPath=None if selected == "auto" else selected)
+    if getattr(radio, "devPath", "") is None:  # it found no USB radio and returned without connecting
+        close_interface(radio)
+        raise RuntimeError("no Meshtastic radio on USB")
+    return radio
+
+
+def plain_error(exc: Exception) -> str:
+    """The radio error in words a person can act on."""
+    text = str(exc)
+    if MODE == "ble":
+        if "org.bluez" in text or "Bluetooth adapter" in text or "No powered Bluetooth" in text:
+            return "Bluetooth is off or not installed on this device (sudo systemctl enable --now bluetooth)."
+        if "No Meshtastic BLE peripheral" in text:
+            return (f"No Meshtastic radio found over Bluetooth ({MESH['label']}). Is it on, in range and not "
+                    "connected to a phone? bothy mesh scan lists the radios in range.")
+        if "More than one Meshtastic BLE peripheral" in text:
+            return "More than one Meshtastic radio is in range: set its address with BOTHY_MESH=ble:ADDRESS."
+    return text
 
 
 def serial_worker() -> None:
-    """Keeps the radio connected (serial or TCP) and reconnects with a growing pause."""
+    """Keeps the radio connected (serial, TCP or Bluetooth) and reconnects with a growing pause."""
     global INTERFACE
     try:
         from pubsub import pub  # type: ignore
@@ -339,16 +362,19 @@ def serial_worker() -> None:
     backoff = RECONNECT_MIN
     first_attempt = True
     while not STOP_EVENT.is_set():
-        selected = MESH["label"] if MODE == "tcp" else selected_serial_path()
+        selected = MESH["label"] if MODE in ("tcp", "ble") else selected_serial_path()
         with LOCK:
             STATE["connection_attempts"] += 1
             if not first_attempt:
                 STATE["reconnect_attempts"] += 1
+            last = STATE.get("error") or ""
             STATE.update({
                 "mode": MODE,
                 "serial": selected,
                 "connected": False,
-                "error": "connecting",
+                # keep the last failure visible while trying again (a Bluetooth try takes ten seconds or more)
+                "error": "connecting" if first_attempt or not last or last.startswith("connecting")
+                         else f"connecting again; last try: {last}",
                 "next_reconnect_at": None,
             })
         first_attempt = False
@@ -360,26 +386,30 @@ def serial_worker() -> None:
                 STATE.update({
                     "connected": True,
                     "error": "",
-                    "device_name": "Meshtastic network node" if MODE == "tcp" else "Meshtastic serial node",
+                    "device_name": {"tcp": "Meshtastic network node", "ble": "Meshtastic Bluetooth node"}.get(
+                        MODE, "Meshtastic serial node"),
                     "connected_since": time.time(),
                     "next_reconnect_at": None,
                 })
-            add_message("system", f"Network connection to {selected} opened." if MODE == "tcp"
+            add_message("system", f"{LINK} connection to {selected} opened." if MODE in ("tcp", "ble")
                         else "Serial connection opened.", "bothy", system=True)
             backoff = RECONNECT_MIN
             while not STOP_EVENT.wait(5):
                 if MODE == "serial" and selected != "auto" and not Path(selected).exists():
                     raise RuntimeError(f"serial device disappeared: {selected}")
+                if MODE == "ble" and getattr(local_interface, "client", None) is None:
+                    raise RuntimeError("the Bluetooth connection was lost")
                 update_nodes(raise_errors=True)
         except Exception as exc:
+            reason = plain_error(exc)
             with LOCK:
                 STATE.update({
                     "connected": False,
-                    "error": str(exc),
+                    "error": reason,
                     "last_error_at": time.time(),
                     "connected_since": None,
                 })
-            add_message("system", ("Network" if MODE == "tcp" else "Serial") + " bridge error: " + str(exc), "bothy", system=True)
+            add_message("system", f"{LINK} bridge error: " + reason, "bothy", system=True)
             traceback.print_exc()
         finally:
             close_interface(local_interface)
@@ -408,7 +438,7 @@ def deliver_job(job: Dict[str, Any]) -> None:
     destination = str(job["destination"])
     channel = int(job["channel"])
     try:
-        if MODE != "serial":
+        if not RADIO:  # the demo
             time.sleep(0.08)
             update_message(ident, delivery="sent", delivery_detail="accepted by demo radio", accepted_at=now_iso())
             return
@@ -416,7 +446,7 @@ def deliver_job(job: Dict[str, Any]) -> None:
         with LOCK:
             connected = bool(STATE.get("connected"))
         if interface is None or not connected:
-            raise RuntimeError("serial interface is not connected")
+            raise RuntimeError("the radio is not connected")
         if destination != "^all":
             try:
                 interface.sendText(text, destinationId=destination, channelIndex=channel)
