@@ -597,6 +597,14 @@ class Installer:
                 bothy_apps.unboot(unit, self.root)  # not `systemctl disable`: it deletes linked unit files
             self.run("systemctl", "stop", *disable, check=False)
         bothy_apps.write_page_data(apps_off, self.path(bothy_apps.PAGE_DATA))
+        # Whether the arrow keys move between buttons (GPIO buttons, BOTHY_BUTTONS). config.txt itself only
+        # changes through bothy buttons apply or a profile.
+        import bothy_buttons
+        buttons = bothy_buttons.setting(self.path("/etc/bothy/bothy.conf"))
+        if buttons["problems"]:
+            self.notes.append("BOTHY_BUTTONS can't be used: " + "; ".join(buttons["problems"]) + ".")
+        bothy_buttons.write_page_data({} if buttons["problems"] else buttons["buttons"],
+                                      self.path(bothy_buttons.PAGE_DATA))
         # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
         if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)

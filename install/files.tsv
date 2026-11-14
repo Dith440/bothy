@@ -41,6 +41,7 @@ services/common/bothy-conf.sh	/usr/local/lib/bothy/bothy-conf.sh	644	root:root	-
 services/common/bothy_conf.py	/usr/local/lib/bothy/bothy_conf.py	644	root:root	-
 services/common/bothy_apps.py	/usr/local/lib/bothy/bothy_apps.py	644	root:root	-
 services/common/bothy_profiles.py	/usr/local/lib/bothy/bothy_profiles.py	644	root:root	-
+services/common/bothy_buttons.py	/usr/local/lib/bothy/bothy_buttons.py	644	root:root	-
 services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
 services/common/bothy_cli.py	/usr/local/lib/bothy/bothy_cli.py	644	root:root	-
 services/common/config/bothy.conf	/etc/bothy/bothy.conf	644	root:root	-
@@ -228,6 +229,7 @@ web/assets/bothy-core/static-i18n-v1.js	/var/www/html/assets/bothy-core/static-i
 web/assets/bothy-core/topbar-stability-v1.css	/var/www/html/assets/bothy-core/topbar-stability-v1.css	644	root:root	/var/www/html/assets/cyberdeck-core/topbar-stability-v1.css
 web/assets/bothy-core/topbar-stability-v1.js	/var/www/html/assets/bothy-core/topbar-stability-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/topbar-stability-v1.js
 web/assets/bothy-core/apps-off-v1.js	/var/www/html/assets/bothy-core/apps-off-v1.js	644	root:root	-
+web/assets/bothy-core/input-nav-v1.js	/var/www/html/assets/bothy-core/input-nav-v1.js	644	root:root	-
 web/assets/bothy-core/topbar-first-frame-v1.js	/var/www/html/assets/bothy-core/topbar-first-frame-v1.js	644	root:root	-
 web/assets/bothy-final/final-v3.min.css	/var/www/html/assets/bothy-final/final-v3.min.css	644	root:root	/var/www/html/assets/cyberdeck-final/final-v3.min.css
 web/assets/bothy-final/final.css	/var/www/html/assets/bothy-final/final.css	644	root:root	/var/www/html/assets/cyberdeck-final/final.css

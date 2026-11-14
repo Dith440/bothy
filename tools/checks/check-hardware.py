@@ -356,3 +356,65 @@ with tempfile.TemporaryDirectory() as tmp:
     third = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
     assert not third["boot_added"] and not third["reboot"] and not third["backups"], third
 print("PASS profiles: both read, apply writes settings and boot lines once, skips a missing overlay, refuses bad names")
+
+# GPIO buttons (BOTHY_BUTTONS, bothy buttons apply, profiles).
+import bothy_buttons  # noqa: E402
+good, problems = bothy_buttons.parse("up:17 down:27, LEFT:22 right:23 select:24 back:25")
+assert not problems and good == {"up": 17, "down": 27, "left": 22, "right": 23, "select": 24, "back": 25}, (good, problems)
+assert bothy_buttons.parse("") == ({}, [])
+for bad in ("up", "jump:5", "up:28", "up:x", "up:5 up:6", "up:5 down:5", "up:-1", "up:007"):
+    assert bothy_buttons.parse(bad)[1], f"{bad!r} should be refused"
+assert bothy_buttons.boot_lines({"select": 24, "up": 17}) == [
+    "dtoverlay=gpio-key,gpio=17,keycode=103,label=bothy-up",
+    "dtoverlay=gpio-key,gpio=24,keycode=28,label=bothy-select"]
+deck_boot = "dtparam=i2c_arm=on\ndtoverlay=iqs550,reset=17\n# dtoverlay=foo,gpio=5\ndtoverlay=gpio-key,gpio=26,keycode=116,label=power\n"
+clash = bothy_buttons.conflicts({"up": 17, "down": 3, "left": 14, "right": 5, "select": 26}, deck_boot)
+assert [(a, p) for a, p, _ in clash] == [("up", 17), ("down", 3), ("left", 14), ("select", 26)], clash
+assert "iqs550" in clash[0][2]
+# Replacing keeps the user's own lines (a power button with its own label) and is stable when applied again.
+first = bothy_buttons.config_with(deck_boot, {"up": 5, "select": 6})
+assert first.startswith(deck_boot) and first.count("label=bothy-") == 2, first
+assert "\n[all]\n" in first[len(deck_boot):], first  # counts on every board, even after a [pi4] section
+in_section = bothy_buttons.config_with("[pi4]\ndtoverlay=vc4-fkms-v3d\n", {"up": 5})
+assert in_section.endswith("[all]\ndtoverlay=gpio-key,gpio=5,keycode=103,label=bothy-up\n"), in_section
+assert bothy_buttons.config_with(in_section, {}) == "[pi4]\ndtoverlay=vc4-fkms-v3d\n"
+assert bothy_buttons.config_with(first, {"up": 5, "select": 6}) == first
+assert bothy_buttons.bothy_lines(first) == bothy_buttons.boot_lines({"up": 5, "select": 6})
+assert bothy_buttons.config_with(first, {}) == deck_boot, bothy_buttons.config_with(first, {})
+with tempfile.TemporaryDirectory() as tmp:
+    for d in ("etc/bothy", "boot/firmware/overlays"):
+        os.makedirs(os.path.join(tmp, d))
+    conf_path, boot_path = os.path.join(tmp, "etc/bothy/bothy.conf"), os.path.join(tmp, "boot/firmware/config.txt")
+    open(boot_path, "w").write(deck_boot)
+    open(conf_path, "w").write("BOTHY_BUTTONS=up:5 down:6 select:13 back:19\n")
+    report = bothy_buttons.apply(tmp)
+    assert report["changed"] and report["reboot"] and os.path.exists(report["backup"]), report
+    page = json.load(open(os.path.join(tmp, "var/lib/bothy/input.json")))
+    assert page == {"buttons": ["up", "down", "select", "back"]}, page
+    assert not bothy_buttons.apply(tmp)["changed"]
+    open(conf_path, "w").write("BOTHY_BUTTONS=up:17\n")  # the trackpad's reset pin: refused, nothing written
+    try:
+        bothy_buttons.apply(tmp)
+    except bothy_buttons.ButtonsError as exc:
+        assert "iqs550" in str(exc), exc
+    else:
+        raise AssertionError("a button on the trackpad's reset pin should be refused")
+    assert bothy_buttons.bothy_lines(open(boot_path).read()) == bothy_buttons.boot_lines({"up": 5, "down": 6, "select": 13, "back": 19})
+    open(conf_path, "w").write("BOTHY_BUTTONS=\n")  # buttons removed: lines go, pages are told
+    assert bothy_buttons.apply(tmp)["changed"] and open(boot_path).read() == deck_boot
+    assert json.load(open(os.path.join(tmp, "var/lib/bothy/input.json"))) == {"buttons": []}
+    # A profile with buttons writes them along with its other boot lines.
+    profile_dir = os.path.join(tmp, "release/profiles")
+    os.makedirs(profile_dir)
+    open(os.path.join(profile_dir, "pad.conf"), "w").write("# A test device with four buttons.\nBOTHY_BUTTONS=up:5 down:6 select:13 back:19\n")
+    open(os.path.join(profile_dir, "typo.conf"), "w").write("# Wrong.\nBOTHY_BUTTONS=up:99\n")
+    try:
+        bothy_profiles.read(os.path.join(tmp, "release"), "typo")
+    except bothy_profiles.ProfileError:
+        pass
+    else:
+        raise AssertionError("a profile with a bad BOTHY_BUTTONS should be refused")
+    report = bothy_profiles.apply(os.path.join(tmp, "release"), "pad", tmp)
+    assert report["reboot"] and len(report["boot_added"]) == 4, report
+    assert len(bothy_buttons.bothy_lines(open(boot_path).read())) == 4
+print("PASS buttons: the setting is checked, lines replace only Bothy's own, clashing pins are refused, profiles write them")

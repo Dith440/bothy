@@ -59,6 +59,7 @@ Afterwards, the `bothy` command checks and manages the install:
 | `bothy status` | Shows every Bothy service and timer |
 | `bothy version` | Shows the installed release |
 | `sudo bothy rollback` | Switches back to the previous release |
+| `bothy buttons` | GPIO buttons (`BOTHY_BUTTONS`); `sudo bothy buttons apply` writes them into the boot configuration |
 | `bothy content …` | Adds content (see *Bring your own content*) |
 
 Open `bothy menu` as your normal user. Restarting a service asks for confirmation and uses your usual `sudo` permissions.

@@ -10,9 +10,10 @@ sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
 ```
 
 `NAME.conf` holds `KEY=value` lines for `/etc/bothy/bothy.conf` (`BOTHY_POWER`, `BOTHY_MESH`,
-`BOTHY_DISPLAY_SCALE`, `BOTHY_APPS_OFF`; see `docs/hardware.md`) and `boot:` lines for
+`BOTHY_DISPLAY_SCALE`, `BOTHY_APPS_OFF`, `BOTHY_BUTTONS`; see `docs/hardware.md`) and `boot:` lines for
 `/boot/firmware/config.txt`. A boot line is added only if it isn't there yet, and a `dtoverlay` line
-only when its overlay file is installed. The first comment line describes the profile.
+only when its overlay file is installed. `BOTHY_BUTTONS` writes its GPIO button lines as
+`sudo bothy buttons apply` does. The first comment line describes the profile.
 
 | Profile         | For |
 | --------------- | --- |

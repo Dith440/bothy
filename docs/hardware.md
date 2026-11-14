@@ -76,6 +76,43 @@ Bluetooth is off.
 `auto` uses the screen's preferred mode. If a panel reports a larger mode than it really shows,
 set the number by hand.
 
+## Gamepads and GPIO buttons
+
+Every page can be used without a pointer. With a **gamepad** (USB or Bluetooth, nothing to set up):
+
+| Gamepad                | Does |
+| ---------------------- | ---- |
+| D-pad or left stick    | Moves to the nearest button, link or field in that direction. Where there is none, the page scrolls. |
+| A                      | Presses it. A text field gets the focus for typing. |
+| B                      | Closes the open dialog, or goes back to the page before. |
+| Start                  | Home. |
+| shoulder buttons       | Scroll up and down by a screen. |
+
+The pages only react while they have the focus, so a game running in its own window doesn't move the
+page behind it. Pointer and keyboard work as before; touching the trackpad hides the focus ring again.
+
+**GPIO buttons** are push buttons wired to the Pi's pins, each between its pin and ground (the Pi's
+own pull-up does the rest). Name them with their GPIO numbers (BCM numbering, as on pinout.xyz):
+
+```bash
+# /etc/bothy/bothy.conf
+BOTHY_BUTTONS=up:17 down:27 left:22 right:23 select:24 back:25
+```
+
+```bash
+bothy buttons                # the setting, and whether config.txt matches it
+sudo bothy buttons apply     # write it into /boot/firmware/config.txt (backed up first), then restart
+```
+
+`apply` adds one line per button using the Pi's own `gpio-key` overlay, so the buttons are ordinary
+keys and nothing has to run for them: up, down, left and right are the arrow keys, select is Enter and
+back is Escape. It replaces only lines it wrote itself (`label=bothy-...`), and refuses pins with
+another job: I²C (GPIO 2 and 3), the serial console (14 and 15), the HAT EEPROM (0 and 1), and any pin
+another overlay in config.txt names, such as the trackpad's reset pin. Once buttons are set, the arrow
+keys move between buttons and links on every page (from a keyboard too), and Escape goes back when no
+dialog is open. Leave out the buttons you don't need. `bothy doctor` warns when config.txt and the
+setting differ. A profile can set `BOTHY_BUTTONS` as well.
+
 ## Apps
 
 `BOTHY_APPS_OFF` lists the apps that are switched off, separated by spaces. An app that is off is

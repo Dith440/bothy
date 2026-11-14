@@ -9,6 +9,7 @@
     bothy apps        which apps are on and off; sudo bothy apps off|on APP... switches them
     bothy profile     device profiles (profiles/); sudo bothy profile NAME applies one
     bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
+    bothy buttons     GPIO buttons (BOTHY_BUTTONS); sudo bothy buttons apply writes them into config.txt
     bothy rollback    switches back to the previous release (needs sudo)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
@@ -24,6 +25,7 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../services/common"))
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_apps  # noqa: E402  (apps that can be switched off)
+import bothy_buttons  # noqa: E402  (GPIO buttons)
 import bothy_cli  # noqa: E402
 import bothy_profiles  # noqa: E402  (device profiles)
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
@@ -144,6 +146,15 @@ def cmd_hw(_):
         print(f"  found   {name}")
     if not devices:
         print("  found   none")
+
+    buttons = bothy_buttons.setting()
+    print(f"\nButtons   BOTHY_BUTTONS={buttons['value']}")
+    for problem in buttons["problems"]:
+        print(f"  problem {problem}")
+    for action, pin in buttons["buttons"].items():
+        print(f"  {action:<7} GPIO {pin}")
+    if not buttons["buttons"]:
+        print("  none    (gamepads work without a setting)")
     return 0
 
 
@@ -263,6 +274,7 @@ class Doctor:
         mesh = bothy_hardware.mesh_setting()
         if "mesh" not in apps_off:
             self.mesh_radio(mesh, radios)
+        self.buttons()
         if "ask" not in apps_off and not shutil.which("ollama"):
             self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
         return self.summary()
@@ -284,6 +296,35 @@ class Doctor:
             self.report(OK, f"Meshtastic radio: {mesh['kind']} (BOTHY_MESH)")
         else:
             self.report(OK if radios else WARN, "Meshtastic radio " + (f"on /dev/{radios[0]}" if radios else "not connected"))
+
+    def buttons(self):
+        current = bothy_buttons.setting()
+        for problem in current["problems"]:
+            self.report(WARN, f"BOTHY_BUTTONS: {problem} (docs/hardware.md, GPIO buttons)")
+        wanted = current["buttons"]
+        _, written, lines = bothy_buttons.status()
+        if not wanted and not written:
+            return
+        if written != lines:
+            self.report(WARN, f"GPIO buttons in {bothy_buttons.BOOT_CONFIG} don't match BOTHY_BUTTONS. "
+                              "Run: sudo bothy buttons apply (then restart)")
+        else:
+            try:
+                config = open(bothy_buttons.BOOT_CONFIG, encoding="utf-8").read()
+            except OSError:
+                config = ""
+            clashes = bothy_buttons.conflicts(wanted, config)
+            for action, pin, other in clashes:
+                self.report(WARN, f"GPIO button {action} is on GPIO {pin}, which {other} uses")
+            if not clashes:
+                self.report(OK, "GPIO buttons: " + ", ".join(f"{a} on GPIO {p}" for a, p in wanted.items()))
+        try:
+            pages = json.load(open(bothy_buttons.PAGE_DATA)).get("buttons", [])
+        except (OSError, ValueError):
+            pages = None
+        if pages != [a for a in bothy_buttons.ACTIONS if a in wanted]:
+            self.report(WARN, f"{bothy_buttons.PAGE_DATA} doesn't match BOTHY_BUTTONS, so the arrow keys may not "
+                              "move between buttons. Run: sudo bothy buttons apply")
 
     def shared_content(self, content):
         """Library, Maps and Kiwix run as the bothy user: they must be able to read (and the first two write) these."""
@@ -455,6 +496,47 @@ To use one: pair it once (the radio shows its PIN, or uses 123456), then set it 
     return 0
 
 
+def cmd_buttons(args):
+    """bothy buttons [apply]: the GPIO buttons in BOTHY_BUTTONS, or write them into config.txt (needs sudo)."""
+    current = bothy_buttons.setting()
+    if not args:
+        wanted = current["buttons"]
+        _, written, lines = bothy_buttons.status()
+        print(f"BOTHY_BUTTONS={current['value']}")
+        for problem in current["problems"]:
+            print(f"  problem {problem}")
+        for action, pin in wanted.items():
+            print(f"  {action:<7} GPIO {pin}  ({bothy_buttons.ACTIONS[action][1]})")
+        if not wanted and not current["problems"]:
+            print("  no GPIO buttons. Set them in /etc/bothy/bothy.conf, such as:")
+            print("  BOTHY_BUTTONS=up:17 down:27 left:22 right:23 select:24 back:25")
+        if written != lines:
+            print(f"\n{bothy_buttons.BOOT_CONFIG} doesn't match yet. Write it with: sudo bothy buttons apply")
+        elif lines:
+            print(f"\n{bothy_buttons.BOOT_CONFIG} matches.")
+        return 1 if current["problems"] else 0
+    if args != ["apply"]:
+        print("Use: bothy buttons   or   sudo bothy buttons apply", file=sys.stderr)
+        return 2
+    if os.geteuid() != 0:
+        print("Run with sudo: sudo bothy buttons apply", file=sys.stderr)
+        return 1
+    try:
+        report = bothy_buttons.apply()
+    except bothy_buttons.ButtonsError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    for line in report["lines"]:
+        print(f"  {line}")
+    if report["backup"]:
+        print(f"  backup: {report['backup']}")
+    if report["changed"]:
+        print("GPIO buttons written. Restart the device to use them.")
+    else:
+        print(f"{bothy_buttons.BOOT_CONFIG} already matches; nothing to restart.")
+    return 0
+
+
 def cmd_profile(args):
     """bothy profile [NAME]: list the device profiles, or apply one (needs sudo)."""
     rel = release_dir() or os.path.join(os.path.dirname(os.path.realpath(__file__)), "../..")
@@ -594,7 +676,7 @@ def cmd_menu(args):
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
-                "profile": cmd_profile, "mesh": cmd_mesh}
+                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2
