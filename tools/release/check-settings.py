@@ -28,6 +28,8 @@ EXPECTED_DIFFERENT = {
     "services/knowledge-editor/config/bothy-knowledge-editor",           # editor rewritten: packs folder, no LAN port
     "services/knowledge-editor/systemd/bothy-knowledge-editor.service",  # editor token from the gateway
     "services/knowledge-media/config/bothy-knowledge-media",  # media service only on the device; reached through nginx
+    "services/knowledge-media/systemd/bothy-knowledge-media.service",  # TMPDIR in its cache folder for the standalone yt-dlp
+    "services/kiwix/systemd/bothy-kiwix.service",  # runs as the bothy service user, not the desktop user
 }
 
 
