@@ -147,11 +147,13 @@ install/        files.tsv: where each repo file is installed (path, mode, owner)
 tools/bothy/    the bothy command, with bothy_content.py for downloads
 tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
 tools/checks/   hardware checks, and render-check and motion-check (headless browser checks)
-tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
-.github/        automatic checks on every push: syntax, settings, templates, test install, packs, hardware, secret scan
+tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder),
+                check-release.py (a release tarball, unpacked the way a deck does)
+.github/        automatic checks on every push: syntax, settings, templates, test install, packs, hardware, secret scan;
+                and the release build, started by pushing a version tag
 ```
 
-To try it without a Pi, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one.
+To try it without a Pi, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
 
 ## Licence
 

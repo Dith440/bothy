@@ -1,0 +1,105 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds bothy-0.1.0.tar.gz and puts it on a draft GitHub release.
+# Nothing reaches anyone until the draft is published by hand: drafts are invisible to decks (Settings → Updates)
+# and to the download link in the README. docs/releasing.md has the steps.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+
+  build:
+    name: Build and check the tarball
+    needs: checks
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Tools
+        run: apt-get update -qq && apt-get install -y -qq git python3 ca-certificates > /dev/null
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Tag, VERSION and main agree
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          file_version="$(tr -d '[:space:]' < VERSION)"
+          if [ "$file_version" != "$version" ]; then
+            echo "::error::VERSION says $file_version but the tag is $TAG. Set VERSION to $version, commit, and tag that commit."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG points at a commit that is not on main."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build bothy-${{ steps.version.outputs.version }}.tar.gz
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="bothy-$VERSION/" -o "dist/bothy-$VERSION.tar.gz" "$GITHUB_SHA"
+          cd dist && sha256sum "bothy-$VERSION.tar.gz" | tee "bothy-$VERSION.tar.gz.sha256"
+      - name: Unpack as a deck would, then test install
+        run: python3 tools/release/check-release.py "dist/bothy-${{ steps.version.outputs.version }}.tar.gz" "${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  draft:
+    name: Draft GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          files="dist/bothy-$VERSION.tar.gz dist/bothy-$VERSION.tar.gz.sha256"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
+              echo "::error::$TAG is already published; its files are left as they are."
+              exit 1
+            fi
+            gh release upload "$TAG" $files --clobber
+          else
+            pre=""
+            case "$VERSION" in *-*) pre="--prerelease" ;; esac
+            gh release create "$TAG" $files --draft $pre --verify-tag --title "Bothy $VERSION" --generate-notes
+          fi
+          {
+            echo "Draft release **Bothy $VERSION** is ready: check the notes on the Releases page, then publish it."
+            echo
+            echo '```'
+            cat "dist/bothy-$VERSION.tar.gz.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
