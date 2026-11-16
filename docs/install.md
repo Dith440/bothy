@@ -1,0 +1,146 @@
+# Installing Bothy
+
+This guide sets up Bothy on a Raspberry Pi from scratch. It takes about half an hour, most of it
+waiting for downloads. You need the Pi connected to the internet during the install; after that,
+Bothy works offline.
+
+## What you need
+
+- A **Raspberry Pi 5 or Pi 4**. 4 GB of memory or more runs every app; on a 2 GB board Ask AI and
+  Translate start switched off (you can switch them on, but they need about 2.3 GB between them).
+- A **microSD card or SSD** of 32 GB or more. Your content (Wikipedia, maps, media) goes on top of
+  that, so a larger SSD is worth it: Wikipedia in English with pictures alone is about 110 GB.
+- A **screen** (HDMI, or the Pi's DSI port), and a mouse, trackpad, touch screen or gamepad.
+- Optional: a battery board, a Meshtastic radio, GPIO buttons. See [hardware.md](hardware.md).
+
+## 1. Put Raspberry Pi OS on the card
+
+1. Open [Raspberry Pi Imager](https://www.raspberrypi.com/software/) on your PC.
+2. Choose your Pi model, then **Raspberry Pi OS (64-bit)**, the version *with desktop*. Bothy
+   needs the 64-bit Debian 13 ("trixie") release; the Lite version has no desktop for the kiosk.
+3. In the settings (the gear, or "Edit settings"), set a user name and password, your Wi-Fi and
+   your country, and turn on SSH if you want to install from another computer.
+4. Write the card, put it into the Pi and start it. The first boot takes a few minutes.
+
+## 2. Get Bothy
+
+On the Pi (in a terminal, or over SSH), download the latest release from the
+[Releases page](https://github.com/Dith440/bothy/releases) and unpack it. For version 0.1.0:
+
+```bash
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.0/bothy-0.1.0.tar.gz
+tar -xzf bothy-0.1.0.tar.gz
+cd bothy-0.1.0
+```
+
+The release page lists each package's SHA-256; `sha256sum bothy-0.1.0.tar.gz` shows yours. To try the
+newest development version instead, clone the repo: `git clone https://github.com/Dith440/bothy.git`.
+
+## 3. Run the installer
+
+```bash
+sudo ./install.sh
+```
+
+Run it as the user who will use the Pi (not as root), with `sudo` in front. The installer:
+
+1. Checks the system: Raspberry Pi OS 64-bit, Debian 13, a Pi 4 or 5.
+2. Asks for the **Settings PIN**, 4 to 16 digits, typed twice. It protects Settings and the
+   Knowledge editor when you open them from another device; on the Pi's own screen you don't need
+   it. Press Enter to have one made for you: it's shown once at the end, so write it down.
+3. Installs the packages it needs (this is the long part), and Python environments for the mesh
+   radio and Translate.
+4. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
+5. Places the files, enables the services and turns on desktop autologin, so the kiosk opens when
+   the Pi starts.
+
+When it says **Bothy is installed**, restart the Pi:
+
+```bash
+sudo reboot
+```
+
+The Bothy home screen opens by itself. From another device on the same network, open
+`http://` followed by the Pi's address (`hostname -I` shows it).
+
+### Options
+
+| Option | Does |
+| ------ | ---- |
+| `--content DIR` | Where your content goes (default `/data`). Use a folder on an SSD, such as `--content /mnt/ssd/bothy`. |
+| `--user NAME` | The desktop user the kiosk runs as (default: the user who ran `sudo`). |
+| `--profile NAME` | Applies a device profile, such as `bothy-deck` or `pi-hdmi` ([profiles](../profiles/README.md)). |
+| `--no-kiosk` | Doesn't turn on autologin; open Bothy in a browser yourself. |
+| `--no-packages` | Skips the system packages and Python environments (for a quick re-run). |
+| `--generate-pin`, `--pin-file FILE` | For an install without questions. There's no option that takes the PIN itself, so it never lands in your shell history. |
+| `--plain` | Plain text output, without colours and progress bars. |
+
+Running the installer again is safe: your settings, PIN, keys and content stay as they are.
+
+## 4. Add content
+
+A new Bothy starts empty: every app says what it needs. Add what you want:
+
+```bash
+bothy content status                            # what's there, and free space
+bothy content zim search wikipedia              # find a ZIM file in the Kiwix catalogue
+sudo bothy content zim add wikipedia_en_all --flavour mini
+sudo bothy content map germany                  # a country's map (--list shows the names)
+sudo bothy content ai                           # Ask AI: Ollama and a small model, about 2 GB
+sudo bothy content translate core               # German, Spanish and French for Translate
+bothy content knowledge list                    # guide packs from the community collection
+```
+
+The Library and Maps pages have their own download buttons too. Your own files go into the content
+folder (`/data` unless you chose another):
+
+| Folder | For |
+| ------ | --- |
+| `kiwix/` | ZIM files; then `sudo bothy content refresh` updates the Library |
+| `maps/pmtiles/` | `.pmtiles` map files |
+| `library/` | PDFs |
+| `media/movies`, `media/series`, `media/music`, `media/photos` | Media |
+| `gaming/roms`, `gaming/bios` | Your own games and BIOS files |
+
+File exchange (in the Apps menu) copies files from a phone or PC over the network, and from USB
+drives. The [README](../README.md#bring-your-own-content)
+lists everything an app can use.
+
+## 5. Check it
+
+```bash
+bothy doctor
+```
+
+It checks the files, settings, services, content and hardware, and says in plain words what's
+wrong and how to fix it. `sudo bothy doctor` also checks the files only root can read. `bothy hw`
+shows the hardware Bothy found.
+
+## Updating
+
+**From Settings:** Settings → Updates checks GitHub for a newer release, verifies its SHA-256,
+tries the install in a test folder first, and then installs it. If something fails, it switches
+back to the version you had.
+
+**By hand:** download and unpack the new release as in step 2, and run `sudo ./install.sh` in its
+folder. The old release stays next to the new one:
+
+```bash
+sudo bothy rollback     # back to the previous release
+```
+
+## Removing
+
+There's no uninstaller yet. Bothy keeps its files in `/opt/bothy`, `/etc/bothy*`, `/var/lib/bothy*`
+and the content folder, and its services are named `bothy-*`. The simplest way back is a fresh
+Raspberry Pi OS card; your content folder can be copied off first.
+
+## If something goes wrong
+
+- `bothy doctor` is the first stop.
+- `bothy menu` shows the services, their logs, and restarts one.
+- `journalctl -u bothy-NAME` shows a service's log, such as `journalctl -u bothy-kiwix`.
+- The screen stays black or shows the desktop: check that autologin is on
+  (`sudo raspi-config` → System → Boot / Auto login → Desktop Autologin) and restart.
+- Please report problems on the [issue tracker](https://github.com/Dith440/bothy/issues), with the
+  output of `bothy doctor` and `bothy hw`.

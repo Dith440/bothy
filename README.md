@@ -2,22 +2,62 @@
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-An offline field computer for the Raspberry Pi 5 and Pi 4 (64-bit). It runs a touch-friendly web UI in a kiosk. The apps are offline Wikipedia and other ZIM libraries, maps, media, games, a Meshtastic mesh messenger, a password vault, translation, Ask AI, file transfer and system tools.
+Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, first aid, guides, a mesh messenger, media and games all run on the device itself, in one calm, touch-friendly interface that opens full screen when the Pi starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
-> **Status: pre-release.** The installer works but hasn't been run on a real device yet; that happens next, on a spare microSD card. Empty-content states and hardware modules come after that. See *Roadmap*.
+![The Bothy home screen](docs/screenshots/home.png)
+
+> **Version 0.1.0 is the first public release.** It runs every day on the Raspberry Pi 5 it was made on. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+
+## What's inside
+
+| App | Does |
+|---|---|
+| **Medical** | First-aid protocols step by step, a body map, and your reference documents. |
+| **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
+| **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
+| **Maps** | Offline vector maps with places and search, from free Protomaps data. |
+| **Ask AI** | Questions answered from your Library by a small local model (Ollama). |
+| **Mesh** | Text messages over Meshtastic radios, without phone network or internet. |
+| **Translate** | Offline translation (Argos models). |
+| **Field tools** | 47 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more. |
+| **Notes** | Notes and checklists. |
+| **Vault** | Passwords and secrets, encrypted (Argon2 and AES), opened only on the device's own screen. |
+| **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |
+| **Media** | Your movies, series, music and photos. |
+| **Games** | Your own games, played with RetroArch emulators. |
+| **Web Browser**, **Terminal** | For when there is a network, and for the Pi itself. |
+| **Settings**, **System** | Themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
+
+Apps you don't need can be switched off. The interface comes in four themes, works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
+
+| | |
+|---|---|
+| ![Maps](docs/screenshots/maps.png) | ![Library](docs/screenshots/library.png) |
+| ![Field tools](docs/screenshots/tools.png) | ![Mesh](docs/screenshots/mesh.png) |
+
+## Installing
+
+On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, with desktop):
+
+```bash
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.0/bothy-0.1.0.tar.gz
+tar -xzf bothy-0.1.0.tar.gz && cd bothy-0.1.0
+sudo ./install.sh
+```
+
+The installer asks for a Settings PIN, installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 ## Bring your own content
 
-None of the content ships with the software. You add it yourself:
+None of the content ships with the software. You add what you want:
 
 | App | What you add |
 |---|---|
-| Knowledge, Medical | Guides and protocols. Knowledge starts with empty shelves: write guides right on its pages (the pencil), get guides others shared with **Get guides**, and share yours with **Share**. Stored as plain files in `knowledge/packs`; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
-| Library (Wikipedia and more) | ZIM files from the Kiwix catalogue |
+| Library | ZIM files from the Kiwix catalogue (Wikipedia, Wiktionary, Stack Exchange, iFixit, WikiHow…), and PDFs |
 | Maps | `.pmtiles` map files |
+| Knowledge, Medical | Guides and protocols: write your own on the page, or install packs from the [community collection](https://github.com/Dith440/bothy-knowledge) with **Get guides**. Stored as plain files; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
 | Media | Movies, series, music, photos |
 | Games | Your own ROMs and BIOS files |
-| Library | PDFs |
 | Ask AI, Translate | Models, downloaded when you turn the app on |
 
 For free official content, `bothy content` downloads it on the device. Downloads resume after an interruption, are checked against the publisher's checksum, and stop early when the disk is too full.
@@ -31,78 +71,49 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `sudo bothy content map germany` | Cuts a country from the Protomaps world map (`--list` for names, `--bbox` for any area) |
 | `sudo bothy content ai` | Installs Ollama and a small model for Ask AI (about 2 GB) |
 | `sudo bothy content translate core` | Adds German, Spanish and French to Translate |
-| `bothy content knowledge list` | Lists guide and protocol packs in the [community collection](https://github.com/Dith440/bothy-knowledge) |
+| `bothy content knowledge list` | Lists the guide and protocol packs in the community collection |
 | `sudo bothy content knowledge add ID` | Installs a pack from it (`update` installs newer versions) |
 
-## Installing
-
-On Raspberry Pi OS (Debian 13, 64-bit), from a clone of this repo or an unpacked release:
-
-```sh
-sudo ./install.sh
-```
-
-The terminal installer shows the Bothy logo in ASCII, setup progress, and a completion summary. Use `--plain` for compact text or set `NO_COLOR=1` to disable color. Redirected output uses compact text automatically.
-
-The installer first asks you to choose the **Settings PIN**: 4–16 digits, typed twice and not shown. It unlocks Settings and the Knowledge editor from other devices; the Bothy screen itself needs none. Press Enter to have one generated instead; it's printed once at the end. Then it adds the packages it needs, creates the settings file and this device's other secrets (tokens and keys), places the files, enables the services and turns on desktop autologin for the kiosk. Running it again is safe: settings, secrets, the PIN and content are kept; change the PIN in Settings.
-
-Options: `--user NAME` (desktop user, default: the one who ran sudo), `--content DIR` (default `/data`), `--no-packages`, `--no-kiosk`, and for unattended installs `--pin-file FILE` (the PIN on the file's first line; delete the file afterwards) or `--generate-pin`. There's deliberately no option to put the PIN itself on the command line, where shell history and other users could see it.
-
-Each release lives in `/opt/bothy/releases/<version>`, and `/opt/bothy/current` points at the active one. Program files, units and web files are links into `current`; settings files under `/etc` are copied once and never overwritten.
-
-Afterwards, the `bothy` command checks and manages the install:
+## The bothy command
 
 | Command | Does |
 |---|---|
-| `bothy menu` | Opens the interactive menu for service status, restarts, logs, diagnostics, hardware, and content status |
 | `bothy doctor` | Checks files, settings, secrets, services, content and hardware, and says what's wrong |
-| `bothy status` | Shows every Bothy service and timer |
-| `bothy version` | Shows the installed release |
+| `bothy menu` | An interactive menu: services, restarts, logs, diagnostics, hardware and content |
+| `bothy hw` | The hardware Bothy found and what it uses |
+| `bothy status` | Every Bothy service and timer |
+| `bothy apps` | Which apps are on; `sudo bothy apps off ask translate` switches some off |
+| `bothy profile` | Device profiles; `sudo bothy profile NAME` applies one |
+| `bothy mesh scan` | Meshtastic radios in Bluetooth range |
+| `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
+| `bothy version` | The installed release |
 | `sudo bothy rollback` | Switches back to the previous release |
-| `bothy buttons` | GPIO buttons (`BOTHY_BUTTONS`); `sudo bothy buttons apply` writes them into the boot configuration |
-| `bothy content …` | Adds content (see *Bring your own content*) |
+| `bothy content …` | Adds content (see above) |
 
-Open `bothy menu` as your normal user. Restarting a service asks for confirmation and uses your usual `sudo` permissions.
+## Hardware
 
-## Layout
-
-```
-web/            UI pages, design layer, icons, fonts
-services/<name> one folder per service: code, systemd units (systemd/), default settings (config/)
-kiosk/          kiosk launcher and labwc session files
-nginx/          web server site
-design/         design-system sources and build scripts
-services/common shared settings helpers (Python and shell) and the default bothy.conf
-tools/checks/   render-check and motion-check (headless browser checks)
-tools/deck/     release, validation and audit tools
-tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
-install.sh      the installer (runs install/bothy-install.py)
-tools/bothy/    the bothy command, with bothy_content.py for downloads
-tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC;
-                check-editor.py tests the Knowledge editor there
-.github/        automatic checks on every push: syntax, settings, templates, test install, secret scan
-install/        files.tsv: where each repo file is installed (path, mode, owner), and where it
-                lived on the original deck;
-                render.py: fills the settings into unit files, configs and the nginx site;
-                packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
-```
+Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
 
 ## Settings
 
-Everything specific to one deck lives in `/etc/bothy/bothy.conf`, as plain `KEY=value` lines:
+Everything specific to one device lives in `/etc/bothy/bothy.conf`, as plain `KEY=value` lines:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `BOTHY_CONTENT` | `/data` | Folder holding ZIMs, maps, media, games, PDFs and backups |
-| `BOTHY_USER` | `user` | Desktop user the kiosk session runs as |
+| `BOTHY_USER` | the installing user | Desktop user the kiosk session runs as |
 | `BOTHY_HOME` | that user's home | Only needed if the home folder is somewhere unusual |
+| `BOTHY_POWER`, `BOTHY_MESH`, `BOTHY_DISPLAY_SCALE`, `BOTHY_BUTTONS` | `auto` / empty | Hardware; see [docs/hardware.md](docs/hardware.md) |
+| `BOTHY_APPS_OFF` | empty | Apps that are switched off |
 | `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |
 
 Python code reads them through `bothy_conf` and shell scripts through `bothy-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@BOTHY_…@` placeholders that `install/render.py` fills in at install time.
 
-### Accounts
+## Security
 
-The installer adds system accounts for the services, so a fault in one can't reach the rest:
+- **Settings PIN.** Settings and the Knowledge editor ask for it when opened from another device. On the device's own screen they don't.
+- **Vault.** Encrypted (AES) with a key derived from your master passphrase (Argon2id), which is never stored. It opens only on the device's own screen, never over the network.
+- **Accounts.** The services run under separate system accounts, so a fault in one can't reach the rest:
 
 | Account | Runs |
 |---|---|
@@ -111,16 +122,36 @@ The installer adds system accounts for the services, so a fault in one can't rea
 | `bothy-vault` | The Vault. |
 | the desktop user | Its own session's services (Terminal, trackpad, web browser, sound) and the ones that work on its files and USB drives (File exchange, Games, the knowledge editor and media downloads). |
 
-`kiwix/` and `maps/pmtiles/` in the content folder are shared: their group is `bothy` (setgid, group-writable) and the desktop user is in that group, so you can add or delete files there and so can the Library and Maps downloads. `bothy doctor` warns when a file there can't be read by `bothy`. Group membership takes effect at the next login.
+`kiwix/` and `maps/pmtiles/` in the content folder are shared: their group is `bothy` (setgid, group-writable) and the desktop user is in that group, so you can add or delete files there and so can the Library and Maps downloads. `bothy doctor` warns when a file there can't be read by `bothy`.
 
-## Roadmap
+- **Updates.** Settings → Updates installs only official releases from this repository, checks their SHA-256, tries the install in a test folder first, and switches back if anything fails.
 
-1. **Extract into a repo** (done): allow-listed copy, secret scan, fixed paths turned into settings, unit templates, Bothy names.
-2. **Installer and test system** (in progress): `install.sh`, the `bothy` command and the GitHub checks are in place; the separate `bothy` service user is in place; next are a Pi 4 test and a parity report against the original deck.
-3. **Content:** empty states, services that start without content, download helpers.
-4. **Knowledge editor:** guides as files, a built-in editor, pack files with a licence check, and the community collection (done; the collection goes public with the release).
-5. **Hardware modules:** other Meshtastic radios, batteries, input devices and screens.
-6. **Public release 0.1.0.**
+Found a security problem? Please report it privately through GitHub's *Report a vulnerability* (Security tab) rather than in a public issue.
+
+## Developing
+
+Each release lives in `/opt/bothy/releases/<version>`, and `/opt/bothy/current` points at the active one. Program files, units and web files are links into `current`; settings files under `/etc` are copied once and never overwritten.
+
+```
+web/            UI pages, the Cabin design layer, icons, fonts
+services/<name> one folder per service: code, systemd units (systemd/), default settings (config/)
+services/common shared settings and hardware helpers (Python and shell) and the default bothy.conf
+kiosk/          kiosk launcher and labwc session files
+nginx/          web server site
+design/         design-system sources and build scripts
+profiles/       device profiles
+install.sh      the installer (runs install/bothy-install.py)
+install/        files.tsv: where each repo file is installed (path, mode, owner);
+                render.py: fills the settings into unit files, configs and the nginx site;
+                packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
+tools/bothy/    the bothy command, with bothy_content.py for downloads
+tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
+tools/checks/   hardware checks, and render-check and motion-check (headless browser checks)
+tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder)
+.github/        automatic checks on every push: syntax, settings, templates, test install, packs, hardware, secret scan
+```
+
+To try it without a Pi, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one.
 
 ## Licence
 

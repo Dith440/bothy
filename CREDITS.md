@@ -8,7 +8,8 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 |---|---|---|
 | MapLibre GL JS 5.24.0 | `web/maps/assets/vendor/maplibre-gl.js`, `.css` | BSD-3-Clause |
 | PMTiles JS | `web/maps/assets/vendor/pmtiles.js` | BSD-3-Clause |
-| Protomaps basemaps (style code, sprites) | `web/maps/assets/vendor/basemaps.js`, `basemaps-assets/sprites/` | BSD-3-Clause *(licence of the sprite set to confirm before 0.1.0)* |
+| Protomaps basemaps (style code) | `web/maps/assets/vendor/basemaps.js` | BSD-3-Clause |
+| Protomaps map sprites, derived from Mapzen's tangrams/icons | `web/maps/assets/vendor/basemaps-assets/sprites/` | MIT (`LICENSE-tangrams-icons.txt` alongside) |
 | Noto Sans map glyphs | `web/maps/assets/vendor/basemaps-assets/fonts/` | SIL OFL 1.1 (`OFL.txt` alongside) |
 | python-qrcode | `services/transfer/vendor/qrcode/` | BSD-3-Clause (`THIRD_PARTY_QRCODE_LICENSE.txt`) |
 | Figtree (Cabin's typeface) | `web/assets/fonts/Figtree.ttf` | SIL OFL 1.1 (`LICENSE-Figtree.txt`) |

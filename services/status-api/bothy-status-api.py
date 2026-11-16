@@ -420,18 +420,32 @@ def backup_status(force: bool = False) -> dict[str, Any]:
     return CACHE.get("backup", BACKUP_TTL, _backup_uncached, force=force)
 
 
-def _map_health_uncached() -> dict[str, Any]:
-    if not MAP_PATH.is_file():
-        return {"path": str(MAP_PATH), "exists": False, "valid": False, "status": "missing"}
+def _map_file() -> Path:
+    """basemap.pmtiles (bothy content map, older decks), else the newest other map in the same folder (the Maps
+    page's own downloads are named after their region, such as bothy-switzerland-z15.pmtiles)."""
+    if MAP_PATH.is_file():
+        return MAP_PATH
     try:
-        size = MAP_PATH.stat().st_size
-        with MAP_PATH.open("rb") as handle:
+        others = [p for p in MAP_PATH.parent.iterdir()
+                  if p.suffix.lower() == ".pmtiles" and not p.name.startswith(".") and p.is_file()]
+    except OSError:
+        return MAP_PATH
+    return max(others, key=lambda p: p.stat().st_mtime) if others else MAP_PATH
+
+
+def _map_health_uncached() -> dict[str, Any]:
+    path = _map_file()
+    if not path.is_file():
+        return {"path": str(path), "exists": False, "valid": False, "status": "missing"}
+    try:
+        size = path.stat().st_size
+        with path.open("rb") as handle:
             header = handle.read(127)
     except OSError as exc:
-        return {"path": str(MAP_PATH), "exists": True, "valid": False, "status": f"unreadable: {exc}"}
+        return {"path": str(path), "exists": True, "valid": False, "status": f"unreadable: {exc}"}
 
     result: dict[str, Any] = {
-        "path": str(MAP_PATH),
+        "path": str(path),
         "exists": True,
         "valid": False,
         "size_bytes": size,

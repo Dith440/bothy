@@ -9,6 +9,27 @@ bothy hw
 This only reads; it doesn't change anything or talk to a device. To choose by hand, set the
 values below in `/etc/bothy/bothy.conf`, then restart the service named next to them.
 
+## What has been tested
+
+"Tested" means on real hardware. "Stand-in" means against simulated devices in the automatic
+checks only: it should work, but nobody has tried it on the real thing yet. Reports are welcome.
+
+| Part | Status | Notes |
+| ---- | ------ | ----- |
+| Raspberry Pi 5 | Tested | The original Bothy deck (2 GB), from SSD and from a microSD card. |
+| Raspberry Pi 4 | Not yet | Planned before 0.1.0. |
+| McuZone RP15 21700 UPS | Tested | `BOTHY_POWER=mcuzone-rp15`, over I²C. |
+| Batteries with a Linux driver | Stand-in | `BOTHY_POWER=linux-battery`: laptops, UPS boards that show up in `/sys/class/power_supply`. |
+| Meshtastic radio on USB | Tested | `BOTHY_MESH=auto` finds it. |
+| Meshtastic radio over Wi-Fi/Ethernet | Stand-in | `BOTHY_MESH=tcp:ADDRESS`. |
+| Meshtastic radio over Bluetooth | Stand-in | `BOTHY_MESH=ble:ADDRESS`, after `bothy mesh scan` and pairing. |
+| 1024×600 screen | Tested | The deck's panel, at scale 0.8 (`BOTHY_DISPLAY_SCALE=auto` picks it). |
+| HDMI monitor | Should work | The `pi-hdmi` profile; pages are laid out for 1280 px and wider. |
+| Azoteq IQS550 trackpad | Tested | Needs its overlay file `iqs550.dtbo` in `/boot/firmware/overlays` (not part of Bothy); the `bothy-deck` profile sets it up. |
+| Mouse, keyboard, touch screen | Should work | Ordinary input; the pages are made for touch. |
+| Gamepad | Stand-in | USB or Bluetooth, nothing to set up; see below. |
+| GPIO buttons | Stand-in | `BOTHY_BUTTONS`; see below. |
+
 ## Battery
 
 `BOTHY_POWER` (restart `bothy-ups-monitor`):
