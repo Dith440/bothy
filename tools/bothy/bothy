@@ -11,6 +11,7 @@
     bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
     bothy buttons     GPIO buttons (BOTHY_BUTTONS); sudo bothy buttons apply writes them into config.txt
     bothy rollback    switches back to the previous release (needs sudo)
+    bothy uninstall   removes Bothy; content and settings stay (needs sudo, asks first)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
 """
@@ -80,7 +81,8 @@ def unit_state(name):
 
 
 def cmd_version(_):
-    print(f"Bothy {version() or 'is not installed'}")
+    edition = state().get("edition")
+    print(f"Bothy {version() or 'is not installed'}" + (f" ({edition.title()} edition)" if version() and edition else ""))
     return 0
 
 
@@ -561,6 +563,8 @@ def cmd_profile(args):
         return 2
     for key, value in report["settings"].items():
         print(f"  {key}={value}")
+    for overlay in report["overlays_added"]:
+        print(f"  added the overlay file {overlay}")
     for line in report["boot_added"]:
         print(f"  added to {bothy_profiles.BOOT_CONFIG}: {line}")
     for line, why in report["boot_skipped"]:
@@ -593,7 +597,8 @@ def menu_choice(title, labels, exit_label):
     for index, label in enumerate(labels):
         number = str(index + 1)
         choices[number] = index
-        print(f"  {bothy_cli.style(number.rjust(2), '36', color)}  {label}")
+        row = f"{number.rjust(2)}  {label}"
+        print("  " + bothy_cli.style(row, bothy_cli.DANGER if label == "Uninstall Bothy" else "36", color))
     print(f"  {bothy_cli.style(' 0', '36', color)}  {exit_label}")
     while True:
         choice = input("\n  Select a number > ").strip()
@@ -649,6 +654,101 @@ def menu_logs():
         subprocess.run(["journalctl", "--no-pager", "--lines=30", "--unit", name], check=False)
 
 
+def cmd_uninstall(args):
+    if args:
+        print("Usage: sudo bothy uninstall")
+        return 0 if args in (["--help"], ["-h"]) else 2
+    if not sys.stdin.isatty():
+        print("Open an interactive terminal to confirm uninstall.", file=sys.stderr)
+        return 1
+    if os.geteuid() != 0:
+        return subprocess.run(["sudo", "/usr/local/bin/bothy", "uninstall"], check=False).returncode
+
+    release = release_dir()
+    paths = state().get("links")
+    if not release or os.path.dirname(release) != "/opt/bothy/releases" or not isinstance(paths, list) or not paths:
+        print("Bothy's active release or installation record is missing.", file=sys.stderr)
+        return 1
+    color = bothy_cli.color_enabled()
+    print("\n  " + bothy_cli.style("Uninstall Bothy", bothy_cli.DANGER, color))
+    print("  Stops Bothy's services and removes its programs, pages and kiosk start.")
+    print("  Your content, the settings in /etc/bothy, earlier releases and system packages stay;")
+    print("  sudo ./install.sh in a release folder brings Bothy back.\n")
+    print("  [Enter] Cancel     " + bothy_cli.style("[UNINSTALL] Confirm", bothy_cli.DANGER, color))
+    try:
+        answer = input("  Selection > ").strip()
+    except (EOFError, KeyboardInterrupt):
+        answer = ""
+    if answer != "UNINSTALL":
+        print("  Uninstall cancelled.")
+        return 1
+
+    def owned(path):
+        return os.path.islink(path) and os.readlink(path).startswith(CURRENT + "/")
+
+    def remove_link(path):
+        if owned(path):
+            backup = "/var/lib/bothy/displaced" + path
+            if os.path.lexists(backup):
+                os.replace(backup, path)
+            else:
+                os.unlink(path)
+
+    links = [path for path in paths if owned(path)]
+    known_units = {name for name, _ in units()}
+    # Every unit Bothy linked, not only the ones it enables: sockets, timers and paths start others (the
+    # vault, the USB automount, Ollama...), and a template's instances run as name@something.service.
+    unit_files = sorted(os.path.basename(path) for path in links
+                        if os.path.dirname(path) == "/etc/systemd/system"
+                        and path.endswith((".service", ".socket", ".timer", ".path")))
+    running = [name.replace("@.", "@*.") for name in unit_files]
+    services = [name for name in unit_files if name in known_units]
+    nginx_site = "/etc/nginx/sites-enabled/bothy-main.conf"
+    nginx_target = "/etc/nginx/sites-available/bothy-main.conf"
+    autostart = os.path.join(bothy_conf.HOME, ".config/labwc/autostart")
+    template = os.path.join(release, "kiosk/config/autostart")
+    launcher = "/usr/local/bin/bothy"
+
+    try:
+        if running:
+            subprocess.run(["systemctl", "stop", "--", *running], check=True)
+        if services:
+            subprocess.run(["systemctl", "disable", "--", *services], check=True)
+        if os.path.islink(nginx_site) and os.readlink(nginx_site) == nginx_target:
+            os.unlink(nginx_site)
+            try:
+                subprocess.run(["nginx", "-t"], check=True)
+                subprocess.run(["systemctl", "try-reload-or-restart", "nginx"], check=True)
+            except (OSError, subprocess.CalledProcessError):
+                os.symlink(nginx_target, nginx_site)
+                raise
+        if os.path.isfile(autostart) and not os.path.islink(autostart) and os.path.isfile(template):
+            with open(autostart, "rb") as live, open(template, "rb") as original:
+                unchanged = live.read() == original.read()
+            if unchanged:
+                os.unlink(autostart)
+        audio = os.path.join(bothy_conf.HOME, ".config/systemd/user/default.target.wants/bothy-audio-output.service")
+        if os.path.islink(audio) and os.readlink(audio) == "../bothy-audio-output.service":
+            os.unlink(audio)
+        for path in links:
+            if path != launcher:
+                remove_link(path)
+        subprocess.run(["systemctl", "daemon-reload"], check=True)
+        if launcher in links:
+            remove_link(launcher)
+        os.unlink(CURRENT)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"Uninstall stopped: {exc}", file=sys.stderr)
+        return 1
+    print("  Bothy was uninstalled. Restart to close the kiosk session.")
+    return 0
+
+
+def menu_uninstall():
+    if cmd_uninstall([]) == 0:
+        raise SystemExit(0)
+
+
 def cmd_menu(args):
     if args:
         print("Usage: bothy menu")
@@ -667,7 +767,8 @@ def cmd_menu(args):
         run_menu("Device menu", (("Services", services),
                                  ("Run diagnostics", lambda: Doctor().run()),
                                  ("View hardware", lambda: cmd_hw([])),
-                                 ("Check content", lambda: cmd_content(["status"]))), "Quit")
+                                 ("Check content", lambda: cmd_content(["status"])),
+                                 ("Uninstall Bothy", menu_uninstall)), "Quit")
     except (EOFError, KeyboardInterrupt):
         print()
     return 0
@@ -676,7 +777,7 @@ def cmd_menu(args):
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
-                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons}
+                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "uninstall": cmd_uninstall}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2

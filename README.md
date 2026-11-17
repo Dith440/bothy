@@ -45,7 +45,7 @@ tar -xzf bothy-0.1.0.tar.gz && cd bothy-0.1.0
 sudo ./install.sh
 ```
 
-The installer asks for a Settings PIN, installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+The installer asks for a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 ## Bring your own content
 
@@ -88,6 +88,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
 | `bothy version` | The installed release |
 | `sudo bothy rollback` | Switches back to the previous release |
+| `sudo bothy uninstall` | Removes Bothy and keeps your content and settings ([details](docs/install.md#removing)) |
 | `bothy content …` | Adds content (see above) |
 
 ## Hardware

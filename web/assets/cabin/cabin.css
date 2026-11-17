@@ -10,15 +10,15 @@
    Loaded last on every page. */
 
 /* Figtree (SIL OFL 1.1, /assets/fonts/LICENSE-Figtree.txt): one variable file holds every weight. */
-@font-face { font-family: "Figtree"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 300 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 300 900; font-style: normal; font-display: swap; }
 /* The older layers set "Bothy UI" (and "Segoe UI") everywhere as aliases of Roboto
    (bothy-ds.css). The same descriptors defined later win, so these point the aliases at Figtree. */
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 100 449; font-style: normal; font-display: swap; }
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 450 619; font-style: normal; font-display: swap; }
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 620 1000; font-style: normal; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 100 449; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 450 619; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf") format("truetype"); font-weight: 620 1000; font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 100 449; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 450 619; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 620 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 100 449; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 450 619; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 620 1000; font-display: swap; }
 
 /* ---- 1. Palettes ------------------------------------------------------------------------- */
 html[data-cab-theme="stone"] {

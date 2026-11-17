@@ -76,14 +76,12 @@ html[data-kh-sharp-load="v1.1"] #khBootScreen::before {
   100% { transform: translateX(395%); opacity: .15; }
 }
 
-html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] #khBootScreen,
-html[data-kh-sharp-load="v1.1"][data-kh-boot="timeout"] #khBootScreen {
+html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] #khBootScreen {
   display: block !important;
 }
 
 /* Only Knowledge content is hidden. The topbar is never part of this rule. */
-html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] .kh-app,
-html[data-kh-sharp-load="v1.1"][data-kh-boot="timeout"] .kh-app {
+html[data-kh-sharp-load="v1.1"][data-kh-boot="loading"] .kh-app {
   visibility: hidden !important;
   opacity: 0 !important;
   filter: none !important;

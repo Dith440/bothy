@@ -585,8 +585,8 @@
     currentLang = code === 'de' ? 'de' : 'en';
     if(persist) persistLanguage(currentLang);
     applyStaticTranslations();
-    renderCabcde(); renderDashboard(); renderFilters(); renderProtocols(); renderVisuals(); renderLibrary(); renderRegions(); renderHotspots(); renderRegionDetail();
-    renderMedications();
+    renderCabcde(); renderDashboard(); renderRegions(); renderHotspots(); renderRegionDetail();
+    redrawPanels();
     if(openProtocolId) openProtocol(openProtocolId, {push: false, keepScroll: true});
     if(!qs('#visualModal').hidden) renderVisualModal();
     if(qs('#globalSearch').value) renderSearchResults();
@@ -750,12 +750,31 @@
   }
 
 
+  // Build the larger panels when they are first opened.
+  const panelRenderers = new Map([
+    ['protocols', () => { renderFilters(); renderProtocols(); }],
+    ['visuals', renderVisuals],
+    ['library', renderLibrary],
+    ['medication', renderMedications],
+  ]);
+  const renderedPanels = new Set();
+  function renderPanel(tab){
+    const render = panelRenderers.get(tab);
+    if(render && !renderedPanels.has(tab)){
+      renderedPanels.add(tab);
+      render();
+    }
+  }
+  function redrawPanels(){
+    for(const tab of renderedPanels) panelRenderers.get(tab)();
+  }
+
   function boot(){
     bindMedicalUploads();
     bindMedicalUploadDelete();
     applyStaticTranslations();
-    renderCabcde(); renderDashboard(); renderFilters(); renderProtocols(); renderVisuals(); renderLibrary(); renderRegions(); renderRegionDetail(); renderHotspots();
-    renderMedications();
+    renderCabcde(); renderDashboard(); renderRegions(); renderRegionDetail(); renderHotspots();
+    renderPanel(activeTab());
     bindEvents(); bindMedications();
     // The tab row (the navigation script) leaves the protocol page open; a tab chosen there shows that tab instead.
     document.addEventListener('click', event => {
@@ -764,6 +783,7 @@
     // The navigation script picks its first tab when it starts (after a protocol was opened from the address): keep the
     // Protocols tab while a protocol is open.
     window.addEventListener('bothyMedicalTabChanged', event => {
+      renderPanel(event.detail?.tab);
       if(openProtocolId && event.detail?.tab !== 'protocols') setTimeout(() => { if(openProtocolId) window.bothyMedicalActivateTab?.('protocols'); }, 0);
     });
     window.addEventListener('popstate', () => { const id = hashProtocol(); if(id) openProtocol(id, {push: false}); else closeProtocol({fromHash: true}); });
@@ -773,8 +793,8 @@
 
   function renderAll(){
     applyStaticTranslations();
-    renderCabcde(); renderDashboard(); renderFilters(); renderProtocols(); renderVisuals(); renderLibrary(); renderRegions(); renderHotspots(); renderRegionDetail();
-    renderMedications();
+    renderCabcde(); renderDashboard(); renderRegions(); renderHotspots(); renderRegionDetail();
+    redrawPanels();
     window.dispatchEvent(new CustomEvent('bothyMedicalRendered'));
   }
   // A freshly built copy of /medical/data/content.js, without reloading the page.

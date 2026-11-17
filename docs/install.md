@@ -45,16 +45,31 @@ sudo ./install.sh
 Run it as the user who will use the Pi (not as root), with `sudo` in front. The installer:
 
 1. Checks the system: Raspberry Pi OS 64-bit, Debian 13, a Pi 4 or 5.
-2. Asks for the **Settings PIN**, 4 to 16 digits, typed twice. It protects Settings and the
+2. Asks which **device** this is, on a first install: a [profile](../profiles/README.md) such as
+   `bothy-deck` turns on what its hardware needs at boot (I2C for the battery board, the trackpad
+   overlay), which Bothy can't detect before it's on. Choose `0` for any other Pi.
+3. Asks for the **Settings PIN**, 4 to 16 digits, typed twice. It protects Settings and the
    Knowledge editor when you open them from another device; on the Pi's own screen you don't need
    it. Press Enter to have one made for you: it's shown once at the end, so write it down.
-3. Installs the packages it needs (this is the long part), and Python environments for the mesh
-   radio and Translate.
-4. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
-5. Places the files, enables the services and turns on desktop autologin, so the kiosk opens when
-   the Pi starts.
+4. Asks for the **edition**:
+   - **Light** (the default): all the Bothy apps.
+   - **Full**: Light plus the game emulators (RetroArch and its cores) and all 20 Translate
+     language directions (English to and from Chinese, Hindi, Spanish, Arabic, French, Bengali,
+     Portuguese, Indonesian, Urdu and German). They're downloaded at the very end, about 2 GB, so
+     the Pi needs internet for longer.
 
-When it says **Bothy is installed**, restart the Pi:
+   You can add either later on a Light install: `sudo bothy-gaming-install-emulators` and
+   `sudo bothy content translate all` (or `core` for just German, Spanish and French).
+5. Installs the packages it needs (this is the long part), and Python environments for the mesh
+   radio and Translate. If the Pi has no Raspberry Pi desktop yet, it adds it (`rpd-wayland-core`).
+6. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
+7. Places the files, enables the services and sets up the kiosk login (LightDM starts the
+   "Bothy Kiosk" session straight away, without the desktop), so the kiosk opens when
+   the Pi starts.
+8. Full edition: downloads the emulators and languages. If a download fails, Bothy is still
+   installed, and the note at the end shows the command that tries again.
+
+When it says **Bothy is installed**, it offers to open the device menu (`bothy menu`). Then restart the Pi:
 
 ```bash
 sudo reboot
@@ -67,15 +82,17 @@ The Bothy home screen opens by itself. From another device on the same network, 
 
 | Option | Does |
 | ------ | ---- |
+| `--edition light`, `--edition full` | Chooses the edition without asking. Without it, a reinstall or update keeps the last choice. |
 | `--content DIR` | Where your content goes (default `/data`). Use a folder on an SSD, such as `--content /mnt/ssd/bothy`. |
 | `--user NAME` | The desktop user the kiosk runs as (default: the user who ran `sudo`). |
 | `--profile NAME` | Applies a device profile, such as `bothy-deck` or `pi-hdmi` ([profiles](../profiles/README.md)). |
-| `--no-kiosk` | Doesn't turn on autologin; open Bothy in a browser yourself. |
+| `--no-kiosk` | Doesn't set up the kiosk login; open Bothy in a browser yourself. An existing kiosk login is kept. |
 | `--no-packages` | Skips the system packages and Python environments (for a quick re-run). |
 | `--generate-pin`, `--pin-file FILE` | For an install without questions. There's no option that takes the PIN itself, so it never lands in your shell history. |
 | `--plain` | Plain text output, without colours and progress bars. |
 
-Running the installer again is safe: your settings, PIN, keys and content stay as they are.
+Running the installer again is safe: your settings, PIN, keys, edition and content stay as they are.
+`bothy version` shows the release and edition.
 
 ## 4. Add content
 
@@ -131,16 +148,27 @@ sudo bothy rollback     # back to the previous release
 
 ## Removing
 
-There's no uninstaller yet. Bothy keeps its files in `/opt/bothy`, `/etc/bothy*`, `/var/lib/bothy*`
-and the content folder, and its services are named `bothy-*`. The simplest way back is a fresh
-Raspberry Pi OS card; your content folder can be copied off first.
+```bash
+sudo bothy uninstall
+```
+
+It asks first (type `UNINSTALL` to go ahead; also in `bothy menu`). Then it stops Bothy's services,
+removes its programs, pages, web server site and kiosk start, and puts back any files the installer had
+moved aside, including the kiosk login. Restart afterwards: the Pi starts at its normal login screen.
+
+These stay, so that installing again (`sudo ./install.sh` in a release folder) picks up where you were:
+your content folder, the settings and secrets in `/etc/bothy*`, the vault in `/var/lib/bothy-vault`,
+earlier releases in `/opt/bothy/releases`, the system accounts, and the system packages. To remove
+everything, the simplest way is a fresh Raspberry Pi OS card; copy your content folder off first.
 
 ## If something goes wrong
 
 - `bothy doctor` is the first stop.
 - `bothy menu` shows the services, their logs, and restarts one.
 - `journalctl -u bothy-NAME` shows a service's log, such as `journalctl -u bothy-kiwix`.
-- The screen stays black or shows the desktop: check that autologin is on
-  (`sudo raspi-config` → System → Boot / Auto login → Desktop Autologin) and restart.
+- The Pi starts at a login screen or the desktop instead of Bothy: the kiosk login is
+  `/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf`. Running `sudo ./install.sh` again in the release
+  folder sets it up again; then restart. (At the login screen you can also pick the session
+  "Bothy Kiosk" yourself.)
 - Please report problems on the [issue tracker](https://github.com/Dith440/bothy/issues), with the
   output of `bothy doctor` and `bothy hw`.

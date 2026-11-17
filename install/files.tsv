@@ -145,6 +145,8 @@ services/trackpad/bin/iqs550-boot-rebind	/usr/local/sbin/iqs550-boot-rebind	755	
 services/trackpad/server.py	/usr/local/lib/bothy-trackpad-settings/server.py	755	root:root	/usr/local/lib/cyberdeck-trackpad-settings/server.py
 services/trackpad/systemd/bothy-trackpad-settings.service	/etc/systemd/system/bothy-trackpad-settings.service	644	root:root	/etc/systemd/system/cyberdeck-trackpad-settings.service
 services/trackpad/systemd/iqs550-boot-rebind.service	/etc/systemd/system/iqs550-boot-rebind.service	644	root:root	/etc/systemd/system/iqs550-boot-rebind.service
+services/trackpad/bin/bothy-trackpad-driver	/usr/local/sbin/bothy-trackpad-driver	755	root:root	-
+services/trackpad/systemd/bothy-trackpad-driver.service	/etc/systemd/system/bothy-trackpad-driver.service	644	root:root	-
 services/transfer/THIRD_PARTY_QRCODE_LICENSE.txt	/opt/bothy-transfer/THIRD_PARTY_QRCODE_LICENSE.txt	644	root:root	/opt/cyberdeck-transfer/THIRD_PARTY_QRCODE_LICENSE.txt
 services/transfer/systemd/bothy-transfer.service	/etc/systemd/system/bothy-transfer.service	644	root:root	/etc/systemd/system/cyberdeck-transfer.service
 services/transfer/transfer-api.py	/opt/bothy-transfer/transfer-api.py	755	root:root	/opt/cyberdeck-transfer/transfer-api.py
@@ -1546,3 +1548,7 @@ services/library/systemd/bothy-library-index.path	/etc/systemd/system/bothy-libr
 services/library/systemd/bothy-library-index.service	/etc/systemd/system/bothy-library-index.service	644	root:root	-
 web/kiwix/assets/library-downloads.css	/var/www/html/kiwix/assets/library-downloads.css	644	root:root	-
 web/kiwix/assets/library-downloads.js	/var/www/html/kiwix/assets/library-downloads.js	644	root:root	-
+kiosk/bin/bothy-kiosk-session	/usr/local/bin/bothy-kiosk-session	755	root:root	-
+kiosk/config/bothy-kiosk.desktop	/usr/share/wayland-sessions/bothy-kiosk.desktop	644	root:root	-
+kiosk/config/lightdm-bothy.conf	/usr/local/share/bothy/kiosk-lightdm.conf	644	root:root	-
+web/ask-disabled/index.html	/var/www/html/ask-disabled/index.html	644	root:root	-

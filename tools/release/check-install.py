@@ -8,6 +8,7 @@ root, no @BOTHY_*@ placeholder is left, programs arrive unchanged, secrets are p
 changes nothing.
 Exit status is the number of failures.
 """
+import json
 import os
 import re
 import subprocess
@@ -107,12 +108,29 @@ with tempfile.TemporaryDirectory() as root:
             fail(f"{unit} runs as {user}, not {want}")
     print(f"service user: {len(service_user)} services run as bothy, {len(desktop_user)} as the desktop user")
 
+    # The kiosk login link a kiosk install made (a test install doesn't make one) must survive a later run without
+    # the kiosk step, as Settings -> Updates does: otherwise the device would boot to a login screen.
+    kiosk = os.path.join(root, "etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf")
+    kiosk_target = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
+    os.makedirs(os.path.dirname(kiosk), exist_ok=True)
+    os.symlink(kiosk_target, kiosk)
+    state_path = os.path.join(root, "var/lib/bothy/install.json")
+    state = json.load(open(state_path))
+    state["links"] = sorted(state["links"] + ["/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf"])
+    json.dump(state, open(state_path, "w"))
+
     second = install(root)
     m = re.search(r"(\d+) new links, \d+ unchanged, (\d+) settings files created", second)
     if not m or m.groups() != ("0", "0") or "created: nothing, all present" not in second:
         fail("a second run changed something:\n" + second[-600:])
     else:
         print("second run: nothing changed")
+    kept = os.path.islink(kiosk) and os.readlink(kiosk) == kiosk_target
+    recorded = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf" in json.load(open(state_path))["links"]
+    if not (kept and recorded):
+        fail(f"the kiosk login link didn't survive a run without the kiosk step (kept {kept}, recorded {recorded})")
+    else:
+        print("kiosk login: kept by a run without the kiosk step")
 
 print(f"{len(failures)} failure(s)")
 sys.exit(min(len(failures), 100))

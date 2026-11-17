@@ -242,6 +242,16 @@ def reload_labwc() -> bool:
 
 
 def device_status() -> dict[str, Any]:
+    """The IQS550 as the pointer sees it. bothy-trackpad-driver adds a touchpad of the same name next to
+    the chip's own touch-screen node, so a touchpad entry wins."""
+    found = [status for status in _devices() if status["found"]]
+    touchpads = [status for status in found if status["touchpad"]]
+    if touchpads or found:
+        return (touchpads or found)[0]
+    return {"found": False, "event": "", "properties": "", "touchpad": False}
+
+
+def _devices():
     for event in sorted(Path("/sys/class/input").glob("event*")):
         try:
             name = (event / "device/name").read_text(encoding="utf-8").strip()
@@ -255,13 +265,12 @@ def device_status() -> dict[str, Any]:
         except (OSError, ValueError):
             properties_text = ""
             properties = 0
-        return {
+        yield {
             "found": True,
             "event": event.name,
             "properties": properties_text,
             "touchpad": bool(properties & 0x1) and not bool(properties & 0x2),
         }
-    return {"found": False, "event": "", "properties": "", "touchpad": False}
 
 
 class Server(ThreadingHTTPServer):

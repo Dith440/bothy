@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Bothy Kiosk
+Comment=Start Bothy directly
+Exec=/usr/local/bin/bothy-kiosk-session
+TryExec=/usr/local/bin/bothy-kiosk-session
+Type=Application
+DesktopNames=labwc

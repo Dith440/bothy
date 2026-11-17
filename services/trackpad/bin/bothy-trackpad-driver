@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Makes the IQS550 trackpad a touchpad.
+
+The kernel driver (iqs5xx) reports the IQS550 as a small touch screen: every touch lands on the screen
+position under the finger, and there is no pointer to move. This service takes the trackpad over (so
+nothing else reads it) and passes its finger positions on through a virtual input device that says it
+is a touchpad. libinput then does what it does for a laptop touchpad: the pointer moves with the
+finger, a tap clicks, two fingers scroll, and the Settings app's trackpad speed and scrolling apply.
+
+The virtual device is called "iqs550" too, so the labwc settings for the trackpad keep matching it.
+When the trackpad goes away (iqs550-boot-rebind binds it again after boot) the service waits for it to
+come back; the virtual device stays.
+
+Standard library only; it needs /dev/uinput and the trackpad's /dev/input/event node, so it runs as root.
+"""
+import errno
+import fcntl
+import os
+import select
+import struct
+import sys
+import time
+
+NAME = "iqs550"
+
+# linux/input-event-codes.h
+EV_SYN, EV_KEY, EV_ABS = 0x00, 0x01, 0x03
+SYN_REPORT, SYN_DROPPED = 0, 3
+BTN_LEFT, BTN_TOUCH = 0x110, 0x14A
+TOOLS = (0x145, 0x14D, 0x14E, 0x14F, 0x148)  # BTN_TOOL_FINGER, DOUBLETAP, TRIPLETAP, QUADTAP, QUINTTAP
+ABS_X, ABS_Y = 0x00, 0x01
+ABS_MT_SLOT, ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_TRACKING_ID = 0x2F, 0x35, 0x36, 0x39
+INPUT_PROP_POINTER, INPUT_PROP_DIRECT, INPUT_PROP_BUTTONPAD = 0, 1, 2
+BUS_VIRTUAL = 0x06
+
+# Units per millimetre libinput assumes for the pad: 800 x 480 counts on an IQS550 module of about
+# 65 x 48 mm. Speed is set in Settings; this only keeps the movement even in both directions.
+RESOLUTION = {ABS_X: 12, ABS_Y: 10, ABS_MT_POSITION_X: 12, ABS_MT_POSITION_Y: 10}
+
+EVENT = struct.Struct("llHHi")  # struct input_event: timeval, type, code, value
+
+
+def _ioc(direction, kind, number, size):
+    return (direction << 30) | (size << 16) | (ord(kind) << 8) | number
+
+
+def _iow(kind, number, size):
+    return _ioc(1, kind, number, size)
+
+
+def _ior(kind, number, size):
+    return _ioc(2, kind, number, size)
+
+
+EVIOCGRAB = _iow("E", 0x90, 4)
+UI_DEV_CREATE = _ioc(0, "U", 1, 0)
+UI_DEV_DESTROY = _ioc(0, "U", 2, 0)
+UI_DEV_SETUP = _iow("U", 3, 92)  # struct uinput_setup
+UI_ABS_SETUP = _iow("U", 4, 28)  # struct uinput_abs_setup
+UI_SET_EVBIT, UI_SET_KEYBIT, UI_SET_ABSBIT, UI_SET_PROPBIT = (_iow("U", n, 4) for n in (100, 101, 103, 110))
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def device_name(fd):
+    buf = bytearray(256)
+    fcntl.ioctl(fd, _ior("E", 0x06, len(buf)), buf)
+    return bytes(buf).split(b"\0", 1)[0].decode("utf-8", "replace")
+
+
+def device_props(fd):
+    buf = bytearray(8)
+    fcntl.ioctl(fd, _ior("E", 0x09, len(buf)), buf)
+    return int.from_bytes(buf, "little")
+
+
+def absinfo(fd, code):
+    buf = bytearray(24)
+    fcntl.ioctl(fd, _ior("E", 0x40 + code, 24), buf)
+    return struct.unpack("6i", buf)  # value, minimum, maximum, fuzz, flat, resolution
+
+
+def find_trackpad():
+    """The IQS550's own event node: named iqs550 and a direct-touch device (the virtual one is not)."""
+    for entry in sorted(os.listdir("/dev/input")):
+        if not entry.startswith("event"):
+            continue
+        path = os.path.join("/dev/input", entry)
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            continue
+        try:
+            if device_name(fd) == NAME and device_props(fd) & (1 << INPUT_PROP_DIRECT):
+                return fd, path
+        except OSError:
+            pass
+        os.close(fd)
+    return None, None
+
+
+def create_touchpad(source):
+    ui = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    for ev in (EV_SYN, EV_KEY, EV_ABS):
+        fcntl.ioctl(ui, UI_SET_EVBIT, ev)
+    for key in (BTN_LEFT, BTN_TOUCH) + TOOLS:
+        fcntl.ioctl(ui, UI_SET_KEYBIT, key)
+    for prop in (INPUT_PROP_POINTER, INPUT_PROP_BUTTONPAD):
+        fcntl.ioctl(ui, UI_SET_PROPBIT, prop)
+    for code in (ABS_X, ABS_Y, ABS_MT_SLOT, ABS_MT_POSITION_X, ABS_MT_POSITION_Y, ABS_MT_TRACKING_ID):
+        _value, minimum, maximum, fuzz, flat, resolution = absinfo(source, code)
+        resolution = RESOLUTION.get(code, resolution)
+        fcntl.ioctl(ui, UI_SET_ABSBIT, code)
+        fcntl.ioctl(ui, UI_ABS_SETUP, struct.pack("HH6i", code, 0, 0, minimum, maximum, fuzz, flat, resolution))
+    setup = struct.pack("4H80sI", BUS_VIRTUAL, 0x1209, 0x0550, 1, NAME.encode(), 0)
+    fcntl.ioctl(ui, UI_DEV_SETUP, setup)
+    fcntl.ioctl(ui, UI_DEV_CREATE)
+    slots = absinfo(source, ABS_MT_SLOT)[2] + 1
+    return ui, slots
+
+
+def pack(kind, code, value):
+    return EVENT.pack(0, 0, kind, code, value)
+
+
+class Touchpad:
+    """Passes positions through and adds what a touchpad reports and the IQS550 doesn't: the finger count."""
+
+    def __init__(self, ui, slots):
+        self.ui = ui
+        self.slots = slots
+        self.slot = 0
+        self.down = set()
+        self.tool = 0  # fingers announced
+        self.frame = []
+        self.dropped = False
+
+    def lift_all(self):
+        out = []
+        for slot in sorted(self.down):
+            out += [pack(EV_ABS, ABS_MT_SLOT, slot), pack(EV_ABS, ABS_MT_TRACKING_ID, -1)]
+        self.down.clear()
+        self.frame = out
+        self.finish()
+
+    def event(self, kind, code, value):
+        if kind == EV_SYN and code == SYN_DROPPED:
+            self.dropped = True
+            return
+        if self.dropped:  # events were lost: start clean at the next frame
+            if kind == EV_SYN and code == SYN_REPORT:
+                self.dropped = False
+                self.lift_all()
+            return
+        if kind == EV_ABS:
+            if code == ABS_MT_SLOT:
+                self.slot = value
+            elif code == ABS_MT_TRACKING_ID:
+                (self.down.discard if value < 0 else self.down.add)(self.slot)
+            elif code not in (ABS_X, ABS_Y, ABS_MT_POSITION_X, ABS_MT_POSITION_Y):
+                return  # pressure: libinput would use it as a threshold the IQS550's scale doesn't fit
+            self.frame.append(pack(kind, code, value))
+        elif kind == EV_SYN and code == SYN_REPORT:
+            self.finish()
+
+    def finish(self):
+        fingers = min(len(self.down), len(TOOLS))
+        out = self.frame
+        if fingers != self.tool:
+            if self.tool:
+                out.append(pack(EV_KEY, TOOLS[self.tool - 1], 0))
+            if fingers:
+                out.append(pack(EV_KEY, TOOLS[fingers - 1], 1))
+            if bool(fingers) != bool(self.tool):
+                out.append(pack(EV_KEY, BTN_TOUCH, 1 if fingers else 0))
+            self.tool = fingers
+        if out:
+            out.append(pack(EV_SYN, SYN_REPORT, 0))
+            os.write(self.ui, b"".join(out))
+        self.frame = []
+
+
+def run():
+    touchpad = None
+    waiting_logged = False
+    while True:
+        fd, path = find_trackpad()
+        if fd is None:
+            if not waiting_logged:
+                log("Waiting for the IQS550 trackpad...")
+                waiting_logged = True
+            time.sleep(2)
+            continue
+        waiting_logged = False
+        try:
+            fcntl.ioctl(fd, EVIOCGRAB, 1)
+            if touchpad is None:
+                ui, slots = create_touchpad(fd)
+                touchpad = Touchpad(ui, slots)
+                log(f"IQS550 trackpad from {path} is now a touchpad.")
+            else:
+                log(f"IQS550 trackpad is back at {path}.")
+            touchpad.slot = absinfo(fd, ABS_MT_SLOT)[0]
+            buffer = b""
+            while True:
+                select.select([fd], [], [])
+                try:
+                    data = os.read(fd, EVENT.size * 64)
+                except BlockingIOError:
+                    continue
+                if not data:
+                    raise OSError(errno.ENODEV, "trackpad closed")
+                buffer += data
+                usable = len(buffer) - len(buffer) % EVENT.size
+                for offset in range(0, usable, EVENT.size):
+                    _sec, _usec, kind, code, value = EVENT.unpack_from(buffer, offset)
+                    touchpad.event(kind, code, value)
+                buffer = buffer[usable:]
+        except OSError as exc:
+            if exc.errno not in (errno.ENODEV, errno.EIO, errno.EBADF):
+                raise
+            log("The IQS550 trackpad went away; waiting for it to come back.")
+            if touchpad:
+                touchpad.lift_all()
+        finally:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    try:
+        run()
+    except KeyboardInterrupt:
+        sys.exit(0)

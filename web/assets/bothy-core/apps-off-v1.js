@@ -1,6 +1,6 @@
 /* BOTHY_APPS_OFF_V1
    Apps the device has switched off (bothy apps, BOTHY_APPS_OFF in /etc/bothy/bothy.conf) disappear from
-   the top bar, the Apps menu and Home, and their own page says that the app is off instead of showing a
+   navigation and Home except for Ask AI and Translate. An app's own page says it is off instead of showing a
    page whose services aren't running. /bothy/apps.js, loaded just before this, sets
    window.BOTHY_APPS_OFF. Runs in <head>, so a hidden app is never drawn and then removed. */
 (function () {
@@ -36,10 +36,10 @@
     var app = APPS[id];
     if (!app) return;
     // Top bar, Apps menu and the phone menu link to the page by data-page; Home tiles name the app.
-    hide.push(STRONG + ':not(body)[data-page="' + app[0] + '"]', STRONG + '[data-home-id="' + id + '"]');
+    if (id !== 'ask' && id !== 'translate') hide.push(STRONG + ':not(body)[data-page="' + app[0] + '"]', STRONG + '[data-home-id="' + id + '"]');
     if (path.indexOf(app[1]) === 0) here = id;
   });
-  var css = hide.join(',\n') + ' { display: none !important; }\n';
+  var css = hide.length ? hide.join(',\n') + ' { display: none !important; }\n' : '';
   if (here) {
     // Everything but the top bar makes way for the note.
     css += STRONG.replace(/ body $/, '') + ' body > :not(#cf-header):not(.cf-header):not(.bothy-app-off):not(script):not(style):not(link) { display: none !important; }\n' +
@@ -71,8 +71,8 @@
       '<h1></h1><p></p><code>sudo bothy apps on ' + here + '</code><a href="/"></a></div>';
     box.querySelector('h1').textContent = de ? name + ' ist ausgeschaltet' : name + ' is switched off';
     box.querySelector('p').textContent = de
-      ? 'Die App ist auf diesem Gerät ausgeschaltet: Sie fehlt im Menü und ihre Dienste laufen nicht. Um sie wieder zu nutzen, auf dem Gerät ausführen:'
-      : 'This app is switched off on this device: it is hidden from the menu and its services are stopped. To use it again, run this on the device:';
+      ? 'Die App ist auf diesem Gerät ausgeschaltet: Ihre Dienste laufen nicht. Um sie wieder zu nutzen, auf dem Gerät ausführen:'
+      : 'This app is switched off on this device: its services are stopped. To use it again, run this on the device:';
     box.querySelector('a').textContent = de ? 'Zur Startseite' : 'Go to Home';
     var header = document.getElementById('cf-header') || document.querySelector('body > .cf-header');
     if (header && header.parentNode === document.body) header.insertAdjacentElement('afterend', box);

@@ -1,8 +1,9 @@
 """Apps that can be switched off: which ones there are, which services each one runs, and the setting.
 
 BOTHY_APPS_OFF in /etc/bothy/bothy.conf lists the apps that are off, separated by spaces, such as
-"ask translate". An app that is off disappears from the top bar, the Apps menu and Home, its page
-says that it is off, and its background services are stopped and don't start at boot. Nothing is
+"ask translate". An app that is off disappears from the top bar, the Apps menu and Home (except Ask AI
+and Translate, which stay visible so they can be found again), its page says that it is off, and its
+background services are stopped and don't start at boot. Nothing is
 deleted: switching it on again brings it back as it was.
 
     bothy apps                     what is on and off

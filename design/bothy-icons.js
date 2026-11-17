@@ -795,27 +795,40 @@
     else if (px < 12) to = el.matches(CONTROL) ? '8' : '12';
     else if (px < 20) to = el.matches(DIALOG) ? '16' : '12';
     else to = '16';
-    if (el.dataset.cdR !== to) el.dataset.cdR = to;
+    return to;
   }
-  function minFont(root) {
-    if (!root || root.nodeType !== 1) return;
-    [root, ...root.querySelectorAll('*')].forEach((el) => {
-      if (el.closest(MIN_SKIP)) return;
-      const s = getComputedStyle(el);
-      snapRadius(el, s);
-      // One colour per role: stray greys, reds and ambers join the palette.
-      const role = OFF_COLORS[s.color];
+  function minFont(roots) {
+    const apply = [];
+    for (const root of roots) {
+      for (const el of [root, ...root.querySelectorAll('*')]) {
+        if (el.closest(MIN_SKIP)) continue;
+        const style = getComputedStyle(el);
+        const radius = snapRadius(el, style);
+        const role = OFF_COLORS[style.color];
+        const hasText = !el.closest('[data-rf-glyph]') &&
+          [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim());
+        const size = hasText ? parseFloat(style.fontSize) : 0;
+        const caps = size > 0 && size <= 13 && style.textTransform === 'uppercase' &&
+          (!el.matches(CONTROL) || el.matches('summary'));
+        let ratio;
+        if (!el.dataset.cdMinFont && size > 0 && size < 12) {
+          const parent = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).fontSize) : 16;
+          ratio = String(Math.round((size / (parent || 16)) * 1000) / 1000);
+        }
+        if ((radius && el.dataset.cdR !== radius) || (role && el.dataset.cdC !== role) ||
+            (caps && !el.dataset.cdCaps) || ratio) apply.push({el, radius, role, caps, ratio});
+      }
+    }
+    // Measure first, then write. Interleaving these invalidates computed styles on every card.
+    for (const {el, radius, role, caps, ratio} of apply) {
+      if (radius && el.dataset.cdR !== radius) el.dataset.cdR = radius;
       if (role && el.dataset.cdC !== role) el.dataset.cdC = role;
-      // Icon-only elements hide their glyph text with font-size 0.
-      if (el.closest('[data-rf-glyph]')) return;
-      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
-      const size = parseFloat(s.fontSize);
-      if (s.textTransform === 'uppercase' && size > 0 && size <= 13 && (!el.matches(CONTROL) || el.matches('summary'))) el.dataset.cdCaps = '1';
-      if (el.dataset.cdMinFont || !(size > 0 && size < 12)) return;
-      const parent = el.parentElement ? parseFloat(getComputedStyle(el.parentElement).fontSize) : 16;
-      el.style.setProperty('--cd-fs', String(Math.round((size / (parent || 16)) * 1000) / 1000));
-      el.dataset.cdMinFont = '1';
-    });
+      if (caps && !el.dataset.cdCaps) el.dataset.cdCaps = '1';
+      if (ratio) {
+        el.style.setProperty('--cd-fs', ratio);
+        el.dataset.cdMinFont = '1';
+      }
+    }
   }
 
   // Media: "Continue watching" arrives after a fetch and pushed the library
@@ -1150,9 +1163,16 @@
   const pending = new Set();
   function flush() {
     queued = false;
-    pending.forEach(scan);
-    pending.forEach(minFont);
+    const roots = [...pending].filter(node => {
+      if (!node.isConnected) return false;
+      for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+        if (pending.has(parent)) return false;
+      }
+      return true;
+    });
     pending.clear();
+    roots.forEach(scan);
+    minFont(roots);
     pageHeader();
     headActions();
     // Copies follow their originals right away (not only on the 1 s tick),
@@ -1180,7 +1200,7 @@
     decorateCards();
     appsMenu();
     window.addEventListener('bothyLanguageChanged', () => setTimeout(() => { decorateCards(); appsMenu(); }, 0));
-    minFont(document.body);
+    minFont([document.body]);
     // Copies follow their originals; the Status label follows the page's state.
     // Card text depends on tab state that apps change through attributes only.
     setInterval(() => { copies.forEach(syncCopy); statusRow(); decorateCards(); }, 1000);
@@ -1194,7 +1214,7 @@
           // The motion marker and "Updated" note need no decorating pass.
           r.addedNodes.forEach((n) => { if (n.nodeType === 1 && !n.matches('.cd-tab-ghost, .cd-updated')) queue(n); });
           // Text set later (textContent) is checked for the 12 px floor too.
-          if (r.target.nodeType === 1 && [...r.addedNodes].some((n) => n.nodeType === 3)) minFont(r.target);
+          if (r.target.nodeType === 1 && [...r.addedNodes].some((n) => n.nodeType === 3)) queue(r.target);
           // A button whose text was replaced (☆ → ★) is re-checked too.
           if (r.target.nodeType === 1 && r.target.matches(CANDIDATES)) queue(r.target);
         }

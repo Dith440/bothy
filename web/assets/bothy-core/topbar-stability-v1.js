@@ -57,6 +57,12 @@
   }
 
   async function settleAndRelease() {
+    // These pages render their content during startup. Their assets preload the
+    // shared header font, so there is no need to wait for unrelated fonts here.
+    if (/^\/(?:medical|knowledge)\//.test(location.pathname)) {
+      release();
+      return;
+    }
     try {
       await waitForKnowledge();
       await waitForFonts();

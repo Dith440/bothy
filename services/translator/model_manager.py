@@ -20,6 +20,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import http.client
 import zipfile
 from pathlib import Path
 from typing import Any, Iterable
@@ -150,37 +151,54 @@ def download_entry(entry: dict[str, Any], destination: Path) -> Path:
         raise SystemExit(f"No HTTPS download is available for {entry.get('from_code')} -> {entry.get('to_code')}")
     last_error: Exception | None = None
     destination.parent.mkdir(parents=True, exist_ok=True)
-    for link in links:
-        temporary = destination.with_suffix(destination.suffix + ".part")
-        temporary.unlink(missing_ok=True)
-        try:
-            print(f"Downloading {entry.get('from_code')} -> {entry.get('to_code')} from {link}")
-            request = urllib.request.Request(link, headers={"User-Agent": "Bothy-Translator/2.0"})
-            with urllib.request.urlopen(request, timeout=60) as response, temporary.open("wb") as output:
-                total = int(response.headers.get("Content-Length") or 0)
-                received = 0
-                next_report = 16 * 1024 * 1024
-                while True:
-                    block = response.read(1024 * 1024)
-                    if not block:
-                        break
-                    output.write(block)
-                    received += len(block)
-                    if received >= next_report:
-                        if total:
-                            print(f"  {received / 1048576:.0f} / {total / 1048576:.0f} MiB")
-                        else:
-                            print(f"  {received / 1048576:.0f} MiB")
-                        next_report += 16 * 1024 * 1024
-            if not zipfile.is_zipfile(temporary):
-                raise ValueError("download is not a valid .argosmodel zip archive")
-            os.replace(temporary, destination)
-            print(f"Downloaded: {destination} ({destination.stat().st_size / 1048576:.1f} MiB)")
-            return destination
-        except Exception as exc:
-            last_error = exc
+    pending = links
+    for attempt in range(3):
+        retry = []
+        for link in pending:
+            temporary = destination.with_suffix(destination.suffix + ".part")
             temporary.unlink(missing_ok=True)
-            print(f"  failed: {exc}", file=sys.stderr)
+            try:
+                print(f"Downloading {entry.get('from_code')} -> {entry.get('to_code')} from {link}")
+                request = urllib.request.Request(link, headers={"User-Agent": "Bothy-Translator/2.0"})
+                with urllib.request.urlopen(request, timeout=60) as response, temporary.open("wb") as output:
+                    total = int(response.headers.get("Content-Length") or 0)
+                    received = 0
+                    next_report = 16 * 1024 * 1024
+                    while True:
+                        block = response.read(1024 * 1024)
+                        if not block:
+                            break
+                        output.write(block)
+                        received += len(block)
+                        if received >= next_report:
+                            if total:
+                                print(f"  {received / 1048576:.0f} / {total / 1048576:.0f} MiB")
+                            else:
+                                print(f"  {received / 1048576:.0f} MiB")
+                            next_report += 16 * 1024 * 1024
+                if total and received < total:
+                    raise http.client.IncompleteRead(b"", total - received)
+                if not zipfile.is_zipfile(temporary):
+                    raise ValueError("download is not a valid .argosmodel zip archive")
+                os.replace(temporary, destination)
+                print(f"Downloaded: {destination} ({destination.stat().st_size / 1048576:.1f} MiB)")
+                return destination
+            except Exception as exc:
+                last_error = exc
+                temporary.unlink(missing_ok=True)
+                print(f"  failed: {exc}", file=sys.stderr)
+                if isinstance(exc, urllib.error.HTTPError):
+                    transient = exc.code in (408, 429, 500, 502, 503, 504)
+                else:
+                    transient = isinstance(exc, (ConnectionError, TimeoutError, urllib.error.URLError,
+                                                 http.client.IncompleteRead))
+                if transient:
+                    retry.append(link)
+        if not retry or attempt == 2:
+            break
+        print("  Retrying interrupted model download...", flush=True)
+        time.sleep(2 ** attempt)
+        pending = retry
     raise SystemExit(f"All model download links failed: {last_error}")
 
 

@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 
@@ -342,20 +343,32 @@ with tempfile.TemporaryDirectory() as tmp:
         fh.write("BOTHY_CONTENT=/data\nBOTHY_POWER=auto\nBOTHY_APPS_OFF=ask translate\n")
     with open(os.path.join(tmp, "boot/firmware/config.txt"), "w") as fh:
         fh.write("[all]\ndtparam=audio=on\n")
-    report = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
+    # A release without the bundled overlay file: the overlay line is skipped, not written.
+    bare = os.path.join(tmp, "bare-release")
+    shutil.copytree(os.path.join(REPO, "profiles"), os.path.join(bare, "profiles"))
+    report = bothy_profiles.apply(bare, "bothy-deck", tmp)
     conf = open(os.path.join(tmp, "etc/bothy/bothy.conf")).read()
-    assert "BOTHY_POWER=mcuzone-rp15\n" in conf and "BOTHY_DISPLAY_SCALE=0.8\n" in conf and "BOTHY_APPS_OFF=\n" in conf, conf
+    assert "BOTHY_POWER=mcuzone-rp15\n" in conf and "BOTHY_DISPLAY_SCALE=auto\n" in conf and "BOTHY_APPS_OFF=\n" in conf, conf
     assert conf.startswith("BOTHY_CONTENT=/data\n") and conf.count("BOTHY_POWER=") == 1
     boot = open(os.path.join(tmp, "boot/firmware/config.txt")).read()
     assert "dtparam=i2c_arm=on" in boot and "dtoverlay=iqs550" not in boot, boot  # no overlay file: not added
-    assert report["reboot"] and report["boot_skipped"] and len(report["backups"]) == 2
-    open(os.path.join(tmp, "boot/firmware/overlays/iqs550.dtbo"), "w").close()
+    assert report["reboot"] and report["boot_skipped"] and len(report["backups"]) == 2 and not report["overlays_added"]
+    # The real release brings iqs550.dtbo: it's copied in, then the overlay line is added.
     again = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
+    dtbo = os.path.join(tmp, "boot/firmware/overlays/iqs550.dtbo")
+    assert again["overlays_added"] == [dtbo] and open(dtbo, "rb").read() == open(
+        os.path.join(REPO, "install/hardware/iqs550.dtbo"), "rb").read()
     boot = open(os.path.join(tmp, "boot/firmware/config.txt")).read()
     assert again["boot_added"] == ["dtoverlay=iqs550,reset=17"] and boot.count("dtparam=i2c_arm=on") == 1, boot
+    # The system's own overlay file is never replaced.
+    open(dtbo, "wb").write(b"system")
     third = bothy_profiles.apply(str(REPO), "bothy-deck", tmp)
     assert not third["boot_added"] and not third["reboot"] and not third["backups"], third
-print("PASS profiles: both read, apply writes settings and boot lines once, skips a missing overlay, refuses bad names")
+    assert not third["overlays_added"] and open(dtbo, "rb").read() == b"system"
+    # The trackpad-only profile writes the same overlay line.
+    assert any(l.startswith("dtoverlay=iqs550") for l in bothy_profiles.read(str(REPO), "iqs550-trackpad")["boot"])
+print("PASS profiles: read, apply writes settings and boot lines once, brings a missing overlay file but never replaces "
+      "one, skips an overlay nobody brings, refuses bad names")
 
 # GPIO buttons (BOTHY_BUTTONS, bothy buttons apply, profiles).
 import bothy_buttons  # noqa: E402

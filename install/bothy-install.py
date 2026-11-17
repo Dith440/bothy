@@ -19,6 +19,7 @@ the installer asks for it, or reads it from --pin-file, or generates one (--gene
 answer). Like the Settings page, it takes 4-16 digits. Later installs keep it; change it in Settings.
 """
 import argparse
+import collections
 import datetime
 import getpass
 import grp
@@ -28,15 +29,31 @@ import pwd
 import re
 import secrets
 import shutil
+import socket
 import stat
 import subprocess
 import sys
+import textwrap
+import threading
+import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "services/common"))
 import bothy_cli  # noqa: E402
 
 PLACEHOLDER = re.compile(r"@(BOTHY_[A-Z_]+)@")
+# In the terminal, long commands (apt, pip, downloads) write here and show one live line instead of every line.
+LOG_FILE = "/var/log/bothy-install.log"
+# LightDM logs straight into the Bothy Kiosk session through this link. Only a kiosk install creates it, but every
+# install keeps it: updates run with --no-kiosk and must not send the device back to a login screen.
+KIOSK_LIGHTDM = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf"
+KIOSK_LIGHTDM_TARGET = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
+SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+BAR_WIDTH = 30
+# Nobody answers dpkg's "keep your changed config file?" question in a quiet run: keep the changed file, the
+# same answer unattended-upgrades gives.
+APT_KEEP_CONFIGS = ("-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold")
 # bothy runs the services that read outside data (ZIM files, map downloads, the mesh radio, Ask AI), so a
 # fault in one of them can't reach the desktop user's home folder, keys or browser profile.
 SERVICE_USER = "bothy"
@@ -66,10 +83,13 @@ class Installer:
         self.version = open(os.path.join(REPO, "VERSION")).read().strip()
         self.notes = []
         self.pin = None  # chosen Settings PIN; None means generate one
+        self.edition = None
+        self.started = time.monotonic()
+        self.log = None
         self.pretty = not args.plain and bothy_cli.color_enabled() and shutil.get_terminal_size().columns >= 52
         if self.pretty:
             try:
-                "─━◆✓".encode(sys.stdout.encoding or "ascii")
+                ("─━◆✓✗•" + SPINNER).encode(sys.stdout.encoding or "ascii")
             except UnicodeEncodeError:
                 self.pretty = False
 
@@ -83,7 +103,71 @@ class Installer:
         if self.test:
             print("  [test] skip:", " ".join(cmd))
             return subprocess.CompletedProcess(cmd, 0, "", "")
-        return subprocess.run(cmd, check=check, text=True, **kw)
+        if not self.pretty or {"stdin", "stdout", "stderr", "capture_output"} & kw.keys():
+            return subprocess.run(cmd, check=check, text=True, **kw)
+        return self.run_quietly(cmd, check, **kw)
+
+    def open_log(self):
+        if self.log is None:
+            path = self.path(LOG_FILE)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            self.log = os.fdopen(fd, "a", encoding="utf-8", errors="replace")
+            stamp = datetime.datetime.now().isoformat(timespec="seconds")
+            self.log.write(f"\n===== Bothy {self.version} installer, {stamp}\n")
+        return self.log
+
+    def run_quietly(self, cmd, check, **kw):
+        """Runs a command with its output in the log, showing one live line: spinner, time, what it's doing."""
+        log = self.open_log()
+        log.write(f"\n$ {' '.join(cmd)}\n")
+        log.flush()
+        tail = collections.deque(maxlen=15)
+        latest = [""]
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw)
+
+        def pump():
+            for raw in proc.stdout:
+                text = raw.decode("utf-8", "replace")
+                log.write(text)
+                for part in ANSI.sub("", text).replace("\r", "\n").split("\n"):
+                    part = " ".join(part.split())
+                    if part:
+                        tail.append(part)
+                        latest[0] = part
+            log.flush()
+
+        reader = threading.Thread(target=pump, daemon=True)
+        reader.start()
+        began = time.monotonic()
+        frame = 0
+        try:
+            while proc.poll() is None:
+                self.live(SPINNER[frame % len(SPINNER)], time.monotonic() - began, latest[0])
+                frame += 1
+                time.sleep(0.1)
+        except KeyboardInterrupt:
+            proc.terminate()
+            raise
+        finally:
+            sys.stdout.write("\r\033[2K")
+            sys.stdout.flush()
+        reader.join(5)  # a service started by the command may keep the pipe open; don't wait for it
+        if proc.returncode and check:
+            print(f"  {self.style('✗', bothy_cli.DANGER)}  {' '.join(cmd)} stopped (exit {proc.returncode}). Its last lines:")
+            for line in tail:
+                print(self.style(f"     {line}", "2"))
+            print(f"     Everything it printed is in {self.style(LOG_FILE, '1')}")
+            raise subprocess.CalledProcessError(proc.returncode, cmd)
+        return subprocess.CompletedProcess(cmd, proc.returncode, "", "")
+
+    def live(self, spin, seconds, text):
+        width = shutil.get_terminal_size().columns
+        clock = f"{int(seconds) // 60}:{int(seconds) % 60:02}"
+        room = max(width - len(clock) - 9, 10)
+        text = text if len(text) <= room else text[:room - 1] + "…"
+        sys.stdout.write(f"\r\033[2K  {self.style(spin, bothy_cli.TEAL)}  {self.style(clock, '2')}  {self.style(text, '2')}")
+        sys.stdout.flush()
 
     def style(self, text, code):
         return bothy_cli.style(text, code, self.pretty)
@@ -99,25 +183,81 @@ class Installer:
     def step(self, number, total, title):
         label = f"[{number:02}/{total:02}]"
         if self.pretty:
-            progress = self.style("━" * (number - 1) + "◆", "36") + "─" * (total - number)
-            print(f"\n  {self.style(label, '36')}  {progress}  {self.style(title, '1')}", flush=True)
+            done = round(BAR_WIDTH * (number - 1) / max(total - 1, 1))
+            progress = (self.style("━" * done, bothy_cli.TEAL)
+                        + self.style("◆", bothy_cli.AMBER)
+                        + self.style("─" * (BAR_WIDTH - done), "2"))
+            print(f"\n  {progress}  {self.style(f'{number}/{total}', '2')}", flush=True)
+            print(f"  {self.style(title, '1')}", flush=True)
         else:
             print(f"\n== {label} {title}", flush=True)
+
+    def address(self):
+        """This device's address on the network, for opening Bothy from a phone or PC."""
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                probe.connect(("10.255.255.255", 9))  # picks the outgoing interface; nothing is sent
+                ip = probe.getsockname()[0]
+            if not ip.startswith("127."):
+                return f"http://{ip}/"
+        except OSError:
+            pass
+        return f"http://{socket.gethostname()}.local/"
 
     def finish(self):
         message = (f"Test install complete in {self.root}" if self.test
                    else f"Bothy {self.version} is installed.")
-        if self.pretty:
-            print("\n" + self.style("  " + "─" * 46, "36"))
-            print(f"  {self.style('✓', '1;32')}  {self.style(message, '1')}")
-        else:
+        if not self.pretty:
             print(f"\n{message}")
-        for note in self.notes:
-            print(f"  {self.style('Note', '1;33')}  {note}")
+            for note in self.notes:
+                print(f"  Note  {note}")
+            if not self.test:
+                if not self.args.no_kiosk:
+                    print("  Restart the device to start the kiosk.")
+                print("  Open the device menu with bothy menu.")
+            return
+        took = int(time.monotonic() - self.started)
+        detail = f"{(self.edition or 'light').title()} edition  ·  {took // 60}m {took % 60:02}s"
+        print("\n  " + self.style("━" * (BAR_WIDTH + 1), bothy_cli.TEAL) + "  " + self.style("done", "2"))
+        print(f"\n  {self.style('✓', '1;' + bothy_cli.TEAL)}  {self.style(message, '1')}   {self.style(detail, '2')}\n")
+        pin = [n for n in self.notes if n.startswith("Settings PIN:")]
+        rows = []
+        if pin and "chose" not in pin[0]:
+            rows.append(("PIN", self.style(pin[0].split(":", 1)[1].strip(), "1;" + bothy_cli.AMBER)))
         if not self.test:
+            rows.append(("Open", f"{self.style(self.address(), '1')}  from a phone or PC on the same network"))
+            rows.append(("Menu", f"{self.style('bothy menu', '1')}  services, diagnostics, hardware, content"))
             if not self.args.no_kiosk:
-                print("  Restart the device to start the kiosk.")
-            print(f"  Open the device menu with {self.style('bothy menu', '1')}.")
+                rows.append(("Next", f"{self.style('sudo reboot', '1')}  the kiosk opens when the Pi starts"))
+            if self.log is not None:
+                rows.append(("Log", LOG_FILE))
+        for label, value in rows:
+            print(f"  {self.style(label.ljust(6), bothy_cli.TEAL)}{value}")
+        others = [n for n in self.notes if n not in pin]
+        if others:
+            print(f"\n  {self.style('Notes', '1')}")
+            width = max(min(shutil.get_terminal_size().columns, 100) - 6, 40)
+            for note in others:
+                lines = textwrap.wrap(note, width) or [""]
+                print(f"  {self.style('•', bothy_cli.AMBER)}  {lines[0]}")
+                for line in lines[1:]:
+                    print(f"     {line}")
+        print()
+        self.offer_menu()
+
+    def offer_menu(self):
+        """Someone at the keyboard can go straight on to the device menu (bothy menu)."""
+        menu = "/usr/local/bin/bothy"
+        if self.test or not sys.stdin.isatty() or not os.path.exists(menu):
+            return
+        try:
+            answer = input(f"  Open the device menu now? {self.style('[y/N]', '2')} > ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        if answer in ("y", "yes", "j", "ja"):
+            sys.stdout.flush()
+            os.execv(menu, [menu, "menu"])
 
     def chown(self, p, owner):
         if self.test:
@@ -141,6 +281,7 @@ class Installer:
         model = ""
         try:
             model = open("/proc/device-tree/model").read().strip("\0 \n")
+            self.model = model
         except OSError:
             pass
         print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'not a Raspberry Pi'}")
@@ -150,6 +291,12 @@ class Installer:
             self.warn_or_stop("Bothy needs a 64-bit system (aarch64).")
         if not re.search(r"Raspberry Pi [45]", model) and not self.test:
             self.notes.append("This isn't a Raspberry Pi 4 or 5; hardware features may not work.")
+        self.pi_kiosk = (not self.test and not self.args.no_kiosk
+                         and model.startswith("Raspberry Pi "))
+        if self.pi_kiosk and self.args.no_packages and not self.has_pi_desktop():
+            # Without packages nothing can add the desktop later: stop now, before anything is changed.
+            sys.exit("The kiosk needs Raspberry Pi's Wayland desktop (rpd-wayland-core). "
+                     "Rerun without --no-packages, or use --no-kiosk.")
         mem_kb = 0
         for line in open("/proc/meminfo"):
             if line.startswith("MemTotal:"):
@@ -180,10 +327,8 @@ class Installer:
             text = re.sub(r"^BOTHY_CONTENT=.*$", f"BOTHY_CONTENT={self.args.content}", text, flags=re.M)
             import bothy_apps
             if 0 < getattr(self, "mem_kb", 0) < bothy_apps.LOW_MEMORY_KB:
-                # Ask AI and Translate need about 2.3 GB between them: on a 2 GB Pi they start switched off.
-                text = bothy_apps.conf_text_with(text, bothy_apps.LOW_MEMORY_OFF)
-                self.notes.append(f"{self.mem_kb // 1024} MB of memory, so Ask AI and Translate start switched off. "
-                                  "To use them anyway: sudo bothy apps on ask translate")
+                self.notes.append("On this low-memory Pi, Ask AI and Translate may run slowly. "
+                                  "Settings can switch either app off.")
             os.makedirs(os.path.dirname(conf), exist_ok=True)
             with open(conf, "w") as fh:
                 fh.write(text)
@@ -195,6 +340,8 @@ class Installer:
             import bothy_profiles
             report = bothy_profiles.apply(REPO, self.args.profile, self.root)
             print(f"  profile {self.args.profile}: " + ", ".join(f"{k}={v}" for k, v in report["settings"].items()))
+            for overlay in report["overlays_added"]:
+                print(f"    added the overlay file {overlay[len(self.root.rstrip('/')):]}")
             for line in report["boot_added"]:
                 print(f"    added to {bothy_profiles.BOOT_CONFIG}: {line}")
             for line, why in report["boot_skipped"]:
@@ -213,6 +360,59 @@ class Installer:
             self.notes.append(f"The content folder is inside {self.home}: Library, Maps and Ask AI run as the "
                               f"{SERVICE_USER} user and can only read it if {self.home} lets others through "
                               f"(chmod o+x {self.home}). /data or a drive of its own avoids this.")
+
+    def choose_profile(self):
+        """First install on a Pi, with someone at the keyboard: which device this is. A profile turns on what the
+        hardware needs at boot (I2C for a battery board, a trackpad overlay), and Bothy can't find that hardware
+        before it's on. Later installs and updates never ask; sudo bothy profile NAME changes it."""
+        if self.args.profile:
+            print(f"  {self.args.profile} (from --profile)")
+            return
+        first = not os.path.exists(self.path("/etc/bothy/bothy.conf"))
+        if self.test or not first or not sys.stdin.isatty() or not getattr(self, "model", "").startswith("Raspberry Pi"):
+            print("  no profile" + ("" if first else " (this device keeps its settings)"))
+            return
+        import bothy_profiles
+        profiles = bothy_profiles.available(REPO)
+        names = [name for name, _ in profiles]
+        width = max([len(n) for n in names] + [4])
+        num = lambda n: self.style(n, "1;" + bothy_cli.TEAL)  # noqa: E731
+        for number, (name, about) in enumerate(profiles, 1):
+            about = about if len(about) <= 72 else about[:71] + "…"
+            print(f"  {num(str(number))}  {self.style(name.ljust(width), '1')}  {about}")
+        print(f"  {num('0')}  {self.style('none'.ljust(width), '1')}  another device; choose later with sudo bothy profile NAME")
+        tick = self.style("✓", bothy_cli.TEAL) + "  " if self.pretty else ""
+        while True:
+            answer = input(f"\n  Device {self.style('[0]', '2')} > ").strip().lower() or "0"
+            if answer in ("0", "none"):
+                print(f"  {tick}no profile")
+                return
+            if answer.isdigit() and 1 <= int(answer) <= len(names):
+                answer = names[int(answer) - 1]
+            if answer in names:
+                self.args.profile = answer
+                print(f"  {tick}{answer}")
+                return
+            print(f"  Choose 0 to {len(names)}.")
+
+    def choose_edition(self):
+        """Light: the Bothy apps. Full: also the game emulators and every Translate language, downloaded at the end.
+        Asked now, with the PIN, so nobody has to wait at the keyboard; a reinstall or update keeps the last choice."""
+        previous = self.previous_edition = self.load_state().get("edition")
+        self.edition = self.args.edition
+        if not self.edition and not self.test and sys.stdin.isatty():
+            default = "2" if previous == "full" else "1"
+            num = lambda n: self.style(n, "1;" + bothy_cli.TEAL)  # noqa: E731
+            print(f"  {num('1')}  {self.style('Light', '1')}   the Bothy apps; add emulators and languages later if you want")
+            print(f"  {num('2')}  {self.style('Full', '1')}    also the game emulators (RetroArch) and all 20 Translate")
+            print(self.style("             language directions, downloaded at the end (needs internet, about 2 GB)", "2"))
+            while not self.edition:
+                answer = input(f"\n  Edition {self.style(f'[{default}]', '2')} > ").strip().lower() or default
+                self.edition = {"1": "light", "2": "full", "light": "light", "full": "full"}.get(answer)
+                if not self.edition:
+                    print("  Choose 1 or 2.")
+        self.edition = self.edition or previous or "light"
+        print(f"  {self.style('✓', bothy_cli.TEAL) + '  ' if self.pretty else ''}{self.edition.title()} edition")
 
     def choose_pin(self):
         """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
@@ -261,6 +461,13 @@ class Installer:
             print("  PIN set")
             return
 
+    def has_pi_desktop(self):
+        sessions = "/usr/share/wayland-sessions"
+        return os.path.isfile("/etc/init.d/lightdm") and any(
+            os.path.isfile(os.path.join(sessions, name + ".desktop"))
+            for name in ("rpd-labwc", "LXDE-pi-labwc")
+        )
+
     def packages(self):
         if self.args.no_packages or self.test:
             print("  skipped")
@@ -270,7 +477,12 @@ class Installer:
             line = line.split("#", 1)[0].strip()
             if line:
                 wanted.append(line)
+        print("  Updating the package lists", flush=True)
         self.run("apt-get", "update")
+        if self.pi_kiosk and not self.has_pi_desktop():
+            print("  Installing Raspberry Pi Wayland desktop components for the kiosk", flush=True)
+            self.run("apt-get", "install", "-y", *APT_KEEP_CONFIGS, "rpd-wayland-core",
+                     env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
         # Install what the package sources offer; one missing package mustn't stop the whole install.
         missing = []
         for p in wanted:
@@ -279,7 +491,9 @@ class Installer:
                 missing.append(p)
         if missing:
             self.notes.append("Not available from this system's package sources, skipped: " + ", ".join(missing))
-        self.run("apt-get", "install", "-y", "--no-install-recommends", *[p for p in wanted if p not in missing],
+        install = [p for p in wanted if p not in missing]
+        print(f"  Installing {len(install)} packages and what they need (the long part)", flush=True)
+        self.run("apt-get", "install", "-y", "--no-install-recommends", *APT_KEEP_CONFIGS, *install,
                  env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
 
     def users(self):
@@ -327,7 +541,9 @@ class Installer:
         extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/dirs.txt",
                  "install/render.py",
                  "services/common/bothy_conf.py",
-                 *sorted(os.path.join("profiles", f) for f in os.listdir(os.path.join(REPO, "profiles")))]
+                 *sorted(os.path.join("profiles", f) for f in os.listdir(os.path.join(REPO, "profiles"))),
+                 # overlay files profiles bring along, so `bothy profile NAME` finds them later too
+                 *sorted(os.path.join("install/hardware", f) for f in os.listdir(os.path.join(REPO, "install/hardware")))]
         for repo_path in [r[0] for r in self.rows] + extra:
             src, dst = os.path.join(REPO, repo_path), os.path.join(staging, repo_path)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -404,7 +620,7 @@ class Installer:
             linked += 1
         # Links from an earlier release whose files are gone now.
         removed = 0
-        for old in set(state.get("links", [])) - set(placed):
+        for old in set(state.get("links", [])) - set(placed) - {KIOSK_LIGHTDM}:
             target = self.path(old)
             if os.path.islink(target) and os.readlink(target).startswith("/opt/bothy/current/"):
                 os.remove(target)
@@ -416,6 +632,16 @@ class Installer:
                 os.symlink(self.content + link_target[len("/data"):] if link_target.startswith("/data/")
                            else link_target, target)
         self.links = sorted(placed)
+        if self.pretty:  # only what happened, on one line that fits
+            unchanged = len(placed) - linked
+            parts = [f"{linked} new" if linked and unchanged else "", f"{unchanged} unchanged" if unchanged else "",
+                     f"settings: {copied} created" if copied else "", f"{kept} kept" if kept else "",
+                     f"{displaced} moved aside" if displaced else "", f"{removed} old removed" if removed else ""]
+            details = "  ·  ".join(p for p in parts if p)
+            print(f"  {len(placed)} files" + (": " + self.style(details, "2") if details else ""))
+            if displaced:
+                print(self.style("  (files that were in the way are kept in /var/lib/bothy/displaced)", "2"))
+            return
         print(f"  {linked} new links, {len(placed) - linked} unchanged, {copied} settings files created, "
               f"{kept} kept as they are, {displaced} existing files moved to /var/lib/bothy/displaced, "
               f"{removed} old links removed")
@@ -486,6 +712,10 @@ class Installer:
                     pin = json.loads(result.stdout).get("pin", "")
                     self.notes.append(f"Settings PIN: {pin}  (write it down; change it in Settings)")
                 created.append("/etc/bothy-settings/security.json")
+        if self.pretty:
+            print(f"  {len(created)} keys and tokens created for this device" if created
+                  else "  all keys and tokens already present")
+            return
         print("  created: " + (", ".join(created) if created else "nothing, all present"))
 
     def state_dirs(self):
@@ -546,9 +776,16 @@ class Installer:
             if not os.path.exists(os.path.join(venv, "bin/python")):
                 self.run("python3", "-m", "venv", venv)
             print(f"  Installing {os.path.basename(requirements)}...", flush=True)
+            env = os.environ.copy()
+            env.setdefault("PIP_TIMEOUT", "60")
+            env.setdefault("PIP_RETRIES", "8")
+            env.setdefault("PIP_RESUME_RETRIES", "8")
+            pip = (os.path.join(venv, "bin/pip"), "install", "-r", os.path.join(REPO, requirements))
+            if self.pretty:  # pip's own lines become the live line; its output goes to the log
+                self.run(*pip, env=env)
+                continue
             try:
-                self.run(os.path.join(venv, "bin/pip"), "install", "--quiet", "-r", os.path.join(REPO, requirements),
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                self.run(*pip, "--quiet", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
             except subprocess.CalledProcessError as exc:
                 if exc.stdout:
                     print(exc.stdout.rstrip(), file=sys.stderr)
@@ -561,14 +798,15 @@ class Installer:
         enable, disable = [], []
         overlays = ""
         try:
-            overlays = open("/boot/firmware/config.txt").read()
+            overlays = open(self.path("/boot/firmware/config.txt")).read()
         except OSError:
             pass
+        trackpad_enabled = bool(re.search(r"^\s*dtoverlay\s*=\s*iqs550(?=\s|,|#|$)", overlays, re.M))
         for line in open(os.path.join(REPO, "install/units.txt")):
             parts = line.split("#", 1)[0].split()
             if not parts:
                 continue
-            if len(parts) > 1 and parts[1] == "iqs550" and "dtoverlay=iqs550" not in overlays:
+            if len(parts) > 1 and parts[1] == "iqs550" and not trackpad_enabled:
                 continue
             (disable if parts[0] in off_units else enable).append(parts[0])
         nginx_site = self.path("/etc/nginx/sites-enabled/bothy-main.conf")
@@ -608,14 +846,40 @@ class Installer:
         # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
         if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)
-        if not self.args.no_kiosk and shutil.which("raspi-config"):
-            # Desktop autologin for the desktop user; the labwc autostart then opens the kiosk.
-            self.run("raspi-config", "nonint", "do_boot_behaviour", "B4", check=False)
+        if self.pi_kiosk:
+            if not self.has_pi_desktop():
+                sys.exit("The kiosk needs Raspberry Pi's Wayland desktop. Install rpd-wayland-core, "
+                         "or rerun without --no-packages.")
+            state = os.path.join(self.home, ".local", "state")
+            os.makedirs(state, exist_ok=True)
+            self.chown(os.path.dirname(state), self.user)
+            self.chown(state, self.user)
+            print(f"  Configuring direct kiosk login for {self.user}")
+            self.configure_kiosk()
+        elif os.path.islink(self.path(KIOSK_LIGHTDM)) and os.readlink(self.path(KIOSK_LIGHTDM)) == KIOSK_LIGHTDM_TARGET:
+            self.links.append(KIOSK_LIGHTDM)  # an update (--no-kiosk) keeps the kiosk login it found
         self.run("nginx", "-t")
         self.run("systemctl", "reload-or-restart", "nginx")
         self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket", ".path"))], check=False)
-        self.run("systemctl", "restart", *[u for u in enable if u.endswith(".service")], check=False)
+        restart = [u for u in enable if u.endswith(".service")]
+        if "iqs550-boot-rebind.service" in restart and not os.path.isdir("/sys/bus/i2c/devices/1-0074"):
+            restart.remove("iqs550-boot-rebind.service")  # The overlay takes effect on the next boot.
+        if restart:
+            self.run("systemctl", "restart", *restart, check=False)
         print(f"  {len(enable)} units enabled" + (f"; switched off: {' '.join(apps_off)}" if apps_off else ""))
+
+    def configure_kiosk(self):
+        destination = KIOSK_LIGHTDM
+        target = self.path(destination)
+        template = KIOSK_LIGHTDM_TARGET
+        if os.path.lexists(target) and (not os.path.islink(target) or os.readlink(target) != template):
+            sys.exit(f"Move the existing {destination} aside before configuring the Bothy kiosk.")
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if not os.path.lexists(target):
+            os.symlink(template, target)
+        self.links.append(destination)
+        self.run("systemctl", "enable", "lightdm.service")
+        self.run("systemctl", "set-default", "graphical.target")
 
     def own_home_dirs(self):
         """Folders the installer created in the home folder must belong to the desktop user."""
@@ -632,9 +896,37 @@ class Installer:
             if os.path.isdir(p):
                 self.chown(p, f"{self.user}:{self.user}")
 
+    def edition_extras(self):
+        """Full edition: the downloads, after the install is recorded. A failed download doesn't undo the install;
+        it becomes a note with the command that tries again."""
+        if self.edition != "full":
+            print("  skipped (Light edition)")
+            return
+        if self.test or self.args.no_packages:
+            print("  skipped (--no-packages)" if self.args.no_packages else "  skipped (test install)")
+            if self.args.no_packages and self.previous_edition != "full":  # a Full install has them already
+                self.notes.append("Full edition: the emulators and Translate languages weren't downloaded because of "
+                                  "--no-packages. Run the installer again without it, or the commands in docs/install.md.")
+            return
+        import bothy_apps
+        apps_off = bothy_apps.off(self.path("/etc/bothy/bothy.conf"))
+        extras = (("gaming", "Game emulators", ["/usr/local/bin/bothy-gaming-install-emulators", "--yes", "--no-update"],
+                   "sudo bothy-gaming-install-emulators"),
+                  ("translate", "Translate languages", ["/usr/local/bin/bothy", "content", "translate", "all"],
+                   "sudo bothy content translate all"))
+        for app, title, command, retry in extras:
+            if app in apps_off:
+                print(f"  {title}: skipped, the app is switched off")
+                continue
+            print(f"  {title}", flush=True)
+            if self.run(*command, check=False, env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"}).returncode:
+                self.notes.append(f"Full edition: {title.lower()} didn't finish (see above). Bothy itself is "
+                                  f"installed; to try again: {retry}")
+
     def save_state(self):
         state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
-                 "previous": self.previous, "links": self.links}
+                 "previous": self.previous, "links": self.links, "edition": self.edition,
+                 "profile": self.args.profile or self.load_state().get("profile")}
         p = self.path("/var/lib/bothy/install.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as fh:
@@ -649,8 +941,10 @@ class Installer:
     def main(self):
         steps = (
             ("Checking the system", self.preflight),
+            ("Device", self.choose_profile),
             ("Device settings", self.settings),
             ("Settings PIN", self.choose_pin),
+            ("Edition", self.choose_edition),
             ("System packages", self.packages),
             ("System accounts", self.users),
             ("Stage release", self.release),
@@ -661,6 +955,7 @@ class Installer:
             ("Python environments", self.venvs),
             ("Enable services", self.services),
             ("Record installation", self.save_state),
+            ("Full edition downloads", self.edition_extras),
         )
         self.banner()
         for number, (title, action) in enumerate(steps, 1):
@@ -668,7 +963,15 @@ class Installer:
             try:
                 action()
             except (OSError, subprocess.CalledProcessError) as exc:
+                if self.pretty:
+                    print(f"\n  {self.style('✗', '1;' + bothy_cli.DANGER)}  "
+                          f"{self.style(f'Installation stopped at {title}.', '1')}")
+                    print(f"     {exc}")
+                    print("     Nothing is lost: fix the cause and run the installer again.")
+                    raise SystemExit(1) from None
                 raise SystemExit(f"\nInstallation stopped at {title}.\n{exc}") from None
+            except KeyboardInterrupt:
+                raise SystemExit(f"\n\nInstallation stopped at {title}. Run the installer again to finish it.") from None
         self.finish()
 
 
@@ -681,6 +984,9 @@ def main():
     parser.add_argument("--force", action="store_true", help="install on an untested system")
     parser.add_argument("--profile", help="apply a device profile from profiles/ (bothy profile lists them)")
     parser.add_argument("--plain", action="store_true", help="use plain-text output")
+    parser.add_argument("--edition", choices=("light", "full"),
+                        help="light: the Bothy apps; full: also game emulators and all Translate languages "
+                             "(default: ask, or the last choice, or light)")
     pin = parser.add_mutually_exclusive_group()
     pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")
     pin.add_argument("--generate-pin", action="store_true", help="first install: generate the Settings PIN, don't ask")

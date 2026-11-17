@@ -25,8 +25,8 @@ checks only: it should work, but nobody has tried it on the real thing yet. Repo
 | Meshtastic radio over Bluetooth | Stand-in | `BOTHY_MESH=ble:ADDRESS`, after `bothy mesh scan` and pairing. |
 | 1024×600 screen | Tested | The deck's panel, at scale 0.8 (`BOTHY_DISPLAY_SCALE=auto` picks it). |
 | HDMI monitor | Should work | The `pi-hdmi` profile; pages are laid out for 1280 px and wider. |
-| Azoteq IQS550 trackpad | Tested | Needs its overlay file `iqs550.dtbo` in `/boot/firmware/overlays` (not part of Bothy); the `bothy-deck` profile sets it up. |
-| Mouse, keyboard, touch screen | Should work | Ordinary input; the pages are made for touch. |
+| Azoteq IQS550 trackpad | Tested | Needs I2C and its overlay at boot; the `bothy-deck` and `iqs550-trackpad` profiles turn both on (Raspberry Pi OS ships `iqs550.dtbo`; Bothy brings a copy if it's missing). Its kernel driver reports it as a small touch screen, so `bothy-trackpad-driver` passes it on as a touchpad: the pointer follows the finger, a tap clicks, two fingers scroll. |
+| Mouse, keyboard, touch screen | Should work | Ordinary input; the pages are made for touch. The kiosk turns off labwc's mouse emulation for touch screens, so they scroll and tap like a phone. The IQS550 trackpad keeps it, as a fallback while `bothy-trackpad-driver` isn't running (the original settings file is kept as `~/.config/labwc/rc.xml.before-bothy-touch`). |
 | Gamepad | Stand-in | USB or Bluetooth, nothing to set up; see below. |
 | GPIO buttons | Stand-in | `BOTHY_BUTTONS`; see below. |
 

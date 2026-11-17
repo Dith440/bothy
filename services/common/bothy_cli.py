@@ -5,6 +5,10 @@ import os
 import shutil
 import sys
 
+DANGER = "38;2;255;157;157"
+AMBER = "38;2;247;196;114"
+TEAL = "38;2;98;222;205"
+
 # The roof, open book and ribbon from the Bothy dashboard mark.
 LOGO = (
     "         /\\",
@@ -35,12 +39,14 @@ def banner(title, detail, *, plain=False):
         return
 
     color = color_enabled()
-    labels = ("", "", style("B O T H Y", "1;36", color), style(title.upper(), "1", color),
+    labels = ("", "", style("B O T H Y", "1;" + TEAL, color), style(title.upper(), "1", color),
               "Raspberry Pi field computer", "", detail)
     width = max(map(len, LOGO))
-    print()
+    rule = style("  " + "-" * 46, TEAL, color)
+    print("\n" + rule)
     for art, label in zip_longest(LOGO, labels, fillvalue=""):
         if label:
-            print(f"  {style(art.ljust(width), '36', color)}    {label}")
+            print(f"  {style(art.ljust(width), AMBER, color)}    {label}")
         else:
-            print(f"  {style(art, '36', color)}")
+            print(f"  {style(art, AMBER, color)}")
+    print(rule)

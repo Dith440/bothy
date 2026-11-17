@@ -1045,26 +1045,9 @@
     const app=document.getElementById('knowledgeHub');
     if(app)app.setAttribute('aria-busy','false');
 
-    const reveal=()=>{
-      if(document.documentElement.dataset.khBoot==='ready')return;
-      /* Force final geometry before the hidden content is exposed. */
-      if(app){void app.offsetWidth;void app.offsetHeight;}
-      document.documentElement.dataset.khBoot='ready';
-      document.getElementById('khBootScreen')?.remove();
-      window.dispatchEvent(new CustomEvent('bothyKnowledgeReady'));
-    };
-    const afterFrames=()=>{
-      if(window.requestAnimationFrame){
-        window.requestAnimationFrame(()=>window.requestAnimationFrame(reveal));
-      }else{
-        window.setTimeout(reveal,34);
-      }
-    };
-    const fontReady=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
-    Promise.race([
-      fontReady.catch(()=>undefined),
-      new Promise(resolve=>window.setTimeout(resolve,650))
-    ]).then(afterFrames,afterFrames);
+    document.documentElement.dataset.khBoot='ready';
+    document.getElementById('khBootScreen')?.remove();
+    window.dispatchEvent(new CustomEvent('bothyKnowledgeReady'));
   }
 
   function render(){

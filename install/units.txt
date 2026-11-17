@@ -23,6 +23,7 @@ bothy-transfer.service
 bothy-translator-api.service
 bothy-ups-monitor.service
 bothy-ups-widget-v3-api.service
+bothy-trackpad-driver.service iqs550
 iqs550-boot-rebind.service    iqs550
 
 bothy-health-snapshot.timer

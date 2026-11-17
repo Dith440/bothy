@@ -1,0 +1,24 @@
+[Unit]
+Description=Bothy IQS550 trackpad as a touchpad (pointer, tap to click, two-finger scrolling)
+After=systemd-udev-settle.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/sbin/bothy-trackpad-driver
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+CapabilityBoundingSet=
+DevicePolicy=closed
+DeviceAllow=/dev/uinput rw
+DeviceAllow=char-input r
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

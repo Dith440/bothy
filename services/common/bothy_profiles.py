@@ -4,7 +4,7 @@ A profile is a file in profiles/ of the release, NAME.conf:
 
     # One line that says what the profile is for.
     BOTHY_POWER=mcuzone-rp15
-    BOTHY_DISPLAY_SCALE=0.8
+    BOTHY_DISPLAY_SCALE=auto
     BOTHY_BUTTONS=up:5 down:6 select:13 back:19
     boot: dtparam=i2c_arm=on
 
@@ -27,6 +27,8 @@ import bothy_buttons
 
 ALLOWED = ("BOTHY_POWER", "BOTHY_MESH", "BOTHY_DISPLAY_SCALE", "BOTHY_APPS_OFF", "BOTHY_BUTTONS")
 BOOT_CONFIG = "/boot/firmware/config.txt"
+HARDWARE = "install/hardware"  # overlay files for Bothy's own hardware (see bring_overlays)
+SLUG_OVERLAY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 
 
@@ -100,6 +102,25 @@ def conf_text(text, settings):
     return text
 
 
+def bring_overlays(release, lines, overlays_dir):
+    """Overlay files Bothy brings in install/hardware/, copied for dtoverlay= lines when the system has none.
+    Raspberry Pi OS usually ships them already; an existing file is never replaced."""
+    added = []
+    if not os.path.isdir(overlays_dir):
+        return added
+    for line in lines:
+        if not line.startswith("dtoverlay="):
+            continue
+        overlay = line.split("=", 1)[1].split(",", 1)[0]
+        target = os.path.join(overlays_dir, overlay + ".dtbo")
+        bundled = os.path.join(release, HARDWARE, overlay + ".dtbo")
+        if SLUG_OVERLAY.match(overlay) and not os.path.lexists(target) and os.path.isfile(bundled):
+            shutil.copyfile(bundled, target)
+            os.chmod(target, 0o644)
+            added.append(target)
+    return added
+
+
 def boot_missing(config_text, lines, overlays_dir):
     """(lines to add, lines skipped with the reason) for config.txt."""
     present = {re.sub(r"\s+", "", l) for l in config_text.splitlines() if l.strip() and not l.lstrip().startswith("#")}
@@ -128,7 +149,7 @@ def apply(release, name, root="/"):
     """Write a profile into bothy.conf and config.txt. Returns a report: what changed, backups, notes."""
     profile = read(release, name)
     report = {"profile": name, "settings": profile["settings"], "boot_added": [], "boot_skipped": [],
-              "backups": [], "reboot": False}
+              "overlays_added": [], "backups": [], "reboot": False}
     conf = os.path.join(root, "etc/bothy/bothy.conf")
     try:
         text = open(conf, encoding="utf-8").read()
@@ -151,7 +172,9 @@ def apply(release, name, root="/"):
             report["boot_skipped"] = [(l, f"no {BOOT_CONFIG}: not a Raspberry Pi") for l in profile["boot"]]
         else:
             current = open(boot, encoding="utf-8").read()
-            add, skipped = boot_missing(current, profile["boot"], os.path.join(os.path.dirname(boot), "overlays"))
+            overlays_dir = os.path.join(os.path.dirname(boot), "overlays")
+            report["overlays_added"] = bring_overlays(release, profile["boot"], overlays_dir)
+            add, skipped = boot_missing(current, profile["boot"], overlays_dir)
             report["boot_skipped"] = skipped
             if add:
                 report["backups"].append(_backup(boot))
