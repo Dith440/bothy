@@ -315,7 +315,6 @@ with tempfile.TemporaryDirectory() as tmp:
     assert bothy_apps.unboot("bothy-gaming.service", tmp) == 1
     assert os.path.islink(os.path.join(units, "bothy-gaming.service"))
     assert not os.path.lexists(os.path.join(units, "multi-user.target.wants/bothy-gaming.service"))
-assert set(bothy_apps.LOW_MEMORY_OFF) <= set(bothy_apps.APPS)
 print("PASS apps: the setting is read and saved in place, pages get the list, unboot keeps unit files")
 import re as _re  # noqa: E402
 page_ids = _re.findall(r"^    (\w+): \['", (REPO / "web/assets/bothy-core/apps-off-v1.js").read_text(), flags=_re.M)
@@ -431,3 +430,40 @@ with tempfile.TemporaryDirectory() as tmp:
     assert report["reboot"] and len(report["boot_added"]) == 4, report
     assert len(bothy_buttons.bothy_lines(open(boot_path).read())) == 4
 print("PASS buttons: the setting is checked, lines replace only Bothy's own, clashing pins are refused, profiles write them")
+
+# The trackpad driver: the IQS550's touches go on as a touchpad's, with the finger count the chip doesn't send.
+from importlib.machinery import SourceFileLoader  # noqa: E402
+driver = importlib.util.module_from_spec(importlib.util.spec_from_loader(
+    "trackpad_driver", SourceFileLoader("trackpad_driver", str(REPO / "services/trackpad/bin/bothy-trackpad-driver"))))
+driver.__spec__.loader.exec_module(driver)
+sent = []
+real_write = os.write
+driver.os.write = lambda _fd, data: sent.append([driver.EVENT.unpack_from(data, o)[2:] for o in range(0, len(data), driver.EVENT.size)])
+pad = driver.Touchpad(ui=-1, slots=5)
+EV_KEY, EV_ABS, EV_SYN = driver.EV_KEY, driver.EV_ABS, driver.EV_SYN
+FINGER, DOUBLE, TOUCH = driver.TOOLS[0], driver.TOOLS[1], driver.BTN_TOUCH
+ABS_MT_PRESSURE = 0x3A
+
+
+def frame(*events):
+    sent.clear()
+    for event in events + ((EV_SYN, driver.SYN_REPORT, 0),):
+        pad.event(*event)
+    return sent[0] if sent else []
+
+
+one = frame((EV_ABS, driver.ABS_MT_SLOT, 0), (EV_ABS, driver.ABS_MT_TRACKING_ID, 7),
+            (EV_ABS, driver.ABS_MT_POSITION_X, 100), (EV_ABS, ABS_MT_PRESSURE, 900), (EV_KEY, TOUCH, 1))
+assert (EV_KEY, FINGER, 1) in one and (EV_KEY, TOUCH, 1) in one, one
+assert (EV_ABS, driver.ABS_MT_POSITION_X, 100) in one and not any(c == ABS_MT_PRESSURE for _, c, _ in one), one
+assert one[-1] == (EV_SYN, driver.SYN_REPORT, 0), one
+two = frame((EV_ABS, driver.ABS_MT_SLOT, 1), (EV_ABS, driver.ABS_MT_TRACKING_ID, 8))
+assert (EV_KEY, FINGER, 0) in two and (EV_KEY, DOUBLE, 1) in two and not any(c == TOUCH for _, c, _ in two), two
+assert frame() == [], "a frame with nothing new sends nothing"
+frame((EV_SYN, driver.SYN_DROPPED, 0), (EV_ABS, driver.ABS_MT_POSITION_X, 5))  # lost events: start clean
+lifted = sent[0]
+assert (EV_KEY, DOUBLE, 0) in lifted and (EV_KEY, TOUCH, 0) in lifted and pad.down == set(), lifted
+assert sum(1 for e in lifted if e == (EV_ABS, driver.ABS_MT_TRACKING_ID, -1)) == 2, lifted
+assert driver.struct.calcsize("4H80sI") == 92 and driver.struct.calcsize("HH6i") == 28  # uinput_setup, uinput_abs_setup
+os.write = real_write
+print("PASS trackpad driver: positions pass through, the finger count is added, pressure left out, lost events start clean")

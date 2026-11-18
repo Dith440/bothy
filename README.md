@@ -45,7 +45,7 @@ tar -xzf bothy-0.1.0.tar.gz && cd bothy-0.1.0
 sudo ./install.sh
 ```
 
-The installer asks for a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 ## Bring your own content
 

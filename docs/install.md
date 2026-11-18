@@ -6,8 +6,8 @@ Bothy works offline.
 
 ## What you need
 
-- A **Raspberry Pi 5 or Pi 4**. 4 GB of memory or more runs every app; on a 2 GB board Ask AI and
-  Translate start switched off (you can switch them on, but they need about 2.3 GB between them).
+- A **Raspberry Pi 5 or Pi 4**. 4 GB of memory or more runs every app at full speed; on a 2 GB board
+  Ask AI and Translate can be slow, because they need about 2.3 GB between them while both are in use.
 - A **microSD card or SSD** of 32 GB or more. Your content (Wikipedia, maps, media) goes on top of
   that, so a larger SSD is worth it: Wikipedia in English with pictures alone is about 110 GB.
 - A **screen** (HDMI, or the Pi's DSI port), and a mouse, trackpad, touch screen or gamepad.

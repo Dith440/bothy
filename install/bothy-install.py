@@ -970,7 +970,7 @@ class Installer:
                     print("     Nothing is lost: fix the cause and run the installer again.")
                     raise SystemExit(1) from None
                 raise SystemExit(f"\nInstallation stopped at {title}.\n{exc}") from None
-            except KeyboardInterrupt:
+            except (KeyboardInterrupt, EOFError):  # Ctrl-C, or Ctrl-D at a question
                 raise SystemExit(f"\n\nInstallation stopped at {title}. Run the installer again to finish it.") from None
         self.finish()
 

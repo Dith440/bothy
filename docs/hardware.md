@@ -17,7 +17,7 @@ checks only: it should work, but nobody has tried it on the real thing yet. Repo
 | Part | Status | Notes |
 | ---- | ------ | ----- |
 | Raspberry Pi 5 | Tested | The original Bothy deck (2 GB), from SSD and from a microSD card. |
-| Raspberry Pi 4 | Not yet | Planned before 0.1.0. |
+| Raspberry Pi 4 | Should work | Same 64-bit Raspberry Pi OS as the Pi 5, but not tried on a real one yet. |
 | McuZone RP15 21700 UPS | Tested | `BOTHY_POWER=mcuzone-rp15`, over I²C. |
 | Batteries with a Linux driver | Stand-in | `BOTHY_POWER=linux-battery`: laptops, UPS boards that show up in `/sys/class/power_supply`. |
 | Meshtastic radio on USB | Tested | `BOTHY_MESH=auto` finds it. |
@@ -147,9 +147,9 @@ sudo bothy apps off ask translate   # switch apps off
 sudo bothy apps on ask              # and on again
 ```
 
-On a Pi with less than about 3.5 GB of memory (a 2 GB board), a first install switches Ask AI and
-Translate off, because together they need about 2.3 GB. Switch them on with
-`sudo bothy apps on ask translate` to try them anyway.
+On a Pi with less than about 3.5 GB of memory (a 2 GB board), Ask AI and Translate can be slow, because
+together they need about 2.3 GB while both are in use; the installer says so. Ask AI starts its model only
+when it's first asked something. To free the memory for good, `sudo bothy apps off ask translate`.
 
 App names: `medical maps knowledge library ask mesh notes tools translate transfer vault webbrowser
 media gaming terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
