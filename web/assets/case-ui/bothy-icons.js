@@ -797,11 +797,43 @@
     else to = '16';
     return to;
   }
+  // Hidden parts (display: none, such as Settings' other tabs) are measured when they show, not on load:
+  // reading a hidden element's style makes Chromium work it out on its own, one element at a time. On
+  // Settings that was 938 of 1125 elements and nearly all of this pass, seconds on a Pi. ResizeObserver
+  // reports a part that appears after layout and before paint, so it is never seen unmeasured.
+  const NEVER_SHOWN = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'LINK', 'META', 'NOSCRIPT']);
+  const waiting = new WeakSet();
+  const appearing = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
+    const roots = [];
+    for (const entry of entries) {
+      const el = entry.target;
+      if (el.isConnected && !el.getClientRects().length) continue;
+      appearing.unobserve(el);
+      waiting.delete(el);
+      if (el.isConnected) roots.push(el);
+    }
+    if (roots.length) minFont(roots);
+  }) : null;
+  function later(el) {
+    if (!waiting.has(el)) { waiting.add(el); appearing.observe(el); }
+  }
   function minFont(roots) {
     const apply = [];
+    const elements = [];
+    const visit = (el) => {
+      if (el.closest(MIN_SKIP) || NEVER_SHOWN.has(el.tagName)) return;  // and everything inside it
+      if (appearing && getComputedStyle(el).display === 'none') { later(el); return; }
+      elements.push(el);
+      for (const child of el.children) visit(child);
+    };
     for (const root of roots) {
-      for (const el of [root, ...root.querySelectorAll('*')]) {
-        if (el.closest(MIN_SKIP)) continue;
+      if (!root.isConnected) continue;
+      // A part added inside something hidden waits for that to show.
+      if (appearing && !root.closest(MIN_SKIP) && !root.getClientRects().length && root !== document.body) { later(root); continue; }
+      visit(root);
+    }
+    {
+      for (const el of elements) {
         const style = getComputedStyle(el);
         const radius = snapRadius(el, style);
         const role = OFF_COLORS[style.color];

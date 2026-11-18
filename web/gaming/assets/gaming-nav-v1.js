@@ -16,7 +16,7 @@
     if(document.querySelector('link[data-bothy-app-icons="v1"]'))return;
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href='/gaming/assets/gaming-menu-polish-v1.css?v=1';
+    link.href='/gaming/assets/gaming-menu-polish-v1.css?v=9809731b02';
     link.dataset.bothyAppIcons='v1';
     (document.head||document.documentElement).append(link);
   }

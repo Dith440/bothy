@@ -38,7 +38,7 @@
     .ui-ref-dialog{width:min(560px,calc(100vw - 24px));padding:20px}
     @media(max-width:850px){.ui-ref-grid{grid-template-columns:1fr}.ui-ref-colors{grid-template-columns:repeat(3,1fr)}.ui-ref-sidebar-demo{grid-template-columns:1fr}.ui-ref-sidebar{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}.ui-ref-sidebar .cf-kicker{grid-column:1/-1}.ui-ref-fields{grid-template-columns:1fr}.ui-ref-head{display:grid}.ui-ref-shell{width:calc(100vw - 16px)}}
   </style>
-  <script src="/assets/bothy-ui/components-v2.js?v=0f66c3dd5b" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=4ddd081789" data-cd-ui-components="v2" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
@@ -55,13 +55,17 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=a28948982a" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=5e379c5d51" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=5908ffeca0" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=c354f4cda7" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=fdc70cb840" defer></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=46035f410b" data-cd-topbar-first-frame="v1"></script>
+<!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
+<link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
+<link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
+<script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277" defer data-cd-sidebar-system="v2-1"></script>
 </head>
 <body class="bothy-final" data-page="settings">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -175,7 +179,7 @@
   </section>
 </div>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=e103e1f587" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=56db8ba34b" defer></script>
 <script>
 (function(){const layer=document.getElementById('uiDialogLayer');const open=document.getElementById('uiOpenDialog');const close=()=>{layer.hidden=true;open.focus()};open.addEventListener('click',()=>{layer.hidden=false;document.getElementById('uiCloseDialog').focus()});document.getElementById('uiCloseDialog').addEventListener('click',close);document.getElementById('uiCancelDialog').addEventListener('click',close);document.getElementById('uiApplyDialog').addEventListener('click',close);layer.addEventListener('click',e=>{if(e.target===layer)close()});})();
 </script>

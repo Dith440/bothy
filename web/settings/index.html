@@ -49,7 +49,7 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=9c3f2c35f5" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=18b52e0981" rel="stylesheet"/>
-<link href="/settings/assets/settings-static-v4.css?v=21037014bb" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=4f51c70f38" rel="stylesheet"/>
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=28976a0dd6" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=93f739c84f" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0690404cfb" rel="stylesheet"/>
@@ -60,10 +60,8 @@
 <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
   <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
-  <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-settings-first-geometry="page-rhythm-v1">
-  <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-settings-first-geometry="sidebar-system-v2-1">
-  <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
-  <script src="/assets/bothy-ui/components-v2.js?v=0f66c3dd5b" data-cd-ui-components="v2" defer></script>
+      <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
+  <script src="/assets/bothy-ui/components-v2.js?v=4ddd081789" data-cd-ui-components="v2" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
@@ -284,8 +282,8 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4d05e5643c" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=a28948982a" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=5e379c5d51" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=5908ffeca0" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=c354f4cda7" data-bothy-apps-off="v1"></script>
@@ -336,6 +334,10 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
     #connectivityManager .settings-hotspot-facts-v7d { grid-template-columns: repeat(2,minmax(0,1fr)); }
   }
 </style>
+<!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
+<link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
+<link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
+<script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277" defer data-cd-sidebar-system="v2-1"></script>
 </head>
 <body class="bothy-final settings-page settings-layout-v3-active" data-page="settings">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -765,7 +767,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <script src="/settings/assets/settings-audio-output-v1.js?v=40a1313615" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=614acbb561" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=e103e1f587" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=56db8ba34b" defer></script>
 <script id="cdSettingsBootReveal">
 (function(){
   var root=document.documentElement;

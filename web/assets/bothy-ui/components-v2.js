@@ -19,11 +19,11 @@
     if(document.querySelector('link[data-case-design-styles]'))return;
     ROOT.id='case-root';ROOT.dataset.caseDesign='1';
     const style=document.createElement('link');
-    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=sidebars-20261020-2';
+    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=44d740d972';
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=bothy-design-20260929-3';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=72b0844fb9';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -36,43 +36,44 @@
   }
 
   // BOTHY_SIDEBAR_RHYTHM_V1_LOADER
+  // The pages link these files at the end of their <head>, so the first paint already has the layout. Only a
+  // page that doesn't (a page served by a service) gets them here; a link that is there is never touched, because
+  // changing or moving it makes the browser drop the stylesheet and lay the page out again.
+  function scriptAt(pathname){
+    return [...document.scripts].find(script=>script.src&&new URL(script.src,location.href).pathname===pathname);
+  }
+  function ensureStylesheet(head,url,data){
+    const node=stylesheetAt(new URL(url,location.href).pathname);
+    if(node){Object.assign(node.dataset,data);return;}
+    const link=document.createElement('link');
+    link.rel='stylesheet';link.href=url;Object.assign(link.dataset,data);
+    head.append(link);
+  }
+  function ensureScript(head,url,data){
+    const node=scriptAt(new URL(url,location.href).pathname);
+    if(node){Object.assign(node.dataset,data);return;}
+    const script=document.createElement('script');
+    script.src=url;script.async=false;Object.assign(script.dataset,data);
+    head.append(script);
+  }
   function installUnifiedSidebarAssets(){
     const head=document.head||document.documentElement;
     const path=location.pathname||'/';
     const preserveKnowledge=path==='/knowledge'||path.startsWith('/knowledge/');
-    head.querySelectorAll('link[data-cd-sidebar-style],script[data-cd-sidebar-components],link[data-cd-sidebar-system],script[data-cd-sidebar-system],link[data-cd-page-rhythm]').forEach(node=>node.remove());
-    document.documentElement.dataset.cdLayoutSystem='v3';
     if(preserveKnowledge){
       document.documentElement.removeAttribute('data-cd-layout-system');
-      const link=document.createElement('link');
-      link.rel='stylesheet';
-      link.href='/assets/bothy-ui/sidebar-v3.css?v=15b5834faf';
-      link.dataset.cdSidebarStyle='v3';
-      head.append(link);
-      const script=document.createElement('script');
-      script.src='/assets/bothy-ui/sidebar-v3.js?v=321693f88b';
-      script.async=false;
-      script.dataset.cdSidebarComponents='v3';
-      head.append(script);
+      ensureStylesheet(head,'/assets/bothy-ui/sidebar-v3.css?v=ad303e9dab',{cdSidebarStyle:'v3'});
+      ensureScript(head,'/assets/bothy-ui/sidebar-v3.js?v=9dd76f50b8',{cdSidebarComponents:'v3'});
       return;
     }
-    const rhythm=stylesheetAt('/assets/bothy-ui/page-rhythm-v1.css')||document.createElement('link');
-    rhythm.rel='stylesheet';
-    rhythm.href='/assets/bothy-ui/page-rhythm-v1.css?v=c928bb8828';
-    rhythm.dataset.cdPageRhythm='v1';
-    head.append(rhythm);
-    const link=stylesheetAt('/assets/bothy-ui/sidebar-system-v2-1.css')||document.createElement('link');
-    link.rel='stylesheet';
-    link.href='/assets/bothy-ui/sidebar-system-v2-1.css?v=46f0672c3a';
-    link.dataset.cdSidebarSystem='v2-1';
-    head.append(link);
-    const script=document.createElement('script');
-    script.src='/assets/bothy-ui/sidebar-system-v2-1.js?v=bothy-design-20260929-3';
-    script.async=false;
-    script.dataset.cdSidebarSystem='v2-1';
-    head.append(script);
+    document.documentElement.dataset.cdLayoutSystem='v3';
+    ensureStylesheet(head,'/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4',{cdPageRhythm:'v1'});
+    ensureStylesheet(head,'/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138',{cdSidebarSystem:'v2-1'});
+    ensureScript(head,'/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277',{cdSidebarSystem:'v2-1'});
   }
-  installUnifiedSidebarAssets();
+  // Loaded without defer (the Knowledge pages), this runs before the rest of <head> is parsed: wait for it.
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installUnifiedSidebarAssets,{once:true});
+  else installUnifiedSidebarAssets();
 
 const SELECTORS={
     panel:[
@@ -520,7 +521,7 @@ const SELECTORS={
   const load=()=>{
     if(document.querySelector('script[data-bothy-gaming-nav="v1"]'))return;
     const script=document.createElement('script');
-    script.src='/gaming/assets/gaming-nav-v1.js?v=bothy-design-20260929-3';
+    script.src='/gaming/assets/gaming-nav-v1.js?v=4fb67c891f';
     script.dataset.bothyGamingNav='v1';
     script.defer=true;
     (document.head||document.documentElement).append(script);
@@ -538,8 +539,8 @@ const SELECTORS={
     Object.entries(attrs).forEach(([k,v]) => node.setAttribute(k,v));
     document.head.appendChild(node);
   };
-  load('script', {src:'/assets/bothy-core/api-client-v1.js?v=1', defer:'defer', 'data-cd-api-client':'v1'});
-  load('script', {src:'/assets/bothy-core/maintainability-link-v1.js?v=1', defer:'defer', 'data-cd-maintainability-link':'v1'});
+  load('script', {src:'/assets/bothy-core/api-client-v1.js?v=17eb136fbd', defer:'defer', 'data-cd-api-client':'v1'});
+  load('script', {src:'/assets/bothy-core/maintainability-link-v1.js?v=2e3808bf18', defer:'defer', 'data-cd-maintainability-link':'v1'});
 })();
 
 /* BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0_START */
@@ -548,8 +549,8 @@ const SELECTORS={
   if(window.__BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0__) return;
   window.__BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0__=true;
 
-  const CSS_URL='/assets/bothy-ups-v3/widget.css?v=3.3.0-askbridge110';
-  const JS_URL='/assets/bothy-ups-v3/widget.js?v=refinement-20261018-1';
+  const CSS_URL='/assets/bothy-ups-v3/widget.css?v=34fe440ecb';
+  const JS_URL='/assets/bothy-ups-v3/widget.js?v=583018d75f';
 
   function isAskPage(){
     const path=(location.pathname||'').replace(/\/+$/,'')||'/';

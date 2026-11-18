@@ -223,8 +223,9 @@ body.settings-page.settings-layout-v3-active .cd-customization-card{grid-column:
 }
 @media(prefers-reduced-motion:reduce){.settings-nav-v3 button{transition:none!important}}
 
-/* The static page has no legacy staging grid. */
-body.settings-page.settings-layout-v3-active .settings-layout-v3{visibility:visible!important;opacity:1!important}
+/* The static page has no legacy staging grid. "inherit", not "visible": while the page is still loading, the
+   guards hide the page and the grid has to stay hidden with it. */
+body.settings-page.settings-layout-v3-active .settings-layout-v3{visibility:inherit!important;opacity:1!important}
 
 /* Once the auth strip moves into the page header, the empty grid row needs no gap. */
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-content-v3:not(:has(> #settingsAuthStrip)) {

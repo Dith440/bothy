@@ -1356,7 +1356,7 @@ html#case-root#case-root#case-root body .kh-category-card:not(#cd-kh-x) .kh-cate
 html#case-root#case-root#case-root body .kh-category-card:not(#cd-kh-x) .cd-kh-icon:not(#cd-kh-i) {
   position: static !important; inset: auto !important; min-width: 0 !important; max-width: none !important; height: 22px !important; padding: 0 !important; margin: 0 !important;
   border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  display: block !important; visibility: visible !important; flex: 0 0 22px !important; color: var(--rf-accent) !important; width: 22px !important; height: 22px !important; fill: none !important; stroke: currentColor !important; stroke-width: 1.75 !important;
+  display: block !important; visibility: inherit !important; flex: 0 0 22px !important; color: var(--rf-accent) !important; width: 22px !important; height: 22px !important; fill: none !important; stroke: currentColor !important; stroke-width: 1.75 !important;
   stroke-linecap: round; stroke-linejoin: round;
 }
 html#case-root#case-root#case-root body .kh-category-card:not(#cd-kh-x) .kh-card-title {

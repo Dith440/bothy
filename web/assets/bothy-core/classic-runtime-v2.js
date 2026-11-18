@@ -162,13 +162,13 @@
     if(!document.querySelector('link[data-cd-ui-bundle]')){
       const link=document.createElement('link');
       link.rel='stylesheet';
-      link.href='/assets/bothy-ui/bothy-ui-v3.min.css?v=cc4e785d74';
+      link.href='/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c';
       link.dataset.cdUiBundle='v3';
       document.head.append(link);
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=bothy-design-20260929-3';
+      script.src='/assets/bothy-ui/components-v2.js?v=4ddd081789';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);

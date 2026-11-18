@@ -36,7 +36,7 @@
     }
     if(!document.querySelector('script[src^="/assets/case-ui/shell.js"]')){
       const script=document.createElement('script');
-      script.src='/assets/case-ui/shell.js?v=bothy-design-20260929-3';
+      script.src='/assets/case-ui/shell.js?v=a534b735d1';
       document.head.append(script);
     }
   }
