@@ -45,6 +45,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "retention": {"core": 8, "state": 6, "full": 2},
     "user": bothy_conf.USER,
 }
+LIVE_SQLITE_SUFFIXES = tuple(f"{ext}{side}" for ext in (".db", ".sqlite", ".sqlite3") for side in ("-wal", "-shm"))
 ARCHIVE_RE = re.compile(r"^bothy-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
 
 # Paths are intentionally explicit. Missing paths are recorded rather than fatal.
@@ -266,6 +267,20 @@ def destination_info(config: dict[str, Any], key: str, create: bool = False) -> 
         except OSError:
             filesystem_read_only = True
     writable = bool(exists and not filesystem_read_only)
+    will_create = False
+    if key == "primary" and path and not exists:
+        # A fresh install has no internal backup folder yet; the first backup creates it (as root),
+        # so it counts as writable when the disk it goes on is.
+        parent = path.parent
+        while not parent.is_dir() and parent != parent.parent:
+            parent = parent.parent
+        try:
+            vfs = os.statvfs(parent)
+            filesystem_read_only = bool(vfs.f_flag & getattr(os, "ST_RDONLY", 1))
+            free_gb = round(shutil.disk_usage(parent).free / 1024**3, 1)
+            writable = will_create = not filesystem_read_only
+        except OSError:
+            filesystem_read_only = True
     return {
         "key": key,
         "path": str(path) if path else "",
@@ -281,6 +296,7 @@ def destination_info(config: dict[str, Any], key: str, create: bool = False) -> 
         "root_physical_device": physical_device(root_source),
         "device_id": dest_dev,
         "free_gb": free_gb,
+        "will_create": will_create,
     }
 
 
@@ -358,7 +374,7 @@ def file_sha256(path: Path, chunk: int = 1024 * 1024) -> str:
 
 
 def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 * 1024 * 1024) -> dict[str, int]:
-    counts = {"files": 0, "dirs": 0, "symlinks": 0, "bytes": 0, "hashed_files": 0, "errors": 0}
+    counts = {"files": 0, "dirs": 0, "symlinks": 0, "bytes": 0, "hashed_files": 0, "live_files": 0, "errors": 0}
     with output.open("w", encoding="utf-8") as handle:
         handle.write("type\tmode\tuid\tgid\tsize\tsha256\tpath\n")
         for root in paths:
@@ -378,6 +394,12 @@ def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 *
                     elif path.is_dir():
                         kind, sha = "d", ""
                         counts["dirs"] += 1
+                    elif path.is_file() and path.name.lower().endswith(LIVE_SQLITE_SUFFIXES):
+                        # A running service keeps writing its database's -wal/-shm file while tar reads it, so its
+                        # hash can't match the archive. Kind "v" is archived and restored but not compared (the
+                        # checkers only compare "f"); the database itself is also saved as a consistent snapshot.
+                        kind, sha = "v", ""
+                        counts["live_files"] += 1
                     elif path.is_file():
                         kind = "f"
                         counts["files"] += 1

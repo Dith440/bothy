@@ -54,7 +54,7 @@
 <link href="/settings/assets/settings-control-v2.css?v=93f739c84f" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0690404cfb" rel="stylesheet"/>
 <link href="/settings/assets/settings-connectivity-v7c.css?v=ba0e24dae4" rel="stylesheet"/>
-<link href="/settings/assets/settings-backup-v1.css?v=a589d68105" rel="stylesheet"/>
+<link href="/settings/assets/settings-backup-v1.css?v=f94c0d3f1d" rel="stylesheet"/>
 <link href="/settings/assets/settings-input-v1.css?v=8598f70f06" rel="stylesheet"/>
 <link rel="stylesheet" href="/settings/assets/settings-audio-output-v1.css?v=1c666cc119" data-bothy-audio-output-v1="style"/>
 <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
@@ -569,60 +569,52 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </div>
 </section>
 
-<section class="settings-pane-v3 settings-backup-pane-v1" data-settings-category="backup" aria-hidden="true">
-<header class="settings-pane-heading-v3"><div><h2>Backup</h2><p>Plug in a USB drive, create a verified backup, or restore safely.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
-<div class="settings-backup-grid-v1">
-  <div class="settings-backup-stack-v1">
-    <section class="cf-panel settings-card settings-backup-card-v1" id="operationsExternalCard">
-      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">1</span><p class="cf-kicker">Destination</p><h2>Choose where to save</h2></div><span class="settings-pill" id="externalBackupState">not configured</span></div>
-      <p class="settings-backup-copy-v1">For real protection, use a USB drive that is physically separate from the Bothy SSD. Plug it in, then press Create backup—the selected drive is configured automatically.</p>
-      <div class="settings-backup-form-v1">
-        <label for="externalDeviceSelect">Detected USB drive</label>
-        <div class="settings-backup-drive-row-v1"><select class="cf-select" id="externalDeviceSelect"><option value="">No independent USB drive detected</option></select><button class="cf-btn primary" data-cd-icon="backup" id="externalConfigure" type="button">Use this USB drive</button></div>
-        <p class="settings-capability-note" id="externalDeviceDetail">Plug in a USB drive. Mounted drives appear here automatically; the Create button can configure the selected drive for you.</p>
-        <div class="settings-backup-inline-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupRefresh" type="button">Refresh drives</button><button class="cf-btn" data-cd-icon="delete" id="externalClear" type="button">Forget USB destination</button></div>
-        <label for="backupDestination">Save new backup to</label>
-        <select class="cf-select" id="backupDestination"><option value="primary">Internal SSD — temporary safety only</option><option value="external">Configured USB drive — recommended</option></select>
-        <p class="settings-capability-note" id="backupDestinationDetail">Checking destinations…</p>
+<section class="settings-pane-v3 settings-backup-pane-v1 settings-backup-pane-v2" data-settings-category="backup" aria-hidden="true">
+<header class="settings-pane-heading-v3"><div><h2 data-bk-t="title">Backup</h2><p data-bk-t="lead">Keep a copy of your settings, notes and data, so you can get them back if something goes wrong.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
+<div class="bk-status" id="bkStatus" data-state="checking" aria-live="polite">
+  <span class="bk-status-dot" aria-hidden="true"></span>
+  <div class="bk-status-text"><strong id="bkStatusTitle">Checking your backups…</strong><span id="bkStatusDetail"></span></div>
+  <button class="cf-btn" data-cd-icon="refresh" id="bkVerifyLatest" type="button" hidden data-bk-t="checkLatest">Check this backup</button>
+</div>
+<div class="bk-grid">
+  <section class="cf-panel settings-card bk-card" id="bkMake" aria-labelledby="bkMakeTitle">
+    <h2 class="bk-card-title" id="bkMakeTitle"><span class="bk-num" aria-hidden="true">1</span><span data-bk-t="makeTitle">Make a backup</span></h2>
+    <fieldset class="bk-choice-group">
+      <legend data-bk-t="whereLabel">Save it on</legend>
+      <div class="bk-choices" id="bkPlaces"></div>
+      <div class="bk-place-tools"><button class="cf-btn bk-link" data-cd-icon="refresh" id="bkFindDrives" type="button" data-bk-t="findDrives">Look for USB drives again</button><button class="cf-btn bk-link" data-cd-icon="delete" id="bkForgetDrive" type="button" hidden data-bk-t="forgetDrive">Forget this USB drive</button></div>
+    </fieldset>
+    <fieldset class="bk-choice-group">
+      <legend data-bk-t="whatLabel">What to save</legend>
+      <div class="bk-choices bk-choices-two" id="bkKinds">
+        <label class="bk-choice"><input type="radio" name="bkKind" value="state" checked/><span class="bk-choice-body"><strong data-bk-t="kindAllTitle">Everything</strong><small data-bk-t="kindAllText">Settings, notes, app data and the Vault. Recommended.</small></span></label>
+        <label class="bk-choice"><input type="radio" name="bkKind" value="core"/><span class="bk-choice-body"><strong data-bk-t="kindCoreTitle">Settings and system only</strong><small data-bk-t="kindCoreText">Smaller. Leaves out notes and app data.</small></span></label>
       </div>
+    </fieldset>
+    <button class="cf-btn primary bk-go" data-cd-icon="backup" id="bkCreate" type="button" data-bk-t="backUpNow">Back up now</button>
+    <p class="bk-progress" id="bkCreateState" aria-live="polite" hidden></p>
+    <p class="bk-note" data-bk-t="notIncluded">Not included: maps, Library files, media and games. They are too big; copy them separately if you need them.</p>
+    <p class="bk-note bk-note-private" data-bk-t="private">Backups are not encrypted. Keep the drive somewhere safe.</p>
+  </section>
+
+  <div class="bk-side">
+    <section class="cf-panel settings-card bk-card" id="bkListCard" aria-labelledby="bkListTitle">
+      <div class="bk-card-head"><h2 class="bk-card-title" id="bkListTitle"><span class="bk-num" aria-hidden="true">2</span><span data-bk-t="listTitle">Your backups</span></h2><span class="bk-count" id="bkCount"></span></div>
+      <ul class="bk-list" id="bkList" aria-labelledby="bkListTitle"></ul>
+      <button class="cf-btn bk-link bk-more" id="bkMore" type="button" hidden></button>
+      <p class="bk-restore-state" id="bkRestoreState" data-state="idle" aria-live="polite" hidden></p>
     </section>
 
-    <section class="cf-panel settings-card settings-backup-card-v1" id="maintenanceBackups">
-      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">2</span><p class="cf-kicker">Create</p><h2>Make a complete backup</h2></div><span class="settings-pill" id="backupCenterOverallState" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span></div>
-      <p class="settings-backup-copy-v1">The recommended backup includes the dashboard, configuration, services, browser-local notes, application state and the encrypted Vault. Large maps, ZIMs and media are not duplicated.</p>
-      <button class="cf-btn primary settings-backup-primary-v1" data-cd-icon="backup" id="backupQuickCreate" type="button">Create complete backup</button>
-      <div class="settings-backup-status-v1" aria-label="Latest backup summary"><div><span>Location</span><strong id="backupLocationLabel">--</strong></div><div><span>Latest</span><strong id="backupLatestName" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</strong></div><div><span>Size</span><strong id="backupLatestSize">--</strong></div><div><span data-polish-ui-en="Status" data-polish-ui-de="Status" data-polish-ui-source="Status">Status</span><strong id="backupLatestVerified">--</strong></div></div>
-      <div class="settings-backup-inline-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupVerifyLatest" type="button">Verify latest</button><button class="cf-btn" data-cd-icon="backup" id="backupCoreCreate" type="button">System-only backup</button></div>
-      <p class="settings-backup-note-v1"><strong>Private data:</strong><span>Complete backups can contain local notes, preferences, service credentials and encrypted Vault files. Archives use mode 0600 but are not independently encrypted.</span></p>
-      <span id="backupState" hidden data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</span><span id="backupLatestAge" hidden>--</span>
-    </section>
-  </div>
-
-  <div class="settings-backup-stack-v1">
-    <section class="cf-panel settings-card settings-backup-card-v1">
-      <div class="settings-backup-head-v1"><div><span class="settings-backup-step-v1">3</span><p class="cf-kicker">Restore</p><h2>Verify or restore a backup</h2></div><span class="settings-pill">guarded</span></div>
-      <p class="settings-backup-copy-v1">Choose a backup, verify it, test it without changing the system, or restore it. A real restore creates a fresh rollback backup first and reboots only after validation. Boot files, disk mounts and large content stores stay unchanged.</p>
-      <div class="settings-backup-form-v1">
-        <div class="settings-backup-archive-row-v1"><div><label for="backupRestoreDestination">Backup location</label><select class="cf-select" id="backupRestoreDestination"><option value="external">USB drive</option><option value="primary">Internal SSD</option></select></div><div><label for="backupArchiveSelect">Backup archive</label><select class="cf-select" id="backupArchiveSelect"><option value="">Loading backups…</option></select></div></div>
-      </div>
-      <div class="settings-backup-archive-detail-v1" id="backupArchiveDetail">Choose a backup archive to verify, test or restore.</div>
-      <div class="settings-backup-actions-v1"><button class="cf-btn" data-cd-icon="refresh" id="backupInspect" type="button">Inspect</button><button class="cf-btn" data-cd-icon="refresh" id="backupDrill" type="button">Test restore</button><button class="cf-btn danger" data-cd-icon="reboot" id="backupRestore" type="button">Restore</button></div>
-      <p class="settings-capability-note settings-backup-restore-state-v1" id="backupRestoreState" data-state="idle" aria-live="polite">No restore is queued.</p>
-    </section>
-
-    <details class="settings-backup-advanced-v1">
-      <summary>Advanced recovery options</summary>
-      <div class="settings-backup-advanced-body-v1">
-        <section class="cf-panel settings-card" id="operationsRecoveryCard">
-          <div class="settings-head"><div><p class="cf-kicker">Field recovery</p><h2>Offline recovery kit</h2></div><span class="settings-pill" id="recoveryKitState" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</span></div>
-          <p class="settings-muted">Build one portable archive containing a fresh verified core backup, release packages, rollback inventory, the web manifest and emergency instructions.</p>
-          <div class="settings-ops-facts-v7 settings-recovery-facts-v8"><div><span>Release packages</span><strong id="recoveryPackageCount">--</strong></div><div><span>Web release</span><strong id="recoveryWebRelease">--</strong></div><div><span>Latest kit</span><strong id="recoveryKitLatest">--</strong></div><div><span>Rollback helpers</span><strong id="recoveryRollbackCount">--</strong></div></div>
-          <label for="recoveryDestination">Kit destination</label><select class="cf-select" id="recoveryDestination"><option value="primary">Internal backup disk</option><option value="external">Independent USB drive</option></select>
-          <label class="settings-recovery-option-v8" for="recoveryIncludeState"><input id="recoveryIncludeState" type="checkbox"/> <span><strong>Include private state backup</strong><small>Add browser-local notes and application state. Leave off for a smaller core-only kit.</small></span></label>
-          <p class="settings-muted warn">Recovery kits are not independently encrypted. Keep the drive physically controlled.</p>
-          <div class="button-grid two compact"><button class="cf-btn primary" data-cd-icon="backup" id="recoveryCreate" type="button">Create recovery kit</button><button class="cf-btn" data-cd-icon="refresh" id="recoveryVerify" type="button" disabled>Verify latest</button></div>
-          <p class="settings-capability-note" id="recoveryKitPath">No recovery kit has been created.</p>
-        </section>
+    <details class="bk-kit" id="bkKit">
+      <summary><span><strong data-bk-t="kitTitle">Emergency recovery kit</strong><small id="bkKitSummary">For when this Bothy's disk breaks</small></span></summary>
+      <div class="bk-kit-body">
+        <p class="bk-note" data-bk-t="kitText">One file that can rebuild Bothy on a new SD card or SSD: a system backup, the installed Bothy version and step-by-step instructions.</p>
+        <label class="bk-field-label" for="bkKitPlace" data-bk-t="kitWhere">Save the kit on</label>
+        <select class="cf-select" id="bkKitPlace"><option value="external">USB drive</option><option value="primary">This Bothy (internal SSD)</option></select>
+        <label class="bk-check" for="bkKitPrivate"><input id="bkKitPrivate" type="checkbox"/><span data-bk-t="kitPrivate">Also include notes and app data</span></label>
+        <div class="bk-kit-facts"><div><span data-bk-t="kitLatest">Latest kit</span><strong id="bkKitLatest">–</strong></div><div><span data-bk-t="kitVersion">Bothy version</span><strong id="bkKitVersion">–</strong></div><div><span data-bk-t="kitPackages">Install packages</span><strong id="bkKitPackages">–</strong></div><div><span data-bk-t="kitHelpers">Undo helpers</span><strong id="bkKitHelpers">–</strong></div></div>
+        <div class="bk-row-actions"><button class="cf-btn primary" data-cd-icon="backup" id="bkKitCreate" type="button" data-bk-t="kitCreate">Make a recovery kit</button><button class="cf-btn" data-cd-icon="refresh" id="bkKitVerify" type="button" disabled data-bk-t="kitVerify">Check the kit</button></div>
+        <p class="bk-progress" id="bkKitState" aria-live="polite"></p>
       </div>
     </details>
   </div>
@@ -750,19 +742,23 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 
 
 <div class="settings-backup-dialog-layer-v1" id="backupRestoreDialog" hidden aria-hidden="true" data-cd-ui-dialog-layer>
-  <section class="settings-backup-dialog-v1" role="dialog" aria-modal="true" aria-labelledby="backupRestoreDialogTitle" data-cd-ui-dialog>
-    <p class="cf-kicker">Guarded restore</p><h2 id="backupRestoreDialogTitle">Restore this backup?</h2>
-    <p class="settings-muted">A fresh rollback backup will be created first. The dashboard will disconnect while services stop, and the Pi will reboot only after the selected backup passes validation. The current boot configuration, filesystem mounts, maps, ZIMs and media files are preserved.</p>
-    <div class="settings-backup-dialog-summary-v1" id="backupRestoreDialogSummary">No backup selected.</div>
-    <p class="settings-muted warn">A complete backup can restore browser-local notes, Settings, encrypted Vault files and service configuration to their earlier state. Current boot files, drive mounts, Pi-specific power/display settings, the configured backup destination, large maps, ZIMs and media are preserved.</p>
-    <label for="backupRestoreConfirmText">Type <code>RESTORE</code> to continue</label>
-    <input id="backupRestoreConfirmText" autocomplete="off" spellcheck="false"/>
-    <div class="settings-backup-dialog-actions-v1"><button class="cf-btn" id="backupRestoreCancel" type="button">Cancel</button><button class="cf-btn danger" id="backupRestoreConfirmButton" type="button" disabled>Restore and reboot</button></div>
+  <section class="settings-backup-dialog-v1 bk-dialog" role="dialog" aria-modal="true" aria-labelledby="backupRestoreDialogTitle" data-cd-ui-dialog>
+    <h2 id="backupRestoreDialogTitle" data-bk-t="dlgTitle">Restore this backup?</h2>
+    <div class="settings-backup-dialog-summary-v1" id="backupRestoreDialogSummary"></div>
+    <ol class="bk-steps">
+      <li data-bk-t="dlgStep1">Bothy first saves a backup of how it is now, so you can go back.</li>
+      <li data-bk-t="dlgStep2">The screen disconnects for a few minutes while the backup is put back.</li>
+      <li data-bk-t="dlgStep3">Bothy checks the result and restarts. If anything fails, it undoes the restore by itself.</li>
+    </ol>
+    <p class="bk-note" id="backupRestoreDialogKeeps" data-bk-t="dlgKeeps">Stays as it is now: maps, Library files, media, games, the boot and drive setup, and this backup drive.</p>
+    <label for="backupRestoreConfirmText" id="backupRestoreConfirmLabel">Type <code>RESTORE</code> to continue</label>
+    <input id="backupRestoreConfirmText" autocomplete="off" spellcheck="false" autocapitalize="characters"/>
+    <div class="settings-backup-dialog-actions-v1"><button class="cf-btn" id="backupRestoreCancel" type="button" data-bk-t="cancel">Cancel</button><button class="cf-btn danger" id="backupRestoreConfirmButton" type="button" disabled data-bk-t="dlgGo">Restore and restart</button></div>
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Pi wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The local Pi kiosk is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
 <script src="/settings/assets/settings.js?v=29c6f0ea6b" defer></script>
-<script src="/settings/assets/settings-backup-v1.js?v=07388ea091" defer></script>
+<script src="/settings/assets/settings-backup-v1.js?v=0f58341a50" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=8deb2e8f8e" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=40a1313615" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
