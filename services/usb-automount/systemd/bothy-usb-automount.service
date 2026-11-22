@@ -10,6 +10,8 @@ Group=root
 Environment=BOTHY_USB_MOUNT_BASE=/media/@BOTHY_USER@
 Environment=BOTHY_USB_USER=@BOTHY_USER@
 ExecStart=/usr/local/sbin/bothy-usb-automount --scan
+# Keep a FUSE filesystem helper (ntfs-3g fallback) running after the scan ends.
+KillMode=process
 Nice=10
 IOSchedulingClass=idle
 NoNewPrivileges=true

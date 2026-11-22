@@ -30,6 +30,7 @@ EXPECTED_DIFFERENT = {
     "services/knowledge-media/config/bothy-knowledge-media",  # media service only on the device; reached through nginx
     "services/knowledge-media/systemd/bothy-knowledge-media.service",  # TMPDIR in its cache folder for the standalone yt-dlp
     "services/kiwix/systemd/bothy-kiwix.service",  # runs as the bothy service user, not the desktop user
+    "services/usb-automount/systemd/bothy-usb-automount.service",  # KillMode=process keeps a FUSE mount helper alive
 }
 
 

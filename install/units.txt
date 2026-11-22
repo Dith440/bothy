@@ -34,6 +34,7 @@ bothy-knowledge-downloader-install.path
 bothy-maintainability-refresh.timer
 bothy-pdf-index.timer
 bothy-power-restore.timer
+bothy-usb-automount.timer
 
 bothy-knowledge-build.service
 

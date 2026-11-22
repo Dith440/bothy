@@ -445,7 +445,10 @@ def external_devices() -> list[dict[str, Any]]:
             independent = bool(top and top not in {root_physical, data_physical})
             options = mount_options(resolved)
             read_only = bool(int(block.get("ro") or 0)) or "ro" in {item.strip() for item in options.split(",")}
-            writable = Path(resolved).is_dir() and os.access(resolved, os.W_OK) and not read_only
+            try:
+                writable = Path(resolved).is_dir() and os.access(resolved, os.W_OK) and not read_only
+            except OSError:  # a dead mount ("Transport endpoint is not connected"): leave it out, don't fail the status
+                continue
             if not independent or not (removable or external_bus or resolved.startswith(("/media/", "/run/media/", "/mnt/"))):
                 continue
             usage = disk_usage(resolved)

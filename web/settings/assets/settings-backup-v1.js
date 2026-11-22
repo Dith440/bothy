@@ -190,11 +190,16 @@
     const primary = destinations().primary || {};
     devices().forEach(device => {
       const usable = Boolean(device.writable && device.independent);
-      const why = !device.writable ? say('Read-only: Bothy can\'t write to it.', 'Schreibgeschützt: Bothy kann nicht darauf schreiben.')
+      const ntfs = /ntfs/i.test(String(device.filesystem || ''));
+      const why = !device.writable && ntfs
+        ? say('Read-only: Windows marked this drive as needing a check. Repair it on a Windows PC (Check, then Repair), or format it as exFAT.', 'Schreibgeschützt: Windows hat dieses Laufwerk als prüfungsbedürftig markiert. Repariere es an einem Windows-PC (Prüfen, dann Reparieren) oder formatiere es als exFAT.')
+        : !device.writable ? say('Read-only: Bothy can\'t write to it.', 'Schreibgeschützt: Bothy kann nicht darauf schreiben.')
         : !device.independent ? say('Same disk as Bothy itself, so it wouldn\'t protect anything.', 'Dieselbe Platte wie Bothy selbst, schützt also nicht.') : '';
       list.push({
         id: `usb:${device.mountpoint || ''}`, kind: 'usb', mountpoint: device.mountpoint || '', usable, configured: Boolean(device.configured),
-        title: device.label || say('USB drive', 'USB-Laufwerk'),
+        // A stick without a name gets the automount folder's name (BOTHY-USB-sdb1-…): say "USB drive" and its size.
+        title: device.label && !/^BOTHY-USB-/.test(device.label) ? device.label
+          : `${device.model || say('USB drive', 'USB-Laufwerk')}${device.size_gb ? ` · ${gb(device.size_gb)} GB` : ''}`,
         tag: !usable ? '' : device.configured ? say('Backup drive', 'Sicherungslaufwerk') : say('Recommended', 'Empfohlen'),
         detail: why || say(`${gb(device.free_gb)} GB free · keeps your backups safe if the SSD breaks`, `${gb(device.free_gb)} GB frei · schützt deine Sicherungen, wenn die SSD kaputtgeht`),
       });
