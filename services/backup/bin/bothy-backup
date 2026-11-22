@@ -50,8 +50,13 @@ LIVE_FOLDERS = {"chromium-profile"}  # the kiosk browser writes its whole profil
 
 
 def live_file(path: Path) -> bool:
-    """Files that running programs keep writing while tar reads them, so their hash can't match the archive."""
-    return path.name.lower().endswith(LIVE_SQLITE_SUFFIXES) or not LIVE_FOLDERS.isdisjoint(path.parts)
+    """Files that running programs may write while tar reads them, so their hash can't match the archive:
+    the services' state folders (databases, logs, history), the kiosk browser's profile and SQLite side files.
+    Programs and configuration (CORE_PATHS) stay fully compared."""
+    if path.name.lower().endswith(LIVE_SQLITE_SUFFIXES) or not LIVE_FOLDERS.isdisjoint(path.parts):
+        return True
+    text = str(path)
+    return any(text == root or text.startswith(root.rstrip("/") + "/") for root in STATE_PATHS)
 ARCHIVE_RE = re.compile(r"^bothy-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
 
 # Paths are intentionally explicit. Missing paths are recorded rather than fatal.
@@ -401,10 +406,10 @@ def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 *
                         kind, sha = "d", ""
                         counts["dirs"] += 1
                     elif path.is_file() and live_file(path):
-                        # A database's -wal/-shm file or the kiosk browser's storage (Local Storage, IndexedDB):
-                        # written while tar reads it, so its hash can't match the archive. Kind "v" is archived and
-                        # restored but not compared (the checkers only compare "f"). SQLite databases are also saved
-                        # as consistent snapshots; the browser's LevelDB stores recover from a copy taken mid-write.
+                        # App state, the kiosk browser's storage or a database's -wal/-shm file: may be written
+                        # while tar reads it, so its hash can't match the archive. Kind "v" is archived and restored
+                        # but not compared (the checkers only compare "f"); the archive's own checksum still covers
+                        # it. SQLite databases are also saved as consistent snapshots.
                         kind, sha = "v", ""
                         counts["live_files"] += 1
                     elif path.is_file():
