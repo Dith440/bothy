@@ -46,6 +46,12 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "user": bothy_conf.USER,
 }
 LIVE_SQLITE_SUFFIXES = tuple(f"{ext}{side}" for ext in (".db", ".sqlite", ".sqlite3") for side in ("-wal", "-shm"))
+LIVE_FOLDERS = {"chromium-profile"}  # the kiosk browser writes its whole profile while it runs
+
+
+def live_file(path: Path) -> bool:
+    """Files that running programs keep writing while tar reads them, so their hash can't match the archive."""
+    return path.name.lower().endswith(LIVE_SQLITE_SUFFIXES) or not LIVE_FOLDERS.isdisjoint(path.parts)
 ARCHIVE_RE = re.compile(r"^bothy-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
 
 # Paths are intentionally explicit. Missing paths are recorded rather than fatal.
@@ -394,10 +400,11 @@ def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 *
                     elif path.is_dir():
                         kind, sha = "d", ""
                         counts["dirs"] += 1
-                    elif path.is_file() and path.name.lower().endswith(LIVE_SQLITE_SUFFIXES):
-                        # A running service keeps writing its database's -wal/-shm file while tar reads it, so its
-                        # hash can't match the archive. Kind "v" is archived and restored but not compared (the
-                        # checkers only compare "f"); the database itself is also saved as a consistent snapshot.
+                    elif path.is_file() and live_file(path):
+                        # A database's -wal/-shm file or the kiosk browser's storage (Local Storage, IndexedDB):
+                        # written while tar reads it, so its hash can't match the archive. Kind "v" is archived and
+                        # restored but not compared (the checkers only compare "f"). SQLite databases are also saved
+                        # as consistent snapshots; the browser's LevelDB stores recover from a copy taken mid-write.
                         kind, sha = "v", ""
                         counts["live_files"] += 1
                     elif path.is_file():
