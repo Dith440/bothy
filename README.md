@@ -47,6 +47,8 @@ sudo ./install.sh
 
 The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
+Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
+
 ## Bring your own content
 
 None of the content ships with the software. You add what you want:
@@ -90,6 +92,10 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `sudo bothy rollback` | Switches back to the previous release |
 | `sudo bothy uninstall` | Removes Bothy and keeps your content and settings ([details](docs/install.md#removing)) |
 | `bothy content …` | Adds content (see above) |
+
+## Backups
+
+Settings → Backup saves your settings, notes, app data and the Vault to a USB stick (or, as a quick copy, to the Pi's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content such as ZIM files, maps and media isn't included. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
 ## Hardware
 
@@ -148,6 +154,7 @@ install/        files.tsv: where each repo file is installed (path, mode, owner)
 tools/bothy/    the bothy command, with bothy_content.py for downloads
 tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
 tools/checks/   hardware checks, and render-check and motion-check (headless browser checks)
+tools/deck/     installed helpers behind the System page: web manifest, page and header checks, the UI audit
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder),
                 check-release.py (a release tarball, unpacked the way a deck does)
 .github/        automatic checks on every push: syntax, settings, templates, test install, packs, hardware, secret scan;

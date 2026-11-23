@@ -24,8 +24,7 @@ Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 
 | Pictures | Where | Origin |
 |---|---|---|
-| Medical body map, front and back | `web/medical/assets/human-*.webp` | Made with ChatGPT |
-| Knowledge category art | `web/knowledge/assets/category-art*/` | Made with ChatGPT |
+| Medical body map outline, front and back | `web/medical/assets/medical-v20.js` | Traced from a picture made with ChatGPT |
 
 ## Not included
 

@@ -620,6 +620,18 @@ class Installer:
             if os.path.islink(target) and os.readlink(target).startswith("/opt/bothy/current/"):
                 os.remove(target)
                 removed += 1
+        # In the web root, also links an older installer never recorded whose file is gone, and the folders
+        # that leaves empty.
+        web_root = self.path("/var/www/html")
+        for folder, dirs, files in os.walk(web_root, topdown=False):
+            for name in files + dirs:
+                entry = os.path.join(folder, name)
+                if (os.path.islink(entry) and not os.path.exists(entry)
+                        and os.readlink(entry).startswith("/opt/bothy/current/")):
+                    os.remove(entry)
+                    removed += 1
+            if folder != web_root and not os.listdir(folder):
+                os.rmdir(folder)
         for repo_link, deck_path, link_target in self.read_tsv("install/links.tsv"):
             target = self.path("/var/www/html/" + repo_link[len("web/"):]) if repo_link.startswith("web/") else None
             if target and not os.path.lexists(target):

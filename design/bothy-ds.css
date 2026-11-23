@@ -1334,7 +1334,7 @@ html#case-root#case-root#case-root body :is(.gaming-game-actions .gaming-btn.pri
 }
 
 /* ── Review 2 · 2: empty states ─────────────────────────────────────────── */
-html#case-root#case-root#case-root body :is(.transfer-empty, .gaming-empty, .mesh-empty, .notes-empty, .tr-history-empty):not(#cd-r2-x) {
+html#case-root#case-root#case-root body :is(.transfer-empty, .gaming-empty, .mesh-empty, .notes-empty, .tr-history-empty):not(#cd-r2-x):not([hidden]) {
   display: grid !important; justify-items: center !important; gap: 4px !important; padding: 24px 16px !important; text-align: center !important;
   font-size: 13px !important; line-height: 1.5 !important; color: var(--rf-muted) !important;
 }
