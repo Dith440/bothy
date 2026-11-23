@@ -1,0 +1,36 @@
+{
+ "id": "io",
+ "icon": "IO",
+ "category": "skills",
+ "severity": "professional",
+ "professional": true,
+ "sources": [
+  [
+   "ezio",
+   2
+  ],
+  [
+   "ezio",
+   9
+  ],
+  [
+   "io-old",
+   9
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

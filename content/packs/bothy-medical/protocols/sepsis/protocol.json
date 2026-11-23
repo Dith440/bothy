@@ -1,0 +1,40 @@
+{
+ "id": "sepsis",
+ "icon": "S",
+ "category": "medical",
+ "severity": "critical",
+ "professional": false,
+ "sources": [
+  [
+   "sepsis",
+   24
+  ],
+  [
+   "sepsis",
+   28
+  ],
+  [
+   "saa",
+   157
+  ],
+  [
+   "saa",
+   158
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

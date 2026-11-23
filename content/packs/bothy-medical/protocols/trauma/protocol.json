@@ -1,0 +1,36 @@
+{
+ "id": "trauma",
+ "icon": "X",
+ "category": "trauma",
+ "severity": "critical",
+ "professional": false,
+ "sources": [
+  [
+   "poly",
+   5
+  ],
+  [
+   "poly",
+   7
+  ],
+  [
+   "saa",
+   153
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

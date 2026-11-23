@@ -24,7 +24,7 @@ html#case-root:root {
 /* ── Buttons ─────────────────────────────────────────────────────────────
    Secondary is the default; primary, quiet and danger come from the
    data-cd-variant that components-v2.js derives from each app's classes. */
-html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"], .browser-primary):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle) {
+html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle) {
   /* No display here: apps hide buttons with display:none, which must win. */
   align-items: center !important; justify-content: center !important;
   gap: 8px !important; min-height: var(--ds-h) !important; padding: 0 16px !important;
@@ -35,17 +35,17 @@ html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([cl
   transition: background-color .15s, border-color .15s, color .15s, filter .15s !important;
   --cd-icon-size: 18px;
 }
-html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"], .browser-primary):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle):hover {
+html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle):hover {
   background: rgb(255 255 255 / .08) !important; border-color: rgb(255 255 255 / .22) !important;
 }
 /* Primary: the one main action of a screen. */
-html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-cd-variant="primary"]:is([class*="btn"], [class*="button"], .browser-primary),
-html#case-root#case-root#case-root body :is(#translateButton, #nativeBrowserLaunch, #askSubmit) {
+html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-cd-variant="primary"]:is([class*="btn"], [class*="button"]),
+html#case-root#case-root#case-root body :is(#translateButton, #askSubmit) {
   background: var(--rf-accent) !important; border-color: transparent !important; color: var(--ui-on-accent, #10251d) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 6px 18px -10px var(--rf-accent) !important;
 }
-html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-cd-variant="primary"]:is([class*="btn"], [class*="button"], .browser-primary):hover,
-html#case-root#case-root#case-root body :is(#translateButton, #nativeBrowserLaunch, #askSubmit):hover {
+html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-cd-variant="primary"]:is([class*="btn"], [class*="button"]):hover,
+html#case-root#case-root#case-root body :is(#translateButton, #askSubmit):hover {
   background: var(--rf-accent) !important; filter: brightness(1.07);
 }
 /* "Start translating" only focuses the input; it stays secondary. */
@@ -77,7 +77,7 @@ html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([di
   opacity: .55 !important; filter: saturate(.5); cursor: not-allowed !important; box-shadow: none !important;
 }
 /* Keep the outline readable at reduced opacity, so a disabled button still reads as a button. */
-html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"], .browser-primary):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle):is([disabled], [aria-disabled="true"]) {
+html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle):is([disabled], [aria-disabled="true"]) {
   border-color: rgb(255 255 255 / .24) !important;
 }
 /* Icon-only buttons are square. */
@@ -85,10 +85,10 @@ html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-c
   width: var(--ds-h) !important; min-width: var(--ds-h) !important; padding: 0 !important; gap: 0 !important;
 }
 /* Compact controls inside cards, rows and tables. */
-html#case-root#case-root#case-root body :is(.gaming-game-card, .ft3-tool-card, [data-cd-ui-table], .tr-pane-actions, .browser-bookmark, .notes-sidebar-foot, .mesh-panel header) :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]) {
+html#case-root#case-root#case-root body :is(.gaming-game-card, .ft3-tool-card, [data-cd-ui-table], .tr-pane-actions, .notes-sidebar-foot, .mesh-panel header) :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]) {
   min-height: var(--ds-h-sm) !important; padding: 0 12px !important; font-size: 13px !important; --cd-icon-size: 16px;
 }
-html#case-root#case-root#case-root body :is(.gaming-game-card, .ft3-tool-card, [data-cd-ui-table], .tr-pane-actions, .browser-bookmark, .notes-sidebar-foot, .mesh-panel header) :is(button, a)[data-cd-ui-button][data-cd-icon-only] {
+html#case-root#case-root#case-root body :is(.gaming-game-card, .ft3-tool-card, [data-cd-ui-table], .tr-pane-actions, .notes-sidebar-foot, .mesh-panel header) :is(button, a)[data-cd-ui-button][data-cd-icon-only] {
   width: var(--ds-h-sm) !important; min-width: var(--ds-h-sm) !important;
 }
 
@@ -127,9 +127,6 @@ html#case-root#case-root#case-root body :is(.gaming-favorite-btn, .media-card-fa
   align-items: center !important; justify-content: center !important; width: 36px !important; height: 36px !important;
   min-height: 36px !important; padding: 0 !important; border-radius: var(--ds-r-sm) !important; --cd-icon-size: 18px;
 }
-/* Quick links to other apps (Web browser start page). */
-html#case-root#case-root#case-root body .browser-local a[data-rf-icon] { gap: 8px !important; align-items: center !important; --cd-icon-size: 16px; }
-html#case-root#case-root#case-root body .browser-local a[data-rf-icon]::before { color: var(--rf-accent); }
 /* Section tabs with icons. */
 html#case-root#case-root#case-root body .med20-tabs > button[data-rf-icon] { gap: 8px !important; align-items: center !important; --cd-icon-size: 17px; }
 html#case-root#case-root#case-root body .med20-tabs > button[data-rf-icon].active::before { color: var(--rf-accent); }
@@ -324,9 +321,9 @@ html#case-root#case-root#case-root body :is(.med20-search-clear, .vault-search-c
 html#case-root#case-root#case-root body :is(.med20-search-clear, .vault-search-clear, .ft3-search-clear)[data-cd-icon]:not(#cd-clear-x):hover {
   background: rgb(255 255 255 / .08) !important; color: var(--rf-text) !important;
 }
-/* Bare search inputs (Maps, Library, Notes, Browser, System) get the same
+/* Bare search inputs (Maps, Library, Notes, System) get the same
    magnifier as a background image and the same text inset. */
-html#case-root#case-root#case-root body :is(#searchInput, #kiwixSearch, #noteSearch, #nativeBrowserAddress, #platformRouteFilter):not(#cd-search-x) {
+html#case-root#case-root#case-root body :is(#searchInput, #kiwixSearch, #noteSearch, #platformRouteFilter):not(#cd-search-x) {
   height: var(--ds-h) !important; min-height: var(--ds-h) !important; box-sizing: border-box !important; padding-left: 40px !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7b5b6' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important; background-position: 14px center !important; background-size: 16px 16px !important;
@@ -478,12 +475,6 @@ html#case-root#case-root#case-root[data-cd-page-header] body main .notes-sidebar
 }
 /* System's content title is a section heading under the page header. */
 html#case-root#case-root#case-root body .cd-platform-hero h1:not(#cd-title-x) { font-size: 19px !important; font-weight: 620 !important; letter-spacing: -0.02em !important; }
-/* Browser: the hairline sits under the title, like every other header. */
-html#case-root#case-root#case-root body .browser-start:not(#cd-b-x) { border-bottom: 0 !important; padding-bottom: 0 !important; }
-html#case-root#case-root#case-root body .browser-start:not(#cd-b-x) h1 {
-  box-sizing: border-box !important; min-height: calc(var(--ds-h) + 17px) !important; display: flex !important; align-items: center !important;
-  margin: 0 0 20px !important; padding: 0 0 16px !important; border-bottom: 1px solid var(--rf-line) !important;
-}
 /* Terminal: the page is not a card; the header sits on the page like every
    other app, and the terminal itself is the one raised panel. */
 html#case-root#case-root#case-root body main.terminal-shell {
@@ -520,12 +511,6 @@ html#case-root#case-root#case-root body .med20-hero > .med20-hero-tools { flex: 
   html#case-root#case-root#case-root body :is(.case-hero-actions, .media-hero-actions, .mesh-actions, .tr-hero-actions, .gaming-hero-actions) { flex-wrap: wrap !important; }
   html#case-root#case-root#case-root body :is(.terminal-summary, .gaming-hero-stats, .transfer-command-status) { flex: 1 1 100% !important; flex-wrap: wrap !important; }
 }
-/* Browser start page: the page title sits on the page, the address form below it. */
-html#case-root#case-root#case-root body .browser-start {
-  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
-  padding: 0 0 20px !important; margin: 0 0 20px !important; border-bottom: 1px solid var(--rf-line) !important;
-}
-html#case-root#case-root#case-root body .browser-start h1 { margin: 0 0 16px !important; }
 /* Page width: every app uses the same centred 1440px column with 20px side
    padding that Home, Ask AI and Library already had, so wide screens get the
    same margins everywhere. Maps and the document viewer stay full-bleed. */
@@ -810,9 +795,6 @@ html#case-root#case-root#case-root body .cd-head-status-body > .terminal-summary
   display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; margin: 0 !important;
 }
 
-/* Browser: the start block is not a flex row; the actions sit at its top right. */
-html#case-root#case-root#case-root body .browser-start:has(> .cd-head-actions) { position: relative !important; }
-html#case-root#case-root#case-root body .browser-start > .cd-head-actions { position: absolute !important; top: 0 !important; right: 0 !important; min-height: 44px !important; }
 
 /* Library: the search form in the title row. */
 html#case-root#case-root#case-root body .kfv-hero > .cd-head-actions { flex: 0 1 auto !important; }
@@ -843,7 +825,6 @@ html#case-root#case-root#case-root body .tr-hero-actions > #focusInput:not(#cd-t
 
 @media (max-width: 899px) {
   html#case-root#case-root#case-root body .cd-head-actions { margin-left: 0 !important; justify-content: flex-start !important; flex-basis: 100% !important; }
-  html#case-root#case-root#case-root body .browser-start > .cd-head-actions { position: static !important; margin: 0 0 12px !important; }
   html#case-root#case-root#case-root body .cd-head-actions > #kiwixSearchForm { flex-wrap: wrap !important; width: 100% !important; }
   html#case-root#case-root#case-root body .cd-head-actions > #kiwixSearchForm > #kiwixSearch { width: 100% !important; flex: 1 1 100% !important; }
 }
@@ -1003,13 +984,6 @@ html#case-root#case-root#case-root body .transfer-command-status > #refreshAll:n
   html#case-root#case-root#case-root body .tr-language-bar > #translateButton { flex: 0 0 auto !important; }
 }
 
-/* Browser: "Open in" inside the address row; the note shows only on problems (all sizes). */
-html#case-root#case-root#case-root body #browserForm:has(#browserMode) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; }
-html#case-root#case-root#case-root body #browserForm > #nativeBrowserAddress { flex: 1 1 320px !important; min-width: 0 !important; }
-html#case-root#case-root#case-root body #browserForm > label:has(#browserMode) { display: inline-flex !important; align-items: center !important; gap: 8px !important; flex: 0 0 auto !important; margin: 0 !important; color: var(--rf-muted) !important; font-size: 13px !important; }
-html#case-root#case-root#case-root body #browserForm > label > #browserMode { width: auto !important; min-height: var(--ds-h) !important; }
-html#case-root#case-root#case-root body .browser-options:not(:has(> :not([hidden]))) { display: none !important; }
-html#case-root#case-root#case-root body .browser-status[data-state=""] { display: none !important; }
 
 /* ── Standard title row ─────────────────────────────────────────────────── */
 /* bothy-icons.js statusRow() marks each title row: the title block, then
@@ -1101,9 +1075,6 @@ html#case-root#case-root#case-root body #browserApp > .browser-start[data-cd-std
 html#case-root#case-root#case-root body #browserApp > .browser-start[data-cd-std-row]:not(#cd-std-x) > [data-cd-slot="status"] { grid-column: 2 !important; grid-row: 1 !important; }
 html#case-root#case-root#case-root body #browserApp > .browser-start[data-cd-std-row]:not(#cd-std-x) > .cd-head-actions {
   grid-column: 3 !important; grid-row: 1 !important; position: static !important; justify-self: end !important; min-height: 0 !important;
-}
-html#case-root#case-root#case-root body #browserApp > .browser-start[data-cd-std-row]:not(#cd-std-x) > #browserForm {
-  margin-top: 16px !important; padding-top: 20px !important; border-top: 1px solid var(--rf-line) !important;
 }
 
 @media (max-width: 899px) {

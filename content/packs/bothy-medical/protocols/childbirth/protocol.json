@@ -1,0 +1,36 @@
+{
+ "id": "childbirth",
+ "icon": "OB",
+ "category": "obstetric",
+ "severity": "priority",
+ "professional": false,
+ "sources": [
+  [
+   "saa",
+   127
+  ],
+  [
+   "saa",
+   128
+  ],
+  [
+   "birth",
+   38
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

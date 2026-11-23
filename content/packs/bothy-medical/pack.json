@@ -1,0 +1,38 @@
+{
+ "format": "bothy-pack/1",
+ "kind": "medical",
+ "id": "bothy-medical",
+ "title": {
+  "en": "Bothy first-aid protocols",
+  "de": "Bothy-Erste-Hilfe-Protokolle"
+ },
+ "version": "1.0.0",
+ "licence": "CC BY-SA 4.0",
+ "authors": [
+  "Bothy (written with ChatGPT)"
+ ],
+ "private": false,
+ "review": "not medically reviewed",
+ "protocolOrder": [
+  "cabcde",
+  "cpr",
+  "bleeding",
+  "shock",
+  "anaphylaxis",
+  "asthma",
+  "sepsis",
+  "burns",
+  "trauma",
+  "childbirth",
+  "pregnancy",
+  "airway",
+  "io"
+ ],
+ "description": {
+  "en": "13 protocols, from CABCDE and CPR to burns and childbirth. Written with ChatGPT and not reviewed by a medical professional.",
+  "de": "13 Protokolle, von CABCDE und Reanimation bis zu Verbrennungen und Geburt. Mit ChatGPT geschrieben und nicht ärztlich geprüft."
+ },
+ "origin": {
+  "bundled": true
+ }
+}

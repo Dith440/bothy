@@ -1,43 +1,258 @@
-/* Full-width browser content; the top bar is owned by shared case-ui/design.css. */
-html#case-root[data-case-design][data-cd-ui] body[data-page="webbrowser"] #browserApp{display:block!important;width:calc(100% - 40px)!important;max-width:none!important;min-height:calc(100vh - var(--case-header));margin:0 auto!important;padding:20px 0 24px!important;box-sizing:border-box;background:transparent!important}
-.browser-start{margin-bottom:30px}
-.browser-eyebrow{font-size:11px;letter-spacing:.1em;font-weight:600;color:var(--case-accent);margin:0 0 12px}
-.browser-start h1{font-size:clamp(26px,3vw,38px);font-weight:600;line-height:1.2;letter-spacing:-.025em;margin:0}
-.browser-lead{color:var(--case-muted);font-size:15px;line-height:1.6;margin:12px 0 22px}
-.browser-address-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
-#browserApp input,#browserApp select{min-width:0;min-height:var(--case-touch);box-sizing:border-box;border:1px solid var(--case-line);border-radius:var(--case-control-radius);background:var(--case-panel);color:var(--case-text);font:inherit;padding:var(--case-control-py) var(--case-control-px)}
-#browserApp #nativeBrowserAddress{font-size:17px;min-height:54px}
-html#case-root[data-case-design][data-cd-ui] #browserApp .browser-primary{background:var(--case-accent)!important;color:var(--ui-on-accent)!important;min-width:96px;min-height:54px!important}
-.browser-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;margin-top:12px}
-.browser-options label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--case-muted)}
-html#case-root[data-case-design][data-cd-ui] #browserApp .browser-text-button{border-color:transparent!important;background:transparent!important;padding:10px 12px!important;color:var(--case-muted)!important;font-size:12px!important}
-.browser-status{min-height:20px;margin:10px 0 0;color:var(--case-muted);font-size:13px;line-height:1.5}
-.browser-status[data-state="error"]{color:#e6b0a2}
-.browser-status[data-state="ok"]{color:var(--case-accent)}
-.browser-fallback{display:inline-flex;margin-top:10px;align-items:center;min-height:46px;color:var(--case-accent);font-size:14px;text-decoration:underline;text-underline-offset:4px}
-.browser-section{margin-top:24px}
-.browser-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:46px}
-.browser-section-heading h2{margin:0;font-size:18px;line-height:1.3;font-weight:600}
-.browser-bookmarks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.browser-bookmark{min-width:0;position:relative;border:1px solid var(--case-line);border-radius:12px;background:var(--case-panel);display:flex;align-items:stretch}
-html#case-root[data-case-design][data-cd-ui] #browserApp .browser-bookmark-open{display:flex!important;flex:1!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:94px!important;padding:10px 16px!important;background:transparent!important;border:0!important;white-space:normal!important;text-align:left!important}
-.browser-site-mark{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--case-soft);color:var(--case-accent);font-size:19px;font-weight:600}
-.browser-bookmark-label{display:grid;gap:5px;min-width:0}
-.browser-bookmark-label strong{font-size:15px;font-weight:600;line-height:1.3}
-.browser-bookmark-label small{display:block;font-size:12px;font-weight:400;line-height:1.4;color:var(--case-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-html#case-root[data-case-design][data-cd-ui] #browserApp .browser-remove{background:transparent!important;border:0!important;width:44px!important;min-width:44px!important;min-height:46px!important;padding:10px!important;color:var(--case-muted)!important;align-self:center}
-.browser-bookmark-form{padding:16px;margin-bottom:16px;border:1px solid var(--case-line);border-radius:12px;background:var(--case-panel);display:grid;grid-template-columns:minmax(100px,1fr) minmax(140px,2fr) auto auto;gap:12px;align-items:end}
-.browser-bookmark-form label{display:grid;gap:6px;min-width:0;font-size:12px;color:var(--case-muted)}
-.browser-bookmark-form input{width:100%}
-.browser-bottom{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-.browser-local{display:flex;flex-wrap:wrap;gap:8px}
-.browser-local a{min-height:46px;display:inline-flex;align-items:center;box-sizing:border-box;padding:10px 16px;border:1px solid var(--case-line);border-radius:8px;color:var(--case-text);background:var(--case-panel);font-size:13px;text-decoration:none}
-.browser-recent{display:grid;gap:2px}
-html#case-root[data-case-design][data-cd-ui] #browserApp .browser-recent button{border:0!important;background:transparent!important;justify-content:flex-start!important;padding:10px 0!important;text-align:left!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;font-size:13px!important}
-.browser-empty,.browser-note{color:var(--case-muted);font-size:12px;line-height:1.5;margin:12px 0}
-.browser-note{margin-top:28px}
-.browser-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-html#case-root[data-case-design] #browserApp [hidden]{display:none!important}
-#browserApp :is(input,select,a,button):focus-visible{outline:2px solid var(--case-accent)!important;outline-offset:3px}
-@media(max-width:820px){html#case-root[data-case-design][data-cd-ui] body[data-page="webbrowser"] #browserApp{width:calc(100% - 28px)!important;padding:20px 0 24px!important}.browser-bookmarks{grid-template-columns:repeat(2,minmax(0,1fr))}.browser-bookmark-form{grid-template-columns:1fr 1fr}.browser-bottom{gap:20px}}
-@media(max-width:520px){.browser-address-form{grid-template-columns:1fr}.browser-bookmarks,.browser-bottom{grid-template-columns:1fr}.browser-bookmark-form{grid-template-columns:1fr 1fr}.browser-bookmark-form label{grid-column:1/-1}.browser-options{align-items:flex-start;flex-direction:column}}
+/* Browser v5. The title row (title, status, Add website) is the shared one from bothy-icons.js; everything
+   below it is styled here. The design layers style bare inputs and buttons with up to three ids, so these
+   rules start with four (inputs and [hidden] with seven: Cabin's field rule has five). Colours come from the theme (--case-*, with the refinement layer's --rf-* as
+   fallbacks), so every theme and accent colour carries through. */
+
+html#case-root#case-root#case-root body #browserApp {
+  --bw-line: var(--cab-edge, var(--case-line, rgb(255 255 255 / .1)));
+  --bw-panel: var(--cab-surface, var(--case-panel, #151a1b));
+  --bw-raised: color-mix(in srgb, var(--bw-panel) 94%, var(--bw-text));
+  --bw-sunken: var(--cab-sunken, var(--case-bg, #0d1112));
+  --bw-text: var(--cab-ink, var(--case-text, #edf1ed));
+  --bw-muted: var(--cab-muted, var(--case-muted, #a7b5b6));
+  --bw-accent: var(--cab-accent, var(--case-accent, #68e5c5));
+  --bw-on-accent: var(--cab-on-accent, var(--ui-on-accent, #10251d));
+  --bw-accent-soft: color-mix(in srgb, var(--bw-accent) 14%, transparent);
+  --bw-accent-line: color-mix(in srgb, var(--bw-accent) 45%, var(--bw-line));
+  --bw-danger: var(--cab-danger, var(--rf-danger, #e6a08f));
+  --bw-warn: var(--cab-warn, var(--rf-warn, #e2b25c));
+  --bw-radius: 14px;
+  padding-top: 20px !important;
+  padding-bottom: 32px !important;
+  min-height: calc(100dvh - var(--case-header, 70px)) !important;
+  background: transparent !important;
+}
+html#case-root#case-root#case-root body #browserApp svg {
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+html#case-root#case-root#case-root body #browserApp#browserApp [hidden]:not(#bw-x):not(#bw-y) { display: none !important; }
+html#case-root#case-root#case-root body #browserApp .bw-sr {
+  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+  clip: rect(0 0 0 0) !important; white-space: nowrap !important;
+}
+html#case-root#case-root#case-root body #browserApp :is(input, button, a):focus-visible {
+  outline: 2px solid var(--bw-accent) !important; outline-offset: 2px !important;
+}
+
+/* Title row: only the title, the status and the actions; no rule under it, the search card follows. */
+html#case-root#case-root#case-root body #browserApp > .browser-start {
+  margin: 0 0 20px !important; padding: 0 !important; border: 0 !important;
+}
+html#case-root#case-root#case-root body #browserApp .bw-pill-info { display: grid; gap: 10px; max-width: 360px; }
+html#case-root#case-root#case-root body #browserApp .bw-pill-info p { margin: 0; color: var(--bw-muted); font-size: 13px; line-height: 1.5; }
+html#case-root#case-root#case-root body #browserApp .bw-pill-info button { justify-self: start; }
+
+/* Search card ------------------------------------------------------------------------------------- */
+html#case-root#case-root#case-root body #browserApp .bw-hero {
+  box-sizing: border-box; max-width: 860px; margin: 8px auto 24px; padding: 24px 24px 18px;
+  border: 1px solid var(--bw-line); border-radius: 18px;
+  background:
+    radial-gradient(120% 140% at 50% -40%, color-mix(in srgb, var(--bw-accent) 13%, transparent), transparent 62%),
+    var(--bw-panel);
+}
+html#case-root#case-root#case-root body #browserApp .bw-hero-label {
+  margin: 0 0 14px; color: var(--bw-muted); font-size: 14px; line-height: 1.4; font-weight: 500;
+}
+html#case-root#case-root#case-root body #browserApp .bw-search {
+  display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 60px; padding: 0 7px 0 18px;
+  border: 1px solid var(--bw-line); border-radius: var(--bw-radius); background: var(--bw-sunken);
+  transition: border-color .15s, box-shadow .15s;
+}
+html#case-root#case-root#case-root body #browserApp .bw-search:focus-within {
+  border-color: var(--bw-accent-line);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bw-accent) 16%, transparent);
+}
+html#case-root#case-root#case-root body #browserApp .bw-search-icon { width: 20px; height: 20px; flex: none; color: var(--bw-muted); }
+html#case-root#case-root#case-root body #browserApp#browserApp .bw-search > input:not(#bw-x):not(#bw-y) {
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; height: 100% !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 10px !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; background-image: none !important; box-shadow: none !important; outline: none !important;
+  color: var(--bw-text) !important; font: inherit !important; font-size: 18px !important;
+}
+html#case-root#case-root#case-root body #browserApp#browserApp .bw-search > input:not(#bw-x):not(#bw-y)::placeholder { color: var(--bw-muted) !important; opacity: .75 !important; }
+html#case-root#case-root#case-root body #browserApp .bw-clear {
+  display: grid !important; place-items: center !important; flex: none !important;
+  width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important;
+  color: var(--bw-muted) !important;
+}
+html#case-root#case-root#case-root body #browserApp .bw-clear:hover { color: var(--bw-text) !important; background: rgb(127 127 127 / .14) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-clear svg { width: 18px; height: 18px; }
+html#case-root#case-root#case-root body #browserApp .bw-go {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; flex: none !important;
+  height: 46px !important; min-height: 0 !important; min-width: 108px !important; padding: 0 18px !important;
+  border: 0 !important; border-radius: 10px !important; box-shadow: 0 6px 18px -10px var(--bw-accent) !important;
+  background: var(--bw-accent) !important; color: var(--bw-on-accent) !important;
+  font: inherit !important; font-size: 15px !important; font-weight: 650 !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body #browserApp .bw-go:hover:not(:disabled) { filter: brightness(1.07); }
+html#case-root#case-root#case-root body #browserApp .bw-go:disabled { opacity: .7 !important; cursor: progress; }
+html#case-root#case-root#case-root body #browserApp .bw-go svg { width: 18px; height: 18px; stroke-width: 2; }
+html#case-root#case-root#case-root body #browserApp .bw-hint {
+  min-height: 20px; margin: 10px 4px 0; color: var(--bw-muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+}
+html#case-root#case-root#case-root body #browserApp .bw-hint[data-kind="error"] { color: var(--bw-danger); }
+html#case-root#case-root#case-root body #browserApp .bw-hint[data-kind="ok"] { color: var(--bw-accent); }
+html#case-root#case-root#case-root body #browserApp .bw-direct {
+  display: inline-flex; align-items: center; min-height: 40px; margin: 2px 4px 0; color: var(--bw-accent);
+  font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere;
+}
+html#case-root#case-root#case-root body #browserApp .bw-hero-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 10px;
+}
+html#case-root#case-root#case-root body #browserApp .bw-hero-foot:not(:has(> :not([hidden]))) { display: none; }
+html#case-root#case-root#case-root body #browserApp :is(.bw-modes, .bw-recent) > span:first-child {
+  color: var(--bw-muted); font-size: 12px; font-weight: 600; letter-spacing: .02em;
+}
+
+/* Open in: a two-way switch. */
+html#case-root#case-root#case-root body #browserApp .bw-modes { display: inline-flex; align-items: center; gap: 4px; }
+html#case-root#case-root#case-root body #browserApp .bw-modes > span:first-child { margin-right: 6px; }
+html#case-root#case-root#case-root body #browserApp .bw-seg {
+  height: 36px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 14px !important;
+  border: 1px solid var(--bw-line) !important; border-radius: 999px !important; box-shadow: none !important;
+  background: transparent !important; color: var(--bw-muted) !important;
+  font: inherit !important; font-size: 13px !important; font-weight: 600 !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body #browserApp .bw-seg:hover { color: var(--bw-text) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-seg[aria-checked="true"] {
+  border-color: var(--bw-accent-line) !important; background: var(--bw-accent-soft) !important; color: var(--bw-text) !important;
+}
+
+/* Recent: chips that open again, each with its own remove. */
+html#case-root#case-root#case-root body #browserApp .bw-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+html#case-root#case-root#case-root body #browserApp .bw-recent-list { display: contents; }
+html#case-root#case-root#case-root body #browserApp .bw-chip {
+  display: inline-flex; align-items: center; max-width: 100%; height: 36px; box-sizing: border-box;
+  border: 1px solid var(--bw-line); border-radius: 999px; background: var(--bw-raised);
+}
+html#case-root#case-root#case-root body #browserApp .bw-chip:hover { border-color: var(--bw-accent-line); }
+html#case-root#case-root#case-root body #browserApp .bw-chip-open {
+  display: block !important; max-width: 240px !important; min-width: 0 !important; height: 100% !important; min-height: 0 !important;
+  padding: 0 4px 0 14px !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  color: var(--bw-text) !important; font: inherit !important; font-size: 13px !important; font-weight: 500 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body #browserApp .bw-chip-remove {
+  display: grid !important; place-items: center !important; flex: none !important;
+  width: 30px !important; height: 30px !important; min-width: 0 !important; min-height: 0 !important; margin-right: 2px !important; padding: 0 !important;
+  border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: var(--bw-muted) !important;
+}
+html#case-root#case-root#case-root body #browserApp .bw-chip-remove:hover { color: var(--bw-danger) !important; background: rgb(127 127 127 / .14) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-chip-remove svg { width: 14px; height: 14px; }
+html#case-root#case-root#case-root body #browserApp .bw-text {
+  height: 36px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 8px !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  color: var(--bw-muted) !important; font: inherit !important; font-size: 12px !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body #browserApp .bw-text:hover { color: var(--bw-text) !important; text-decoration: underline; }
+
+/* No network --------------------------------------------------------------------------------------- */
+html#case-root#case-root#case-root body #browserApp .bw-banner {
+  display: flex; align-items: center; gap: 14px; box-sizing: border-box; max-width: 860px; margin: -8px auto 24px; padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--bw-warn) 45%, var(--bw-line)); border-radius: 12px;
+  background: color-mix(in srgb, var(--bw-warn) 9%, var(--bw-panel));
+}
+html#case-root#case-root#case-root body #browserApp .bw-banner > svg { width: 22px; height: 22px; flex: none; color: var(--bw-warn); }
+html#case-root#case-root#case-root body #browserApp .bw-banner p { flex: 1; margin: 0; color: var(--bw-muted); font-size: 13px; line-height: 1.5; }
+html#case-root#case-root#case-root body #browserApp .bw-banner strong { color: var(--bw-text); font-weight: 650; }
+html#case-root#case-root#case-root body #browserApp .bw-banner-link {
+  flex: none; color: var(--bw-accent); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
+}
+
+/* Saved websites and the offline apps ---------------------------------------------------------------- */
+html#case-root#case-root#case-root body #browserApp .bw-columns {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 32px; align-items: start;
+}
+html#case-root#case-root#case-root body #browserApp .bw-section-head {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 10px;
+}
+html#case-root#case-root#case-root body #browserApp .bw-section-head h2 { margin: 0 !important; font-size: 17px !important; font-weight: 650 !important; line-height: 1.3 !important; }
+html#case-root#case-root#case-root body #browserApp .bw-count { color: var(--bw-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html#case-root#case-root#case-root body #browserApp .bw-section-head > .bw-button { margin-left: auto !important; }
+
+html#case-root#case-root#case-root body #browserApp .bw-tiles {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px;
+}
+html#case-root#case-root#case-root body #browserApp .bw-tile {
+  display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important;
+  box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; min-height: 76px !important; height: auto !important;
+  margin: 0 !important; padding: 12px 14px !important;
+  border: 1px solid var(--bw-line) !important; border-radius: var(--bw-radius) !important; box-shadow: none !important;
+  background: var(--bw-panel) !important; color: var(--bw-text) !important;
+  font: inherit !important; text-align: left !important; white-space: normal !important; cursor: pointer;
+  transition: border-color .15s, background-color .15s, transform .15s;
+}
+html#case-root#case-root#case-root body #browserApp .bw-tile:hover { border-color: var(--bw-accent-line) !important; background: var(--bw-raised) !important; transform: translateY(-1px); }
+html#case-root#case-root#case-root body #browserApp .bw-tile:active { transform: scale(.985); }
+html#case-root#case-root#case-root body #browserApp .bw-mark {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px;
+  background: color-mix(in srgb, hsl(var(--bw-hue, 160) 62% 52%) 24%, var(--bw-panel));
+  color: color-mix(in srgb, hsl(var(--bw-hue, 160) 65% 50%) 58%, var(--bw-text));
+  font-size: 19px; font-weight: 700; line-height: 1;
+}
+html#case-root#case-root#case-root body #browserApp .bw-tile-text { display: grid; gap: 3px; min-width: 0; flex: 1; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-text :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-text strong { font-size: 15px; font-weight: 620; line-height: 1.3; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-text small { color: var(--bw-muted); font-size: 12px; line-height: 1.35; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-text small:empty { display: none; }
+html#case-root#case-root#case-root body #browserApp .bw-tile > svg { width: 18px; height: 18px; flex: none; color: var(--bw-muted); }
+html#case-root#case-root#case-root body #browserApp .bw-tiles.is-editing .bw-tile { border-style: dashed !important; border-color: var(--bw-accent-line) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-add { background: transparent !important; border-style: dashed !important; color: var(--bw-muted) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-add:hover { color: var(--bw-text) !important; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-add .bw-mark { background: var(--bw-accent-soft); color: var(--bw-accent); }
+html#case-root#case-root#case-root body #browserApp .bw-tile-add .bw-mark svg { width: 20px; height: 20px; stroke-width: 2; }
+html#case-root#case-root#case-root body #browserApp .bw-tile-add small { white-space: normal !important; }
+html#case-root#case-root#case-root body #browserApp .bw-edit-hint { grid-column: 1 / -1; margin: 2px 2px 0; color: var(--bw-muted); font-size: 12px; }
+
+html#case-root#case-root#case-root body #browserApp .bw-form {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px 14px; align-items: end;
+  margin: 0 0 14px; padding: 16px; border: 1px solid var(--bw-accent-line); border-radius: var(--bw-radius); background: var(--bw-panel);
+}
+html#case-root#case-root#case-root body #browserApp .bw-form h3 { grid-column: 1 / -1; margin: 0 !important; font-size: 15px !important; font-weight: 650 !important; }
+html#case-root#case-root#case-root body #browserApp .bw-form label { display: grid; gap: 6px; min-width: 0; color: var(--bw-muted); font-size: 12px; font-weight: 600; }
+html#case-root#case-root#case-root body #browserApp#browserApp .bw-form input:not(#bw-x):not(#bw-y) {
+  width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; height: 44px !important; min-height: 0 !important;
+  padding: 0 12px !important; border: 1px solid var(--bw-line) !important; border-radius: 10px !important;
+  background: var(--bw-sunken) !important; background-image: none !important; color: var(--bw-text) !important; font: inherit !important; font-size: 15px !important;
+}
+html#case-root#case-root#case-root body #browserApp#browserApp .bw-form input:focus:not(#bw-x):not(#bw-y) { border-color: var(--bw-accent-line) !important; outline: none !important; }
+html#case-root#case-root#case-root body #browserApp .bw-form-error { grid-column: 1 / -1; margin: 0; color: var(--bw-danger); font-size: 13px; }
+html#case-root#case-root#case-root body #browserApp .bw-form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html#case-root#case-root#case-root body #browserApp .bw-form-actions > .danger { margin-right: auto !important; }
+
+html#case-root#case-root#case-root body #browserApp .bw-local-list { display: grid; gap: 8px; }
+html#case-root#case-root#case-root body #browserApp .bw-local-list a {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 10px 14px;
+  border: 1px solid var(--bw-line); border-radius: 12px; background: var(--bw-panel); color: var(--bw-text); text-decoration: none;
+  transition: border-color .15s, background-color .15s;
+}
+html#case-root#case-root#case-root body #browserApp .bw-local-list a:hover { border-color: var(--bw-accent-line); background: var(--bw-raised); }
+html#case-root#case-root#case-root body #browserApp .bw-local-icon {
+  --cd-icon-size: 18px; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bw-accent-soft); color: var(--bw-accent);
+}
+html#case-root#case-root#case-root body #browserApp .bw-local-list a > span:last-child { display: grid; gap: 2px; min-width: 0; }
+html#case-root#case-root#case-root body #browserApp .bw-local-list strong { font-size: 14px; font-weight: 620; }
+html#case-root#case-root#case-root body #browserApp .bw-local-list small { color: var(--bw-muted); font-size: 12px; line-height: 1.35; }
+
+@media (max-width: 1023px) {
+  html#case-root#case-root#case-root body #browserApp .bw-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  html#case-root#case-root#case-root body #browserApp .bw-local-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 640px) {
+  html#case-root#case-root#case-root body #browserApp .bw-hero { padding: 16px 14px 14px; border-radius: 14px; margin-top: 0; }
+  html#case-root#case-root#case-root body #browserApp .bw-search { height: 54px; padding-left: 12px; }
+  html#case-root#case-root#case-root body #browserApp#browserApp .bw-search > input:not(#bw-x):not(#bw-y) { font-size: 16px !important; }
+  html#case-root#case-root#case-root body #browserApp .bw-go { min-width: 0 !important; width: 44px !important; height: 42px !important; padding: 0 !important; }
+  html#case-root#case-root#case-root body #browserApp .bw-go > span { display: none; }
+  html#case-root#case-root#case-root body #browserApp .bw-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  html#case-root#case-root#case-root body #browserApp .bw-tile { gap: 10px !important; min-height: 64px !important; padding: 10px !important; }
+  html#case-root#case-root#case-root body #browserApp .bw-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+  html#case-root#case-root#case-root body #browserApp .bw-form { grid-template-columns: minmax(0, 1fr); }
+  html#case-root#case-root#case-root body #browserApp .bw-banner { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html#case-root#case-root#case-root body #browserApp :is(.bw-tile, .bw-search, .bw-local-list a) { transition: none !important; }
+  html#case-root#case-root#case-root body #browserApp .bw-tile:is(:hover, :active) { transform: none; }
+}

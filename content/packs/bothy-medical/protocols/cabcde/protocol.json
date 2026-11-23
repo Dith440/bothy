@@ -1,0 +1,32 @@
+{
+ "id": "cabcde",
+ "icon": "cA",
+ "category": "survey",
+ "severity": "priority",
+ "professional": false,
+ "sources": [
+  [
+   "saa",
+   75
+  ],
+  [
+   "poly",
+   46
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

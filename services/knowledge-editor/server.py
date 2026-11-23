@@ -292,7 +292,7 @@ def packs_in_order():
     for name in sorted(os.listdir(PACKS)) if os.path.isdir(PACKS) else []:
         meta = read_json(os.path.join(PACKS, name, "pack.json"), {})
         if meta:
-            found.append((bool((meta.get("origin") or {}).get("catalogue")), name, meta))
+            found.append((bool((meta.get("origin") or {}).get("catalogue") or (meta.get("origin") or {}).get("bundled")), name, meta))
     return [(name, meta) for _, name, meta in sorted(found, key=lambda x: (x[0], x[1]))]
 
 

@@ -1,0 +1,36 @@
+{
+ "id": "bleeding",
+ "icon": "BL",
+ "category": "trauma",
+ "severity": "critical",
+ "professional": false,
+ "sources": [
+  [
+   "saa",
+   98
+  ],
+  [
+   "saa",
+   99
+  ],
+  [
+   "poly",
+   5
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

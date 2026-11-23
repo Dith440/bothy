@@ -1,0 +1,24 @@
+{
+ "format": "bothy-pack/1",
+ "kind": "medical",
+ "id": "bothy-medications",
+ "version": "1.0.0",
+ "title": {
+  "en": "Medication library",
+  "de": "Medikamenten-Bibliothek"
+ },
+ "description": {
+  "en": "201 medications with other names, uses, forms, side effects, cautions and doses.",
+  "de": "201 Medikamente mit weiteren Namen, Anwendung, Formen, Nebenwirkungen, Vorsicht und Dosen."
+ },
+ "licence": "CC BY-NC-SA 3.0 IGO (adapted from the WHO Model List of Essential Medicines)",
+ "private": false,
+ "authors": [
+  "Bothy"
+ ],
+ "protocolOrder": [],
+ "review": "not medically reviewed",
+ "origin": {
+  "bundled": true
+ }
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-cd-ui="v2" lang="en" data-cd-persistent-topbar="1" data-cd-page-boot="loading" data-cd-webbrowser-native="4.0.3" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
+<html data-cd-ui="v2" lang="en" data-cd-persistent-topbar="1" data-cd-page-boot="loading" data-cd-webbrowser-native="5.0.0" id="case-root" data-case-design="1" data-case-polish="1" data-case-refinement="1">
 <head>
 
   <meta charset="utf-8">
@@ -14,23 +14,23 @@
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
   <link href="/assets/bothy-home/home-dashboard-v3.css?v=2de00c06e6" rel="stylesheet"/>
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=169c993dea" data-cd-topbar-stability="1.1.0">
+  <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
   <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
-  <link rel="stylesheet" href="/assets/bothy-webbrowser/webbrowser.css?v=4484b7331d">
-  <script src="/assets/bothy-ui/components-v2.js?v=ee0b703240" data-cd-ui-components="v2" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-webbrowser/webbrowser.css?v=1a9c8617b0">
+  <script src="/assets/bothy-ui/components-v2.js?v=70959578b0" data-cd-ui-components="v2" defer></script>
   <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
   <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
   <script src="/assets/bothy-core/sha256-v1.js?v=b8f4df5e9b" defer></script>
-  <script src="/assets/bothy-core/classic-runtime-v2.js?v=d6435dd8f4" defer></script>
+  <script src="/assets/bothy-core/classic-runtime-v2.js?v=ef7d44727f" defer></script>
   <script src="/assets/bothy-core/static-i18n-v1.js?v=ccffbd8e04" defer></script>
   <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
   <script src="/assets/bothy-webbrowser/config.js?v=44d96954f5" defer></script>
-  <script src="/assets/bothy-webbrowser/webbrowser.js?v=f12bcb785a" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=44d740d972" data-case-design-styles>
+  <script src="/assets/bothy-webbrowser/webbrowser.js?v=ba1271c655" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=5e379c5d51" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=5908ffeca0" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=706609bb8c" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=c354f4cda7" data-bothy-apps-off="v1"></script>
@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
 <script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277" defer data-cd-sidebar-system="v2-1"></script>
 </head>
-<body class="bothy-final" data-page="webbrowser" data-cd-webbrowser-page="4.0.3">
+<body class="bothy-final" data-page="webbrowser" data-cd-webbrowser-page="5.0.0">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
 <a data-cy-path="/" href="/" class="cf-brand"><span class="case-brand-mark" aria-hidden="true">B/</span><span>Bothy</span></a>
 <nav aria-label="Bothy navigation" class="cf-nav cd-lite-nav" data-cd-header-layout="primary-v1">
@@ -81,37 +81,78 @@
 </span>
 <div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
-<main id="browserApp">
+<main id="browserApp" class="bw">
   <section class="browser-start">
-    <p class="browser-eyebrow" data-browser-i18n="eyebrow">WEB BROWSER</p>
     <h1 data-browser-i18n="heading">Browser</h1>
-    <p class="browser-lead" data-browser-i18n="lead">Open a website or search the web. Your saved links are kept on this device.</p>
-    <form id="browserForm" class="browser-address-form">
-      <label class="browser-sr" for="nativeBrowserAddress" data-browser-i18n="address">Website address or search</label>
-      <input id="nativeBrowserAddress" name="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Search or enter a website address" required>
-      <button id="nativeBrowserLaunch" class="browser-primary" type="submit" data-browser-i18n="open">Open</button>
-    </form>
-    <div class="browser-options">
-      <label><span data-browser-i18n="openIn">Open in</span><select id="browserMode"><option value="tab" data-browser-i18n="tab">A browser tab</option><option value="native" data-browser-i18n="native">Bothy window</option></select></label>
-      <button id="browserRetry" type="button" class="browser-text-button" data-browser-i18n="check">Check Bothy window</button>
+    <div id="bwPillInfo" class="bw-pill-info" data-polish-content>
+      <p id="bwModeInfo"></p>
+      <button id="bwRecheck" type="button" class="bw-button quiet" data-browser-i18n="recheck">Check again</button>
     </div>
-    <p id="nativeBrowserStatus" class="browser-status" role="status" aria-live="polite"></p>
-    <a id="browserDirectLink" class="browser-fallback" target="_blank" rel="noopener noreferrer" hidden data-browser-i18n="direct">Open website in a browser tab ↗</a>
+    <button id="browserAddBookmark" type="button" class="bw-button" data-browser-i18n="add">Add website</button>
   </section>
-  <section class="browser-section" aria-labelledby="browserBookmarksHeading">
-    <div class="browser-section-heading"><h2 id="browserBookmarksHeading" data-browser-i18n="bookmarks">Saved websites</h2><button id="browserAddBookmark" type="button" data-browser-i18n="add">Add website</button></div>
-    <form id="browserBookmarkForm" class="browser-bookmark-form" hidden>
-      <label><span data-browser-i18n="name">Name</span><input id="browserBookmarkName" maxlength="50" required></label>
-      <label><span data-browser-i18n="website">Website address</span><input id="browserBookmarkUrl" inputmode="url" autocomplete="off" spellcheck="false" required></label>
-      <button type="submit" data-browser-i18n="save">Save</button><button id="browserCancelBookmark" type="button" data-browser-i18n="cancel">Cancel</button>
+
+  <section class="bw-hero" aria-labelledby="bwHeroLabel" data-polish-content>
+    <p id="bwHeroLabel" class="bw-hero-label" data-browser-i18n="heroLabel">Search the web or open a website</p>
+    <form id="bwForm" class="bw-search" role="search" novalidate>
+      <label class="bw-sr" for="bwAddress" data-browser-i18n="address">Website address or search</label>
+      <svg class="bw-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <input id="bwAddress" name="address" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="bwClear" type="button" class="bw-clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button id="bwGo" type="submit" class="bw-go"><span data-browser-i18n="open">Open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
-    <div id="browserBookmarks" class="browser-bookmarks"></div>
+    <p id="bwHint" class="bw-hint" aria-live="polite"></p>
+    <a id="bwDirect" class="bw-direct" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="bw-hero-foot">
+      <div id="bwModes" class="bw-modes" role="radiogroup" aria-labelledby="bwModesLabel" hidden>
+        <span id="bwModesLabel" data-browser-i18n="openIn">Open in</span>
+        <button type="button" class="bw-seg" role="radio" data-mode="native" data-browser-i18n="native">Bothy window</button>
+        <button type="button" class="bw-seg" role="radio" data-mode="tab" data-browser-i18n="tab">New tab</button>
+      </div>
+      <div id="bwRecentRow" class="bw-recent" hidden>
+        <span data-browser-i18n="recent">Recent</span>
+        <div id="bwRecent" class="bw-recent-list"></div>
+        <button id="bwClearRecent" type="button" class="bw-text" data-browser-i18n="clear">Clear</button>
+      </div>
+    </div>
   </section>
-  <section class="browser-section browser-bottom">
-    <div><div class="browser-section-heading"><h2 data-browser-i18n="local">On your Bothy</h2></div><div class="browser-local"><a href="/kiwix/" data-browser-i18n="library">Offline library</a><a href="/knowledge/" data-browser-i18n="knowledge">Knowledge Hub</a><a href="/maps/viewer.html" data-browser-i18n="maps">Maps</a></div></div>
-    <div><div class="browser-section-heading"><h2 data-browser-i18n="recent">Recently opened</h2><button id="browserClearRecent" class="browser-text-button" type="button" data-browser-i18n="clear" data-polish-ui-en="Clear" data-polish-ui-de="Leeren" data-polish-ui-source="Clear">Clear</button></div><div id="browserRecent" class="browser-recent"></div></div>
-  </section>
-  <p class="browser-note" data-browser-i18n="note">Internet websites need a network connection. The Bothy links work offline.</p>
+
+  <div id="bwOffline" class="bw-banner" role="status" hidden data-polish-content>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.2-1.9M15.8 10.6A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>
+    <p><strong data-browser-i18n="offlineTitle">No network connection.</strong> <span data-browser-i18n="offlineText">Websites won't load until the device is online. Everything under "Works without internet" still does.</span></p>
+    <a href="/settings/#power" class="bw-banner-link" data-browser-i18n="offlineLink">Wi-Fi settings</a>
+  </div>
+
+  <div class="bw-columns">
+    <section class="bw-section" aria-labelledby="bwSavedHeading" data-polish-content>
+      <div class="bw-section-head">
+        <h2 id="bwSavedHeading" data-browser-i18n="bookmarks">Saved websites</h2>
+        <span id="bwCount" class="bw-count"></span>
+        <button id="bwEdit" type="button" class="bw-button quiet" aria-pressed="false" data-browser-i18n="edit">Edit</button>
+      </div>
+      <form id="bwBookmarkForm" class="bw-form" hidden novalidate>
+        <h3 id="bwFormTitle" data-browser-i18n="addTitle">Add a website</h3>
+        <label><span data-browser-i18n="website">Website address</span><input id="bwBookmarkUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com"></label>
+        <label><span data-browser-i18n="name">Name (optional)</span><input id="bwBookmarkName" maxlength="40" autocomplete="off"></label>
+        <p id="bwFormError" class="bw-form-error" role="alert" hidden></p>
+        <div class="bw-form-actions">
+          <button id="bwDeleteBookmark" type="button" class="bw-button danger" data-browser-i18n="delete" hidden>Remove</button>
+          <button id="bwCancelBookmark" type="button" class="bw-button quiet" data-browser-i18n="cancel">Cancel</button>
+          <button type="submit" class="bw-button primary" data-browser-i18n="save">Save</button>
+        </div>
+      </form>
+      <div id="bwBookmarks" class="bw-tiles"></div>
+    </section>
+
+    <aside class="bw-section bw-local" aria-labelledby="bwLocalHeading" data-polish-content>
+      <div class="bw-section-head"><h2 id="bwLocalHeading" data-browser-i18n="local">Works without internet</h2></div>
+      <nav class="bw-local-list" aria-labelledby="bwLocalHeading">
+        <a href="/kiwix/" data-page="kiwix"><span class="bw-local-icon" data-cd-icon="library" aria-hidden="true"></span><span><strong data-browser-i18n="library">Library</strong><small data-browser-i18n="libraryText">Wikipedia and your other books</small></span></a>
+        <a href="/knowledge/" data-page="knowledge"><span class="bw-local-icon" data-cd-icon="knowledge" aria-hidden="true"></span><span><strong data-browser-i18n="knowledge">Knowledge</strong><small data-browser-i18n="knowledgeText">Guides for the field</small></span></a>
+        <a href="/medical/" data-page="medical"><span class="bw-local-icon" data-cd-icon="medical" aria-hidden="true"></span><span><strong data-browser-i18n="medical">Medical</strong><small data-browser-i18n="medicalText">First aid and medications</small></span></a>
+        <a href="/maps/viewer.html" data-page="maps"><span class="bw-local-icon" data-cd-icon="map" aria-hidden="true"></span><span><strong data-browser-i18n="maps">Maps</strong><small data-browser-i18n="mapsText">Offline maps and places</small></span></a>
+      </nav>
+    </aside>
+  </div>
 </main>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>
 </body>

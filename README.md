@@ -12,7 +12,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, firs
 
 | App | Does |
 |---|---|
-| **Medical** | First-aid protocols step by step, a body map, and your reference documents. |
+| **Medical** | 13 first-aid protocols step by step (CABCDE, CPR, bleeding, shock, burns, childbirth and more), a library of 201 medications, a body map, and your reference documents. |
 | **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
 | **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
 | **Maps** | Offline vector maps with places and search, from free Protomaps data. |
@@ -51,13 +51,13 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 
 ## Bring your own content
 
-None of the content ships with the software. You add what you want:
+The Medical protocols and the medication library come with Bothy and are added on the first install. They were written with ChatGPT and haven't been reviewed by a medical professional: check them against your own training and local guidelines. Everything else you add yourself:
 
 | App | What you add |
 |---|---|
 | Library | ZIM files from the Kiwix catalogue (Wikipedia, Wiktionary, Stack Exchange, iFixit, WikiHow…), and PDFs |
 | Maps | `.pmtiles` map files |
-| Knowledge, Medical | Guides and protocols: write your own on the page, or install packs from the [community collection](https://github.com/Dith440/bothy-knowledge) with **Get guides**. Stored as plain files; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
+| Knowledge, Medical | Guides and more protocols: write your own on the page, or install packs from the [community collection](https://github.com/Dith440/bothy-knowledge) with **Get guides**. Stored as plain files; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
 | Media | Movies, series, music, photos |
 | Games | Your own ROMs and BIOS files |
 | Ask AI, Translate | Models, downloaded when you turn the app on |

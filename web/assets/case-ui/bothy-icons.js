@@ -19,7 +19,7 @@
     askSubmit: 'ai', stopBtn: 'stop', copyAnswer: 'copy',
     focusInput: 'edit', clearSource: 'eraser', useOutput: 'swap', copyResult: 'copy', speakResult: 'speaker',
     presentResult: 'maximize', translateButton: 'translate', openPacks: 'download', swapLanguages: 'swap',
-    nativeBrowserLaunch: 'arrow-right', browserAddBookmark: 'add', browserClearRecent: 'eraser',
+    browserAddBookmark: 'add', bwEdit: 'edit', bwRecheck: 'refresh',
     khTextSize: 'type', waypointBtn: 'pin',
     resumeHero: 'play', openMediaFolder: 'folder', scanLibrary: 'scan',
     scanLibraryBtn: 'scan', launchMenuBtn: 'controller', refreshLibraryBtn: 'refresh',
@@ -94,11 +94,11 @@
   // Text-glyph "icons" the apps used in place of real ones.
   const BY_GLYPH = { '×': 'close', '✕': 'close', 'X': 'close', '★': 'star', '☆': 'star', '▶': 'play', '↻': 'refresh', '⟳': 'refresh', '⌁': 'folder', '+': 'add', '▦': 'apps', '☷': 'list', '⇄': 'swap', '⇆': 'swap', '⌕': 'search', '←': 'chevron-left', '→': 'chevron-right' };
 
-  const CANDIDATES = '[data-cd-ui-button], .media-chip, .kfv-chip, .gaming-toggle, .cf-btn, .browser-local a';
+  const CANDIDATES = '[data-cd-ui-button], .media-chip, .kfv-chip, .gaming-toggle, .cf-btn';
   // Regions whose controls keep their own look.
   const SKIP_WITHIN = '#cf-header, .cf-header, .maplibregl-ctrl, .mapboxgl-ctrl';
   // Clickable cards: the card itself gets no icon, buttons inside it can.
-  const SKIP_SELF = '.cf-card, .kh-category-card, .tr-phrase-card, .media-resume-card, .media-card, .browser-bookmark-open, ' +
+  const SKIP_SELF = '.cf-card, .kh-category-card, .tr-phrase-card, .media-resume-card, .media-card, .bw-tile, .bw-seg, .bw-chip-open, .bw-text, ' +
     '.med20-priority, .med20-cabcde-step, .med20-protocol-card, .ft3-tool-card, .kfv-book-card, .gaming-game-card';
   const FILLED_GLYPHS = new Set(['★']);
 
@@ -418,8 +418,7 @@
     { path: '/knowledge/', sel: '.kh-hero .kh-stat-row', into: '.kh-section-block > .kh-section-heading' },
     { path: '/kiwix/', sel: '#kiwixCatalogNote', into: '.kfv-system > .case-disclosure-body' },
     { path: '/translate/', sel: '.tr-workbench-head > #routeIndicator', into: '.tr-language-bar' },
-    { path: '/translate/', sel: '.tr-workbench-head > #translateButton', into: '.tr-language-bar' },
-    { path: '/webbrowser/', sel: '.browser-options > label:has(#browserMode)', into: '#browserForm', before: '#nativeBrowserLaunch' }
+    { path: '/translate/', sel: '.tr-workbench-head > #translateButton', into: '.tr-language-bar' }
   ];
   function relocate() {
     RELOCATE.forEach((r) => {
@@ -494,8 +493,9 @@
       state: () => (/unlock|entsperrt/i.test(txt('#authState')) ? ['unlocked', 'ok'] : ['locked', 'off']) },
     { path: '/system/', row: 'main.cd-platform-shell > .cd-page-header', into: ['#platformLocalBadge'],
       state: () => (/read|lan|lesen/i.test(txt('#platformLocalBadge')) ? ['readonly', 'off'] : ['ready', 'ok']) },
-    { path: '/webbrowser/', row: '#browserApp > .browser-start', into: ['#nativeBrowserStatus'],
-      state: () => { const s = ($('#nativeBrowserStatus') || {}).dataset?.state || ''; return !s || /ok|ready|idle/.test(s) ? ['ready', 'ok'] : ['error', 'bad']; } }
+    { path: '/webbrowser/', row: '#browserApp > .browser-start', into: ['#bwPillInfo'],
+      // The page keeps the word, level and extra (where websites open) on #bwPillInfo.
+      state: () => { const d = ($('#bwPillInfo') || {}).dataset || {}; return [WORDS[d.word] ? d.word : 'checking', d.level || 'off', d.extra || '']; } }
   ];
   function statusRow() {
     const cfg = STATUS.find((s) => (s.exact ? location.pathname === s.path : location.pathname.startsWith(s.path)));

@@ -1,0 +1,32 @@
+{
+ "id": "cpr",
+ "icon": "♥",
+ "category": "medical",
+ "severity": "critical",
+ "professional": false,
+ "sources": [
+  [
+   "saa",
+   85
+  ],
+  [
+   "saa",
+   86
+  ]
+ ],
+ "visuals": [],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals"
+ ]
+}

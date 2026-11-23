@@ -313,7 +313,8 @@ class Installer:
 
     def settings(self):
         conf = self.path("/etc/bothy/bothy.conf")
-        if not os.path.exists(conf):
+        first = not os.path.exists(conf)
+        if first:
             user = self.args.user or os.environ.get("SUDO_USER") or ""
             if not user or user == "root":
                 sys.exit("Tell the installer which desktop user the kiosk runs as: --user NAME")
@@ -343,6 +344,8 @@ class Installer:
                 self.notes.append(f"Profile line not added: {line} ({why}).")
             if report["reboot"]:
                 self.notes.append(f"The profile changed {bothy_profiles.BOOT_CONFIG}; restart the device for it to take effect.")
+        if first:
+            self.enable_i2c()
         os.environ["BOTHY_CONF"] = conf
         import bothy_conf
         self.user, self.content = bothy_conf.USER, bothy_conf.CONTENT
@@ -355,6 +358,31 @@ class Installer:
             self.notes.append(f"The content folder is inside {self.home}: Library, Maps and Ask AI run as the "
                               f"{SERVICE_USER} user and can only read it if {self.home} lets others through "
                               f"(chmod o+x {self.home}). /data or a drive of its own avoids this.")
+
+    def enable_i2c(self):
+        """A first install switches I2C on: battery boards (and the deck's trackpad) talk over it, and Bothy can only
+        find them once it is on. Updates leave an existing device's boot configuration as it is."""
+        import bothy_profiles
+        boot = self.path(bothy_profiles.BOOT_CONFIG)
+        if not os.path.isfile(boot):
+            return  # not a Raspberry Pi (or a test install without one)
+        current = open(boot, encoding="utf-8").read()
+        add, _ = bothy_profiles.boot_missing(current, ["dtparam=i2c_arm=on"], "")
+        if add:
+            shutil.copy2(boot, f"{boot}.before-bothy-i2c")
+            with open(boot, "a", encoding="utf-8") as fh:
+                fh.write(("" if current.endswith("\n") or not current else "\n")
+                         + "\n# I2C for battery boards and the trackpad (added by the Bothy installer)\n[all]\ndtparam=i2c_arm=on\n")
+            print(f"  switched on I2C in {bothy_profiles.BOOT_CONFIG} (battery boards are found after the restart)")
+            note = f"I2C was switched on in {bothy_profiles.BOOT_CONFIG}; restart the device for it to take effect."
+            if not any(bothy_profiles.BOOT_CONFIG in n and "restart" in n for n in self.notes):
+                self.notes.append(note)
+        modules = self.path("/etc/modules-load.d/bothy-i2c.conf")
+        if not os.path.exists(modules):
+            os.makedirs(os.path.dirname(modules), exist_ok=True)
+            with open(modules, "w", encoding="utf-8") as fh:
+                fh.write("# /dev/i2c-* for the battery board reader (added by the Bothy installer)\ni2c-dev\n")
+            os.chmod(modules, 0o644)
 
     def choose_profile(self):
         """First install on a Pi, with someone at the keyboard: which device this is. A profile turns on what the
@@ -794,6 +822,34 @@ class Installer:
             self.regroup(p, SERVICE_USER, 0o060)  # files: group read/write; folders also get x and setgid
         print(f"  {len(CONTENT_DIRS)} folders under {self.content}"
               f" ({', '.join(SHARED_CONTENT)} shared with the {SERVICE_USER} service user)")
+        self.starter_packs()
+
+    def starter_packs(self):
+        """The Medical protocols and medication library that come with Bothy (content/packs in the repo).
+
+        Each is copied into the device's packs once, the first time a release has it. A pack the user
+        deleted afterwards stays deleted, and one they edited is never overwritten."""
+        shipped = os.path.join(REPO, "content/packs")
+        if not os.path.isdir(shipped):
+            return
+        self.placed_packs = list(self.load_state().get("starterPacks") or [])
+        packs = self.path(os.path.join(self.content, "knowledge/packs"))
+        added = []
+        for pack_id in sorted(os.listdir(shipped)):
+            source = os.path.join(shipped, pack_id)
+            if pack_id in self.placed_packs or not os.path.isfile(os.path.join(source, "pack.json")):
+                continue
+            target = os.path.join(packs, pack_id)
+            if not os.path.exists(target):
+                shutil.copytree(source, target)
+                for folder, dirs, files in os.walk(target):
+                    self.chown(folder, f"{self.user}:{self.user}")
+                    for name in files:
+                        self.chown(os.path.join(folder, name), f"{self.user}:{self.user}")
+                added.append(pack_id)
+            self.placed_packs.append(pack_id)
+        if added:
+            print(f"  added {', '.join(added)} to {os.path.join(self.content, 'knowledge/packs')}")
 
     def venvs(self):
         if self.args.no_packages or self.test:
@@ -953,7 +1009,8 @@ class Installer:
     def save_state(self):
         state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
                  "previous": self.previous, "links": self.links, "edition": self.edition,
-                 "profile": self.args.profile or self.load_state().get("profile")}
+                 "profile": self.args.profile or self.load_state().get("profile"),
+                 "starterPacks": getattr(self, "placed_packs", None) or self.load_state().get("starterPacks") or []}
         p = self.path("/var/lib/bothy/install.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as fh:

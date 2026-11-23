@@ -1236,27 +1236,6 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-pref-dialog {max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;padding:20px!important}
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-pref-head {gap:16px!important;align-items:start!important;flex-wrap:wrap!important}
 
-/* Browser launch page: full width, a light command surface and usable bookmarks. */
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] #browserApp {width:calc(100% - 40px)!important;padding:20px 0 24px!important;min-height:calc(100dvh - var(--case-header))!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-start {padding:20px!important;margin:0 0 20px!important;border:1px solid var(--case-line)!important;background:var(--case-panel)!important;border-radius:var(--case-radius)!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-eyebrow {margin:0 0 8px!important;font-size:0.6875rem!important;color:var(--case-muted)!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-start h1 {font-size:1.5rem!important;line-height:1.25!important;margin:0!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-lead {font-size:0.875rem!important;line-height:1.5!important;margin:8px 0 16px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-address-form {gap:10px!important;grid-template-columns:minmax(0,1fr) 112px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] #browserApp #nativeBrowserAddress {min-height:50px!important;font-size:1rem!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] #browserApp .browser-primary {min-height:50px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-options {margin-top:12px!important;gap:8px 16px!important;align-items:center!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-options label {font-size:0.8125rem!important;gap:10px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-status {font-size:0.75rem!important;line-height:1.5!important;margin:8px 0 0!important;min-height:18px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-section {margin-top:20px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-section-heading {margin-bottom:12px!important;gap:12px!important;flex-wrap:wrap!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-section-heading h2 {font-size:1.1875rem!important;line-height:1.3!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bookmarks {gap:12px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bookmark {border-radius:var(--case-control-radius)!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] #browserApp .browser-bookmark-open {min-height:84px!important;padding:12px!important;gap:12px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bookmark-label strong {font-size:0.9375rem!important;font-weight:600!important;line-height:1.4!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bottom {gap:24px!important}
-html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-note {margin:20px 0 0!important;font-size:0.75rem!important;line-height:1.5!important}
 
 @media (max-width:1200px) {
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.knowledge-hub-page .kh-category-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -1324,8 +1303,6 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="transfer"] .transfer-section-head {flex-direction:column!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="transfer"] .transfer-hotspot-layout {grid-template-columns:minmax(0,1fr)!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] #browserApp {width:calc(100% - 32px)!important;padding-top:16px!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bookmarks {grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media (max-width:620px) {
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="medical"] .med20-hero {grid-template-columns:minmax(0,1fr)!important}
@@ -1410,12 +1387,6 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-grid,
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-lower {grid-template-columns:minmax(0,1fr)!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="mesh"] .mesh-messages {height:220px!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-start {padding:16px!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-start h1 {font-size:1.5625rem!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-address-form {grid-template-columns:minmax(0,1fr)!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bookmarks,
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-bottom {grid-template-columns:minmax(0,1fr)!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="webbrowser"] .browser-options {align-items:start!important;flex-direction:column!important}
 }
 
 /* Specific layout contracts that must not inherit generic grid stretch. */

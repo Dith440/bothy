@@ -26,6 +26,15 @@ Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 |---|---|---|
 | Medical body map outline, front and back | `web/medical/assets/medical-v20.js` | Traced from a picture made with ChatGPT |
 
+## Medical content
+
+The packs in `content/packs/` are copied onto the device by the installer. Neither has been reviewed by a medical professional.
+
+| Pack | Where | Licence | Origin |
+|---|---|---|---|
+| First-aid protocols | `content/packs/bothy-medical/` | CC BY-SA 4.0 | Written with ChatGPT. Each step names the guideline and page it follows (German AWMF and national guidelines, the 2025 emergency-service SOPs, the Arrow EZ-IO guide); those documents aren't included. |
+| Medication library | `content/packs/bothy-medications/` | CC BY-NC-SA 3.0 IGO | Adapted from the WHO Model List of Essential Medicines and the WHO Model Formulary, with doses from Nepal's Standard Treatment Protocols and further notes from NHS and DailyMed. Non-commercial: it may not be sold or used commercially. |
+
 ## Not included
 
-Your ZIM files, maps, media, ROMs, BIOS files, PDFs and models aren't part of this repo, and neither are the Knowledge guides and Medical protocols. They're added on each deck.
+Your ZIM files, maps, media, ROMs, BIOS files, PDFs and models aren't part of this repo, and neither are the Knowledge guides or the guideline documents the protocols cite. They're added on each deck.

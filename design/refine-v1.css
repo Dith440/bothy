@@ -589,17 +589,6 @@ html#case-root#case-root body .ask-output {
 
 /* Web browser: matching surfaces, teal site marks, and remove buttons that
    stay quiet until the bookmark is hovered or focused. */
-html#case-root#case-root body .browser-start { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border:1px solid var(--rf-line)!important; box-shadow:var(--rf-highlight)!important; border-radius:12px!important; }
-html#case-root#case-root body .browser-eyebrow { color:var(--rf-accent)!important; letter-spacing:.12em!important; font-weight:650!important; }
-html#case-root#case-root body .browser-bookmark { background:rgb(255 255 255 / .025)!important; border:1px solid var(--rf-line)!important; border-radius:12px!important; box-shadow:none!important; transition:border-color .15s!important; }
-html#case-root#case-root body .browser-bookmark:is(:hover,:focus-within) { border-color:var(--rf-accent-line)!important; }
-html#case-root#case-root body .browser-site-mark { background:var(--rf-accent-soft)!important; color:var(--rf-accent)!important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-accent) 22%,transparent)!important; border:0!important; }
-html#case-root#case-root body .browser-bookmark-label small { color:var(--rf-faint)!important; }
-html#case-root#case-root body .browser-remove { color:var(--rf-faint)!important; opacity:.55; background:transparent!important; border-color:transparent!important; box-shadow:none!important; transition:opacity .15s,color .15s!important; }
-html#case-root#case-root body .browser-bookmark:is(:hover,:focus-within) .browser-remove { opacity:1; }
-html#case-root#case-root body .browser-remove:hover { color:var(--rf-danger)!important; }
-html#case-root#case-root body .browser-local a { background:transparent!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; }
-html#case-root#case-root body .browser-local a:hover { color:var(--rf-text)!important; border-color:var(--rf-accent-line)!important; }
 
 /* Header hardening: pages that load fewer stylesheets (e.g. /system/) showed
    browser-default outset borders on EN/DE and wrapped the temperature. */
