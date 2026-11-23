@@ -100,7 +100,7 @@
     setText('settingsAuthError', '');
   }
 
-  async function request(path, options={}) {
+  async function request(path, options={}, retried=false) {
     const headers = new Headers(options.headers || {});
     const method = String(options.method || 'GET').toUpperCase();
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && csrfToken && path !== '/auth/login') {
@@ -119,6 +119,17 @@
     catch (_) { data = {ok: response.ok, error: text || `HTTP ${response.status}`}; }
     if (response.status === 401 && path !== '/auth/login') {
       showAuth(data.message || data.error || 'Settings session expired.');
+    }
+    // The session can be renewed meanwhile (the kiosk gets a new one when it expires, and other Settings
+    // scripts ask for it): fetch the current token once and send the action again.
+    if (response.status === 403 && /csrf/i.test(String(data.error || '')) && !retried && path !== '/auth/status') {
+      try {
+        const auth = await request('/auth/status');
+        if (auth?.authenticated) {
+          csrfToken = String(auth.csrf_token || '');
+          return request(path, options, true);
+        }
+      } catch (_) { /* fall through to the original error */ }
     }
     if (!response.ok || data.ok === false) {
       const error = new Error(data.error || data.message || `HTTP ${response.status}`);
