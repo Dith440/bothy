@@ -1,0 +1,113 @@
+{
+ "id": "childbirth",
+ "icon": "GEB",
+ "category": "obstetric",
+ "severity": "priority",
+ "professional": false,
+ "sources": [],
+ "visuals": [],
+ "layout": [
+  {
+   "module": "note",
+   "wide": true
+  },
+  {
+   "module": "red",
+   "wide": false
+  },
+  {
+   "module": "steps",
+   "wide": true
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": true
+  }
+ ],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals",
+  "notes",
+  "layout"
+ ],
+ "notes": [
+  {
+   "icon": "lightbulb",
+   "color": "blue",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color"
+   ]
+  },
+  {
+   "icon": "xcircle",
+   "color": "red",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "alert",
+   "color": "amber",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "list",
+   "color": "grey",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "book",
+   "color": "grey",
+   "fieldOrder": [
+    "title",
+    "icon",
+    "color",
+    "text"
+   ]
+  }
+ ]
+}

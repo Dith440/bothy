@@ -1,0 +1,111 @@
+{
+ "id": "informed-consent",
+ "icon": "AUF",
+ "category": "basics",
+ "severity": "standard",
+ "professional": false,
+ "sources": [],
+ "visuals": [],
+ "layout": [
+  {
+   "module": "note",
+   "wide": true
+  },
+  {
+   "module": "steps",
+   "wide": true
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "avoid",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": true
+  }
+ ],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals",
+  "notes",
+  "layout"
+ ],
+ "notes": [
+  {
+   "icon": "lightbulb",
+   "color": "blue",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color"
+   ]
+  },
+  {
+   "icon": "info",
+   "color": "blue",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "book",
+   "color": "grey",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "info",
+   "color": "blue",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color"
+   ]
+  },
+  {
+   "icon": "book",
+   "color": "grey",
+   "fieldOrder": [
+    "title",
+    "icon",
+    "color",
+    "text"
+   ]
+  }
+ ]
+}

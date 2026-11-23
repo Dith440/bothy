@@ -1,0 +1,61 @@
+{
+ "id": "invasive-standard",
+ "icon": "INV",
+ "category": "skills",
+ "severity": "standard",
+ "professional": true,
+ "sources": [],
+ "visuals": [],
+ "layout": [
+  {
+   "module": "note",
+   "wide": true
+  },
+  {
+   "module": "steps",
+   "wide": true
+  },
+  {
+   "module": "note",
+   "wide": true
+  }
+ ],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals",
+  "notes",
+  "layout"
+ ],
+ "notes": [
+  {
+   "icon": "lightbulb",
+   "color": "blue",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color"
+   ]
+  },
+  {
+   "icon": "book",
+   "color": "grey",
+   "fieldOrder": [
+    "title",
+    "icon",
+    "color",
+    "text"
+   ]
+  }
+ ]
+}

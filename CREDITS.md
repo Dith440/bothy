@@ -32,7 +32,7 @@ The packs in `content/packs/` are copied onto the device by the installer. Neith
 
 | Pack | Where | Licence | Origin |
 |---|---|---|---|
-| First-aid protocols | `content/packs/bothy-medical/` | CC BY-SA 4.0 | Written with ChatGPT. Each step names the guideline and page it follows (German AWMF and national guidelines, the 2025 emergency-service SOPs, the Arrow EZ-IO guide); those documents aren't included. |
+| Emergency protocols (98) | `content/packs/saa-bpr-2025/` | Not freely licensed | Edited summaries of the SAA and BPR 2025 (Standardarbeitsanweisungen und Behandlungspfade) by the 6-Länder-Arbeitsgruppe der Ärztlichen Leiter Rettungsdienst. The original belongs to its authors; this edited version is not under an open licence and may not be passed on as one. |
 | Medication library | `content/packs/bothy-medications/` | CC BY-NC-SA 3.0 IGO | Adapted from the WHO Model List of Essential Medicines and the WHO Model Formulary, with doses from Nepal's Standard Treatment Protocols and further notes from NHS and DailyMed. Non-commercial: it may not be sold or used commercially. |
 
 ## Not included

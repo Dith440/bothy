@@ -1,0 +1,157 @@
+{
+ "id": "ipratropium",
+ "icon": "IPR",
+ "category": "medication",
+ "severity": "standard",
+ "professional": true,
+ "sources": [],
+ "visuals": [],
+ "layout": [
+  {
+   "module": "note",
+   "wide": true
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": true
+  },
+  {
+   "module": "steps",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": false
+  },
+  {
+   "module": "note",
+   "wide": true
+  }
+ ],
+ "fieldOrder": [
+  "id",
+  "icon",
+  "category",
+  "severity",
+  "professional",
+  "title",
+  "summary",
+  "red",
+  "steps",
+  "avoid",
+  "sources",
+  "visuals",
+  "notes",
+  "layout"
+ ],
+ "notes": [
+  {
+   "icon": "lightbulb",
+   "color": "blue",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color"
+   ]
+  },
+  {
+   "icon": "check",
+   "color": "green",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "xcircle",
+   "color": "red",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "alert",
+   "color": "amber",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "list",
+   "color": "teal",
+   "style": "table",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "alert",
+   "color": "amber",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "info",
+   "color": "blue",
+   "style": "list",
+   "fieldOrder": [
+    "title",
+    "text",
+    "icon",
+    "color",
+    "style"
+   ]
+  },
+  {
+   "icon": "book",
+   "color": "grey",
+   "fieldOrder": [
+    "title",
+    "icon",
+    "color",
+    "text"
+   ]
+  }
+ ]
+}

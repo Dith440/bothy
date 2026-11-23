@@ -2,7 +2,7 @@
 
 Guides and protocols come in **packs**: folders of plain files that anyone can read, write, review and share. A pack is either private (yours, on your device) or shareable (for the community collection).
 
-The Knowledge app starts empty. Medical starts with two packs that come with Bothy, `bothy-medical` (13 first-aid protocols) and `bothy-medications` (the medication library); the installer adds them to `knowledge/packs/` on the first install, and an update never puts back one you deleted or overwrites one you edited. Their sources are in `content/packs/` in the repo.
+The Knowledge app starts empty. Medical starts with two packs that come with Bothy, `saa-bpr-2025` (98 emergency protocols, edited from the SAA and BPR 2025) and `bothy-medications` (the medication library); the installer adds them to `knowledge/packs/` on the first install, and an update never puts back one you deleted or overwrites one you edited. Their sources are in `content/packs/` in the repo.
 
 ## A Knowledge pack
 

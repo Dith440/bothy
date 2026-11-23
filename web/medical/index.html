@@ -17,7 +17,7 @@
 <script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
 <link href="/assets/bothy-final/final-v3.min.css?v=87d5cd2259" rel="stylesheet"/>
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
-<link href="assets/medical-v20.css?v=e7ef47f2d8" rel="stylesheet"/>
+<link href="assets/medical-v20.css?v=eb4216279c" rel="stylesheet"/>
 <link href="/assets/bothy-reference/reference-assurance-v5b.css?v=16932b999e" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
@@ -292,9 +292,8 @@
 </div>
 <nav class="mdl-aisles" id="medGroups" aria-label="Aisles"></nav>
 <div id="medShelf"></div>
-<details class="mdl-sources-note" id="medSourcesNote" hidden></details>
+<p class="mdl-sources-note" id="medSourcesNote" hidden data-polish-content></p>
 </div>
-<section class="mdl-page" id="medPage" aria-labelledby="medPageTitle" hidden><div id="medPageContent"></div></section>
 </section>
 <footer class="med20-footer">
 <span data-ui="footerLeft">BOTHY MEDICAL · OFFLINE REFERENCE</span>
@@ -302,6 +301,7 @@
 </footer>
 </div>
 </main>
+<dialog class="mdd" id="medDialog" aria-labelledby="mddTitle" data-polish-content data-rf-no-icons><div class="mdd-card" id="medDialogContent"></div></dialog>
 <div aria-hidden="true" class="med20-modal" hidden="" id="visualModal">
 <div class="med20-modal-backdrop" data-close-visual=""></div>
 <section aria-labelledby="visualModalTitle" aria-modal="true" class="med20-modal-card med20-visual-modal-card" role="dialog">
@@ -327,7 +327,7 @@
 <div class="med20-noscript">JavaScript is required for the bilingual dashboard and interactive references. The PDFs remain available under /medical/docs/.</div>
 </noscript>
 <script src="/medical/data/content.js" defer></script>
-<script src="assets/medical-v20.js?v=a27a0831f5" defer></script>
+<script src="assets/medical-v20.js?v=9000c9aaf1" defer></script>
 <script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
 <script src="/transfer/assets/transfer-packs-v1.js?v=ef489f256a" defer></script>
 <script src="/medical/assets/medical-edit-mode-v1.js?v=c0d9f65318" defer></script>

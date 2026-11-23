@@ -12,7 +12,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, firs
 
 | App | Does |
 |---|---|
-| **Medical** | 13 first-aid protocols step by step (CABCDE, CPR, bleeding, shock, burns, childbirth and more), a library of 201 medications, a body map, and your reference documents. |
+| **Medical** | 98 emergency protocols step by step (xABCDE, CPR, bleeding, anaphylaxis, stroke, childbirth, procedures and emergency drugs), a library of 201 medications, a body map, and your reference documents. |
 | **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
 | **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
 | **Maps** | Offline vector maps with places and search, from free Protomaps data. |
@@ -51,7 +51,7 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 
 ## Bring your own content
 
-The Medical protocols and the medication library come with Bothy and are added on the first install. They were written with ChatGPT and haven't been reviewed by a medical professional: check them against your own training and local guidelines. Everything else you add yourself:
+The Medical protocols and the medication library come with Bothy and are added on the first install. The protocols are edited summaries of the SAA and BPR 2025 (the German emergency-service standard procedures and treatment pathways of the 6-Länder-AG ÄLRD). Neither has been reviewed by a medical professional: check them against your own training and local protocols. Everything else you add yourself:
 
 | App | What you add |
 |---|---|
@@ -165,4 +165,4 @@ To try it without a Pi, [tools/sim/README.md](tools/sim/README.md) runs the real
 
 ## Licence
 
-The code is licensed under GPL-3.0; see [LICENSE](LICENSE). Pictures and guide content are licensed under CC BY-SA 4.0, and third-party parts keep their own licences. See [CREDITS.md](CREDITS.md).
+The code is licensed under GPL-3.0; see [LICENSE](LICENSE). Pictures and guide content are licensed under CC BY-SA 4.0, and third-party parts keep their own licences; the Medical protocols are not freely licensed. See [CREDITS.md](CREDITS.md).

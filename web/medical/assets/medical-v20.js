@@ -843,7 +843,8 @@
       tips: 'Good to know', sources: 'Sources', pregBf: 'Pregnancy and breastfeeding', protocol: 'Open protocol', who: 'WHO essential', whoTitle: 'On the WHO Model List of Essential Medicines (2019)',
       more: 'More in this aisle', medicine: 'Medicine', safety: 'Reference, not a prescription',
       safetyText: 'Not medically reviewed. Names, side effects and doses are a summary – the leaflet, local protocols and a clinician decide.',
-      sourcesTitle: 'Where this comes from', further: 'Further reading (not on this Bothy)', noneListed: 'None listed',
+      sourcesTitle: 'Sources', further: 'Further reading (not on this Bothy)', noneListed: 'None listed',
+      close: 'Close', names: 'Other names and brands',
       form_tablet: 'Tablet', form_capsule: 'Capsule', form_liquid: 'Liquid', form_injection: 'Injection', form_inhaled: 'Inhaled',
       form_drops: 'Drops / spray', form_topical: 'Skin', form_rectal: 'Rectal', form_kit: 'Pack'
     },
@@ -859,7 +860,8 @@
       tips: 'Gut zu wissen', sources: 'Quellen', pregBf: 'Schwangerschaft und Stillzeit', protocol: 'Protokoll öffnen', who: 'WHO-Liste', whoTitle: 'Auf der WHO-Modellliste der unentbehrlichen Arzneimittel (2019)',
       more: 'Mehr in diesem Regal', medicine: 'Medikament', safety: 'Nachschlagewerk, keine Verordnung',
       safetyText: 'Nicht medizinisch geprüft. Namen, Nebenwirkungen und Dosen sind eine Zusammenfassung – Packungsbeilage, lokale Protokolle und Fachpersonal entscheiden.',
-      sourcesTitle: 'Woher das stammt', further: 'Weiterlesen (nicht auf diesem Bothy)', noneListed: 'Keine angegeben',
+      sourcesTitle: 'Quellen', further: 'Weiterlesen (nicht auf diesem Bothy)', noneListed: 'Keine angegeben',
+      close: 'Schließen', names: 'Andere Namen und Marken',
       form_tablet: 'Tablette', form_capsule: 'Kapsel', form_liquid: 'Saft', form_injection: 'Spritze', form_inhaled: 'Inhalation',
       form_drops: 'Tropfen / Spray', form_topical: 'Haut', form_rectal: 'Rektal', form_kit: 'Packung'
     }
@@ -923,19 +925,16 @@
       .sort((a, b) => a[0] - b[0] || String(l(a[1].name)).localeCompare(String(l(b[1].name)), currentLang))
       .map(([, m]) => m);
   }
+  // A shelf card says only what tells medicines apart: name, what it is, other names, forms and the WHO mark.
+  // Everything else is in the popup.
   function medCard(m){
     const also = [...(m.aka || []), ...(m.brands || [])].slice(0, 3).join(' · ');
-    const forms = (m.formKinds || []).slice(0, 4).map(k => `<span class="mdl-form" title="${safe(mt('form_' + k))}">${MED_FORM_ICONS[k] || ''}</span>`).join('');
-    const fx = medList(m.common).slice(0, 3).map(x => `<span>${safe(x)}</span>`).join('');
-    return `<button type="button" class="mdl-card" data-open-med="${safe(m.id)}" style="--mdl-h:${medHue(m)}">
-      <span class="mdl-card-top"><span class="mdl-card-icon">${MED_GROUP_ICONS[m.groups?.[0]] || MED_GROUP_ICONS.all}</span><span class="mdl-card-forms">${forms}</span></span>
-      <span class="mdl-card-body">
-        <strong class="mdl-card-name">${safe(l(m.name))}</strong>
-        <span class="mdl-card-class">${safe(l(m.class))}</span>
-        ${also ? `<span class="mdl-card-also"><b>${safe(mt('also'))}:</b> ${safe(also)}</span>` : ''}
-        ${fx ? `<span class="mdl-card-fx">${fx}</span>` : ''}
-      </span>
-      <span class="mdl-card-badges">${m.essential ? `<span class="mdl-badge mdl-badge-who" title="${safe(mt('whoTitle'))}">${safe(mt('who'))}</span>` : ''}${m.protocol && protocol(m.protocol) ? `<span class="mdl-badge">SAA</span>` : ''}</span>
+    const forms = (m.formKinds || []).slice(0, 3).map(k => mt('form_' + k)).join(' · ');
+    return `<button type="button" class="mdl-card mdl-card-v3" data-open-med="${safe(m.id)}" aria-haspopup="dialog">
+      <strong class="mdl-card-name">${safe(l(m.name))}</strong>
+      <span class="mdl-card-class">${safe(l(m.class))}</span>
+      ${also ? `<span class="mdl-card-also">${safe(also)}</span>` : ''}
+      <span class="mdl-card-foot"><span>${safe(forms)}</span>${m.essential ? `<span class="mdl-card-who" title="${safe(mt('whoTitle'))}">WHO</span>` : ''}</span>
     </button>`;
   }
   function renderMedToolbar(){
@@ -957,9 +956,6 @@
   function renderMedShelf(){
     const root = qs('#medShelf');
     if(!root) return;
-    const page = qs('#medPage');
-    page.hidden = !openMedId;
-    qs('#panel-medication').toggleAttribute('data-med-open', Boolean(openMedId));
     if(!MEDS.length){
       root.innerHTML = `<div class="med20-empty-state mdl-empty"><p>${safe(mt('empty'))}</p><a class="med20-button" href="/transfer/?tab=packs">${safe(mt('openPacks'))}</a></div>`;
       qs('#medCount').textContent = '';
@@ -985,10 +981,7 @@
       root.innerHTML = `<div class="mdl-grid">${list.map(medCard).join('')}</div>`;
     }
   }
-  // BOTHY_MEDICAL_MEDICATIONS_LAYOUT_V2: the medicine page is one fixed two-column grid. Sections come in set pairs
-  // (names | brands, uses | forms, side effects | get help, take care | pregnancy), each pair one row of equal height;
-  // a section without its partner, and doses, tips, related and sources, take the whole width. Every section has the
-  // same header (icon + title) and the same padding.
+  // Section icons in the medicine popup (each section: icon + title, then a list or chips).
   const MED_SEC_ICONS = {
     otherNames: svg('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><path d="M7.5 7.5h.01"/>'),
     brands: svg('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>'),
@@ -1003,67 +996,77 @@
     more: svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
     sources: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>')
   };
-  const medList_ = items => `<ul class="mdl-list">${items.map(x => `<li>${safe(x)}</li>`).join('')}</ul>`;
-  function medBlock(key, body, cls = ''){
-    return `<section class="mdl-sec ${cls}"><header class="mdl-sec-head"><span class="mdl-sec-icon">${MED_SEC_ICONS[key] || ''}</span><h3>${safe(mt(key))}</h3></header><div class="mdl-sec-body">${body}</div></section>`;
-  }
   function medLevel(key, value){
     if(!value) return '';
     return `<div class="mdl-level" data-level="${safe(value.level)}"><span class="mdl-level-dot"></span><div><strong>${safe(mt(key))}</strong><span>${safe(l(value))}</span>${value.note ? `<small>${safe(l(value.note))}</small>` : ''}</div></div>`;
   }
+  // BOTHY_MEDICAL_MEDICATIONS_POPUP_V1: a medicine opens in a popup over whatever the page shows, so the shelf (or
+  // the dashboard, or the search) keeps its place. What matters in the field comes first – uses and forms, the usual
+  // doses, when to get help and what to take care with – and the sources sit at the end in small print.
   function renderMedPage(){
-    const root = qs('#medPageContent');
+    const dlg = qs('#medDialog'), root = qs('#medDialogContent');
+    if(!dlg || !root) return;
     const m = openMedId && med(openMedId);
-    if(!root) return;
-    if(!m){ root.innerHTML = ''; return; }
-    const chips = names => `<div class="mdl-chips">${names.map(n => `<span class="mdl-chip">${safe(n)}</span>`).join('')}</div>`;
+    if(!m){ root.innerHTML = ''; if(dlg.open) dlg.close(); return; }
+    const chips = names => `<div class="mdd-chips">${names.map(n => `<span class="mdd-chip">${safe(n)}</span>`).join('')}</div>`;
     const p = m.protocol && protocol(m.protocol);
+    const group = medGroup_(m.groups?.[0]);
     const sources = (m.sources || []).map(id => MED_SOURCES.find(s => s.id === id)).filter(Boolean);
     const related = MEDS.filter(x => x.id !== m.id && x.groups?.[0] === m.groups?.[0]).slice(0, 10);
-    const otherNames = [l(m.name) !== m.name?.en ? m.name?.en : m.name?.de, ...(m.aka || [])].filter((x, i, a) => x && x !== l(m.name) && a.indexOf(x) === i);
-    const block = (key, items, cls) => items.length ? medBlock(key, medList_(items), cls) : '';
+    const names = [l(m.name) !== m.name?.en ? m.name?.en : m.name?.de, ...(m.aka || []), ...(m.brands || [])]
+      .filter((x, i, a) => x && x !== l(m.name) && a.indexOf(x) === i);
+    const sec = (key, body, cls = '') => body ? `<section class="mdd-sec ${cls}"><h3><span class="mdd-sec-icon">${MED_SEC_ICONS[key] || MED_SEC_ICONS.otherNames}</span>${safe(mt(key))}</h3>${body}</section>` : '';
+    const list = items => items.length ? `<ul class="mdd-list">${items.map(x => `<li>${safe(x)}</li>`).join('')}</ul>` : '';
     const levels = medLevel('pregnancy', m.pregnancy) + medLevel('breastfeeding', m.breastfeeding);
-    const pairs = [
-      [otherNames.length ? medBlock('otherNames', chips(otherNames)) : '', (m.brands || []).length ? medBlock('brands', chips(m.brands)) : ''],
-      [block('uses', medList(m.uses)), block('forms', medList(m.forms))],
-      [block('common', medList(m.common)), block('serious', medList(m.serious), 'mdl-sec-serious')],
-      [block('cautions', medList(m.cautions), 'mdl-sec-caution'), levels ? medBlock('pregBf', `<div class="mdl-levels">${levels}</div>`) : '']
-    ];
-    const wide = html => html.replace('class="mdl-sec ', 'class="mdl-sec mdl-wide ');
-    const cells = pairs.flatMap(([a, b]) => a && b ? [a, b] : [wide(a || b)]).filter(Boolean);
     const doses = medList(m.dose);
-    if(doses.length) cells.push(wide(medBlock('dose', medList_(doses) + `<p class="mdl-fine">${safe(mt('doseNote'))}</p>`)));
-    if(medList(m.tips).length) cells.push(wide(block('tips', medList(m.tips))));
-    if(related.length) cells.push(wide(medBlock('more', `<div class="mdl-chips">${related.map(r => `<button type="button" class="mdl-chip mdl-chip-link" data-open-med="${safe(r.id)}">${safe(l(r.name))}</button>`).join('')}</div>`)));
-    if(sources.length) cells.push(wide(medBlock('sources', `<ul class="mdl-source-list">${sources.map(s => `<li><strong>${safe(l(s.title))}</strong><span>${safe(l(s.detail))}</span></li>`).join('')}</ul>`)));
+    // Pairs share a row; one without its partner, and the rest, take the whole width.
+    const pairs = [
+      [sec('uses', list(medList(m.uses))), sec('forms', list(medList(m.forms)))],
+      [doses.length ? sec('dose', list(doses) + `<p class="mdd-fine">${safe(mt('doseNote'))}</p>`, 'mdd-sec-dose') : ''],
+      [sec('serious', list(medList(m.serious)), 'mdd-sec-serious'), sec('cautions', list(medList(m.cautions)), 'mdd-sec-caution')],
+      [sec('common', list(medList(m.common))), levels ? sec('pregBf', `<div class="mdd-levels">${levels}</div>`) : ''],
+      [sec('tips', list(medList(m.tips)))],
+      [names.length ? sec('names', chips(names)) : ''],
+      [related.length ? sec('more', `<div class="mdd-chips">${related.map(r => `<button type="button" class="mdd-chip mdd-chip-link" data-open-med="${safe(r.id)}">${safe(l(r.name))}</button>`).join('')}</div>`) : '']
+    ];
+    const cells = pairs.flatMap(([a, b]) => a && b ? [a, b] : [(a || b || '').replace('class="mdd-sec ', 'class="mdd-sec mdd-wide ')]).filter(Boolean);
+    const sourceText = sources.map(s => `<span class="mdd-source"><b>${safe(l(s.title))}</b>${l(s.detail) ? ` – ${safe(l(s.detail))}` : ''}</span>`).join('');
     root.innerHTML = `
-      <button type="button" class="med20-button mdl-back" data-med-back data-cd-icon="chevron-left">${safe(mt('back'))}</button>
-      <header class="mdl-hero">
-        <span class="mdl-hero-icon">${MED_GROUP_ICONS[m.groups?.[0]] || MED_GROUP_ICONS.all}</span>
-        <div class="mdl-hero-text">
-          <h2 id="medPageTitle">${safe(l(m.name))}</h2>
-          <p class="mdl-hero-class">${safe(l(m.class))}</p>
-          ${l(m.summary) ? `<p class="mdl-hero-summary">${safe(l(m.summary))}</p>` : ''}
-          <div class="mdl-hero-badges">
-            ${m.essential ? `<span class="mdl-badge mdl-badge-who" title="${safe(mt('whoTitle'))}">${safe(mt('who'))}</span>` : ''}
-            ${(m.formKinds || []).map(k => `<span class="mdl-badge mdl-badge-form">${MED_FORM_ICONS[k] || ''}${safe(mt('form_' + k))}</span>`).join('')}
-          </div>
+      <header class="mdd-head">
+        <span class="mdd-icon" aria-hidden="true">${MED_GROUP_ICONS[m.groups?.[0]] || MED_GROUP_ICONS.all}</span>
+        <div class="mdd-title">
+          <h2 id="mddTitle">${safe(l(m.name))}</h2>
+          <p>${safe(l(m.class))}${group ? ` <span class="mdd-aisle">· ${safe(l(group.title))}</span>` : ''}</p>
         </div>
-        ${p ? `<button type="button" class="med20-button mdl-protocol" data-open-protocol="${safe(p.id)}" data-cd-icon="list">${safe(mt('protocol'))}</button>` : ''}
+        <button type="button" class="mdd-close" data-med-close aria-label="${safe(mt('close'))}" title="${safe(mt('close'))}">${svg('<path d="M18 6 6 18M6 6l12 12"/>')}</button>
       </header>
-      <div class="mdl-layout">${cells.join('')}</div>
-      <aside class="med20-safety-note"><div class="med20-safety-icon">!</div><div><strong>${safe(mt('safety'))}</strong><p>${safe(mt('safetyText'))}</p></div></aside>`;
+      <div class="mdd-scroll">
+        ${l(m.summary) ? `<p class="mdd-summary">${safe(l(m.summary))}</p>` : ''}
+        <div class="mdd-tags">
+          ${m.essential ? `<span class="mdd-tag mdd-tag-who" title="${safe(mt('whoTitle'))}">${safe(mt('who'))}</span>` : ''}
+          ${(m.formKinds || []).map(k => `<span class="mdd-tag">${MED_FORM_ICONS[k] || ''}${safe(mt('form_' + k))}</span>`).join('')}
+          ${p ? `<button type="button" class="med20-button mdd-protocol" data-open-protocol="${safe(p.id)}" data-cd-icon="list">${safe(mt('protocol'))}</button>` : ''}
+        </div>
+        <div class="mdd-grid">${cells.join('')}</div>
+        <footer class="mdd-foot">
+          <p><b>${safe(mt('safety'))}.</b> ${safe(mt('safetyText'))}</p>
+          ${sourceText ? `<p class="mdd-sources"><span class="mdd-sources-label">${safe(mt('sourcesTitle'))}:</span> ${sourceText}</p>` : ''}
+        </footer>
+      </div>`;
+    root.querySelector('.mdd-scroll').scrollTop = 0;
+    if(!dlg.open){ dlg.showModal(); root.querySelector('.mdd-close')?.focus({preventScroll: true}); }
   }
+  // The shelf's sources: small print under the shelf, like a disclaimer.
   function renderMedSourcesNote(){
     const root = qs('#medSourcesNote');
     if(!root) return;
     if(!MED_SOURCES.length){ root.hidden = true; root.innerHTML = ''; return; }
+    const item = s => `<span class="mdl-src" title="${safe(l(s.detail))}">${safe(l(s.title))}</span>`;
     const used = MED_SOURCES.filter(s => s.kind !== 'further');
     const further = MED_SOURCES.filter(s => s.kind === 'further');
     root.hidden = false;
-    root.innerHTML = `<summary>${safe(mt('sourcesTitle'))}</summary>
-      <ul>${used.map(s => `<li><strong>${safe(l(s.title))}</strong><span>${safe(l(s.detail))}</span></li>`).join('')}</ul>
-      ${further.length ? `<h4>${safe(mt('further'))}</h4><ul>${further.map(s => `<li><strong>${safe(l(s.title))}</strong><span>${safe(l(s.detail))}</span></li>`).join('')}</ul>` : ''}`;
+    root.innerHTML = `<b>${safe(mt('safety'))}.</b> ${safe(mt('safetyText'))}<br>
+      <b>${safe(mt('sourcesTitle'))}:</b> ${used.map(item).join(' · ')}${further.length ? `<br><b>${safe(mt('further'))}:</b> ${further.map(item).join(' · ')}` : ''}`;
   }
   function renderMedications(){
     if(!qs('#panel-medication')) return;
@@ -1073,44 +1076,60 @@
     if(openMedId && !med(openMedId)) openMedId = null;
     renderMedToolbar(); renderMedShelf(); renderMedPage(); renderMedSourcesNote();
   }
-  // #/medication opens the tab, #/medication/<id> a medicine (Back in the browser returns to the shelf).
+  // #/medication opens the tab, #/medication/<id> a medicine in the popup. Closing it returns to the address the
+  // page had before; Back in the browser closes it too.
   const hashMed = () => { const m = location.hash.match(/^#\/medication(?:\/([^/]+))?$/); return m ? {id: m[1] ? decodeURIComponent(m[1]) : null} : null; };
-  function openMedication(id, {scroll = true, push = true} = {}){
+  let medReturnHash = '';
+  function openMedication(id, {push = true} = {}){
     if(!med(id)) return;
+    if(!openMedId) medReturnHash = hashMed()?.id ? '#/medication' : location.hash;
+    const switching = Boolean(openMedId);
     openMedId = id;
     const target = `#/medication/${encodeURIComponent(id)}`;
-    if(push && location.hash !== target) history.pushState(null, '', location.pathname + location.search + target);
-    if(qs('.med20-tabs')?.dataset.activeMedicalTab !== 'medication') window.bothyMedicalActivateTab?.('medication');
-    renderMedShelf(); renderMedPage();
-    if(scroll) qs('#panel-medication')?.scrollIntoView({block: 'start', behavior: 'smooth'});
+    // Moving to a related medicine replaces the address, so one Back still closes the popup.
+    if(push && location.hash !== target) history[switching ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + target);
+    renderMedPage();
   }
   function closeMedication({fromHash = false} = {}){
-    if(!fromHash && hashMed()?.id) history.replaceState(null, '', location.pathname + location.search + '#/medication');
+    if(!openMedId) return;
     openMedId = null;
-    renderMedShelf(); renderMedPage();
+    if(!fromHash && hashMed()?.id) history.replaceState(null, '', location.pathname + location.search + medReturnHash);
+    renderMedPage();
   }
   function bindMedications(){
-    const panel = qs('#panel-medication');
+    const panel = qs('#panel-medication'), dlg = qs('#medDialog');
     if(!panel) return;
     document.addEventListener('click', event => {
       const open = event.target.closest('[data-open-med]');
       if(open){ event.preventDefault(); const results = qs('#searchResults'); if(results) results.hidden = true; openMedication(open.dataset.openMed); return; }
-      if(event.target.closest('[data-med-back]')){ event.preventDefault(); closeMedication(); return; }
       const group = event.target.closest('[data-med-group]');
       if(group){
-        medGroup = group.dataset.medGroup; openMedId = null;
-        renderMedToolbar(); renderMedShelf(); renderMedPage();
+        medGroup = group.dataset.medGroup;
+        renderMedToolbar(); renderMedShelf();
         if(group.classList.contains('mdl-see-all')) qs('#medGroups')?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
       }
     });
-    qs('#medSearch').addEventListener('input', event => { medQuery = event.target.value; openMedId = null; renderMedShelf(); renderMedPage(); });
+    if(dlg){
+      dlg.addEventListener('click', event => {
+        // The close button, or a tap on the dimmed page around the popup.
+        if(event.target.closest('[data-med-close]') || event.target === dlg){ event.preventDefault(); closeMedication(); return; }
+        // A protocol opens on the page: the popup makes way first.
+        if(event.target.closest('[data-open-protocol]')) closeMedication();
+      });
+      dlg.addEventListener('close', () => { if(openMedId) closeMedication(); });
+    }
+    qs('#medSearch').addEventListener('input', event => { medQuery = event.target.value; renderMedShelf(); });
     qs('#medSearch').addEventListener('keydown', event => { if(event.key === 'Escape'){ event.target.value = ''; medQuery = ''; renderMedShelf(); } });
     qs('#medClearSearch')?.addEventListener('click', () => { qs('#medSearch').value = ''; medQuery = ''; renderMedShelf(); qs('#medSearch').focus(); });
-    qs('#medForm').addEventListener('change', event => { medForm = event.target.value; openMedId = null; renderMedShelf(); renderMedPage(); });
-    qs('#medEssential').addEventListener('change', event => { medEssential = event.target.checked; openMedId = null; renderMedShelf(); renderMedPage(); });
+    qs('#medForm').addEventListener('change', event => { medForm = event.target.value; renderMedShelf(); });
+    qs('#medEssential').addEventListener('change', event => { medEssential = event.target.checked; renderMedShelf(); });
     const fromHash = () => {
       const h = hashMed();
-      if(h?.id && med(h.id)){ if(h.id !== openMedId || qs('.med20-tabs')?.dataset.activeMedicalTab !== 'medication') openMedication(h.id, {push: false, scroll: false}); }
+      if(h?.id && med(h.id)){
+        // An address opened directly (or a bookmark) shows the shelf behind the popup.
+        if(!openMedId && qs('#panel-medication')?.hidden) window.bothyMedicalActivateTab?.('medication');
+        if(h.id !== openMedId) openMedication(h.id, {push: false});
+      }
       else if(h){ if(openMedId) closeMedication({fromHash: true}); window.bothyMedicalActivateTab?.('medication'); }
       else if(openMedId) closeMedication({fromHash: true});
     };
