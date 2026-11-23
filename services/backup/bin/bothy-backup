@@ -830,6 +830,18 @@ class Progress:
         self.write(done=True, error=str(error) if error else "")
 
 
+DRIVE_GONE = ("The backup drive disconnected while saving, so this unfinished backup was deleted. "
+              "Check the drive's cable and the Pi's power supply (a weak supply makes USB drives drop out), then try again.")
+
+
+def device_id(path: Path) -> int | None:
+    """Which mounted filesystem a folder is on; changes (or None) when its drive is pulled out or remounted."""
+    try:
+        return os.stat(path).st_dev if path.is_dir() else None
+    except OSError:
+        return None
+
+
 def archive_and_sidecars(archive: Path) -> list[Path]:
     return [archive, *(Path(str(archive) + suffix) for suffix in (".sha256", ".verify.json", ".meta.json"))]
 
@@ -854,6 +866,33 @@ def expected_size(mode: str, directories: list[Path]) -> int:
             except OSError:
                 continue
     return 0
+
+
+def unfinished(archive: Path) -> bool:
+    """A finished backup always has a non-empty .sha256 next to it; anything else was interrupted."""
+    try:
+        return Path(str(archive) + ".sha256").stat().st_size == 0
+    except OSError:
+        return True
+
+
+def remove_unfinished(directory: Path, older_than: float = 3600) -> list[str]:
+    """Delete archives a dropped drive or a crash left half-written (older than an hour, so a backup
+    running at the same time is never touched)."""
+    removed: list[str] = []
+    for archive in archives_in(directory):
+        try:
+            if not unfinished(archive) or time.time() - archive.stat().st_mtime < older_than:
+                continue
+        except OSError:
+            continue
+        for path in archive_and_sidecars(archive):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        removed.append(archive.name)
+    return removed
 
 
 def make_room(directory: Path, needed: int) -> list[str]:
@@ -924,53 +963,66 @@ def create_backup(config: dict[str, Any], mode: str, destination_key: str, assum
     archive = output / f"bothy-backup-{hostname}-{stamp}-{mode}.tar.gz"
     others = [Path(str(config.get(key) or "")) for key in ("primary_destination", "external_destination")]
     expected = expected_size(mode, [output, *(path for path in others if str(path) not in ("", ".") and path != output)])
+    remove_unfinished(output)
     made_room = make_room(output, int(expected * 1.1) + ROOM_MARGIN) if expected else []
     with Progress(archive, expected) as progress:
         metadata_cache: dict[str, Any] = {}
-        with tempfile.TemporaryDirectory(prefix="bothy-backup-") as temporary:
-            stage = Path(temporary)
-            system_metadata(stage, mode, destination, included, missing)
-            try:
-                metadata_cache = {
-                    "version": 1,
-                    "overview": json.loads((stage / "meta/overview.json").read_text(encoding="utf-8")),
-                    "inventory": json.loads((stage / "meta/inventory-summary.json").read_text(encoding="utf-8")),
-                }
-            except (OSError, ValueError, TypeError):
-                metadata_cache = {}
-            progress.set("archiving")
-            rc, out, err = run(tar_command(archive, included, stage), 24 * 3600)
-            if rc != 0 or not archive.is_file():
+        drive = device_id(output)
+        try:
+            with tempfile.TemporaryDirectory(prefix="bothy-backup-") as temporary:
+                stage = Path(temporary)
+                system_metadata(stage, mode, destination, included, missing)
                 try:
-                    archive.unlink()
-                except FileNotFoundError:
+                    metadata_cache = {
+                        "version": 1,
+                        "overview": json.loads((stage / "meta/overview.json").read_text(encoding="utf-8")),
+                        "inventory": json.loads((stage / "meta/inventory-summary.json").read_text(encoding="utf-8")),
+                    }
+                except (OSError, ValueError, TypeError):
+                    metadata_cache = {}
+                progress.set("archiving")
+                rc, out, err = run(tar_command(archive, included, stage), 24 * 3600)
+                if rc != 0 or not archive.is_file():
+                    try:
+                        archive.unlink()
+                    except FileNotFoundError:
+                        pass
+                    free = shutil.disk_usage(output).free
+                    if "No space left" in (err or out) or free < ROOM_MARGIN:
+                        raise BackupError(f"Not enough space on the backup drive: {free / 1024**3:.1f} GB free, "
+                                          f"about {max(expected, 1) / 1024**3:.1f} GB needed. Use a bigger drive or delete old backups.")
+                    raise BackupError(f"tar failed ({rc}): {err or out}")
+            progress.set("checking")
+            os.chmod(archive, 0o600)
+            digest = file_sha256(archive)
+            checksum = Path(str(archive) + ".sha256")
+            checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+            grant_settings_group(checksum, 0o640)
+            verification = verify_archive(archive)
+            verify_sidecar = Path(str(archive) + ".verify.json")
+            atomic_json(verify_sidecar, verification)
+            grant_settings_group(verify_sidecar, 0o640)
+            if not verification["ok"]:
+                raise BackupError(f"Backup was created but verification failed: {verification['errors']}")
+            metadata_sidecar = Path(str(archive) + ".meta.json")
+            if metadata_cache:
+                metadata_cache["archive"] = {
+                    "name": archive.name,
+                    "size_bytes": archive.stat().st_size,
+                    "sha256": digest,
+                }
+                atomic_json(metadata_sidecar, metadata_cache)
+                grant_settings_group(metadata_sidecar, 0o640)
+        except Exception as exc:
+            # Never leave a half-written archive behind: the Backup page would list it as a backup.
+            for path in archive_and_sidecars(archive):
+                try:
+                    path.unlink()
+                except OSError:
                     pass
-                free = shutil.disk_usage(output).free
-                if "No space left" in (err or out) or free < ROOM_MARGIN:
-                    raise BackupError(f"Not enough space on the backup drive: {free / 1024**3:.1f} GB free, "
-                                      f"about {max(expected, 1) / 1024**3:.1f} GB needed. Use a bigger drive or delete old backups.")
-                raise BackupError(f"tar failed ({rc}): {err or out}")
-        progress.set("checking")
-        os.chmod(archive, 0o600)
-        digest = file_sha256(archive)
-        checksum = Path(str(archive) + ".sha256")
-        checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
-        grant_settings_group(checksum, 0o640)
-        verification = verify_archive(archive)
-        verify_sidecar = Path(str(archive) + ".verify.json")
-        atomic_json(verify_sidecar, verification)
-        grant_settings_group(verify_sidecar, 0o640)
-        if not verification["ok"]:
-            raise BackupError(f"Backup was created but verification failed: {verification['errors']}")
-        metadata_sidecar = Path(str(archive) + ".meta.json")
-        if metadata_cache:
-            metadata_cache["archive"] = {
-                "name": archive.name,
-                "size_bytes": archive.stat().st_size,
-                "sha256": digest,
-            }
-            atomic_json(metadata_sidecar, metadata_cache)
-            grant_settings_group(metadata_sidecar, 0o640)
+            if device_id(output) != drive:
+                raise BackupError(DRIVE_GONE) from exc
+            raise
         keep = int(config.get("retention", {}).get(mode, DEFAULT_CONFIG["retention"][mode]))
         removed = prune(output, mode, keep)
     return {

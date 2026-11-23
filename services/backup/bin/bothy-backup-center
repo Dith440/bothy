@@ -387,7 +387,12 @@ def archive_record(
         stat_value = path.stat()
     except OSError:
         return None
-    if not match or not path.is_file():
+    if not match or not path.is_file() or stat_value.st_size == 0:  # empty = an interrupted backup, never restorable
+        return None
+    try:  # a finished backup always has a non-empty .sha256; without one it was interrupted
+        if Path(str(path) + ".sha256").stat().st_size == 0:
+            return None
+    except OSError:
         return None
     if overview is None or inventory is None:
         cached_overview, cached_inventory = metadata_sidecar(path)

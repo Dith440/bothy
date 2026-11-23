@@ -906,6 +906,26 @@ print('Recovery kit contents verified.')
 """
 
 
+def _device_id(path: Path) -> int | None:
+    try:
+        return os.stat(path).st_dev if path.is_dir() else None
+    except OSError:
+        return None
+
+
+def _drop_unfinished_kit(final_path: Path, drive: int | None, error: Exception) -> None:
+    """Delete a half-written kit; say so plainly when its drive was pulled out or lost power."""
+    for path in (final_path, Path(str(final_path) + ".sha256")):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    if _device_id(final_path.parent) != drive:
+        raise OpsError("The backup drive disconnected while the recovery kit was being saved, so it was deleted. "
+                       "Check the drive's cable and the Pi's power supply, then try again.") from error
+    raise error
+
+
 def create_recovery_kit(destination: str, include_state: bool = False) -> dict[str, Any]:
     target_dir, destination_info = recovery_destination(destination)
     backup_args = [str(BACKUP_TOOL), "--core", "--destination", destination, "--yes", "--json"]
@@ -968,23 +988,29 @@ def create_recovery_kit(destination: str, include_state: bool = False) -> dict[s
         if free < required:
             raise OpsError(f"not enough free space for recovery kit: need about {round(required/1024**3,1)} GB")
 
+        drive = _device_id(target_dir)
         try:
             with tarfile.open(temporary_path, "w:gz", format=tarfile.PAX_FORMAT, compresslevel=1) as archive:
                 for source, arcname in all_items:
                     archive.add(source, arcname=f"{kit_name}/{arcname}", recursive=False)
             os.chmod(temporary_path, 0o600)
             os.replace(temporary_path, final_path)
+        except Exception as exc:
+            _drop_unfinished_kit(final_path, drive, exc)
         finally:
             try:
                 temporary_path.unlink()
-            except FileNotFoundError:
+            except OSError:
                 pass
 
-    checksum = sha256(final_path)
     sidecar = Path(str(final_path) + ".sha256")
-    sidecar.write_text(f"{checksum}  {final_path.name}\n", encoding="utf-8")
-    os.chmod(sidecar, 0o600)
-    verification = verify_recovery_archive(final_path)
+    try:
+        checksum = sha256(final_path)
+        sidecar.write_text(f"{checksum}  {final_path.name}\n", encoding="utf-8")
+        os.chmod(sidecar, 0o600)
+        verification = verify_recovery_archive(final_path)
+    except Exception as exc:
+        _drop_unfinished_kit(final_path, drive, exc)
     result = {
         "ok": True,
         "available": True,
