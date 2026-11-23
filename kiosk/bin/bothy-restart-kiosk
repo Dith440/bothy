@@ -128,6 +128,26 @@ kiosk_supervisor_running() {
   pgrep -u "$USER_UID" -f -- '/usr/local/bin/bothy-kiosk( |$)' > /dev/null
 }
 
+# The display session's own loop (in the user's session, not a systemd-run unit).
+session_supervisor_running() {
+  local pid
+  for pid in $(pgrep -u "$USER_UID" -f -- '/usr/local/bin/bothy-kiosk( |$)' || true); do
+    grep -q '/user\.slice/' "/proc/$pid/cgroup" 2>/dev/null && return 0
+  done
+  return 1
+}
+
+# Earlier versions of this helper started an extra bothy-kiosk loop in a systemd-run unit even when the
+# session's loop was running; those loops race it to relaunch Chromium (some ignore the saved zoom).
+# With the session's loop running they are never needed: stop them.
+if session_supervisor_running; then
+  mapfile -t STALE_UNITS < <(systemctl list-units --plain --no-legend --state=active 'bothy-kiosk-relaunch-*.service' 2>/dev/null | awk '{print $1}')
+  if [ "${#STALE_UNITS[@]}" -gt 0 ]; then
+    log "Stopping extra kiosk loops: ${STALE_UNITS[*]}"
+    systemctl stop "${STALE_UNITS[@]}" 2>/dev/null || true
+  fi
+fi
+
 mapfile -t OLD_PIDS < <(kiosk_pids)
 if [ "${#OLD_PIDS[@]}" -gt 0 ]; then
   log "Stopping kiosk processes: ${OLD_PIDS[*]}"
