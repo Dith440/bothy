@@ -99,31 +99,33 @@ LANG_VALUE="$(read_session_env LANG || true)"
 [ -n "$DBUS_VALUE" ] || DBUS_VALUE="unix:path=$RUNTIME_DIR/bus"
 [ -n "$LANG_VALUE" ] || LANG_VALUE="C.UTF-8"
 
+# Chromium rewrites its command line into one space-separated string, so match the whole line
+# (pgrep -f) instead of single arguments; it is also far quicker than reading every /proc entry.
 kiosk_pids() {
-  local proc pid owner cmdline
-  for proc in /proc/[0-9]*; do
-    [ -r "$proc/cmdline" ] || continue
-    pid="${proc##*/}"
-    owner="$(stat -c '%u' "$proc" 2>/dev/null || true)"
-    [ "$owner" = "$USER_UID" ] || continue
-    cmdline="$(tr '\0' '\n' < "$proc/cmdline" 2>/dev/null || true)"
-    grep -Fxq -- "--user-data-dir=$PROFILE" <<< "$cmdline" || continue
-    printf '%s\n' "$pid"
-  done
+  pgrep -u "$USER_UID" -f -- "--user-data-dir=$PROFILE( |\$)" || true
+}
+
+cmdline_of() {
+  tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null || true
 }
 
 kiosk_main_pid() {
-  local pid cmdline first=""
+  local pid cmdline
   while IFS= read -r pid; do
     [ -n "$pid" ] || continue
-    [ -n "$first" ] || first="$pid"
-    cmdline="$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null || true)"
-    if grep -Fxq -- '--kiosk' <<< "$cmdline" && grep -q '^--force-device-scale-factor=' <<< "$cmdline"; then
-      printf '%s\n' "$pid"
-      return 0
-    fi
+    cmdline=" $(cmdline_of "$pid") "
+    case "$cmdline" in
+      *" --type="*) continue ;;
+      *" --kiosk "*) printf '%s\n' "$pid"; return 0 ;;
+    esac
   done < <(kiosk_pids)
-  [ -n "$first" ] && printf '%s\n' "$first"
+  return 1
+}
+
+# The kiosk session runs bothy-kiosk as a loop that starts Chromium again two seconds after it exits,
+# reading the saved zoom and start page each time. With that loop running, stopping Chromium is enough.
+kiosk_supervisor_running() {
+  pgrep -u "$USER_UID" -f -- '/usr/local/bin/bothy-kiosk( |$)' > /dev/null
 }
 
 mapfile -t OLD_PIDS < <(kiosk_pids)
@@ -181,14 +183,19 @@ if [ -n "$XAUTHORITY_VALUE" ]; then
 fi
 RUN+=(/usr/local/bin/bothy-kiosk)
 
-log "Starting kiosk in transient unit $UNIT on $WAYLAND_DISPLAY."
-if ! "${RUN[@]}"; then
-  log "systemd-run failed for $UNIT."
-  recover_display_session
+if kiosk_supervisor_running; then
+  UNIT="the kiosk session"
+  log 'The kiosk session starts Chromium again by itself.'
+else
+  log "Starting kiosk in transient unit $UNIT on $WAYLAND_DISPLAY."
+  if ! "${RUN[@]}"; then
+    log "systemd-run failed for $UNIT."
+    recover_display_session
+  fi
 fi
 
 NEW_PID=""
-for _attempt in $(seq 1 150); do
+for _attempt in $(seq 1 300); do
   NEW_PID="$(kiosk_main_pid || true)"
   if [ -n "$NEW_PID" ]; then
     break
@@ -201,5 +208,5 @@ if [ -z "$NEW_PID" ]; then
   recover_display_session
 fi
 
-ACTIVE_ZOOM="$(tr '\0' '\n' < "/proc/$NEW_PID/cmdline" | sed -n 's/^--force-device-scale-factor=//p' | head -n 1)"
+ACTIVE_ZOOM="$(cmdline_of "$NEW_PID" | grep -o -- '--force-device-scale-factor=[0-9.]*' | head -n 1 | cut -d= -f2)"
 log "Kiosk restarted successfully: pid=$NEW_PID zoom=${ACTIVE_ZOOM:-unknown} unit=$UNIT"
