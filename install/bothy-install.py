@@ -368,27 +368,46 @@ class Installer:
             print("  no profile" + ("" if first else " (this device keeps its settings)"))
             return
         import bothy_profiles
-        profiles = bothy_profiles.available(REPO)
+        # The common cases first, then the rest by name.
+        common = ("bothy-deck", "pi-hdmi")
+        profiles = sorted(bothy_profiles.available(REPO),
+                          key=lambda item: (common.index(item[0]) if item[0] in common else len(common), item[0]))
         names = [name for name, _ in profiles]
-        width = max([len(n) for n in names] + [4])
-        num = lambda n: self.style(n, "1;" + bothy_cli.BLUE)  # noqa: E731
+        # A profile's first comment line reads "Title: details"; both are wrapped to the window, never cut.
+        titles = {name: (about.partition(": ")[0] if ": " in about else name) for name, about in profiles}
+        width = max(min(shutil.get_terminal_size().columns, 100) - 8, 30)
+        num = lambda n: self.style(n.rjust(2), "1;" + bothy_cli.BLUE)  # noqa: E731
+
+        def choice(number, title, detail):
+            print(f"  {num(number)}  {self.style(title, '1;' + bothy_cli.WHITE)}")
+            for line in textwrap.wrap(detail, width):
+                print(f"      {self.style(line, bothy_cli.DIM)}")
+
+        intro = ("Which device is Bothy going on? A profile switches on the hardware Bothy can't find by itself, "
+                 "such as a battery board or a trackpad, from the next start. You can change it later with "
+                 "sudo_bothy_profile_NAME.")  # one word while wrapping, so the command stays on one line
+        for line in textwrap.wrap(intro, width + 4):
+            print(f"  {self.style(line.replace('sudo_bothy_profile_NAME', 'sudo bothy profile NAME'), bothy_cli.DIM)}")
+        print()
         for number, (name, about) in enumerate(profiles, 1):
-            about = about if len(about) <= 72 else about[:69] + "..."
-            print(f"  {num(str(number))}  {self.style(name.ljust(width), '1')}  {about}")
-        print(f"  {num('0')}  {self.style('none'.ljust(width), '1')}  another device; choose later with sudo bothy profile NAME")
+            detail = about.partition(": ")[2] if ": " in about else about
+            choice(str(number), titles[name], detail[:1].upper() + detail[1:])
+        print()
+        choice("0", "Another device", "Nothing extra is switched on. Bothy still finds a USB radio and the screen size.")
         tick = self.style("OK", bothy_cli.BLUE) + "  " if self.pretty else ""
         while True:
-            answer = input(f"\n  Device {self.style('[0]', '2')} > ").strip().lower() or "0"
+            answer = input(f"\n  {self.style(f'Choose 0-{len(names)}', bothy_cli.DIM)} "
+                           f"{self.style('[0]', bothy_cli.DIM)} {self.style('>', bothy_cli.BLUE)} ").strip().lower() or "0"
             if answer in ("0", "none"):
-                print(f"  {tick}no profile")
+                print(f"  {tick}Another device: no profile")
                 return
             if answer.isdigit() and 1 <= int(answer) <= len(names):
                 answer = names[int(answer) - 1]
             if answer in names:
                 self.args.profile = answer
-                print(f"  {tick}{answer}")
+                print(f"  {tick}{titles[answer]} ({answer})")
                 return
-            print(f"  Choose 0 to {len(names)}.")
+            print(f"  Choose a number from 0 to {len(names)}.")
 
     def choose_edition(self):
         """Light: the Bothy apps. Full: also the game emulators and every Translate language, downloaded at the end.
