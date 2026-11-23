@@ -4124,7 +4124,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=4ddd081789" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=ee0b703240" defer data-cd-ui-components="v2"></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{

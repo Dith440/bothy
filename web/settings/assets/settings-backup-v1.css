@@ -39,6 +39,12 @@
 .settings-backup-pane-v2 .bk-note{margin:0;color:var(--ui-text-muted,#9fcac3);font-size:12px;line-height:1.45}
 .settings-backup-pane-v2 .bk-note-private{color:color-mix(in srgb,var(--ui-warning,#ffd36a) 75%,var(--ui-text,#eefdf9))}
 .settings-backup-pane-v2 .bk-go{width:100%;min-height:48px}
+.settings-backup-pane-v2 .bk-bar{position:relative;height:8px;margin:-4px 0 0;border-radius:999px;background:var(--ui-control,#061113);overflow:hidden}
+.settings-backup-pane-v2 .bk-bar[hidden]{display:none!important}
+.settings-backup-pane-v2 .bk-bar>span{position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:var(--ui-accent,#66e6cf);transition:width .8s ease}
+.settings-backup-pane-v2 .bk-bar.is-unknown>span{width:30%;animation:bk-bar-sweep 1.4s ease-in-out infinite}
+@keyframes bk-bar-sweep{0%{left:-30%}100%{left:100%}}
+@media(prefers-reduced-motion:reduce){.settings-backup-pane-v2 .bk-bar.is-unknown>span{animation:none;width:100%;opacity:.45}}
 .settings-backup-pane-v2 .bk-progress{margin:0;color:var(--ui-text-muted,#9fcac3);font-size:13px;line-height:1.4}
 .settings-backup-pane-v2 .bk-progress:empty{display:none}
 .settings-backup-pane-v2 .bk-progress[data-state="ok"]{color:var(--ui-success,#66e6cf)}

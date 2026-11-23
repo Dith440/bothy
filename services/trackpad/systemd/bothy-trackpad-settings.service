@@ -7,6 +7,8 @@ Type=simple
 User=@BOTHY_USER@
 Group=@BOTHY_USER@
 Environment=HOME=@BOTHY_HOME@
+# Its state folder must exist before the sandbox starts, or ProtectHome leaves it read-only (error 30).
+ExecStartPre=+/usr/sbin/runuser -u @BOTHY_USER@ -- mkdir -p -m 700 @BOTHY_HOME@/.local/state/bothy-trackpad-settings
 ExecStart=/usr/bin/python3 /usr/local/lib/bothy-trackpad-settings/server.py --config @BOTHY_HOME@/.config/labwc/rc.xml --state @BOTHY_HOME@/.local/state/bothy-trackpad-settings/original-profile.json --bind 127.0.0.1 --port 8788
 Restart=on-failure
 RestartSec=2

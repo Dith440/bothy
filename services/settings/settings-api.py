@@ -58,6 +58,7 @@ USER_HOME = Path(os.environ.get("BOTHY_HOME", f"/home/{USER_NAME}"))
 CONFIG_JSON = Path(os.environ.get("BOTHY_KIOSK_CONFIG_JSON", str(USER_HOME / ".config/bothy-kiosk/config.json")))
 LEGACY_CONFIG = Path(os.environ.get("BOTHY_KIOSK_CONFIG_LEGACY", str(USER_HOME / ".config/bothy-kiosk/config")))
 KIOSK_PROFILE = USER_HOME / ".config/bothy-kiosk/chromium-profile"
+BACKUP_PROGRESS = Path("/var/lib/bothy-backup-center/backup-progress.json")  # written by bothy-backup
 STATE_PATH = Path(os.environ.get("BOTHY_SETTINGS_STATE", "/var/lib/bothy-settings/state.json"))
 AUDIT_PATH = Path(os.environ.get("BOTHY_SETTINGS_AUDIT", "/var/lib/bothy-settings/audit.jsonl"))
 AUDIT_KEY_PATH = Path(os.environ.get("BOTHY_SETTINGS_AUDIT_KEY", "/etc/bothy-settings/audit.key"))
@@ -78,7 +79,7 @@ HOTSPOT_SSID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$")
 HOTSPOT_PASSWORD_PATTERN = re.compile(r"^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{}:,.?]{8,63}$")
 HOTSPOT_BANDS = {"bg", "a"}
 
-KIOSK_ZOOMS = ("1.00", "0.90", "0.85", "0.80", "0.75")
+KIOSK_ZOOMS = ("auto", "1.00", "0.90", "0.85", "0.80", "0.75")  # auto: fit the pages to the screen
 KIOSK_TARGETS: dict[str, str] = {
     "home": "http://127.0.0.1/",
     "ask": "http://127.0.0.1/ask/",
@@ -378,7 +379,7 @@ def screen_power_status() -> dict[str, Any]:
 
 def safe_legacy_config() -> tuple[str, str]:
     url = KIOSK_TARGETS["home"]
-    zoom = "0.80"
+    zoom = "auto"
     try:
         for raw in LEGACY_CONFIG.read_text(errors="ignore").splitlines():
             key, separator, value = raw.partition("=")
@@ -414,6 +415,9 @@ def active_kiosk() -> dict[str, Any]:
                 continue
             raw = (proc / "cmdline").read_bytes()
             args = [part.decode("utf-8", "replace") for part in raw.split(b"\0") if part]
+            if len(args) == 1 and " --" in args[0]:
+                # Chromium rewrites its command line into one space-separated string.
+                args = args[0].split(" ")
             if not args or "chromium" not in Path(args[0]).name:
                 continue
             if f"--user-data-dir={KIOSK_PROFILE}" not in args:
@@ -444,6 +448,12 @@ def active_kiosk() -> dict[str, Any]:
 
 def kiosk_config() -> dict[str, Any]:
     payload = json_file(CONFIG_JSON, {})
+    if not payload:
+        # The desktop user's home folder is usually 0700, so this service can't read config.json itself.
+        try:
+            payload = helper_call("kiosk-config", {}, timeout=10)
+        except Exception:  # noqa: BLE001 - fall back to the defaults below
+            payload = {}
     if isinstance(payload, dict):
         target = str(payload.get("target", ""))
         url = str(payload.get("url", ""))
@@ -459,9 +469,13 @@ def kiosk_config() -> dict[str, Any]:
         target = "home"
     url = KIOSK_TARGETS[target]
     if zoom not in KIOSK_ZOOMS:
-        zoom = "0.80"
+        zoom = "auto"
     active = active_kiosk()
-    restart_required = bool(active.get("running") and (active.get("zoom") != zoom or active.get("url") != url))
+    try:  # the running browser reports e.g. "1.0" for "1.00"; "auto" is whatever fits the screen
+        zoom_differs = zoom != "auto" and abs(float(active.get("zoom") or 0) - float(zoom)) > 0.001
+    except ValueError:
+        zoom_differs = True
+    restart_required = bool(active.get("running") and (zoom_differs or active.get("url") != url))
     return {
         "target": target,
         "target_key": target,
@@ -1081,6 +1095,30 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_json(helper_call("backup-center-status", {}, timeout=120))
             except HelperError as exc:
                 self.end_json({"ok": False, "error": str(exc), "details": exc.details}, 500)
+            return
+        if path == "/api/backup-progress":
+            # Written by bothy-backup while it runs (phase, bytes written, expected size); read every second.
+            if self.require_session() is None:
+                return
+            value = json_file(BACKUP_PROGRESS, {})
+            running = isinstance(value, dict) and value.get("phase") not in (None, "done", "failed") \
+                and time.time() - float(value.get("updated") or 0) < 30
+            self.end_json({"ok": True, "running": running, **(value if isinstance(value, dict) else {})})
+            return
+        if path == "/api/usb-mounts":
+            # Cheap enough to poll every few seconds: the Backup page refreshes fully when this list changes.
+            # The disks the kernel knows and the automount's folders (made and removed with every stick); the
+            # mount table itself isn't used, because this service's sandbox may not see new mounts.
+            if self.require_session() is None:
+                return
+            seen: list[str] = []
+            for folder, prefix in ((Path("/sys/block"), "disk:"), (Path("/media") / USER_NAME, "folder:")):
+                try:
+                    seen.extend(prefix + entry.name for entry in folder.iterdir()
+                                if prefix == "folder:" or entry.name.startswith(("sd", "mmcblk", "nvme")))
+                except OSError:
+                    continue
+            self.end_json({"ok": True, "mounts": sorted(seen)})
             return
         if path == "/api/diagnostics/latest":
             if self.require_session() is None:

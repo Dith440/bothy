@@ -19,6 +19,8 @@
   let showAll = false;
   const results = new Map(); // backup key -> {state, text} after Check / Test restore
   let painted = {};          // signatures of what is on screen, so polling doesn't redraw for nothing
+  let mounts = null;         // mounted USB sticks last seen; a change means "look again"
+  let usbPoll = 0;
 
   const T = {
     title: ['Backup', 'Sicherung'],
@@ -489,6 +491,52 @@
     }
   }
 
+  // Progress bar while a backup runs: bothy-backup reports its phase, the bytes written so far and the
+  // size of the last backup of the same kind (the best guess for this one).
+  function showProgress(value) {
+    const bar = $('bkBar');
+    const fill = $('bkBarFill');
+    const note = $('bkCreateState');
+    if (!bar || !fill || !note) return;
+    const gbText = bytes => (bytes / 1024 ** 3).toLocaleString(locale(), {maximumFractionDigits: 1});
+    const phase = value?.phase || 'preparing';
+    if (phase === 'done' || phase === 'failed') return;  // the action's own result says how it ended
+    let percent = null;
+    let text = say('Getting ready: listing the files…', 'Wird vorbereitet: Dateien werden erfasst …');
+    if (phase === 'archiving') {
+      const done = Number(value.bytes || 0);
+      const expected = Number(value.expected_bytes || 0);
+      if (expected > 0) {
+        percent = Math.min(97, Math.round(done / expected * 100));
+        text = say(`Saving: ${gbText(done)} of about ${gbText(expected)} GB`, `Wird gespeichert: ${gbText(done)} von etwa ${gbText(expected)} GB`);
+      } else {
+        text = say(`Saving: ${gbText(done)} GB so far`, `Wird gespeichert: bisher ${gbText(done)} GB`);
+      }
+    } else if (phase === 'checking') {
+      percent = 98;
+      text = say('Checking the backup…', 'Sicherung wird geprüft …');
+    }
+    bar.hidden = false;
+    bar.classList.toggle('is-unknown', percent === null);
+    fill.style.width = percent === null ? '' : `${percent}%`;
+    if (percent === null) bar.removeAttribute('aria-valuenow'); else bar.setAttribute('aria-valuenow', String(percent));
+    note.hidden = false;
+    note.dataset.state = 'busy';
+    note.textContent = text;
+  }
+
+  function followProgress() {
+    showProgress(null);
+    let stopped = false;
+    const tick = async () => {
+      if (stopped) return;
+      try { const value = await getJson('/backup-progress'); if (!stopped) showProgress(value); } catch (_) { /* keep the last state */ }
+      if (!stopped) timer = setTimeout(tick, 1000);
+    };
+    let timer = setTimeout(tick, 600);
+    return () => { stopped = true; clearTimeout(timer); if ($('bkBar')) $('bkBar').hidden = true; };
+  }
+
   async function createBackup() {
     const chosen = chosenPlace();
     if (!chosen) return toast(say('Choose where to save the backup first.', 'Wähle zuerst, wo die Sicherung gespeichert wird.'), 'failed');
@@ -502,10 +550,21 @@
         await run('setup', 'set-external-backup', {mountpoint: chosen.mountpoint}, {button, label: say('Preparing the USB drive…', 'USB-Laufwerk wird vorbereitet …'), progress});
         destination = 'external';
       }
-      await run('create', 'backup', {mode, destination}, {
-        button, label: say('Backing up…', 'Wird gesichert …'), progress,
-        done: say(`Backup saved on ${placeName(destination)} and checked.`, `Sicherung auf ${placeName(destination)} gespeichert und geprüft.`),
-      });
+      const stop = followProgress();
+      let result = null;
+      try {
+        result = await run('create', 'backup', {mode, destination}, {
+          button, label: say('Backing up…', 'Wird gesichert …'), progress,
+          done: say(`Backup saved on ${placeName(destination)} and checked.`, `Sicherung auf ${placeName(destination)} gespeichert und geprüft.`),
+        });
+      } finally {
+        stop();
+      }
+      const freed = (result?.details?.made_room || []).length;
+      if (freed && progress) {
+        progress.textContent += say(` To make room, ${freed} older backup${freed === 1 ? ' was' : 's were'} deleted.`,
+          ` Um Platz zu schaffen, ${freed === 1 ? 'wurde 1 ältere Sicherung' : `wurden ${freed} ältere Sicherungen`} gelöscht.`);
+      }
     } catch (_) { /* shown */ }
   }
 
@@ -637,6 +696,17 @@
     new MutationObserver(relabel).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     clearInterval(poll);
     poll = window.setInterval(() => { if (!document.hidden && paneActive() && !working) refresh(false).catch(() => {}); }, 15000);
+    // A USB stick plugged in or pulled out shows up within a few seconds: a cheap list of mounts every 3 s,
+    // and the full (slower) refresh only when it changes.
+    clearInterval(usbPoll);
+    usbPoll = window.setInterval(async () => {
+      if (document.hidden || !paneActive() || working) return;
+      try {
+        const now = JSON.stringify((await getJson('/usb-mounts')).mounts || []);
+        if (mounts !== null && now !== mounts) { painted = {}; refresh(false).catch(() => {}); }
+        mounts = now;
+      } catch (_) { /* locked or offline; the next tick tries again */ }
+    }, 3000);
   }
 
   async function boot() {

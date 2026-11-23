@@ -321,11 +321,11 @@
     if (!kiosk) return;
     if ($('kioskTarget') && kiosk.target_key) $('kioskTarget').value = kiosk.target_key;
     if ($('kioskZoom') && kiosk.zoom) $('kioskZoom').value = kiosk.zoom;
-    setText('kioskState', formatTarget(kiosk.target_key || kiosk.target));
-    setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${Math.round(Number(kiosk.zoom || 0) * 100)}%`);
+    const pending = Boolean(kiosk.restart_required);
+    setText('kioskState', pending ? 'restart' : '');  // settings-pills-v1.js shows it as "Restart needed"
+    setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${kiosk.zoom === 'auto' ? 'automatic zoom' : `${Math.round(Number(kiosk.zoom || 0) * 100)}%`}`);
     const active = kiosk.active || {};
     setText('kioskActive', active.running ? `${Math.round(Number(active.zoom || 0) * 100)}% · PID ${active.pid || '--'}` : 'not running');
-    const pending = Boolean(kiosk.restart_required);
     setText('kioskRestartState', pending ? 'restart required' : active.running ? 'configured = active' : 'saved for next login');
     $('kioskRestartState')?.classList.toggle('settings-result-scheduled', pending);
   }

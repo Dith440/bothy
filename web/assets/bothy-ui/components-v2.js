@@ -540,7 +540,7 @@ const SELECTORS={
     document.head.appendChild(node);
   };
   load('script', {src:'/assets/bothy-core/api-client-v1.js?v=17eb136fbd', defer:'defer', 'data-cd-api-client':'v1'});
-  load('script', {src:'/assets/bothy-core/maintainability-link-v1.js?v=2e3808bf18', defer:'defer', 'data-cd-maintainability-link':'v1'});
+  load('script', {src:'/assets/bothy-core/maintainability-link-v1.js?v=ff6977d897', defer:'defer', 'data-cd-maintainability-link':'v1'});
 })();
 
 /* BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0_START */

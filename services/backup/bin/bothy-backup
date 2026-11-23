@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any, Iterable
@@ -46,6 +47,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "user": bothy_conf.USER,
 }
 LIVE_SQLITE_SUFFIXES = tuple(f"{ext}{side}" for ext in (".db", ".sqlite", ".sqlite3") for side in ("-wal", "-shm"))
+PROGRESS_PATH = Path("/var/lib/bothy-backup-center/backup-progress.json")  # read by Settings for its progress bar
+ROOM_MARGIN = 64 * 1024 * 1024  # free space kept on top of the expected archive size
 LIVE_FOLDERS = {"chromium-profile"}  # the kiosk browser writes its whole profile while it runs
 
 
@@ -780,6 +783,95 @@ def prune(directory: Path, mode: str, keep: int) -> list[str]:
     return removed
 
 
+class Progress:
+    """How far a backup is (phase, bytes written, expected size), for the progress bar in Settings.
+    Rewritten every second while the archive grows; best effort, a backup never fails because of it."""
+
+    def __init__(self, archive: Path, expected: int) -> None:
+        self.archive = archive
+        self.expected = expected
+        self.phase = "preparing"
+        self.started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._tick, daemon=True)
+
+    def _tick(self) -> None:
+        while not self._stop.wait(1.0):
+            self.write()
+
+    def write(self, done: bool = False, error: str = "") -> None:
+        try:
+            written = self.archive.stat().st_size if self.archive.exists() else 0
+        except OSError:
+            written = 0
+        value = {
+            "version": 1, "pid": os.getpid(), "phase": "done" if done and not error else ("failed" if error else self.phase),
+            "archive": self.archive.name, "bytes": written, "expected_bytes": self.expected,
+            "started_utc": self.started, "updated": time.time(), "error": error[:300],
+        }
+        try:
+            PROGRESS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            atomic_json(PROGRESS_PATH, value, 0o644)
+        except OSError:
+            pass
+
+    def set(self, phase: str) -> None:
+        self.phase = phase
+        self.write()
+
+    def __enter__(self) -> "Progress":
+        self.write()
+        self._thread.start()
+        return self
+
+    def __exit__(self, kind, error, _trace) -> None:
+        self._stop.set()
+        self._thread.join(timeout=2)
+        self.write(done=True, error=str(error) if error else "")
+
+
+def archive_and_sidecars(archive: Path) -> list[Path]:
+    return [archive, *(Path(str(archive) + suffix) for suffix in (".sha256", ".verify.json", ".meta.json"))]
+
+
+def archives_in(directory: Path, mode: str | None = None) -> list[Path]:
+    """Backups in a folder, oldest first."""
+    try:
+        found = [path for path in directory.glob("bothy-backup-*.tar.gz")
+                 if (match := ARCHIVE_RE.match(path.name)) and (mode is None or match.group(1) == mode)]
+        return sorted(found, key=lambda item: item.stat().st_mtime)
+    except OSError:
+        return []
+
+
+def expected_size(mode: str, directories: list[Path]) -> int:
+    """The newest backup of the same kind is the best guess for the next one's size (0 = unknown)."""
+    for directory in directories:
+        newest = archives_in(directory, mode)
+        if newest:
+            try:
+                return newest[-1].stat().st_size
+            except OSError:
+                continue
+    return 0
+
+
+def make_room(directory: Path, needed: int) -> list[str]:
+    """Delete the oldest backups in this folder until `needed` bytes are free. The newest backup always stays,
+    so a drive is never left without one; if that isn't enough, the backup is still tried."""
+    removed: list[str] = []
+    archives = archives_in(directory)
+    while len(archives) > 1 and shutil.disk_usage(directory).free < needed:
+        oldest = archives.pop(0)
+        for path in archive_and_sidecars(oldest):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                continue
+        removed.append(oldest.name)
+    return removed
+
+
 def create_backup(config: dict[str, Any], mode: str, destination_key: str, assume_yes: bool, dry_run: bool) -> dict[str, Any]:
     require_root()
     if mode not in {"core", "state", "full"}:
@@ -830,47 +922,57 @@ def create_backup(config: dict[str, Any], mode: str, destination_key: str, assum
     hostname = re.sub(r"[^A-Za-z0-9_.-]+", "-", socket.gethostname()) or "pi"
     output = Path(destination["path"])
     archive = output / f"bothy-backup-{hostname}-{stamp}-{mode}.tar.gz"
-    metadata_cache: dict[str, Any] = {}
-    with tempfile.TemporaryDirectory(prefix="bothy-backup-") as temporary:
-        stage = Path(temporary)
-        system_metadata(stage, mode, destination, included, missing)
-        try:
-            metadata_cache = {
-                "version": 1,
-                "overview": json.loads((stage / "meta/overview.json").read_text(encoding="utf-8")),
-                "inventory": json.loads((stage / "meta/inventory-summary.json").read_text(encoding="utf-8")),
-            }
-        except (OSError, ValueError, TypeError):
-            metadata_cache = {}
-        rc, out, err = run(tar_command(archive, included, stage), 24 * 3600)
-        if rc != 0 or not archive.is_file():
+    others = [Path(str(config.get(key) or "")) for key in ("primary_destination", "external_destination")]
+    expected = expected_size(mode, [output, *(path for path in others if str(path) not in ("", ".") and path != output)])
+    made_room = make_room(output, int(expected * 1.1) + ROOM_MARGIN) if expected else []
+    with Progress(archive, expected) as progress:
+        metadata_cache: dict[str, Any] = {}
+        with tempfile.TemporaryDirectory(prefix="bothy-backup-") as temporary:
+            stage = Path(temporary)
+            system_metadata(stage, mode, destination, included, missing)
             try:
-                archive.unlink()
-            except FileNotFoundError:
-                pass
-            raise BackupError(f"tar failed ({rc}): {err or out}")
-    os.chmod(archive, 0o600)
-    digest = file_sha256(archive)
-    checksum = Path(str(archive) + ".sha256")
-    checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
-    grant_settings_group(checksum, 0o640)
-    verification = verify_archive(archive)
-    verify_sidecar = Path(str(archive) + ".verify.json")
-    atomic_json(verify_sidecar, verification)
-    grant_settings_group(verify_sidecar, 0o640)
-    if not verification["ok"]:
-        raise BackupError(f"Backup was created but verification failed: {verification['errors']}")
-    metadata_sidecar = Path(str(archive) + ".meta.json")
-    if metadata_cache:
-        metadata_cache["archive"] = {
-            "name": archive.name,
-            "size_bytes": archive.stat().st_size,
-            "sha256": digest,
-        }
-        atomic_json(metadata_sidecar, metadata_cache)
-        grant_settings_group(metadata_sidecar, 0o640)
-    keep = int(config.get("retention", {}).get(mode, DEFAULT_CONFIG["retention"][mode]))
-    removed = prune(output, mode, keep)
+                metadata_cache = {
+                    "version": 1,
+                    "overview": json.loads((stage / "meta/overview.json").read_text(encoding="utf-8")),
+                    "inventory": json.loads((stage / "meta/inventory-summary.json").read_text(encoding="utf-8")),
+                }
+            except (OSError, ValueError, TypeError):
+                metadata_cache = {}
+            progress.set("archiving")
+            rc, out, err = run(tar_command(archive, included, stage), 24 * 3600)
+            if rc != 0 or not archive.is_file():
+                try:
+                    archive.unlink()
+                except FileNotFoundError:
+                    pass
+                free = shutil.disk_usage(output).free
+                if "No space left" in (err or out) or free < ROOM_MARGIN:
+                    raise BackupError(f"Not enough space on the backup drive: {free / 1024**3:.1f} GB free, "
+                                      f"about {max(expected, 1) / 1024**3:.1f} GB needed. Use a bigger drive or delete old backups.")
+                raise BackupError(f"tar failed ({rc}): {err or out}")
+        progress.set("checking")
+        os.chmod(archive, 0o600)
+        digest = file_sha256(archive)
+        checksum = Path(str(archive) + ".sha256")
+        checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+        grant_settings_group(checksum, 0o640)
+        verification = verify_archive(archive)
+        verify_sidecar = Path(str(archive) + ".verify.json")
+        atomic_json(verify_sidecar, verification)
+        grant_settings_group(verify_sidecar, 0o640)
+        if not verification["ok"]:
+            raise BackupError(f"Backup was created but verification failed: {verification['errors']}")
+        metadata_sidecar = Path(str(archive) + ".meta.json")
+        if metadata_cache:
+            metadata_cache["archive"] = {
+                "name": archive.name,
+                "size_bytes": archive.stat().st_size,
+                "sha256": digest,
+            }
+            atomic_json(metadata_sidecar, metadata_cache)
+            grant_settings_group(metadata_sidecar, 0o640)
+        keep = int(config.get("retention", {}).get(mode, DEFAULT_CONFIG["retention"][mode]))
+        removed = prune(output, mode, keep)
     return {
         "ok": True,
         "mode": mode,
@@ -884,7 +986,9 @@ def create_backup(config: dict[str, Any], mode: str, destination_key: str, assum
         "verified": True,
         "missing_paths": missing,
         "pruned": removed,
-        "message": f"{mode.title()} backup created and verified: {archive.name}",
+        "made_room": made_room,
+        "message": f"{mode.title()} backup created and verified: {archive.name}"
+                   + (f" Deleted {len(made_room)} older backup(s) to make room." if made_room else ""),
     }
 
 

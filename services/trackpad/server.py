@@ -18,8 +18,11 @@ from typing import Any
 DEFAULTS = {
     "pointer_speed": 0.0,
     "scroll_factor": 1.0,
-    "natural_scroll": False,
+    "natural_scroll": True,
 }
+# Written once when rc.xml has no trackpad entry yet (a fresh install keeps the system's own rc.xml):
+# the values kiosk/config/rc.xml ships for the deck.
+FIRST_PROFILE = {"pointer_speed": 0.0, "scroll_factor": 0.25, "natural_scroll": True}
 DEVICE_NAME = "iqs550"
 
 
@@ -356,6 +359,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
 
 
+def ensure_profile(config_path: Path, state_path: Path) -> None:
+    """Give the trackpad Bothy's settings (natural scrolling on) if rc.xml has none; never change a saved one."""
+    try:
+        _settings, present = read_settings(config_path)
+        if present:
+            return
+        update_settings(config_path, state_path, FIRST_PROFILE)
+        print(f"Added the trackpad settings to {config_path}; labwc reloaded: {reload_labwc()}", flush=True)
+    except (OSError, ValueError, ET.ParseError) as exc:
+        print(f"Could not add the trackpad settings to {config_path}: {exc}", flush=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=Path, default=Path.home() / ".config/labwc/rc.xml")
@@ -374,6 +389,7 @@ def main() -> int:
         settings, present = read_settings(args.config)
         print(json.dumps({"ok": True, "settings": settings, "profile_present": present, "device": device_status()}, indent=2))
         return 0
+    ensure_profile(args.config, args.state)
     server = Server((args.bind, args.port), Handler, args.config, args.state)
     print(f"Bothy trackpad settings listening on http://{args.bind}:{args.port}", flush=True)
     try:

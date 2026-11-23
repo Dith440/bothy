@@ -66,7 +66,7 @@ HOTSPOT_SSID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$")
 HOTSPOT_PASSWORD_PATTERN = re.compile(r"^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{}:,.?]{8,63}$")
 HOTSPOT_BANDS = {"bg": "2.4 GHz", "a": "5 GHz"}
 
-KIOSK_ZOOMS = {"1.00", "0.90", "0.85", "0.80", "0.75"}
+KIOSK_ZOOMS = {"auto", "1.00", "0.90", "0.85", "0.80", "0.75"}  # auto: fit the pages to the screen
 KIOSK_TARGETS: dict[str, str] = {
     "home": "http://127.0.0.1/",
     "ask": "http://127.0.0.1/ask/",
@@ -1512,11 +1512,11 @@ def read_kiosk_config() -> dict[str, str]:
     except Exception:
         value = {}
     target = str(value.get("target", "home")) if isinstance(value, dict) else "home"
-    zoom = str(value.get("zoom", "0.80")) if isinstance(value, dict) else "0.80"
+    zoom = str(value.get("zoom", "auto")) if isinstance(value, dict) else "auto"
     if target not in KIOSK_TARGETS:
         target = "home"
     if zoom not in KIOSK_ZOOMS:
-        zoom = "0.80"
+        zoom = "auto"
     return {"target": target, "zoom": zoom, "url": KIOSK_TARGETS[target]}
 
 
@@ -1580,14 +1580,14 @@ def configure_kiosk(target: str, zoom: str, restart: bool) -> dict[str, Any]:
             ], 20, "schedule kiosk restart")
             scheduled = True
             detail = "Chromium will restart in about two seconds; the display may briefly go blank."
-    percent = round(float(zoom) * 100)
+    size = "automatic zoom" if zoom == "auto" else f"{round(float(zoom) * 100)}%"
     return {
         "ok": True,
         "target": target,
         "zoom": zoom,
         "url": config["url"],
         "restart_scheduled": scheduled,
-        "message": f"Kiosk saved as {target} at {percent}%. {detail}",
+        "message": f"Kiosk saved as {target} at {size}. {detail}",
     }
 
 
@@ -1944,6 +1944,9 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
         return set_brightness(percent)
     if command == "screen":
         return screen_power(str(args.get("state", "")))
+    if command == "kiosk-config":
+        # The Settings API can't read the desktop user's home folder (0700 on Debian 13); it asks here.
+        return {"ok": True, **read_kiosk_config()}
     if command == "kiosk":
         return configure_kiosk(str(args.get("target", "")), str(args.get("zoom", "")), bool(args.get("restart")))
     if command == "refresh-kiwix":

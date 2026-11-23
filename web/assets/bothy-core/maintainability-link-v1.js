@@ -12,7 +12,6 @@
     card.innerHTML = `
       <div class="settings-head">
         <div><p class="cf-kicker">Platform</p><h2>Releases + quality</h2></div>
-        <span class="settings-pill">maintainability</span>
       </div>
       <p class="settings-muted">Installed releases, route registry, header and design contracts, browser checks, staging, atomic activation and rollback tools.</p>
       <div class="button-grid two"><a class="cf-btn" href="/system/">Open Platform</a></div>`;

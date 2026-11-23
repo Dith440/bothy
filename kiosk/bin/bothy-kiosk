@@ -73,8 +73,28 @@ while true; do
     bothy_wait_for_external_kiosk
     continue
   fi
-  # Worked out on each start, so a screen plugged in later is measured too.
-  SCALE="$(python3 /usr/local/lib/bothy/bothy_hardware.py scale 2>/dev/null)" || SCALE=1
+  # Settings → Display saves a start page and a zoom (config.json); "auto" or no choice fits the pages
+  # to the screen. Worked out on each start, so a screen plugged in later is measured too.
+  CHOICE="$(python3 - "$BOTHY_HOME/.config/bothy-kiosk/config.json" 2>/dev/null <<'PY'
+import json, sys
+try:
+    value = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    value = {}
+url = str(value.get("url") or "")
+zoom = str(value.get("zoom") or "auto")
+try:
+    zoom = zoom if 0.25 <= float(zoom) <= 4 else "auto"
+except ValueError:
+    zoom = "auto"
+print(zoom, url if url.startswith("http://127.0.0.1/") and " " not in url else "-")
+PY
+)" || CHOICE="auto -"
+  SCALE="${CHOICE%% *}"
+  START="${CHOICE#* }"; [ "$START" = "-" ] || [ "$START" = "$CHOICE" ] && START=""
+  if [ "$SCALE" = "auto" ]; then
+    SCALE="$(python3 /usr/local/lib/bothy/bothy_hardware.py scale 2>/dev/null)" || SCALE=1
+  fi
   case "$SCALE" in ''|*[!0-9.]*) SCALE=1 ;; esac
   "$BROWSER" \
     --kiosk \
@@ -87,6 +107,6 @@ while true; do
     --ozone-platform=wayland \
     --user-data-dir="$PROFILE" \
     --force-device-scale-factor="$SCALE" \
-    "$URL" >> "$LOG" 2>&1
+    "${START:-$URL}" >> "$LOG" 2>&1
   sleep 2
 done
