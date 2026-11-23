@@ -48,7 +48,7 @@ LOG_FILE = "/var/log/bothy-install.log"
 # install keeps it: updates run with --no-kiosk and must not send the device back to a login screen.
 KIOSK_LIGHTDM = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf"
 KIOSK_LIGHTDM_TARGET = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
-SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+SPINNER = "|/-\\"  # plain ASCII: see services/common/bothy_cli.py
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 BAR_WIDTH = 30
 # Nobody answers dpkg's "keep your changed config file?" question in a quiet run: keep the changed file, the
@@ -87,11 +87,6 @@ class Installer:
         self.started = time.monotonic()
         self.log = None
         self.pretty = not args.plain and bothy_cli.color_enabled() and shutil.get_terminal_size().columns >= 52
-        if self.pretty:
-            try:
-                ("─━◆✓✗•" + SPINNER).encode(sys.stdout.encoding or "ascii")
-            except UnicodeEncodeError:
-                self.pretty = False
 
     # Paths and commands --------------------------------------------------------------------------------
 
@@ -154,7 +149,7 @@ class Installer:
             sys.stdout.flush()
         reader.join(5)  # a service started by the command may keep the pipe open; don't wait for it
         if proc.returncode and check:
-            print(f"  {self.style('✗', bothy_cli.DANGER)}  {' '.join(cmd)} stopped (exit {proc.returncode}). Its last lines:")
+            print(f"  {self.style('x', bothy_cli.DANGER)}  {' '.join(cmd)} stopped (exit {proc.returncode}). Its last lines:")
             for line in tail:
                 print(self.style(f"     {line}", "2"))
             print(f"     Everything it printed is in {self.style(LOG_FILE, '1')}")
@@ -165,8 +160,8 @@ class Installer:
         width = shutil.get_terminal_size().columns
         clock = f"{int(seconds) // 60}:{int(seconds) % 60:02}"
         room = max(width - len(clock) - 9, 10)
-        text = text if len(text) <= room else text[:room - 1] + "…"
-        sys.stdout.write(f"\r\033[2K  {self.style(spin, bothy_cli.TEAL)}  {self.style(clock, '2')}  {self.style(text, '2')}")
+        text = text if len(text) <= room else text[:room - 3] + "..."
+        sys.stdout.write(f"\r\033[2K  {self.style(spin, bothy_cli.BLUE)}  {self.style(clock, '2')}  {self.style(text, '2')}")
         sys.stdout.flush()
 
     def style(self, text, code):
@@ -184,9 +179,9 @@ class Installer:
         label = f"[{number:02}/{total:02}]"
         if self.pretty:
             done = round(BAR_WIDTH * (number - 1) / max(total - 1, 1))
-            progress = (self.style("━" * done, bothy_cli.TEAL)
-                        + self.style("◆", bothy_cli.AMBER)
-                        + self.style("─" * (BAR_WIDTH - done), "2"))
+            progress = (self.style("=" * done, bothy_cli.BLUE)
+                        + self.style(">", bothy_cli.WHITE)
+                        + self.style("-" * (BAR_WIDTH - done), bothy_cli.DIM))
             print(f"\n  {progress}  {self.style(f'{number}/{total}', '2')}", flush=True)
             print(f"  {self.style(title, '1')}", flush=True)
         else:
@@ -217,9 +212,9 @@ class Installer:
                 print("  Open the device menu with bothy menu.")
             return
         took = int(time.monotonic() - self.started)
-        detail = f"{(self.edition or 'light').title()} edition  ·  {took // 60}m {took % 60:02}s"
-        print("\n  " + self.style("━" * (BAR_WIDTH + 1), bothy_cli.TEAL) + "  " + self.style("done", "2"))
-        print(f"\n  {self.style('✓', '1;' + bothy_cli.TEAL)}  {self.style(message, '1')}   {self.style(detail, '2')}\n")
+        detail = f"{(self.edition or 'light').title()} edition  /  {took // 60}m {took % 60:02}s"
+        print("\n  " + self.style("=" * (BAR_WIDTH + 1), bothy_cli.BLUE) + "  " + self.style("done", "2"))
+        print(f"\n  {self.style('OK', '1;' + bothy_cli.BLUE)}  {self.style(message, '1')}   {self.style(detail, '2')}\n")
         pin = [n for n in self.notes if n.startswith("Settings PIN:")]
         rows = []
         if pin and "chose" not in pin[0]:
@@ -232,14 +227,14 @@ class Installer:
             if self.log is not None:
                 rows.append(("Log", LOG_FILE))
         for label, value in rows:
-            print(f"  {self.style(label.ljust(6), bothy_cli.TEAL)}{value}")
+            print(f"  {self.style(label.ljust(6), bothy_cli.BLUE)}{value}")
         others = [n for n in self.notes if n not in pin]
         if others:
             print(f"\n  {self.style('Notes', '1')}")
             width = max(min(shutil.get_terminal_size().columns, 100) - 6, 40)
             for note in others:
                 lines = textwrap.wrap(note, width) or [""]
-                print(f"  {self.style('•', bothy_cli.AMBER)}  {lines[0]}")
+                print(f"  {self.style('-', bothy_cli.AMBER)}  {lines[0]}")
                 for line in lines[1:]:
                     print(f"     {line}")
         print()
@@ -376,12 +371,12 @@ class Installer:
         profiles = bothy_profiles.available(REPO)
         names = [name for name, _ in profiles]
         width = max([len(n) for n in names] + [4])
-        num = lambda n: self.style(n, "1;" + bothy_cli.TEAL)  # noqa: E731
+        num = lambda n: self.style(n, "1;" + bothy_cli.BLUE)  # noqa: E731
         for number, (name, about) in enumerate(profiles, 1):
-            about = about if len(about) <= 72 else about[:71] + "…"
+            about = about if len(about) <= 72 else about[:69] + "..."
             print(f"  {num(str(number))}  {self.style(name.ljust(width), '1')}  {about}")
         print(f"  {num('0')}  {self.style('none'.ljust(width), '1')}  another device; choose later with sudo bothy profile NAME")
-        tick = self.style("✓", bothy_cli.TEAL) + "  " if self.pretty else ""
+        tick = self.style("OK", bothy_cli.BLUE) + "  " if self.pretty else ""
         while True:
             answer = input(f"\n  Device {self.style('[0]', '2')} > ").strip().lower() or "0"
             if answer in ("0", "none"):
@@ -402,7 +397,7 @@ class Installer:
         self.edition = self.args.edition
         if not self.edition and not self.test and sys.stdin.isatty():
             default = "2" if previous == "full" else "1"
-            num = lambda n: self.style(n, "1;" + bothy_cli.TEAL)  # noqa: E731
+            num = lambda n: self.style(n, "1;" + bothy_cli.BLUE)  # noqa: E731
             print(f"  {num('1')}  {self.style('Light', '1')}   the Bothy apps; add emulators and languages later if you want")
             print(f"  {num('2')}  {self.style('Full', '1')}    also the game emulators (RetroArch) and all 20 Translate")
             print(self.style("             language directions, downloaded at the end (needs internet, about 2 GB)", "2"))
@@ -412,7 +407,7 @@ class Installer:
                 if not self.edition:
                     print("  Choose 1 or 2.")
         self.edition = self.edition or previous or "light"
-        print(f"  {self.style('✓', bothy_cli.TEAL) + '  ' if self.pretty else ''}{self.edition.title()} edition")
+        print(f"  {self.style('OK', bothy_cli.BLUE) + '  ' if self.pretty else ''}{self.edition.title()} edition")
 
     def choose_pin(self):
         """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
@@ -637,7 +632,7 @@ class Installer:
             parts = [f"{linked} new" if linked and unchanged else "", f"{unchanged} unchanged" if unchanged else "",
                      f"settings: {copied} created" if copied else "", f"{kept} kept" if kept else "",
                      f"{displaced} moved aside" if displaced else "", f"{removed} old removed" if removed else ""]
-            details = "  ·  ".join(p for p in parts if p)
+            details = "  /  ".join(p for p in parts if p)
             print(f"  {len(placed)} files" + (": " + self.style(details, "2") if details else ""))
             if displaced:
                 print(self.style("  (files that were in the way are kept in /var/lib/bothy/displaced)", "2"))
@@ -964,7 +959,7 @@ class Installer:
                 action()
             except (OSError, subprocess.CalledProcessError) as exc:
                 if self.pretty:
-                    print(f"\n  {self.style('✗', '1;' + bothy_cli.DANGER)}  "
+                    print(f"\n  {self.style('x', '1;' + bothy_cli.DANGER)}  "
                           f"{self.style(f'Installation stopped at {title}.', '1')}")
                     print(f"     {exc}")
                     print("     Nothing is lost: fix the cause and run the installer again.")

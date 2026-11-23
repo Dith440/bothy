@@ -141,7 +141,7 @@ def download(url, dest, size=None, sha256=None):
         raise Problem(f"The download stopped at {gb(os.path.getsize(part))} of {gb(size)}. "
                       "Run the same command again to resume it.")
     if sha256:
-        print("  checking the file…", flush=True)
+        print("  checking the file...", flush=True)
         if sha256_of(part) != sha256.lower():
             os.remove(part)
             raise Problem("The downloaded file doesn't match the publisher's checksum, so it was deleted. "
@@ -191,7 +191,7 @@ def knowledge_install(entries):
     done = 0
     for entry in entries:
         check_space(packs, entry["size"] * 3)
-        print(f"{entry['id']} {entry['version']} ({gb(entry['size'])})…", flush=True)
+        print(f"{entry['id']} {entry['version']} ({gb(entry['size'])})...", flush=True)
         try:
             result = files.install_entry(url, entry, packs, stage, keep_root=kept)
         except (OSError, urllib.error.URLError, files.PackError) as exc:
@@ -312,7 +312,7 @@ def catalog(**query):
 def cmd_zim_search(args):
     entries = catalog(q=" ".join(args.text), lang=args.lang, count=args.count)
     if not entries:
-        print("Nothing found. Try fewer words, or another language with --lang eng|deu|fra|spa…")
+        print("Nothing found. Try fewer words, or another language with --lang eng|deu|fra|spa...")
         return 1
     print(f"{'NAME':<34} {'FLAVOUR':<8} {'SIZE':>9}  LANG  TITLE")
     for e in entries:
@@ -357,7 +357,7 @@ def cmd_zim_add(args):
 
 def cmd_refresh(args):
     need_root("Refreshing the Library")
-    print("Updating the Library catalogue…", flush=True)
+    print("Updating the Library catalogue...", flush=True)
     r = subprocess.run(["/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--json"],
                        capture_output=True, text=True)
     try:
@@ -381,7 +381,7 @@ def pmtiles_cli(destination=None):
     elif os.path.isfile(destination) and os.access(destination, os.X_OK):
         return str(destination)
     version, (url, sha) = pinned(PMTILES, "The pmtiles tool")
-    print(f"Installing the pmtiles tool {version}…", flush=True)
+    print(f"Installing the pmtiles tool {version}...", flush=True)
     destination = destination or "/usr/local/bin/pmtiles"
     with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as tmp:
         archive = download(url, os.path.join(tmp, "pmtiles.tar.gz"), sha256=sha)
@@ -455,7 +455,7 @@ def ollama_install():
     version, (url, sha) = pinned(OLLAMA, "Ollama")
     if not shutil.which("zstd"):
         raise Problem("Unpacking Ollama needs zstd: sudo apt-get install zstd")
-    print(f"Installing Ollama {version} (a large download, about 1.5 GB)…", flush=True)
+    print(f"Installing Ollama {version} (a large download, about 1.5 GB)...", flush=True)
     check_space("/usr/local", 4e9)
     with tempfile.TemporaryDirectory(dir="/var/tmp") as tmp:
         archive = download(url, os.path.join(tmp, "ollama.tar.zst"), sha256=sha)
@@ -476,7 +476,7 @@ def cmd_ai(args):
         raise Problem(f"Ask AI uses one of: {', '.join(ASK_MODELS)}")
     need_root("Setting up Ask AI")
     ollama_install()
-    print(f"Downloading the model {args.model}…", flush=True)
+    print(f"Downloading the model {args.model}...", flush=True)
     if subprocess.run(["ollama", "pull", args.model]).returncode:
         raise Problem("The model download failed. Run the same command again to resume it.")
     subprocess.run(["systemctl", "try-restart", "bothy-ask.service"], check=False)

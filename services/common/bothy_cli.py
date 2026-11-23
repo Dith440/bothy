@@ -1,4 +1,7 @@
-"""Terminal branding shared by the installer and device menu."""
+"""Terminal branding shared by the installer and device menu.
+
+Plain ASCII only: a Windows console (PuTTY/plink, PowerShell) decodes the Pi's UTF-8 with an old code page,
+which turns box drawing and Braille spinners into mojibake and makes live lines wrap."""
 
 from itertools import zip_longest
 import os
@@ -7,7 +10,10 @@ import sys
 
 DANGER = "38;2;255;157;157"
 AMBER = "38;2;247;196;114"
-TEAL = "38;2;98;222;205"
+BLUE = "38;2;120;153;220"   # the dashboard's accent (Cabin --ui-accent #7899DC)
+WHITE = "38;2;232;231;226"  # the dashboard's text colour
+DIM = "2"
+TEAL = BLUE  # older name for the accent
 
 # The roof, open book and ribbon from the Bothy dashboard mark.
 LOGO = (
@@ -39,14 +45,14 @@ def banner(title, detail, *, plain=False):
         return
 
     color = color_enabled()
-    labels = ("", "", style("B O T H Y", "1;" + TEAL, color), style(title.upper(), "1", color),
-              "Raspberry Pi field computer", "", detail)
+    labels = ("", "", "", style("B O T H Y", "1;" + WHITE, color), style(title, WHITE, color),
+              style(detail, DIM, color))
     width = max(map(len, LOGO))
-    rule = style("  " + "-" * 46, TEAL, color)
+    rule = style("  " + "-" * 46, DIM, color)
     print("\n" + rule)
     for art, label in zip_longest(LOGO, labels, fillvalue=""):
         if label:
-            print(f"  {style(art.ljust(width), AMBER, color)}    {label}")
+            print(f"  {style(art.ljust(width), BLUE, color)}    {label}")
         else:
-            print(f"  {style(art, AMBER, color)}")
+            print(f"  {style(art, BLUE, color)}")
     print(rule)

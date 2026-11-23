@@ -87,7 +87,7 @@ def cmd_version(_):
 
 
 def cmd_status(_):
-    print(f"Bothy {version() or '(not installed)'}  ·  content {bothy_conf.CONTENT}  ·  user {bothy_conf.USER}")
+    print(f"Bothy {version() or '(not installed)'}  /  content {bothy_conf.CONTENT}  /  user {bothy_conf.USER}")
     for name, _ in units():
         active, enabled, condition = unit_state(name)
         skipped = condition == "no" and active not in ("active", "activating")
@@ -115,7 +115,7 @@ def cmd_hw(_):
     for path in bothy_hardware.battery_folders():
         print(f"  found   Linux battery {os.path.basename(path)}")
     for bus in bothy_hardware.i2c_buses():
-        print(f"  found   I²C bus {bus}")
+        print(f"  found   I2C bus {bus}")
 
     print(f"\nScreen    BOTHY_DISPLAY_SCALE={bothy_conf.get('BOTHY_DISPLAY_SCALE', 'auto')}")
     screens = bothy_hardware.displays()
@@ -267,11 +267,11 @@ class Doctor:
                         "nginx configuration " + ("valid" if nginx.returncode == 0 else "invalid: " + nginx.stderr.strip()[-200:]))
         self.section("Hardware")
         if os.path.exists("/dev/i2c-1"):
-            self.report(OK, "I²C bus present")
+            self.report(OK, "I2C bus present")
         elif bothy_hardware.power_setting() in ("linux-battery", "none") or bothy_hardware.battery_folders():
-            self.report(OK, "I²C bus off; not needed for this battery setup")
+            self.report(OK, "I2C bus off; not needed for this battery setup")
         else:
-            self.report(WARN, "I²C bus off; a UPS board needs it (sudo raspi-config nonint do_i2c 0)")
+            self.report(WARN, "I2C bus off; a UPS board needs it (sudo raspi-config nonint do_i2c 0)")
         radios = [d for d in os.listdir("/dev") if d.startswith(("ttyACM", "ttyUSB"))]
         mesh = bothy_hardware.mesh_setting()
         if "mesh" not in apps_off:
@@ -592,16 +592,19 @@ def cmd_content(args):
 
 def menu_choice(title, labels, exit_label):
     color = bothy_cli.color_enabled()
-    print(f"\n  {bothy_cli.style(title, '1', color)}")
+    paint = lambda text, code: bothy_cli.style(text, code, color)  # noqa: E731
+    print(f"\n  {paint(title, '1;' + bothy_cli.WHITE)}")
+    print(f"  {paint('-' * len(title), bothy_cli.DIM)}")
     choices = {}
     for index, label in enumerate(labels):
         number = str(index + 1)
         choices[number] = index
-        row = f"{number.rjust(2)}  {label}"
-        print("  " + bothy_cli.style(row, bothy_cli.DANGER if label == "Uninstall Bothy" else "36", color))
-    print(f"  {bothy_cli.style(' 0', '36', color)}  {exit_label}")
+        danger = label == "Uninstall Bothy"
+        print(f"  {paint(number.rjust(2), '1;' + (bothy_cli.DANGER if danger else bothy_cli.BLUE))}  "
+              f"{paint(label, bothy_cli.DANGER if danger else bothy_cli.WHITE)}")
+    print(f"\n  {paint(' 0', bothy_cli.DIM)}  {paint(exit_label, bothy_cli.DIM)}")
     while True:
-        choice = input("\n  Select a number > ").strip()
+        choice = input(f"\n  {paint(f'Choose 0-{len(labels)}', bothy_cli.DIM)} {paint('>', bothy_cli.BLUE)} ").strip()
         if choice == "0":
             return None
         if choice in choices:
