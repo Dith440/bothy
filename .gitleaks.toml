@@ -3,8 +3,8 @@
 useDefault = true
 
 [allowlist]
-description = "Names of browser storage entries and cookies (STORAGE_KEY = 'bothy.appearance.v1'), not secrets"
+description = "Names of browser storage entries and cookies (STORAGE_KEY = 'bothy.appearance.v1', and Cabin's OLD_KEY for the same entry), not secrets"
 regexTarget = "line"
 regexes = [
-  '''\b[A-Z_]*(STORAGE|COOKIE)_KEY\s*=\s*['"]bothy[._][A-Za-z0-9._-]+['"]''',
+  '''\b[A-Z_]*(STORAGE|COOKIE|OLD)_KEY\s*=\s*['"]bothy[._][A-Za-z0-9._-]+['"]''',
 ]
