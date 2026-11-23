@@ -7,11 +7,12 @@ import pathlib
 import re
 import json
 import sys
+import time
 from urllib.parse import quote_plus
-from browser_common import normalize_target, logical_zoom, validate_display_scale, validate_appearance, DEFAULT_PALETTE
+from browser_common import normalize_target, logical_zoom, validate_display_scale, validate_appearance, validate_saved, DEFAULT_PALETTE
 
-from PyQt6.QtCore import QTimer, QUrl, Qt, pyqtSignal, QSize, QRectF
-from PyQt6.QtGui import QColor, QCloseEvent, QKeySequence, QShortcut, QIcon, QPixmap, QPainter, QPen, QPainterPath
+from PyQt6.QtCore import QTimer, QUrl, Qt, pyqtSignal, QSize, QRectF, QObject
+from PyQt6.QtGui import QColor, QCloseEvent, QKeySequence, QShortcut, QIcon, QPixmap, QPainter, QPen, QPainterPath, QAction
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWebEngineCore import QWebEngineDownloadRequest, QWebEnginePage, QWebEngineProfile, QWebEngineSettings, QWebEngineScript
 from PyQt6.QtWebEngineWidgets import QWebEngineView
@@ -21,7 +22,9 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QMessageBox,
-    QTabWidget,
+    QProgressBar,
+    QStackedWidget,
+    QTabBar,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -35,8 +38,33 @@ DOWNLOAD_DIR = pathlib.Path.home()/'Downloads'
 BOTHY_ORIGIN = os.environ.get('BOTHY_WEB_ORIGIN', 'http://127.0.0.1').rstrip('/')
 HEADER_URL = QUrl(BOTHY_ORIGIN + "/webbrowser/header.html?v=cabin-20261110")
 DEFAULT_HEADER_HEIGHT = 64
-HOME_URL = QUrl("https://duckduckgo.com/")
+# Home and every new tab: Bothy's own Browser start page (search, saved websites, offline apps).
+HOME_URL = QUrl(BOTHY_ORIGIN + "/webbrowser/?in=window")
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
+MAX_TABS = 6
+# Where the kiosk goes when a Bothy page is chosen in the window (the launcher hands it to the kiosk's Browser page).
+RETURN_FILE = CACHE_DIR / 'return.json'
+
+
+def bothy_page(url: QUrl) -> str | None:
+    """The path of a Bothy page other than the Browser, or None. Those belong in the kiosk, not in a browser tab."""
+    if url.scheme() not in ('http', 'https') or url.host() not in LOCAL_HOSTS:
+        return None
+    path = url.path() or '/'
+    if path.startswith('/webbrowser'):
+        return None
+    return path + ('?' + url.query() if url.query() else '') + ('#' + url.fragment() if url.fragment() else '')
+
+WORDS = {
+    'en': dict(back='Back', forward='Forward', reload='Reload', stop='Stop loading', home='Start page', new_tab='New tab',
+               close='Close the browser', close_tab='Close tab', address='Search or enter a website address',
+               tabs_full='Six tabs are open. Close a tab before opening another.', tabs='Tabs', start='Start page',
+               failed='The Bothy header could not load. Reload the Bothy page and try again.'),
+    'de': dict(back='Zurück', forward='Vorwärts', reload='Neu laden', stop='Laden stoppen', home='Startseite', new_tab='Neuer Tab',
+               close='Browser schließen', close_tab='Tab schließen', address='Suchen oder Webadresse eingeben',
+               tabs_full='Sechs Tabs sind offen. Schließe einen Tab, bevor du einen neuen öffnest.', tabs='Tabs', start='Startseite',
+               failed='Die Bothy-Kopfzeile konnte nicht laden. Lade die Bothy-Seite neu und versuche es noch einmal.'),
+}
 
 
 def display_scale():
@@ -53,6 +81,13 @@ DISPLAY_SCALE=display_scale()
 def launch_appearance():
     try:
         return validate_appearance(json.loads(os.environ.get('BOTHY_BROWSER_APPEARANCE', 'null')))
+    except (ValueError, TypeError):
+        return None
+
+
+def launch_saved():
+    try:
+        return validate_saved(json.loads(os.environ.get('BOTHY_BROWSER_SAVED', 'null')))
     except (ValueError, TypeError):
         return None
 
@@ -95,6 +130,15 @@ def appearance_script(appearance):
       else apply();
     })()""".replace('ORIGIN', json.dumps(BOTHY_ORIGIN)).replace('APPEARANCE', json.dumps(appearance))
 
+
+def saved_script(saved):
+    """The first time the window opens, the start page takes over the websites saved on the kiosk's Browser page."""
+    return """(() => {
+      if (location.origin !== ORIGIN) return;
+      try { if (localStorage.getItem('bothy.browser.bookmarks.v4') === null) localStorage.setItem('bothy.browser.bookmarks.v4', JSON.stringify(SAVED)); } catch (_) {}
+    })()""".replace('ORIGIN', json.dumps(BOTHY_ORIGIN)).replace('SAVED', json.dumps(saved))
+
+
 LOCAL_HIDE_JS = r"""
 (() => {
   if (location.origin !== ORIGIN) return;
@@ -130,8 +174,142 @@ def normalize_url(text: str) -> QUrl:
         return QUrl('https://duckduckgo.com/?q='+quote_plus(text))
 
 
+def is_start_page(url: QUrl) -> bool:
+    return url.host() in LOCAL_HOSTS and url.path().rstrip('/') == '/webbrowser'
+
+
+def mix(a: str, b: str, amount: float) -> str:
+    """a blended towards b by amount (0..1), as #rrggbb."""
+    ca, cb = QColor(a), QColor(b)
+    channel = lambda x, y: round(x + (y - x) * amount)
+    return '#%02x%02x%02x' % (channel(ca.red(), cb.red()), channel(ca.green(), cb.green()), channel(ca.blue(), cb.blue()))
+
+
+# Line icons on a 24-unit grid (1.8 stroke, round caps), the same family as Bothy's own icons.
+ICONS = {
+    'back': [[(15, 5), (8, 12), (15, 19)]],
+    'forward': [[(9, 5), (16, 12), (9, 19)]],
+    'reload': [[(20, 4), (20, 9), (15, 9)]],
+    'stop': [[(6, 6), (18, 18)], [(18, 6), (6, 18)]],
+    'home': [[(4, 11), (12, 4), (20, 11)], [(6.5, 9.5), (6.5, 20), (17.5, 20), (17.5, 9.5)], [(10, 20), (10, 14.5), (14, 14.5), (14, 20)]],
+    'plus': [[(12, 5), (12, 19)], [(5, 12), (19, 12)]],
+    'close': [[(6, 6), (18, 18)], [(18, 6), (6, 18)]],
+    'tab-close': [[(8, 8), (16, 16)], [(16, 8), (8, 16)]],
+    'lock': [[(8, 11), (8, 8), (9, 5.8), (12, 4.8), (15, 5.8), (16, 8), (16, 11)]],
+    'search': [[(15.5, 15.5), (20, 20)]],
+    'globe': [[(3.5, 12), (20.5, 12)]],
+}
+
+
+def paint_icon(name: str, color: str, size: int) -> QPixmap:
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.scale(size / 24, size / 24)
+    pen = QPen(QColor(color))
+    pen.setWidthF(1.8)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    for points in ICONS.get(name, []):
+        path = QPainterPath()
+        path.moveTo(*points[0])
+        for point in points[1:]:
+            path.lineTo(*point)
+        painter.drawPath(path)
+    if name == 'reload':
+        painter.drawArc(QRectF(4, 4, 16, 16), 30 * 16, 290 * 16)
+    elif name == 'lock':
+        painter.drawRoundedRect(QRectF(5.5, 11, 13, 9), 2, 2)
+    elif name == 'search':
+        painter.drawEllipse(QRectF(4, 4, 12.5, 12.5))
+    elif name == 'globe':
+        painter.drawEllipse(QRectF(3.5, 3.5, 17, 17))
+        painter.drawEllipse(QRectF(8.5, 3.5, 7, 17))
+    painter.end()
+    return pixmap
+
+
+class AddressBar(QLineEdit):
+    """Tapping into the address selects it all, so typing replaces it."""
+    def mousePressEvent(self, event):  # type: ignore[override]
+        if not self.hasFocus():
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            self.selectAll()
+            return
+        super().mousePressEvent(event)
+
+    def focusInEvent(self, event):  # type: ignore[override]
+        super().focusInEvent(event)
+        QTimer.singleShot(0, self.selectAll)
+
+
+class TabArea(QObject):
+    """A tab strip and the pages behind it, kept apart so the toolbar can sit between them (tabs on top,
+    like every desktop browser). Mirrors the parts of QTabWidget the window uses."""
+    currentChanged = pyqtSignal(int)
+    tabCloseRequested = pyqtSignal(int)
+
+    def __init__(self, parent: QWidget):
+        super().__init__(parent)
+        self.bar = QTabBar(parent)
+        self.bar.setObjectName('browserTabs')
+        self.bar.setDocumentMode(True)
+        self.bar.setTabsClosable(True)
+        self.bar.setMovable(True)
+        self.bar.setExpanding(False)
+        self.bar.setDrawBase(False)
+        self.bar.setUsesScrollButtons(True)
+        self.bar.setElideMode(Qt.TextElideMode.ElideRight)
+        self.bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.stack = QStackedWidget(parent)
+        self.bar.currentChanged.connect(self._current)
+        self.bar.tabMoved.connect(self._moved)
+        self.bar.tabCloseRequested.connect(self.tabCloseRequested)
+
+    def _current(self, index: int) -> None:
+        if 0 <= index < self.stack.count():
+            self.stack.setCurrentIndex(index)
+        self.currentChanged.emit(index)
+
+    def _moved(self, src: int, dst: int) -> None:
+        widget = self.stack.widget(src)
+        self.stack.removeWidget(widget)
+        self.stack.insertWidget(dst, widget)
+        self.stack.setCurrentIndex(self.bar.currentIndex())
+
+    def count(self) -> int: return self.stack.count()
+    def widget(self, index: int): return self.stack.widget(index)
+    def indexOf(self, widget) -> int: return self.stack.indexOf(widget)
+    def currentIndex(self) -> int: return self.bar.currentIndex()
+    def currentWidget(self): return self.stack.currentWidget()
+    def setCurrentIndex(self, index: int) -> None: self.bar.setCurrentIndex(index)
+    def setTabText(self, index: int, text: str) -> None: self.bar.setTabText(index, text)
+    def setTabIcon(self, index: int, icon: QIcon) -> None: self.bar.setTabIcon(index, icon)
+    def setTabToolTip(self, index: int, text: str) -> None: self.bar.setTabToolTip(index, text)
+
+    def addTab(self, widget, title: str) -> int:
+        self.stack.addWidget(widget)
+        return self.bar.addTab(title)
+
+    def removeTab(self, index: int) -> None:
+        widget = self.stack.widget(index)
+        self.stack.removeWidget(widget)
+        self.bar.removeTab(index)
+
+
 class BrowserPage(QWebEnginePage):
     new_tab_requested = pyqtSignal(QUrl)
+
+    def acceptNavigationRequest(self, url: QUrl, nav_type, is_main_frame: bool) -> bool:  # type: ignore[override]
+        # A Bothy page (Home, Maps, Library…) opened from a tab leaves the browser: the kiosk shows it instead.
+        if is_main_frame and bothy_page(url) is not None:
+            window = self.parent().window() if self.parent() else None
+            if hasattr(window, 'leave_to'):
+                window.leave_to(url)
+                return False
+        return super().acceptNavigationRequest(url, nav_type, is_main_frame)
 
     def createWindow(self, _window_type):  # type: ignore[override]
         window=self.parent().window()
@@ -143,6 +321,7 @@ class BrowserPage(QWebEnginePage):
 
 class HeaderPage(QWebEnginePage):
     navigate_requested = pyqtSignal(QUrl)
+    leave_requested = pyqtSignal(QUrl)
 
     def acceptNavigationRequest(self, url: QUrl, nav_type, is_main_frame: bool) -> bool:  # type: ignore[override]
         if not is_main_frame:
@@ -152,8 +331,8 @@ class HeaderPage(QWebEnginePage):
                 path = url.path() or "/"
                 if path.startswith("/webbrowser"):
                     self.navigate_requested.emit(HOME_URL)
-                else:
-                    self.navigate_requested.emit(QUrl("http://127.0.0.1" + path + ("?" + url.query() if url.query() else "")))
+                else:  # any other app: out of the browser, back to the kiosk on that page
+                    self.leave_requested.emit(QUrl("http://127.0.0.1" + path + ("?" + url.query() if url.query() else "")))
                 return False
         return url == HEADER_URL or url.path().endswith("/webbrowser/header.html")
 
@@ -161,19 +340,26 @@ class HeaderPage(QWebEnginePage):
 class BrowserView(QWebEngineView):
     title_for_tab = pyqtSignal(str)
 
-    def __init__(self, profile: QWebEngineProfile, parent=None):
+    def __init__(self, profile: QWebEngineProfile, parent=None, saved=None):
         super().__init__(parent)
         page = BrowserPage(profile, self)
         page.new_tab_requested.connect(self._open_new_tab)
         self.setPage(page)
         self.setZoomFactor(getattr(self.window(), 'ui_scale', logical_zoom(DISPLAY_SCALE, self.devicePixelRatioF())))
         self.titleChanged.connect(self._title_changed)
-        script = QWebEngineScript()
-        script.setName('bothy-browser-hide-inner-header')
-        script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
-        script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
-        script.setSourceCode(LOCAL_HIDE_JS.replace('ORIGIN', json.dumps(BOTHY_ORIGIN)))
-        page.scripts().insert(script)
+        self.loading = False
+        self.loadStarted.connect(lambda: setattr(self, 'loading', True))
+        self.loadFinished.connect(lambda _ok: setattr(self, 'loading', False))
+        for name, source in (('bothy-browser-hide-inner-header', LOCAL_HIDE_JS.replace('ORIGIN', json.dumps(BOTHY_ORIGIN))),
+                             ('bothy-browser-saved', saved_script(saved) if saved is not None else '')):
+            if not source:
+                continue
+            script = QWebEngineScript()
+            script.setName(name)
+            script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
+            script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+            script.setSourceCode(source)
+            page.scripts().insert(script)
 
     def _open_new_tab(self, url: QUrl) -> None:
         window = self.window()
@@ -181,7 +367,7 @@ class BrowserView(QWebEngineView):
             window.add_tab(url, switch=True)
 
     def _title_changed(self, title: str) -> None:
-        self.title_for_tab.emit(title or self.url().host() or "New tab")
+        self.title_for_tab.emit(title or self.url().host() or "")
 
 
 class MainWindow(QMainWindow):
@@ -190,6 +376,7 @@ class MainWindow(QMainWindow):
         self.display_scale = DISPLAY_SCALE
         self.ui_scale = logical_zoom(self.display_scale, self.devicePixelRatioF())
         self.appearance = launch_appearance()
+        self.saved = launch_saved()
         self.palette = dict(DEFAULT_PALETTE, **(self.appearance or {}).get('palette', {}))
         self.auto_present = auto_present
         self.presented = False
@@ -200,6 +387,8 @@ class MainWindow(QMainWindow):
         self.header_menu_open=False
         self.header_request_pending=False
         self.closing=False
+        self.icon_dir = CACHE_DIR / 'icons'
+        self.icon_dir.mkdir(parents=True, exist_ok=True)
         self.setWindowTitle("Bothy Web Browser")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
@@ -220,37 +409,53 @@ class MainWindow(QMainWindow):
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.setSpacing(0)
 
-        toolbar = QWidget(self.content)
-        toolbar.setObjectName("browserToolbar")
-        toolbar_layout = QHBoxLayout(toolbar)
-        self.toolbar_layout = toolbar_layout
-        toolbar_layout.setContentsMargins(8, 6, 8, 6)
-        toolbar_layout.setSpacing(6)
-
-        self.back_btn = self._button("←", "Back")
-        self.forward_btn = self._button("→", "Forward")
-        self.reload_btn = self._button("↻", "Reload")
-        self.home_btn = self._button("⌂", "Home")
-        self.new_tab_btn = self._button("+", "New tab")
-        self.close_btn = self._button("×", "Close Web Browser")
-        self.address = QLineEdit(toolbar)
-        self.address.setPlaceholderText("Enter a URL or search term")
-        self.address.setClearButtonEnabled(True)
-        self.address.returnPressed.connect(self.navigate_from_bar)
-
-        for button in (self.back_btn, self.forward_btn, self.reload_btn, self.home_btn, self.new_tab_btn):
-            toolbar_layout.addWidget(button)
-        toolbar_layout.addWidget(self.address, 1)
-        toolbar_layout.addWidget(self.close_btn)
-        content_layout.addWidget(toolbar)
-
-        self.tabs = QTabWidget(self.content)
-        self.tabs.setDocumentMode(True)
-        self.tabs.setTabsClosable(True)
-        self.tabs.setMovable(True)
+        # Tab strip: the tabs, then "+" right after the last one, then the close button at the far end.
+        self.tabs = TabArea(self.content)
         self.tabs.currentChanged.connect(self.current_tab_changed)
         self.tabs.tabCloseRequested.connect(self.close_tab)
-        content_layout.addWidget(self.tabs, 1)
+        strip = QWidget(self.content)
+        strip.setObjectName('browserStrip')
+        self.strip_layout = QHBoxLayout(strip)
+        self.new_tab_btn = self._button('new_tab', 'stripButton')
+        self.close_btn = self._button('close', 'stripButton')
+        self.strip_layout.addWidget(self.tabs.bar, 0, Qt.AlignmentFlag.AlignBottom)
+        self.strip_layout.addWidget(self.new_tab_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.strip_layout.addStretch(1)
+        self.strip_layout.addWidget(self.close_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        content_layout.addWidget(strip)
+
+        # Toolbar: back, forward, reload, start page, then the address field.
+        toolbar = QWidget(self.content)
+        toolbar.setObjectName("browserToolbar")
+        self.toolbar_layout = QHBoxLayout(toolbar)
+        self.back_btn = self._button('back')
+        self.forward_btn = self._button('forward')
+        self.reload_btn = self._button('reload')
+        self.home_btn = self._button('home')
+        self.address = AddressBar(toolbar)
+        self.address.setObjectName('browserAddress')
+        self.address.returnPressed.connect(self.navigate_from_bar)
+        self.address_icon = QAction(self.address)
+        self.address.addAction(self.address_icon, QLineEdit.ActionPosition.LeadingPosition)
+        for button in (self.back_btn, self.forward_btn, self.reload_btn, self.home_btn):
+            self.toolbar_layout.addWidget(button)
+        self.toolbar_layout.addWidget(self.address, 1)
+        content_layout.addWidget(toolbar)
+
+        # A thin load line under the toolbar while a page loads.
+        self.progress = QProgressBar(self.content)
+        self.progress.setObjectName('browserProgress')
+        self.progress.setTextVisible(False)
+        self.progress.setRange(0, 100)
+        self.progress.setValue(0)
+        progress_box = QWidget(self.content)
+        progress_box.setObjectName('browserProgressBox')
+        progress_layout = QVBoxLayout(progress_box)
+        progress_layout.setContentsMargins(0, 0, 0, 0)
+        progress_layout.addWidget(self.progress)
+        self.progress_box = progress_box
+        content_layout.addWidget(progress_box)
+        content_layout.addWidget(self.tabs.stack, 1)
 
         self.header = QWebEngineView(root)
         self.header.setObjectName("bothyExactHeader")
@@ -258,6 +463,7 @@ class MainWindow(QMainWindow):
         header_page = HeaderPage(profile, self.header)
         header_page.setBackgroundColor(QColor(self.palette['header']))
         header_page.navigate_requested.connect(self.open_in_current_tab)
+        header_page.leave_requested.connect(self.leave_to)
         self.header.setPage(header_page)
         self._install_appearance_script()
         self.header.setZoomFactor(self.ui_scale)
@@ -276,7 +482,7 @@ class MainWindow(QMainWindow):
 
         self.back_btn.clicked.connect(lambda: self.current_view().back())
         self.forward_btn.clicked.connect(lambda: self.current_view().forward())
-        self.reload_btn.clicked.connect(lambda: self.current_view().reload())
+        self.reload_btn.clicked.connect(self.reload_or_stop)
         self.home_btn.clicked.connect(lambda: self.open_in_current_tab(HOME_URL))
         self.new_tab_btn.clicked.connect(lambda: self.add_tab(HOME_URL, switch=True))
         self.close_btn.clicked.connect(self.close)
@@ -286,21 +492,11 @@ class MainWindow(QMainWindow):
         self._shortcut("Ctrl+W", lambda: self.close_tab(self.tabs.currentIndex()))
         self._shortcut("Alt+Left", lambda: self.current_view().back())
         self._shortcut("Alt+Right", lambda: self.current_view().forward())
+        self._shortcut("Alt+Home", lambda: self.open_in_current_tab(HOME_URL))
         self._shortcut("F5", lambda: self.current_view().reload())
-        self._shortcut("Escape", self.close)
+        # Escape is also the deck's Back button: one page back, and out of the browser from the first page.
+        self._shortcut("Escape", self.escape)
 
-        stylesheet="""
-          QMainWindow, QWidget#nativeBrowserRoot, QWidget#browserContent { background:#111516; color:#edf1ed; font-family:sans-serif; }
-          QWidget#browserToolbar { background:#1a2022; border-bottom:1px solid #354144; }
-          QToolButton { min-width:46px; max-width:46px; min-height:46px; max-height:46px; border:1px solid #354144; border-radius:8px; background:#222a2d; color:#edf1ed; font-size:20px; }
-          QToolButton:hover { background:#2b3735; border-color:#8ed8ba; }
-          QLineEdit { min-height:46px; border:1px solid #354144; border-radius:8px; background:#111516; color:#edf1ed; padding:0 14px; selection-background-color:#4a806e; font-size:15px; }
-          QLineEdit:focus { border-color:#8ed8ba; }
-          QTabWidget::pane { border:0; background:#111516; }
-          QTabBar::tab { background:#1a2022; color:#aabbb4; padding:10px 14px; min-width:110px; max-width:220px; font-size:13px; }
-          QTabBar::tab:selected { background:#26342f; color:#edf1ed; border-bottom:2px solid #8ed8ba; }
-        """
-        self.browser_stylesheet = stylesheet
         self._sync_display_scale(force=True)
 
         self.startup_timer = QTimer(self)
@@ -311,6 +507,11 @@ class MainWindow(QMainWindow):
         # size without covering the kiosk with an uninitialised window.
         self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
         self.showFullScreen()
+
+    # Words follow the interface language the Bothy page passed along.
+    def word(self, key: str) -> str:
+        language = (self.appearance or {}).get('language', 'en')
+        return WORDS.get(language, WORDS['en']).get(key, WORDS['en'][key])
 
     def _install_appearance_script(self):
         scripts = self.header.page().scripts()
@@ -337,7 +538,7 @@ class MainWindow(QMainWindow):
     def _startup_failed(self):
         if self.presented or self.closing:
             return
-        QMessageBox.warning(None, 'Web Browser', 'The Bothy header could not load. Reload the Bothy page and try again.')
+        QMessageBox.warning(None, 'Web Browser', self.word('failed'))
         self.close()
 
     def _present_ready(self):
@@ -353,6 +554,58 @@ class MainWindow(QMainWindow):
         # contention on the Pi. A slow website cannot delay the shared header.
         self.add_tab(self.pending_url, switch=True)
 
+    def _stylesheet(self, scale: float) -> str:
+        p = self.palette
+        settings = (self.appearance or {}).get('settings', {})
+        look = (self.appearance or {}).get('look') or {}
+        corners = look.get('corners') or {'tactical': 'square', 'compact': 'small'}.get(settings.get('corners'), 'rounded')
+        r = {'square': 3, 'small': 6}.get(corners, 10)
+        compact = (look.get('density') or settings.get('density')) == 'compact'
+        bar = 42 if compact else 46          # toolbar controls
+        tab = 36 if compact else 40          # tab height
+        colors = dict(
+            bg=p['bg'], panel=p['panel'], line=p['line'], text=p['text'], muted=p['muted'], accent=p['accent'],
+            strip=p['header'],
+            hover=mix(p['panel'], p['text'], .09), press=mix(p['panel'], p['text'], .15),
+            tab_hover=mix(p['header'], p['text'], .06), field=mix(p['bg'], p['panel'], .35),
+            field_focus=p['bg'], select=mix(p['panel'], p['accent'], .45),
+        )
+        px = lambda v: f"{max(1, round(v * scale))}px"
+        close_icon = (self.icon_dir / 'tab-close.png').as_posix()
+        close_hover = (self.icon_dir / 'tab-close-hover.png').as_posix()
+        return f"""
+          QMainWindow, QWidget#nativeBrowserRoot, QWidget#browserContent {{ background:{colors['bg']}; color:{colors['text']}; font-family:sans-serif; }}
+          QWidget#browserStrip {{ background:{colors['strip']}; }}
+          QTabBar#browserTabs {{ background:transparent; }}
+          QTabBar#browserTabs::tab {{
+            background:transparent; color:{colors['muted']}; border:0; margin:0 {px(2)} 0 0;
+            padding:0 {px(8)} 0 {px(12)}; height:{px(tab)}; min-width:{px(132)}; max-width:{px(240)};
+            border-top-left-radius:{px(r)}; border-top-right-radius:{px(r)}; font-size:{px(13)};
+          }}
+          QTabBar#browserTabs::tab:hover {{ background:{colors['tab_hover']}; color:{colors['text']}; }}
+          QTabBar#browserTabs::tab:selected {{ background:{colors['panel']}; color:{colors['text']}; }}
+          QTabBar#browserTabs::close-button {{ image:url("{close_icon}"); subcontrol-position:right; margin:0 {px(2)}; padding:{px(3)}; border-radius:{px(max(3, r - 2))}; width:{px(14)}; height:{px(14)}; }}
+          QTabBar#browserTabs::close-button:hover {{ image:url("{close_hover}"); background:{colors['press']}; }}
+          QTabBar#browserTabs QToolButton {{ background:{colors['strip']}; border:0; color:{colors['muted']}; width:{px(24)}; }}
+          QToolButton#stripButton {{ min-width:{px(36)}; max-width:{px(36)}; min-height:{px(32)}; max-height:{px(32)}; border:0; border-radius:{px(max(4, r - 2))}; background:transparent; margin-top:{px(4)}; }}
+          QToolButton#stripButton:hover {{ background:{colors['tab_hover']}; }}
+          QToolButton#stripButton:pressed {{ background:{mix(p['header'], p['text'], .12)}; }}
+          QWidget#browserToolbar {{ background:{colors['panel']}; }}
+          QToolButton#toolbarButton {{ min-width:{px(bar - 4)}; max-width:{px(bar - 4)}; min-height:{px(bar - 4)}; max-height:{px(bar - 4)}; border:0; border-radius:{px(max(4, r))}; background:transparent; }}
+          QToolButton#toolbarButton:hover {{ background:{colors['hover']}; }}
+          QToolButton#toolbarButton:pressed {{ background:{colors['press']}; }}
+          QLineEdit#browserAddress {{
+            min-height:{px(bar - 6)}; max-height:{px(bar - 6)}; border:{px(1)} solid {colors['line']}; border-radius:{px((bar - 6) / 2 if r >= 10 else r)};
+            background:{colors['field']}; color:{colors['text']}; padding:0 {px(14)} 0 {px(4)}; font-size:{px(15)};
+            selection-background-color:{colors['select']}; selection-color:{colors['text']};
+          }}
+          QLineEdit#browserAddress:focus {{ border-color:{colors['accent']}; background:{colors['field_focus']}; }}
+          QWidget#browserProgressBox {{ background:{colors['panel']}; border-bottom:{px(1)} solid {colors['line']}; }}
+          QProgressBar#browserProgress {{ border:0; background:transparent; min-height:{px(2)}; max-height:{px(2)}; }}
+          QProgressBar#browserProgress::chunk {{ background:{colors['accent']}; }}
+          QToolTip {{ background:{colors['panel']}; color:{colors['text']}; border:{px(1)} solid {colors['line']}; padding:{px(4)} {px(8)}; }}
+        """
+
     def _sync_display_scale(self, force=False) -> None:
         scale = logical_zoom(self.display_scale, self.devicePixelRatioF())
         if not force and abs(scale - self.ui_scale) < .001:
@@ -361,20 +614,14 @@ class MainWindow(QMainWindow):
         self.header.setZoomFactor(scale)
         for index in range(self.tabs.count()):
             self.tabs.widget(index).setZoomFactor(scale)
-        stylesheet = self.browser_stylesheet
-        colors = {'#111516':'bg', '#1a2022':'panel', '#222a2d':'raised', '#354144':'line',
-                  '#edf1ed':'text', '#aabbb4':'muted', '#8ed8ba':'accent', '#4a806e':'accent',
-                  '#2b3735':'raised', '#26342f':'soft'}
-        stylesheet = re.sub(r'#[0-9a-f]{6}', lambda m: self.palette.get(colors.get(m.group(), ''), m.group()), stylesheet)
-        settings = (self.appearance or {}).get('settings', {})
-        radius = {'rounded':8, 'compact':4, 'tactical':2}.get(settings.get('corners'), 8)
-        stylesheet = stylesheet.replace('border-radius:8px', 'border-radius:'+str(radius)+'px')
-        if settings.get('density') == 'compact':
-            stylesheet = stylesheet.replace('46px', '44px')
-        self.setStyleSheet(re.sub(r'(\d+(?:\.\d+)?)px', lambda m: str(max(1, round(float(m.group(1))*scale)))+'px', stylesheet))
-        self.toolbar_layout.setContentsMargins(*(round(value*scale) for value in (8, 6, 8, 6)))
-        self.toolbar_layout.setSpacing(max(1, round(6*scale)))
+        self.address_shows = None
         self._refresh_icons()
+        self.setStyleSheet(self._stylesheet(scale))
+        self.toolbar_layout.setContentsMargins(*(round(value*scale) for value in (8, 5, 10, 5)))
+        self.toolbar_layout.setSpacing(max(1, round(2*scale)))
+        self.strip_layout.setContentsMargins(*(round(value*scale) for value in (8, 6, 8, 0)))
+        self.strip_layout.setSpacing(max(1, round(4*scale)))
+        self.tabs.bar.setIconSize(QSize(round(16*scale), round(16*scale)))
         if not self.header_menu_open:
             self.header.setFixedHeight(round(self.header_height*scale))
 
@@ -422,6 +669,10 @@ class MainWindow(QMainWindow):
             if (/^#[0-9a-f]{3}$/i.test(color)) color = '#'+[...color.slice(1)].map(c=>c+c).join('');
             if (/^#[0-9a-f]{6}$/i.test(color)) palette[name] = color;
           }
+          if (header) {
+            const c = getComputedStyle(header).backgroundColor.match(/\d+/g);
+            if (c && c.length >= 3) palette.header = '#' + c.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
+          }
           return {height:headerRect.height || 64, menuOpen, ready,
             appearance: window.BothyLook ? {look:window.BothyLook.current(),settings:window.bothyAppearance?.get() || {},
               palette,language:document.documentElement.lang==='de'?'de':'en'} : null};
@@ -451,6 +702,7 @@ class MainWindow(QMainWindow):
                     self.appearance = appearance
                     self._install_appearance_script()
                     self._sync_display_scale(force=True)
+                    self.update_navigation()
             except (ValueError, TypeError):
                 pass
         measured = state.get("height", DEFAULT_HEADER_HEIGHT)
@@ -479,62 +731,124 @@ class MainWindow(QMainWindow):
         return shortcut
 
     @staticmethod
-    def _button(text: str, tooltip: str) -> QToolButton:
+    def _button(key: str, name: str = 'toolbarButton') -> QToolButton:
         button = QToolButton()
-        button.setText(text)
-        button.setToolTip(tooltip)
+        button.setObjectName(name)
+        button.setProperty('wordKey', key)
+        button.setAutoRaise(True)
+        button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         return button
 
+    def _icon(self, name: str, size: int) -> QIcon:
+        """An icon in the theme's text colour, faded when the button can't be used."""
+        dpr = max(1.0, self.devicePixelRatioF())
+        px = round(size * dpr * 1.5)
+        icon = QIcon()
+        for mode, color in ((QIcon.Mode.Normal, self.palette['text']), (QIcon.Mode.Active, self.palette['text']),
+                            (QIcon.Mode.Disabled, mix(self.palette['panel'], self.palette['muted'], .45))):
+            pixmap = paint_icon(name, color, px)
+            pixmap.setDevicePixelRatio(px / size)
+            icon.addPixmap(pixmap, mode)
+        return icon
+
     def _refresh_icons(self):
-        shapes = [
-            (self.back_btn, [[(15,5),(8,12),(15,19)],[(8,12),(21,12)]]),
-            (self.forward_btn, [[(9,5),(16,12),(9,19)],[(3,12),(16,12)]]),
-            (self.reload_btn, [[(20,3),(20,9),(14,9)]]),
-            (self.home_btn, [[(3,11),(12,3),(21,11)],[(6,9),(6,21),(18,21),(18,9)],[(10,21),(10,15),(14,15),(14,21)]]),
-            (self.new_tab_btn, [[(12,4),(12,20)],[(4,12),(20,12)]]),
-            (self.close_btn, [[(5,5),(19,19)],[(19,5),(5,19)]])
-        ]
-        for button, lines in shapes:
-            pixmap=QPixmap(48,48);pixmap.fill(Qt.GlobalColor.transparent)
-            painter=QPainter(pixmap);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.scale(2,2)
-            pen=QPen(QColor(self.palette['text']));pen.setWidthF(1.8)
-            pen.setCapStyle(Qt.PenCapStyle.RoundCap);pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-            painter.setPen(pen)
-            for points in lines:
-                line=QPainterPath();line.moveTo(*points[0])
-                for point in points[1:]:line.lineTo(*point)
-                painter.drawPath(line)
-            if button is self.reload_btn:painter.drawArc(QRectF(4,4,16,16),35*16,285*16)
-            painter.end();pixmap.setDevicePixelRatio(2)
-            button.setText('');button.setIcon(QIcon(pixmap));button.setAccessibleName(button.toolTip())
-            button.setIconSize(QSize(round(20*self.ui_scale),round(20*self.ui_scale)))
+        """Every icon, for a new scale or theme. Loading pages only swap reload/stop (_sync_reload)."""
+        size = round(20 * self.ui_scale)
+        names = {'back': 'back', 'forward': 'forward', 'reload': 'reload', 'home': 'home', 'new_tab': 'plus', 'close': 'close',
+                 'stop': 'stop'}
+        self.icons = {name: self._icon(name, size) for name in set(names.values())}
+        for button in (self.back_btn, self.forward_btn, self.reload_btn, self.home_btn, self.new_tab_btn, self.close_btn):
+            key = button.property('wordKey')
+            button.setIcon(self.icons[names[key]])
+            button.setIconSize(QSize(size, size) if button not in (self.new_tab_btn, self.close_btn) else QSize(round(18 * self.ui_scale), round(18 * self.ui_scale)))
+            button.setToolTip(self.word(key))
+            button.setAccessibleName(self.word(key))
+        small = round(16 * self.ui_scale)
+        self.address_icons = {name: self._icon(name, small) for name in ('search', 'lock', 'globe')}
+        self.globe_icon = self._icon('globe', 16)
+        # The tab close crosses as files, because Qt's stylesheet takes close-button images by path.
+        for file, color in (('tab-close.png', self.palette['muted']), ('tab-close-hover.png', self.palette['text'])):
+            paint_icon('tab-close', color, 48).save(str(self.icon_dir / file))
+        self.address.setPlaceholderText(self.word('address'))
+        self.reload_shows = None
+        self._sync_reload()
+
+    def _sync_reload(self) -> None:
+        loading = self._current_loading()
+        if loading != self.reload_shows:
+            self.reload_shows = loading
+            self.reload_btn.setIcon(self.icons['stop' if loading else 'reload'])
+            self.reload_btn.setToolTip(self.word('stop' if loading else 'reload'))
+            self.reload_btn.setAccessibleName(self.word('stop' if loading else 'reload'))
+        self._address_icon()
+
+    def _current_loading(self) -> bool:
+        widget = self.tabs.currentWidget() if hasattr(self, 'tabs') else None
+        return bool(isinstance(widget, BrowserView) and widget.loading)
+
+    def _address_icon(self) -> None:
+        widget = self.tabs.currentWidget()
+        url = widget.url() if isinstance(widget, BrowserView) else QUrl()
+        name = 'search' if not url.isValid() or url.isEmpty() or is_start_page(url) else 'lock' if url.scheme() == 'https' else 'globe'
+        if getattr(self, 'address_shows', None) != name:
+            self.address_shows = name
+            self.address_icon.setIcon(self.address_icons[name])
 
     def add_tab(self, url: QUrl, switch: bool = True) -> BrowserView | None:
         # Limit renderer memory without replacing an existing page.
-        if self.tabs.count()>=6:
-            QMessageBox.information(self, 'Tabs', 'Six tabs are open. Close a tab before opening another.')
+        if self.tabs.count()>=MAX_TABS:
+            QMessageBox.information(self, self.word('tabs'), self.word('tabs_full'))
             return None
-        view = BrowserView(self.profile, self.tabs)
-        index = self.tabs.addTab(view, "New tab")
+        view = BrowserView(self.profile, self.tabs.stack, self.saved)
+        index = self.tabs.addTab(view, self.word('new_tab'))
+        if not is_start_page(url):
+            self.tabs.setTabIcon(index, self.globe_icon)  # until the website's own icon arrives
         view.urlChanged.connect(lambda u, v=view: self._url_changed(v, u))
-        view.loadFinished.connect(lambda _ok: self.update_navigation())
+        view.loadStarted.connect(lambda v=view: self._load_state(v))
+        view.loadProgress.connect(lambda value, v=view: self._load_state(v, value))
+        view.loadFinished.connect(lambda _ok, v=view: self._load_state(v))
         view.title_for_tab.connect(lambda title, v=view: self._title_changed(v, title))
+        view.iconChanged.connect(lambda icon, v=view: self._tab_icon(v, icon))
         if switch:
             self.tabs.setCurrentIndex(index)
         view.load(url)
+        self.update_navigation()
         return view
+
+    def _tab_icon(self, view: BrowserView, icon: QIcon) -> None:
+        index = self.tabs.indexOf(view)
+        if index >= 0:
+            start = is_start_page(view.url())
+            self.tabs.setTabIcon(index, QIcon() if start else self.globe_icon if icon.isNull() else icon)
+
+    def _load_state(self, view: BrowserView, value: int | None = None) -> None:
+        if view is not self.tabs.currentWidget():
+            return
+        loading = view.loading
+        self.progress.setValue(value if loading and value is not None else (8 if loading else 0))
+        self.progress.setVisible(True)
+        self.update_navigation()
 
     def _title_changed(self, view: BrowserView, title: str) -> None:
         index = self.tabs.indexOf(view)
         if index >= 0:
             clean = re.sub(r"\s+", " ", title).strip()
-            self.tabs.setTabText(index, (clean[:28] + "…") if len(clean) > 29 else clean)
+            if is_start_page(view.url()) or not clean:
+                clean = self.word('start') if is_start_page(view.url()) else self.word('new_tab')
+            self.tabs.setTabText(index, clean)
+            self.tabs.setTabToolTip(index, clean)
+
+    def _show_address(self, view: BrowserView) -> None:
+        # The start page shows an empty field with the "Search or enter…" hint.
+        url = view.url()
+        self.address.setText('' if is_start_page(url) or url.toString() == 'about:blank' else url.toString())
+        self.address.setCursorPosition(0)
 
     def _url_changed(self, view: BrowserView, url: QUrl) -> None:
+        self._title_changed(view, view.title())
         if view is self.current_view():
-            self.address.setText(url.toString())
-            self.address.setCursorPosition(0)
+            if not self.address.hasFocus():
+                self._show_address(view)
             self.update_navigation()
 
     def current_view(self) -> BrowserView:
@@ -546,17 +860,34 @@ class MainWindow(QMainWindow):
     def current_tab_changed(self, _index: int) -> None:
         if self.tabs.count() == 0:
             return
-        view = self.current_view()
-        self.address.setText(view.url().toString())
-        self.address.setCursorPosition(0)
+        self._show_address(self.current_view())
         self.update_navigation()
 
     def update_navigation(self) -> None:
         if self.tabs.count():
-            history=self.current_view().history()
+            view = self.current_view()
+            history = view.history()
             self.back_btn.setEnabled(history.canGoBack())
             self.forward_btn.setEnabled(history.canGoForward())
-        self.new_tab_btn.setEnabled(self.tabs.count()<6)
+            self.home_btn.setEnabled(not is_start_page(view.url()))
+            self.progress.setValue(self.progress.value() if view.loading else 0)
+        self.new_tab_btn.setEnabled(self.tabs.count()<MAX_TABS)
+        self._sync_reload()
+
+    def reload_or_stop(self) -> None:
+        view = self.current_view()
+        view.stop() if view.loading else view.reload()
+
+    def escape(self) -> None:
+        if self.address.hasFocus():
+            self._show_address(self.current_view())
+            self.current_view().setFocus()
+            return
+        view = self.current_view() if self.tabs.count() else None
+        if view is not None and view.history().canGoBack():
+            view.back()
+        else:
+            self.close()
 
     def close_tab(self, index: int) -> None:
         if index < 0:
@@ -567,9 +898,13 @@ class MainWindow(QMainWindow):
             widget.deleteLater()
         if self.tabs.count() == 0:
             self.close()
+        else:
+            self.update_navigation()
 
     def navigate_from_bar(self) -> None:
-        self.open_in_current_tab(normalize_url(self.address.text()))
+        text = self.address.text().strip()
+        self.open_in_current_tab(normalize_url(text) if text else HOME_URL)
+        self.current_view().setFocus()
 
     def open_in_current_tab(self, url: QUrl) -> None:
         if not self.presented:
@@ -586,6 +921,17 @@ class MainWindow(QMainWindow):
         self.showFullScreen()
         self.raise_()
         self.activateWindow()
+
+    def leave_to(self, url: QUrl) -> None:
+        """Close the browser and send the kiosk to a Bothy page: its Browser page picks the path up from the launcher."""
+        path = bothy_page(url)
+        if path is None or self.closing:
+            return
+        try:
+            RETURN_FILE.write_text(json.dumps({'path': path, 'at': time.time()}), encoding='utf-8')
+        except OSError:
+            pass
+        self.close()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.closing=True
@@ -617,7 +963,7 @@ def single_instance_or_signal(url: QUrl) -> tuple[bool, QLocalServer | None]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", default="https://duckduckgo.com/")
+    parser.add_argument("--url", default=HOME_URL.toString())
     args = parser.parse_args()
 
     os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-dev-shm-usage")
@@ -673,7 +1019,10 @@ def main() -> int:
                     window._sync_display_scale()
                     window.apply_appearance(appearance)
                     raw = target
-                window.open_in_current_tab(normalize_url(raw))
+                url = normalize_url(raw)
+                # Opening the Browser again only brings the window forward; a website opens in the current tab.
+                if not is_start_page(url):
+                    window.open_in_current_tab(url)
         window.raise_window()
         sock.disconnectFromServer()
 

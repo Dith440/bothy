@@ -1,24 +1,32 @@
 /* Browser v5: one address bar for websites and searches, saved websites as tiles, recent sites as chips,
-   and the apps that work without internet. Opening a page is always an explicit user action. */
+   and the apps that work without internet.
+   Three places show this page: a phone or PC (websites open in a new tab), the device's own screen (going to
+   Browser opens the Bothy window straight away; this page only says so and steps aside), and the Bothy window
+   itself, where it is the start page of every new tab and websites open in the same tab. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   if (!$('browserApp') || !$('bwForm')) return;
   const cfg = window.BOTHY_NATIVE_WEBBROWSER_CONFIG || {};
   const onDevice = ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(location.hostname);
+  // Inside the Bothy window (its shell marks Bothy pages before any script runs, and opens this page with ?in=window).
+  const inWindow = document.documentElement.dataset.cdNativeBrowserShell === '1' || new URLSearchParams(location.search).get('in') === 'window';
+  // On the device's own screen this page is only the way into the Bothy window.
+  const launching = onDevice && !inWindow;
+  if (launching) document.documentElement.setAttribute('data-bw-splash', '');
+  const START_URL = `${location.protocol}//127.0.0.1${location.port ? ':' + location.port : ''}/webbrowser/?in=window`;
   const MAX_SAVED = 24, MAX_RECENT = 6;
-  const KEYS = {saved: 'bothy.browser.bookmarks.v4', recent: 'bothy.browser.recent.v4', mode: 'bothy.browser.mode.v5'};
+  const KEYS = {saved: 'bothy.browser.bookmarks.v4', recent: 'bothy.browser.recent.v4'};
 
   const words = {
     en: {
       heading: 'Browser', heroLabel: 'Search the web or open a website', address: 'Website address or search',
       placeholder: 'Type a website or what you are looking for', open: 'Open', opening: 'Opening…',
-      openIn: 'Open in', native: 'Bothy window', tab: 'New tab', recent: 'Recent', clear: 'Clear', clearInput: 'Clear the address',
+      recent: 'Recent', clear: 'Clear', clearInput: 'Clear the address',
       hintIdle: 'An address like wikipedia.org opens the website; anything else is searched with DuckDuckGo.',
       hintUrl: 'Opens {x}', hintSearch: 'Searches DuckDuckGo for “{x}”',
       invalid: 'That isn’t a website address. Use an address like example.com, or type words to search.',
-      opened: 'Opened {x}.', openedWindow: 'Opened {x} in the Bothy window.',
-      failed: 'The Bothy window didn’t open. Open the website in a new tab instead:',
+      opened: 'Opened {x}.',
       blocked: 'The new tab was blocked. Open the website here:',
       direct: 'Open {x} in a new tab ↗',
       bookmarks: 'Saved websites', add: 'Add website', edit: 'Edit', done: 'Done', addTitle: 'Add a website', editTitle: 'Edit website',
@@ -32,23 +40,24 @@
       maps: 'Maps', mapsText: 'Offline maps and places',
       offlineTitle: 'No network connection.', offlineLink: 'Wi-Fi settings',
       offlineText: 'Websites won’t load until the device is online. Everything under “Works without internet” still does.',
-      recheck: 'Check again', checking: 'Checking the Bothy window…',
-      infoReady: 'Websites open in the Bothy window, with an address bar, back button and tabs. Choose New tab below the address bar to use a browser tab instead.',
+
+      infoWindow: 'This is the start page of the Bothy window. Websites open in this tab; + in the tab row opens another.',
+      splashOpening: 'Opening the browser…', splashOpen: 'The browser is open.',
+      splashMissing: 'The browser isn\u2019t installed on this device.',
+      splashDesktop: 'The browser needs the desktop session, which isn\u2019t running.',
+      splashDown: 'The browser launcher isn\u2019t responding.', splashFailed: 'The browser didn\u2019t start.',
+      retry: 'Try again', home: 'Home',
       infoRemote: 'Websites open in a new tab of the browser you are using now.',
-      infoMissing: 'The Bothy window isn’t installed on this device, so websites open in a new tab.',
-      infoDesktop: 'The Bothy window needs the desktop session, which isn’t running. Websites open in a new tab.',
-      infoDown: 'The Bothy window isn’t responding. Websites open in a new tab.',
       storage: 'This browser doesn’t allow saving: changes last until the page is closed.'
     },
     de: {
       heading: 'Browser', heroLabel: 'Im Web suchen oder eine Website öffnen', address: 'Webadresse oder Suchbegriff',
       placeholder: 'Website oder Suchbegriff eingeben', open: 'Öffnen', opening: 'Wird geöffnet…',
-      openIn: 'Öffnen in', native: 'Bothy-Fenster', tab: 'Neuer Tab', recent: 'Zuletzt', clear: 'Leeren', clearInput: 'Adresse löschen',
+      recent: 'Zuletzt', clear: 'Leeren', clearInput: 'Adresse löschen',
       hintIdle: 'Eine Adresse wie wikipedia.org öffnet die Website; alles andere wird mit DuckDuckGo gesucht.',
       hintUrl: 'Öffnet {x}', hintSearch: 'Sucht mit DuckDuckGo nach „{x}“',
       invalid: 'Das ist keine Webadresse. Gib eine Adresse wie example.com ein oder Wörter für die Suche.',
-      opened: '{x} geöffnet.', openedWindow: '{x} im Bothy-Fenster geöffnet.',
-      failed: 'Das Bothy-Fenster hat sich nicht geöffnet. Öffne die Website stattdessen in einem neuen Tab:',
+      opened: '{x} geöffnet.',
       blocked: 'Der neue Tab wurde blockiert. Öffne die Website hier:',
       direct: '{x} in einem neuen Tab öffnen ↗',
       bookmarks: 'Gespeicherte Websites', add: 'Website hinzufügen', edit: 'Bearbeiten', done: 'Fertig', addTitle: 'Website hinzufügen', editTitle: 'Website bearbeiten',
@@ -62,12 +71,14 @@
       maps: 'Karten', mapsText: 'Offline-Karten und Orte',
       offlineTitle: 'Keine Netzwerkverbindung.', offlineLink: 'WLAN-Einstellungen',
       offlineText: 'Websites laden erst, wenn das Gerät online ist. Alles unter „Funktioniert ohne Internet“ geht trotzdem.',
-      recheck: 'Erneut prüfen', checking: 'Bothy-Fenster wird geprüft…',
-      infoReady: 'Websites öffnen sich im Bothy-Fenster, mit Adressleiste, Zurück-Taste und Tabs. Unter der Adressleiste lässt sich stattdessen „Neuer Tab“ wählen.',
+
+      infoWindow: 'Das ist die Startseite des Bothy-Fensters. Websites öffnen sich in diesem Tab; + in der Tab-Leiste öffnet einen weiteren.',
+      splashOpening: 'Browser wird geöffnet…', splashOpen: 'Der Browser ist offen.',
+      splashMissing: 'Der Browser ist auf diesem Gerät nicht installiert.',
+      splashDesktop: 'Der Browser braucht die Desktop-Sitzung, die gerade nicht läuft.',
+      splashDown: 'Der Browser-Starter antwortet nicht.', splashFailed: 'Der Browser ist nicht gestartet.',
+      retry: 'Erneut versuchen', home: 'Startseite',
       infoRemote: 'Websites öffnen sich in einem neuen Tab des Browsers, den du gerade benutzt.',
-      infoMissing: 'Das Bothy-Fenster ist auf diesem Gerät nicht installiert, daher öffnen sich Websites in einem neuen Tab.',
-      infoDesktop: 'Das Bothy-Fenster braucht die Desktop-Sitzung, die gerade nicht läuft. Websites öffnen sich in einem neuen Tab.',
-      infoDown: 'Das Bothy-Fenster antwortet nicht. Websites öffnen sich in einem neuen Tab.',
       storage: 'Dieser Browser erlaubt kein Speichern: Änderungen gelten, bis die Seite geschlossen wird.'
     }
   };
@@ -176,26 +187,27 @@
   }
 
   // Where websites open --------------------------------------------------------------------------------
-  // windowState: 'checking' | 'ready' | 'missing' | 'desktop' | 'down' | 'remote'
-  let windowState = onDevice ? 'checking' : 'remote';
-  let mode = 'tab';
-  function setMode(next) {
-    mode = next === 'native' && windowState === 'ready' ? 'native' : 'tab';
-    document.querySelectorAll('#bwModes [data-mode]').forEach(button => {
-      const on = button.dataset.mode === mode;
-      button.setAttribute('aria-checked', on ? 'true' : 'false');
-      button.tabIndex = on ? 0 : -1;
-    });
-  }
+  // windowState: 'checking' | 'ready' | 'open' | 'missing' | 'desktop' | 'down' | 'failed' (the device's screen),
+  // 'remote' (a phone or PC) or 'window' (this page is inside the Bothy window).
+  let windowState = inWindow ? 'window' : onDevice ? 'checking' : 'remote';
   function pill() {
     const info = $('bwPillInfo');
-    const text = {checking: 'checking', ready: 'infoReady', remote: 'infoRemote', missing: 'infoMissing', desktop: 'infoDesktop', down: 'infoDown'}[windowState];
-    $('bwModeInfo').textContent = t(text);
-    $('bwRecheck').hidden = !onDevice || windowState === 'checking' || windowState === 'ready';
+    $('bwModeInfo').textContent = t(inWindow ? 'infoWindow' : 'infoRemote');
     // Read by the shared title row (bothy-icons.js) to draw the status pill.
-    info.dataset.word = !navigator.onLine ? 'offline' : windowState === 'checking' ? 'checking' : 'ready';
-    info.dataset.level = !navigator.onLine ? 'bad' : windowState === 'checking' ? 'off' : 'ok';
-    info.dataset.extra = windowState === 'ready' && mode === 'native' ? t('native') : windowState === 'checking' ? '' : t('tab');
+    info.dataset.word = navigator.onLine ? 'ready' : 'offline';
+    info.dataset.level = navigator.onLine ? 'ok' : 'bad';
+    info.dataset.extra = '';
+    splash();
+  }
+  // On the device's screen: "Opening the browser…" while the window starts, or what went wrong with a way to retry.
+  function splash() {
+    if (!launching) return;
+    const problem = ['missing', 'desktop', 'down', 'failed'].includes(windowState);
+    const key = {open: 'splashOpen', missing: 'splashMissing', desktop: 'splashDesktop', down: 'splashDown', failed: 'splashFailed'}[windowState] || 'splashOpening';
+    $('bwSplashText').textContent = t(key);
+    $('bwSplash').dataset.state = problem ? 'error' : 'busy';
+    $('bwSplashRetry').hidden = !problem;
+    $('bwSplashHome').hidden = !problem;
   }
   async function request(path, options = {}) {
     if (!cfg.api) throw new Error('unavailable');
@@ -212,7 +224,7 @@
   let checkSerial = 0;
   async function check() {
     const serial = ++checkSerial;
-    if (!onDevice) { windowState = 'remote'; $('bwModes').hidden = true; setMode('tab'); pill(); return; }
+    if (!launching) { pill(); return; }
     windowState = 'checking'; pill();
     let next = 'down';
     try {
@@ -220,10 +232,9 @@
       next = health.pyqt6 && health.display_ready ? 'ready' : !health.pyqt6 ? 'missing' : 'desktop';
     } catch { next = 'down'; }
     if (serial !== checkSerial) return;
-    windowState = next;
-    $('bwModes').hidden = windowState !== 'ready';
-    setMode(read(KEYS.mode, 'native'));
-    pill();
+    windowState = next; pill();
+    // Going to Browser opens the window at once.
+    if (windowState === 'ready') openWindow();
   }
 
   // Opening --------------------------------------------------------------------------------------------
@@ -265,7 +276,8 @@
     try { url = normalize(value); }
     catch { hint('invalid', {}, 'error'); $('bwAddress').focus(); return; }
     direct('');
-    if (mode !== 'native') {
+    if (inWindow) { remember(url); location.assign(url); return; }
+    if (!launching) {
       // Opened synchronously inside the tap, so it isn't blocked; detached before it leaves for the website.
       const tab = window.open('about:blank', '_blank');
       if (tab) { tab.opener = null; tab.location.replace(url); remember(url); hint('opened', {x: label(url)}, 'ok'); }
@@ -274,9 +286,37 @@
     }
     setBusy(true);
     try {
-      await request('/open', {method: 'POST', body: JSON.stringify({url, display_scale: window.devicePixelRatio || 1, appearance: appearance()})});
-      remember(url); hint('openedWindow', {x: label(url)}, 'ok');
-    } catch { hint('failed', {}, 'error'); direct(url); }
+      await request('/open', {method: 'POST', body: JSON.stringify({url, display_scale: window.devicePixelRatio || 1, appearance: appearance(), saved})});
+      remember(url); windowState = 'open'; pill(); watchReturn();
+    } catch { windowState = 'failed'; pill(); }
+    finally { setBusy(false); }
+  }
+  // A Bothy page chosen in the window (Home, Maps…) closes it, and this page follows there. Closed without a choice
+  // (× or Back on its first page), the kiosk goes Home.
+  let returnTimer = 0;
+  async function checkReturn() {
+    try {
+      const result = await request('/return');
+      if (result.path) { location.assign(result.path); return false; }
+      if (!result.open) leave();
+      return result.open;
+    } catch { return false; }
+  }
+  function watchReturn() {
+    clearTimeout(returnTimer);
+    const tick = async () => { if (await checkReturn()) returnTimer = setTimeout(tick, 900); };
+    returnTimer = setTimeout(tick, 900);
+  }
+  function leave() { location.assign('/'); }
+  // The window on its start page. The websites saved here go along: the window takes them the first time it opens.
+  async function openWindow() {
+    if (busy) return;
+    setBusy(true); windowState = 'ready'; pill();
+    try {
+      await request('/open', {method: 'POST', body: JSON.stringify({url: START_URL, display_scale: window.devicePixelRatio || 1, appearance: appearance(), saved})});
+      windowState = 'open'; pill();
+      watchReturn();
+    } catch { windowState = 'failed'; pill(); }
     finally { setBusy(false); }
   }
 
@@ -416,18 +456,8 @@
     if (event.key === 'Escape' && $('bwAddress').value) { event.preventDefault(); $('bwAddress').value = ''; preview(); }
   });
   $('bwClear').addEventListener('click', () => { $('bwAddress').value = ''; preview(); $('bwAddress').focus(); });
-  $('bwModes').addEventListener('click', event => {
-    const button = event.target.closest('[data-mode]');
-    if (!button) return;
-    setMode(button.dataset.mode); write(KEYS.mode, mode); pill();
-  });
-  $('bwModes').addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    setMode(mode === 'native' ? 'tab' : 'native'); write(KEYS.mode, mode); pill();
-    $('bwModes').querySelector(`[data-mode="${mode}"]`).focus();
-  });
-  $('bwRecheck').addEventListener('click', check);
+  $('bwSplashRetry').addEventListener('click', check);
+  $('bwSplashHome').addEventListener('click', () => location.assign('/'));
   $('bwClearRecent').addEventListener('click', () => { recent = []; write(KEYS.recent, recent); renderRecent(); $('bwAddress').focus(); });
   $('browserAddBookmark').addEventListener('click', () => { editing = false; renderSaved(); showForm(-1); });
   $('bwEdit').addEventListener('click', () => { editing = !editing; hideForm(); renderSaved(); });
@@ -450,6 +480,5 @@
   window.addEventListener('bothyLanguageChanged', labels);
   new MutationObserver(labels).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 
-  setMode('tab');
   labels(); network(); check();
 })();

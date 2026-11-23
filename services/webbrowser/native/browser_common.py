@@ -77,6 +77,24 @@ def validate_appearance(value):
     return result
 
 
+def validate_saved(value):
+    """The websites saved on the kiosk's Browser page, handed to the window once: up to 24 names and http(s) addresses."""
+    if value is None:
+        return None
+    if not isinstance(value, list) or len(value) > 24:
+        raise ValueError('Invalid saved websites.')
+    clean = []
+    for item in value:
+        if not isinstance(item, dict) or not isinstance(item.get('name'), str) or not isinstance(item.get('url'), str):
+            raise ValueError('Invalid saved website.')
+        name = item['name'].strip()[:40]
+        url = item['url'].strip()
+        if not name or not re.match(r'^https?://', url, re.I):
+            raise ValueError('Invalid saved website.')
+        clean.append({'name': name, 'url': normalize_target(url)})
+    return clean
+
+
 def validate_display_scale(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError('Invalid browser display scale.')

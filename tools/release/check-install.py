@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as root:
     print(f"programs: {len(programs) - len(changed)} of {len(programs)} installed unchanged")
 
     for secret in ("etc/bothy-settings/audit.key", "etc/bothy-api-gateway/upstreams.json",
-                   "etc/bothy-api-gateway/media.env", "etc/bothy-webbrowser/token", "etc/bothy-native-webbrowser/token"):
+                   "etc/bothy-api-gateway/media.env", "etc/bothy-native-webbrowser/token"):
         p = os.path.join(root, secret)
         if not os.path.isfile(p):
             fail(f"secret missing: /{secret}")

@@ -745,7 +745,6 @@ class Installer:
                 os.remove(self.path(path))  # stale token from an older install: replace with the new one
             self.secret_file(path, f"BOTHY_GATEWAY_TOKEN={tokens[name]}\n", 0o600, "root:root", created)
         owner = f"{self.user}:{self.user}"
-        self.secret_file("/etc/bothy-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)
         self.secret_file("/etc/bothy-native-webbrowser/token", secrets.token_hex(32) + "\n", 0o600, owner, created)
         config_js = "/var/www/html/assets/bothy-webbrowser/config.js"
         if not os.path.exists(self.path(config_js)):

@@ -32,6 +32,7 @@ EXPECTED_DIFFERENT = {
     "services/kiwix/systemd/bothy-kiwix.service",  # runs as the bothy service user, not the desktop user
     "services/usb-automount/systemd/bothy-usb-automount.service",  # KillMode=process keeps a FUSE mount helper alive
     "services/trackpad/systemd/bothy-trackpad-settings.service",  # creates its state folder before the sandbox starts
+    "services/webbrowser/systemd/bothy-native-webbrowser.service",  # the desktop user's name and group, not "user" and 1000
 }
 
 

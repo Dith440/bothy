@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
   <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
   <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
-  <link rel="stylesheet" href="/assets/bothy-webbrowser/webbrowser.css?v=1a9c8617b0">
+  <link rel="stylesheet" href="/assets/bothy-webbrowser/webbrowser.css?v=a5ab312105">
   <script src="/assets/bothy-ui/components-v2.js?v=70959578b0" data-cd-ui-components="v2" defer></script>
   <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
   <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
@@ -25,7 +25,7 @@
   <script src="/assets/bothy-core/static-i18n-v1.js?v=ccffbd8e04" defer></script>
   <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
   <script src="/assets/bothy-webbrowser/config.js?v=44d96954f5" defer></script>
-  <script src="/assets/bothy-webbrowser/webbrowser.js?v=ba1271c655" defer></script>
+  <script src="/assets/bothy-webbrowser/webbrowser.js?v=43646c10c7" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
@@ -82,11 +82,18 @@
 <div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <main id="browserApp" class="bw">
+  <div id="bwSplash" class="bw-splash" role="status" aria-live="polite" data-polish-content>
+    <span class="bw-splash-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+    <p id="bwSplashText">Opening the browser…</p>
+    <div class="bw-splash-actions">
+      <button id="bwSplashRetry" type="button" class="bw-button primary" data-browser-i18n="retry" hidden>Try again</button>
+      <button id="bwSplashHome" type="button" class="bw-button" data-browser-i18n="home" hidden>Home</button>
+    </div>
+  </div>
   <section class="browser-start">
     <h1 data-browser-i18n="heading">Browser</h1>
     <div id="bwPillInfo" class="bw-pill-info" data-polish-content>
       <p id="bwModeInfo"></p>
-      <button id="bwRecheck" type="button" class="bw-button quiet" data-browser-i18n="recheck">Check again</button>
     </div>
     <button id="browserAddBookmark" type="button" class="bw-button" data-browser-i18n="add">Add website</button>
   </section>
@@ -103,11 +110,6 @@
     <p id="bwHint" class="bw-hint" aria-live="polite"></p>
     <a id="bwDirect" class="bw-direct" target="_blank" rel="noopener noreferrer" hidden></a>
     <div class="bw-hero-foot">
-      <div id="bwModes" class="bw-modes" role="radiogroup" aria-labelledby="bwModesLabel" hidden>
-        <span id="bwModesLabel" data-browser-i18n="openIn">Open in</span>
-        <button type="button" class="bw-seg" role="radio" data-mode="native" data-browser-i18n="native">Bothy window</button>
-        <button type="button" class="bw-seg" role="radio" data-mode="tab" data-browser-i18n="tab">New tab</button>
-      </div>
       <div id="bwRecentRow" class="bw-recent" hidden>
         <span data-browser-i18n="recent">Recent</span>
         <div id="bwRecent" class="bw-recent-list"></div>
@@ -123,7 +125,7 @@
   </div>
 
   <div class="bw-columns">
-    <section class="bw-section" aria-labelledby="bwSavedHeading" data-polish-content>
+    <section id="bwSavedSection" class="bw-section" aria-labelledby="bwSavedHeading" data-polish-content>
       <div class="bw-section-head">
         <h2 id="bwSavedHeading" data-browser-i18n="bookmarks">Saved websites</h2>
         <span id="bwCount" class="bw-count"></span>

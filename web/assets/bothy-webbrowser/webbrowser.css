@@ -101,22 +101,8 @@ html#case-root#case-root#case-root body #browserApp .bw-hero-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 10px;
 }
 html#case-root#case-root#case-root body #browserApp .bw-hero-foot:not(:has(> :not([hidden]))) { display: none; }
-html#case-root#case-root#case-root body #browserApp :is(.bw-modes, .bw-recent) > span:first-child {
+html#case-root#case-root#case-root body #browserApp .bw-recent > span:first-child {
   color: var(--bw-muted); font-size: 12px; font-weight: 600; letter-spacing: .02em;
-}
-
-/* Open in: a two-way switch. */
-html#case-root#case-root#case-root body #browserApp .bw-modes { display: inline-flex; align-items: center; gap: 4px; }
-html#case-root#case-root#case-root body #browserApp .bw-modes > span:first-child { margin-right: 6px; }
-html#case-root#case-root#case-root body #browserApp .bw-seg {
-  height: 36px !important; min-height: 0 !important; min-width: 0 !important; padding: 0 14px !important;
-  border: 1px solid var(--bw-line) !important; border-radius: 999px !important; box-shadow: none !important;
-  background: transparent !important; color: var(--bw-muted) !important;
-  font: inherit !important; font-size: 13px !important; font-weight: 600 !important; cursor: pointer;
-}
-html#case-root#case-root#case-root body #browserApp .bw-seg:hover { color: var(--bw-text) !important; }
-html#case-root#case-root#case-root body #browserApp .bw-seg[aria-checked="true"] {
-  border-color: var(--bw-accent-line) !important; background: var(--bw-accent-soft) !important; color: var(--bw-text) !important;
 }
 
 /* Recent: chips that open again, each with its own remove. */
@@ -255,4 +241,29 @@ html#case-root#case-root#case-root body #browserApp .bw-local-list small { color
 @media (prefers-reduced-motion: reduce) {
   html#case-root#case-root#case-root body #browserApp :is(.bw-tile, .bw-search, .bw-local-list a) { transition: none !important; }
   html#case-root#case-root#case-root body #browserApp .bw-tile:is(:hover, :active) { transform: none; }
+}
+
+/* Inside the Bothy window the window itself carries the header and tabs: the page starts with the search card. */
+html[data-cd-native-browser-shell]#case-root#case-root#case-root body #browserApp > .browser-start { display: none !important; }
+html[data-cd-native-browser-shell]#case-root#case-root#case-root body #browserApp { padding-top: 28px !important; }
+
+/* The device's own screen: only "Opening the browser…" while the Bothy window starts (it covers this page),
+   or what went wrong, with Try again and Home. */
+html#case-root#case-root#case-root body #browserApp > #bwSplash { display: none !important; }
+html[data-bw-splash]#case-root#case-root#case-root body #browserApp#browserApp > :not(#bwSplash) { display: none !important; }
+html[data-bw-splash]#case-root#case-root#case-root body #browserApp > #bwSplash {
+  display: grid !important; justify-items: center; align-content: center; gap: 14px; min-height: 60vh; text-align: center;
+}
+html#case-root#case-root#case-root body #browserApp .bw-splash-mark {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: var(--bw-accent-soft); color: var(--bw-accent);
+}
+html#case-root#case-root#case-root body #browserApp .bw-splash-mark svg { width: 32px; height: 32px; }
+html#case-root#case-root#case-root body #browserApp #bwSplash[data-state="busy"] .bw-splash-mark svg { animation: bw-turn 1.6s linear infinite; }
+html#case-root#case-root#case-root body #browserApp #bwSplash[data-state="error"] .bw-splash-mark { background: color-mix(in srgb, var(--bw-danger) 14%, transparent); color: var(--bw-danger); }
+html#case-root#case-root#case-root body #browserApp #bwSplashText { margin: 0; max-width: 420px; color: var(--bw-text); font-size: 16px; line-height: 1.5; }
+html#case-root#case-root#case-root body #browserApp .bw-splash-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+html#case-root#case-root#case-root body #browserApp .bw-splash-actions:not(:has(> :not([hidden]))) { display: none; }
+@keyframes bw-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html#case-root#case-root#case-root body #browserApp #bwSplash .bw-splash-mark svg { animation: none !important; }
 }

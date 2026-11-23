@@ -188,14 +188,10 @@ services/vault/bin/bothy-vault-restore	/usr/local/sbin/bothy-vault-restore	755	r
 services/vault/server.py	/usr/local/lib/bothy-vault/server.py	755	root:root	/usr/local/lib/cyberdeck-vault/server.py
 services/vault/systemd/bothy-vault.service	/etc/systemd/system/bothy-vault.service	644	root:root	/etc/systemd/system/cyberdeck-vault.service
 services/vault/systemd/bothy-vault.socket	/etc/systemd/system/bothy-vault.socket	644	root:root	/etc/systemd/system/cyberdeck-vault.socket
-services/webbrowser/launcher_api.py	/usr/local/lib/bothy-webbrowser/launcher_api.py	755	root:root	/usr/local/lib/cyberdeck-webbrowser/launcher_api.py
 services/webbrowser/native/browser_common.py	/usr/local/lib/bothy-native-webbrowser/browser_common.py	644	root:root	/usr/local/lib/cyberdeck-native-webbrowser/browser_common.py
 services/webbrowser/native/browser_shell.py	/usr/local/lib/bothy-native-webbrowser/browser_shell.py	755	root:root	/usr/local/lib/cyberdeck-native-webbrowser/browser_shell.py
 services/webbrowser/native/launcher_api.py	/usr/local/lib/bothy-native-webbrowser/launcher_api.py	755	root:root	/usr/local/lib/cyberdeck-native-webbrowser/launcher_api.py
-services/webbrowser/session.sh	/usr/local/lib/bothy-embedded-webbrowser/session.sh	755	root:root	/usr/local/lib/cyberdeck-embedded-webbrowser/session.sh
-services/webbrowser/systemd/bothy-embedded-webbrowser.service	/etc/systemd/system/bothy-embedded-webbrowser.service	644	root:root	/etc/systemd/system/cyberdeck-embedded-webbrowser.service
 services/webbrowser/systemd/bothy-native-webbrowser.service	/etc/systemd/system/bothy-native-webbrowser.service	644	root:root	/etc/systemd/system/cyberdeck-native-webbrowser.service
-services/webbrowser/systemd/bothy-webbrowser-launcher.service	/etc/systemd/system/bothy-webbrowser-launcher.service	644	root:root	/etc/systemd/system/cyberdeck-webbrowser-launcher.service
 tools/bothy/bothy	/usr/local/bin/bothy	755	root:root	-
 tools/bothy/bothy_content.py	/usr/local/lib/bothy/bothy_content.py	644	root:root	-
 tools/checks/motion-check.py	-	664	user:user	/home/user/rf-design/motion-check.py

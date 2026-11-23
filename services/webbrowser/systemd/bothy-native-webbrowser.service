@@ -5,10 +5,10 @@ After=network.target systemd-user-sessions.service
 [Service]
 Type=simple
 User=@BOTHY_USER@
-Group=1000
+Group=@BOTHY_USER@
 Environment="HOME=@BOTHY_HOME@"
-Environment="USER=user"
-Environment="LOGNAME=user"
+Environment="USER=@BOTHY_USER@"
+Environment="LOGNAME=@BOTHY_USER@"
 ExecStart=/usr/bin/python3 "/usr/local/lib/bothy-native-webbrowser/launcher_api.py" --web-root "/var/www/html"
 Restart=on-failure
 RestartSec=2

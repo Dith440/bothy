@@ -12,9 +12,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-from browser_common import desktop_environment, normalize_target, read_web_config, validate_display_scale, validate_appearance
+from browser_common import desktop_environment, normalize_target, read_web_config, validate_display_scale, validate_appearance, validate_saved
 
-VERSION='4.0.3'
+VERSION='5.0.0'
 LAUNCH_LOCK=threading.Lock()
 
 
@@ -52,6 +52,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204 if self.origin_allowed() else 403);self.cors();self.end_headers()
 
     def do_GET(self):
+        if self.path=='/return':
+            if not self.authorized():
+                return self.reply(403,{'ok':False,'error':'Browser authorization does not match.'})
+            return self.reply(200,{'ok':True,'path':take_return(),'open':window_open()})
         if self.path!='/health':
             return self.reply(404,{'ok':False,'error':'Not found'})
         if not self.authorized():
@@ -66,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{'ok':False,'error':'Browser authorization does not match.'})
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=8192:
+            if not 0<size<=16384:
                 raise ValueError('Invalid request size.')
             payload=json.loads(self.rfile.read(size))
             if not isinstance(payload,dict):
@@ -74,6 +78,7 @@ class Handler(BaseHTTPRequestHandler):
             target=normalize_target(payload.get('url',''))
             scale=validate_display_scale(payload['display_scale']) if 'display_scale' in payload else None
             appearance=validate_appearance(payload.get('appearance'))
+            saved=validate_saved(payload.get('saved'))
         except (ValueError,TypeError):
             return self.reply(400,{'ok':False,'error':'Enter a valid website address or search text.'})
         env,ready=desktop_environment(Path.home(),os.getuid())
@@ -89,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             env['BOTHY_KIOSK_SCALE']=str(scale)
         if appearance is not None:
             env['BOTHY_BROWSER_APPEARANCE']=json.dumps(appearance)
+        if saved is not None:
+            env['BOTHY_BROWSER_SAVED']=json.dumps(saved)
         try:
             with LAUNCH_LOCK,log.open('ab') as stream:
                 proc=subprocess.Popen([sys.executable,str(app),'--url',target],stdin=subprocess.DEVNULL,stdout=stream,stderr=stream,env=env,start_new_session=True)
@@ -106,6 +113,30 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,{'ok':True,'version':VERSION,'display_ready':True,'target':target})
 
 
+RETURN_FILE=Path.home()/'.cache/bothy-native-webbrowser/return.json'
+def take_return():
+    """The Bothy page chosen in the window (once, and only if recent): the kiosk's Browser page goes there."""
+    try:
+        data=json.loads(RETURN_FILE.read_text(encoding='utf-8'))
+        RETURN_FILE.unlink()
+    except (OSError,ValueError):
+        return None
+    path=data.get('path') if isinstance(data,dict) else None
+    if not isinstance(path,str) or not path.startswith('/') or path.startswith('//') or len(path)>2048 or any(ord(c)<32 for c in path):
+        return None
+    return path if time.time()-float(data.get('at',0))<120 else None
+def window_open():
+    """Whether a Bothy window is running for this user."""
+    uid=os.getuid()
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            if proc.stat().st_uid==uid and b'browser_shell.py' in (proc/'cmdline').read_bytes():
+                return True
+        except OSError:
+            continue
+    return False
 def qt_available():
     try:
         return importlib.util.find_spec('PyQt6.QtWebEngineWidgets') is not None
