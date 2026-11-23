@@ -626,8 +626,9 @@ class Installer:
         for folder, dirs, files in os.walk(web_root, topdown=False):
             for name in files + dirs:
                 entry = os.path.join(folder, name)
-                if (os.path.islink(entry) and not os.path.exists(entry)
-                        and os.readlink(entry).startswith("/opt/bothy/current/")):
+                # The link's target is a device path: look for it inside the install root (--root for tests).
+                if (os.path.islink(entry) and os.readlink(entry).startswith("/opt/bothy/current/")
+                        and not os.path.exists(self.path(os.readlink(entry)))):
                     os.remove(entry)
                     removed += 1
             if folder != web_root and not os.listdir(folder):
