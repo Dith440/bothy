@@ -850,6 +850,30 @@ class Installer:
             self.placed_packs.append(pack_id)
         if added:
             print(f"  added {', '.join(added)} to {os.path.join(self.content, 'knowledge/packs')}")
+        self.retire_packs(packs)
+
+    # Packs an earlier development build shipped and the current one replaces: bothy-medical (13 protocols) gave
+    # way to saa-bpr-2025. Both count as shipped packs, so the old one would hide the new protocols of the same name.
+    RETIRED_PACKS = ("bothy-medical",)
+
+    def retire_packs(self, packs):
+        """Move a retired shipped pack out of the packs folder (into knowledge/retired-packs), so it no longer
+        shows; nothing is deleted. A pack of the same name that didn't come with Bothy is left alone."""
+        for pack_id in self.RETIRED_PACKS:
+            folder = os.path.join(packs, pack_id)
+            try:
+                meta = json.load(open(os.path.join(folder, "pack.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not (meta.get("origin") or {}).get("bundled"):
+                continue
+            keep = self.path(os.path.join(self.content, "knowledge/retired-packs"))
+            os.makedirs(keep, exist_ok=True)
+            target = os.path.join(keep, pack_id)
+            if os.path.exists(target):
+                target += "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+            shutil.move(folder, target)
+            print(f"  moved the replaced pack {pack_id} to {os.path.join(self.content, 'knowledge/retired-packs')}")
 
     def venvs(self):
         if self.args.no_packages or self.test:
