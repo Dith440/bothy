@@ -32,4 +32,4 @@ summary: Opioidantagonist, nur wenn Kommandoatmung, Sauerstoff und Beatmung nich
    Altersgrenze für NotSan: entfällt
    Wirkeintritt in 1–2 min
    Opioidwirkung kann nach Abbau von Naloxon zurückkehren – fortgesetzt überwachen
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 64: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 64

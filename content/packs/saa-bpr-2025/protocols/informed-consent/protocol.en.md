@@ -37,4 +37,4 @@ summary: Before every invasive procedure or drug: indication, feasibility, capac
    Consent or refusal and the reasons
    If unconscious: clues to the patient's presumed wishes
 4. **Note** In an emergency, information and consent may be given verbally and right before the procedure. Inform parents or legal guardians where needed. If the patient cannot decide or refuses an indicated measure, involve the EMS physician / tele-EMS physician.
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 14, p. 15: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 14–15

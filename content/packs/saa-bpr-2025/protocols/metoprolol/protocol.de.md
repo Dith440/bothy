@@ -33,4 +33,4 @@ summary: Betablocker bei STEMI / OMI mit tachykardem Vorhofflimmern oder gehäuf
 7. **Besonderheiten** Wirkstoff / Konzentration: 1 mg/ml (Amp. 5 mg / 5 ml)
    Altersgrenze für NotSan: keine Anwendung < 18 Jahre
    nicht zeitgleich mit Glyceroltrinitrat (beide hypotensiv)
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 60: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 60

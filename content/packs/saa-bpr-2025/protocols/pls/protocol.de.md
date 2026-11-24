@@ -45,4 +45,4 @@ summary: Kinder 0–18 Jahre (außer Neugeborene bei Geburt): 5 initiale Beatmun
    5 initiale Beatmungen bleiben
    eCPR für ausgewählte Fälle sowie eigene Kapitel zu Sondersituationen und Postreanimation sind neu
    Medikamente weiter gewichtsbasiert dosieren
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 87, S. 88: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 87–88

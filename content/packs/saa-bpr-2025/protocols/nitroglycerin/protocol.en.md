@@ -40,4 +40,4 @@ summary: Vasodilator for cardiogenic pulmonary oedema and hypertensive emergency
    Larger fall in BP with other blood pressure drugs
    Caution: reflex tachycardia
    Not at the same time as metoprolol (both lower blood pressure)
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 55: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 55

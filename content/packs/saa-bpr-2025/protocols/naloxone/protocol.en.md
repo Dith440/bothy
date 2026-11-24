@@ -32,4 +32,4 @@ summary: Opioid antagonist, only when coaching, oxygen and ventilation are not e
    Age limit for paramedics: none
    Onset within 1–2 min
    The opioid effect can return once naloxone wears off – keep monitoring
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 64: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 64

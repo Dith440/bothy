@@ -46,4 +46,4 @@ summary: Dry, keep warm, assess, delay cord clamping, APGAR – with gasping, fl
    Only if a lifeless baby's trachea may be blocked: wide-bore (12/14/16 Ch), max. 0.2 bar, mouth before nose
    Caution: delayed spontaneous breathing, laryngospasm, bradycardia
 7. **Target** Newborn body temperature (rectal) 36.5–37.5 °C.
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 89, p. 90: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, pp. 89–90

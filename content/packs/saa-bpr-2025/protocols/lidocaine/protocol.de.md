@@ -25,4 +25,4 @@ summary: Antiarrhythmikum bei defibrillierbaren Rhythmen in der Reanimation – 
 5. **Nebenwirkungen / Risiken** Bradykardie, Überleitungsstörungen, Hypotonie
 6. **Besonderheiten** Wirkstoff / Konzentration: 2 %: 20 mg/ml (Amp. 100 mg / 5 ml); 1 %: 10 mg/ml – Cave: unterschiedliche Konzentrationen
    Altersgrenze für NotSan: entfällt
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 59: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 59

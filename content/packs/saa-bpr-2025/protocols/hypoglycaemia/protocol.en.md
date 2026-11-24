@@ -24,4 +24,4 @@ summary: Glucose < 60 mg/dl: awake and able to swallow – oral glucose, otherwi
 
 1. **In short** Low blood sugar is quick to treat and easily mistaken for other causes. So measure blood glucose in every case of altered consciousness.
 2. **Causes** Usually diabetes and its treatment; rarely insulinoma, liver disease, endocrine or paraneoplastic causes. Ask about the circumstances.
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 133, p. 134: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 133–134

@@ -31,4 +31,4 @@ summary: Parasympatholytikum bei instabiler Bradykardie.
 7. **Besonderheiten** Wirkstoff / Konzentration: Atropinsulfat 0,5 mg/ml oder 1 mg/ml
    Altersgrenze für NotSan: keine Anwendung < 18 Jahre
    bei persistierender instabiler Bradykardie Wechsel auf Epinephrin
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 45: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 45

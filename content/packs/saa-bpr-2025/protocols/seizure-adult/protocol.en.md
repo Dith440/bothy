@@ -33,4 +33,4 @@ summary: No anticonvulsants when postictal; stop status epilepticus early with a
    Medication, drugs (acute, regular)
    Measure temperature and blood glucose
 4. **Off-label** Nasal benzodiazepines given by paramedics are off-label. In status epilepticus with immediate danger to life their use is considered justified after weighing the risks. Avoid underdosing; use the highest concentration nasally.
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 145, p. 146: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 145–146

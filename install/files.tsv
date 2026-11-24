@@ -104,6 +104,7 @@ services/media/systemd/bothy-media-api.service	/etc/systemd/system/bothy-media-a
 services/mesh/bin/bothy-meshtastic-cli	/usr/local/bin/bothy-meshtastic-cli	755	root:root	/usr/local/bin/cyberdeck-meshtastic-cli
 services/mesh/config/bothy-meshtastic-demo	/etc/default/bothy-meshtastic-demo	644	root:root	/etc/default/cyberdeck-meshtastic-demo
 services/mesh/mesh-settings-api.py	/opt/bothy-mesh-settings/mesh-settings-api.py	755	root:root	/opt/cyberdeck-mesh-settings/mesh-settings-api.py
+services/mesh/udev/99-bothy-serial-radios.rules	/usr/lib/udev/rules.d/99-bothy-serial-radios.rules	644	root:root	-
 services/mesh/meshtastic_demo_server.py	/opt/bothy-meshtastic-demo/server/meshtastic_demo_server.py	755	root:root	/opt/cyberdeck-meshtastic-demo/server/meshtastic_demo_server.py
 services/mesh/systemd/bothy-mesh-settings.service	/etc/systemd/system/bothy-mesh-settings.service	644	root:root	/etc/systemd/system/cyberdeck-mesh-settings.service
 services/mesh/systemd/bothy-meshtastic-demo.service	/etc/systemd/system/bothy-meshtastic-demo.service	644	root:root	/etc/systemd/system/cyberdeck-meshtastic-demo.service
@@ -316,6 +317,8 @@ web/knowledge/assets/knowledge-shelter-v1.css	/var/www/html/knowledge/assets/kno
 web/knowledge/assets/knowledge-structure-v1.js	/var/www/html/knowledge/assets/knowledge-structure-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-structure-v1.js
 web/knowledge/assets/knowledge-edit-mode-v1.css	/var/www/html/knowledge/assets/knowledge-edit-mode-v1.css	644	root:root	-
 web/knowledge/assets/knowledge-edit-mode-v1.js	/var/www/html/knowledge/assets/knowledge-edit-mode-v1.js	644	root:root	-
+web/knowledge/assets/knowledge-community-v1.js	/var/www/html/knowledge/assets/knowledge-community-v1.js	644	root:root	-
+web/knowledge/assets/knowledge-community-v1.css	/var/www/html/knowledge/assets/knowledge-community-v1.css	644	root:root	-
 web/knowledge/assets/knowledge-tools-v1.css	/var/www/html/knowledge/assets/knowledge-tools-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-tools-v1.css
 web/knowledge/assets/knowledge-viewer-shell-v1.css	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.css	644	root:root	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.css
 web/knowledge/assets/knowledge-viewer-shell-v1.js	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.js	644	root:root	/var/www/html/knowledge/assets/knowledge-viewer-shell-v1.js

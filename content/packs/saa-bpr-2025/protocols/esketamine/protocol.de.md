@@ -47,4 +47,4 @@ summary: Analgetikum (dosisabhängig Anästhetikum) bei starken Schmerzen.
    hohe Geräusch- und Lichtempfindlichkeit
    Wirkeintritt ca. 1 min, Wirkdauer ca. 20 min
    bei Ketamin (Racemat) doppelte Dosis
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 50: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 50

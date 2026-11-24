@@ -27,4 +27,4 @@ summary: Shock for cardiac arrest with ventricular fibrillation or pulseless ven
 2. **Indications** Cardiac arrest with ventricular fibrillation
    Cardiac arrest with pulseless ventricular tachycardia
 3. **Contraindications** All other rhythms
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 33: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, p. 33

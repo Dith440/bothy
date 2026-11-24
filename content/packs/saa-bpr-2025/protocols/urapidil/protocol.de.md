@@ -36,4 +36,4 @@ summary: α1-Blocker bei hypertensivem Notfall, akutem Aortensyndrom und Schlaga
    verstärkte Wirkung mit anderen Antihypertensiva
 8. **Zielwerte** akutes Aortensyndrom: RRsyst 100–120 mmHg
    Schlaganfall: moderat senken, nicht unter RRsyst 180 mmHg
-9. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 70: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+9. **Quelle** SAA und BPR 2025, S. 70

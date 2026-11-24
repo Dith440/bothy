@@ -32,4 +32,4 @@ summary: Nach ROSC gezielt nach ABCDE: Normoxie, Normokapnie, RRsyst > 100 mmHg,
    keine präklinische Kühlung mit großen Mengen kalter Infusion
    Blutdruck: RRsyst > 100 mmHg bzw. MAD ca. 60–65 mmHg – passt zum Ziel hier
    neurologische Prognose ist präklinisch nicht möglich
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 93, S. 94: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 93–94

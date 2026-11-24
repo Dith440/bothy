@@ -37,4 +37,4 @@ summary: Antikoagulans bei ACS, Lungenarterienembolie und akutem arteriellem Ver
 7. **Besonderheiten** Wirkstoff / Konzentration: Heparin-Natrium 25.000 I.E./ml (Amp. 5.000 I.E. / 0,2 ml) oder 5.000 I.E./ml – Cave: unterschiedliche Konzentrationen
    Altersgrenze für NotSan: entfällt
    erhöhte Blutungsgefahr mit anderen Antikoagulanzien
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 56: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 56

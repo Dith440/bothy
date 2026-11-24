@@ -30,4 +30,4 @@ summary: SBP > 220 mmHg with organ symptoms: look for a specific cause, otherwis
    Acute aortic syndrome | SBP < 140 mmHg (pathway aortic syndrome: 100–120 mmHg)
    Stroke | Moderately, not below SBP 180 mmHg
    No symptoms | Do not lower
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 131, p. 132: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 131–132

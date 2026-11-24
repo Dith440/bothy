@@ -39,4 +39,4 @@ summary: Thrombozytenaggregationshemmer beim akuten Koronarsyndrom.
 7. **Besonderheiten** Wirkstoff / Konzentration: Acetylsalicylsäure; 500 mg Trockensubstanz + 5 ml Lösungsmittel, diverse orale Formen
    Altersgrenze für NotSan: keine Anwendung < 18 Jahre
    Wirkeintritt nach 10–15 min, Wirkdauer Tage (Lebensdauer der Thrombozyten)
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 43: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 43

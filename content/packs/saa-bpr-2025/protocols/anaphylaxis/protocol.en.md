@@ -38,4 +38,4 @@ summary: Stop the allergen; from grade II epinephrine i.m. at once, with stridor
    Early signs: itching / burning of palms, soles, genitals, metallic taste, anxiety, headache
    Epinephrine: check pulse and BP; no contraindication in life-threatening anaphylaxis, otherwise caution in heart disease
    H2 blockers are not routinely recommended for lack of evidence
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 118, p. 119: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 118–119

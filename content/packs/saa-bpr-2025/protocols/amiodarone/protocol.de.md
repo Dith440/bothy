@@ -30,4 +30,4 @@ summary: Antiarrhythmikum bei refraktärem Kammerflimmern / pulsloser VT in der 
    Altersgrenze für NotSan: Säuglinge und Kinder < 3 Jahre (Benzylalkohol)
    über Perfusor (außerhalb der Reanimation) mit Glucose 5 % verdünnen
    Alternative: Lidocain
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 44: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 44

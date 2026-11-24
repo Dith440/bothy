@@ -26,4 +26,4 @@ summary: Sterile airway suction for symptomatic blockage by secretions, blood or
 1. **In short** Secretions, blood or mucus can block the airway. Sterile suction clears it; watch oxygen and heart rate meanwhile.
 2. **Indications** Acute respiratory failure from airway blockage by secretions, blood, mucus or pus
 3. **Contraindications** None
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 36: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, p. 36

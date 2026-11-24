@@ -36,4 +36,4 @@ summary: Breathlessness with crackles from left heart failure: oxygen, early CPA
    Acute heart failure (e.g. ACS)
    Brady- and tachyarrhythmias
    Hypertensive crisis
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 143, p. 144: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 143–144

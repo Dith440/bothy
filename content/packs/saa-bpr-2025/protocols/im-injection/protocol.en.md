@@ -32,4 +32,4 @@ summary: I.m. injection into the outer thigh (or upper arm) for epinephrine, glu
    Anticoagulation or another bleeding tendency
 4. **Needles** 18 G / 19 G / 21 G / 22 G
    Length 25–70 mm
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 37: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, p. 37

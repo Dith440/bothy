@@ -32,4 +32,4 @@ summary: Stepwise approach to inadequate breathing in the unconscious: simple me
    Chest rises and falls equally on both sides
    Tidal volume, respiratory rate, low airway pressure
 3. **Limits** Under the German guideline on prehospital airway management, intubation and cricothyroidotomy are outside the scope of non-physician staff; prepare until the EMS physician arrives. Only with impending arrest, failure of all measures and no physician available may an invasive rescue attempt be justified, depending on skill.
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 80, p. 81: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 80–81

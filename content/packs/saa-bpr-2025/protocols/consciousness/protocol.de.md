@@ -31,4 +31,4 @@ summary: WASB für die schnelle Einschätzung, GCS zur Einteilung des Schädel-H
    3 | auf Ansprache | unangemessene Worte | Beugen
    2 | auf Schmerz | unverständliche Laute | Strecken
    1 | keine | keine | keine
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 77: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 77

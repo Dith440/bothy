@@ -28,4 +28,4 @@ summary: Initiale Stabilisierung bei Verdacht auf komplexe Beckenverletzung.
 3. **Kontraindikationen** Anlage technisch nicht möglich
    absolute Intoleranz trotz adäquater Analgesie
 4. **Hinweis** Auch Trochanterschlinge genannt. Herstellerangaben beachten. Monitoring der kardiorespiratorischen Situation und Schmerzkontrolle im Verlauf.
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 30: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 30

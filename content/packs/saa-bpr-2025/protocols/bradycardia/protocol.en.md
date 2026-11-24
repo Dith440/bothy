@@ -36,4 +36,4 @@ summary: HR < 60 with signs of instability: atropine, epinephrine if there is a 
    Consider ischaemia as the cause
    Recognise hyperkalaemia (sinus arrest, AV block, escape rhythms) from ECG, medication and history
    At least print the monitor ECG; 12-lead ECG before, during if possible and after any intervention
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 137, p. 138: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 137–138

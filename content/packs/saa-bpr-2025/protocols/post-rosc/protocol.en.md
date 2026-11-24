@@ -32,4 +32,4 @@ summary: After ROSC, go through ABCDE: normal oxygen, normal CO2, SBP > 100 mmHg
    No prehospital cooling with large volumes of cold fluid
    Blood pressure: SBP > 100 mmHg or MAP approx. 60–65 mmHg – matches the target here
    A neurological prognosis cannot be made before hospital
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 93, p. 94: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 93–94

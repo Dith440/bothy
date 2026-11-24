@@ -33,4 +33,4 @@ summary: Postiktal keine Antikonvulsiva; Status epilepticus früh und ausreichen
    Medikamente, Drogen (akut, Dauermedikation)
    Temperatur und Blutzucker messen
 4. **Off-Label** Nasale Benzodiazepine durch NotSan sind off-label. Beim Status epilepticus mit perakuter Vitalgefährdung gilt die Anwendung nach Güterabwägung als gerechtfertigt. Unterdosierung vermeiden; nasal die höchste Konzentration verwenden.
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 145, S. 146: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 145–146

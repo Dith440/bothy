@@ -27,4 +27,4 @@ summary: Findings that point to a critical condition – sorted by x, A, B, C, D
    Systolic BP | < 80 or > 200 mmHg
    Heart rate | < 40 or > 130 /min
    Capillary refill | > 2 s
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 76: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, p. 76

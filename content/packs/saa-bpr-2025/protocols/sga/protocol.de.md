@@ -52,4 +52,4 @@ summary: Atemwegssicherung mit Larynxtubus (LTS-D), Larynxmaske 2. Generation od
    keine oder geringe Nebengeräusche im Rachen
    SpO2
    Magensonde lässt sich nicht vorschieben: Hinweis auf Fehllage oder abgeknickte Spitze
-9. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 23, S. 24, S. 25, S. 26: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+9. **Quelle** SAA und BPR 2025, S. 23–26

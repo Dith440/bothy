@@ -23,4 +23,4 @@ summary: Structured history of the current situation.
    L – Last … | Meal, bowel / bladder, hospital stay, last period
    E – Events | What led to the call? How has it developed?
    R – Risk factors | Smoking, alcohol, drugs, pregnancy and others
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 78: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, p. 78

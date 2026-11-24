@@ -37,4 +37,4 @@ summary: Anticoagulant for ACS, pulmonary embolism and acute arterial occlusion.
 7. **Special points** Substance / strength: heparin sodium 25000 IU/ml (ampoule 5000 IU / 0.2 ml) or 5000 IU/ml – caution: different strengths
    Age limit for paramedics: none
    Higher bleeding risk with other anticoagulants
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 56: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 56

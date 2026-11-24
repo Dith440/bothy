@@ -30,4 +30,4 @@ summary: Whether a patient can validly consent or refuse depends on understandin
    Otherwise the parents / guardians present decide; custody need not be checked unless there are signs otherwise
    Parents unreachable: proceed as for a legally invalid refusal of treatment / transport
    If a minor asks for confidentiality towards the parents: call for physician support
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 16: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, p. 16

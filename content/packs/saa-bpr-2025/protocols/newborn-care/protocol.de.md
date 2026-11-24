@@ -46,4 +46,4 @@ summary: Abtrocknen, warm halten, beurteilen, verzögert abnabeln, APGAR – bei
    nur bei befürchteter Trachealverlegung eines avitalen Kindes: großlumig (12/14/16 Ch), max. 0,2 bar, Mund vor Nase
    Cave verzögerte Spontanatmung, Laryngospasmus, Bradykardie
 7. **Ziel** Körpertemperatur des Neugeborenen (rektal) 36,5–37,5 °C.
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 89, S. 90: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 89–90

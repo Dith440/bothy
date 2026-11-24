@@ -24,4 +24,4 @@ summary: Primary survey in a fixed order: critical bleeding first, then airway, 
 
 1. **In short** xABCDE orders the assessment by what kills fastest: critical bleeding (x) first, then airway, breathing, circulation, disability and the rest. Treat what you find at once before moving on.
 2. **A note on the name** The original writes <c>ABCDE (c = critical bleeding). It means the same as the internationally used xABCDE (x = eXsanguination): stop life-threatening external bleeding before the airway.
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 75: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, p. 75

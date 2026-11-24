@@ -32,4 +32,4 @@ summary: Inhalatives Parasympatholytikum bei Bronchialobstruktion.
 7. **Besonderheiten** Wirkstoff / Konzentration: 250 µg oder 500 µg / 2 ml Inhalationslösung (weitere Konzentrationen verfügbar)
    Altersgrenze für NotSan: keine Anwendung < 6 Jahre
    unterschiedliche Konzentrationen
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 58: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 58

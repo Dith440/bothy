@@ -134,6 +134,9 @@ def cmd_hw(_):
     radios = bothy_hardware.serial_radios()
     for radio in radios:
         print(f"  found   {radio}")
+        problem = bothy_hardware.serial_access_problem(radio)
+        if problem:
+            print(f"  problem {problem}")
     if not radios:
         print("  found   nothing on USB serial")
     adapters = bothy_hardware.bluetooth_adapters()

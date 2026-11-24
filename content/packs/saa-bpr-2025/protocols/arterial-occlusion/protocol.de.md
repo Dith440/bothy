@@ -34,4 +34,4 @@ summary: Plötzlich 6 P an einer Extremität: Heparin, Extremität tief lagern u
    arterielles Trauma (auch iatrogen)
    Hyperkoagulabilität
    tiefe Venenthrombose bei offenem Foramen ovale
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 120: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 120

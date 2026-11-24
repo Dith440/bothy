@@ -24,4 +24,4 @@ summary: BZ < 60 mg/dl: wach und schluckfähig oral Glucose, sonst i.v. (ggf. Gl
 
 1. **Kurz erklärt** Unterzucker ist schnell behandelbar und wird leicht mit anderen Ursachen verwechselt. Deshalb bei jeder Bewusstseinsstörung den Blutzucker messen.
 2. **Ursachen** Meist Diabetes und dessen Therapie; selten Insulinom, Lebererkrankung, endokrine oder paraneoplastische Ursachen. Anamnese zu den Umständen erheben.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 133, S. 134: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 133–134

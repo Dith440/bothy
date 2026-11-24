@@ -38,4 +38,4 @@ summary: Only straight after birth: inflate the lungs first – 5 inflation brea
    Sodium bicarbonate is no longer recommended
    Assessment rests on HR, breathing, tone and response; skin colour matters less
    Two-person jaw thrust, early supraglottic airway, video laryngoscopy where available
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 91, p. 92: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, pp. 91–92

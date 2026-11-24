@@ -24,4 +24,4 @@ summary: Ersteinschätzung in fester Reihenfolge: kritische Blutung zuerst, dann
 
 1. **Kurz erklärt** xABCDE ordnet die Untersuchung nach dem, was am schnellsten tötet: zuerst die kritische Blutung (x), dann Atemweg, Atmung, Kreislauf, Neurologie und der Rest. Was man findet, behandelt man sofort, bevor man weitergeht.
 2. **Hinweis zur Schreibweise** Das Original schreibt <c>ABCDE (c = critical bleeding). Gemeint ist dasselbe wie das international übliche xABCDE (x = eXsanguination): lebensbedrohliche äußere Blutung vor dem Atemweg stoppen.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 75: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 75

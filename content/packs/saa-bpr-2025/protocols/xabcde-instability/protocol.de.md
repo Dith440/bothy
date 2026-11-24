@@ -27,4 +27,4 @@ summary: Befunde, die auf einen kritischen Zustand hinweisen – getrennt nach x
    RR systolisch | < 80 oder > 200 mmHg
    Herzfrequenz | < 40 oder > 130 /min
    Rekapillarisierung | > 2 s
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 76: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 76

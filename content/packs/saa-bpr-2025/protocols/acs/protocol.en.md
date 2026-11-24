@@ -40,4 +40,4 @@ summary: 12-lead ECG within 10 min, transmit to the PCI centre, aspirin, heparin
    Consider midazolam for very anxious patients
    Existing anticoagulation (VKA, DOAC) does not change the heparin dose
    STEMI: primary PCI; only if not possible within 120 min consider thrombolysis by the EMS physician
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 116, p. 117: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 116–117

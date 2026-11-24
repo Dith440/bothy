@@ -38,4 +38,4 @@ summary: Nur direkt nach der Geburt: Belüftung der Lunge zuerst – 5 Blähhüb
    Natriumbicarbonat wird nicht mehr empfohlen
    Beurteilung stützt sich auf HF, Atmung, Tonus und Reaktion; Hautfarbe tritt zurück
    Esmarch zu zweit, früh supraglottischer Atemweg, Videolaryngoskopie wo verfügbar
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 91, S. 92: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 91–92

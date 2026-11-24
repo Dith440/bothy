@@ -43,4 +43,4 @@ summary: Recognise infection with organ dysfunction (qSOFA ≥ 2 / NEWS2 ≥ 5):
    ≥ 7 points: high risk
    3 points in one parameter: at least moderate risk
 5. **Note** The flowchart gives an oxygen target of 92–96 %, the notes > 90 %. The narrower target is used here.
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 157, p. 158: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, pp. 157–158

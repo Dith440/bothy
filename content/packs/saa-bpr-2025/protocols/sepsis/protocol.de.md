@@ -43,4 +43,4 @@ summary: Infekt mit Organdysfunktion erkennen (qSOFA ≥ 2 / NEWS2 ≥ 5): Sauer
    ≥ 7 Punkte: hohes Risiko
    3 Punkte in einem Parameter: mindestens moderates Risiko
 5. **Hinweis** Der Ablauf nennt als Sauerstoffziel 92–96 %, die Erläuterung > 90 %. Hier ist der engere Zielbereich übernommen.
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 157, S. 158: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 157–158

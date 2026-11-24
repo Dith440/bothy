@@ -35,4 +35,4 @@ summary: Kerntemperatur < 35 °C: vorsichtig retten, immobilisieren, isolieren u
    < 30 °C | keine | max. 3 Versuche
    30–35 °C | doppeltes Intervall | normal
 5. **Intermittierende CPR** Nur wenn kontinuierliche CPR nicht durchführbar ist: unter 28 °C abwechselnd 5 min CPR und höchstens 5 min Pause. Niemand ist tot, bevor er warm und tot ist.
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 135, S. 136: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 135–136

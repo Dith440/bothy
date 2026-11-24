@@ -33,4 +33,4 @@ summary: Kühlung beenden, Unterkühlung vermeiden, VKOF mit der Handflächenreg
 3. **Nicht tun** keine Kortikoide
    Intubation nur bei klarer Indikation – nicht allein wegen V. a. Inhalationstrauma bei stabiler Atmung
 4. **Kinder** Bei < 10 % VKOF darf auf den Zugang verzichtet werden, wenn er nicht sofort gelingt und die Klinik in < 30 min erreicht ist. Bolusgaben von 20 ml/kgKG (z. B. per 50-ml-Spritze) sind empfohlen.
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 161, S. 162: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 161–162

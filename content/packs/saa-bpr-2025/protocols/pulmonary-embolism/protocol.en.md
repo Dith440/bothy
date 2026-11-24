@@ -43,4 +43,4 @@ summary: Sudden pleuritic pain with dyspnoea: oxygen, NIV if needed; Wells ≥ 5
    Chronic heart / lung disease | 1
    0 points | 30-day mortality approx. 1 %
    ≥ 1 point | Approx. 10.5 %
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 149, p. 150: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 149–150

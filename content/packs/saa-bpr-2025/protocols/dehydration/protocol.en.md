@@ -27,4 +27,4 @@ summary: Common in older people: think of sepsis; let them drink if awake and ab
 2. **Notes** The diagnosis comes from the whole picture – single signs are not very sensitive or specific
    Causes: less thirst in old age, diarrhoea, fever, swallowing problems, incontinence, heat
    The need can only be roughly estimated – avoid fluid overload
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 125, p. 126: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 125–126

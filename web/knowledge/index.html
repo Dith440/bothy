@@ -87,7 +87,9 @@
   <link href="/knowledge/assets/knowledge-edit-mode-v1.css?v=b8495db23b" rel="stylesheet"/>
   <script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55" defer></script>
   <script src="/transfer/assets/transfer-packs-v1.js?v=ef489f256a" defer></script>
-  <script src="/knowledge/assets/knowledge-edit-mode-v1.js?v=840db09a0b" defer></script>
+  <script src="/knowledge/assets/knowledge-edit-mode-v1.js?v=40212c7673" defer></script>
+  <link href="/knowledge/assets/knowledge-community-v1.css?v=05b8ec7445" rel="stylesheet"/>
+  <script src="/knowledge/assets/knowledge-community-v1.js?v=d6dd951a22" defer></script>
   <script src="/knowledge/assets/knowledge-hub-shell-v1.js?v=217dde4f03" defer></script>
   <script src="/assets/bothy-core/classic-runtime-v2.js?v=ef7d44727f" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91"/>
@@ -136,7 +138,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
 <script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=706609bb8c" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/bothy-icons.js?v=d8343319f7" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=c354f4cda7" data-bothy-apps-off="v1"></script>
@@ -217,6 +219,10 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
         <strong id="khContextTitle">Knowledge</strong>
       </div>
       <div class="kh-workbar-actions">
+        <button class="kh-icon-button" id="khCommunity" type="button" title="Community" aria-label="Community">
+          <svg class="kh-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="kcl-count" hidden></span>
+        </button>
         <button class="kh-icon-button" id="khEditToggle" type="button" title="Edit guides" aria-label="Edit guides" aria-pressed="false" data-cd-ui-ignore="true">
           <svg class="kh-icon" aria-hidden="true"><use href="#kh-icon-edit"></use></svg>
         </button>

@@ -29,4 +29,4 @@ summary: x im xABCDE: Blutung sofort stillen – Kompression, Druckverband, Häm
 2. **Einsatztaktik** bei nicht kontrollierbarer Blutung Transport früh planen, Versorgungszeit kurz halten
    geeignete Zielklinik früh wählen und vorab informieren
    Transportmittel früh festlegen, ggf. Luftrettung
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 98, S. 99: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 98–99

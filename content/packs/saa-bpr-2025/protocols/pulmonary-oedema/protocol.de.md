@@ -36,4 +36,4 @@ summary: Atemnot mit Rasseln bei Linksherzversagen: Sauerstoff, früh CPAP, Nitr
    akute Herzinsuffizienz (z. B. ACS)
    Brady- und Tachyarrhythmien
    hypertensive Entgleisung
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 143, S. 144: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 143–144

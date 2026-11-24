@@ -32,4 +32,4 @@ summary: Tachycardia with a pulse: fix reversible causes; unconscious and unstab
    Broad-complex needs more energy than narrow-complex
    Also check the ECG for ischaemia
    Specific drugs are for the EMS physician only
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 139, p. 140: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 139–140

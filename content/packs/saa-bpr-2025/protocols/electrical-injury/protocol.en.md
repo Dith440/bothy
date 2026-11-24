@@ -26,4 +26,4 @@ summary: Protect yourself per electrical safety rules (1 m / 5 m), have the powe
 
 1. **In short** Electricity often damages more than you can see, and it can upset the heart's rhythm. First the power must be safely off.
 2. **Pathophysiology** The damage depends on the type of current, its strength, the contact time and area, and the path through the body. Current follows the least resistance and runs along bones – deep muscle damage is possible behind small skin marks; entry in the upper body often means a path through the heart.
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 159, p. 160: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 159–160

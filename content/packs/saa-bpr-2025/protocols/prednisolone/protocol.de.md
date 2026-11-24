@@ -33,4 +33,4 @@ summary: Glukokortikoid bei Anaphylaxie, Bronchialobstruktion und Pseudokrupp.
    Altersgrenze für NotSan: keine
    Wirkung verzögert, unspezifische frühe Effekte nach 10–20 min
    Wirkdauer 4–6 h
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 66: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 66

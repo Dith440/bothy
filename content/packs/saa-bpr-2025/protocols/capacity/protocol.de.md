@@ -30,4 +30,4 @@ summary: Ob ein Pat. wirksam einwilligen oder ablehnen kann, hängt von Verstän
    sonst entscheiden anwesende Eltern / Sorgeberechtigte; Sorgerecht muss ohne gegenteilige Hinweise nicht geprüft werden
    Eltern nicht erreichbar: vorgehen wie bei rechtlich unwirksamer Behandlungs- / Transportverweigerung
    verlangt ein Minderjähriger Schweigepflicht gegenüber den Eltern: ärztliche Unterstützung anfordern
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 16: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 16

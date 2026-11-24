@@ -32,4 +32,4 @@ summary: Eskalierendes Vorgehen bei insuffizienter Atmung Bewusstloser: einfache
    seitengleiches Heben und Senken des Thorax
    Tidalvolumen, Atemfrequenz, niedriger Beatmungsdruck
 3. **Grenzen** Intubation und Koniotomie liegen laut S1-Leitlinie Prähospitales Atemwegsmanagement nicht im Kompetenzbereich nichtärztlichen Personals; vorbereiten, bis der NA eintrifft. Nur bei drohender Reanimation, Versagen aller Maßnahmen und fehlendem NA kann je nach Können ein invasiver Rettungsversuch gerechtfertigt sein.
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 80, S. 81: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 80–81

@@ -30,4 +30,4 @@ summary: RRsyst > 220 mmHg mit Organsymptomen: spezifische Ursache suchen, sonst
    akutes Aortensyndrom | RRsyst < 140 mmHg (BPR Aortensyndrom: 100–120 mmHg)
    Schlaganfall | moderat, nicht unter RRsyst 180 mmHg
    symptomfrei | keine Senkung
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 131, S. 132: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 131–132

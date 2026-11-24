@@ -23,6 +23,7 @@ import collections
 import datetime
 import getpass
 import grp
+import hashlib
 import json
 import os
 import pwd
@@ -73,6 +74,27 @@ CONTENT_DIRS = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/
                 "knowledge/media", "knowledge/packs", "backups", "bothy-transfer", "bothy-imports")
 VENVS = (("/opt/bothy-meshtastic-demo/venv", "install/requirements-mesh.txt"),
          ("/opt/bothy-translator-v2", "install/requirements-translator.txt"))
+
+
+def pack_version(value):
+    """A pack's version ("1.0.1") as numbers, for comparing; anything unreadable counts as 0."""
+    try:
+        return tuple(int(part) for part in str(value or "0").split("."))
+    except ValueError:
+        return (0,)
+
+
+def pack_hash(folder):
+    """A fingerprint of a pack folder (every file's path and bytes), to tell whether a copy is still as it came."""
+    digest = hashlib.sha256()
+    for root, dirs, files in sorted(os.walk(folder)):
+        dirs.sort()
+        for name in sorted(files):
+            path = os.path.join(root, name)
+            digest.update(os.path.relpath(path, folder).replace(os.sep, "/").encode() + b"\0")
+            with open(path, "rb") as fh:
+                digest.update(hashlib.sha256(fh.read()).digest())
+    return digest.hexdigest()
 
 
 class Installer:
@@ -826,30 +848,82 @@ class Installer:
     def starter_packs(self):
         """The Medical protocols and medication library that come with Bothy (content/packs in the repo).
 
-        Each is copied into the device's packs once, the first time a release has it. A pack the user
-        deleted afterwards stays deleted, and one they edited is never overwritten."""
+        Each is copied into the device's packs the first time a release has it; a pack the user deleted
+        afterwards stays deleted. A newer version of a pack replaces the device's copy only if that copy is
+        still exactly as it came; one the user edited is left alone. (A copy from before Bothy kept track of
+        that is kept in knowledge/retired-packs before the newer version replaces it.)"""
         shipped = os.path.join(REPO, "content/packs")
         if not os.path.isdir(shipped):
             return
-        self.placed_packs = list(self.load_state().get("starterPacks") or [])
+        state = self.load_state()
+        self.placed_packs = list(state.get("starterPacks") or [])
+        self.pack_hashes = dict(state.get("starterPackHashes") or {})
         packs = self.path(os.path.join(self.content, "knowledge/packs"))
-        added = []
+        added, updated, kept = [], [], []
         for pack_id in sorted(os.listdir(shipped)):
             source = os.path.join(shipped, pack_id)
-            if pack_id in self.placed_packs or not os.path.isfile(os.path.join(source, "pack.json")):
+            if not os.path.isfile(os.path.join(source, "pack.json")):
                 continue
             target = os.path.join(packs, pack_id)
-            if not os.path.exists(target):
-                shutil.copytree(source, target)
-                for folder, dirs, files in os.walk(target):
-                    self.chown(folder, f"{self.user}:{self.user}")
-                    for name in files:
-                        self.chown(os.path.join(folder, name), f"{self.user}:{self.user}")
-                added.append(pack_id)
-            self.placed_packs.append(pack_id)
+            if pack_id not in self.placed_packs:
+                if not os.path.exists(target):
+                    self.copy_pack(source, target)
+                    added.append(pack_id)
+                self.placed_packs.append(pack_id)
+            elif os.path.isfile(os.path.join(target, "pack.json")):
+                mine = self.read_json(os.path.join(target, "pack.json"))
+                if not (mine.get("origin") or {}).get("bundled"):
+                    continue  # a pack of the user's own with that name
+                theirs = self.read_json(os.path.join(source, "pack.json"))
+                if pack_version(mine.get("version")) >= pack_version(theirs.get("version")):
+                    if pack_id not in self.pack_hashes and pack_hash(target) == pack_hash(source):
+                        self.pack_hashes[pack_id] = pack_hash(source)
+                    continue
+                recorded = self.pack_hashes.get(pack_id)
+                if recorded and pack_hash(target) != recorded:
+                    kept.append(pack_id)  # edited on this device: left as it is
+                    continue
+                if not recorded:
+                    self.keep_aside(target, pack_id)
+                else:
+                    shutil.rmtree(target)
+                self.copy_pack(source, target)
+                updated.append(pack_id)
+            else:
+                continue  # deleted by the user: stays deleted
+            self.pack_hashes[pack_id] = pack_hash(source)
+        packs_dir = os.path.join(self.content, 'knowledge/packs')
         if added:
-            print(f"  added {', '.join(added)} to {os.path.join(self.content, 'knowledge/packs')}")
+            print(f"  added {', '.join(added)} to {packs_dir}")
+        if updated:
+            print(f"  updated {', '.join(updated)} in {packs_dir}")
+        if kept:
+            print(f"  kept your edited {', '.join(kept)}; a newer version comes with this release")
         self.retire_packs(packs)
+
+    @staticmethod
+    def read_json(path):
+        try:
+            return json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def copy_pack(self, source, target):
+        shutil.copytree(source, target)
+        for folder, dirs, files in os.walk(target):
+            self.chown(folder, f"{self.user}:{self.user}")
+            for name in files:
+                self.chown(os.path.join(folder, name), f"{self.user}:{self.user}")
+
+    def keep_aside(self, folder, pack_id):
+        """Move a pack into knowledge/retired-packs (nothing is deleted)."""
+        keep = self.path(os.path.join(self.content, "knowledge/retired-packs"))
+        os.makedirs(keep, exist_ok=True)
+        target = os.path.join(keep, pack_id)
+        if os.path.exists(target):
+            target += "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        shutil.move(folder, target)
+        return target
 
     # Packs an earlier development build shipped and the current one replaces: bothy-medical (13 protocols) gave
     # way to saa-bpr-2025. Both count as shipped packs, so the old one would hide the new protocols of the same name.
@@ -866,12 +940,7 @@ class Installer:
                 continue
             if not (meta.get("origin") or {}).get("bundled"):
                 continue
-            keep = self.path(os.path.join(self.content, "knowledge/retired-packs"))
-            os.makedirs(keep, exist_ok=True)
-            target = os.path.join(keep, pack_id)
-            if os.path.exists(target):
-                target += "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-            shutil.move(folder, target)
+            self.keep_aside(folder, pack_id)
             print(f"  moved the replaced pack {pack_id} to {os.path.join(self.content, 'knowledge/retired-packs')}")
 
     def venvs(self):
@@ -935,6 +1004,9 @@ class Installer:
             os.symlink("../bothy-audio-output.service", wants)
         self.own_home_dirs()
         self.run("systemctl", "daemon-reload")
+        # USB serial radios belong to dialout (99-bothy-serial-radios.rules): apply it to ports already there.
+        self.run("udevadm", "control", "--reload-rules", check=False)
+        self.run("udevadm", "trigger", "--subsystem-match=tty", "--action=change", check=False)
         self.run("systemctl", "enable", *enable)
         if disable:  # apps switched off in bothy.conf (bothy apps) keep their services off
             for unit in disable:
@@ -1033,7 +1105,8 @@ class Installer:
         state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
                  "previous": self.previous, "links": self.links, "edition": self.edition,
                  "profile": self.args.profile or self.load_state().get("profile"),
-                 "starterPacks": getattr(self, "placed_packs", None) or self.load_state().get("starterPacks") or []}
+                 "starterPacks": getattr(self, "placed_packs", None) or self.load_state().get("starterPacks") or [],
+                 "starterPackHashes": getattr(self, "pack_hashes", None) or self.load_state().get("starterPackHashes") or {}}
         p = self.path("/var/lib/bothy/install.json")
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as fh:

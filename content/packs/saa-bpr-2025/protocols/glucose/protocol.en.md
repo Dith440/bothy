@@ -31,4 +31,4 @@ summary: Simple sugar for hypoglycaemia; by mouth if the patient is awake and ca
    Age limit for paramedics: none
    Caution: different concentrations exist
    Alternative per pathway hypoglycaemia: glucagon
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 54: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 54

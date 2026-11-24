@@ -35,4 +35,4 @@ summary: Schleifendiuretikum beim kardialen Lungenödem.
    Altersgrenze für NotSan: keine Anwendung < 12 Jahre
    Inkompatibilitäten (pH): nicht mischen und nicht gleichzeitig mit anderen Substanzen injizieren
    Wirkeintritt nach 2–15 min
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 52: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 52

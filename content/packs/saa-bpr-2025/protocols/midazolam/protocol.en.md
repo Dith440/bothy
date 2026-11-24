@@ -45,4 +45,4 @@ summary: Benzodiazepine to stop seizures and for analgosedation with esketamine.
 7. **Special points** Substance / strength: 1 mg/ml (i.v.), 5 mg/ml (nasal / i.m.), prefilled buccal syringes 5 mg/ml
    Age limit for paramedics: not < 3 months; analgosedation not < 10 kg (approx. 12 months)
    Different strengths exist
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 61: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 61

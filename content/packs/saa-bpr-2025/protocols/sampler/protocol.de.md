@@ -23,4 +23,4 @@ summary: Strukturierte Anamnese der aktuellen Lage.
    L – Letzte … | Mahlzeit, Stuhlgang / Miktion, Krankenhausaufenthalt, letzte Regelblutung
    E – Ereignis | Was führte zum Notruf? Wie hat sich die Lage entwickelt?
    R – Risikofaktoren | Rauchen, Alkohol, Drogen, Schwangerschaft u. a.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 78: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 78

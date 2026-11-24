@@ -35,4 +35,4 @@ summary: Lebensbedrohliche Extremitätenblutung stoppen, wenn andere Maßnahmen 
 4. **Wenn es nicht reicht** zweites Tourniquet oberhalb des ersten
    zusätzlich Druckverband, manuelle Kompression, Hämostyptika
    sonst zeitkritischer Transport
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 29: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 29

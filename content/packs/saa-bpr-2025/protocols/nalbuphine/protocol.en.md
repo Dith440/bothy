@@ -45,4 +45,4 @@ summary: Opioid (not a controlled drug) for severe pain; ceiling effect, low ris
    Bag-mask ventilation (pathway airway management)
    Last resort: titrate naloxone
    For nausea: dimenhydrinate
-9. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 63: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+9. **Source** SAA and BPR 2025, p. 63

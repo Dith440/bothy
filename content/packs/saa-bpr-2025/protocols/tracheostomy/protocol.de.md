@@ -30,4 +30,4 @@ summary: Kehlkopf offen oder entfernt? Aufsätze und Innenkanüle entfernen, abs
    Innenkanüle unter fließendem Wasser (ggf. Bürste) reinigen und wieder einsetzen – oft nur darüber Beutelanschluss
    Säuglingsmaske umschließt das Stoma am besten
    Ziel ist ausreichende Atmung ohne neue Kanüle; Neueinlage nur nach Lage und Erfahrung, sekundärer Atemweg ist Aufgabe des NA (Tubus ID 6,0 mit Führungsstab)
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 121, S. 122: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 121–122

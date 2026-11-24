@@ -34,4 +34,4 @@ summary: Pat. lehnt Behandlung oder Transport ab: nach Behandlungspflichtigkeit 
 4. **Gesetzliche Vertreter** Eltern minderjähriger Kinder (§ 1626 BGB)
    gerichtlich bestellte Betreuer (§ 1896 ff. BGB)
    Vorsorgebevollmächtigte – Umfang und Bedingungen der Vollmacht beachten
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 17, S. 18: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 17–18

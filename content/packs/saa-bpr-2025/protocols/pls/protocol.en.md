@@ -45,4 +45,4 @@ summary: Children 0–18 years (except newborns at birth): 5 rescue breaths, 15 
    The 5 initial rescue breaths remain
    ECPR for selected cases and separate chapters on special circumstances and post-resuscitation care are new
    Drugs still dosed by weight
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 87, p. 88: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, pp. 87–88

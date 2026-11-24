@@ -45,4 +45,4 @@ summary: Benzodiazepin zur Krampfdurchbrechung und zur Analgosedierung mit Esket
 7. **Besonderheiten** Wirkstoff / Konzentration: 1 mg/ml (i.v.), 5 mg/ml (nasal / i.m.), buccale Fertigspritzen 5 mg/ml
    Altersgrenze für NotSan: keine Anwendung < 3 Monate; Analgosedierung nicht < 10 kgKG (ca. 12 Monate)
    unterschiedliche Konzentrationen
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 61: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 61

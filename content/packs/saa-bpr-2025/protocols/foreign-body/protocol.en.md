@@ -25,4 +25,4 @@ summary: Let an effective cough work; otherwise alternate 5 back blows and 5 abd
 
 1. **In short** Someone still coughing strongly usually clears the foreign body themselves. Only when the cough weakens do back blows and abdominal or chest thrusts help.
 2. **Guideline status** The original is based on ERC 2021. The ERC Guidelines 2025 keep the sequence cough – back blows – abdominal or chest thrusts; check against the current ERC chapter before use.
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 111, p. 112: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 111–112

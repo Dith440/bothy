@@ -31,4 +31,4 @@ summary: Einfachzucker bei Hypoglykämie; bei wachen, schluckfähigen Pat. oral.
    Altersgrenze für NotSan: keine
    Cave: unterschiedliche Konzentrationen
    Alternative laut BPR Hypoglykämie: Glucagon
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 54: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 54

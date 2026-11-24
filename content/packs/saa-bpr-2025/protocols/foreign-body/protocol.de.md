@@ -25,4 +25,4 @@ summary: Effektiv husten lassen; sonst 5 Rückenschläge und 5 Oberbauch- (Säug
 
 1. **Kurz erklärt** Wer noch kräftig hustet, löst den Fremdkörper meist selbst. Erst wenn das Husten schwach wird, helfen Rückenschläge und Bauch- bzw. Brustkompressionen.
 2. **Leitlinienstand** Das Original stützt sich auf ERC 2021. Die ERC-Leitlinien 2025 behalten die Abfolge Husten – Rückenschläge – Oberbauch- bzw. Thoraxkompressionen bei; vor der Anwendung mit dem aktuellen ERC-Kapitel abgleichen.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 111, S. 112: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 111–112

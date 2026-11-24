@@ -54,4 +54,4 @@ summary: Hochwertige Thoraxkompressionen mit minimalen Pausen, schnellstmöglich
    keine Kühlung während der Reanimation (außer bei schwerer Hyperthermie)
    eCPR in spezialisierten Zentren erwägen, wenn konventionelle CPR versagt – früh an Transportentscheidung denken
    Abbruchkriterien: das Original verweist auf ERC 2021 Kap. 11; inzwischen gilt das Ethik-Kapitel der ERC 2025
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 85, S. 86: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 85–86

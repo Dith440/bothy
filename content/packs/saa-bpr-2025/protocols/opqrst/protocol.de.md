@@ -22,4 +22,4 @@ summary: Symptom oder Schmerz genauer beschreiben.
    R – Radiation | Wo sind die Hauptbeschwerden? Strahlt es aus?
    S – Severity | Stärke auf der NRS 0–10, wie belastend?
    T – Time | zeitlicher Verlauf
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 79: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 79

@@ -27,4 +27,4 @@ summary: Croup or epiglottitis: calm the child, rule out a foreign body, prednis
    Main symptom | Barking cough, hoarseness, loud inspiratory stridor | Dyspnoea, tachypnoea, drooling, difficulty swallowing
    Temperature | 36.5–38.5 °C | > 38.5 °C
    Skin | Grey to blue | Cyanotic
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 151, p. 152: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 151–152

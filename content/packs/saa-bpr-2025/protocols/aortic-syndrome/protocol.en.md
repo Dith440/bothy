@@ -33,4 +33,4 @@ summary: Tearing, migrating chest / back pain with a pulse or BP difference: thi
    Accept permissive hypotension if needed, ideally not below 80 mmHg
    Avoid hypertension and tachycardia
 3. **Context** An umbrella term: classic dissection, intramural haematoma, limited dissection, penetrating ulcer / plaque rupture, iatrogenic or traumatic dissection. They cannot be told apart before hospital – what matters is thinking of it.
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 114, p. 115: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 114–115

@@ -34,4 +34,4 @@ summary: The patient refuses treatment or transport: act according to the need f
 4. **Legal representatives** Parents of minors (§ 1626 German Civil Code)
    Court-appointed guardians (§ 1896 ff. German Civil Code)
    Holders of a lasting power of attorney – mind its scope and conditions
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 17, p. 18: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 17–18

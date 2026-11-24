@@ -28,4 +28,4 @@ summary: Measure the NRS; from NRS 3 paracetamol or ibuprofen, from NRS 6 opioid
    Do not delay pain relief for diagnosis
    Titrate controlled drugs: repeat the SOP bolus at the minimum interval until relief or the maximum dose
    Children: special demands, involve the EMS physician early and readily; age limits are in the SOPs
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 104, p. 105: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 104–105

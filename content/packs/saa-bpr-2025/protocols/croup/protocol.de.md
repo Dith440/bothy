@@ -27,4 +27,4 @@ summary: Pseudokrupp oder Epiglottitis: Kind beruhigen, Fremdkörper ausschließ
    Leitsymptom | bellender Husten, Heiserkeit, lauter inspiratorischer Stridor | Dyspnoe, Tachypnoe, Speichelfluss, Schluckstörung
    Temperatur | 36,5–38,5 °C | > 38,5 °C
    Haut | gräulich bis zyanotisch | zyanotisch
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 151, S. 152: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 151–152

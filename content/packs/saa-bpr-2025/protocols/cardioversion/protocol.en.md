@@ -30,4 +30,4 @@ summary: Synchronised shock for cardiac tachycardia with haemodynamic instabilit
 4. **Checking success** Tachycardia stops
    Haemodynamics better
    Consciousness returns
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 34: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, p. 34

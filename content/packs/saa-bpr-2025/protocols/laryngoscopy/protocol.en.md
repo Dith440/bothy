@@ -37,4 +37,4 @@ summary: Looking for and removing a foreign body under direct vision in (near) c
    etCO2 confirmation if available
    Stridor settles
    Monitor breathing, SpO2 and etCO2 if available
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 27: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, p. 27

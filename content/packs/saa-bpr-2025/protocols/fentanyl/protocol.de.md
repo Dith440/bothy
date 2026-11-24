@@ -44,4 +44,4 @@ summary: Opioid (BtM) bei starken Schmerzen.
    assistierte Beutel-Masken-Beatmung (BPR Atemwegsmanagement)
    Ultima Ratio: Naloxon titrieren (SAA Naloxon)
    bei Übelkeit: Dimenhydrinat
-9. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 51: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+9. **Quelle** SAA und BPR 2025, S. 51

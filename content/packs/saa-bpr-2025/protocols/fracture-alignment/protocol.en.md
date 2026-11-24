@@ -34,4 +34,4 @@ summary: Bring a displaced fracture into line with traction and splint it when f
    Circulation, movement and sensation better
    Pain acceptable
    Less tension in the soft tissue
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 31: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, p. 31

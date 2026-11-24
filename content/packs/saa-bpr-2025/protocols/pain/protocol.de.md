@@ -28,4 +28,4 @@ summary: NRS erfassen; ab NRS 3 Paracetamol oder Ibuprofen, ab NRS 6 Opioid oder
    Schmerztherapie nicht für die Diagnostik verzögern
    BtM titrieren: Bolus nach SAA mit Mindestabstand wiederholen, bis Linderung oder Maximaldosis
    Kinder: besondere Anforderungen, NA niederschwellig und früh; Altersgrenzen in den SAA
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 104, S. 105: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 104–105

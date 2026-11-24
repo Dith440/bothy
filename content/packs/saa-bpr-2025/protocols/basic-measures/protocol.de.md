@@ -46,4 +46,4 @@ summary: Gefahren vor jeder medizinischen Maßnahme beurteilen, Fahrzeug taktisc
    raue Umgebung (VU, Brand, Explosion, Terror): Helm mit Visier und Nackenschutz, Schnittschutzhandschuhe
    Infektion: nach Hygienekonzept
 6. **Notarzt nachfordern oder abbestellen** Entscheidet und verantwortet die NotSan in der konkreten Lage. Bei kritischen Pat. in der Regel NA hinzuziehen; lokale Vorgaben der ÄLRD beachten. Angst ist eine Schutzfunktion – relevant ist nur die unmittelbar drohende Angstreaktion (Flucht in die Gefahr, Fenstersprung).
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 73, S. 74: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 73–74

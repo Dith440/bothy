@@ -39,4 +39,4 @@ summary: Sympathomimetic for resuscitation, unstable bradycardia, anaphylaxis an
    Age limit for paramedics: none
    Very short half-life
    Weakened by sodium bicarbonate – do not give through the same line at the same time
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 49: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 49

@@ -30,4 +30,4 @@ summary: H1 antihistamine for anaphylaxis.
 7. **Special points** Substance / strength: dimetindene maleate 1 mg/ml (ampoule 4 mg / 4 ml)
    Age limit for paramedics: not < 12 years
    Impairs fitness to drive and reactions
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 48: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 48

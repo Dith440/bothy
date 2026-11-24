@@ -47,4 +47,4 @@ summary: Safety, mechanism, first impression, then xABCDE with bleeding control,
    Road collision with ejection or long bone fracture
    Older patients: low threshold
    Source: German S3 guideline on major trauma (AWMF 012-019)
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 153, p. 154: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 153–154

@@ -27,4 +27,4 @@ summary: Zerstäubte Gabe über die Nasenschleimhaut bei Status epilepticus, Sch
    Hypoglykämie (Glucagon)
 3. **Kontraindikationen** Verletzung der Nase
    Nasenbluten, übermäßige Schleimbildung
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 38: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 38

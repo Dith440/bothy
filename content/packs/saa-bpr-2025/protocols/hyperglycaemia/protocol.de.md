@@ -24,4 +24,4 @@ summary: Kritisch ab 250 mg/dl (Kinder 200 mg/dl) mit Symptomen: Volumen mit VEL
 
 1. **Kurz erklärt** Sehr hoher Blutzucker entzieht dem Körper Wasser. Präklinisch werden vor allem Flüssigkeit gegeben und die Ursache gesucht.
 2. **Hinweise** Insulin ist präklinisch schlecht praktikabel; Therapie symptomatisch nach xABCDE mit angepasster Volumengabe. Die Toleranz ist individuell. Bei Bewusstseinsstörung immer weitere Ursachen erwägen.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 129, S. 130: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 129–130

@@ -174,6 +174,24 @@ def display_scale():
     return scale_for(screens[0][1]) if screens else 1.0
 
 
+def serial_access_problem(path):
+    """Why the Mesh bridge (account bothy, groups bothy and dialout) can't open a serial port, or "" if it can."""
+    import grp, stat
+    try:
+        st = os.stat(path)
+    except OSError as error:
+        return f"{path}: {error.strerror}"
+    mode = stat.S_IMODE(st.st_mode)
+    try:
+        group = grp.getgrgid(st.st_gid).gr_name
+    except KeyError:
+        group = str(st.st_gid)
+    if mode & 0o006 == 0o006 or (group in ("dialout", "bothy") and mode & 0o060 == 0o060):
+        return ""
+    return (f"belongs to group {group}, so the Mesh bridge (group dialout) can't open it: "
+            "sudo udevadm trigger --subsystem-match=tty, or unplug and replug the radio")
+
+
 # ---- Mesh radio ----------------------------------------------------------------------------
 
 MESH_TCP_PORT = 4403  # Meshtastic's own TCP port

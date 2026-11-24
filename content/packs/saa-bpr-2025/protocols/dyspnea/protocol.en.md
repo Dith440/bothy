@@ -35,4 +35,4 @@ summary: Solve any A problem first, then classify: hypoxic, hypercapnic or mixed
    Hypercapnic (ventilation problem): adjusted oxygen, NIV if needed
    Mixed: high-flow oxygen, NIV if needed
    CPAP = PEEP; NIV = PEEP plus pressure support on inspiration (PS / ASB)
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 96, p. 97: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 96–97

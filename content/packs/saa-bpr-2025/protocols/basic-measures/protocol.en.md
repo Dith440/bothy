@@ -46,4 +46,4 @@ summary: Assess hazards before any medical care, park tactically, choose PPE, th
    Rough settings (road collision, fire, explosion, terror): helmet with visor and neck guard, cut-resistant gloves
    Infection: per the hygiene plan
 6. **Calling or standing down the EMS physician** The paramedic decides and is responsible in the actual situation. For critical patients usually involve the EMS physician; follow the medical director's local rules. Fear is protective – what matters is only an imminent panic reaction (running into danger, jumping from a window).
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 73, p. 74: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, pp. 73–74

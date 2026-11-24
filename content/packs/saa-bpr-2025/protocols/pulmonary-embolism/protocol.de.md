@@ -43,4 +43,4 @@ summary: Akuter, atemabhängiger Schmerz mit Dyspnoe: Sauerstoff, ggf. NIV; Well
    chronische Herz- / Lungenerkrankung | 1
    0 Punkte | 30-Tage-Mortalität ca. 1 %
    ≥ 1 Punkt | ca. 10,5 %
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 149, S. 150: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 149–150

@@ -32,4 +32,4 @@ summary: i.m.-Gabe in den lateralen Oberschenkel (ggf. Oberarm) für Epinephrin,
    Antikoagulation oder andere Blutungsneigung
 4. **Kanülen** 18 G / 19 G / 21 G / 22 G
    Länge 25–70 mm
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 37: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 37

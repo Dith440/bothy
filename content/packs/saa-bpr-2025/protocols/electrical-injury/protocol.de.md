@@ -26,4 +26,4 @@ summary: Eigenschutz nach VDE (1 m / 5 m), Spannung freischalten lassen, dann 12
 
 1. **Kurz erklärt** Strom schädigt oft mehr als außen sichtbar, und er kann das Herz aus dem Takt bringen. Zuerst muss der Strom sicher abgeschaltet sein.
 2. **Pathophysiologie** Das Ausmaß hängt von Stromart, Stärke, Kontaktdauer und -fläche sowie vom Stromweg ab. Strom folgt dem geringsten Widerstand und läuft an Knochen entlang – tiefe Muskelschäden bei kleinen Hautmarken sind möglich; bei Eintritt in der oberen Körperhälfte oft Weg über das Herz.
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 159, S. 160: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 159–160

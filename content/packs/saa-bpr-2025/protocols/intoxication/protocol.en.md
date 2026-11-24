@@ -34,4 +34,4 @@ summary: Your own safety first; symptoms before specifics: opioid toxidrome → 
    Substances at hand (methanol in model making, ethylene glycol in antifreeze, lab chemicals)
    Bring any blister packs and containers found
    Poison centre already called – which one, what did they advise?
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 141, p. 142: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 141–142

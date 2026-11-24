@@ -49,4 +49,4 @@ summary: Non-opioid analgesic for pain and for fever after a febrile convulsion.
    Age limit for paramedics: not < 6 months / 7 kg
    Different strengths / amounts exist
    More than 6 h since the last dose
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 57: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 57

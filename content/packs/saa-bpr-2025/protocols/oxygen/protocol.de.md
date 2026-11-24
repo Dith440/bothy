@@ -30,4 +30,4 @@ summary: Medizinisches Gas bei Hypoxämie, CO-Vergiftung und Tauchunfall – zie
 6. **Besonderheiten** Wirkstoff / Konzentration: 0,5–15 l/min, FiO2 0,21–1,0
    Altersgrenze für NotSan: entfällt
    Explosionsgefahr – Cave bei Defibrillation
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 68: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 68

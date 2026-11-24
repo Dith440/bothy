@@ -1575,6 +1575,7 @@
       field(t('shareAuthor'), author), error, result, actions(button(t('close'), closeDialog), make));
   }
   async function getGuidesDialog() {
+    if (window.BothyCommunity) { closeDialog(); window.BothyCommunity.open(); return; }
     let data;
     try { data = await get('/community'); } catch (err) { toast(err.message, true); return; }
     const count = (e) => e.kind === 'medical' ? `${e.protocols} ${t('protocols')}` : (e.guides === 1 ? t('guides1') : t('guidesN', {n: e.guides}));

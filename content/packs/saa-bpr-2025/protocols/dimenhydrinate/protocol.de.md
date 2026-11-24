@@ -39,4 +39,4 @@ summary: Antiemetikum bei Übelkeit und Erbrechen.
 7. **Besonderheiten** Wirkstoff / Konzentration: Diphenhydramin + 8-Chlortheophyllin; 6,2 mg/ml (Amp. 62 mg / 10 ml) oder Supp. 40 mg
    Altersgrenze für NotSan: keine rektale Anwendung < 1 Jahr
    beeinträchtigt Fahrtauglichkeit und Reaktionsfähigkeit
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 47: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 47

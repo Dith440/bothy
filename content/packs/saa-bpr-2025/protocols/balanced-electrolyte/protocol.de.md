@@ -33,4 +33,4 @@ summary: Balancierte kristalloide Infusion bei Flüssigkeits- und Volumenmangel.
 7. **Besonderheiten** Wirkstoff / Konzentration: balancierte kristalloide Vollelektrolytlösung
    Altersgrenze für NotSan: keine
    intravasaler Volumeneffekt nur 20–30 min
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 71: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 71

@@ -33,4 +33,4 @@ summary: Altersgerecht vernebeln (Salbutamol, < 4 J. Epinephrin), dann Ipratropi
 3. **NIV** Start: FiO2 0,4–1,0, PEEP 3 mbar, PS 5 mbar
    nach Toleranz PS schrittweise auf 8–12 mbar, PEEP auf 5–7 mbar
    symptomatische Tachykardie = Tachykardie mit kardialen Symptomen; bei Herzvorerkrankung β2-Mimetika kritisch prüfen
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 123, S. 124: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 123–124

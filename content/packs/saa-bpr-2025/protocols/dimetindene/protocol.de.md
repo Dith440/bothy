@@ -30,4 +30,4 @@ summary: H1-Antihistaminikum bei Anaphylaxie.
 7. **Besonderheiten** Wirkstoff / Konzentration: Dimetindenmaleat 1 mg/ml (Amp. 4 mg / 4 ml)
    Altersgrenze für NotSan: keine Anwendung < 12 Jahre
    beeinträchtigt Fahrtauglichkeit und Reaktionsfähigkeit
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 48: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 48

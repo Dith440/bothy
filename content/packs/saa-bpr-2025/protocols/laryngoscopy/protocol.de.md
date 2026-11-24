@@ -37,4 +37,4 @@ summary: Fremdkörpersuche und -entfernung unter Sicht bei (sub)totaler Atemwegs
    ggf. etCO2-Nachweis
    Stridor bildet sich zurück
    Atemtätigkeit, SpO2, ggf. etCO2 überwachen
-6. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 27: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+6. **Quelle** SAA und BPR 2025, S. 27

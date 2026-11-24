@@ -23,4 +23,4 @@ summary: Structured pre-alert to the receiving hospital.
    C – Circulation | Stable / unstable, shock, needs catecholamines, resuscitation (ROSC, ongoing), arrhythmia, bleeding
    D – Disability | Alert and oriented, rousable, to voice / pain, coma, neurological deficit (BE-FAST)
    E – Extras | Injury pattern, anticoagulation, dementia, vomiting / diarrhoea, infection / isolation, pregnancy, risk to self / others
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 82: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, p. 82

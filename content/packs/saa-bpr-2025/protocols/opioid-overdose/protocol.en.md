@@ -27,4 +27,4 @@ summary: Respiratory depression, reduced consciousness and pinpoint pupils: secu
 ## Notes
 
 1. **In short** Opioids depress the drive to breathe. Secure breathing first; naloxone reverses the effect but is given carefully so no severe withdrawal follows.
-2. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 42: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+2. **Source** SAA and BPR 2025, p. 42

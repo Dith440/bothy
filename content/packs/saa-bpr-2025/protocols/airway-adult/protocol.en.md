@@ -25,4 +25,4 @@ summary: Upper airway obstruction: oxygen, then treat foreign body, swelling (ne
 ## Notes
 
 1. **In short** A narrowed upper airway can be heard (stridor) and can quickly become life-threatening. The cause – foreign body, swelling or allergy – decides the treatment.
-2. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 113: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+2. **Source** SAA and BPR 2025, p. 113

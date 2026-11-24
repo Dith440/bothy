@@ -116,3 +116,60 @@ html#case-root #meshSettingsModalV8 .mesh-settings-card-v8 {
   .mesh-settings-grid-v8, .mesh-settings-form-v8 { grid-template-columns: minmax(0, 1fr); }
   .mesh-settings-tabs-v8 button { flex: 1 1 auto; }
 }
+
+/* BOTHY_MESH_SETTINGS_CABIN_V1: the radio settings popup in the page's own design, like Bothy's other dialogs:
+   the theme's scrim behind it, one surface with a thin border, flat sections (no shadows or raised panels),
+   and the sections as an underlined tab row. A shared rule for whole dialogs also matched the inner cards and
+   gave each of them a large drop shadow; these rules take that back. */
+#meshSettingsModalV8 {
+  --msv-ink: var(--cab-ink, var(--rf-text, #e8efee)); --msv-muted: var(--cab-muted, var(--rf-muted, #9aaaaa));
+  --msv-surface: var(--cab-surface, var(--rf-panel, #151a1b)); --msv-edge: var(--cab-edge, var(--rf-line, rgba(255,255,255,.14)));
+  --msv-well: var(--cab-sunken, var(--ui-page, rgba(0,0,0,.2))); --msv-accent: var(--cab-accent, var(--rf-accent, #68e5c5));
+  --msv-r: var(--cab-r-card, 12px); --msv-r-ctl: var(--cab-r-ctl, 8px);
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8.mesh-settings-modal-v8 {
+  background: var(--cab-scrim, rgb(0 0 0 / .55)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-box-v8:not(#msv-x) {
+  width: min(760px, calc(100vw - 32px)) !important; padding: 0 !important;
+  border: 1px solid var(--msv-edge) !important; border-radius: var(--msv-r) !important;
+  background: var(--msv-surface) !important; background-image: none !important; color: var(--msv-ink) !important;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55) !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-head-v8:not(#msv-x) {
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  margin: 0 !important; padding: 14px 14px 0 20px !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-head-v8 h2 { font-size: 19px !important; font-weight: 650 !important; color: var(--msv-ink) !important; }
+
+/* Sections: an underlined tab row across the dialog. */
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-tabs-v8:not(#msv-x) {
+  flex-wrap: nowrap !important; gap: 4px !important; margin: 8px 0 0 !important; padding: 0 16px !important;
+  border-bottom: 1px solid var(--msv-edge) !important; overflow-x: auto; scrollbar-width: none;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-tabs-v8 button:not(#msv-x):not(#msv-y) {
+  flex: none !important; min-height: 44px !important; height: auto !important; min-width: 0 !important; margin: 0 0 -1px !important; padding: 0 12px !important;
+  border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important; color: var(--msv-muted) !important;
+  font: inherit !important; font-size: 14px !important; font-weight: 600 !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-tabs-v8 button:not(#msv-x):not(#msv-y):hover { color: var(--msv-ink) !important; }
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-tabs-v8 button[aria-pressed="true"]:not(#msv-x):not(#msv-y) {
+  color: var(--msv-ink) !important; border-bottom-color: var(--msv-accent) !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-body-v8:not(#msv-x) { padding: 16px 20px 20px !important; }
+
+/* Flat sections: a thin border, no shadow, no raised surface. */
+html#case-root#case-root#case-root body #meshSettingsModalV8 :is(.mesh-settings-card-v8, .mesh-settings-activity-v8):not(#msv-x) {
+  padding: 14px 16px !important; border: 1px solid var(--msv-edge) !important; border-radius: var(--msv-r-ctl) !important;
+  background: transparent !important; background-image: none !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-activity-v8:not(#msv-x) { padding-block: 0 !important; }
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-card-v8 h3 { font-size: 15px !important; font-weight: 650 !important; color: var(--msv-ink) !important; }
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-card-v8 p { color: var(--msv-muted) !important; }
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-log-v8 { background: var(--msv-well) !important; border-radius: var(--msv-r-ctl) !important; }
+html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-status-v8 > div { border-bottom-color: var(--msv-edge) !important; }
+@media (max-width: 680px) {
+  html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-tabs-v8 button:not(#msv-x):not(#msv-y) { flex: none !important; padding: 0 10px !important; }
+  html#case-root#case-root#case-root body #meshSettingsModalV8 .mesh-settings-body-v8:not(#msv-x) { padding: 14px !important; }
+}

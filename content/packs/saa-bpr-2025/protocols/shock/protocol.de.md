@@ -31,4 +31,4 @@ summary: Minderperfusion lebenswichtiger Organe: Ursache suchen – Blutung, kar
    distributiv (z. B. anaphylaktisch, septisch, neurogen)
    kardiogen
    obstruktiv (z. B. Spannungspneumothorax, Tamponade, Lungenembolie)
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 106, S. 107: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 106–107

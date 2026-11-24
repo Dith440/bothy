@@ -28,4 +28,4 @@ summary: Initial stabilisation for a suspected complex pelvic injury.
 3. **Contraindications** Cannot be applied technically
    Cannot be tolerated at all despite adequate analgesia
 4. **Note** Also called a trochanteric binder. Follow the manufacturer's instructions. Keep monitoring breathing and circulation and control pain.
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 30: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, p. 30

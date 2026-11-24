@@ -33,4 +33,4 @@ summary: Reißender, wandernder Brust-/Rückenschmerz mit Puls- oder RR-Differen
    permissive Hypotonie ggf. akzeptieren, möglichst nicht unter 80 mmHg
    Hypertonie und Tachykardie vermeiden
 3. **Einordnung** Sammelbegriff: klassische Dissektion, intramurales Hämatom, umschriebene Dissektion, penetrierendes Ulcus / Plaqueruptur, iatrogene oder traumatische Dissektion. Präklinisch nicht zu unterscheiden – entscheidend ist, daran zu denken.
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 114, S. 115: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 114–115

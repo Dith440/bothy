@@ -41,4 +41,4 @@ summary: BE-FAST, Symptombeginn, Vitalwerte stabilisieren (SpO2 94–98 %, RR-Ko
    A – Arm | Kraftminderung / Lähmung einer Seite
    S – Speech | Sprach- / Verständnisstörung
    T – Time | Symptombeginn erfassen
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 155, S. 156: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 155–156

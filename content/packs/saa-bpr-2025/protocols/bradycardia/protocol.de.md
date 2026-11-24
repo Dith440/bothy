@@ -36,4 +36,4 @@ summary: HF < 60 mit Instabilitätszeichen: Atropin, bei Asystoliegefahr oder oh
    Ischämie als Ursache mitdenken
    Hyperkaliämie (Sinusarrest, AV-Block, Ersatzrhythmen) an EKG, Vormedikation und Anamnese erkennen (EVA)
    mindestens Monitor-EKG ausdrucken, 12-Kanal-EKG vor, ggf. während und nach Intervention
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 137, S. 138: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 137–138

@@ -23,4 +23,4 @@ summary: Strukturierte Voranmeldung in der Zielklinik.
    C – Kreislauf | stabil / instabil, Schock, katecholaminpflichtig, Reanimation (ROSC, laufend), Rhythmusstörung, Blutung
    D – Defizite | wach und orientiert, erweckbar, auf Ansprache / Schmerz, Koma, neurologisches Defizit (BE-FAST)
    E – Extras | Verletzungsmuster, Antikoagulation, Demenz, Erbrechen / Durchfall, Infektion / Isolation, Schwangerschaft, Eigen- / Fremdgefährdung
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 82: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 82

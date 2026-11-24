@@ -35,4 +35,4 @@ summary: Loop diuretic for cardiogenic pulmonary oedema.
    Age limit for paramedics: not < 12 years
    Incompatibilities (pH): do not mix or inject at the same time as other drugs
    Onset after 2–15 min
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 52: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 52

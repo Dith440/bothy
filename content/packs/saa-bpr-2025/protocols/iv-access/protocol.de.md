@@ -46,4 +46,4 @@ summary: Periphervenöser Zugang für Infusion oder i.v.-Medikamente.
    20 | 1,1 | 33 | 61
    22 | 0,9 | 25 | 36
    24 | 0,7 | 19 | 22
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 21: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 21

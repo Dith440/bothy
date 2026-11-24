@@ -39,4 +39,4 @@ summary: Antiemetic for nausea and vomiting.
 7. **Special points** Substance / strength: diphenhydramine + 8-chlorotheophylline; 6.2 mg/ml (ampoule 62 mg / 10 ml) or suppository 40 mg
    Age limit for paramedics: not rectally < 1 year
    Impairs fitness to drive and reactions
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 47: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 47

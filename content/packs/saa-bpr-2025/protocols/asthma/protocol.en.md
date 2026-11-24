@@ -33,4 +33,4 @@ summary: Nebulise by age (salbutamol, < 4 y epinephrine), then ipratropium, targ
 3. **NIV** Start: FiO2 0.4–1.0, PEEP 3 mbar, PS 5 mbar
    As tolerated, PS step by step to 8–12 mbar, PEEP to 5–7 mbar
    Symptomatic tachycardia = tachycardia with cardiac symptoms; think carefully about β2 agonists in heart disease
-4. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 123, p. 124: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+4. **Source** SAA and BPR 2025, pp. 123–124

@@ -37,4 +37,4 @@ summary: Vor jeder invasiven Maßnahme oder Medikamentengabe: Indikation, Durchf
    Einwilligung oder Ablehnung und deren Gründe
    bei Bewusstlosen: Anhaltspunkte zum mutmaßlichen Pat.-Willen
 4. **Hinweis** Aufklärung und Einwilligung dürfen im Notfall mündlich und unmittelbar vor der Maßnahme erfolgen. Ggf. Eltern oder gesetzliche Betreuer aufklären. Bei nicht entscheidungsfähigen Pat. oder Ablehnung indizierter Maßnahmen NA / TNA hinzuziehen.
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 14, S. 15: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 14–15

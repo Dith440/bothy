@@ -47,4 +47,4 @@ summary: Sicherheit, Mechanismus, Ersteinschätzung, dann xABCDE mit Blutstillun
    Verkehrsunfall mit Ejektion oder Fraktur langer Röhrenknochen
    geriatrische Pat. großzügig
    Quelle: S3-Leitlinie Polytrauma (AWMF 012-019)
-5. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 153, S. 154: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+5. **Quelle** SAA und BPR 2025, S. 153–154

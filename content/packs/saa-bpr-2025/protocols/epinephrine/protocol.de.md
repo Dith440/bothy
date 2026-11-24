@@ -39,4 +39,4 @@ summary: Sympathomimetikum für Reanimation, instabile Bradykardie, Anaphylaxie 
    Altersgrenze für NotSan: keine
    sehr kurze Halbwertszeit
    Wirkung durch NaHCO3 abgeschwächt – nicht gleichzeitig über einen Zugang geben
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 49: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 49

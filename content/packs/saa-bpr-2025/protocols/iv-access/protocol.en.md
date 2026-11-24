@@ -46,4 +46,4 @@ summary: Peripheral i.v. access for fluids or i.v. drugs.
    20 | 1.1 | 33 | 61
    22 | 0.9 | 25 | 36
    24 | 0.7 | 19 | 22
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 21: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 21

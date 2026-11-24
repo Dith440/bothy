@@ -35,4 +35,4 @@ summary: Core temperature < 35 °C: rescue gently, immobilise, insulate and rewa
    < 30 °C | None | Max. 3 attempts
    30–35 °C | Double the interval | Normal
 5. **Intermittent CPR** Only if continuous CPR is impossible: below 28 °C alternate 5 min of CPR with pauses of at most 5 min. Nobody is dead until they are warm and dead.
-6. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 135, p. 136: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+6. **Source** SAA and BPR 2025, pp. 135–136

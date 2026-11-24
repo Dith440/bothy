@@ -41,4 +41,4 @@ summary: Maskenbeatmung mit PEEP und Druckunterstützung bei schwerer respirator
 6. **Erfolg und Verlauf** Atemarbeit und Atemmechanik besser
    SpO2 steigt
    Monitoring: AF, Tidalvolumen, AMV, CO2, SpO2, etCO2
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 28: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 28

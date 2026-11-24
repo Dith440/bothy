@@ -1839,16 +1839,86 @@ def export_pack(body):
     return out
 
 
-def community(_):
-    """The community collection's packs, with what's installed here."""
+# BOTHY_KNOWLEDGE_COMMUNITY_UPDATES_V1: the community collection on this Bothy. The last answer from the collection
+# is kept (community-status.json), so the Knowledge page can show "3 updates" without going online each time.
+# Opening Knowledge asks again in the background when that answer is more than a day old.
+COMMUNITY_STATUS = os.path.join(BUILD_OUT, "community-status.json")
+CHECK_EVERY = 24 * 3600
+CHECKING = threading.Lock()
+
+
+def fetch_community():
+    """Ask the collection now; remember the answer. A failed attempt keeps the packs from the last good one."""
     try:
         catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
-    except (OSError, ValueError) as exc:
-        return {"reachable": False, "url": CATALOGUE, "shareUrl": SHARE_URL, "error": str(getattr(exc, "reason", exc))}
-    except bothy_packs.PackError as exc:
-        return {"reachable": False, "url": CATALOGUE, "shareUrl": SHARE_URL, "error": str(exc)}
-    return {"reachable": True, "url": CATALOGUE, "shareUrl": SHARE_URL, "name": catalogue["name"], "updated": catalogue["updated"],
-            "packs": bothy_pack_files.catalogue_status(catalogue, PACKS)}
+        state = {"reachable": True, "checked": now(), "name": catalogue["name"], "updated": catalogue["updated"],
+                 "entries": catalogue["packs"]}
+    except (OSError, ValueError, bothy_packs.PackError) as exc:
+        state = dict(read_json(COMMUNITY_STATUS, {}), reachable=False, checked=now(),
+                     error=str(getattr(exc, "reason", exc)))
+    try:
+        write_json(COMMUNITY_STATUS, state)
+    except OSError:
+        pass
+    return state
+
+
+def community_view(state, checking=False):
+    """What the page shows: every pack with its state here (new, update, installed, taken) and the update count.
+    States are worked out against the packs installed now, so an install since the last check counts."""
+    packs = bothy_pack_files.catalogue_status({"packs": state.get("entries") or []}, PACKS)
+    return {"reachable": bool(state.get("reachable")), "checked": state.get("checked"), "checking": checking,
+            "error": state.get("error", ""), "url": CATALOGUE, "shareUrl": SHARE_URL, "name": state.get("name", ""),
+            "updated": state.get("updated"), "packs": packs, "updates": sum(1 for e in packs if e["state"] == "update")}
+
+
+def checked_long_ago(state):
+    try:
+        then = datetime.datetime.strptime(state["checked"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except (KeyError, TypeError, ValueError):
+        return True
+    return (datetime.datetime.now(datetime.timezone.utc) - then).total_seconds() > CHECK_EVERY
+
+
+def community_status(_):
+    """The remembered answer, at once; a check in the background when it is more than a day old."""
+    state = read_json(COMMUNITY_STATUS, {})
+    checking = False
+    if checked_long_ago(state) and CHECKING.acquire(blocking=False):
+        def check():
+            try:
+                fetch_community()
+            finally:
+                CHECKING.release()
+        threading.Thread(target=check, daemon=True).start()
+        checking = True
+    return community_view(state, checking or CHECKING.locked())
+
+
+def community(_):
+    """The community collection's packs, asked now (Check now, and the editor's Get guides)."""
+    with CHECKING:
+        state = fetch_community()
+    return community_view(state)
+
+
+def community_update(_):
+    """Install every newer version the collection offers (Update all). One rebuild at the end."""
+    with CHECKING:
+        state = fetch_community()
+    if not state.get("reachable"):
+        raise Problem(f"Can't reach the community collection: {state.get('error') or 'no connection'}")
+    wanted = [e for e in community_view(state)["packs"] if e["state"] == "update"]
+    done, failed = [], []
+    with LOCK:
+        for entry in wanted:
+            try:
+                bothy_pack_files.install_entry(CATALOGUE, entry, PACKS, STAGING, keep_root=KEPT)
+                done.append(entry["id"])
+            except (OSError, ValueError, bothy_packs.PackError) as exc:
+                failed.append({"id": entry["id"], "error": str(getattr(exc, "reason", exc))})
+        report = rebuild() if done else None
+    return {"updated": done, "failed": failed, "build": report, "status": community_view(state)}
 
 
 def community_install(body):
@@ -1951,7 +2021,7 @@ def install_downloader(body):
 
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history, "/deleted": deleted_guides,
               "/protocol/history": protocol_history, "/packfiles": pack_files_status, "/protocol/deleted": deleted_protocols,
-              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/addresses": lan_addresses,
+              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/community/status": community_status, "/addresses": lan_addresses,
               "/shelves": shelves, "/page": get_page, "/lexicon": get_lexicon, "/sources": get_sources,
               "/structure": lambda q: {"structure": structure()}, "/media/downloader": downloader_install_status}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
@@ -1960,7 +2030,7 @@ POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/
                "/protocol/create": create_protocol, "/protocol/restore": protocol_restore, "/protocol/copy": copy_protocol, "/packfiles/trash": pack_file_trash, "/packs/remove": remove_pack,
                "/packs/restore": change_trashed_pack, "/packs/delete": lambda body: change_trashed_pack(body, permanent=True),
                "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install,
-               "/community/install": community_install, "/packs/copy": copy_pack,
+               "/community/install": community_install, "/community/update": community_update, "/packs/copy": copy_pack,
                "/guide/create": create_guide, "/guide/copy": copy_guide,
                "/shelf/create": create_shelf, "/shelf/update": update_shelf, "/shelf/delete": delete_shelf,
                "/section/create": create_section, "/section/update": update_section, "/section/delete": delete_section,

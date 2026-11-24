@@ -28,4 +28,4 @@ summary: Strukturierte Übergabe in der Klinik, face to face und in Ruhe.
    Handlungen direkt mit der zugehörigen Priorität nennen (erst A-Problem mit Maßnahme, dann B …)
    ohne A–E-Problem: ‚kein A–E-Problem, keine auffälligen Vitalwerte' sagen
    Infektionsverdacht mit Folgen für die Klinik (Isolation) immer nennen, ebenso Verfügungen (DNR, Ablehnung von Transfusionen)
-4. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 83: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+4. **Quelle** SAA und BPR 2025, S. 83

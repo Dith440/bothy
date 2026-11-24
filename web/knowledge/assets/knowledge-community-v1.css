@@ -1,0 +1,69 @@
+/* BOTHY_KNOWLEDGE_COMMUNITY_V1: the Community button's count and the community library dialog, in the page theme
+   (Cabin tokens). Strong selectors: the shared layers style bare buttons and dialogs with up to five ids. */
+#khCommunity, [data-cd-copy-of="#khCommunity"] { position: relative; }
+#khCommunity .kcl-count, [data-cd-copy-of="#khCommunity"] .kcl-count {
+  position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 999px; pointer-events: none;
+  background: var(--cab-accent, var(--case-accent, #68e5c5)); color: var(--cab-on-accent, #10251d);
+  font-size: 11px; font-weight: 700; line-height: 1;
+}
+#khCommunity .kcl-count[hidden], [data-cd-copy-of="#khCommunity"] .kcl-count[hidden] { display: none !important; }
+
+dialog.kcl {
+  --kcl-ink: var(--cab-ink, var(--case-text, #edf1ed)); --kcl-muted: var(--cab-muted, var(--case-muted, #a7b5b6));
+  --kcl-surface: var(--cab-surface, var(--case-panel, #151a1b)); --kcl-edge: var(--cab-edge, var(--case-line, rgba(255,255,255,.12)));
+  --kcl-accent: var(--cab-accent, var(--case-accent, #68e5c5)); --kcl-r: var(--cab-r-card, 14px); --kcl-r-ctl: var(--cab-r-ctl, 8px);
+}
+html#case-root#case-root#case-root body dialog.kcl:not(#kcl-x):not(#kcl-y) {
+  width: min(640px, calc(100vw - 32px)) !important; max-width: none !important; max-height: calc(100dvh - 48px) !important;
+  margin: auto !important; padding: 0 !important; border: 1px solid var(--kcl-edge) !important; border-radius: var(--kcl-r) !important;
+  background: var(--kcl-surface) !important; color: var(--kcl-ink) !important; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .55) !important;
+  overflow: hidden !important;
+}
+html#case-root#case-root#case-root body dialog.kcl:not([open]) { display: none !important; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-card { display: flex; flex-direction: column; max-height: calc(100dvh - 50px); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 16px 12px 20px; }
+html#case-root#case-root#case-root body dialog.kcl h2 { margin: 0 0 4px !important; font-size: 19px !important; font-weight: 650 !important; color: var(--kcl-ink) !important; }
+html#case-root#case-root#case-root body dialog.kcl h3 { margin: 0 !important; font-size: 14px !important; font-weight: 650 !important; color: var(--kcl-ink) !important; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-muted { margin: 0; color: var(--kcl-muted); font-size: 13px; line-height: 1.45; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-close:not(#kcl-x):not(#kcl-y) {
+  flex: none; width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important;
+  color: var(--kcl-muted) !important; font-size: 24px !important; line-height: 1 !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body dialog.kcl .kcl-close:not(#kcl-x):not(#kcl-y):hover { color: var(--kcl-ink) !important; background: rgb(127 127 127 / .14) !important; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-note { margin: 0 20px 10px; padding: 10px 12px; border-radius: var(--kcl-r-ctl);
+  background: color-mix(in srgb, var(--kcl-accent) 12%, transparent); color: var(--kcl-ink); font-size: 13px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-note.is-bad { background: color-mix(in srgb, var(--cab-danger, #e5484d) 14%, transparent); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-note[hidden] { display: none; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 4px 20px 12px; display: grid; gap: 18px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-warn { margin: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--cab-warn, #e5a50a) 45%, var(--kcl-edge));
+  border-radius: var(--kcl-r-ctl); color: var(--kcl-ink); font-size: 13px; line-height: 1.45; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-section { display: grid; gap: 8px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-rows { display: grid; border: 1px solid var(--kcl-edge); border-radius: var(--kcl-r-ctl); overflow: hidden; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row + .kcl-row { border-top: 1px solid var(--kcl-edge); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row-text strong { font-size: 14px; font-weight: 620; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row-text small { color: var(--kcl-muted); font-size: 12px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-desc { color: var(--kcl-muted); font-size: 12px; line-height: 1.4; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; font-size: 14px; font-weight: 650; }
+html#case-root#case-root#case-root body dialog.kcl :is(.kcl-primary, .kcl-secondary):not(#kcl-x):not(#kcl-y) {
+  flex: none; min-height: 38px !important; height: auto !important; min-width: 0 !important; padding: 0 14px !important;
+  border-radius: var(--kcl-r-ctl) !important; box-shadow: none !important; font: inherit !important; font-size: 13px !important; font-weight: 650 !important; cursor: pointer;
+}
+html#case-root#case-root#case-root body dialog.kcl .kcl-primary:not(#kcl-x):not(#kcl-y) { border: 0 !important; background: var(--kcl-accent) !important; color: var(--cab-on-accent, #10251d) !important; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-secondary:not(#kcl-x):not(#kcl-y) { border: 1px solid var(--kcl-edge) !important; background: transparent !important; color: var(--kcl-ink) !important; }
+html#case-root#case-root#case-root body dialog.kcl :is(.kcl-primary, .kcl-secondary):not(#kcl-x):not(#kcl-y):disabled { opacity: .6 !important; cursor: progress; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 16px; border-top: 1px solid var(--kcl-edge); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-checked { color: var(--kcl-muted); font-size: 12px; }
+@media (max-width: 640px) {
+  html#case-root#case-root#case-root body dialog.kcl:not(#kcl-x):not(#kcl-y) { width: 100vw !important; max-height: 100dvh !important; height: 100dvh !important; border-radius: 0 !important; border: 0 !important; }
+  html#case-root#case-root#case-root body dialog.kcl .kcl-card { max-height: 100dvh; height: 100%; }
+  html#case-root#case-root#case-root body dialog.kcl .kcl-row { flex-wrap: wrap; }
+}
+html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary { list-style: none; gap: 8px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary::-webkit-details-marker { display: none; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-installed[open] summary::before { transform: rotate(45deg); }

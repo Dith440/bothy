@@ -317,7 +317,7 @@
   // keep working; the original stays in place, visually hidden. Controls that
   // are not plain buttons (a search form, a dropdown) are moved instead.
   const HEAD_ACTIONS = [
-    { path: '/knowledge/', row: 'main.kh-app > .cd-page-header', copy: ['#khEditToggle', '#khHomeButton', '#khTextSize'], move: ['.kh-hero > details.kh-quick-panel'] },
+    { path: '/knowledge/', row: 'main.kh-app > .cd-page-header', copy: ['#khCommunity', '#khEditToggle', '#khHomeButton', '#khTextSize'], move: ['.kh-hero > details.kh-quick-panel'] },
     { path: '/tools/', row: 'main.ft3-shell > .cd-page-header', copy: ['#ft3ResetFavorites'] },
     { path: '/ops/', row: 'main.notes-shell > .cd-page-header', copy: ['#pinFilter', '#newNote'], label: ['#pinFilter', '#newNote'] },
     { path: '/settings/', row: 'main.settings-shell > .cd-page-header', copy: ['#lockSettings'] },

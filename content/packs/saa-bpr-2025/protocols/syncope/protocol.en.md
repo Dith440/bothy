@@ -26,4 +26,4 @@ summary: Sudden, brief loss of consciousness with spontaneous recovery: narrow d
 
 1. **In short** A brief loss of consciousness is often harmless but can also warn of a dangerous heart problem. The risk signs decide whether someone has to go to hospital.
 2. **Terms** TLOC (transient loss of consciousness) is the umbrella term. Syncope means only the cardiovascular kind.
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 100, p. 101: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 100–101

@@ -22,4 +22,4 @@ summary: Describe a symptom or pain more precisely.
    R – Radiation | Where is it worst? Does it spread anywhere?
    S – Severity | Severity on the NRS 0–10, how distressing?
    T – Time | How it has changed over time
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 79: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, p. 79

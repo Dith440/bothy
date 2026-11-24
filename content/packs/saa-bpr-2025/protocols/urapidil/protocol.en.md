@@ -36,4 +36,4 @@ summary: α1 blocker for hypertensive emergency, acute aortic syndrome and strok
    Stronger effect with other blood pressure drugs
 8. **Targets** Acute aortic syndrome: SBP 100–120 mmHg
    Stroke: lower moderately, not below SBP 180 mmHg
-9. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 70: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+9. **Source** SAA and BPR 2025, p. 70

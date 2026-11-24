@@ -30,4 +30,4 @@ summary: Medical gas for hypoxaemia, CO poisoning and diving accidents – given
 6. **Special points** Substance / strength: 0.5–15 l/min, FiO2 0.21–1.0
    Age limit for paramedics: none
    Risk of explosion – caution during defibrillation
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 68: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 68

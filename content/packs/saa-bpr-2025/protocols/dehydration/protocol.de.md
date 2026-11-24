@@ -27,4 +27,4 @@ summary: Häufig bei alten Menschen: an Sepsis denken; wach und schluckfähig tr
 2. **Hinweise** Diagnose aus dem Gesamtbild – einzelne Zeichen sind wenig sensitiv und spezifisch
    Ursachen: vermindertes Durstgefühl im Alter, Durchfall, Fieber, Schluckstörung, Inkontinenz, Hitze
    Bedarf nur grob schätzbar – Überwässerung vermeiden
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 125, S. 126: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 125–126

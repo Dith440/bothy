@@ -40,4 +40,4 @@ summary: Vasodilatator bei kardialem Lungenödem und hypertensivem Notfall mit k
    verstärkter RR-Abfall mit Antihypertensiva
    Cave Reflextachykardie
    nicht zeitgleich mit Metoprolol (beide hypotensiv)
-8. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 55: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+8. **Quelle** SAA und BPR 2025, S. 55

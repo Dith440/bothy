@@ -37,4 +37,4 @@ summary: BP on both arms, 12-lead ECG, then look specifically for ACS, pneumotho
    Oesophagitis, ulcer, pancreatitis, bile ducts
    Chest wall pain, shingles, rib fracture
    Psychosomatic
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 102, p. 103: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 102–103

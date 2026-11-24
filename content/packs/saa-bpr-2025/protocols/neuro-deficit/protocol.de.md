@@ -26,4 +26,4 @@ summary: Bewusstseinsstörung ohne Trauma systematisch nach ABCDE abklären – 
 2. **Wichtig** jede Vigilanzminderung gefährdet den Atemweg
    eine gefundene Ursache schließt weitere nicht aus – auch bei besserer Vigilanz
    akute Störung kann Ausdruck einer chronischen Erkrankung sein
-3. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 108, S. 109: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+3. **Quelle** SAA und BPR 2025, S. 108–109

@@ -30,4 +30,4 @@ summary: Antiarrhythmic for refractory ventricular fibrillation / pulseless VT i
    Age limit for paramedics: infants and children < 3 years (benzyl alcohol)
    By syringe driver (outside resuscitation) dilute with glucose 5 %
    Alternative: lidocaine
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 44: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 44

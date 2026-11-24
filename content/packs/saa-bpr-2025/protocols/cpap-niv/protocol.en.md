@@ -41,4 +41,4 @@ summary: Mask ventilation with PEEP and pressure support for severe respiratory 
 6. **Success and course** Work and mechanics of breathing better
    SpO2 rises
    Monitoring: RR, tidal volume, minute volume, CO2, SpO2, etCO2
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 28: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 28

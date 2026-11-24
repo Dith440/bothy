@@ -29,4 +29,4 @@ summary: The x in xABCDE: stop bleeding at once – pressure, pressure dressing,
 2. **Scene tactics** With uncontrollable bleeding plan transport early, keep scene time short
    Choose a suitable hospital early and pre-alert it
    Decide on the means of transport early, air rescue if needed
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 98, p. 99: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 98–99

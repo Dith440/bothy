@@ -28,4 +28,4 @@ summary: Hormon bei Hypoglykämie, wenn kein i.v.-Zugang möglich ist.
 6. **Besonderheiten** Wirkstoff / Konzentration: i.m. 1 mg/ml (Pulver zur Herstellung der Injektionslösung); nasal 3 mg
    Altersgrenze für NotSan: nasal erst ab 4 Jahren
    Charge dokumentieren
-7. **Quelle** Bearbeitete Kurzfassung nach SAA und BPR 2025 der 6-Länder-Arbeitsgruppe der Ärztlichen Leitungen Rettungsdienst (Stand Juli 2025), S. 53: gekürzt, umformuliert und neu gegliedert, dazu eigene Erklärungen. Nicht die Originalfassung; maßgeblich ist die Freigabe durch die zuständige ÄLRD.
+7. **Quelle** SAA und BPR 2025, S. 53

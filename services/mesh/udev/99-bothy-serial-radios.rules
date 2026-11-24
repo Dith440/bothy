@@ -1,0 +1,6 @@
+# Bothy: every USB serial port (Meshtastic radios and other serial devices) belongs to the dialout group, which
+# the Mesh bridge runs in. Some packages give particular boards to another group: openocd's rules give ESP32-S3
+# boards that use the chip's own USB (Heltec V3/V4, LilyGO T-Beam Supreme, Seeed and others, USB ID 303a:*) to
+# plugdev, and the bridge could then not open the radio. Radios with a USB-serial chip (CP210x, CH340, FTDI)
+# already land in dialout. Named 99 so it runs after those rules; the seat user keeps its own access.
+SUBSYSTEM=="tty", KERNEL=="ttyACM[0-9]*|ttyUSB[0-9]*", GROUP="dialout", MODE="0660"

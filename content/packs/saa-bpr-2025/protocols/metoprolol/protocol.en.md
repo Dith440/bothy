@@ -33,4 +33,4 @@ summary: Beta blocker for STEMI / OMI with fast atrial fibrillation or frequent 
 7. **Special points** Substance / strength: 1 mg/ml (ampoule 5 mg / 5 ml)
    Age limit for paramedics: not < 18 years
    Not at the same time as GTN (both lower blood pressure)
-8. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 60: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+8. **Source** SAA and BPR 2025, p. 60

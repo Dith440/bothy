@@ -30,4 +30,4 @@ summary: Larynx open or removed? Remove attachments and inner cannula, suction, 
    Clean the inner cannula under running water (brush if needed) and put it back – often the bag only connects through it
    An infant mask seals best over the stoma
    The aim is adequate breathing without a new tube; insert a new one only if the situation and experience allow, a secondary airway is the EMS physician's task (tube ID 6.0 with a stylet)
-3. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 121, p. 122: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+3. **Source** SAA and BPR 2025, pp. 121–122

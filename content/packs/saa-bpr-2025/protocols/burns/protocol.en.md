@@ -33,4 +33,4 @@ summary: Stop cooling, avoid hypothermia, estimate TBSA with the palm rule, limi
 3. **Do not** No corticosteroids
    Intubate only with a clear indication – not just for suspected inhalation injury with stable breathing
 4. **Children** With < 10 % TBSA the access may be left out if it does not succeed at once and the hospital is < 30 min away. Boluses of 20 ml/kg (e.g. by 50 ml syringe) are recommended.
-5. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 161, p. 162: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+5. **Source** SAA and BPR 2025, pp. 161–162

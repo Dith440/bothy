@@ -25,4 +25,4 @@ summary: Antiarrhythmic for shockable rhythms in resuscitation – an equal alte
 5. **Side effects / risks** Bradycardia, conduction disturbances, hypotension
 6. **Special points** Substance / strength: 2 %: 20 mg/ml (ampoule 100 mg / 5 ml); 1 %: 10 mg/ml – caution: different strengths
    Age limit for paramedics: none
-7. **Source** Edited summary, translated into English, of SAA und BPR 2025 (standard operating procedures and treatment pathways for EMS) of the working group of the medical directors of six German states (July 2025), p. 59: shortened, reworded and restructured, with explanations of our own. Not the original (which is German only); what counts is the approval of the responsible medical director (ÄLRD).
+7. **Source** SAA and BPR 2025, p. 59
