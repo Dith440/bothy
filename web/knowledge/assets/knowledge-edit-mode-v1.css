@@ -86,6 +86,9 @@ html.kem-saving { cursor: progress; }
 .kem-qr { background: #fff; padding: 10px; border-radius: 8px; width: 180px; max-width: 100%; }
 .kem-qr svg { display: block; width: 100%; height: auto; }
 .kem-result:empty { display: none; }
+.kem-send { display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--ui-border, rgba(255,255,255,.1)); }
+.kem-send h3 { margin: 0; font-size: 15px; }
+.kem-send-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .kem-rows { display: grid; gap: 8px; }
 .kem-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px; border-radius: 8px;
   border: 1px solid var(--ui-border, rgba(255,255,255,.1)); }

@@ -25,7 +25,16 @@
       guides1: '1 guide', guidesN: '{n} guides', protocols1: '1 protocol', protocolsN: '{n} protocols',
       from: '{from} → {to}', taken: 'One of your own packs uses this name', newer: 'Needs a newer Bothy ({v})',
       doneUpdate1: 'Updated 1 pack.', doneUpdateN: 'Updated {n} packs.', doneInstall: 'Installed {x}.', failed: '{x} couldn’t be updated: {e}',
-      reloading: 'Showing the new guides…'
+      reloading: 'Showing the new guides…',
+      account: 'Your community account', linkLead: 'Send your own guides straight to the community, without a file or GitHub: link this Bothy to your account on {site} (sign in with Discord).',
+      link: 'Link account', linking: 'Getting a code…', linkSteps: 'On your phone or laptop, open {address}, sign in, and enter this code:',
+      linkWaiting: 'Waiting for the code… This window carries on by itself.', cancel: 'Cancel', codeExpired: 'The code expired. Get a new one.',
+      linkedAs: 'Linked to {user} on {site}.', linkedNow: 'Linked to {user}. You can now send guides: pencil → Share.', unlink: 'Unlink', unlinking: 'Unlinking…',
+      refused: 'The community site no longer accepts this Bothy (it was unlinked there, or the account is locked). Link it again.',
+      sendHint: 'To send a guide: open it, pencil → Share.', sent: 'Sent from this Bothy',
+      stateQueued: 'Waiting to be sent', stateSending: 'Sending…', stateFailed: 'Not sent', stateReview: 'In review', stateAccepted: 'Accepted',
+      stateChanges: 'Changes requested', stateDrafts: 'Saved as drafts on the site', stateWithdrawn: 'Withdrawn',
+      retry: 'Send again', remove: 'Remove', changesHint: 'Change it on the site, under My contributions.'
     },
     de: {
       button: 'Community', buttonUpdates: 'Community: {n} Updates', title: 'Community-Bibliothek',
@@ -39,7 +48,16 @@
       guides1: '1 Anleitung', guidesN: '{n} Anleitungen', protocols1: '1 Protokoll', protocolsN: '{n} Protokolle',
       from: '{from} → {to}', taken: 'Eines deiner eigenen Pakete heißt so', newer: 'Braucht ein neueres Bothy ({v})',
       doneUpdate1: '1 Paket aktualisiert.', doneUpdateN: '{n} Pakete aktualisiert.', doneInstall: '{x} installiert.', failed: '{x} ließ sich nicht aktualisieren: {e}',
-      reloading: 'Neue Anleitungen werden angezeigt…'
+      reloading: 'Neue Anleitungen werden angezeigt…',
+      account: 'Dein Community-Konto', linkLead: 'Schick eigene Anleitungen direkt an die Community, ohne Datei und ohne GitHub: Verbinde diesen Bothy mit deinem Konto auf {site} (Anmeldung mit Discord).',
+      link: 'Konto verbinden', linking: 'Code wird geholt…', linkSteps: 'Öffne auf Handy oder Laptop {address}, melde dich an und gib diesen Code ein:',
+      linkWaiting: 'Wartet auf den Code … Dieses Fenster macht von selbst weiter.', cancel: 'Abbrechen', codeExpired: 'Der Code ist abgelaufen. Hol dir einen neuen.',
+      linkedAs: 'Verbunden mit {user} auf {site}.', linkedNow: 'Mit {user} verbunden. Jetzt kannst du Anleitungen senden: Stift → Teilen.', unlink: 'Trennen', unlinking: 'Wird getrennt…',
+      refused: 'Die Community-Seite nimmt diesen Bothy nicht mehr an (dort getrennt, oder das Konto ist gesperrt). Verbinde ihn neu.',
+      sendHint: 'Eine Anleitung senden: sie öffnen, Stift → Teilen.', sent: 'Von diesem Bothy gesendet',
+      stateQueued: 'Wartet aufs Senden', stateSending: 'Wird gesendet…', stateFailed: 'Nicht gesendet', stateReview: 'In Prüfung', stateAccepted: 'Angenommen',
+      stateChanges: 'Änderungen erbeten', stateDrafts: 'Als Entwurf auf der Seite gespeichert', stateWithdrawn: 'Zurückgezogen',
+      retry: 'Erneut senden', remove: 'Entfernen', changesHint: 'Auf der Seite unter Meine Beiträge ändern.'
     }
   };
   const lang = () => ((document.documentElement.lang || '').toLowerCase().startsWith('de') ? 'de' : 'en');
@@ -124,7 +142,7 @@
     const fresh = packs.filter((e) => e.state === 'new' || e.state === 'newer');
     const have = packs.filter((e) => e.state === 'installed' || e.state === 'taken');
     const body = $('.kcl-body', dialog);
-    body.replaceChildren();
+    body.replaceChildren(accountBox);
     if (!s.reachable) body.append(el('p', {class: 'kcl-warn', text: packs.length ? t('offline') : t('offlineEmpty')}));
     if (s.reachable && !packs.length) body.append(el('p', {class: 'kcl-muted', text: t('empty')}));
     if (packs.length) {
@@ -150,7 +168,100 @@
         el('div', {class: 'kcl-rows'}, ...have.map((e) => row(e, e.state === 'taken' ? el('small', {class: 'kcl-muted', text: t('taken')}) : null)))));
     }
     $('.kcl-checked', dialog).textContent = ago(s.checked);
+    renderAccount();
   }
+
+  // This Bothy's community account: linking it with a code, and what was sent from here -----------------------
+  let accountBox = null, account = null, items = [], polling = false, qrFor = '';
+  const host = (url) => String(url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  async function loadAccount() {
+    try {
+      const r = await editor('/community/outbox', {method: 'GET', prompt: false});
+      account = r.link; items = r.items || [];
+    } catch (_) { account = null; items = []; }
+  }
+  function itemState(item) {
+    if (item.state !== 'sent') return {queued: t('stateQueued'), sending: t('stateSending'), failed: t('stateFailed')}[item.state] || item.state;
+    const reviews = Object.values(item.reviews || {});
+    if (!reviews.length) return t('stateDrafts');
+    if (reviews.some((r) => r.state === 'changes')) return t('stateChanges');
+    if (reviews.every((r) => r.state === 'accepted')) return t('stateAccepted');
+    if (reviews.every((r) => r.state === 'withdrawn')) return t('stateWithdrawn');
+    return t('stateReview');
+  }
+  function itemRow(item) {
+    const when = (item.sent || item.created || '').slice(0, 10);
+    const notes = Object.values(item.reviews || {}).filter((r) => r.state === 'changes').map((r) => r.note).filter(Boolean);
+    const detail = item.state === 'sent' ? (notes.length ? `${notes.join(' · ')} ${t('changesHint')}` : item.problem || '') : item.error || '';
+    const buttons = [];
+    if (item.state === 'failed' || (item.state === 'queued' && item.error)) buttons.push(el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('retry'),
+      onclick: (ev) => act(ev.currentTarget, t('stateSending'), async () => { const r = await editor('/community/outbox/retry', {method: 'POST', body: JSON.stringify({id: item.id})}); account = r.link; items = r.items; renderAccount(); })}));
+    if (item.state === 'sent' || item.state === 'failed') buttons.push(el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('remove'),
+      onclick: (ev) => act(ev.currentTarget, t('remove'), async () => { const r = await editor('/community/outbox/remove', {method: 'POST', body: JSON.stringify({id: item.id})}); account = r.link; items = r.items; renderAccount(); })}));
+    return el('div', {class: 'kcl-row'},
+      el('div', {class: 'kcl-row-text'}, el('strong', {text: item.title}), el('small', {text: `${itemState(item)} · ${when}`}),
+        detail ? el('span', {class: 'kcl-desc', text: detail}) : null),
+      buttons.length ? el('div', {class: 'kcl-row-actions'}, ...buttons) : null);
+  }
+  async function showQr(box, url) {
+    if (qrFor === url && box.childElementCount) return;
+    qrFor = url;
+    try {
+      const r = await fetch('/api/transfer/qr', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: url})});
+      if (r.ok && qrFor === url) box.innerHTML = await r.text();
+    } catch (_) { /* the code and address are enough */ }
+  }
+  function renderAccount() {
+    if (!accountBox) return;
+    accountBox.replaceChildren();
+    if (!account) return;  // the editor service doesn't answer: leave the account out
+    const site = host(account.site);
+    const head = el('div', {class: 'kcl-section-head'}, el('h3', {text: t('account')}));
+    accountBox.append(head);
+    if (account.pending) {
+      const p = account.pending;
+      const qrBox = el('div', {class: 'kcl-qr', 'aria-hidden': 'true'});
+      accountBox.append(el('div', {class: 'kcl-link'},
+        el('div', {class: 'kcl-link-text'}, el('p', {class: 'kcl-muted', text: t('linkSteps', {address: p.address})}),
+          el('strong', {class: 'kcl-code', text: p.code}), el('small', {class: 'kcl-muted', text: t('linkWaiting')}),
+          el('div', {}, el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('cancel'), onclick: (ev) => act(ev.currentTarget, t('cancel'), async () => {
+            account = await editor('/community/unlink', {method: 'POST', body: '{}'}); renderAccount();
+          })}))), qrBox));
+      showQr(qrBox, p.url);
+      poll();
+      return;
+    }
+    const linkButton = el('button', {type: 'button', class: 'kcl-primary', 'data-act': true, text: t('link'), onclick: (ev) => act(ev.currentTarget, t('linking'), async () => {
+      account = await editor('/community/link/start', {method: 'POST', body: '{}'}); note(''); renderAccount();
+    })});
+    if (!account.linked) {
+      if (account.refused) accountBox.append(el('p', {class: 'kcl-warn', text: t('refused')}));
+      accountBox.append(el('p', {class: 'kcl-muted', text: t('linkLead', {site})}), el('div', {}, linkButton));
+    } else {
+      head.append(el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('unlink'), onclick: (ev) => act(ev.currentTarget, t('unlinking'), async () => {
+        account = await editor('/community/unlink', {method: 'POST', body: '{}'}); renderAccount();
+      })}));
+      accountBox.append(el('p', {class: 'kcl-muted', text: `${t('linkedAs', {user: account.username, site})} ${t('sendHint')}`}));
+    }
+    if (items.length) accountBox.append(el('h3', {class: 'kcl-subhead', text: t('sent')}), el('div', {class: 'kcl-rows'}, ...items.slice(0, 12).map(itemRow)));
+  }
+  // While a code is shown, ask every few seconds whether it was entered on the site.
+  function poll() {
+    if (polling) return;
+    polling = true;
+    setTimeout(async () => {
+      polling = false;
+      if (!dialog?.open || !account?.pending) return;
+      try {
+        const r = await editor('/community/link/poll', {method: 'POST', body: '{}', prompt: false});
+        account = r;
+        if (r.justLinked) { note(t('linkedNow', {user: r.username})); await loadAccount(); }
+        if (r.expired) note(t('codeExpired'), true);
+      } catch (_) { /* ask again */ }
+      renderAccount();
+    }, 4000);
+  }
+
   function build() {
     dialog = el('dialog', {class: 'kcl', 'aria-labelledby': 'kclTitle', 'data-polish-content': true, 'data-rf-no-icons': true},
       el('div', {class: 'kcl-card'},
@@ -158,7 +269,7 @@
           el('div', {}, el('h2', {id: 'kclTitle', text: t('title')}), el('p', {class: 'kcl-muted', text: t('lead')})),
           el('button', {type: 'button', class: 'kcl-close', 'aria-label': t('close'), title: t('close'), onclick: close, text: '×'})),
         el('p', {class: 'kcl-note', role: 'status', hidden: true}),
-        el('div', {class: 'kcl-body'}),
+        el('div', {class: 'kcl-body'}, accountBox = el('section', {class: 'kcl-section kcl-account'})),
         el('footer', {class: 'kcl-foot'},
           el('span', {class: 'kcl-checked'}),
           el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('checkNow'), onclick: (ev) => act(ev.currentTarget, t('checking'), async () => {
@@ -174,6 +285,7 @@
       status = await editor('/community/status', {method: 'GET'});
     } catch (err) { if (err.authenticationRequired) return; status = status || {reachable: false, packs: []}; }
     paint(); note('');
+    await loadAccount();
     // Never checked on this Bothy: ask the library now instead of showing an empty list.
     if (!status.checked) {
       try { status = await editor('/community', {method: 'GET'}); paint(); } catch (_) { /* shown as offline */ }

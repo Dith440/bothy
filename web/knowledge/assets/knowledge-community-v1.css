@@ -67,3 +67,19 @@ html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary { list
 html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary::-webkit-details-marker { display: none; }
 html#case-root#case-root#case-root body dialog.kcl .kcl-installed summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
 html#case-root#case-root#case-root body dialog.kcl .kcl-installed[open] summary::before { transform: rotate(45deg); }
+/* The community account: linking with a code (and its QR code), and what was sent from this Bothy. */
+html#case-root#case-root#case-root body dialog.kcl .kcl-account:empty { display: none; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-account { padding-bottom: 16px; border-bottom: 1px solid var(--kcl-edge); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-subhead { margin-top: 6px !important; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-link { display: flex; align-items: center; gap: 18px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-link-text { flex: 1; min-width: 0; display: grid; gap: 8px; justify-items: start; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 30px; font-weight: 700;
+  letter-spacing: .14em; color: var(--kcl-ink); padding: 6px 12px; border: 1px solid var(--kcl-edge); border-radius: var(--kcl-r-ctl); }
+html#case-root#case-root#case-root body dialog.kcl .kcl-qr { flex: none; width: 132px; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-qr:empty { display: none; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-qr svg { display: block; width: 132px; height: 132px; background: #fff; border-radius: 8px; padding: 6px; box-sizing: border-box; }
+html#case-root#case-root#case-root body dialog.kcl .kcl-row-actions { flex: none; display: flex; gap: 6px; }
+@media (max-width: 520px) {
+  html#case-root#case-root#case-root body dialog.kcl .kcl-link { flex-direction: column-reverse; align-items: flex-start; }
+  html#case-root#case-root#case-root body dialog.kcl .kcl-row { flex-wrap: wrap; }
+}

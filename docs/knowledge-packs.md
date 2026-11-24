@@ -205,6 +205,16 @@ In edit mode, **Share** makes a shareable file of one guide, its shelf, or every
 
 A robot on GitHub checks the file within minutes and replies on the form: what to fix, or that it has prepared the addition. A maintainer reads the guides before they go live, and from then on every Bothy can install them with **Get guides**.
 
+### Sending straight to the community site
+
+With a community account (contribute.bothy.cloud, sign-in with Discord), a Bothy can send guides without a file or GitHub:
+
+1. **Link once:** Knowledge → **Community** → **Link account** shows a code and a QR code. On a phone or laptop, open the address it shows (`contribute.bothy.cloud/link`), sign in, and enter the code. Bothy carries on by itself within a few seconds. The link is listed on the site under **My account → Linked Bothys**, where it can be removed; **Unlink** on the Bothy removes it too.
+2. **Send:** in edit mode, **Share** now offers **Send**: choose the licence for the texts and confirm that you wrote the guides or may share them. The guides go to your account on the site, as drafts sent for review; pictures without an open licence are left out, and so are drawings (SVG), because the site takes photos only (JPEG, PNG, WebP). A guide that isn't complete yet (a title and summary in the same language, for example) stays a draft on the site, and Bothy says why, so you can finish it there.
+3. **Outbox:** without a connection, the guides wait on the Bothy and go out on their own once the site can be reached (every 10 minutes, and when Community is opened). **Community** lists what was sent and what the moderators decided: in review, accepted, or changes requested with their note.
+
+The site only accepts a linked Bothy while the account is active: a locked account (for example, after losing the Content Creator role on Discord) stops it, and Bothy asks to link again. Guides still waiting when a Bothy is unlinked are not sent to the next account on their own; they need **Send again**. Only your own guides can be sent, not community packs. The site's address is the `BOTHY_COMMUNITY_SITE` setting; the link's key is kept in `/var/lib/bothy-knowledge/community-link.json`, readable by the Knowledge editor service only.
+
 ## Managing packs
 
 **Files › Packs** is the one place for packs. It lists:

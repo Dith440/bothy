@@ -19,6 +19,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import time
+import urllib.error
 import urllib.request
 from urllib.parse import parse_qs, urlsplit
 
@@ -2021,9 +2022,370 @@ def install_downloader(body):
 
 # HTTP --------------------------------------------------------------------------------------------------------
 
+# BOTHY_COMMUNITY_SITE_V1: sending guides to the community site (contribute.bothy.cloud) from this Bothy.
+# Linking works like signing in on a TV: Bothy asks the site for a code and shows it; the person signs in on the
+# site with a phone or laptop and enters the code; Bothy then gets its own key for that account (kept here, readable
+# by this service only). Send puts a pack file made like Share makes it into the outbox; the outbox delivers it
+# when the site can be reached, now or later, and remembers what the reviewers decided.
+SITE = bothy_conf.get("BOTHY_COMMUNITY_SITE", "https://contribute.bothy.cloud").rstrip("/")
+LINK_FILE = os.path.join(BUILD_OUT, "community-link.json")
+OUTBOX = os.path.join(BUILD_OUT, "community-outbox")
+SITE_LICENCES = ("CC BY-SA 4.0", "CC BY 4.0", "CC0")
+LINKING = {}                     # the code being entered; the device code never leaves this service
+LINKING_LOCK = threading.Lock()
+SENDING = threading.Lock()
+RETRY_EVERY = 10 * 60
+FINAL_STATES = ("accepted", "withdrawn")
+
+
+class SiteError(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+def site_call(method, path, *, json_body=None, token=None, upload=None, timeout=30):
+    """A call to the community site: its JSON answer. SiteError for an answer that isn't OK (with the site's
+    message), OSError when the site can't be reached."""
+    headers = {"Accept": "application/json", "User-Agent": "Bothy (knowledge editor)"}
+    data = None
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if json_body is not None:
+        data = json.dumps(json_body).encode()
+        headers["Content-Type"] = "application/json"
+    if upload is not None:
+        fields, (name, filename, content) = upload
+        boundary = "bothy" + hashlib.sha256(os.urandom(16)).hexdigest()[:24]
+        parts = []
+        for key, value in fields.items():
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode())
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'
+                     f'Content-Type: application/zip\r\n\r\n'.encode() + content + b"\r\n")
+        parts.append(f"--{boundary}--\r\n".encode())
+        data = b"".join(parts)
+        headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+    request = urllib.request.Request(SITE + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read(1 << 20) or b"{}")
+    except urllib.error.HTTPError as exc:
+        try:
+            message = json.loads(exc.read(1 << 16) or b"{}").get("error")
+        except (ValueError, AttributeError):
+            message = None
+        raise SiteError(exc.code, message or f"the community site answered {exc.code}")
+
+
+def site_link():
+    """This Bothy's link to an account on the site, if it has one (for this site)."""
+    link = read_json(LINK_FILE, {})
+    return link if link.get("site") == SITE and link.get("token") else {}
+
+
+def save_link(value):
+    os.makedirs(BUILD_OUT, exist_ok=True)
+    fd = os.open(LINK_FILE + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(value, fh)
+    os.replace(LINK_FILE + ".tmp", LINK_FILE)
+
+
+def link_view():
+    link = site_link()
+    with LINKING_LOCK:
+        pending = dict(LINKING) if LINKING and LINKING["expires"] > time.time() else None
+    return {"site": SITE, "linked": bool(link) and not link.get("refused"), "refused": bool(link.get("refused")),
+            "username": link.get("username", ""), "linkedAt": link.get("linkedAt"),
+            "pending": {"code": pending["code"], "url": pending["url"], "address": pending["address"],
+                        "expires": int(pending["expires"] - time.time())} if pending else None,
+            "outbox": outbox_summary()}
+
+
+def community_link(_):
+    return link_view()
+
+
+def device_name():
+    import socket
+    return f"Bothy {socket.gethostname()}"[:60]
+
+
+def community_link_start(_):
+    """A new code to enter on the site."""
+    try:
+        answer = site_call("POST", "/api/device/start", json_body={"name": device_name()}, timeout=15)
+    except SiteError as exc:
+        raise Problem(f"The community site didn't give a code: {exc}")
+    except OSError as exc:
+        raise Problem(f"Can't reach the community site ({SITE}): {getattr(exc, 'reason', exc)}")
+    address = SITE.split("://", 1)[-1] + "/link"
+    with LINKING_LOCK:
+        LINKING.clear()
+        LINKING.update(device_code=answer["device_code"], code=answer["user_code"], url=answer["verification_uri_complete"],
+                       address=address, expires=time.time() + int(answer.get("expires_in", 600)),
+                       interval=max(2, int(answer.get("interval", 5))), asked=0.0)
+    return link_view()
+
+
+def community_link_poll(_):
+    """Asks the site once whether the code was entered (the page asks every few seconds while it shows the code)."""
+    with LINKING_LOCK:
+        pending = dict(LINKING) if LINKING else None
+        if not pending:
+            return link_view()
+        if pending["expires"] < time.time():
+            LINKING.clear()
+            return {**link_view(), "expired": True}
+        if time.time() - pending["asked"] < pending["interval"] - 0.5:
+            return link_view()
+        LINKING["asked"] = time.time()
+    try:
+        answer = site_call("POST", "/api/device/token", json_body={"device_code": pending["device_code"]}, timeout=15)
+    except (OSError, SiteError):
+        return link_view()  # no connection for a moment: ask again next time
+    if answer.get("status") == "linked":
+        save_link({"site": SITE, "token": answer["token"], "username": answer.get("username", ""), "linkedAt": now()})
+        with LINKING_LOCK:
+            LINKING.clear()
+        deliver_soon()
+        return {**link_view(), "justLinked": True}
+    if answer.get("status") == "expired":
+        with LINKING_LOCK:
+            LINKING.clear()
+        return {**link_view(), "expired": True}
+    return link_view()
+
+
+def community_unlink(_):
+    """Forget the link here, and on the site when it can be reached."""
+    link = site_link()
+    with LINKING_LOCK:
+        LINKING.clear()
+    if link:
+        try:
+            site_call("POST", "/api/device/unlink", json_body={}, token=link["token"], timeout=10)
+        except (OSError, SiteError):
+            pass  # removed here anyway; it can also be removed under My account on the site
+    try:
+        os.remove(LINK_FILE)
+    except FileNotFoundError:
+        pass
+    # What was still waiting doesn't go to whichever account is linked next on its own: it needs Send again.
+    for item in outbox_items():
+        if item["state"] in ("queued", "sending"):
+            item.update(state="failed", error="Not sent: this Bothy was unlinked. Link it, then send again.")
+            save_item(item)
+    return link_view()
+
+
+# The outbox: one folder per sent guide (or shelf), with item.json and the pack file until it is delivered.
+def outbox_items():
+    items = []
+    if os.path.isdir(OUTBOX):
+        for name in os.listdir(OUTBOX):
+            item = read_json(os.path.join(OUTBOX, name, "item.json"), {})
+            if item.get("id") == name:
+                items.append(item)
+    return sorted(items, key=lambda i: i.get("created", ""), reverse=True)
+
+
+def save_item(item):
+    write_json(os.path.join(OUTBOX, item["id"], "item.json"), item)
+
+
+def outbox_summary():
+    items = outbox_items()
+    return {"waiting": sum(1 for i in items if i["state"] in ("queued", "sending")),
+            "changes": sum(1 for i in items for r in (i.get("reviews") or {}).values() if r.get("state") == "changes")}
+
+
+def community_send(body):
+    """Put guides into the outbox for the site (made like Share makes them), and deliver them now if possible."""
+    import uuid
+
+    if body.get("rights") is not True:
+        raise Problem("Confirm that you wrote these guides or may share them under this licence.")
+    link = site_link()
+    if not link or link.get("refused"):
+        raise Problem("Link this Bothy to your community account first.")
+    pack_id = slug(body.get("pack"), "pack")
+    path = os.path.join(PACKS, pack_id)
+    if not os.path.isfile(os.path.join(path, "pack.json")):
+        raise Problem(f"There's no pack called {pack_id}.")
+    meta = read_json(os.path.join(path, "pack.json"), {})
+    if meta.get("readOnly") or meta.get("origin") or meta.get("kind") != "knowledge":
+        raise Problem("Only guides you wrote can be sent from here.")
+    scope = body.get("scope", "pack")
+    categories = guides = None
+    if scope == "category":
+        categories = [slug(body.get("category"), "category")]
+    elif scope == "guide":
+        guides = [f"{slug(body.get('category'), 'category')}/{slug(body.get('guide'), 'guide')}"]
+    elif scope != "pack":
+        raise Problem("Choose what to send.")
+    licence = body.get("licence") or None
+    if licence and licence not in SITE_LICENCES:
+        raise Problem("Choose CC BY-SA 4.0, CC BY 4.0 or CC0 for the texts.")
+    title = tidy(str(body.get("title") or ""))[:120] or "Bothy guides"
+    author = tidy(str(body.get("author") or ""))[:120]
+    work = os.path.join(KNOWLEDGE_DIR, ".exports")
+    try:
+        report = bothy_pack_files.export(path, work, categories=categories, guides=guides, shareable=True,
+                                         new_id="community-send", title=title, text_licence=licence,
+                                         authors=[author] if author else None, shared_version="1.0.0")
+    except bothy_packs.PackError as exc:
+        raise Problem(f"These guides can't be sent: {exc}")
+    item_id = uuid.uuid4().hex
+    folder = os.path.join(OUTBOX, item_id)
+    os.makedirs(folder, exist_ok=True)
+    shutil.move(report["file"], os.path.join(folder, "pack.bothy-pack.zip"))
+    item = {"id": item_id, "title": title, "scope": scope, "created": now(), "state": "queued", "attempts": 0,
+            "guides": report["summary"].get("guides", 0),
+            "leftOut": len(report["leftOut"]), "drafts": drafts_in(path, categories, guides)}
+    save_item(item)
+    deliver(wait=8)
+    return {"item": next((i for i in outbox_items() if i["id"] == item_id), item), "link": link_view()}
+
+
+def deliver(wait=0):
+    """Send what's waiting in the outbox. With `wait`, wait up to that long for a send already under way."""
+    acquired = SENDING.acquire(timeout=wait) if wait else SENDING.acquire(blocking=False)
+    if not acquired:
+        return
+    try:
+        for item in outbox_items():
+            if item["state"] == "sending":  # left over from a send that was cut off (a restart): send it again
+                item["state"] = "queued"
+                save_item(item)
+        for item in sorted(outbox_items(), key=lambda i: i.get("created", "")):
+            if item["state"] != "queued":
+                continue
+            link = site_link()
+            if not link or link.get("refused"):
+                return
+            pack = os.path.join(OUTBOX, item["id"], "pack.bothy-pack.zip")
+            try:
+                with open(pack, "rb") as fh:
+                    content = fh.read()
+            except OSError:
+                item.update(state="failed", error="The pack file is missing.")
+                save_item(item)
+                continue
+            item.update(state="sending", attempts=item.get("attempts", 0) + 1, tried=now())
+            save_item(item)
+            try:
+                answer = site_call("POST", "/api/device/send", token=link["token"], timeout=120,
+                                   upload=({"rights_confirmed": "true"}, ("file", "guides.bothy-pack.zip", content)))
+            except OSError as exc:
+                item.update(state="queued", error=f"Couldn't reach the community site: {getattr(exc, 'reason', exc)}")
+                save_item(item)
+                return  # offline: the rest waits too
+            except SiteError as exc:
+                if exc.status == 401:
+                    save_link({**link, "refused": True})
+                    item.update(state="queued", error=str(exc))
+                    save_item(item)
+                    return
+                if exc.status in (429, 500, 502, 503, 504):
+                    item.update(state="queued", error=str(exc))
+                    save_item(item)
+                    return
+                item.update(state="failed", error=str(exc))
+                save_item(item)
+                continue
+            item.update(state="sent", sent=now(), error=None, submissions=answer.get("submissions") or [],
+                        siteDrafts=len(answer.get("drafts") or []), problem=answer.get("problem"),
+                        picturesLeftOut=int(answer.get("picturesLeftOut") or 0),
+                        reviews={sid: {"state": "review"} for sid in answer.get("submissions") or []})
+            save_item(item)
+            try:
+                os.remove(pack)
+            except OSError:
+                pass
+    finally:
+        SENDING.release()
+
+
+def deliver_soon():
+    threading.Thread(target=deliver, daemon=True).start()
+
+
+REVIEWS_ASKED = {"at": 0.0}
+
+
+def refresh_reviews():
+    """Ask the site what became of sent guides that are still in review (at most every 10 minutes)."""
+    link = site_link()
+    if not link or link.get("refused") or time.time() - REVIEWS_ASKED["at"] < RETRY_EVERY:
+        return
+    REVIEWS_ASKED["at"] = time.time()
+    items = [i for i in outbox_items() if i["state"] == "sent"
+             and any(r.get("state") not in FINAL_STATES for r in (i.get("reviews") or {}).values())]
+    ids = [sid for i in items for sid in i.get("reviews", {})][:50]
+    if not ids:
+        return
+    try:
+        answer = site_call("GET", "/api/device/submissions?ids=" + ",".join(ids), token=link["token"], timeout=15)
+    except SiteError as exc:
+        if exc.status == 401:
+            save_link({**link, "refused": True})
+        return
+    except OSError:
+        return
+    found = answer.get("submissions") or {}
+    for item in items:
+        changed = False
+        for sid in item.get("reviews", {}):
+            if sid in found and found[sid] != item["reviews"][sid]:
+                item["reviews"][sid] = {k: found[sid].get(k) for k in ("state", "note", "decided")}
+                changed = True
+        if changed:
+            save_item(item)
+
+
+def community_outbox(_):
+    """What was sent from here and what became of it; waiting items are sent and reviews looked up in the background."""
+    if any(i["state"] == "queued" for i in outbox_items()):
+        deliver_soon()
+    threading.Thread(target=refresh_reviews, daemon=True).start()
+    return {"items": outbox_items()[:50], "link": link_view()}
+
+
+def community_outbox_retry(body):
+    item = read_json(os.path.join(OUTBOX, slug(body.get("id"), "outbox item"), "item.json"), {})
+    if not item or item["state"] not in ("failed", "queued"):
+        raise Problem("There's nothing to send again.")
+    if not os.path.isfile(os.path.join(OUTBOX, item["id"], "pack.bothy-pack.zip")):
+        raise Problem("The pack file is gone; send the guides again.")
+    item.update(state="queued", error=None)
+    save_item(item)
+    deliver(wait=8)
+    return community_outbox(None)
+
+
+def community_outbox_remove(body):
+    folder = os.path.join(OUTBOX, slug(body.get("id"), "outbox item"))
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    return community_outbox(None)
+
+
+def outbox_loop():
+    """Waiting guides go out on their own once the site can be reached again."""
+    time.sleep(30)
+    while True:
+        try:
+            if any(i["state"] in ("queued", "sending") for i in outbox_items()):
+                deliver()
+        except Exception as exc:  # noqa: BLE001 - never stop the loop
+            print(f"outbox: {exc}", flush=True)
+        time.sleep(RETRY_EVERY)
+
+
 GET_ROUTES = {"/packs": list_packs, "/pack": pack_contents, "/guide": get_guide, "/history": history, "/deleted": deleted_guides,
               "/protocol/history": protocol_history, "/packfiles": pack_files_status, "/protocol/deleted": deleted_protocols,
-              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/community/status": community_status, "/addresses": lan_addresses,
+              "/protocol": get_protocol, "/locate": locate, "/files": pack_file_sources, "/community": community, "/community/status": community_status, "/community/link": community_link, "/community/outbox": community_outbox, "/addresses": lan_addresses,
               "/shelves": shelves, "/page": get_page, "/lexicon": get_lexicon, "/sources": get_sources,
               "/structure": lambda q: {"structure": structure()}, "/media/downloader": downloader_install_status}
 POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/delete": delete_guide,
@@ -2032,7 +2394,10 @@ POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/
                "/protocol/create": create_protocol, "/protocol/restore": protocol_restore, "/protocol/copy": copy_protocol, "/packfiles/trash": pack_file_trash, "/packs/remove": remove_pack,
                "/packs/restore": change_trashed_pack, "/packs/delete": lambda body: change_trashed_pack(body, permanent=True),
                "/export": export_pack, "/import/inspect": import_inspect, "/import/install": import_install,
-               "/community/install": community_install, "/community/update": community_update, "/packs/copy": copy_pack,
+               "/community/install": community_install, "/community/update": community_update,
+               "/community/link/start": community_link_start, "/community/link/poll": community_link_poll,
+               "/community/unlink": community_unlink, "/community/send": community_send,
+               "/community/outbox/retry": community_outbox_retry, "/community/outbox/remove": community_outbox_remove, "/packs/copy": copy_pack,
                "/guide/create": create_guide, "/guide/copy": copy_guide,
                "/shelf/create": create_shelf, "/shelf/update": update_shelf, "/shelf/delete": delete_shelf,
                "/section/create": create_section, "/section/update": update_section, "/section/delete": delete_section,
@@ -2097,6 +2462,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     os.makedirs(HISTORY, exist_ok=True)
+    threading.Thread(target=outbox_loop, name="community-outbox", daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     server.daemon_threads = True
     print(f"Knowledge editor on 127.0.0.1:{PORT}, packs in {PACKS}", flush=True)

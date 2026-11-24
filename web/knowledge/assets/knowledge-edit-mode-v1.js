@@ -90,6 +90,13 @@
       step1: '1. Get the file on your phone or laptop', step1Hint: 'Scan the code (same network as Bothy), or find it under Files → Packs → Exports.',
       step2: '2. Send it to the community', step2Hint: 'Open the form, sign in to GitHub (free), and attach the file. A robot checks it and replies within minutes.',
       download: 'Download the file', openForm: 'Open the form', noShareable: 'Only guides you wrote can be shared from here.',
+      sendTitle: 'Send to the community', sendLead: 'Goes to {user}’s account on {site}; moderators read it before it’s published. Pictures without an open licence are left out.',
+      sendRights: 'I wrote these guides, or may share them, under this licence.', sendRightsNeeded: 'Tick the box to confirm you may share these guides.',
+      send: 'Send', sendingNow: 'Sending…', orFile: 'Or make a file (for the GitHub form)',
+      sentReview: 'Sent. It’s now in review on the community site. Community shows what the moderators decide.',
+      sentDrafts: 'Sent, and saved as drafts on the community site: {problem}', sentQueued: 'No connection to the community site right now. It waits in the outbox and goes out on its own.',
+      drawingsLeftOut: '{n} drawings (SVG) weren’t sent: the community site takes photos only (JPEG, PNG, WebP).',
+      sentFailed: 'Not sent: {error}', sendHintText: 'Link your community account to send guides directly, without a file or GitHub.', linkAccount: 'Link account',
       getTitle: 'Guides from the community', getLead: 'Guides other Bothy users shared. Installed ones update from here.',
       offline: 'Can’t reach the community collection right now (no internet?).', none: 'The collection doesn’t offer any guides yet.',
       install: 'Install', update: 'Update to {v}', installed: 'Installed', taken: 'One of your packs uses this name',
@@ -204,6 +211,13 @@
       pinTitle: 'Bearbeiten entsperren', pinLead: 'Gib die Einstellungs-PIN ein. Am Bothy-Bildschirm selbst ist das nicht nötig.', pin: 'Einstellungs-PIN',
       unlock: 'Entsperren', wrongPin: 'Diese PIN stimmt nicht.',
       shareTitle: 'Mit der Community teilen', shareLead: 'Bothy erstellt eine Datei mit deinen Anleitungen und lässt Bilder weg, die nicht frei teilbar sind. Dann schickst du sie mit Handy oder Laptop.',
+      sendTitle: 'An die Community senden', sendLead: 'Geht an das Konto {user} auf {site}; die Moderation liest es vor der Veröffentlichung. Bilder ohne freie Lizenz werden weggelassen.',
+      sendRights: 'Ich habe diese Anleitungen geschrieben oder darf sie unter dieser Lizenz teilen.', sendRightsNeeded: 'Bestätige mit dem Häkchen, dass du diese Anleitungen teilen darfst.',
+      send: 'Senden', sendingNow: 'Wird gesendet…', orFile: 'Oder eine Datei erstellen (für das GitHub-Formular)',
+      sentReview: 'Gesendet. Es ist jetzt auf der Community-Seite in Prüfung. Unter Community siehst du, wie die Moderation entscheidet.',
+      sentDrafts: 'Gesendet und auf der Community-Seite als Entwurf gespeichert: {problem}', sentQueued: 'Gerade keine Verbindung zur Community-Seite. Es wartet im Postausgang und geht von selbst raus.',
+      drawingsLeftOut: '{n} Zeichnungen (SVG) wurden nicht gesendet: Die Community-Seite nimmt nur Fotos (JPEG, PNG, WebP).',
+      sentFailed: 'Nicht gesendet: {error}', sendHintText: 'Verbinde dein Community-Konto, um Anleitungen direkt zu senden, ohne Datei und ohne GitHub.', linkAccount: 'Konto verbinden',
       shareAuthor: 'Autor (optional)', shareWhat: 'Was geteilt wird', thisGuide: 'Diese Anleitung', thisShelf: 'Dieses Regal aus {pack}', allMine: 'Alles in {pack}',
       shareName: 'Name der geteilten Anleitungen', shareNameHint: 'Für andere sichtbar, z. B. „Wasser aufbereiten – Grundlagen“.',
       makeFile: 'Datei erstellen', making: 'Datei wird erstellt …', leftOut: '{n} Bilder ohne freie Lizenz wurden weggelassen.',
@@ -1524,6 +1538,8 @@
     }
     if (mine) options.push({value: 'pack', label: t('allMine', {pack: label(mine.title)}), pack: 'my-guides'});
     if (!options.length) { toast(t('noShareable'), true); return; }
+    let link = null;
+    try { link = await get('/community/link'); } catch (_) { /* the community part is left out */ }
     let choice = options[0];
     const author = h('input', {maxlength: 120});
     const name = h('input', {value: choice.value === 'guide' ? label(current.guide.title) : ''});
@@ -1569,10 +1585,44 @@
         make.textContent = t('makeFile');
       }
     }, true);
-    dialog(h('h2', {text: t('shareTitle')}), h('p', {class: 'kem-note', text: t('shareLead')}),
+    // Linked to a community account: Send is the main way, the file the other.
+    const SITE_LICENCES = ['CC BY-SA 4.0', 'CC BY 4.0', 'CC0'];
+    const packLicence = packs.find((p) => p.id === choice.pack)?.licence;
+    const sendLicence = h('select', {}, SITE_LICENCES.map((l) => h('option', {value: l, selected: l === (SITE_LICENCES.includes(packLicence) ? packLicence : 'CC BY-SA 4.0')}, l)));
+    const rights = h('input', {type: 'checkbox'});
+    const linked = !!link?.linked;
+    const send = button(t('send'), async () => {
+      if (!rights.checked) { error.textContent = t('sendRightsNeeded'); error.hidden = false; return; }
+      send.disabled = true; send.textContent = t('sendingNow'); error.hidden = true;
+      try {
+        const body = {pack: choice.pack, scope: choice.value, title: name.value.trim() || (choice.value === 'guide' ? label(current.guide.title) : ''),
+          author: author.value.trim(), licence: sendLicence.value, rights: true};
+        if (choice.value !== 'pack') { body.category = loc.category; body.guide = loc.id; }
+        const item = (await post('/community/send', body)).item;
+        const text = item.state === 'sent' ? (item.problem ? t('sentDrafts', {problem: item.problem}) : t('sentReview'))
+          : item.state === 'failed' ? t('sentFailed', {error: item.error || ''}) : t('sentQueued');
+        result.replaceChildren(h('p', {class: 'kem-note' + (item.state === 'failed' ? ' kem-error' : ''), text}),
+          item.leftOut ? h('p', {class: 'kem-note', text: t('leftOut', {n: item.leftOut})}) : null,
+          item.picturesLeftOut ? h('p', {class: 'kem-note', text: t('drawingsLeftOut', {n: item.picturesLeftOut})}) : null);
+        send.hidden = true; make.hidden = true;
+        window.BothyCommunity?.refresh?.();
+      } catch (err) {
+        error.textContent = err.message; error.hidden = false;
+        send.disabled = false; send.textContent = t('send');
+      }
+    }, true);
+    if (linked) make.className = 'cf-btn';
+    const site = String(link?.site || '').replace(/^https?:\/\//, '');
+    const sendPart = linked ? h('section', {class: 'kem-send'}, h('h3', {text: t('sendTitle')}),
+      h('p', {class: 'kem-note', text: t('sendLead', {user: link.username, site})}),
+      field(t('textLicence'), sendLicence), h('label', {class: 'kem-check'}, rights, h('span', {text: t('sendRights')})))
+      : link ? h('p', {class: 'kem-note kem-send-hint'}, t('sendHintText'), ' ',
+        h('button', {type: 'button', class: 'cf-btn', onclick: () => { closeDialog(); window.BothyCommunity?.open?.(); }}, t('linkAccount'))) : null;
+    dialog(h('h2', {text: t('shareTitle')}), linked ? null : h('p', {class: 'kem-note', text: t('shareLead')}),
       h('div', {class: 'kem-field'}, h('span', {text: t('shareWhat')}), radios),
       h('label', {class: 'kem-field'}, h('span', {text: t('shareName')}), name, h('small', {text: t('shareNameHint')})),
-      field(t('shareAuthor'), author), error, result, actions(button(t('close'), closeDialog), make));
+      field(t('shareAuthor'), author), sendPart, linked ? h('p', {class: 'kem-note', text: t('orFile')}) : null,
+      error, result, actions(button(t('close'), closeDialog), make, linked ? send : null));
   }
   async function getGuidesDialog() {
     if (window.BothyCommunity) { closeDialog(); window.BothyCommunity.open(); return; }
