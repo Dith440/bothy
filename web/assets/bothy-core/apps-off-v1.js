@@ -53,10 +53,15 @@
       ' border-radius: 8px; background: var(--cab-sunken, #f3f3f3); color: var(--cab-ink, #222); }\n' +
       '.bothy-app-off a { margin-top: 8px; font-weight: 650; color: var(--cab-accent-text, #2463c9); }\n';
   }
-  var style = document.createElement('style');
-  style.setAttribute('data-bothy-apps-off', 'v1');
-  style.textContent = css;
-  (document.head || document.documentElement).appendChild(style);
+  var csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  // A page whose own policy forbids inline styles (Vault) gets the rules as a constructed sheet instead.
+  var strict = !!(csp && /style-src(?![^;]*unsafe-inline)/.test(csp.content) && document.adoptedStyleSheets);
+  function addCss(text, attr, value) {
+    if (strict) { var sheet = new CSSStyleSheet(); sheet.replaceSync(text); document.adoptedStyleSheets = document.adoptedStyleSheets.concat(sheet); return sheet; }
+    var el = document.createElement('style'); if (attr) el.setAttribute(attr, value); el.textContent = text;
+    (document.head || document.documentElement).appendChild(el); return el;
+  }
+  addCss(css, 'data-bothy-apps-off', 'v1');
   if (!here) return;
 
   function show() {

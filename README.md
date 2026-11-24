@@ -6,7 +6,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, firs
 
 ![The Bothy home screen](docs/screenshots/home.png)
 
-> **Version 0.1.0 is the first public release.** It runs every day on the Raspberry Pi 5 it was made on. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Version 0.1.1 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
 
 ## What's inside
 
@@ -40,8 +40,8 @@ Apps you don't need can be switched off. The interface comes in four themes, wor
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, with desktop):
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.0/bothy-0.1.0.tar.gz
-tar -xzf bothy-0.1.0.tar.gz && cd bothy-0.1.0
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.1/bothy-0.1.1.tar.gz
+tar -xzf bothy-0.1.1.tar.gz && cd bothy-0.1.1
 sudo ./install.sh
 ```
 

@@ -96,11 +96,19 @@
         grid.insertBefore(card,settings||null);
       }
     }
-    if(!document.getElementById('cdTransferAppsStyle')){
-      const style=document.createElement('style');
-      style.id='cdTransferAppsStyle';
-      style.textContent='.cf-apps-menu{max-height:calc(100vh - 92px);overflow:auto;overscroll-behavior:contain}';
-      document.head.append(style);
+    if(!document.getElementById('cdTransferAppsStyle')&&!window.cdTransferAppsSheet){
+      const css='.cf-apps-menu{max-height:calc(100vh - 92px);overflow:auto;overscroll-behavior:contain}';
+      const csp=document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+      if(csp&&/style-src(?![^;]*unsafe-inline)/.test(csp.content)&&document.adoptedStyleSheets){
+        // Vault's own policy forbids inline styles: a constructed sheet is allowed.
+        const sheet=new CSSStyleSheet();sheet.replaceSync(css);
+        document.adoptedStyleSheets=document.adoptedStyleSheets.concat(sheet);window.cdTransferAppsSheet=sheet;
+      }else{
+        const style=document.createElement('style');
+        style.id='cdTransferAppsStyle';
+        style.textContent=css;
+        document.head.append(style);
+      }
     }
   }
 

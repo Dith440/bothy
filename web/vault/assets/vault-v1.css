@@ -217,3 +217,15 @@ html body.bothy-final.vault-page .vault-warning{
   html body.bothy-final.vault-page .vault-gate-status{min-height:176px!important}
 }
 /* BOTHY_COMPACT_HERO_V2_VAULT_END */
+
+/* Lock mark (was inline in index.html; Vault's style-src 'self' policy blocked it there). */
+.vault-lock-mark {
+  display: grid;
+  place-items: center;
+  background: var(--cab-accent-soft, var(--vault-panel));
+  border-color: var(--cab-edge, var(--vault-line-2));
+  border-radius: var(--cab-r-card, 12px);
+  color: var(--cab-accent-text, var(--vault-accent));
+}
+.vault-lock-mark::before, .vault-lock-mark::after { content: none; }
+.vault-lock-mark svg { display: block; width: 44px; height: 53px; }

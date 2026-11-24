@@ -24,12 +24,18 @@
   var keysNavigate = false;
 
   // ---- the focus ring while navigating ------------------------------------------------------------
-  var style = document.createElement('style');
-  style.textContent =
+  var csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  // A page whose own policy forbids inline styles (Vault) gets the rules as a constructed sheet instead.
+  var strict = !!(csp && /style-src(?![^;]*unsafe-inline)/.test(csp.content) && document.adoptedStyleSheets);
+  function addCss(text, attr, value) {
+    if (strict) { var sheet = new CSSStyleSheet(); sheet.replaceSync(text); document.adoptedStyleSheets = document.adoptedStyleSheets.concat(sheet); return sheet; }
+    var el = document.createElement('style'); if (attr) el.setAttribute(attr, value); el.textContent = text;
+    (document.head || document.documentElement).appendChild(el); return el;
+  }
+  addCss(
     // As strong as the design layer's own rules (Cabin, the classic core), which turn the outline off on :focus.
     ':is(html#case-root#case-root#case-root, html).bothy-input-nav body [data-bothy-nav-focus]:not(#bothy-x):not(#bothy-y):not(#bothy-z) {' +
-    ' outline: 3px solid var(--cab-accent-text, #4ea3ff) !important; outline-offset: 2px !important; }';
-  (document.head || document.documentElement).appendChild(style);
+    ' outline: 3px solid var(--cab-accent-text, #4ea3ff) !important; outline-offset: 2px !important; }');
 
   function navigating(on) {
     document.documentElement.classList.toggle('bothy-input-nav', on);

@@ -81,15 +81,21 @@
   // The look itself (theme, accent, sizes) is applied by /assets/cabin/look-v1.js, loaded next.
 
   ROOT.dataset.cdFirstPaint = 'loading';
-  var style = document.createElement('style');
-  style.id = 'cdFirstPaintGuardV1';
-  style.textContent = 'html[data-cd-first-paint="loading"] *,html[data-cd-first-paint="loading"] *::before,html[data-cd-first-paint="loading"] *::after{transition:none!important;animation:none!important}html[data-cd-first-paint="loading"] body.bothy-final> *:not(.cf-header):not(#cf-header):not(#mesh-header){visibility:hidden!important}';
-  (document.head || ROOT).appendChild(style);
+  var csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  // A page whose own policy forbids inline styles (Vault) gets the rules as a constructed sheet instead.
+  var strict = !!(csp && /style-src(?![^;]*unsafe-inline)/.test(csp.content) && document.adoptedStyleSheets);
+  function addCss(text, attr, value) {
+    if (strict) { var sheet = new CSSStyleSheet(); sheet.replaceSync(text); document.adoptedStyleSheets = document.adoptedStyleSheets.concat(sheet); return sheet; }
+    var el = document.createElement('style'); if (attr) el.setAttribute(attr, value); el.textContent = text;
+    (document.head || document.documentElement).appendChild(el); return el;
+  }
+  var style = addCss('html[data-cd-first-paint="loading"] *,html[data-cd-first-paint="loading"] *::before,html[data-cd-first-paint="loading"] *::after{transition:none!important;animation:none!important}html[data-cd-first-paint="loading"] body.bothy-final> *:not(.cf-header):not(#cf-header):not(#mesh-header){visibility:hidden!important}', 'id', 'cdFirstPaintGuardV1');
 
   function release() {
     if (ROOT.dataset.cdFirstPaint !== 'loading') return;
     ROOT.dataset.cdFirstPaint = 'ready';
-    if (style.parentNode) style.parentNode.removeChild(style);
+    if (strict) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(function (s) { return s !== style; });
+    else if (style.parentNode) style.parentNode.removeChild(style);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
