@@ -23,7 +23,7 @@
       offlineEmpty: 'Can’t reach the community library right now (no internet?).',
       upToDate: 'Everything installed is up to date.', nothingNew: 'Nothing new to install.', empty: 'The community library is empty so far.',
       guides1: '1 guide', guidesN: '{n} guides', protocols1: '1 protocol', protocolsN: '{n} protocols',
-      from: '{from} → {to}', taken: 'One of your own packs uses this name',
+      from: '{from} → {to}', taken: 'One of your own packs uses this name', newer: 'Needs a newer Bothy ({v})',
       doneUpdate1: 'Updated 1 pack.', doneUpdateN: 'Updated {n} packs.', doneInstall: 'Installed {x}.', failed: '{x} couldn’t be updated: {e}',
       reloading: 'Showing the new guides…'
     },
@@ -37,7 +37,7 @@
       offlineEmpty: 'Die Community-Bibliothek ist gerade nicht erreichbar (kein Internet?).',
       upToDate: 'Alles Installierte ist aktuell.', nothingNew: 'Nichts Neues zum Installieren.', empty: 'Die Community-Bibliothek ist noch leer.',
       guides1: '1 Anleitung', guidesN: '{n} Anleitungen', protocols1: '1 Protokoll', protocolsN: '{n} Protokolle',
-      from: '{from} → {to}', taken: 'Eines deiner eigenen Pakete heißt so',
+      from: '{from} → {to}', taken: 'Eines deiner eigenen Pakete heißt so', newer: 'Braucht ein neueres Bothy ({v})',
       doneUpdate1: '1 Paket aktualisiert.', doneUpdateN: '{n} Pakete aktualisiert.', doneInstall: '{x} installiert.', failed: '{x} ließ sich nicht aktualisieren: {e}',
       reloading: 'Neue Anleitungen werden angezeigt…'
     }
@@ -121,7 +121,7 @@
     const s = status || {packs: []};
     const packs = s.packs || [];
     const updates = packs.filter((e) => e.state === 'update');
-    const fresh = packs.filter((e) => e.state === 'new');
+    const fresh = packs.filter((e) => e.state === 'new' || e.state === 'newer');
     const have = packs.filter((e) => e.state === 'installed' || e.state === 'taken');
     const body = $('.kcl-body', dialog);
     body.replaceChildren();
@@ -139,7 +139,8 @@
         updates.length ? el('div', {class: 'kcl-rows'}, ...updates.map((e) => row(e, null))) : el('p', {class: 'kcl-muted', text: t('upToDate')})));
       body.append(el('section', {class: 'kcl-section'},
         el('div', {class: 'kcl-section-head'}, el('h3', {text: t('more')})),
-        fresh.length ? el('div', {class: 'kcl-rows'}, ...fresh.map((e) => row(e, s.reachable ? el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('install'),
+        fresh.length ? el('div', {class: 'kcl-rows'}, ...fresh.map((e) => row(e, e.state === 'newer'
+          ? el('small', {class: 'kcl-muted', text: t('newer', {v: e.minBothy})}) : s.reachable ? el('button', {type: 'button', class: 'kcl-secondary', 'data-act': true, text: t('install'),
           onclick: (ev) => act(ev.currentTarget, t('installing'), async () => {
             await editor('/community/install', {method: 'POST', body: JSON.stringify({id: e.id})});
             reloadSoon(t('doneInstall', {x: label(e.title) || e.id}));

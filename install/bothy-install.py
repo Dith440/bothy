@@ -850,8 +850,8 @@ class Installer:
 
         Each is copied into the device's packs the first time a release has it; a pack the user deleted
         afterwards stays deleted. A newer version of a pack replaces the device's copy only if that copy is
-        still exactly as it came; one the user edited is left alone. (A copy from before Bothy kept track of
-        that is kept in knowledge/retired-packs before the newer version replaces it.)"""
+        still exactly as it came (its fingerprint, recorded when it was placed); one the user edited is left
+        alone."""
         shipped = os.path.join(REPO, "content/packs")
         if not os.path.isdir(shipped):
             return
@@ -880,13 +880,10 @@ class Installer:
                         self.pack_hashes[pack_id] = pack_hash(source)
                     continue
                 recorded = self.pack_hashes.get(pack_id)
-                if recorded and pack_hash(target) != recorded:
-                    kept.append(pack_id)  # edited on this device: left as it is
+                if not recorded or pack_hash(target) != recorded:
+                    kept.append(pack_id)  # edited on this device (or not known as it came): left as it is
                     continue
-                if not recorded:
-                    self.keep_aside(target, pack_id)
-                else:
-                    shutil.rmtree(target)
+                shutil.rmtree(target)
                 self.copy_pack(source, target)
                 updated.append(pack_id)
             else:
@@ -899,7 +896,6 @@ class Installer:
             print(f"  updated {', '.join(updated)} in {packs_dir}")
         if kept:
             print(f"  kept your edited {', '.join(kept)}; a newer version comes with this release")
-        self.retire_packs(packs)
 
     @staticmethod
     def read_json(path):
@@ -914,34 +910,6 @@ class Installer:
             self.chown(folder, f"{self.user}:{self.user}")
             for name in files:
                 self.chown(os.path.join(folder, name), f"{self.user}:{self.user}")
-
-    def keep_aside(self, folder, pack_id):
-        """Move a pack into knowledge/retired-packs (nothing is deleted)."""
-        keep = self.path(os.path.join(self.content, "knowledge/retired-packs"))
-        os.makedirs(keep, exist_ok=True)
-        target = os.path.join(keep, pack_id)
-        if os.path.exists(target):
-            target += "-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-        shutil.move(folder, target)
-        return target
-
-    # Packs an earlier development build shipped and the current one replaces: bothy-medical (13 protocols) gave
-    # way to saa-bpr-2025. Both count as shipped packs, so the old one would hide the new protocols of the same name.
-    RETIRED_PACKS = ("bothy-medical",)
-
-    def retire_packs(self, packs):
-        """Move a retired shipped pack out of the packs folder (into knowledge/retired-packs), so it no longer
-        shows; nothing is deleted. A pack of the same name that didn't come with Bothy is left alone."""
-        for pack_id in self.RETIRED_PACKS:
-            folder = os.path.join(packs, pack_id)
-            try:
-                meta = json.load(open(os.path.join(folder, "pack.json"), encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            if not (meta.get("origin") or {}).get("bundled"):
-                continue
-            self.keep_aside(folder, pack_id)
-            print(f"  moved the replaced pack {pack_id} to {os.path.join(self.content, 'knowledge/retired-packs')}")
 
     def venvs(self):
         if self.args.no_packages or self.test:

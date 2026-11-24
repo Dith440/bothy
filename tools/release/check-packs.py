@@ -258,6 +258,59 @@ with tempfile.TemporaryDirectory() as tmp:
         print("  FAIL", p)
     failures += len(problems)
 
+# The community catalogue: signed by the collection, checked by every Bothy; packs for a newer Bothy are marked.
+def catalogue_checks():
+    import base64
+    import pathlib
+    import bothy_pack_files
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives import serialization
+    except ImportError:
+        print("catalogue signature: skipped (python3-cryptography is missing)")
+        return 0
+    bad = 0
+    def say(name, ok, detail=""):
+        nonlocal bad
+        print(("  ok   " if ok else "  FAIL ") + name + ("" if ok else f": {detail}"))
+        bad += 0 if ok else 1
+    tmp = tempfile.mkdtemp()
+    key = Ed25519PrivateKey.generate()
+    public = base64.b64encode(key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    other = base64.b64encode(Ed25519PrivateKey.generate().public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    entry = {"id": "test", "kind": "knowledge", "version": "1.0.0", "file": "packs/test-1.0.0.bothy-pack.zip",
+             "sha256": "0" * 64, "size": 10}
+    catalogue = {"format": bothy_pack_files.CATALOGUE_FORMAT, "name": "test", "updated": "",
+                 "packs": [entry, dict(entry, id="later", minBothy="99.0.0")]}
+    path = pathlib.Path(tmp, "catalogue.json")
+    raw = json.dumps(catalogue).encode()
+    path.write_bytes(raw)
+    url = path.as_uri()
+    sig = pathlib.Path(tmp, "catalogue.json.sig")
+
+    def reads(k):
+        try:
+            return bool(bothy_pack_files.read_catalogue(url, key=k)["packs"])
+        except Exception:
+            return False
+    say("an unsigned catalogue is refused when a key is set", not reads(public))
+    sig.write_text(base64.b64encode(key.sign(raw)).decode())
+    say("a signed catalogue is accepted", reads(public))
+    say("a signature from another key is refused", not reads(other))
+    path.write_bytes(raw.replace(b'"test"', b'"tast"'))
+    say("a changed catalogue is refused", not reads(public))
+    say("another collection without a key is read unsigned", reads(None))
+    say("the collection's own address needs its key", bothy_pack_files.catalogue_key(bothy_pack_files.DEFAULT_CATALOGUE) == bothy_pack_files.CATALOGUE_KEY)
+    say("another address uses the configured key, or none", bothy_pack_files.catalogue_key("https://x.example/c.json", "K") == "K"
+        and bothy_pack_files.catalogue_key("https://x.example/c.json") is None)
+    states = {e["id"]: e["state"] for e in bothy_pack_files.catalogue_status(catalogue, tempfile.mkdtemp(), this_bothy=(0, 1, 1))}
+    say("a pack for a newer Bothy is marked, an ordinary one is new", states == {"test": "new", "later": "newer"}, states)
+    print(f"catalogue signature: {bad} failure(s)")
+    return bad
+
+
+failures += catalogue_checks()
+
 js = "[\n    {id:'a', n:3, ok:true, x:null, t:{en:'It\\'s \"fine\"',de:'\\u00fc'}, l:[1, -2.5,]}, // note\n  ]"
 parsed = bothy_packs.js_literal(js)
 ok = parsed == [{"id": "a", "n": 3, "ok": True, "x": None, "t": {"en": "It's \"fine\"", "de": "ü"}, "l": [1, -2.5]}]

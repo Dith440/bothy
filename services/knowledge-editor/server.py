@@ -42,6 +42,8 @@ INBOX = os.environ.get("BOTHY_TRANSFER_INBOX", os.path.join(bothy_conf.content("
 TRASH = os.path.join(os.path.dirname(INBOX), "trash")  # the Files app's trash
 DRIVE_FOLDER = "Bothy packs"
 CATALOGUE = bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE", bothy_pack_files.DEFAULT_CATALOGUE)
+# The key its signature must match (the collection's own, or BOTHY_KNOWLEDGE_CATALOGUE_KEY for another one).
+CATALOGUE_KEY = bothy_pack_files.catalogue_key(CATALOGUE, bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE_KEY", ""))
 # Where people send guides to the community collection (a GitHub form; the deck shows it as a link and QR code).
 SHARE_URL = bothy_conf.get("BOTHY_KNOWLEDGE_SHARE", "https://github.com/Dith440/bothy-knowledge/issues/new?template=share-guides.yml")
 STRUCTURE = os.environ.get("KNOWLEDGE_STRUCTURE", "/var/www/html/knowledge/assets/knowledge-structure-v1.js")
@@ -1850,7 +1852,7 @@ CHECKING = threading.Lock()
 def fetch_community():
     """Ask the collection now; remember the answer. A failed attempt keeps the packs from the last good one."""
     try:
-        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
+        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15, key=CATALOGUE_KEY)
         state = {"reachable": True, "checked": now(), "name": catalogue["name"], "updated": catalogue["updated"],
                  "entries": catalogue["packs"]}
     except (OSError, ValueError, bothy_packs.PackError) as exc:
@@ -1924,7 +1926,7 @@ def community_update(_):
 def community_install(body):
     pack_id = slug(body.get("id"), "pack")
     try:
-        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15)
+        catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15, key=CATALOGUE_KEY)
     except (OSError, ValueError, bothy_packs.PackError) as exc:
         raise Problem(f"Can't reach the community collection: {getattr(exc, 'reason', exc)}")
     entry = next((e for e in catalogue["packs"] if e["id"] == pack_id), None)

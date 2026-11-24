@@ -113,6 +113,7 @@ Everything specific to one device lives in `/etc/bothy/bothy.conf`, as plain `KE
 | `BOTHY_POWER`, `BOTHY_MESH`, `BOTHY_DISPLAY_SCALE`, `BOTHY_BUTTONS` | `auto` / empty | Hardware; see [docs/hardware.md](docs/hardware.md) |
 | `BOTHY_APPS_OFF` | empty | Apps that are switched off |
 | `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |
+| `BOTHY_KNOWLEDGE_CATALOGUE_KEY` | empty | The public key another collection signs its catalogue with; the community collection's own key is built in |
 
 Python code reads them through `bothy_conf` and shell scripts through `bothy-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@BOTHY_…@` placeholders that `install/render.py` fills in at install time.
 

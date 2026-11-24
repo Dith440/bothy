@@ -240,7 +240,11 @@ When two packs have the same guide on the same shelf, the Knowledge pages show o
 
 Shared packs live in a separate repository, [bothy-knowledge](https://github.com/Dith440/bothy-knowledge). Each pack is a folder there, so changes read like any other pull request. GitHub checks every contribution: the format, open licences for texts and pictures, real pictures, sizes, a higher version when a pack changes, and, for medical protocols, a named qualified reviewer. After a merge it publishes the pack files and `catalogue.json` (version, size and SHA-256 of each).
 
-On a deck, **Get guides** in edit mode lists the collection, with Install and Update buttons; on the command line, `bothy content knowledge list`, `sudo bothy content knowledge add ID` and `sudo bothy content knowledge update`. Every download is checked against the catalogue's size and SHA-256, then like any pack file.
+On a deck, the **Community** button on the Knowledge page shows how many installed packs have a newer version and opens the community library: **Update all**, **Install** for new packs, and **Check now**. Bothy asks the collection again in the background once a day while Knowledge is opened, so the count is never more than a day old and the page never waits for the internet. On the command line: `bothy content knowledge list`, `sudo bothy content knowledge add ID` and `sudo bothy content knowledge update`. Every download is checked against the catalogue's size and SHA-256, then like any pack file.
+
+The collection signs its catalogue: next to `catalogue.json` is `catalogue.json.sig`, the Ed25519 signature of its exact bytes. Bothy carries the collection's public key and refuses the catalogue when the signature is missing or doesn't match, so a changed or redirected catalogue can't offer other packs. Another collection, set with `BOTHY_KNOWLEDGE_CATALOGUE`, can bring its own key (`BOTHY_KNOWLEDGE_CATALOGUE_KEY`) or stay unsigned.
+
+A pack can name the oldest Bothy it works with (`"minBothy": "0.2.0"` in `pack.json`). An older Bothy lists it as needing a newer Bothy instead of installing it.
 
 Packs from the collection are installed read-only and remember their origin and version (`"origin"` in `pack.json`), so an update can replace them. A pack of your own is never replaced, even with the same id. To change a community pack for yourself, use **Make an editable copy**; your own packs come first when both have the same guide. The catalogue address is the `BOTHY_KNOWLEDGE_CATALOGUE` setting.
 

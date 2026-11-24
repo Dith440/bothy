@@ -174,7 +174,8 @@ def knowledge():
 def knowledge_catalogue():
     files, url, packs = knowledge()
     try:
-        return files, url, packs, files.catalogue_status(files.read_catalogue(url), packs)
+        key = files.catalogue_key(url, bothy_conf.get("BOTHY_KNOWLEDGE_CATALOGUE_KEY", ""))
+        return files, url, packs, files.catalogue_status(files.read_catalogue(url, key=key), packs)
     except (OSError, urllib.error.URLError) as exc:
         raise Problem(f"Can't reach the community collection ({url}): {exc}")
     except files.PackError as exc:
@@ -220,7 +221,8 @@ def cmd_knowledge_list(args):
     print(f"Community collection: {url}")
     if not entries:
         print("  It doesn't offer any packs yet.")
-    state_text = {"new": "", "installed": "installed", "update": "update available", "taken": "id used by your own pack"}
+    state_text = {"new": "", "installed": "installed", "update": "update available", "taken": "id used by your own pack",
+                  "newer": "needs a newer Bothy"}
     for e in entries:
         n = e["guides"] if e["kind"] == "knowledge" else e.get("protocols", 0)
         count = f"{n} {'guide' if e['kind'] == 'knowledge' else 'protocol'}{'' if n == 1 else 's'}"

@@ -3,8 +3,10 @@
 useDefault = true
 
 [allowlist]
-description = "Names of browser storage entries and cookies (STORAGE_KEY = 'bothy.appearance.v1', and Cabin's OLD_KEY for the same entry), not secrets"
+description = "Names of browser storage entries and cookies (STORAGE_KEY = 'bothy.appearance.v1', and Cabin's OLD_KEY for the same entry), and the community catalogue's public signing key, not secrets"
 regexTarget = "line"
 regexes = [
   '''\b[A-Z_]*(STORAGE|COOKIE|OLD)_KEY\s*=\s*['"]bothy[._][A-Za-z0-9._-]+['"]''',
+  # An Ed25519 public key (32 bytes, base64): Bothy checks the catalogue's signature with it; it is meant to be public.
+  '''\bCATALOGUE_KEY = "[A-Za-z0-9+/]{43}="''',
 ]
