@@ -305,6 +305,34 @@ def catalogue_checks():
         and bothy_pack_files.catalogue_key("https://x.example/c.json") is None)
     states = {e["id"]: e["state"] for e in bothy_pack_files.catalogue_status(catalogue, tempfile.mkdtemp(), this_bothy=(0, 1, 1))}
     say("a pack for a newer Bothy is marked, an ordinary one is new", states == {"test": "new", "later": "newer"}, states)
+
+    # Packs the collection withdrew: removed from Bothys that installed them from it, never from anyone's own packs.
+    withdrawn = {"format": bothy_pack_files.CATALOGUE_FORMAT, "name": "test", "updated": "", "packs": [entry],
+                 "withdrawn": [{"id": "gone", "kind": "knowledge", "version": "1.0.2", "withdrawn": "2026-11-24"},
+                               {"id": "mine", "kind": "knowledge", "version": "1.0.2"}, {"id": "../bad", "kind": "x"}]}
+    raw = json.dumps(withdrawn).encode()
+    path.write_bytes(raw)
+    sig.write_text(base64.b64encode(key.sign(raw)).decode())
+    read = bothy_pack_files.read_catalogue(url, key=public)
+    say("the catalogue's withdrawn packs are read, bad entries skipped", [w["id"] for w in read["withdrawn"]] == ["gone", "mine"], read["withdrawn"])
+    packs = tempfile.mkdtemp()
+    for pid, origin in (("gone", {"catalogue": url, "version": "1.0.1"}), ("mine", None), ("elsewhere", {"catalogue": "https://x.example/c.json"})):
+        os.makedirs(os.path.join(packs, pid))
+        meta = {"id": pid, "kind": "knowledge", "version": "1.0.1", **({"origin": origin} if origin else {})}
+        pathlib.Path(packs, pid, "pack.json").write_text(json.dumps(meta))
+    read["withdrawn"].append({"id": "elsewhere", "kind": "knowledge", "version": "1.0.2"})
+    states = {e["id"]: e["state"] for e in bothy_pack_files.catalogue_status(read, packs, this_bothy=(0, 1, 1))}
+    say("an installed pack the collection withdrew is offered for removal, own and other packs are not",
+        states == {"test": "new", "gone": "withdrawn"}, states)
+    kept = os.path.join(tempfile.mkdtemp(), "kept")
+    result = bothy_pack_files.withdraw_entry({"id": "gone"}, packs, kept)
+    say("removing it moves it aside instead of deleting it",
+        not os.path.exists(os.path.join(packs, "gone")) and os.path.isfile(os.path.join(result["kept"], "pack.json")))
+    try:
+        bothy_pack_files.withdraw_entry({"id": "mine"}, packs, kept)
+        say("an own pack is never removed", False, "it was removed")
+    except bothy_pack_files.PackError:
+        say("an own pack is never removed", os.path.isdir(os.path.join(packs, "mine")))
     print(f"catalogue signature: {bad} failure(s)")
     return bad
 

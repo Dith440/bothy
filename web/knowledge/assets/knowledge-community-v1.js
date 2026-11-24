@@ -24,7 +24,8 @@
       upToDate: 'Everything installed is up to date.', nothingNew: 'Nothing new to install.', empty: 'The community library is empty so far.',
       guides1: '1 guide', guidesN: '{n} guides', protocols1: '1 protocol', protocolsN: '{n} protocols',
       from: '{from} → {to}', taken: 'One of your own packs uses this name', newer: 'Needs a newer Bothy ({v})',
-      doneUpdate1: 'Updated 1 pack.', doneUpdateN: 'Updated {n} packs.', doneInstall: 'Installed {x}.', failed: '{x} couldn’t be updated: {e}',
+      doneUpdate1: 'Updated 1 pack.', doneUpdateN: 'Updated {n} packs.', doneRemoved1: 'Removed 1 withdrawn pack.', doneRemovedN: 'Removed {n} withdrawn packs.',
+      withdrawn: 'Withdrawn by the community · Update all removes it', withdrawnHint: 'Its guides were taken back on the community site.', doneInstall: 'Installed {x}.', failed: '{x} couldn’t be updated: {e}',
       reloading: 'Showing the new guides…',
       account: 'Your community account', linkLead: 'Send your own guides straight to the community, without a file or GitHub: link this Bothy to your account on {site} (sign in with Discord).',
       link: 'Link account', linking: 'Getting a code…', linkSteps: 'On your phone or laptop, open {address}, sign in, and enter this code:',
@@ -47,7 +48,8 @@
       upToDate: 'Alles Installierte ist aktuell.', nothingNew: 'Nichts Neues zum Installieren.', empty: 'Die Community-Bibliothek ist noch leer.',
       guides1: '1 Anleitung', guidesN: '{n} Anleitungen', protocols1: '1 Protokoll', protocolsN: '{n} Protokolle',
       from: '{from} → {to}', taken: 'Eines deiner eigenen Pakete heißt so', newer: 'Braucht ein neueres Bothy ({v})',
-      doneUpdate1: '1 Paket aktualisiert.', doneUpdateN: '{n} Pakete aktualisiert.', doneInstall: '{x} installiert.', failed: '{x} ließ sich nicht aktualisieren: {e}',
+      doneUpdate1: '1 Paket aktualisiert.', doneUpdateN: '{n} Pakete aktualisiert.', doneRemoved1: '1 zurückgezogenes Paket entfernt.', doneRemovedN: '{n} zurückgezogene Pakete entfernt.',
+      withdrawn: 'Von der Community zurückgezogen · Alle aktualisieren entfernt es', withdrawnHint: 'Die Anleitungen wurden auf der Community-Seite zurückgenommen.', doneInstall: '{x} installiert.', failed: '{x} ließ sich nicht aktualisieren: {e}',
       reloading: 'Neue Anleitungen werden angezeigt…',
       account: 'Dein Community-Konto', linkLead: 'Schick eigene Anleitungen direkt an die Community, ohne Datei und ohne GitHub: Verbinde diesen Bothy mit deinem Konto auf {site} (Anmeldung mit Discord).',
       link: 'Konto verbinden', linking: 'Code wird geholt…', linkSteps: 'Öffne auf Handy oder Laptop {address}, melde dich an und gib diesen Code ein:',
@@ -128,6 +130,14 @@
     setTimeout(() => location.reload(), 900);
   }
   function row(e, action) {
+    if (e.state === 'withdrawn') {
+      return el('div', {class: 'kcl-row kcl-row-withdrawn'},
+        el('div', {class: 'kcl-row-text'},
+          el('strong', {text: label(e.title) || e.id}),
+          el('small', {text: [t('withdrawn'), e.installedVersion].filter(Boolean).join(' · ')}),
+          el('span', {class: 'kcl-desc', text: t('withdrawnHint')})),
+        action);
+    }
     return el('div', {class: 'kcl-row'},
       el('div', {class: 'kcl-row-text'},
         el('strong', {text: label(e.title) || e.id}),
@@ -138,7 +148,7 @@
   function render() {
     const s = status || {packs: []};
     const packs = s.packs || [];
-    const updates = packs.filter((e) => e.state === 'update');
+    const updates = packs.filter((e) => e.state === 'update' || e.state === 'withdrawn');
     const fresh = packs.filter((e) => e.state === 'new' || e.state === 'newer');
     const have = packs.filter((e) => e.state === 'installed' || e.state === 'taken');
     const body = $('.kcl-body', dialog);
@@ -150,7 +160,9 @@
         const result = await editor('/community/update', {method: 'POST', body: '{}'});
         status = result.status; paint();
         if (result.failed?.length) note(result.failed.map((f) => t('failed', {x: f.id, e: f.error})).join(' '), true);
-        if (result.updated?.length) reloadSoon(result.updated.length === 1 ? t('doneUpdate1') : t('doneUpdateN', {n: result.updated.length}));
+        const said = [result.updated?.length ? (result.updated.length === 1 ? t('doneUpdate1') : t('doneUpdateN', {n: result.updated.length})) : '',
+          result.removed?.length ? (result.removed.length === 1 ? t('doneRemoved1') : t('doneRemovedN', {n: result.removed.length})) : ''].filter(Boolean).join(' ');
+        if (said) reloadSoon(said);
       })});
       body.append(el('section', {class: 'kcl-section'},
         el('div', {class: 'kcl-section-head'}, el('h3', {text: `${t('updates')}${updates.length ? ` (${updates.length})` : ''}`}), updates.length && s.reachable ? updateAll : null),

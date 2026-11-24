@@ -256,6 +256,8 @@ The collection signs its catalogue: next to `catalogue.json` is `catalogue.json.
 
 A pack can name the oldest Bothy it works with (`"minBothy": "0.2.0"` in `pack.json`). An older Bothy lists it as needing a newer Bothy instead of installing it.
 
+When the collection withdraws a pack (for example, every guide in it was taken back), its catalogue lists the pack under `withdrawn` instead of dropping it silently. A Bothy that installed it from that collection shows it under **Updates** as withdrawn, and **Update all** (or `bothy content knowledge update`) removes it: it moves aside with the replaced packs, so it isn't deleted outright. Your own packs are never removed, even with the same id. A single guide taken back from a pack that stays arrives as an ordinary update without it.
+
 Packs from the collection are installed read-only and remember their origin and version (`"origin"` in `pack.json`), so an update can replace them. A pack of your own is never replaced, even with the same id. To change a community pack for yourself, use **Make an editable copy**; your own packs come first when both have the same guide. The catalogue address is the `BOTHY_KNOWLEDGE_CATALOGUE` setting.
 
 ## Tools

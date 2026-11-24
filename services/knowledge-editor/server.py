@@ -1856,7 +1856,7 @@ def fetch_community():
     try:
         catalogue = bothy_pack_files.read_catalogue(CATALOGUE, timeout=15, key=CATALOGUE_KEY)
         state = {"reachable": True, "checked": now(), "name": catalogue["name"], "updated": catalogue["updated"],
-                 "entries": catalogue["packs"]}
+                 "entries": catalogue["packs"], "withdrawn": catalogue.get("withdrawn") or []}
     except (OSError, ValueError, bothy_packs.PackError) as exc:
         state = dict(read_json(COMMUNITY_STATUS, {}), reachable=False, checked=now(),
                      error=str(getattr(exc, "reason", exc)))
@@ -1868,12 +1868,15 @@ def fetch_community():
 
 
 def community_view(state, checking=False):
-    """What the page shows: every pack with its state here (new, update, installed, taken) and the update count.
-    States are worked out against the packs installed now, so an install since the last check counts."""
-    packs = bothy_pack_files.catalogue_status({"packs": state.get("entries") or []}, PACKS)
+    """What the page shows: every pack with its state here (new, update, installed, taken, and withdrawn for an
+    installed pack the collection took back) and the update count. States are worked out against the packs
+    installed now, so an install since the last check counts."""
+    packs = bothy_pack_files.catalogue_status({"packs": state.get("entries") or [], "withdrawn": state.get("withdrawn") or [],
+                                               "url": CATALOGUE}, PACKS)
     return {"reachable": bool(state.get("reachable")), "checked": state.get("checked"), "checking": checking,
             "error": state.get("error", ""), "url": CATALOGUE, "shareUrl": SHARE_URL, "name": state.get("name", ""),
-            "updated": state.get("updated"), "packs": packs, "updates": sum(1 for e in packs if e["state"] == "update")}
+            "updated": state.get("updated"), "packs": packs,
+            "updates": sum(1 for e in packs if e["state"] in ("update", "withdrawn"))}
 
 
 def checked_long_ago(state):
@@ -1907,22 +1910,28 @@ def community(_):
 
 
 def community_update(_):
-    """Install every newer version the collection offers (Update all). One rebuild at the end."""
+    """Install every newer version the collection offers, and remove the packs it withdrew (Update all). One
+    rebuild at the end. Withdrawn packs move aside with the replaced ones (KEPT), they aren't deleted."""
     with CHECKING:
         state = fetch_community()
     if not state.get("reachable"):
         raise Problem(f"Can't reach the community collection: {state.get('error') or 'no connection'}")
-    wanted = [e for e in community_view(state)["packs"] if e["state"] == "update"]
-    done, failed = [], []
+    wanted = [e for e in community_view(state)["packs"] if e["state"] in ("update", "withdrawn")]
+    done, failed, removed = [], [], []
     with LOCK:
         for entry in wanted:
             try:
-                bothy_pack_files.install_entry(CATALOGUE, entry, PACKS, STAGING, keep_root=KEPT)
+                if entry["state"] == "withdrawn":
+                    bothy_pack_files.withdraw_entry(entry, PACKS, KEPT)
+                    removed.append(entry["id"])
+                else:
+                    bothy_pack_files.install_entry(CATALOGUE, entry, PACKS, STAGING, keep_root=KEPT)
                 done.append(entry["id"])
             except (OSError, ValueError, bothy_packs.PackError) as exc:
                 failed.append({"id": entry["id"], "error": str(getattr(exc, "reason", exc))})
         report = rebuild() if done else None
-    return {"updated": done, "failed": failed, "build": report, "status": community_view(state)}
+    return {"updated": [i for i in done if i not in removed], "removed": removed, "failed": failed, "build": report,
+            "status": community_view(state)}
 
 
 def community_install(body):

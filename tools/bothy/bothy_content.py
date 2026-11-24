@@ -224,6 +224,10 @@ def cmd_knowledge_list(args):
     state_text = {"new": "", "installed": "installed", "update": "update available", "taken": "id used by your own pack",
                   "newer": "needs a newer Bothy"}
     for e in entries:
+        if e["state"] == "withdrawn":
+            print(f"  {e['id']:<28} {e['installedVersion'] or '':<8} {'':<14} {'':>7}  {label(e.get('title'))}"
+                  "   [withdrawn by the collection: 'bothy content knowledge update' removes it]")
+            continue
         n = e["guides"] if e["kind"] == "knowledge" else e.get("protocols", 0)
         count = f"{n} {'guide' if e['kind'] == 'knowledge' else 'protocol'}{'' if n == 1 else 's'}"
         extra = state_text[e["state"]] + (f" (you have {e['installedVersion']})" if e["state"] == "update" else "")
@@ -244,6 +248,8 @@ def cmd_knowledge_add(args):
         e = by_id[i]
         if e["state"] == "installed":
             print(f"{i} {e['version']} is already installed.")
+        elif e["state"] == "withdrawn":
+            raise Problem(f"The community collection withdrew {i}; it isn't offered any more.")
         elif e["state"] == "taken":
             raise Problem(f"One of your own packs is called {i}; rename or remove it first.")
         else:
@@ -255,10 +261,36 @@ def cmd_knowledge_update(args):
     need_root("Updating knowledge packs")
     _, _, _, entries = knowledge_catalogue()
     wanted = [e for e in entries if e["state"] == "update"]
-    if not wanted:
+    gone = [e for e in entries if e["state"] == "withdrawn"]
+    if not wanted and not gone:
         print("All packs from the community collection are up to date.")
         return 0
-    return knowledge_install(wanted)
+    removed = knowledge_withdraw(gone) if gone else 0
+    return knowledge_install(wanted) if wanted else removed
+
+
+def knowledge_withdraw(entries):
+    """Remove the packs the collection withdrew: they move aside to .replaced, like replaced packs."""
+    files, _, packs = knowledge()
+    kept = os.path.join(os.path.dirname(packs), ".replaced")
+    os.makedirs(kept, exist_ok=True)
+    own(kept)
+    done = 0
+    for entry in entries:
+        try:
+            result = files.withdraw_entry(entry, packs, kept)
+        except (OSError, files.PackError) as exc:
+            print(f"{entry['id']}: not removed: {exc}")
+            continue
+        for root, dirs, names in os.walk(result["kept"]):  # the apps run as the desktop user
+            own(root)
+            for name in names:
+                own(os.path.join(root, name))
+        print(f"{entry['id']}: withdrawn by the collection, removed (kept aside in {kept})")
+        done += 1
+    if done:
+        subprocess.run(["systemctl", "start", "bothy-knowledge-build.service"], check=False)
+    return 0 if done == len(entries) else 1
 
 
 # Status ------------------------------------------------------------------------------------------------------
