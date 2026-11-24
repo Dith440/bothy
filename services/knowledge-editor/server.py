@@ -21,6 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import time
 import urllib.error
 import urllib.request
+import uuid
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, "/usr/local/lib/bothy")
@@ -2124,37 +2125,63 @@ def community_link_start(_):
         LINKING.clear()
         LINKING.update(device_code=answer["device_code"], code=answer["user_code"], url=answer["verification_uri_complete"],
                        address=address, expires=time.time() + int(answer.get("expires_in", 600)),
-                       interval=max(2, int(answer.get("interval", 5))), asked=0.0)
+                       interval=max(2, int(answer.get("interval", 5))), asked=0.0, round=uuid.uuid4().hex)
+        round_id = LINKING["round"]
+    # Bothy itself waits for the code to be entered, so linking finishes even when the page that shows the code
+    # is closed (for example, to enter the code in this Bothy's own browser).
+    threading.Thread(target=link_watch, args=(round_id,), name="community-link", daemon=True).start()
     return link_view()
 
 
-def community_link_poll(_):
-    """Asks the site once whether the code was entered (the page asks every few seconds while it shows the code)."""
+def ask_for_key():
+    """Asks the site once whether the code was entered: "linked", "expired", "pending" or "" (asked moments ago)."""
     with LINKING_LOCK:
         pending = dict(LINKING) if LINKING else None
         if not pending:
-            return link_view()
+            return ""
         if pending["expires"] < time.time():
             LINKING.clear()
-            return {**link_view(), "expired": True}
+            return "expired"
         if time.time() - pending["asked"] < pending["interval"] - 0.5:
-            return link_view()
+            return ""
         LINKING["asked"] = time.time()
     try:
         answer = site_call("POST", "/api/device/token", json_body={"device_code": pending["device_code"]}, timeout=15)
     except (OSError, SiteError):
-        return link_view()  # no connection for a moment: ask again next time
+        return "pending"  # no connection for a moment: ask again next time
     if answer.get("status") == "linked":
-        save_link({"site": SITE, "token": answer["token"], "username": answer.get("username", ""), "linkedAt": now()})
         with LINKING_LOCK:
+            if LINKING.get("round") != pending["round"]:
+                return ""  # cancelled, or a new code, while asking
             LINKING.clear()
+        save_link({"site": SITE, "token": answer["token"], "username": answer.get("username", ""), "linkedAt": now()})
         deliver_soon()
-        return {**link_view(), "justLinked": True}
+        return "linked"
     if answer.get("status") == "expired":
         with LINKING_LOCK:
-            LINKING.clear()
-        return {**link_view(), "expired": True}
-    return link_view()
+            if LINKING.get("round") == pending["round"]:
+                LINKING.clear()
+        return "expired"
+    return "pending"
+
+
+def link_watch(round_id):
+    """Asks every few seconds until the code is used, expires, or is cancelled (or replaced by a new one)."""
+    while True:
+        with LINKING_LOCK:
+            if LINKING.get("round") != round_id:
+                return
+            interval = LINKING["interval"]
+        time.sleep(interval)
+        if ask_for_key() in ("linked", "expired"):
+            return
+
+
+def community_link_poll(_):
+    """What the page shows while the code is up: whether the code was entered (asked now, unless just asked)."""
+    outcome = ask_for_key()
+    return {**link_view(), **({"justLinked": True} if outcome == "linked" else {}),
+            **({"expired": True} if outcome == "expired" else {})}
 
 
 def community_unlink(_):

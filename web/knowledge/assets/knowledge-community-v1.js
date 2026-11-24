@@ -255,8 +255,9 @@
       try {
         const r = await editor('/community/link/poll', {method: 'POST', body: '{}', prompt: false});
         account = r;
-        if (r.justLinked) { note(t('linkedNow', {user: r.username})); await loadAccount(); }
-        if (r.expired) note(t('codeExpired'), true);
+        // Linked by this check, or by Bothy itself in the meantime.
+        if (r.justLinked || (r.linked && !r.pending)) { note(t('linkedNow', {user: r.username})); await loadAccount(); }
+        else if (r.expired) note(t('codeExpired'), true);
       } catch (_) { /* ask again */ }
       renderAccount();
     }, 4000);
