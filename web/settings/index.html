@@ -61,7 +61,7 @@
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
   <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
       <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
-  <script src="/assets/bothy-ui/components-v2.js?v=70959578b0" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=7f36b64412" data-cd-ui-components="v2" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
@@ -367,7 +367,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </details>
 </nav>
 <div class="cf-spacer"></div>
-<div aria-label="Language" class="cf-lang" role="group" data-polish-ui-aria-label-en="Language" data-polish-ui-aria-label-de="Sprache" data-polish-ui-aria-label-source="Language"><button data-lang="en" type="button">EN</button><button data-lang="de" type="button">DE</button></div>
+
 <a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
 <span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
 <!-- BOTHY_UPS_V3_PRERENDER_START -->
@@ -434,7 +434,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 
 <section class="settings-pane-v3" data-settings-category="display" aria-hidden="true">
 <header class="settings-pane-heading-v3"><div><h2>Display</h2><p>Hardware capability detection, kiosk target and active zoom.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
-<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Display</p><h2>Screen + kiosk</h2></div><span class="settings-pill" id="kioskState">kiosk</span></div>
+<div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card" id="languageCard"><div class="settings-head"><div><p class="cf-kicker">Display</p><h2 data-polish-ui-en="Language" data-polish-ui-de="Sprache" data-polish-ui-source="Language">Language</h2></div></div>
+<label for="screenLanguage" data-polish-ui-en="Language of Bothy's screens" data-polish-ui-de="Sprache der Bothy-Seiten" data-polish-ui-source="Language of Bothy's screens">Language of Bothy's screens</label><div class="split-row settings-select-only"><select class="cf-select" id="screenLanguage"><option value="en">English</option><option value="de">Deutsch</option></select></div>
+<p class="settings-muted" data-polish-ui-en="Applies to this screen, and to phones and laptops one by one. Guides and protocols are written in English." data-polish-ui-de="Gilt für diesen Bildschirm, auf Handys und Laptops jeweils einzeln. Anleitungen und Protokolle werden auf Englisch geschrieben." data-polish-ui-source="Applies to this screen, and to phones and laptops one by one. Guides and protocols are written in English.">Applies to this screen, and to phones and laptops one by one. Guides and protocols are written in English.</p></section><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Display</p><h2>Screen + kiosk</h2></div><span class="settings-pill" id="kioskState">kiosk</span></div>
 <div class="settings-capability" id="brightnessCapability"><div><strong>Brightness</strong><span id="brightnessReason">Detecting display backlight…</span></div><span class="settings-pill muted" id="brightnessSupport">checking</span></div>
 <div class="range-row" id="brightnessControls"><input aria-label="Brightness" id="brightnessRange" max="100" min="5" step="5" type="range" value="60"/><span id="brightnessValue">--</span><button type="button" class="cf-btn" data-cd-icon="brightness" id="brightnessApply">Apply</button></div>
 <div class="settings-capability" id="screenCapability"><div><strong>Screen power</strong><span id="screenReason">Detecting Wayland output control…</span></div><span class="settings-pill muted" id="screenSupport">checking</span></div>
@@ -764,8 +766,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <script src="/settings/assets/settings-connectivity-v7c.js?v=8deb2e8f8e" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=40a1313615" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
+<script src="/settings/assets/settings-language-v1.js?v=5fa21bb86b" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=614acbb561" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=ef7d44727f" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=1b81f082e4" defer></script>
 <script id="cdSettingsBootReveal">
 (function(){
   var root=document.documentElement;

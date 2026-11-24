@@ -121,9 +121,11 @@ def appearance_script(appearance):
           };
           window.addEventListener('bothyAppearanceChanged', window.__cdBrowserSoftListener);
         }
-        if (document.documentElement.lang !== appearance.language) {
-          const button = document.querySelector('[data-lang="' + appearance.language + '"]');
-          if (button) button.click();
+        // The kiosk's language (Settings > Display > Language), stored above before this page's own scripts ran,
+        // so the page normally starts in it. A page that started otherwise is loaded once more.
+        if (appearance.language && document.documentElement.lang !== appearance.language) {
+          const key = 'bothy.langReload:' + location.pathname;
+          try { if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); location.reload(); } } catch (_) {}
         }
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, {once:true});

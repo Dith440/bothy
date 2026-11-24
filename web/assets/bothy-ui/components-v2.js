@@ -23,7 +23,7 @@
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=72b0844fb9';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=4919ce3779';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -290,7 +290,6 @@ const SELECTORS={
     mobileNav.mainTitle.textContent=strings.main;
     mobileNav.appsTitle.textContent=strings.apps;
     mobileNav.settings.textContent=strings.settings;
-    mobileNav.languageTitle.textContent=strings.language;
     mobileNav.statusTitle.textContent=strings.status;
     mobileNav.temperatureTitle.textContent=strings.temperature;
     const sourceByPage=new Map(allSources.map(item=>[item.dataset.page||'',item]));
@@ -298,10 +297,6 @@ const SELECTORS={
     mobileNav.appsList.replaceChildren(...appSources.map(item=>makeMobileLink(item,de)));
     const activeSource=sourceByPage.get(currentPage)||document.querySelector('.cf-nav a.active,.cf-apps-menu a.active');
     mobileNav.active.textContent=routeLabel(activeSource,de)||strings.title;
-    mobileNav.languages.querySelectorAll('button[data-lang]').forEach(button=>{
-      button.classList.toggle('active',button.dataset.lang===document.documentElement.lang);
-      button.setAttribute('aria-pressed',button.classList.contains('active')?'true':'false');
-    });
   }
 
   function closeMobileNavigation(restore=true){
@@ -351,8 +346,6 @@ const SELECTORS={
           <section class="cd-mobile-nav-section"><h2 class="cd-mobile-nav-section-title" data-cd-mobile-apps-title></h2><nav class="cd-mobile-nav-list" data-cd-mobile-apps></nav></section>
         </div>
         <footer class="cd-mobile-nav-foot">
-          <div class="cd-mobile-nav-section-title" data-cd-mobile-language-title></div>
-          <div class="cd-mobile-nav-language" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
           <a class="cd-mobile-nav-settings" href="/settings/" data-cy-path="/settings/"></a>
           <div class="cd-mobile-nav-status"><span data-cd-mobile-status-title></span><span><span data-cd-mobile-temperature-title></span> <strong data-cf-temp>--.-°C</strong></span></div>
         </footer>
@@ -368,8 +361,6 @@ const SELECTORS={
       appsTitle:layer.querySelector('[data-cd-mobile-apps-title]'),
       mainList:layer.querySelector('[data-cd-mobile-main]'),
       appsList:layer.querySelector('[data-cd-mobile-apps]'),
-      languageTitle:layer.querySelector('[data-cd-mobile-language-title]'),
-      languages:layer.querySelector('.cd-mobile-nav-language'),
       settings:layer.querySelector('.cd-mobile-nav-settings'),
       statusTitle:layer.querySelector('[data-cd-mobile-status-title]'),
       temperatureTitle:layer.querySelector('[data-cd-mobile-temperature-title]')
@@ -379,11 +370,6 @@ const SELECTORS={
     mobileNav.close.addEventListener('click',()=>closeMobileNavigation());
     layer.querySelector('[data-cd-mobile-backdrop]').addEventListener('click',()=>closeMobileNavigation());
     mobileNav.settings.addEventListener('click',()=>closeMobileNavigation(false));
-    mobileNav.languages.addEventListener('click',event=>{
-      const button=event.target.closest('button[data-lang]');if(!button)return;
-      document.querySelector(`.cf-lang button[data-lang="${button.dataset.lang}"]`)?.click();
-      syncMobileNavigation();
-    });
     MOBILE_QUERY.addEventListener?.('change',event=>{if(!event.matches)closeMobileNavigation(false);});
     window.addEventListener('pageshow',syncMobileNavigation);
     syncMobileNavigation();

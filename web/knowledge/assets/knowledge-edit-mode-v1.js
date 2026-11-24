@@ -63,7 +63,7 @@
       deletePageText: 'It disappears from this shelf.', communityPage: 'This page comes from the community collection.',
       guideIn: 'New guide in “{section}”',
       editGuides: 'Edit guides', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage guides', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
-      writing: 'Writing in English — choose DE at the top for German.', done: 'Done', undo: 'Undo', share: 'Share',
+      writing: 'Guides are written in English.', done: 'Done', undo: 'Undo', share: 'Share',
       getGuides: 'Get guides', deleteGuide: 'Delete guide', copyToMine: 'Copy to My guides',
       community: 'This guide comes from the community collection, so it can’t be changed here.',
       addGuide: 'Add a guide here', addGuideLead: 'A new guide in this section. You can change the title later.',
@@ -73,7 +73,7 @@
       title: 'Title', summary: 'Summary', outcome: 'Outcome', time: 'Time', level: 'Level',
       warningTitle: 'Warning', warningText: 'What to watch out for', tool: 'You need', stepTitle: 'Step title',
       stepBody: 'What to do', check: 'Check', mistake: 'Common mistake', alt: 'What the picture shows', legend: 'Label',
-      empty: '(empty)', missing: 'Not written in this language yet', otherLang: 'English',
+      empty: '(empty)', missing: 'Not written in English yet', otherLang: 'English',
       language: 'Writing in English', otherHint: 'In German it says:',
       pictureTitle: 'Add a picture', replaceTitle: 'Replace the picture', pictureFile: 'Picture (JPG, PNG, WebP or SVG)',
       dropHere: 'Drop a picture here or tap', author: 'Made by', origin: 'Where it comes from', licence: 'Licence',
@@ -190,7 +190,7 @@
       deletePageText: 'Sie verschwindet aus diesem Regal.', communityPage: 'Diese Seite stammt aus der Community-Sammlung.',
       guideIn: 'Neue Anleitung in „{section}“',
       editGuides: 'Anleitungen bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Anleitungen verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
-      writing: 'Du schreibst Deutsch – oben EN wählen für Englisch.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
+      writing: 'Anleitungen werden auf Englisch geschrieben.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
       getGuides: 'Anleitungen holen', deleteGuide: 'Anleitung löschen', copyToMine: 'In Meine Anleitungen kopieren',
       community: 'Diese Anleitung stammt aus der Community-Sammlung und lässt sich hier nicht ändern.',
       addGuide: 'Hier eine Anleitung hinzufügen', addGuideLead: 'Eine neue Anleitung in diesem Abschnitt. Den Titel kannst du später ändern.',
@@ -200,8 +200,8 @@
       title: 'Titel', summary: 'Zusammenfassung', outcome: 'Ergebnis', time: 'Zeit', level: 'Stufe',
       warningTitle: 'Warnung', warningText: 'Worauf zu achten ist', tool: 'Du brauchst', stepTitle: 'Titel des Schritts',
       stepBody: 'Was zu tun ist', check: 'Prüfpunkt', mistake: 'Häufiger Fehler', alt: 'Was das Bild zeigt', legend: 'Beschriftung',
-      empty: '(leer)', missing: 'In dieser Sprache noch nicht geschrieben', otherLang: 'Deutsch',
-      language: 'Du schreibst Deutsch', otherHint: 'Auf Englisch steht da:',
+      empty: '(leer)', missing: 'Noch nicht auf Englisch geschrieben', otherLang: 'Deutsch',
+      language: 'Du schreibst Deutsch', otherHint: 'Auf Deutsch steht da:',
       pictureTitle: 'Bild hinzufügen', replaceTitle: 'Bild ersetzen', pictureFile: 'Bild (JPG, PNG, WebP oder SVG)',
       dropHere: 'Bild hierher ziehen oder tippen', author: 'Erstellt von', origin: 'Herkunft', licence: 'Lizenz',
       otherLicence: 'Andere (nicht teilbar)', licenceName: 'Name der Lizenz', pictureNeeds: 'Gib an, wer das Bild gemacht hat, woher es stammt und die Lizenz.',
@@ -280,7 +280,11 @@
     try { saved = localStorage.getItem('bothy.lang') || ''; } catch (_) { /* private window */ }
     return String(saved || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
   };
-  const other = () => (lang() === 'de' ? 'en' : 'de');
+  // Guides are written in English. A German text from older packs is only shown as a hint; changing a text replaces
+  // it with the English one (and drops the German one, so a German screen doesn't keep showing an outdated text).
+  const WRITE = 'en';
+  const other = () => 'de';
+  const written = (old, text) => ({...pair(), ...(old && typeof old === 'object' ? old : {}), en: text, de: ''});
   const t = (key, vars) => {
     let text = (T[lang()] || T.en)[key] ?? T.en[key] ?? key;
     for (const [k, v] of Object.entries(vars || {})) text = text.replace(`{${k}}`, v);
@@ -489,7 +493,7 @@
 
   // Text dialog (shelf and section texts on the shelf pages) ------------------------------------------------------
   function editText(name, value, {multiline = false, keepLines = false, onSave, onRemove} = {}) {
-    const l = lang();
+    const l = WRITE;
     const box = h(multiline ? 'textarea' : 'input', {value: value?.[l] || '', rows: multiline ? 5 : null,
       placeholder: value?.[other()] || ''});
     const save = () => { closeDialog(); onSave(keepLines ? box.value.trim() : box.value.replace(/\s*\n\s*/g, ' ').trim()); };
@@ -497,7 +501,7 @@
       if (e.key === 'Enter' && (!multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
     });
     const otherText = value?.[other()];
-    dialog(h('h2', {text: name}), h('p', {class: 'kem-note', text: t('language')}),
+    dialog(h('h2', {text: name}),
       h('label', {class: 'kem-field'}, box),
       otherText ? h('p', {class: 'kem-note'}, h('strong', {text: t('otherHint') + ' '}), otherText) : null,
       actions(onRemove ? button(t('remove'), () => { closeDialog(); onRemove(); }) : null,
@@ -509,7 +513,7 @@
     return probe.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
   const pencil = (title, onclick) => h('button', {type: 'button', class: 'kem-pencil', title, 'aria-label': title,
     onclick: (e) => { e.preventDefault(); e.stopPropagation(); onclick(); }}, '✎');
-  const setLang = (obj, key, text) => { obj[key] = obj[key] && typeof obj[key] === 'object' ? obj[key] : pair(); obj[key][lang()] = text; };
+  const setLang = (obj, key, text) => { obj[key] = written(obj[key], text); };
   // Make the text of el editable in place. Labels inside el (like "Outcome:") stay; the text is replaced by a field
   // holding this language's text, with the other language as a hint when it's still empty.
   function inline(el, value, commit, {name = '', keepLines = false, focusKey = null} = {}) {
@@ -517,11 +521,11 @@
     const field = h('span', {class: 'kem-inline' + (keepLines ? ' kem-lines' : ''), spellcheck: 'true', role: 'textbox',
       'aria-label': name, 'data-placeholder': String(value?.[other()] || '').trim() || name || t('typeHere')});
     field.contentEditable = EDITABLE;
-    field.textContent = value?.[lang()] || '';
+    field.textContent = value?.[WRITE] || '';
     if (focusKey) field.dataset.focusKey = focusKey;
     // What the page showed while this language's text is empty (a usual heading, the other language): back on leaving.
     const shownBefore = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
-    if (!String(value?.[lang()] || '').trim() && shownBefore) el.dataset.kemFallback = shownBefore;
+    if (!String(value?.[WRITE] || '').trim() && shownBefore) el.dataset.kemFallback = shownBefore;
     [...el.childNodes].forEach((node) => { if (node.nodeType === 3) node.remove(); });
     el.append(field);
     el.classList.add('kem-text');
@@ -606,7 +610,7 @@
     [...ul.children].forEach((li, i) => {
       if (!items[i]) return;
       const at = m.from + i;
-      inline(li, items[i], (v) => quickSave((g) => { g[key][at][lang()] = v; }), {name, focusKey: `${key}-${at}`});
+      inline(li, items[i], (v) => quickSave((g) => { g[key][at] = written(g[key][at], v); }), {name, focusKey: `${key}-${at}`});
       li.append(itemTools(items, i, (fn) => editPart(k, fn)));
     });
     ul.after(h('button', {type: 'button', class: 'kem-add', onclick: () =>
@@ -617,7 +621,7 @@
     if (!h3) return;
     inline(h3, m.title || pair(), (v) => quickSave((x) => {
       x.layout = layoutOf(placed());
-      const title = {...pair(), ...(m.title || {}), [lang()]: v};
+      const title = written(m.title, v);
       x.layout[k].title = title;
       m.title = title;
       m.el.dataset.title = JSON.stringify(title);
@@ -632,7 +636,7 @@
     inline(heading, g.title, (v) => quickSave((x) => setLang(x, 'title', v)), {name: t('title')});
     const pack = current.located;
     const origin = t('fromPack', {pack: label(pack.packTitle) || pack.pack});
-    heading?.after(h('p', {class: 'kem-guide-language', text: origin + ' · ' + t('guideLanguage'), title: t('writing')}));
+    heading?.after(h('p', {class: 'kem-guide-language', text: origin}));
     for (const key of ['summary', 'outcome', 'time', 'level']) {
       const host = intro.querySelector(`[data-field="${key}"]`);
       if (!host || !has(key)) continue;
@@ -756,7 +760,7 @@
     const sliced = Boolean(SLICED[def.module]);
     const asNote = def.module === 'note' || (!sliced && hasModule(def));
     const item = {module: asNote ? 'note' : def.module, wide: WIDE[def.module]};
-    if (asNote) item.fresh = note || {title: {...pair(), [lang()]: moduleText(def.module, 0)}, text: pair(), ...def.preset};
+    if (asNote) item.fresh = note || {title: {...pair(), en: (T.en.modules[def.module] || [def.module, ''])[0]}, text: pair(), ...def.preset};
     else if (sliced) item.fresh = def.make();
     items.splice(at, 0, item);
     const noteIndex = items.slice(0, at).filter((m) => m.module === 'note').length;
@@ -790,7 +794,7 @@
       closeDialog();
       const look = {icon, color, style};
       if (index === null) {
-        addModule(MODULES.find((d) => d.module === 'note'), dropAt, {title: {...pair(), [lang()]: heading.value.trim()}, text: pair(), ...look});
+        addModule(MODULES.find((d) => d.module === 'note'), dropAt, {title: {...pair(), en: heading.value.trim()}, text: pair(), ...look});
       } else {
         saveGuide((g) => { Object.assign(g.notes[index], look); if (heading.value.trim()) setLang(g.notes[index], 'title', heading.value.trim()); });
       }
@@ -1028,7 +1032,7 @@
       go.disabled = true;
       error.hidden = true;
       try {
-        const body = {pack: loc.pack, category: loc.category, guide: loc.id, lang: lang(), note: note.value, pages: pages.value};
+        const body = {pack: loc.pack, category: loc.category, guide: loc.id, lang: WRITE, note: note.value, pages: pages.value};
         if (pick.value) body.sourceId = pick.value;
         else {
           Object.assign(body, {kind, title: title.value, author: author.value, year: year.value, url: url.value});
@@ -1109,7 +1113,7 @@
     const licence = h('select', {onchange: () => { otherName.hidden = licence.value !== 'other'; }},
       OPEN_LICENCES.map((l) => h('option', {value: l, selected: l === (remembered.licence || 'CC BY-SA 4.0')}, l)),
       h('option', {value: 'other', selected: remembered.licence && !OPEN_LICENCES.includes(remembered.licence)}, t('otherLicence')));
-    const alt = h('input', {value: replacing ? (current.guide.figures[index].alt?.[lang()] || '') : ''});
+    const alt = h('input', {value: replacing ? (current.guide.figures[index].alt?.[WRITE] || '') : ''});
     const error = h('p', {class: 'kem-error', hidden: true});
     const go = button(t('save'), async () => {
       const picked = droppedFile || file.files[0];
@@ -1132,7 +1136,7 @@
         const up = await post('/image/upload', {pack: current.located.pack, category: current.located.category,
           guide: current.located.id, name: picked.name, data, author: author.value, source: origin.value, licence: lic});
         closeDialog();
-        const added = {src: up.url, alt: {...pair(), [lang()]: alt.value.trim()}, kind: 'original-diagram', file: up.file};
+        const added = {src: up.url, alt: {...pair(), en: alt.value.trim()}, kind: 'original-diagram', file: up.file};
         if (!replacing && copy !== null && placed()[copy]) { await editPart(copy, (arr) => arr.push(added)); return; }
         await saveGuide((x) => {
           x.figures = x.figures || [];
@@ -1166,7 +1170,7 @@
       const create = async () => {
         if (!title.value.trim()) return;
         try {
-          const r = await post('/guide/create', {category: route.category, section: route.section, title: title.value, lang: lang()});
+          const r = await post('/guide/create', {category: route.category, section: route.section, title: title.value, lang: WRITE});
           closeDialog();
           store.set(SCROLL_KEY, null);
           location.hash = `#/guide/${r.category}/${r.id}`;
@@ -1270,9 +1274,9 @@
       let section = sectionSel.value;
       if (section === '__new') {
         if (!newName.value.trim()) throw new Error(t('sectionName'));
-        section = (await post('/section/create', {category: shelfSel.value, title: newName.value, lang: lang()})).section;
+        section = (await post('/section/create', {category: shelfSel.value, title: newName.value, lang: WRITE})).section;
       }
-      const r = await post('/guide/create', {category: shelfSel.value, section, title: title.value, lang: lang()});
+      const r = await post('/guide/create', {category: shelfSel.value, section, title: title.value, lang: WRITE});
       goTo(`#/guide/${r.category}/${r.id}`);
     });
   }
@@ -1282,7 +1286,7 @@
     const name = h('input', {});
     const desc = h('input', {});
     formDialog(t('newSection'), t('newSectionHint'), [field(t('shelf'), shelfSel), field(t('name'), name), field(t('description'), desc)], async () => {
-      const r = await post('/section/create', {category: shelfSel.value, title: name.value, description: desc.value, lang: lang()});
+      const r = await post('/section/create', {category: shelfSel.value, title: name.value, description: desc.value, lang: WRITE});
       goTo(`#/category/${r.category}/overview`);
     });
   }
@@ -1291,7 +1295,7 @@
     const shelfSel = shelfSelect(data, preShelf || where().shelf || data.shelves[0]?.id);
     const name = h('input', {});
     formDialog(t('newPage'), t('newPageHint'), [field(t('shelf'), shelfSel), field(t('pageTitle'), name)], async () => {
-      const r = await post('/page/create', {category: shelfSel.value, title: name.value, lang: lang()});
+      const r = await post('/page/create', {category: shelfSel.value, title: name.value, lang: WRITE});
       goTo(`#/category/${r.category}/page-${r.page}`);
     });
   }
@@ -1312,7 +1316,7 @@
       }}, iconSvg(name))));
     formDialog(t('newShelf'), t('newShelfHint'), [field(t('shelfName'), name), field(t('group'), group),
       h('div', {class: 'kem-field'}, h('span', {text: t('icon')}), icons), field(t('description'), desc)], async () => {
-      const r = await post('/shelf/create', {title: name.value, group: group.value, icon: chosen, description: desc.value, lang: lang()});
+      const r = await post('/shelf/create', {title: name.value, group: group.value, icon: chosen, description: desc.value, lang: WRITE});
       goTo(`#/category/${r.category}/overview`);
     });
   }
@@ -1350,7 +1354,7 @@
     if (title && shelf.custom && shelf.mine) {
       title.classList.add('kem-text');
       title.append(pencil(t('shelfName'), () => editText(t('shelfName'), shelf.title, {
-        onSave: async (v) => { await post('/shelf/update', {category: categoryId, title: v, lang: lang()}); reloadKeepingPlace(); }})));
+        onSave: async (v) => { await post('/shelf/update', {category: categoryId, title: v, lang: WRITE}); reloadKeepingPlace(); }})));
     }
     const intro = hero?.querySelector('.kh-intro-detail');
     if (intro) {
@@ -1359,8 +1363,8 @@
       if (p) {
         p.classList.add('kem-text');
         if (!p.textContent.trim()) p.setAttribute('data-kem-empty', t('empty'));
-        p.append(pencil(t('shelfIntro'), () => editText(t('shelfIntro'), {[lang()]: p.firstChild?.textContent || ''}, {multiline: true,
-          onSave: async (v) => { await post('/shelf/update', {category: categoryId, intro: v, lang: lang()}); reloadKeepingPlace(); }})));
+        p.append(pencil(t('shelfIntro'), () => editText(t('shelfIntro'), {en: p.firstChild?.textContent || ''}, {multiline: true,
+          onSave: async (v) => { await post('/shelf/update', {category: categoryId, intro: v, lang: WRITE}); reloadKeepingPlace(); }})));
       }
     }
     // The tabs: + Page
@@ -1375,10 +1379,10 @@
         const stop = (fn) => (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
         const tools = h('div', {class: 'kem-card-tools'},
           h('span', {role: 'button', tabindex: '0', class: 'kem-chip kem-chip-main', onclick: stop(() => newGuideDialog(categoryId, sid))}, t('addGuideHere')),
-          h('span', {role: 'button', tabindex: '0', class: 'kem-chip', onclick: stop(() => editText(t('describe'), {[lang()]: cardEl.querySelector('p')?.textContent || ''}, {multiline: true,
-            onSave: async (v) => { await post('/section/update', {category: categoryId, section: sid, description: v, lang: lang()}); reloadKeepingPlace(); }}))}, '✎ ' + t('describe')),
+          h('span', {role: 'button', tabindex: '0', class: 'kem-chip', onclick: stop(() => editText(t('describe'), {en: cardEl.querySelector('p')?.textContent || ''}, {multiline: true,
+            onSave: async (v) => { await post('/section/update', {category: categoryId, section: sid, description: v, lang: WRITE}); reloadKeepingPlace(); }}))}, '✎ ' + t('describe')),
           sec.custom && sec.mine ? h('span', {role: 'button', tabindex: '0', class: 'kem-chip', onclick: stop(() => editText(t('rename'), sec.title, {
-            onSave: async (v) => { await post('/section/update', {category: categoryId, section: sid, title: v, lang: lang()}); reloadKeepingPlace(); }}))}, t('rename')) : null,
+            onSave: async (v) => { await post('/section/update', {category: categoryId, section: sid, title: v, lang: WRITE}); reloadKeepingPlace(); }}))}, t('rename')) : null,
           sec.custom && sec.mine ? h('span', {role: 'button', tabindex: '0', class: 'kem-chip', onclick: stop(async () => {
             if (!(await ask(t('deleteSection'), t('deleteSectionText'), t('remove')))) return;
             try { await post('/section/delete', {category: categoryId, section: sid}); reloadKeepingPlace(null, true); } catch (err) { toast(err.message, true); }
@@ -1407,7 +1411,7 @@
       const id = (cardEl.id || '').replace(/^term-/, '');
       const i = entries.findIndex((e) => e.id === id);
       if (i < 0) return;
-      const change = (part, v) => { entries[i][part] = {...pair(), ...(entries[i][part] || {}), [lang()]: v};
+      const change = (part, v) => { entries[i][part] = written(entries[i][part], v);
         backgroundSave(async () => {
           const saved = await send(JSON.parse(JSON.stringify(entries)));
           (saved.entries || []).forEach((e, k) => { if (entries[k]) entries[k].id = e.id; });  // a new term's id follows its name
@@ -1506,7 +1510,7 @@
         });
         const up = await post('/page/image', {category: categoryId, name: picked.name, data, author: author.value, source: origin.value, licence: licence.value});
         closeDialog();
-        await savePage((x) => { x.blocks.push({type: 'image', src: up.src, alt: {...pair(), [lang()]: alt.value.trim()}}); });
+        await savePage((x) => { x.blocks.push({type: 'image', src: up.src, alt: {...pair(), en: alt.value.trim()}}); });
       } catch (err) { show(err.message); go.disabled = false; }
     }, true);
     dialog(h('h2', {text: t('pictureTitle')}),
@@ -1973,7 +1977,7 @@
     } catch (err) { packView(packId, err.message, true); return; }
     const ro = Boolean(pack.meta?.readOnly) || null;
     const isNew = !protocolId;
-    const l = lang();
+    const l = WRITE;
     const p = data ? data.protocol : {id: '', icon: '', category: '', severity: 'standard', professional: false, title: pair(), summary: pair(),
       red: {en: [], de: []}, steps: {en: [], de: []}, avoid: {en: [], de: []}, sources: [], visuals: []};
     const review = {state: 'draft', ...(data?.review || {})};
@@ -1985,7 +1989,7 @@
     const text = (key, area = false) => {
       p[key] = p[key] && typeof p[key] === 'object' ? p[key] : pair();
       return h(area ? 'textarea' : 'input', {value: p[key][l] || '', rows: area ? 3 : null, disabled: ro, placeholder: p[key][other()] || null,
-        oninput: (e) => { p[key][l] = e.target.value; touch(); }});
+        oninput: (e) => { p[key][l] = e.target.value; p[key].de = ''; touch(); }});
     };
     const plain = (key, attrs = {}) => h('input', {value: p[key] ?? '', disabled: ro, ...attrs,
       oninput: (e) => { p[key] = e.target.value.trim(); touch(); }});
@@ -1994,7 +1998,7 @@
       const draw = () => box.replaceChildren(...arr.map((r, i) => h('div', {class: 'kem-line'},
         h('span', {class: 'kem-line-num', text: String(i + 1)}),
         h('input', {value: r[l] || '', placeholder: r[other()] || null, 'aria-label': `${name} ${i + 1}`, disabled: ro,
-          oninput: (e) => { r[l] = e.target.value; touch(); }}),
+          oninput: (e) => { r[l] = e.target.value; r.de = ''; touch(); }}),
         ro ? null : itemTools(arr, i, (fn) => { fn(arr); touch(); draw(); }))));
       draw();
       return h('div', {class: 'kem-field'}, h('span', {text: name}), box, ro ? null : h('button', {type: 'button', class: 'kem-add', onclick: () => {
@@ -2049,7 +2053,7 @@
     const packSel = isNew && choices && choices.length > 1 ? h('select', {onchange: (e) => { target = e.target.value; }},
       choices.map((c) => h('option', {value: c.id, selected: c.id === packId}, packName(c, choices)))) : null;
     dialog(h('h2', {text: isNew ? t('protocolNew') : (label(p.title) || p.id)}),
-      h('p', {class: 'kem-note', text: words(label(pack.meta?.title) || packId, t('language'))}),
+      h('p', {class: 'kem-note', text: label(pack.meta?.title) || packId}),
       ro ? notice(t('readOnlyPack')) : null,
       packSel ? field(t('inPack'), packSel) : null,
       field(t('title'), titleInput), field(t('summary'), text('summary', true)),
@@ -2102,7 +2106,7 @@
     let data;
     try { data = await shelfData(); } catch (err) { toast(err.message, true); return; }
     const g = current.guide;
-    const l = lang();
+    const l = WRITE;
     const shelfSel = shelfSelect(data, loc.category);
     const sectionSel = h('select', {});
     const fill = (keep) => {

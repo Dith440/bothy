@@ -72,9 +72,6 @@ _ael.call(window, 'bothyPageReady', () => { window.__rec(500); requestAnimationF
 APPS = "document.querySelector('#cf-header details.cf-apps > summary').click()"
 STATUS = "document.querySelector('details.case-disclosure > summary').click()"
 GAME = "[...document.querySelectorAll('main button')].find(b => /^(Info|Details)$/.test(b.textContent.trim()))?.click()"
-LANG = """(() => { const l = document.querySelector('#cf-header .cf-lang'), de = !l.querySelector('[data-lang=de].active');
-  l.querySelector(de ? '[data-lang=de]' : '[data-lang=en]').focus();
-  l.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', (b.dataset.lang === 'de') === de)); })()"""
 
 # (name, page to load first or None to stay, JS, navigates[, options])
 # options: still = closes at once by design, so nothing should move;
@@ -102,8 +99,6 @@ SCENARIOS = [
     ('Status menu closes', None, STATUS, False),
     ('Battery panel opens', '/', "document.getElementById('cd-ups-v3-button').click()", False),
     ('Battery panel closes', None, "document.querySelector('#cd-ups-v3-panel .ups-v3-close').click()", False),
-    ('EN/DE highlight slides', '/', LANG, False),
-    ('EN/DE highlight slides back', None, LANG, False),
     ('Notes trash opens', '/ops/', "document.getElementById('openTrash').click()", False, DIALOG),
     ('Notes trash closes', None, "document.getElementById('notesTrashClose').click()", False, STILL),
     ('Files trash opens', '/transfer/', "document.getElementById('openTrash').click()", False, DIALOG),

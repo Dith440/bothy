@@ -20,7 +20,7 @@ my-pack/
     boil-water/                    one folder per guide
       guide.json                   structure: section, risk, figure files, source pages
       guide.en.md                  all English text
-      guide.de.md                  all German text
+      guide.de.md                  German text (optional; older packs)
       images/boil.svg              a picture
       images/boil.json             who made it, where it comes from, its licence
 ```
@@ -92,7 +92,7 @@ A guide has only the fields it uses: leave a section out and the page doesn't sh
 
 The page is a grid of modules after the title card: pictures, "you need", warning, steps, sections of the guide's own (one module each), checks, common mistakes and sources. `guide.json` may hold their order and width as `"layout": [{"module": "warning", "wide": false}, {"module": "note", "wide": true}, ...]` (modules: `figures`, `technical`, `tools`, `warning`, `steps`, `note`, `checks`, `mistakes`, `sources`; the n-th `note` is the n-th own section). Pictures, you need, steps, checks and common mistakes may be listed more than once: the guide still keeps one list of each, and each such module shows the next `count` items of it (the last one shows the rest), under its own `"title": {"en", "de"}` if it has one. Without a layout the page uses the classic order; a module the guide has but the layout doesn't list goes at the end.
 
-German files use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
+German files (older packs) use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
 
 ### Pictures
 
@@ -181,7 +181,7 @@ A new install has every shelf (Water, Shelter, ...) with its sections, and no gu
 
 On any shelf, the "About this topic" text has a ✎ too. The **Lexicon** tab has **+ Add a term**: type the word and what it means right on its card.
 
-You write in the language chosen at the top (EN or DE). Texts that exist only in the other language are marked, and the dialog shows the other language as a hint. Guides keep both.
+Guides and protocols are written in English, whatever language Bothy's screens are set to (Settings → Display → Language). A text that exists only in German (older packs) shows faintly as a hint while you write the English one; changing a text replaces it with the English one.
 
 New guides go into a pack called **My guides**, made the first time you add one. A guide from one of your other packs is changed in that pack. A guide from the community collection can't be changed in place: **Copy to My guides** makes your own copy, which is then the one Knowledge shows.
 

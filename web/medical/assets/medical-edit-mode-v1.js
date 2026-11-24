@@ -21,7 +21,7 @@
     en: {
       edit: 'Edit', done: 'Done', editTitle: 'Edit protocols', editing: 'Edit mode', saving: 'Saving…', saved: 'Saved', notSaved: 'Not saved',
       failed: 'Not saved: {error}', hint: 'Tap a text to change it. Enter keeps it, Esc takes it back.',
-      hintPage: 'Open a protocol to change it, or write a new one.', writing: 'Writing in English — choose DE at the top for German.',
+      hintPage: 'Open a protocol to change it, or write a new one.', writing: 'Protocols are written in English.',
       typeHere: 'Type here', newProtocol: 'New protocol', newProtocolHint: 'Give it a title; red flags, steps and what to avoid come next, right on the page.',
       writeNew: 'Write a new protocol', title: 'Title', summary: 'Summary', inPack: 'Pack', myProtocols: 'My protocols (made now)',
       category: 'Category', categories: {survey: 'Primary survey', airway: 'Airway / breathing', medical: 'Medical', trauma: 'Trauma',
@@ -58,12 +58,12 @@
       deletedButton: 'Deleted protocols', deletedOn: 'deleted {when}', restored: 'Restored.',
       community: 'This protocol comes from a pack that can’t be changed here.', copyToMine: 'Copy to My protocols', copied: 'Copied. You can change it now.',
       pinTitle: 'Unlock editing', pinLead: 'Enter the Settings PIN. On the Bothy screen itself this isn’t needed.', pin: 'Settings PIN',
-      unlock: 'Unlock', wrongPin: 'That PIN is not right.', missing: 'Not written in this language yet',
+      unlock: 'Unlock', wrongPin: 'That PIN is not right.', missing: 'Not written in English yet',
     },
     de: {
       edit: 'Bearbeiten', done: 'Fertig', editTitle: 'Protokolle bearbeiten', editing: 'Bearbeiten', saving: 'Speichert …', saved: 'Gespeichert', notSaved: 'Nicht gespeichert',
       failed: 'Nicht gespeichert: {error}', hint: 'Tippe einen Text an, um ihn zu ändern. Enter übernimmt, Esc nimmt zurück.',
-      hintPage: 'Öffne ein Protokoll, um es zu ändern, oder schreibe ein neues.', writing: 'Du schreibst Deutsch – oben EN wählen für Englisch.',
+      hintPage: 'Öffne ein Protokoll, um es zu ändern, oder schreibe ein neues.', writing: 'Protokolle werden auf Englisch geschrieben.',
       typeHere: 'Hier tippen', newProtocol: 'Neues Protokoll', newProtocolHint: 'Gib ihm einen Titel; Warnzeichen, Schritte und was zu vermeiden ist, folgen direkt auf der Seite.',
       writeNew: 'Neues Protokoll schreiben', title: 'Titel', summary: 'Zusammenfassung', inPack: 'Paket', myProtocols: 'Meine Protokolle (wird angelegt)',
       category: 'Kategorie', categories: {survey: 'Ersteinschätzung', airway: 'Atemweg / Atmung', medical: 'Medizinisch', trauma: 'Trauma',
@@ -100,12 +100,16 @@
       deletedButton: 'Gelöschte Protokolle', deletedOn: 'gelöscht {when}', restored: 'Zurückgeholt.',
       community: 'Dieses Protokoll stammt aus einem Paket, das sich hier nicht ändern lässt.', copyToMine: 'In Meine Protokolle kopieren', copied: 'Kopiert. Du kannst es jetzt ändern.',
       pinTitle: 'Bearbeiten entsperren', pinLead: 'Gib die Einstellungs-PIN ein. Am Bothy-Bildschirm selbst ist das nicht nötig.', pin: 'Einstellungs-PIN',
-      unlock: 'Entsperren', wrongPin: 'Diese PIN stimmt nicht.', missing: 'In dieser Sprache noch nicht geschrieben',
+      unlock: 'Entsperren', wrongPin: 'Diese PIN stimmt nicht.', missing: 'Noch nicht auf Englisch geschrieben',
     },
   };
 
   const lang = () => (String(MED.lang || document.documentElement.lang || 'en').startsWith('de') ? 'de' : 'en');
-  const other = () => (lang() === 'de' ? 'en' : 'de');
+  // Protocols are written in English; a German text from older packs is only shown as a hint, and changing a text
+  // replaces it with the English one.
+  const WRITE = 'en';
+  const other = () => 'de';
+  const written = (old, text) => ({...pair(), ...(old && typeof old === 'object' ? old : {}), en: text, de: ''});
   const t = (key, vars) => {
     let text = (T[lang()] || T.en)[key] ?? T.en[key] ?? key;
     for (const [k, v] of Object.entries(vars || {})) text = text.replace(`{${k}}`, v);
@@ -323,7 +327,7 @@
     const box = h('span', {class: 'mem-inline' + (keepLines ? ' mem-lines' : ''), spellcheck: 'true', role: 'textbox',
       'aria-label': name, 'data-placeholder': String(value?.[other()] || '').trim() || name || t('typeHere')});
     box.contentEditable = EDITABLE;
-    box.textContent = value?.[lang()] || '';
+    box.textContent = value?.[WRITE] || '';
     if (focusKey) box.dataset.focusKey = focusKey;
     el.replaceChildren(box);
     el.classList.add('mem-text');
@@ -354,7 +358,7 @@
     box.addEventListener('blur', () => save(true));
     return box;
   }
-  const setLangText = (obj, key, text) => { obj[key] = obj[key] && typeof obj[key] === 'object' ? obj[key] : pair(); obj[key][lang()] = text; };
+  const setLangText = (obj, key, text) => { obj[key] = written(obj[key], text); };
   function tool(text, title, disabled, fn, cls = 'mem-tool') {
     // ✕ gets the icon layer's close icon straight away (as the layer would); the other glyphs stay as they are.
     const close = text === '✕' ? {'data-cd-icon': 'close', 'data-rf-icon': '1', 'data-rf-glyph': '1', 'data-cd-icon-only': '1'} : {'data-rf-no-icons': ''};
@@ -433,7 +437,7 @@
     for (let i = 0; i < n; i++) {
       const li = h('li', {});
       list.append(li);
-      inline(li, {en: lists.en?.[i] || '', de: lists.de?.[i] || ''}, (v) => quickSave((x) => { evenLists(x, key)[lang()][i] = v; }),
+      inline(li, {en: lists.en?.[i] || '', de: lists.de?.[i] || ''}, (v) => quickSave((x) => { const lists = evenLists(x, key); lists.en[i] = v; if (lists.de) lists.de[i] = ''; }),
         {name: t('item'), focusKey: `${key}-${i}`});
       li.append(h('span', {class: 'mem-tools'},
         tool('↑', t('up'), i === 0, () => saveProtocol((x) => { const l_ = evenLists(x, key); for (const l of LANGS) [l_[l][i - 1], l_[l][i]] = [l_[l][i], l_[l][i - 1]]; })),
@@ -477,8 +481,8 @@
     const notesBefore = present.slice(0, index).filter((m) => m.module === 'note').length;
     let focus = `${def.module}-0`;
     if (asNote) {
-      const fresh = note || {title: def.module === 'note' ? pair() : {...pair(), [lang()]: t('modules')[def.module][0]},
-        text: def.module === 'dosage' ? {...pair(), [lang()]: t('dosageHead')} : pair(),
+      const fresh = note || {title: def.module === 'note' ? pair() : {...pair(), en: T.en.modules[def.module][0]},
+        text: def.module === 'dosage' ? {...pair(), en: T.en.dosageHead} : pair(),
         ...(def.module === 'note' ? {} : {icon: def.icon, color: def.color, style: def.style || (def.module === 'steps' ? 'numbered' : 'list')})};
       focus = label(fresh.title) ? `note-${notesBefore}-text` : `note-${notesBefore}-title`;
       changeModules((list) => { list.splice(index, 0, {module: 'note', wide: Boolean(def.wide), note: fresh}); }, focus);
@@ -522,7 +526,7 @@
       const look = {icon: iconName, color};
       if (style !== 'text') look.style = style;
       if (index === null) {
-        addModule({module: 'note'}, dropAt, {title: {...pair(), [lang()]: heading.value.trim()}, text: pair(), ...look});
+        addModule({module: 'note'}, dropAt, {title: {...pair(), en: heading.value.trim()}, text: pair(), ...look});
       } else {
         await saveProtocol((x) => {
           const n = x.notes[index];
@@ -675,7 +679,7 @@
     formDialog(t('newProtocol'), t('newProtocolHint'), [field(t('title'), title), packs.length ? field(t('inPack'), packSel) : null, field(t('category'), catSel)].filter(Boolean),
       async () => {
         if (!title.value.trim()) { title.focus(); throw new Error(t('title')); }
-        const r = await post('/protocol/create', {title: title.value.trim(), pack: packSel.value || 'my-protocols', category: catSel.value, lang: lang()});
+        const r = await post('/protocol/create', {title: title.value.trim(), pack: packSel.value || 'my-protocols', category: catSel.value, lang: WRITE});
         closeDialog();
         await reloadInPlace('summary', r.id);
         if (!MED.openId) MED.openProtocol(r.id);
@@ -818,7 +822,7 @@
     bar.replaceChildren(
       h('div', {class: 'mem-bar-text'},
         h('div', {class: 'mem-bar-title'}, h('strong', {}, t('editing'), ' ', h('span', {class: 'mem-status'})), open ? stateButton() : null),
-        h('span', {text: loc ? (loc.readOnly ? t('community') : t('hint')) : t('hintPage')}), h('small', {text: t('writing')})),
+        h('span', {text: loc ? (loc.readOnly ? t('community') : t('hint')) : t('hintPage')})),
       h('div', {class: 'mem-bar-buttons'}, ...buttons));
     setStatus(statusNow);
   }
