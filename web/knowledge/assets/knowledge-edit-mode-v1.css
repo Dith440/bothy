@@ -61,6 +61,13 @@ html.kem-saving { cursor: progress; }
 /* Dialogs */
 .kem-dialog { border: 0; padding: 0; background: transparent; color: var(--ui-text, #e6eeee); width: min(600px, calc(100vw - 32px)); margin: auto; inset: 0; }
 .kem-dialog::backdrop { background: rgba(0,0,0,.6); }
+/* The dialog only holds its card (.kem-card draws the frame), as Notes and Files do. The themes give every open
+   dialog a surface and an edge; without this the dialog showed as a second frame around the card, and the popup
+   close button (popup-frame-v1.js) went into the dialog above the card, pushing the card 16px down. */
+html#case-root#case-root#case-root body dialog.kem-dialog[open]:not(#kem-a):not(#kem-b) {
+  background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
+  overflow: visible !important;
+}
 .kem-card { display: grid; gap: 12px; padding: 18px; max-height: 85vh; overflow: auto; border-radius: var(--ui-radius-lg, 12px);
   background: var(--ui-panel-strong, #0c1b1d); border: 1px solid var(--ui-border-strong, rgba(255,255,255,.16)); }
 .kem-card h2 { margin: 0; font-size: 19px; }
