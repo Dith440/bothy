@@ -1177,3 +1177,15 @@ html#case-root[data-cab-theme] .mesh-delivery.pending { color: var(--cab-warn); 
 html#case-root[data-cab-theme] .mesh-delivery.sent { color: var(--cab-accent-text); }
 html#case-root[data-cab-theme] :is(.mesh-delivery.failed, .mesh-delivery-error) { color: var(--cab-danger); }
 html#case-root[data-cab-theme] .mesh-bubble.delivery-failed { border-color: var(--cab-danger); }
+
+/* Knowledge on a phone: the section title keeps its line and the figures (categories, sections, guides,
+   sources) sit under it in two columns, instead of squeezing the title into "cate-gories". */
+@media (max-width: 640px) {
+  html#case-root#case-root#case-root[data-cab-theme] body .kh-section-heading:not(#cab-x):not(#cab-y) {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important;
+  }
+  html#case-root#case-root#case-root[data-cab-theme] body .kh-section-heading > .kh-stat-row:not(#cab-x):not(#cab-y) {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px 16px !important; width: 100% !important; margin: 0 !important;
+  }
+  html#case-root#case-root#case-root[data-cab-theme] body .kh-section-heading h2:not(#cab-x):not(#cab-y) { hyphens: manual !important; }
+}

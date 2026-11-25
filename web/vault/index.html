@@ -43,7 +43,7 @@
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=8d4ed2292c" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=4ad74030a2" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=f8e2d5069e" defer></script>
@@ -294,7 +294,7 @@
                 <div><dt data-i18n="fileLimit">File limit</dt><dd>20 MB</dd></div>
                 <div><dt data-i18n="session">Session</dt><dd id="sessionTimeoutLabel">10 min</dd></div>
               </dl>
-              <button class="vault-btn vault-wide" data-open-section="backup" type="button"><span class="vault-shield-small"></span><span data-i18n="reviewSecurity">Review security</span></button>
+              <button class="vault-btn vault-wide" data-open-section="backup" type="button"><span data-i18n="reviewSecurity">Review security</span></button>
             </section>
           </div>
         </section>
@@ -379,13 +379,13 @@
               <div class="vault-panel-heading"><div><p class="vault-kicker" data-i18n="sessionSecurity">Session security</p><h3 data-i18n="automaticLocking">Automatic locking</h3></div><span class="vault-state-badge"><i></i><span data-i18n="enabled">Enabled</span></span></div>
               <label class="vault-field"><span data-i18n="autoLock">Automatic lock</span><select id="sessionTimeoutSelect"><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600">60 minutes</option></select></label>
               <button class="vault-btn" id="saveSessionTimeout" type="button" data-i18n="saveTimeout">Save timeout</button>
-              <button class="vault-btn vault-danger-outline" id="securityLock" type="button"><span class="vault-lock-small"></span><span data-i18n="lockAndClear">Lock and clear memory key</span></button>
+              <button class="vault-btn vault-danger-outline" id="securityLock" type="button" data-cd-icon="lock"><span data-i18n="lockAndClear">Lock and clear memory key</span></button>
               <div class="vault-clipboard-status" id="clipboardStatus" data-state="idle" aria-live="polite" data-i18n="clipboardIdle">No copied secret is scheduled for clearing.</div>
             </section>
             <section class="vault-panel vault-integrity-card">
               <div class="vault-panel-heading"><div><p class="vault-kicker" data-recovery-i18n="integrityKicker">Integrity</p><h3 data-recovery-i18n="integrityTitle">Verify encrypted storage</h3></div><span class="vault-state-badge" id="integrityBadge"><i></i><span data-recovery-i18n="notChecked">Not checked</span></span></div>
               <p class="vault-muted" data-recovery-i18n="integrityText">Authenticate every encrypted record and document, check SQLite, and detect missing or orphaned blobs.</p>
-              <button class="vault-btn" id="runVaultIntegrity" type="button"><span class="vault-shield-small"></span><span data-recovery-i18n="runIntegrity">Run integrity check</span></button>
+              <button class="vault-btn" id="runVaultIntegrity" type="button"><span data-recovery-i18n="runIntegrity">Run integrity check</span></button>
               <div class="vault-integrity-result" id="integrityResult" aria-live="polite" data-state="idle" data-recovery-i18n="notRun">No integrity check has been run in this session.</div>
               <dl class="vault-security-format" id="vaultSecurityFormat">
                 <div><dt data-recovery-i18n="backupFormat">Backup format</dt><dd id="backupFormatValue">--</dd></div>
@@ -451,7 +451,7 @@
         <div class="vault-recovery-step-head"><span>1</span><div><strong data-recovery-i18n="selectBackup">Select encrypted backup</strong><small data-recovery-i18n="selectBackupHelp">ZIP backups up to 512 MB are staged privately on this Bothy.</small></div></div>
         <label class="vault-recovery-file"><input id="recoveryFile" type="file" accept=".zip,application/zip"><span id="recoveryFileName" data-recovery-i18n="noFile">No backup selected</span><b data-recovery-i18n="chooseFile">Choose file</b></label>
         <label class="vault-field"><span data-recovery-i18n="backupPassphrase">Backup master passphrase</span><div class="vault-password-input"><input id="recoveryPassword" type="password" maxlength="1024" autocomplete="off"><button type="button" class="vault-icon-btn" id="toggleRecoveryPassword" aria-label="Show password"><span class="vault-eye-icon"></span></button></div></label>
-        <button class="vault-btn vault-primary" id="inspectRecovery" type="button"><span class="vault-shield-small"></span><span data-recovery-i18n="inspectBackup">Inspect and run restore drill</span></button>
+        <button class="vault-btn vault-primary" id="inspectRecovery" type="button"><span data-recovery-i18n="inspectBackup">Inspect and run restore drill</span></button>
         <div class="vault-recovery-status" id="recoveryStatus" data-state="idle" aria-live="polite" data-recovery-i18n="waitingForBackup">Select a backup and enter its passphrase.</div>
       </section>
       <section class="vault-recovery-step" id="recoveryPreview" hidden>
