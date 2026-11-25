@@ -14,6 +14,8 @@ EnvironmentFile=/etc/bothy-api-gateway/media.env
 Type=simple
 User=www-data
 Group=www-data
+# Uploads from the Media page are written into the library folders, which the bothy group shares (installer).
+SupplementaryGroups=bothy
 WorkingDirectory=/var/lib/bothy-media
 ExecStart=/usr/bin/python3 /usr/local/lib/bothy-media/media_api_v2.py --config /etc/bothy-media/config.json
 Restart=on-failure
@@ -26,7 +28,7 @@ PrivateTmp=true
 ProtectHome=true
 ProtectSystem=full
 ReadWritePaths=/var/lib/bothy-media
-UMask=0027
+UMask=0007
 
 [Install]
 WantedBy=multi-user.target

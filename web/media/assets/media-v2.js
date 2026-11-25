@@ -15,7 +15,7 @@
       vaultStatus:'Vault status', readOnly:'READ ONLY', free:'free', movies:'Movies', series:'Series', photos:'Photos', audio:'Audio', lastScan:'Last scan', indexSize:'Index', artCache:'Art cache',
       search:'Search media…', all:'All', music:'Music', recordings:'Recordings', favorites:'Favorites', pickUp:'Pick up where you left off', continueWatching:'Continue watching', showAll:'Show all', showMore:'Show more', remaining:'remaining',
       library:'Library', overview:'Overview', source:'Media source', checking:'checking', connected:'connected', missing:'missing', fieldTip:'Field tip',
-      fieldTipText:'Pre-convert video to H.264/AAC MP4 for smooth direct playback on the Pi.', localCollection:'Local collection', recentlyIndexed:'Recently indexed', items:'items',
+      fieldTipText:'Pre-convert video to H.264/AAC MP4 for smooth direct playback on the Bothy.', localCollection:'Local collection', recentlyIndexed:'Recently indexed', items:'items',
       vaultEmpty:'Vault empty', noMedia:'No media indexed yet.', emptyHelp:'Add files to the folders below, then scan the library. Existing files are never renamed, moved, or deleted.', scanNow:'Scan now',
       sourceOffline:'Media source offline', serviceUnavailable:'The Media Vault service is unavailable.', offlineHelp:'The dashboard remains safe. Check the service and drive, then retry.', retry:'Retry', openSettings:'Open settings',
       playerHint:'Space play/pause · ←/→ seek · F fullscreen · Esc close', recommendedLayout:'Recommended layout', organizeVault:'Organize the vault.',
@@ -33,7 +33,7 @@
       vaultStatus:'Archivstatus', readOnly:'NUR LESEN', free:'frei', movies:'Filme', series:'Serien', photos:'Fotos', audio:'Audio', lastScan:'Letzter Scan', indexSize:'Index', artCache:'Bildcache',
       search:'Medien durchsuchen…', all:'Alle', music:'Musik', recordings:'Aufnahmen', favorites:'Favoriten', pickUp:'Dort weitermachen', continueWatching:'Weiter ansehen', showAll:'Alle anzeigen', showMore:'Mehr anzeigen', remaining:'verbleibend',
       library:'Bibliothek', overview:'Übersicht', source:'Medienquelle', checking:'wird geprüft', connected:'verbunden', missing:'fehlt', fieldTip:'Feldhinweis',
-      fieldTipText:'Videos vorab als H.264/AAC-MP4 konvertieren, damit sie auf dem Pi flüssig direkt abgespielt werden.', localCollection:'Lokale Sammlung', recentlyIndexed:'Zuletzt indexiert', items:'Einträge',
+      fieldTipText:'Videos vorab als H.264/AAC-MP4 konvertieren, damit sie auf dem Bothy flüssig direkt abgespielt werden.', localCollection:'Lokale Sammlung', recentlyIndexed:'Zuletzt indexiert', items:'Einträge',
       vaultEmpty:'Archiv leer', noMedia:'Noch keine Medien indexiert.', emptyHelp:'Dateien in die Ordner unten kopieren und anschließend die Bibliothek scannen. Vorhandene Dateien werden nie umbenannt, verschoben oder gelöscht.', scanNow:'Jetzt scannen',
       sourceOffline:'Medienquelle offline', serviceUnavailable:'Der Medienarchiv-Dienst ist nicht verfügbar.', offlineHelp:'Das Dashboard bleibt sicher. Dienst und Laufwerk prüfen und erneut versuchen.', retry:'Erneut versuchen', openSettings:'Einstellungen öffnen',
       playerHint:'Leertaste Wiedergabe · ←/→ Spulen · F Vollbild · Esc Schließen', recommendedLayout:'Empfohlene Struktur', organizeVault:'Archiv organisieren.',
@@ -949,6 +949,8 @@
       if (!document.hidden) scheduleStatusPoll(250);
       else scheduleStatusPoll();
     });
+    // BOTHY_MEDIA_UPLOAD_V1: uploaded files start a scan on the Bothy; follow it and show the library when it's done.
+    window.addEventListener('bothy:media-uploaded', () => { state.scanWasRunning = true; scheduleStatusPoll(300); });
     window.addEventListener('beforeunload', () => { saveProgress(false); });
   }
 

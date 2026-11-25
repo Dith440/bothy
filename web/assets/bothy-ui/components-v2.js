@@ -19,11 +19,11 @@
     if(document.querySelector('link[data-case-design-styles]'))return;
     ROOT.id='case-root';ROOT.dataset.caseDesign='1';
     const style=document.createElement('link');
-    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=2c1bf734c6';
+    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=c1f12c91a9';
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=4919ce3779';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=24eefb5350';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -172,6 +172,12 @@ const SELECTORS={
   function decorateDialogs(root){
     each(root,SELECTORS.dialogs,dialog=>{
       if(dialog.classList?.contains('cd-mobile-nav-layer')||dialog.closest?.('.cd-mobile-nav-layer'))return;
+      // A popup's box gets aria-modal below; on the next pass it must not count as a layer of its own (phone layers
+      // align their content to the bottom, which pushed box headers to the right).
+      if(dialog.dataset.cdUiDialog==='1'||dialog.parentElement?.closest?.('[data-cd-ui-dialog-layer="1"]')){
+        if(dialog.dataset.cdUiDialogLayer==='1'&&dialog.dataset.cdUiDialog==='1')delete dialog.dataset.cdUiDialogLayer;
+        return;
+      }
       dialog.dataset.cdUiDialogLayer='1';
       const card=dialog.querySelector('.med20-modal-card,.tr-modal-card,.media-detail,.vault-modal,.notes-dialog-card,.ft4-dialog-card,.kb-modal-card,.mesh-pref-dialog,.map-waypoint-dialog,.transfer-dialog-card,.settings-connectivity-dialog-card,[role="dialog"]')||dialog;
       card.dataset.cdUiDialog='1';

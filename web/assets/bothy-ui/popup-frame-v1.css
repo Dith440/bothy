@@ -1,0 +1,93 @@
+/* BOTHY_POPUP_FRAME_V1: the one close button of every popup (popup-frame-v1.js puts it in place).
+   The X of the medicine popup: round, 44px, no frame, the muted text colour, a soft fill on hover, 16px from the
+   popup's top right corner. Strong selectors, because several pages style their old close buttons with !important. */
+
+:is(html#case-root#case-root#case-root#case-root, html) body [data-bothy-popup-anchor="relative"]:not(#bpf-a):not(#bpf-b) {
+  position: relative !important;
+}
+
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d) {
+  position: absolute !important;
+  top: 16px !important;
+  right: 16px !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 40 !important;  /* above the sticky headers some popups have (Translate: 10) */
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: none !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  outline-offset: 2px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--cab-muted, var(--case-muted, #a7b5b6)) !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  text-indent: 0 !important;
+  transform: none !important;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* In a popup whose box scrolls as a whole, the X goes first in the box and sticks to its top edge. */
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x[data-bothy-popup-x="sticky"]:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d) {
+  position: sticky !important;
+  top: var(--bpx-top, 0px) !important;
+  right: auto !important;
+  float: none !important;
+  align-self: flex-end !important;
+  justify-self: end !important;
+  margin: var(--bpx-mt, 0px) var(--bpx-mr, 0px) -44px auto !important;
+}
+
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d):hover {
+  background: var(--cab-hover, rgba(127, 127, 127, .12)) !important;
+  color: var(--cab-ink, var(--case-text, #edf1ed)) !important;
+}
+
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d):active {
+  background: color-mix(in srgb, var(--cab-hover, rgba(127, 127, 127, .12)) 70%, var(--cab-ink, #edf1ed) 8%) !important;
+}
+
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d):focus-visible {
+  outline: 2px solid var(--cab-accent-text, #4ea3ff) !important;
+}
+
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d) svg {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  pointer-events: none;
+}
+
+/* Anything else the old close buttons drew (text, pseudo-element icons) stays hidden. */
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d)::before,
+:is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d)::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* The popup's corners follow the theme, the same on every popup (not on a popup that fills a phone screen). */
+:is(html#case-root#case-root#case-root#case-root, html) body [data-bothy-popup-card="framed"]:not(#bpf-a):not(#bpf-b) {
+  border-radius: var(--cab-r-card, 12px) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d) { transition: none !important; }
+}

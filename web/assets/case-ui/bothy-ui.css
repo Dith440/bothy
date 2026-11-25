@@ -379,7 +379,7 @@ html#case-root#case-root body .notes-empty { background:rgb(0 0 0 / .14)!importa
 html#case-root#case-root body .notes-empty-icon { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; border-radius:14px!important; }
 html#case-root#case-root body .notes-sidebar-foot { border-top-color:var(--rf-line)!important; color:var(--rf-faint)!important; }
 
-/* Vault: surfaces only. The unlocked vault renders solely on the Pi's own
+/* Vault: surfaces only. The unlocked vault renders solely on the Bothy’s own
    screen, so these rules change colour, borders and shadows but no layout. */
 html#case-root#case-root body #vaultRoot :is(.vault-panel,.vault-card,.vault-offline-card,.vault-auth-card,.vault-principles-card) {
   background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-color:var(--rf-line)!important;
@@ -1813,7 +1813,7 @@ html#case-root#case-root#case-root body [data-cd-std-row]:not(#cd-std-x) > [data
 html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy-of="#newNote"]:not(#cd-promo-x) { order: 9 !important; background: var(--rf-accent) !important; border-color: transparent !important; color: var(--ui-on-accent, #10251d) !important; }
 
 /* ── Polish 1: one typeface ─────────────────────────────────────────────── */
-/* On the Pi, system-ui and ui-monospace both resolve to Noto Sans, so any
+/* On the device, system-ui and ui-monospace both resolve to Noto Sans, so any
    element that did not inherit the UI font (buttons, several app classes)
    rendered in a second typeface. Everything uses the UI font; real
    monospace content (logs, code, addresses, the terminal) uses the deck's
@@ -2088,7 +2088,7 @@ html#case-root#case-root#case-root body :is([data-cd-go], [data-cd-arrow])::afte
 html#case-root#case-root#case-root body .settings-auth-dialog h2:not(#cd-r2-x):not(#cd-r2-y) { font-size: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
 html#case-root#case-root#case-root body #emptyNew:not(#cd-r2-x):not(#cd-r2-y) { background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; }
 
-/* ── Fixes from the real-screen review (Pi renders) ─────────────────────── */
+/* ── Fixes from the real-screen review (device renders) ─────────────────────── */
 /* Terminal: with the old toolbar hidden, the shell gets the flexible row. */
 html#case-root#case-root#case-root body .terminal-panel:has(> header.terminal-toolbar .terminal-actions > [data-cd-promoted]):not(#cd-fx-x) {
   grid-template-rows: minmax(0, 1fr) auto !important;
@@ -2254,7 +2254,7 @@ html#case-root#case-root#case-root body section.kh-workspace > #khContentScroll:
 
 /* ── Motion, phase 1 ─────────────────────────────────────────────────────
    Press feedback, page changes, menus, dialogs and the EN/DE switch.
-   Only opacity, translate and scale move, so nothing shifts layout and the Pi
+   Only opacity, translate and scale move, so nothing shifts layout and the device
    never repaints the whole screen. Off when the system asks for reduced motion,
    when Settings → Appearance → Motion is Reduced or Off (data-cd-motion), and
    under <html data-rf-still> (the release check sets it, so its screenshots stay
@@ -2300,6 +2300,18 @@ html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#
     scale: .95 !important;
     transition-duration: .15s, .15s, .15s, .15s, .15s, .15s, .09s, .2s !important;
   }
+  /* Sidebar and list rows don't give way: shrinking a wide row moved its left edge, and the blue bar on it, a few
+     pixels to the right and back while the new row was being selected. Their bar and outline switch at once; only
+     the colours fade. (More ids than the press rule above, whose :is() counts #cf-header a.) */
+  html#case-root#case-root#case-root body :is([data-cds-item], [data-cds-nav] button, [data-cds-nav] a, [data-cd-ui-nav-item], .settings-nav-v3 button, .tools-tabs button):not(#cd-o-x):not(#cd-o-y):not(#cd-o-z):not(#cd-o-w):not(#cd-o-v),
+  html#case-root#case-root#case-root body :is([data-cds-item], [data-cds-nav] button, [data-cds-nav] a, [data-cd-ui-nav-item], .settings-nav-v3 button, .tools-tabs button):active:not(#cd-o-x):not(#cd-o-y):not(#cd-o-z):not(#cd-o-w):not(#cd-o-v) {
+    scale: none !important;
+    translate: none !important;
+    transform: none !important;
+    transition-property: background-color, border-color, color !important;
+    transition-duration: .15s !important;
+    transition-timing-function: ease !important;
+  }
   /* Cards lift a little under a mouse pointer (the deck's touch screen has no hover). The
      transition list repeats the press rule's, because this rule outranks it. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body :is(.cf-grid > .cf-card, .kh-category-grid > .kh-category-card, #bookGrid .kfv-book-card, #gameGrid > .gaming-game-card, #ft3ToolGrid > .ft3-tool-card, #mediaGrid > .media-card):not(#cd-o-x):not(#cd-o-y) {
@@ -2337,7 +2349,7 @@ html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#
   }
 
   /* Dialogs: the screen behind dims while the dialog rises into place (300 ms). They close at
-     once: fading a large dialog out cost a long frame on the Pi, and closing should just get
+     once: fading a large dialog out cost a long frame on the device, and closing should just get
      out of the way. No scale: re-drawing a large dialog sharp afterwards cost a long frame too. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) {
     transition: opacity .3s cubic-bezier(.2, .7, .2, 1), translate .3s cubic-bezier(.2, .7, .2, 1) !important;

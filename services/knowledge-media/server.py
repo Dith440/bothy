@@ -417,7 +417,7 @@ def validate_youtube_url(value: str) -> str:
 
 def quality_selector(quality: str) -> str:
     # Prefer a single H.264/AAC MP4 because it is the most reliable format in
-    # Chromium on a Raspberry Pi. Fall back to another combined MP4 or WebM;
+    # Chromium on small ARM boards. Fall back to another combined MP4 or WebM;
     # never request separate streams, so ffmpeg and re-encoding are unnecessary.
     if quality == "360":
         return "best[ext=mp4][height<=360][vcodec^=avc1][acodec^=mp4a]/best[ext=mp4][height<=360][vcodec!=none][acodec!=none]/best[ext=webm][height<=360][vcodec!=none][acodec!=none]"

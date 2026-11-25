@@ -331,7 +331,7 @@ def main() -> int:
             if not args.yes:
                 print("Official ParaLLEl-N64 AArch64 libretro core validated.")
                 print(f"Source: {provenance['official_download_url']}")
-                print("N64 support remains experimental and game-dependent on the Pi 5.")
+                print("N64 support remains experimental and depends on the game.")
                 response = input("Install this core for the Bothy Gaming Hub? [y/N] ").strip().lower()
                 if response not in {"y", "yes"}:
                     print("Installation cancelled.")

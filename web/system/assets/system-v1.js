@@ -66,7 +66,7 @@
     const anyKnown=a.generated_at||b.generated_at;
     badge($('#platformQualityState'),allPassed?tr('Passed','Bestanden'):anyKnown?tr('Review checks','Prüfungen ansehen'):tr('Not run','Nicht ausgeführt'),allPassed?'ok':anyKnown?'warn':'');
     $('#platformFooterState').textContent = s.local_actions ? tr('Local actions enabled','Lokale Bedienung freigegeben') : tr('LAN read-only','Im Netzwerk nur lesbar');
-    badge($('#platformLocalBadge'), s.local_actions ? tr('Pi-local controls','Bedienung am Pi') : tr('LAN read only','Im Netzwerk nur lesbar'), s.local_actions ? 'ok' : '');
+    badge($('#platformLocalBadge'), s.local_actions ? tr('Controls on this screen','Bedienung an diesem Bildschirm') : tr('LAN read only','Im Netzwerk nur lesbar'), s.local_actions ? 'ok' : '');
     $$('[data-platform-action]').forEach(btn => btn.disabled = !s.local_actions);
   }
   function renderReleases() {

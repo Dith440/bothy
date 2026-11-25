@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 <link rel="stylesheet" href="/system/assets/system-v1.css?v=f2fac5971f">
-<script defer src="/system/assets/system-v1.js?v=16a6a09aad"></script>
+<script defer src="/system/assets/system-v1.js?v=dd2c47cb61"></script>
 
 
 
@@ -28,12 +28,14 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
 <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=7f36b64412" data-cd-ui-components="v2" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
+<script src="/assets/bothy-ui/components-v2.js?v=bed55d8dca" data-cd-ui-components="v2" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
+  <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=d8343319f7" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
@@ -82,7 +84,7 @@
 </button>
 <!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
-<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+<div class="cf-status" title="CPU temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_START -->
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
@@ -131,7 +133,7 @@
     </section>
 
     <section class="cd-platform-pane" data-platform-pane="quality" role="tabpanel" hidden>
-      <div class="cd-platform-section-head"><div><p class="cf-kicker">Read-only tests</p><h2>Static, browser and screenshot checks</h2><p>Browser actions are available only from the Pi display. LAN browsers remain read-only.</p></div></div>
+      <div class="cd-platform-section-head"><div><p class="cf-kicker">Read-only tests</p><h2>Static, browser and screenshot checks</h2><p>Browser actions are available only on the Bothy’s own screen. LAN browsers remain read-only.</p></div></div>
       <div class="cd-platform-action-grid">
         <article class="cf-panel"><h3>Static audit</h3><p>Duplicate IDs, missing local assets, HTML parsing and header drift.</p><button class="cf-btn" data-platform-action="audit" type="button">Run static audit</button></article>
         <article class="cf-panel"><h3>Browser interactions</h3><p>Loads critical routes at kiosk and phone sizes and checks layout and safe controls.</p><button class="cf-btn" data-platform-action="browser-test" type="button">Run browser tests</button></article>
@@ -159,7 +161,7 @@ sudo bothy-maintain guard verify guard.json</pre><p>Release bundles declare requ
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=15f8ba9403" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=780420d8e6" defer></script>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>
 </body>
 </html>

@@ -284,7 +284,7 @@
       const classes = [active ? 'service-active' : 'service-inactive', present ? '' : 'service-missing'].filter(Boolean).join(' ');
       const button = manageable
         ? `<button class="cf-btn" data-cd-icon="${active ? 'stop' : 'play'}" data-service="${escapeHtml(service.key)}" data-enable="${active ? '0' : '1'}">${active ? 'Stop' : 'Start'}</button>`
-        : `<button class="cf-btn" disabled title="${service.critical ? 'Protected critical service' : 'Not manageable'}">${service.critical ? 'Protected' : 'Unavailable'}</button>`;
+        : `<button class="cf-btn" disabled title="${escapeHtml(service.critical ? 'Protected critical service' : (!present && service.hint) || 'Not manageable')}">${service.critical ? 'Protected' : (present ? 'Unavailable' : 'Not installed')}</button>`;
       return `<div class="service-item ${classes}"><div class="service-copy"><strong>${escapeHtml(service.label || service.key)}</strong><small>${escapeHtml(service.description || '')} · ${escapeHtml(service.unit || '')} · ${escapeHtml(enabled)}</small></div><span class="settings-pill ${active ? 'ok' : 'muted'}">${escapeHtml(state)}</span>${button}</div>`;
     }).join('');
   }
@@ -896,10 +896,10 @@
     $('kioskApply')?.addEventListener('click', event => act('kiosk', {target:$('kioskTarget').value, zoom:$('kioskZoom').value}, event.currentTarget));
     $('backupDestination')?.addEventListener('change', () => renderBackups(lastStatus?.backups || {}));
     $('rebootBtn')?.addEventListener('click', event => {
-      if (confirm('Reboot the Raspberry Pi in about three seconds?')) act('reboot', {}, event.currentTarget);
+      if (confirm('Restart the Bothy in about three seconds?')) act('reboot', {}, event.currentTarget);
     });
     $('shutdownBtn')?.addEventListener('click', event => {
-      if (confirm('Shutdown the Raspberry Pi? Physical access will be required to power it on again.')) act('shutdown', {}, event.currentTarget);
+      if (confirm('Shut down the Bothy? Someone will have to switch it on again by hand.')) act('shutdown', {}, event.currentTarget);
     });
     $('opsRefresh')?.addEventListener('click', () => refreshOperations(true));
     $('externalDeviceSelect')?.addEventListener('change', () => renderExternalDevices(lastOperations?.operations || {}));
@@ -935,7 +935,7 @@
         : '';
       const locationNote = destination === 'external'
         ? 'The kit will be written to the configured independent drive.'
-        : 'The kit will be written to the primary Bothy backup disk, so copy it off the Pi afterward.';
+        : 'The kit will be written to the primary Bothy backup disk, so copy it off the Bothy afterwards.';
       if (confirm(`Create a verified ${includeState ? 'core + state' : 'core-only'} recovery kit? ${locationNote}${privacy} The kit is not independently encrypted.`)) {
         await act('recovery-kit', {destination, include_state:includeState}, event.currentTarget);
       }

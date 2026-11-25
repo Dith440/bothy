@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installs or updates Bothy on Raspberry Pi OS (Debian 13, 64-bit). Run through ../install.sh.
+"""Installs or updates Bothy on Debian 13 (trixie), 64-bit ARM. Run through ../install.sh.
 
 Layout on the device:
     /opt/bothy/releases/<version>/   this repo, with the @BOTHY_*@ templates filled in for this device
@@ -59,12 +59,14 @@ APT_KEEP_CONFIGS = ("-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Option
 # fault in one of them can't reach the desktop user's home folder, keys or browser profile.
 SERVICE_USER = "bothy"
 SYSTEM_USERS = ("bothy-settings", "bothy-vault", SERVICE_USER)
-# Content folders those services write to (Library downloads ZIMs, Maps downloads maps) and the desktop user
+# Content folders those services write to (Library downloads ZIMs, Maps downloads maps, the Media service saves
+# uploads) and the desktop user
 # fills too: the folder's group is bothy, setgid, and group-writable, so either side can add and remove files.
-SHARED_CONTENT = ("kiwix", "maps/pmtiles")
+SHARED_CONTENT = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos", "media/recordings")
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
-                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"), ("library", "library"))
+                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"), ("library", "library"),
+                   ("gaming", "gaming"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth",
@@ -245,7 +247,7 @@ class Installer:
             rows.append(("Open", f"{self.style(self.address(), '1')}  from a phone or PC on the same network"))
             rows.append(("Menu", f"{self.style('bothy menu', '1')}  services, diagnostics, hardware, content"))
             if not self.args.no_kiosk:
-                rows.append(("Next", f"{self.style('sudo reboot', '1')}  the kiosk opens when the Pi starts"))
+                rows.append(("Next", f"{self.style('sudo reboot', '1')}  the kiosk opens when the Bothy starts"))
             if self.log is not None:
                 rows.append(("Log", LOG_FILE))
         for label, value in rows:
@@ -301,18 +303,18 @@ class Installer:
             self.model = model
         except OSError:
             pass
-        print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'not a Raspberry Pi'}")
+        print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'board unknown'}")
         if release.get("VERSION_CODENAME") != "trixie" and not self.test:
-            self.warn_or_stop("Bothy is made for Raspberry Pi OS / Debian 13 (trixie).")
+            self.warn_or_stop("Bothy is made for Debian 13 (trixie).")
         if machine != "aarch64" and not self.test:
             self.warn_or_stop("Bothy needs a 64-bit system (aarch64).")
         if not re.search(r"Raspberry Pi [45]", model) and not self.test:
-            self.notes.append("This isn't a Raspberry Pi 4 or 5; hardware features may not work.")
+            self.notes.append("This board hasn't been tested with Bothy; the hardware features may not work.")
         self.pi_kiosk = (not self.test and not self.args.no_kiosk
                          and model.startswith("Raspberry Pi "))
         if self.pi_kiosk and self.args.no_packages and not self.has_pi_desktop():
             # Without packages nothing can add the desktop later: stop now, before anything is changed.
-            sys.exit("The kiosk needs Raspberry Pi's Wayland desktop (rpd-wayland-core). "
+            sys.exit("The kiosk needs the rpd-wayland-core Wayland desktop. "
                      "Rerun without --no-packages, or use --no-kiosk.")
         mem_kb = 0
         for line in open("/proc/meminfo"):
@@ -345,7 +347,7 @@ class Installer:
             text = re.sub(r"^BOTHY_CONTENT=.*$", f"BOTHY_CONTENT={self.args.content}", text, flags=re.M)
             import bothy_apps
             if 0 < getattr(self, "mem_kb", 0) < bothy_apps.LOW_MEMORY_KB:
-                self.notes.append("On this low-memory Pi, Ask AI and Translate may run slowly. "
+                self.notes.append("With this little memory, Ask AI and Translate may run slowly. "
                                   "Settings can switch either app off.")
             os.makedirs(os.path.dirname(conf), exist_ok=True)
             with open(conf, "w") as fh:
@@ -387,7 +389,7 @@ class Installer:
         import bothy_profiles
         boot = self.path(bothy_profiles.BOOT_CONFIG)
         if not os.path.isfile(boot):
-            return  # not a Raspberry Pi (or a test install without one)
+            return  # no boot configuration on this board (or a test install without one)
         current = open(boot, encoding="utf-8").read()
         add, _ = bothy_profiles.boot_missing(current, ["dtparam=i2c_arm=on"], "")
         if add:
@@ -407,7 +409,7 @@ class Installer:
             os.chmod(modules, 0o644)
 
     def choose_profile(self):
-        """First install on a Pi, with someone at the keyboard: which device this is. A profile turns on what the
+        """First install on a supported board, with someone at the keyboard: which device this is. A profile turns on what the
         hardware needs at boot (I2C for a battery board, a trackpad overlay), and Bothy can't find that hardware
         before it's on. Later installs and updates never ask; sudo bothy profile NAME changes it."""
         if self.args.profile:
@@ -478,6 +480,32 @@ class Installer:
         self.edition = self.edition or previous or "light"
         print(f"  {self.style('OK', bothy_cli.BLUE) + '  ' if self.pretty else ''}{self.edition.title()} edition")
 
+    def choose_ai(self):
+        """BOTHY_INSTALL_ASK_AI_V1: Ask AI answers with Ollama, a local model server, and a small model (about 2 GB,
+        downloaded at the end). Without it, starting Ollama on the Ask AI or Settings page has nothing to start.
+        Asked now, with the edition, so nobody has to wait at the keyboard; a reinstall keeps the last answer."""
+        previous = self.load_state().get("askAi")
+        ok = f"{self.style('OK', bothy_cli.BLUE)}  " if self.pretty else ""
+        if os.path.exists(self.path("/usr/local/bin/ollama")):
+            self.ai = "installed"
+            print(f"  {ok}Ollama is already installed")
+            return
+        self.ai = None if self.args.ask_ai is None else ("yes" if self.args.ask_ai else "no")
+        if self.ai is None and not self.test and sys.stdin.isatty():
+            default = "y" if previous == "yes" else "n"
+            print("  Ask AI answers questions from your Library with a small model that runs on this device.")
+            print(self.style("  It needs Ollama and the model tinyllama, downloaded at the end (needs internet, about 2 GB).", "2"))
+            print(self.style("  You can also add it later: sudo bothy content ai", "2"))
+            while self.ai is None:
+                prompt = "Y/n" if default == "y" else "y/N"
+                answer = input(f"\n  Install Ask AI {self.style(f'[{prompt}]', '2')} > ").strip().lower() or default
+                self.ai = {"y": "yes", "yes": "yes", "j": "yes", "ja": "yes", "n": "no", "no": "no", "nein": "no"}.get(answer)
+                if not self.ai:
+                    print("  Answer y or n.")
+        self.ai = self.ai or previous or "no"
+        print(f"  {ok}" + ("Ask AI: Ollama and a small model, downloaded at the end" if self.ai == "yes"
+                           else "Ask AI without a model server (add it later: sudo bothy content ai)"))
+
     def choose_pin(self):
         """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
         if os.path.exists(self.path("/etc/bothy-settings/security.json")):
@@ -544,7 +572,7 @@ class Installer:
         print("  Updating the package lists", flush=True)
         self.run("apt-get", "update")
         if self.pi_kiosk and not self.has_pi_desktop():
-            print("  Installing Raspberry Pi Wayland desktop components for the kiosk", flush=True)
+            print("  Installing the Wayland desktop components for the kiosk", flush=True)
             self.run("apt-get", "install", "-y", *APT_KEEP_CONFIGS, "rpd-wayland-core",
                      env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
         # Install what the package sources offer; one missing package mustn't stop the whole install.
@@ -994,7 +1022,7 @@ class Installer:
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)
         if self.pi_kiosk:
             if not self.has_pi_desktop():
-                sys.exit("The kiosk needs Raspberry Pi's Wayland desktop. Install rpd-wayland-core, "
+                sys.exit("The kiosk needs the rpd-wayland-core Wayland desktop. Install it, "
                          "or rerun without --no-packages.")
             state = os.path.join(self.home, ".local", "state")
             os.makedirs(state, exist_ok=True)
@@ -1043,36 +1071,43 @@ class Installer:
                 self.chown(p, f"{self.user}:{self.user}")
 
     def edition_extras(self):
-        """Full edition: the downloads, after the install is recorded. A failed download doesn't undo the install;
-        it becomes a note with the command that tries again."""
-        if self.edition != "full":
-            print("  skipped (Light edition)")
+        """The downloads, after the install is recorded: the Full edition's emulators and languages, and Ask AI's
+        model server when it was chosen. A failed download doesn't undo the install; it becomes a note with the
+        command that tries again."""
+        extras = []
+        if self.edition == "full":
+            extras += [("gaming", "Game emulators", ["/usr/local/bin/bothy-gaming-install-emulators", "--yes", "--no-update"],
+                        "sudo bothy-gaming-install-emulators"),
+                       ("translate", "Translate languages", ["/usr/local/bin/bothy", "content", "translate", "all"],
+                        "sudo bothy content translate all")]
+        if getattr(self, "ai", None) == "yes":
+            extras.append(("ask", "Ask AI: Ollama and a small model", ["/usr/local/bin/bothy", "content", "ai"],
+                           "sudo bothy content ai"))
+        if not extras:
+            print("  nothing to download (Light edition, no Ask AI model server)")
             return
         if self.test or self.args.no_packages:
             print("  skipped (--no-packages)" if self.args.no_packages else "  skipped (test install)")
-            if self.args.no_packages and self.previous_edition != "full":  # a Full install has them already
-                self.notes.append("Full edition: the emulators and Translate languages weren't downloaded because of "
-                                  "--no-packages. Run the installer again without it, or the commands in docs/install.md.")
+            if self.args.no_packages and (self.previous_edition != "full" or getattr(self, "ai", None) == "yes"):
+                self.notes.append("The downloads (emulators and Translate languages for Full, Ask AI's model server) "
+                                  "were skipped because of --no-packages. Run the installer again without it, or the "
+                                  "commands in docs/install.md.")
             return
         import bothy_apps
         apps_off = bothy_apps.off(self.path("/etc/bothy/bothy.conf"))
-        extras = (("gaming", "Game emulators", ["/usr/local/bin/bothy-gaming-install-emulators", "--yes", "--no-update"],
-                   "sudo bothy-gaming-install-emulators"),
-                  ("translate", "Translate languages", ["/usr/local/bin/bothy", "content", "translate", "all"],
-                   "sudo bothy content translate all"))
         for app, title, command, retry in extras:
             if app in apps_off:
                 print(f"  {title}: skipped, the app is switched off")
                 continue
             print(f"  {title}", flush=True)
             if self.run(*command, check=False, env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"}).returncode:
-                self.notes.append(f"Full edition: {title.lower()} didn't finish (see above). Bothy itself is "
-                                  f"installed; to try again: {retry}")
+                self.notes.append(f"{title} didn't finish (see above). Bothy itself is installed; to try again: {retry}")
 
     def save_state(self):
         state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
                  "previous": self.previous, "links": self.links, "edition": self.edition,
                  "profile": self.args.profile or self.load_state().get("profile"),
+                 "askAi": getattr(self, "ai", None) or self.load_state().get("askAi"),
                  "starterPacks": getattr(self, "placed_packs", None) or self.load_state().get("starterPacks") or [],
                  "starterPackHashes": getattr(self, "pack_hashes", None) or self.load_state().get("starterPackHashes") or {}}
         p = self.path("/var/lib/bothy/install.json")
@@ -1093,6 +1128,7 @@ class Installer:
             ("Device settings", self.settings),
             ("Settings PIN", self.choose_pin),
             ("Edition", self.choose_edition),
+            ("Ask AI", self.choose_ai),
             ("System packages", self.packages),
             ("System accounts", self.users),
             ("Stage release", self.release),
@@ -1103,7 +1139,7 @@ class Installer:
             ("Python environments", self.venvs),
             ("Enable services", self.services),
             ("Record installation", self.save_state),
-            ("Full edition downloads", self.edition_extras),
+            ("Downloads", self.edition_extras),
         )
         self.banner()
         for number, (title, action) in enumerate(steps, 1):
@@ -1135,6 +1171,11 @@ def main():
     parser.add_argument("--edition", choices=("light", "full"),
                         help="light: the Bothy apps; full: also game emulators and all Translate languages "
                              "(default: ask, or the last choice, or light)")
+    ai = parser.add_mutually_exclusive_group()
+    ai.add_argument("--ask-ai", dest="ask_ai", action="store_true", default=None,
+                    help="install Ollama and a small model for Ask AI at the end (about 2 GB; default: ask)")
+    ai.add_argument("--no-ask-ai", dest="ask_ai", action="store_false",
+                    help="don't install Ask AI's model server (add it later: sudo bothy content ai)")
     pin = parser.add_mutually_exclusive_group()
     pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")
     pin.add_argument("--generate-pin", action="store_true", help="first install: generate the Settings PIN, don't ask")

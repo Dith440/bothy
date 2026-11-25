@@ -14,7 +14,9 @@
 <link href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143" rel="stylesheet"/>
 <link href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" rel="stylesheet" data-cd-ui-bundle="v2"/>
 <link href="/terminal/assets/terminal-v1.css?v=243f88b386" rel="stylesheet"/>
-<script src="/assets/bothy-ui/components-v2.js?v=7f36b64412" data-cd-ui-components="v2" defer></script>
+<script src="/assets/bothy-ui/components-v2.js?v=bed55d8dca" data-cd-ui-components="v2" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
+  <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020"/>
 
@@ -29,11 +31,11 @@
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
   <link rel="stylesheet" href="/assets/bothy-core/apps-active-v14.css?v=740f835c34" data-cd-apps-active="v14">
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=d8343319f7" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
@@ -82,7 +84,7 @@
 </button>
 <!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
-<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+<div class="cf-status" title="CPU temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_START -->
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
@@ -92,7 +94,7 @@
     <div>
       <p class="terminal-kicker" data-i18n="kicker">LOCAL SYSTEM CONSOLE</p>
       <h1 data-i18n="title">Terminal</h1>
-      <p data-i18n="intro">A real Raspberry Pi shell in the Bothy interface. Commands run as <strong>user</strong>; use <code>sudo</code> when needed.</p>
+      <p data-i18n="intro">A real shell on this Bothy, in the Bothy interface. Commands run as <strong>user</strong>; use <code>sudo</code> when needed.</p>
     </div>
     <div class="terminal-summary" aria-label="Terminal status">
       <span class="terminal-pill" id="accessPill"><span class="terminal-dot"></span><span id="accessText">Checking</span></span>
@@ -105,7 +107,7 @@
     <header class="terminal-toolbar">
       <div class="terminal-toolbar-title">
         <span class="terminal-prompt-mark" aria-hidden="true">&gt;_</span>
-        <div><p class="terminal-kicker" data-i18n="shell">SHELL</p><h2 id="terminalPanelTitle" data-i18n="raspberryShell">Raspberry Pi terminal</h2></div>
+        <div><p class="terminal-kicker" data-i18n="shell">SHELL</p><h2 id="terminalPanelTitle" data-i18n="raspberryShell">Bothy terminal</h2></div>
       </div>
       <div class="terminal-actions">
         <button class="terminal-button" id="reconnectBtn" type="button" disabled data-i18n="newSession">New session</button>
@@ -127,14 +129,14 @@
         <div class="terminal-login-card">
           <p class="terminal-kicker" data-i18n="unlockKicker">AUTHENTICATION REQUIRED</p>
           <h2 data-i18n="unlockTitle">Unlock the local terminal</h2>
-          <p data-i18n="unlockCopy">This form is only used when password-protected remote access is explicitly enabled. Local use on this Raspberry Pi signs in automatically.</p>
+          <p data-i18n="unlockCopy">This form is only used when password-protected remote access is explicitly enabled. Local use on this Bothy signs in automatically.</p>
           <label><span data-i18n="username">Username</span><input id="username" value="user" readonly autocomplete="username"/></label>
           <label><span data-i18n="password">Password</span><input id="password" type="password" autocomplete="current-password" required/></label>
           <p class="terminal-login-error" id="loginError" aria-live="polite"></p>
           <button class="terminal-button primary" id="loginBtn" type="submit" data-i18n="unlock">Unlock terminal</button>
           <div class="terminal-safety">
             <span class="terminal-dot"></span>
-            <span data-i18n="safety">Automatic sign-in on this Pi · remote devices remain blocked by default</span>
+            <span data-i18n="safety">Automatic sign-in on this Bothy · remote devices remain blocked by default</span>
           </div>
         </div>
       </form>
@@ -147,10 +149,10 @@
   </section>
 </main>
 
-<script src="/terminal/assets/terminal-v1.js?v=c25339c182" defer></script>
+<script src="/terminal/assets/terminal-v1.js?v=c1333b2b24" defer></script>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=15f8ba9403" defer></script>
-<script src="/assets/bothy-core/static-i18n-v1.js?v=ccffbd8e04" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=780420d8e6" defer></script>
+<script src="/assets/bothy-core/static-i18n-v1.js?v=34aa1d2b47" defer></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>

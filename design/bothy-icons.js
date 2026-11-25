@@ -799,7 +799,7 @@
   }
   // Hidden parts (display: none, such as Settings' other tabs) are measured when they show, not on load:
   // reading a hidden element's style makes Chromium work it out on its own, one element at a time. On
-  // Settings that was 938 of 1125 elements and nearly all of this pass, seconds on a Pi. ResizeObserver
+  // Settings that was 938 of 1125 elements and nearly all of this pass, seconds on a small device. ResizeObserver
   // reports a part that appears after layout and before paint, so it is never seen unmeasured.
   const NEVER_SHOWN = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'LINK', 'META', 'NOSCRIPT']);
   const waiting = new WeakSet();

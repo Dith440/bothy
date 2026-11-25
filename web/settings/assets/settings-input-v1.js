@@ -14,10 +14,10 @@
       naturalLabel:'Natural scrolling', naturalHint:'Move content in the same direction as your fingers.',
       slower:'Slower', default:'Default', faster:'Faster', apply:'Apply', reset:'Reset defaults',
       checking:'checking', ready:'ready', saving:'saving', unavailable:'local only',
-      localOnly:'Available from the Raspberry Pi display only.',
+      localOnly:'Available on the Bothy’s own screen only.',
       loaded:'Current trackpad profile loaded.', applied:'Trackpad settings applied.', saved:'Saved. Labwc will use the settings at the next desktop start.',
       resetConfirm:'Reset pointer and scrolling speed to their default values?',
-      serviceMissing:'The local trackpad settings helper is not reachable. Install or start the Bothy trackpad settings service on the Pi.',
+      serviceMissing:'The local trackpad settings helper is not reachable. Install or start the Bothy trackpad settings service on this Bothy.',
       notTouchpad:'The IQS550 is not currently classified as a touchpad.'
     },
     de: {
@@ -27,10 +27,10 @@
       naturalLabel:'Natürliches Scrollen', naturalHint:'Der Inhalt bewegt sich in dieselbe Richtung wie die Finger.',
       slower:'Langsamer', default:'Standard', faster:'Schneller', apply:'Anwenden', reset:'Standardwerte',
       checking:'prüfen', ready:'bereit', saving:'speichern', unavailable:'nur lokal',
-      localOnly:'Nur am Bildschirm des Raspberry Pi verfügbar.',
+      localOnly:'Nur am Bildschirm des Bothy verfügbar.',
       loaded:'Aktuelles Trackpad-Profil geladen.', applied:'Trackpad-Einstellungen angewendet.', saved:'Gespeichert. Labwc verwendet die Werte beim nächsten Desktop-Start.',
       resetConfirm:'Zeiger- und Scrollgeschwindigkeit auf Standardwerte zurücksetzen?',
-      serviceMissing:'Der lokale Trackpad-Einstellungsdienst ist nicht erreichbar. Installiere oder starte den Bothy-Trackpad-Dienst auf dem Pi.',
+      serviceMissing:'Der lokale Trackpad-Einstellungsdienst ist nicht erreichbar. Installiere oder starte den Bothy-Trackpad-Dienst auf diesem Bothy.',
       notTouchpad:'Der IQS550 wird derzeit nicht als Trackpad erkannt.'
     }
   };

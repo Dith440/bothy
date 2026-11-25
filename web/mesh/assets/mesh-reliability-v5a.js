@@ -13,7 +13,7 @@
   const i18n = {
     en: {
       eyebrow:'Offline mesh console', title:'Mesh',
-      subtitle:'Local dashboard for a Meshtastic radio connected to the Raspberry Pi over USB serial.',
+      subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
       noNodes:'No nodes yet.', lastHeard:'last',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
       messages:'Messages', userOnly:'Text messages only. TELEMETRY_APP, ROUTING_APP and POSITION_APP are hidden.', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
@@ -21,7 +21,7 @@
     de: {
       noNodes:'Noch keine Knoten.', lastHeard:'zuletzt',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
-      subtitle:'Lokales Dashboard fuer ein Meshtastic-Funkgeraet am Raspberry Pi ueber USB-Serial.',
+      subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
       messages:'Nachrichten', userOnly:'Nur Textnachrichten. TELEMETRY_APP, ROUTING_APP und POSITION_APP werden ausgeblendet.', systemPackets:'Systempakete', sendText:'Text senden', destination:'Ziel', channel:'Kanal', message:'Nachricht', send:'Senden', nodesTitle:'Knoten', packetLog:'Paket-Log', clear:'Lokales Log leeren', broadcast:'Alle Knoten / Broadcast', preferences:'Einstellungen'
     }

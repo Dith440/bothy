@@ -91,7 +91,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         if not self.local_client():
-            self.send_json(403, {'ok': False, 'error': 'local_only', 'message': 'Maintenance actions are available only on the Pi display.'})
+            self.send_json(403, {'ok': False, 'error': 'local_only', 'message': 'Maintenance actions are available only on the Bothy\'s own screen.'})
             return
         length = int(self.headers.get('Content-Length', '0') or '0')
         if length > MAX_BODY:

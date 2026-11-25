@@ -43,7 +43,7 @@ APPS = {
     "terminal": ("Terminal", "Terminal", ["bothy-terminal.service"]),
 }
 
-# On a device with less memory than this (a 2 GB Pi; a 4 GB one reports about 3.8 million kB), a first install
+# On a device with less memory than this (a 2 GB board; a 4 GB one reports about 3.8 million kB), a first install
 # notes that Ask AI and Translate may be slow: together they need about 2.3 GB while both are in use.
 LOW_MEMORY_KB = 3_500_000
 

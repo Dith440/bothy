@@ -75,7 +75,7 @@ SERVICE_UNITS = (
 # roots that bothy-backup v4 records.  Large protected stores are excluded.
 # Hardware/boot files are recorded in backups for manual disaster recovery,
 # but the browser-guided restore deliberately preserves the current machine's
-# boot chain, filesystem mounts, and Pi-specific power/display configuration.
+# boot chain, filesystem mounts, and board-specific power/display configuration.
 EXCLUDED_RESTORE_EXACT = {
     "/etc/fstab",
     "/boot/firmware/config.txt",
@@ -733,7 +733,7 @@ def schedule_restore(destination: str, name: str, confirmation: str) -> dict[str
         "queued_utc": request["queued_utc"],
         "archive_name": staged.name,
         "mode": mode,
-        "message": "Restore queued. Services will stop briefly and the Pi will reboot after a successful restore.",
+        "message": "Restore queued. Services will stop briefly and the Bothy will restart after a successful restore.",
     }, 0o600)
     append_log(f"restore queued archive={staged.name} mode={mode}")
     if not NO_SYSTEMD:
@@ -749,7 +749,7 @@ def schedule_restore(destination: str, name: str, confirmation: str) -> dict[str
         "archive": staged.name,
         "mode": mode,
         "rollback_archive": pre_restore_archive.name,
-        "message": "Restore scheduled. The dashboard will disconnect while files are restored, then the Pi will reboot.",
+        "message": "Restore scheduled. The dashboard will disconnect while files are restored, then the Bothy will restart.",
     }
 
 

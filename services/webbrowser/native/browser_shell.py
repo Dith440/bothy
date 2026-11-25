@@ -105,7 +105,7 @@ def appearance_script(appearance):
       function apply() {
         if (appearance.look && window.BothyLook) window.BothyLook.save(appearance.look);
         else if (!window.BothyLook && window.bothyAppearance) window.bothyAppearance.save(appearance.settings);
-        // The Pi's older WebEngine does not support CSS color-mix. Carry the
+        // Older WebEngine builds do not support CSS color-mix. Carry the
         // resolved surface color from Chromium instead of losing active states.
         if (!window.BothyLook && !CSS.supports('color', 'color-mix(in srgb, black, white)')) {
           const root = document.documentElement;
@@ -397,7 +397,7 @@ class MainWindow(QMainWindow):
         self.resize(self.screen().size())
 
         # WebEngine surfaces must not overlap. A full-window header can cover
-        # both the page and native controls on the Pi's Wayland desktop.
+        # both the page and native controls on the Wayland desktop.
         root = QWidget(self)
         root.setObjectName("nativeBrowserRoot")
         self.setCentralWidget(root)
@@ -553,7 +553,7 @@ class MainWindow(QMainWindow):
         if self.auto_present:
             self.showFullScreen()
         # Start the internet renderer after the local header, reducing startup
-        # contention on the Pi. A slow website cannot delay the shared header.
+        # contention on small devices. A slow website cannot delay the shared header.
         self.add_tab(self.pending_url, switch=True)
 
     def _stylesheet(self, scale: float) -> str:
@@ -651,7 +651,7 @@ class MainWindow(QMainWindow):
           const header = document.querySelector('#cf-header,.cf-header');
           const headerRect = header ? header.getBoundingClientRect() : {height:64};
           let popovers = [];
-          // Older Pi Qt builds do not recognise :popover-open.
+          // Older Qt builds do not recognise :popover-open.
           try { popovers = [...document.querySelectorAll('[popover]:popover-open')]; } catch (_) {}
           const nodes = [
             document.querySelector('.cd-mobile-nav-layer:not([hidden])'),

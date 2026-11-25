@@ -866,7 +866,7 @@ def _recovery_steps() -> str:
 ========================
 
 1. Verify the outer archive with its adjacent .sha256 file.
-2. Extract the recovery kit on a trusted Linux machine or replacement Pi.
+2. Extract the recovery kit on a trusted Linux machine or a replacement Bothy.
 3. Run: python3 VERIFY_AFTER_EXTRACT.py
 4. Read release-inventory.json and system/web-manifest.json.
 5. Restore the verified core backup using the Bothy backup/recovery tooling
@@ -922,7 +922,7 @@ def _drop_unfinished_kit(final_path: Path, drive: int | None, error: Exception) 
             pass
     if _device_id(final_path.parent) != drive:
         raise OpsError("The backup drive disconnected while the recovery kit was being saved, so it was deleted. "
-                       "Check the drive's cable and the Pi's power supply, then try again.") from error
+                       "Check the drive's cable and the power supply, then try again.") from error
     raise error
 
 

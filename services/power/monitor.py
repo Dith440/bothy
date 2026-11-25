@@ -6,7 +6,7 @@ BOTHY_POWER in /etc/bothy/bothy.conf picks the battery (docs/hardware.md):
 mcuzone-rp15   The McuZone RP15 21700 5V5A UPS. It exposes three INA219-compatible
                monitors on I2C bus 1. This program reads only the configuration,
                shunt-voltage and bus-voltage registers. It does not write INA219
-               registers and it never controls or shuts down the Raspberry Pi.
+               registers and it never controls or shuts down the device.
 linux-battery  Any battery Linux reports in /sys/class/power_supply.
 none           No battery: the top bar leaves the battery button out.
 auto           The RP15 if it answers, then a Linux battery, and keeps looking for

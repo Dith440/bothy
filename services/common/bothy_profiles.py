@@ -9,7 +9,7 @@ A profile is a file in profiles/ of the release, NAME.conf:
     boot: dtparam=i2c_arm=on
 
 KEY=value lines are written into /etc/bothy/bothy.conf (only the BOTHY_ settings a profile may set).
-"boot:" lines are added to the Raspberry Pi's /boot/firmware/config.txt if they aren't there yet; a
+"boot:" lines are added to the board's /boot/firmware/config.txt if they aren't there yet; a
 dtoverlay line only when its overlay file is installed. Both files are backed up first. Nothing else
 in them changes, so a profile can be applied again, or another one applied later. BOTHY_BUTTONS also
 writes its gpio-key lines (bothy_buttons.py), replacing the ones an earlier setting wrote.
@@ -104,7 +104,7 @@ def conf_text(text, settings):
 
 def bring_overlays(release, lines, overlays_dir):
     """Overlay files Bothy brings in install/hardware/, copied for dtoverlay= lines when the system has none.
-    Raspberry Pi OS usually ships them already; an existing file is never replaced."""
+    The operating system usually ships them already; an existing file is never replaced."""
     added = []
     if not os.path.isdir(overlays_dir):
         return added
@@ -169,7 +169,7 @@ def apply(release, name, root="/"):
     boot = os.path.join(root, BOOT_CONFIG.lstrip("/"))
     if profile["boot"]:
         if not os.path.isfile(boot):
-            report["boot_skipped"] = [(l, f"no {BOOT_CONFIG}: not a Raspberry Pi") for l in profile["boot"]]
+            report["boot_skipped"] = [(l, f"no {BOOT_CONFIG} on this device") for l in profile["boot"]]
         else:
             current = open(boot, encoding="utf-8").read()
             overlays_dir = os.path.join(os.path.dirname(boot), "overlays")

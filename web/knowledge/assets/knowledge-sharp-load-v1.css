@@ -1,5 +1,5 @@
 /* BOTHY_KNOWLEDGE_SHARP_LOAD_V1_1
-   Persistent topbar + background Knowledge render for Raspberry Pi Chromium.
+   Persistent topbar + background Knowledge render for Chromium on small devices.
    The static header is always visible. Only the Knowledge content region stays
    behind an opaque, non-blurred surface until fonts/layout have settled and two
    complete animation frames have rendered. */
@@ -27,8 +27,8 @@ html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page #cf-header {
   background: #041012 !important;
 }
 
-/* Disable real-time blur only inside Knowledge. This prevents Raspberry Pi
-   Chromium from briefly displaying a low-resolution composited layer. */
+/* Disable real-time blur only inside Knowledge. This prevents Chromium on small
+   devices from briefly displaying a low-resolution composited layer. */
 html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *,
 html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *::before,
 html[data-kh-sharp-load="v1.1"] body.knowledge-hub-page .kh-app *::after {

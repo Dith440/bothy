@@ -240,6 +240,8 @@ web/assets/bothy-ui/bothy-ui-v2-base.css	/var/www/html/assets/bothy-ui/bothy-ui-
 web/assets/bothy-ui/bothy-ui-v2.css	/var/www/html/assets/bothy-ui/bothy-ui-v2.css	644	root:root	/var/www/html/assets/cyberdeck-ui/cyberdeck-ui-v2.css
 web/assets/bothy-ui/bothy-ui-v3.min.css	/var/www/html/assets/bothy-ui/bothy-ui-v3.min.css	644	root:root	/var/www/html/assets/cyberdeck-ui/cyberdeck-ui-v3.min.css
 web/assets/bothy-ui/components-v2.js	/var/www/html/assets/bothy-ui/components-v2.js	644	root:root	/var/www/html/assets/cyberdeck-ui/components-v2.js
+web/assets/bothy-ui/popup-frame-v1.css	/var/www/html/assets/bothy-ui/popup-frame-v1.css	644	root:root	-
+web/assets/bothy-ui/popup-frame-v1.js	/var/www/html/assets/bothy-ui/popup-frame-v1.js	644	root:root	-
 web/assets/bothy-ui/design-system-v2.json	/var/www/html/assets/bothy-ui/design-system-v2.json	644	root:root	/var/www/html/assets/cyberdeck-ui/design-system-v2.json
 web/assets/bothy-ui/icons/bothy-180.png	/var/www/html/assets/bothy-ui/icons/bothy-180.png	644	root:root	/var/www/html/assets/cyberdeck-ui/icons/cyberdeck-180.png
 web/assets/bothy-ui/icons/bothy-192.png	/var/www/html/assets/bothy-ui/icons/bothy-192.png	644	root:root	/var/www/html/assets/cyberdeck-ui/icons/cyberdeck-192.png
@@ -1463,3 +1465,7 @@ kiosk/bin/bothy-kiosk-session	/usr/local/bin/bothy-kiosk-session	755	root:root	-
 kiosk/config/bothy-kiosk.desktop	/usr/share/wayland-sessions/bothy-kiosk.desktop	644	root:root	-
 kiosk/config/lightdm-bothy.conf	/usr/local/share/bothy/kiosk-lightdm.conf	644	root:root	-
 web/ask-disabled/index.html	/var/www/html/ask-disabled/index.html	644	root:root	-
+web/assets/bothy-ui/upload-dialog-v1.css	/var/www/html/assets/bothy-ui/upload-dialog-v1.css	644	root:root	-
+web/assets/bothy-ui/upload-dialog-v1.js	/var/www/html/assets/bothy-ui/upload-dialog-v1.js	644	root:root	-
+web/media/assets/media-upload-v1.js	/var/www/html/media/assets/media-upload-v1.js	644	root:root	-
+web/gaming/assets/gaming-upload-v1.js	/var/www/html/gaming/assets/gaming-upload-v1.js	644	root:root	-

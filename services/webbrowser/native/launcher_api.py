@@ -83,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400,{'ok':False,'error':'Enter a valid website address or search text.'})
         env,ready=desktop_environment(Path.home(),os.getuid())
         if not ready:
-            return self.reply(503,{'ok':False,'error':'The Pi desktop is not ready. Sign in on the touchscreen, then retry.'})
+            return self.reply(503,{'ok':False,'error':'The desktop is not ready. Sign in on the Bothy\'s own screen, then retry.'})
         if not qt_available():
             return self.reply(503,{'ok':False,'error':'Browser dependencies are missing. Run the browser installer.'})
         app=Path(__file__).with_name('browser_shell.py')

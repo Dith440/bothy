@@ -155,6 +155,64 @@
     return send(GATEWAY_BASE + route, options);
   }
 
+  // BOTHY_UPLOADS_V1: one file to a gateway upload route (Media, Games), streamed as the request body, with progress
+  // (fetch can't report upload progress). Asks for the PIN first when needed, like the other protected requests.
+  async function upload(route, file, {query = {}, onProgress, signal} = {}) {
+    if (!/^\/(media|gaming)\/upload$/.test(String(route))) throw new TypeError('Unknown upload route');
+    const de = document.documentElement.lang === 'de';
+    const attempt = auth => new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const params = new URLSearchParams({...query, name: file.name});
+      xhr.open('PUT', `${GATEWAY_BASE}${route}?${params}`);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('X-Bothy-CSRF', auth.csrf_token);
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      xhr.upload.onprogress = event => { if (event.lengthComputable && onProgress) onProgress(event.loaded, event.total); };
+      xhr.onload = () => {
+        let data;
+        try { data = xhr.responseText ? JSON.parse(xhr.responseText) : {}; }
+        catch { data = {ok: xhr.status < 300, error: xhr.responseText || `HTTP ${xhr.status}`}; }
+        if (xhr.status >= 200 && xhr.status < 300 && data.ok !== false) { resolve(data); return; }
+        if (xhr.status === 401 || xhr.status === 403) invalidate();
+        reject(new ProtectedAPIError(data.message || data.error || `HTTP ${xhr.status}`, xhr.status, data));
+      };
+      xhr.onerror = () => reject(new ProtectedAPIError(de ? 'Die Verbindung zum Bothy ist abgebrochen.' : 'The connection to the Bothy was lost.', 0));
+      xhr.onabort = () => reject(new ProtectedAPIError(de ? 'Abgebrochen.' : 'Stopped.', 0, {cancelled: true}));
+      if (signal) {
+        if (signal.aborted) { reject(new ProtectedAPIError(de ? 'Abgebrochen.' : 'Stopped.', 0, {cancelled: true})); return; }
+        signal.addEventListener('abort', () => xhr.abort(), {once: true});
+      }
+      xhr.send(file);
+    });
+    // First ask whether the Bothy would take this file (type, name, free space), so a refused file is never sent.
+    const check = async auth => {
+      const params = new URLSearchParams({...query, name: file.name, check: '1', size: String(file.size)});
+      const response = await fetch(`${GATEWAY_BASE}${route}?${params}`, {
+        method: 'PUT', credentials: 'same-origin', cache: 'no-store', signal,
+        headers: {'X-Bothy-CSRF': auth.csrf_token},
+      });
+      let data;
+      try { data = await response.json(); } catch { data = {ok: response.ok}; }
+      if (response.ok && data.ok !== false) return data;
+      if (response.status === 401 || response.status === 403) invalidate();
+      throw new ProtectedAPIError(data.message || data.error || `HTTP ${response.status}`, response.status, data);
+    };
+    let auth = await ensureUnlocked(true);
+    try {
+      await check(auth);
+    } catch (error) {
+      if (error.status !== 401 || !error.authenticationRequired) throw error;
+      auth = await ensureUnlocked();
+      await check(auth);
+    }
+    try {
+      return await attempt(auth);
+    } catch (error) {
+      if (error.status !== 401 || !error.authenticationRequired) throw error;
+      return attempt(await ensureUnlocked());
+    }
+  }
+
   function settingsAction(payload) {
     return send('/api/settings/action', {body: JSON.stringify(payload)});
   }
@@ -168,6 +226,7 @@
 
   window.BothyProtectedAPI = Object.freeze({
     request,
+    upload,
     settingsAction,
     authStatus,
     ensureUnlocked,

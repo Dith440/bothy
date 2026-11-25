@@ -184,6 +184,9 @@ def manage_service(key: str, enable: bool) -> dict[str, Any]:
         raise ActionError("Service is not allowlisted")
     if not unit_present(unit):
         raise ActionError(f"Service unit is not installed: {unit}")
+    if key == "ollama" and enable and not os.path.exists("/usr/local/bin/ollama"):
+        raise ActionError("Ollama isn't installed on this Bothy yet. Run the installer again and say yes to Ask AI, "
+                          "or run: sudo bothy content ai")
     if key == "bothy-vault":
         if enable:
             require_ok(["systemctl", "start", "bothy-vault.socket"], 40, "Vault socket start")
@@ -1394,7 +1397,7 @@ def bluetooth_pair(address: str, pin: str) -> dict[str, Any]:
             paired, transcript, displayed_passkey = _bluetooth_pair_session(address, pin)
             if not paired:
                 if displayed_passkey:
-                    raise ActionError(f"This device requested passkey {displayed_passkey}. Type it on the Bluetooth device, then retry pairing from the Pi screen if needed.", {"address": address})
+                    raise ActionError(f"This device requested passkey {displayed_passkey}. Type it on the Bluetooth device, then retry pairing from the Bothy's own screen if needed.", {"address": address})
                 hint = " Supply its PIN/passkey and retry." if not pin else " Check the PIN and pairing mode."
                 raise ActionError("Bluetooth pairing did not complete." + hint, {"address": address, "transcript": transcript[-1200:]})
         require_ok(["bluetoothctl", "trust", address], 25, "trust Bluetooth device")

@@ -1089,7 +1089,7 @@ html#case-root#case-root#case-root body [data-cd-std-row]:not(#cd-std-x) > [data
 html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy-of="#newNote"]:not(#cd-promo-x) { order: 9 !important; background: var(--rf-accent) !important; border-color: transparent !important; color: var(--ui-on-accent, #10251d) !important; }
 
 /* ── Polish 1: one typeface ─────────────────────────────────────────────── */
-/* On the Pi, system-ui and ui-monospace both resolve to Noto Sans, so any
+/* On the device, system-ui and ui-monospace both resolve to Noto Sans, so any
    element that did not inherit the UI font (buttons, several app classes)
    rendered in a second typeface. Everything uses the UI font; real
    monospace content (logs, code, addresses, the terminal) uses the deck's
@@ -1364,7 +1364,7 @@ html#case-root#case-root#case-root body :is([data-cd-go], [data-cd-arrow])::afte
 html#case-root#case-root#case-root body .settings-auth-dialog h2:not(#cd-r2-x):not(#cd-r2-y) { font-size: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
 html#case-root#case-root#case-root body #emptyNew:not(#cd-r2-x):not(#cd-r2-y) { background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; }
 
-/* ── Fixes from the real-screen review (Pi renders) ─────────────────────── */
+/* ── Fixes from the real-screen review (device renders) ─────────────────────── */
 /* Terminal: with the old toolbar hidden, the shell gets the flexible row. */
 html#case-root#case-root#case-root body .terminal-panel:has(> header.terminal-toolbar .terminal-actions > [data-cd-promoted]):not(#cd-fx-x) {
   grid-template-rows: minmax(0, 1fr) auto !important;
@@ -1530,7 +1530,7 @@ html#case-root#case-root#case-root body section.kh-workspace > #khContentScroll:
 
 /* ── Motion, phase 1 ─────────────────────────────────────────────────────
    Press feedback, page changes, menus, dialogs and the EN/DE switch.
-   Only opacity, translate and scale move, so nothing shifts layout and the Pi
+   Only opacity, translate and scale move, so nothing shifts layout and the device
    never repaints the whole screen. Off when the system asks for reduced motion,
    when Settings → Appearance → Motion is Reduced or Off (data-cd-motion), and
    under <html data-rf-still> (the release check sets it, so its screenshots stay
@@ -1613,7 +1613,7 @@ html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#
   }
 
   /* Dialogs: the screen behind dims while the dialog rises into place (300 ms). They close at
-     once: fading a large dialog out cost a long frame on the Pi, and closing should just get
+     once: fading a large dialog out cost a long frame on the device, and closing should just get
      out of the way. No scale: re-drawing a large dialog sharp afterwards cost a long frame too. */
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) {
     transition: opacity .3s cubic-bezier(.2, .7, .2, 1), translate .3s cubic-bezier(.2, .7, .2, 1) !important;

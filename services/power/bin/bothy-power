@@ -146,7 +146,15 @@ def write_state(**values: Any) -> None:
     atomic_json(STATE_PATH, state)
 
 
+# Units installed with Bothy whose program comes later (Ollama: the installer's Ask AI question, or
+# sudo bothy content ai). Until the program is there, the unit counts as not installed, so turning AI on is
+# not an error.
+NEEDS = {"ollama.service": "/usr/local/bin/ollama"}
+
+
 def unit_present(unit: str) -> bool:
+    if unit in NEEDS and not os.path.exists(NEEDS[unit]):
+        return False
     rc, out, _ = run(["systemctl", "show", "-p", "LoadState", "--value", unit], 8)
     return rc == 0 and out not in {"", "not-found"}
 

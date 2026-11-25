@@ -5,16 +5,18 @@
 
 The browser can browse the library from the trusted LAN, but launching native
 software, stopping a session, scanning storage, importing files and creating a
-state backup are restricted to the browser running on the Raspberry Pi itself.
+state backup are restricted to the browser on the Bothy's own screen.
 """
 from __future__ import annotations
 
 import argparse
 import base64
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
+import re
 import shutil
 import socket
 import sqlite3
@@ -426,6 +428,79 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
     return {"ok": True, "files": len(resolved_files), "bytes": copied, "scan": scan}
 
 
+# BOTHY_GAMES_UPLOAD_V1: game and BIOS files sent from the Games page (through the Settings gateway, which checks
+# the session). A file goes into its system's folder under the name it had; the library is scanned a few seconds after
+# the last upload, so a folder of games is scanned once.
+UPLOAD_NAME = re.compile(r"^[^/\\\x00-\x1f]{1,200}$")
+UPLOAD_SPARE = 512 * 1024**2  # always leave this much free space
+CUE_TRACKS = {".bin", ".img", ".sub"}  # the data tracks a .cue sheet names (indexed through the .cue)
+_scan_timer: threading.Timer | None = None
+_scan_lock = threading.Lock()
+
+
+def upload_allowed(system: str, name: str) -> bool:
+    suffix = Path(name).suffix.lower()
+    if system == "bios":
+        return suffix in {".bin", ".rom"}
+    definition = SYSTEMS.get(system)
+    if not definition or system == "all":
+        return False
+    return suffix in definition["extensions"] or (system in {"psx", "ps2"} and suffix in CUE_TRACKS)
+
+
+def upload_target(config: GamingConfig, system: str, name: str) -> Path:
+    if system != "bios" and (system not in SYSTEMS or system == "all"):
+        raise GamingError("Choose the system this game is for.")
+    name = name.strip()
+    if not UPLOAD_NAME.match(name) or name.startswith("."):
+        raise GamingError("This file name can't be used.")
+    if not upload_allowed(system, name):
+        label = "BIOS" if system == "bios" else SYSTEMS[system]["short"]
+        raise GamingError(f"{name} isn't a {label} file Bothy can use.")
+    folder = config.bios_root if system == "bios" else config.rom_root / system
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / name
+    stem, suffix, n = target.stem, target.suffix, 2
+    while target.exists() or target.with_name("." + target.name + ".partial").exists():
+        target = folder / f"{stem} ({n}){suffix}"
+        n += 1
+    return target
+
+
+def receive_upload(stream: Any, target: Path, length: int) -> int:
+    partial = target.with_name("." + target.name + ".partial")
+    received = 0
+    try:
+        with partial.open("xb") as handle:
+            while received < length:
+                chunk = stream.read(min(1024 * 1024, length - received))
+                if not chunk:
+                    raise GamingError("The upload stopped before the whole file arrived.")
+                handle.write(chunk)
+                received += len(chunk)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(partial, target)
+    except BaseException:
+        try:
+            partial.unlink()
+        except OSError:
+            pass
+        raise
+    return received
+
+
+def scan_soon(config: GamingConfig, delay: float = 4.0) -> None:
+    """Scans the library `delay` seconds after the last call."""
+    global _scan_timer
+    with _scan_lock:
+        if _scan_timer is not None:
+            _scan_timer.cancel()
+        _scan_timer = threading.Timer(delay, lambda: launch_job("scan", "Scan game library", lambda job_id: scan_library(config)))
+        _scan_timer.daemon = True
+        _scan_timer.start()
+
+
 def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     output = config.backup_root / f"bothy-gaming-state-{stamp}.tar.gz"
@@ -529,13 +604,82 @@ class GamingHandler(BaseHTTPRequestHandler):
     def require_local(self) -> bool:
         if self.local_client() and self.same_origin():
             return True
-        message = "This action is available only from the Raspberry Pi display." if not self.local_client() else "Cross-origin Gaming actions are not allowed."
+        message = "This works only on the Bothy's own screen." if not self.local_client() else "Cross-origin Gaming actions are not allowed."
         self.error_response(403, message, "local_only" if not self.local_client() else "bad_origin")
         return False
 
     def parse_query(self) -> tuple[str, dict[str, list[str]]]:
         parsed = urllib.parse.urlsplit(self.path)
         return parsed.path.rstrip("/") or "/", urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+
+    def gateway_ok(self) -> bool:
+        token = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
+        return bool(token) and is_loopback(str(self.client_address[0])) and \
+            hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), token)
+
+    def do_PUT(self) -> None:  # noqa: N802
+        """BOTHY_GAMES_UPLOAD_V1: PUT /api/upload?system=snes&name=Game.sfc with the file as the body."""
+        path, query = self.parse_query()
+        if path != "/api/upload":
+            self.close_connection = True
+            self.error_response(404, "Unknown Gaming Hub endpoint", "not_found")
+            return
+        if not self.gateway_ok():
+            self.close_connection = True
+            self.error_response(403, "Uploads come through the Bothy Settings gateway.", "gateway_required")
+            return
+        # check=1&size=<bytes> without a body: only say whether this file would be taken (the page asks first).
+        checking = query.get("check") == ["1"]
+        try:
+            length = int((query.get("size") or ["-1"])[0] if checking else self.headers.get("Content-Length", "-1"))
+        except ValueError:
+            length = -1
+        try:
+            if length < 1:
+                raise GamingError("The file is empty.")
+            if length > int(self.config.raw.get("max_import_bytes") or 50 * 1024**3):
+                raise GamingError("This file is larger than Bothy accepts for games.")
+            if length + UPLOAD_SPARE > shutil.disk_usage(self.config.data_root).free:
+                raise GamingError("There isn't enough free space on the Bothy for this file.")
+            system = (query.get("system") or [""])[0]
+            target = upload_target(self.config, system, (query.get("name") or [""])[0])
+        except GamingError as exc:
+            # Refused before reading the file: answer first, then take in a little more of it, so the answer
+            # reaches the gateway before the connection closes.
+            self.close_connection = True
+            self.error_response(400, str(exc), "invalid_request")
+            if checking:
+                return
+            try:
+                self.connection.settimeout(3)
+                left = min(max(length, 0), 8 * 1024 * 1024)
+                while left > 0:
+                    chunk = self.rfile.read(min(65536, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+            except OSError:
+                pass
+            return
+        if checking:
+            self.json_response(200, {"ok": True, "check": True, "name": target.name})
+            return
+        try:
+            size = receive_upload(self.rfile, target, length)
+        except GamingError as exc:
+            self.close_connection = True
+            self.error_response(400, str(exc), "invalid_request")
+            return
+        except OSError as exc:
+            self.close_connection = True
+            self.error_response(500, f"The file couldn't be saved: {exc.strerror or exc}", "write_failed")
+            return
+        conn = connect_db(self.config)
+        add_activity(conn, "upload", f"Uploaded {target.name} ({system.upper()}).", {"bytes": size, "system": system})
+        conn.close()
+        if system != "bios":
+            scan_soon(self.config)
+        self.json_response(201, {"ok": True, "name": target.name, "system": system, "size": size})
 
     def do_GET(self) -> None:  # noqa: N802
         try:

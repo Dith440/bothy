@@ -1,11 +1,11 @@
-"""GPIO buttons: push buttons wired to the Raspberry Pi's pins, for moving around the pages without a pointer.
+"""GPIO buttons: push buttons wired to the board's GPIO pins, for moving around the pages without a pointer.
 
 BOTHY_BUTTONS in /etc/bothy/bothy.conf names each button and its GPIO number (BCM numbering, as on
 pinout.xyz), separated by spaces:
 
     BOTHY_BUTTONS=up:17 down:27 left:22 right:23 select:24 back:25
 
-Each button connects its pin to ground; the Pi's own pull-up keeps the pin high otherwise. The Pi's
+Each button connects its pin to ground; the board's own pull-up keeps the pin high otherwise. Its
 gpio-key overlay turns a press into a key, so nothing has to run for the buttons to work:
 
     up down left right   the arrow keys     select   Enter     back   Escape
@@ -213,7 +213,7 @@ def apply(root="/", conf=None):
             os.replace(tmp, boot)
             report["changed"] = report["reboot"] = True
     elif buttons:
-        raise ButtonsError(f"No {BOOT_CONFIG}: GPIO buttons need a Raspberry Pi.")
+        raise ButtonsError(f"No {BOOT_CONFIG}: GPIO buttons need a board with GPIO pins and that boot configuration.")
     write_page_data(buttons, os.path.join(root, PAGE_DATA.lstrip("/")))
     return report
 

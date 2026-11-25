@@ -24,9 +24,9 @@ TimeoutStartSec=30
 TimeoutStopSec=15
 UMask=0022
 
-# Conservative hardening compatible with Raspberry Pi OS Bookworm/Bullseye.
+# Conservative hardening compatible with older Debian releases (Bookworm/Bullseye).
 # The v1 unit used additional seccomp restrictions that can prevent startup on
-# some Pi/kernel combinations. The service still runs unprivileged and can
+# some board/kernel combinations. The service still runs unprivileged and can
 # write only to the persistent media directory.
 NoNewPrivileges=true
 PrivateTmp=true

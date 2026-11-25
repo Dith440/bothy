@@ -19,7 +19,7 @@ import bothy_content as content
 
 ZOOMS = (9, 12, 13, 15)
 # Download extents are rectangles, rounded out from Natural Earth 1:50m country outlines
-# (v5.1.2), with selected mainland and small-state extents. Cap wide extracts on the Pi.
+# (v5.1.2), with selected mainland and small-state extents. Cap wide extracts on small devices.
 COUNTRIES = {
     "albania": ("AL", (19.2, 39.6, 21.1, 42.7), 15),
     "andorra": ("AD", (1.4, 42.4, 1.9, 42.7), 15),

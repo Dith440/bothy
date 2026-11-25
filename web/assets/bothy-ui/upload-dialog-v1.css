@@ -1,0 +1,71 @@
+/* BOTHY_UPLOAD_DIALOG_V1: the upload popup of the Media and Games pages (upload-dialog-v1.js).
+   The close button and the corner radius come from popup-frame-v1.css, like every popup. */
+
+/* The box itself never scrolls (the file list inside it does): the design layer gives every dialog overflow:auto,
+   which put a scrollbar gutter on the right. */
+:is(html#case-root#case-root#case-root, html) body dialog.bud-dialog:not(#bud-a):not(#bud-b):not(#bud-c) {
+  box-sizing: border-box !important;
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: none !important;
+  max-height: calc(100dvh - 48px) !important;
+  margin: auto !important;
+  inset: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--cab-edge, rgba(127, 127, 127, .3)) !important;
+  border-radius: var(--cab-r-card, 12px) !important;
+  background: var(--cab-surface, #1e2220) !important;
+  color: var(--cab-ink, #e8e7e2);
+  box-shadow: 0 28px 70px -18px rgb(0 0 0 / .65) !important;
+  overflow: hidden !important;
+}
+:is(html#case-root#case-root#case-root, html) body dialog.bud-dialog:not(#bud-a)::backdrop { background: var(--cab-scrim, rgb(0 0 0 / .6)); }
+
+.bud-dialog .bud-card { display: flex; flex-direction: column; max-height: calc(100dvh - 50px); width: 100%; }
+.bud-dialog .bud-head { padding: 20px 72px 16px 20px; border-bottom: 1px solid var(--cab-edge, rgba(127, 127, 127, .25)); }
+.bud-dialog .bud-head h2 { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.bud-dialog .bud-head p { margin: 4px 0 0; color: var(--cab-muted, #a7b5b6); font-size: .92rem; line-height: 1.45; }
+.bud-dialog .bud-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 20px; display: grid; gap: 12px; }
+
+.bud-dialog .bud-drop {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 18px;
+  border: 1.5px dashed var(--cab-edge, rgba(127, 127, 127, .35)); border-radius: var(--cab-r-control, 10px);
+  background: var(--cab-sunken, rgba(0, 0, 0, .15));
+}
+.bud-dialog .bud-drop.is-over { border-color: var(--cab-accent-text, #7899dc); background: var(--cab-accent-soft, rgba(120, 153, 220, .12)); }
+.bud-dialog .bud-drop[hidden] { display: none; }
+.bud-dialog .bud-drop p { margin: 0; flex: 1 1 220px; color: var(--cab-muted, #a7b5b6); font-size: .88rem; line-height: 1.4; }
+
+.bud-dialog .bud-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bud-dialog .bud-list:empty { display: none; }
+.bud-dialog .bud-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 190px) auto; align-items: center; gap: 6px 10px;
+  padding: 10px 10px 10px 14px; border: 1px solid var(--cab-edge, rgba(127, 127, 127, .25)); border-radius: var(--cab-r-control, 10px);
+}
+.bud-dialog .bud-file { min-width: 0; display: grid; gap: 2px; }
+.bud-dialog .bud-file strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.bud-dialog .bud-file span { color: var(--cab-muted, #a7b5b6); font-size: .8rem; }
+.bud-dialog .bud-row select { min-width: 0; width: 100%; min-height: 40px; }
+/* While uploading and after, the remove button keeps its place, so every row's menu stays lined up. */
+.bud-dialog .bud-remove[hidden] { display: inline-flex !important; visibility: hidden !important; }
+.bud-dialog .bud-progress { grid-column: 1 / 3; height: 4px; border-radius: 999px; background: var(--cab-sunken, rgba(127, 127, 127, .2)); overflow: hidden; }
+.bud-dialog .bud-bar { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--cab-accent-text, #7899dc); transition: width .2s ease; }
+.bud-dialog .bud-status { grid-column: 3; justify-self: end; color: var(--cab-muted, #a7b5b6); font-size: .8rem; white-space: nowrap; }
+.bud-dialog .bud-row[data-state="ok"] .bud-status { color: var(--cab-ok, #6fbf8a); }
+.bud-dialog .bud-row[data-state="error"] { border-color: color-mix(in srgb, var(--cab-danger, #e06c5f) 55%, transparent); }
+.bud-dialog .bud-row[data-state="error"] .bud-status { grid-column: 1 / -1; justify-self: start; white-space: normal; color: var(--cab-danger, #e06c5f); }
+.bud-dialog .bud-row[data-state="error"] .bud-bar { background: var(--cab-danger, #e06c5f); }
+.bud-dialog .bud-note { margin: 0; color: var(--cab-muted, #a7b5b6); font-size: .88rem; min-height: 1.2em; }
+
+.bud-dialog .bud-foot {
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px;
+  padding: 12px 20px 16px; border-top: 1px solid var(--cab-edge, rgba(127, 127, 127, .25));
+}
+
+@media (max-width: 560px) {
+  .bud-dialog .bud-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bud-dialog .bud-row select { grid-column: 1 / 2; grid-row: 2; }
+  .bud-dialog .bud-remove { grid-row: 1; grid-column: 2; }
+  .bud-dialog .bud-progress { grid-column: 1 / -1; }
+  .bud-dialog .bud-status { grid-column: 1 / -1; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .bud-dialog .bud-bar { transition: none; } }

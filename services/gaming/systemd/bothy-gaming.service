@@ -8,6 +8,8 @@ Wants=bothy-gaming-helper.socket
 Type=simple
 User=@BOTHY_USER@
 Group=@BOTHY_USER@
+# The token uploads from the Games page arrive with (through the Settings gateway).
+EnvironmentFile=-/etc/bothy-api-gateway/gaming.env
 SupplementaryGroups=bothy-gaming
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/usr/local/libexec/bothy-gaming-server

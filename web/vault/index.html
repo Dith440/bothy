@@ -21,7 +21,9 @@
   <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=33e53c6745">
   <link rel="stylesheet" href="/vault/assets/vault-recovery-v2.css?v=85f95c9bae">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=7f36b64412" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=bed55d8dca" data-cd-ui-components="v2" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
+  <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
@@ -36,11 +38,11 @@
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
   <link rel="stylesheet" href="/assets/bothy-core/apps-active-v14.css?v=740f835c34" data-cd-apps-active="v14">
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
+<script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=d8343319f7" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
@@ -91,7 +93,7 @@
 </button>
 <!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
-<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+<div class="cf-status" title="CPU temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_START -->
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
@@ -109,7 +111,7 @@
       </span>
       <p class="vault-kicker" data-i18n="localOnly">Local-only vault</p>
       <h1 data-i18n="unavailableTitle">Vault API unavailable</h1>
-      <p data-i18n="unavailableText">Open this page on the Raspberry Pi kiosk. The encrypted vault deliberately does not accept remote network connections.</p>
+      <p data-i18n="unavailableText">Open this page on the Bothy’s own screen. The encrypted vault deliberately does not accept remote network connections.</p>
       <div class="vault-inline-actions">
         <button class="vault-btn vault-primary" id="retryApi" type="button" data-i18n="retry">Retry</button>
         <a class="vault-btn" href="/settings/" data-i18n="openSettings">Open settings</a>
@@ -125,7 +127,7 @@
           <span class="vault-pill" data-i18n="localBadge">LOCAL ONLY</span>
         </div>
         <h1>Vault.</h1>
-        <p class="vault-lead" data-i18n="heroText">Store passwords, private notes, and sensitive documents encrypted on this Raspberry Pi.</p>
+        <p class="vault-lead" data-i18n="heroText">Store passwords, private notes, and sensitive documents encrypted on this Bothy.</p>
         <div class="vault-security-strip" aria-label="Security features">
           <span><i></i><b>AES-256-GCM</b></span>
           <span><i></i><b>Argon2id</b></span>
@@ -141,7 +143,7 @@
           <span class="vault-state-badge" id="gateStateBadge"><i></i><span data-i18n="locked">Locked</span></span>
         </div>
         <dl class="vault-spec-list">
-          <div><dt data-i18n="access">Access</dt><dd data-i18n="thisPiOnly">This Pi only</dd></div>
+          <div><dt data-i18n="access">Access</dt><dd data-i18n="thisPiOnly">This Bothy only</dd></div>
           <div><dt data-i18n="storage">Storage</dt><dd data-i18n="encryptedAtRest">Encrypted at rest</dd></div>
           <div><dt data-i18n="network">Network</dt><dd data-i18n="noCloud">No cloud</dd></div>
           <div><dt data-i18n="recovery">Recovery</dt><dd data-i18n="masterRequired">Master passphrase required</dd></div>
@@ -321,7 +323,7 @@
 
         <section class="vault-section" data-vault-section="documents">
           <div class="vault-section-actions">
-            <div><p class="vault-muted" data-i18n="documentSectionText">Encrypted identity images and PDF documents. Files never leave this Pi.</p></div>
+            <div><p class="vault-muted" data-i18n="documentSectionText">Encrypted identity images and PDF documents. Files never leave this Bothy.</p></div>
             <label class="vault-btn vault-primary vault-upload-button"><span class="vault-upload-icon"></span><span data-i18n="addDocument">Add document</span><input id="documentInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>
           </div>
           <label class="vault-dropzone" id="documentDropzone">
@@ -400,7 +402,7 @@
               <h3 data-i18n="limitsOfProtection">Limits of protection</h3>
               <ul class="vault-mini-checklist warning">
                 <li data-i18n="screenRisk">Anyone with access to an unlocked screen can read the open vault.</li>
-                <li data-i18n="malwareRisk">A compromised Raspberry Pi or browser can access data while unlocked.</li>
+                <li data-i18n="malwareRisk">A compromised device or browser can access data while unlocked.</li>
                 <li data-i18n="backupRisk">Losing both the passphrase and every backup means permanent data loss.</li>
               </ul>
             </section>
@@ -450,7 +452,7 @@
     <header class="vault-modal-header"><div><p class="vault-kicker" data-recovery-i18n="recoveryKicker">Recovery</p><h2 id="recoveryModalTitle" data-recovery-i18n="recoveryModalTitle">Encrypted backup recovery</h2></div><button class="vault-modal-close" id="closeRecovery" type="button" aria-label="Close" data-polish-ui-aria-label-en="Close" data-polish-ui-aria-label-de="Schließen" data-polish-ui-aria-label-source="Close">×</button></header>
     <div class="vault-modal-scroll vault-recovery-scroll">
       <section class="vault-recovery-step">
-        <div class="vault-recovery-step-head"><span>1</span><div><strong data-recovery-i18n="selectBackup">Select encrypted backup</strong><small data-recovery-i18n="selectBackupHelp">ZIP backups up to 512 MB are staged privately on this Pi.</small></div></div>
+        <div class="vault-recovery-step-head"><span>1</span><div><strong data-recovery-i18n="selectBackup">Select encrypted backup</strong><small data-recovery-i18n="selectBackupHelp">ZIP backups up to 512 MB are staged privately on this Bothy.</small></div></div>
         <label class="vault-recovery-file"><input id="recoveryFile" type="file" accept=".zip,application/zip"><span id="recoveryFileName" data-recovery-i18n="noFile">No backup selected</span><b data-recovery-i18n="chooseFile">Choose file</b></label>
         <label class="vault-field"><span data-recovery-i18n="backupPassphrase">Backup master passphrase</span><div class="vault-password-input"><input id="recoveryPassword" type="password" maxlength="1024" autocomplete="off"><button type="button" class="vault-icon-btn" id="toggleRecoveryPassword" aria-label="Show password"><span class="vault-eye-icon"></span></button></div></label>
         <button class="vault-btn vault-primary" id="inspectRecovery" type="button"><span class="vault-shield-small"></span><span data-recovery-i18n="inspectBackup">Inspect and run restore drill</span></button>
@@ -488,10 +490,10 @@
 </div>
 
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=15f8ba9403" defer></script>
-<script src="/vault/assets/vault-v1.js?v=0bbc1be1a4" defer></script>
-<script src="/vault/assets/vault-recovery-v2.js?v=7b58f24c71" defer></script>
-<script src="/assets/bothy-core/static-i18n-v1.js?v=ccffbd8e04" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=780420d8e6" defer></script>
+<script src="/vault/assets/vault-v1.js?v=1f2165cc0f" defer></script>
+<script src="/vault/assets/vault-recovery-v2.js?v=4e8c76d927" defer></script>
+<script src="/assets/bothy-core/static-i18n-v1.js?v=34aa1d2b47" defer></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>

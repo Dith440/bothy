@@ -1,6 +1,6 @@
 """Terminal branding shared by the installer and device menu.
 
-Plain ASCII only: a Windows console (PuTTY/plink, PowerShell) decodes the Pi's UTF-8 with an old code page,
+Plain ASCII only: a Windows console (PuTTY/plink, PowerShell) decodes the device's UTF-8 with an old code page,
 which turns box drawing and Braille spinners into mojibake and makes live lines wrap."""
 
 from itertools import zip_longest

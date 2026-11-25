@@ -173,7 +173,7 @@ def kiosk_processes(uid: int, profile: Path) -> list[tuple[int, list[str]]]:
             result.append((pid, args))
             seen.add(pid)
 
-    # On the Pi's Chromium/Wayland build, direct cmdline reads can be hidden
+    # On some Chromium/Wayland builds, direct cmdline reads can be hidden
     # while `pgrep -a` still exposes the user's process listing. Merge that
     # bounded, UID-filtered view and validate every command against the exact
     # dedicated profile before accepting it.

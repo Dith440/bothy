@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bothy browser terminal backend.
 
-Standard-library-only HTTP/WebSocket server. The physical Raspberry Pi browser
+Standard-library-only HTTP/WebSocket server. The browser on the Bothy's own screen
 can receive a local-only automatic session, while optional remote access still
 uses PAM. Each shell is spawned as the configured unprivileged Linux user.
 Privileged commands continue to use normal sudo policy inside the shell.
@@ -616,7 +616,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def handle_login(self) -> None:
         ip = self.client_ip()
         if not self.access_ok():
-            self.send_json({"ok": False, "error": "Terminal access is limited to this Raspberry Pi."}, 403)
+            self.send_json({"ok": False, "error": "Terminal access is limited to this Bothy's own screen."}, 403)
             return
         allowed, remaining = self.server.sessions.allow_attempt(ip)
         if not allowed:

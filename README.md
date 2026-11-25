@@ -2,7 +2,7 @@
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, first aid, guides, a mesh messenger, media and games all run on the device itself, in one calm, touch-friendly interface that opens full screen when the Pi starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+Bothy turns a small Linux computer into an offline field computer. Wikipedia, maps, first aid, guides, a mesh messenger, media and games all run on the device itself, in one calm, touch-friendly interface that opens full screen when the device starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
 ![The Bothy home screen](docs/screenshots/home.png)
 
@@ -23,9 +23,9 @@ Bothy turns a Raspberry Pi into an offline field computer. Wikipedia, maps, firs
 | **Notes** | Notes and checklists. |
 | **Vault** | Passwords and secrets, encrypted (Argon2 and AES), opened only on the device's own screen. |
 | **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |
-| **Media** | Your movies, series, music and photos. |
-| **Games** | Your own games, played with RetroArch emulators. |
-| **Web Browser**, **Terminal** | For when there is a network, and for the Pi itself. |
+| **Media** | Your movies, series, music and photos. **Upload** adds them from the page, also from a USB stick. |
+| **Games** | Your own games, played with RetroArch emulators. **Upload games** adds them from the page, also from a USB stick. |
+| **Web Browser**, **Terminal** | For when there is a network, and for the device itself. |
 | **Settings**, **System** | Themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
 
 Apps you don't need can be switched off. The interface comes in four themes, works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
@@ -45,7 +45,7 @@ tar -xzf bothy-0.1.1.tar.gz && cd bothy-0.1.1
 sudo ./install.sh
 ```
 
-The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), installs what it needs and sets up the kiosk; restart the Pi afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
 
@@ -95,7 +95,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 ## Backups
 
-Settings → Backup saves your settings, notes, app data and the Vault to a USB stick (or, as a quick copy, to the Pi's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content such as ZIM files, maps and media isn't included. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
+Settings → Backup saves your settings, notes, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content such as ZIM files, maps and media isn't included. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
 ## Hardware
 
@@ -154,7 +154,7 @@ install/        files.tsv: where each repo file is installed (path, mode, owner)
                 render.py: fills the settings into unit files, configs and the nginx site;
                 packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
 tools/bothy/    the bothy command, with bothy_content.py for downloads
-tools/sim/      a simulated Pi in Docker, to try the installer and web UI on a PC
+tools/sim/      a simulated device in Docker, to try the installer and web UI on a PC
 tools/checks/   hardware checks, and render-check and motion-check (headless browser checks)
 tools/deck/     installed helpers behind the System page: web manifest, page and header checks, the UI audit
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder),
@@ -163,7 +163,7 @@ tools/release/  repo checks: check-settings.py, check-install.py (test install i
                 and the release build, started by pushing a version tag
 ```
 
-To try it without a Pi, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
+To try it without the hardware, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
 
 ## Licence
 

@@ -109,7 +109,7 @@
       ],
       "/terminal/": [
         "Terminal",
-        "Command line on the Pi",
+        "Command line on this Bothy",
         "Device access"
       ],
       "/settings/": [
@@ -225,7 +225,7 @@
       ],
       "/terminal/": [
         "Terminal",
-        "Kommandozeile auf dem Pi",
+        "Kommandozeile auf diesem Bothy",
         "Gerätezugriff"
       ],
       "/settings/": [

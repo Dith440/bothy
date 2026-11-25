@@ -275,6 +275,8 @@ def _service_details_uncached() -> dict[str, dict[str, Any]]:
             "enabled": enabled,
             "intended": intended,
             "classification": classification,
+            # Ollama's unit comes with Bothy, its program later (installer question, or sudo bothy content ai).
+            "installed": key != "ollama" or os.path.exists("/usr/local/bin/ollama"),
         }
     return result
 

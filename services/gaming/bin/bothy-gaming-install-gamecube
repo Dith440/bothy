@@ -153,7 +153,7 @@ if [ -n "$VALIDATE_ONLY" ]; then
 fi
 
 [ "$(id -u)" -eq 0 ] || { echo "Run this command with sudo." >&2; exit 1; }
-[ "$(uname -m)" = "aarch64" ] || { echo "GameCube support requires the Pi's AArch64 operating system." >&2; exit 1; }
+[ "$(uname -m)" = "aarch64" ] || { echo "GameCube support needs a 64-bit ARM (AArch64) system." >&2; exit 1; }
 for cmd in apt-cache apt-get awk basename cut dpkg-query getent grep head id install mktemp rm runuser timeout usermod; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Required command missing: $cmd" >&2; exit 1; }
 done

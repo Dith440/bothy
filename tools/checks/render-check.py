@@ -375,7 +375,7 @@ class Checker:
             self.stop()
 
     def diff(self, prev):
-        """Pixel-compare against the previous run, inside Chromium (no PIL on the Pi)."""
+        """Pixel-compare against the previous run, inside Chromium (no PIL on the device)."""
         pairs = []
         for r in self.results:
             for s in r['shots']:

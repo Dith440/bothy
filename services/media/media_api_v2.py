@@ -3,7 +3,7 @@
 # BOTHY_RELEASE4B_MEDIA_RELIABILITY_V1
 """Bothy Media Vault API.
 
-Small, dependency-free media index and range-capable file server for a Raspberry Pi.
+Small, dependency-free media index and range-capable file server for a small offline computer.
 The service is intentionally read-only with respect to the configured media root.
 """
 from __future__ import annotations
@@ -109,6 +109,81 @@ def safe_int(value: Any, default: int = 0) -> int:
         return int(value)
     except (TypeError, ValueError):
         return default
+
+
+# BOTHY_MEDIA_UPLOAD_V1: files sent from the Media page (through the Settings gateway, which checks the session).
+# Each kind of upload goes into its own folder of the library, under the name it had, and the library is scanned.
+UPLOAD_FOLDERS = {"movie": "movies", "series": "series", "music": "music", "photo": "photos", "recording": "recordings"}
+UPLOAD_TYPES = {
+    "movie": VIDEO_EXTS | SUBTITLE_EXTS | IMAGE_EXTS,
+    "series": VIDEO_EXTS | SUBTITLE_EXTS | IMAGE_EXTS,
+    "recording": VIDEO_EXTS | AUDIO_EXTS | SUBTITLE_EXTS,
+    "music": AUDIO_EXTS | IMAGE_EXTS,
+    "photo": IMAGE_EXTS,
+}
+UPLOAD_MAX = 64 * 1024**3
+UPLOAD_SPARE = 512 * 1024**2  # always leave this much free space
+UPLOAD_NAME = re.compile(r"^[^/\\\x00-\x1f]{1,200}$")
+
+
+def upload_target(root: Path, category: str, name: str) -> Path:
+    """Where an upload goes: <library>/<folder>/<name>, with " (2)" and so on when that name is taken."""
+    if category not in UPLOAD_FOLDERS:
+        raise ValueError("Choose what kind of media this is.")
+    name = name.strip()
+    if not UPLOAD_NAME.match(name) or name.startswith(".") or name in {".", ".."}:
+        raise ValueError("This file name can't be used.")
+    suffix = Path(name).suffix.lower()
+    if suffix not in UPLOAD_TYPES[category]:
+        kinds = {"photo": "pictures", "music": "music files"}.get(category, "videos")
+        raise ValueError(f"{name} isn't one of the {kinds} Bothy can play here.")
+    folder = (root / UPLOAD_FOLDERS[category]).resolve()
+    if os.path.commonpath((str(root.resolve()), str(folder))) != str(root.resolve()):
+        raise ValueError("The media folder isn't inside the library.")
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / name
+    stem, n = Path(name).stem, 2
+    while target.exists() or target.with_name("." + target.name + ".partial").exists():
+        target = folder / f"{stem} ({n}){suffix}"
+        n += 1
+    return target
+
+
+def discard_body(handler: Any, length: int, limit: int = 8 * 1024 * 1024) -> None:
+    """After an early answer: read (and drop) up to `limit` bytes of the rest, then close the connection."""
+    handler.close_connection = True
+    try:
+        handler.connection.settimeout(3)
+        left = min(length, limit)
+        while left > 0:
+            chunk = handler.rfile.read(min(65536, left))
+            if not chunk:
+                break
+            left -= len(chunk)
+    except OSError:
+        pass
+
+
+def receive_upload(stream: Any, target: Path, length: int) -> int:
+    """Writes `length` bytes from the request into a hidden partial file, then puts it in place."""
+    partial = target.with_name("." + target.name + ".partial")
+    received = 0
+    try:
+        with partial.open("xb") as handle:
+            while received < length:
+                chunk = stream.read(min(1024 * 1024, length - received))
+                if not chunk:
+                    raise ValueError("The upload stopped before the whole file arrived.")
+                handle.write(chunk)
+                received += len(chunk)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(partial, target)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            partial.unlink()
+        raise
+    return received
 
 
 def safe_float(value: Any, default: float = 0.0) -> float:
@@ -1184,7 +1259,7 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
         return self.server.vault  # type: ignore[attr-defined]
 
     def log_message(self, fmt: str, *args: Any) -> None:
-        # Hundreds of image/range access lines in journald add measurable I/O on a Pi.
+        # Hundreds of image/range access lines in journald add measurable I/O on a small device.
         LOG.debug("%s - %s", self.address_string(), fmt % args)
 
     def gateway_ok(self) -> bool:
@@ -1332,6 +1407,54 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             LOG.exception("GET failed for %s", self.path)
             self.send_error_json(500, str(exc))
+
+    def do_PUT(self) -> None:  # noqa: N802
+        """BOTHY_MEDIA_UPLOAD_V1: PUT /api/upload?category=movie&name=Film.mp4 with the file as the body."""
+        if not self.gateway_ok():
+            self.send_error_json(403, "authenticated gateway required")
+            return
+        parsed = urllib.parse.urlsplit(self.path)
+        if (parsed.path.rstrip("/") or "/") != "/api/upload":
+            self.send_error_json(404, "not found")
+            return
+        query = urllib.parse.parse_qs(parsed.query)
+        # check=1&size=<bytes> without a body: only say whether this file would be taken (the page asks first).
+        checking = query.get("check") == ["1"]
+        length = safe_int((query.get("size") or ["-1"])[0], -1) if checking else safe_int(self.headers.get("Content-Length"), -1)
+        try:
+            if length < 1:
+                raise ValueError("The file is empty.")
+            if length > UPLOAD_MAX:
+                raise ValueError("Files up to 64 GB can be uploaded.")
+            root = self.vault.root
+            if length + UPLOAD_SPARE > shutil.disk_usage(root).free:
+                raise ValueError("There isn't enough free space on the Bothy for this file.")
+            target = upload_target(root, (query.get("category") or [""])[0], (query.get("name") or [""])[0])
+        except ValueError as exc:
+            # Refused before reading the file: answer first, then take in a little more of it, so the answer
+            # reaches the gateway before the connection closes.
+            self.send_error_json(400, str(exc))
+            if not checking:
+                discard_body(self, max(length, 0))
+            return
+        if checking:
+            self.send_json({"ok": True, "check": True, "name": target.name})
+            return
+        try:
+            size = receive_upload(self.rfile, target, length)
+        except ValueError as exc:
+            self.close_connection = True
+            self.send_error_json(400, str(exc))
+            return
+        except OSError as exc:
+            self.close_connection = True
+            LOG.warning("upload failed: %s", exc)
+            self.send_error_json(500, f"The file couldn't be saved: {exc.strerror or exc}")
+            return
+        started = self.vault.scan_async("upload")
+        relpath = str(target.relative_to(self.vault.root))
+        LOG.info("uploaded %s (%d bytes)", relpath, size)
+        self.send_json({"ok": True, "path": relpath, "name": target.name, "size": size, "scan_started": started}, 201)
 
     def do_POST(self) -> None:  # noqa: N802
         if not self.gateway_ok():

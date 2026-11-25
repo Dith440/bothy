@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bothy Media Vault API.
 
-Small, dependency-free media index and range-capable file server for a Raspberry Pi.
+Small, dependency-free media index and range-capable file server for a small offline computer.
 The service is intentionally read-only with respect to the configured media root.
 """
 from __future__ import annotations

@@ -12,7 +12,7 @@
 """Self-contained Bothy Ask AI page with remote-safe navigation.
 
 This version intentionally embeds all CSS and browser JS in the HTML response so
-it looks the same from the Pi browser, from another PC through nginx, and from
+it looks the same from the kiosk browser, from another PC through nginx, and from
 another PC through the direct :8091 service.
 """
 import argparse
@@ -4124,7 +4124,9 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=7f36b64412" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=bed55d8dca" defer data-cd-ui-components="v2"></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
+  <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4145,10 +4147,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=2c1bf734c6" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=3652e7de78" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=d8343319f7" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=d5493aef1c" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
@@ -4197,7 +4199,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 </button>
 <!-- BOTHY_UPS_V3_PRERENDER_END -->
 </span>
-<div class="cf-status" title="Raspberry Pi temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
+<div class="cf-status" title="CPU temperature"><span class="cf-dot"></span><span data-cf-temp="">--.-°C</span></div>
 </header>
 <main class="ask-layout">
   <section class="ask-hero">
@@ -4235,7 +4237,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   </section>
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty">Sources will appear here after a search.</div></div></section>
 </main>
-<script src="/assets/bothy-core/protected-api-v1.js?v=dc81fc8d55"></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=d0cf3ea71d"></script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */
@@ -4971,6 +4973,19 @@ JS = r'''// BOTHY_CLASSIC_ASK_APP_V1
       set('bothy-ai-ollama-state', ollama);
       set('bothy-ai-kiwix-state', active(services['bothy-kiwix']));
       set('bothy-ai-mode-state', status.power_mode || 'manual');
+      // Ollama comes with the installer's Ask AI question (or sudo bothy content ai). Until then, say so instead
+      // of offering a start that can't work.
+      const detail = (status.service_detail || {}).ollama;
+      const missing = Boolean(detail && detail.installed === false);
+      document.querySelectorAll('.ask-recovery-actions button').forEach(button => { button.disabled = missing; });
+      if (missing) {
+        set('bothy-ai-ollama-state', 'not installed');
+        const note = document.getElementById('askRecoveryFeedback');
+        if (note) {
+          note.dataset.state = 'info';
+          note.textContent = 'Ollama isn’t installed on this Bothy yet. Run the installer again and say yes to Ask AI, or run: sudo bothy content ai';
+        }
+      }
 
       // Use the device's service state for this view. Model availability only affects the form.
       if (!['active', 'inactive', 'failed'].includes(ollama)) return;

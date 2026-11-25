@@ -831,7 +831,7 @@ class Progress:
 
 
 DRIVE_GONE = ("The backup drive disconnected while saving, so this unfinished backup was deleted. "
-              "Check the drive's cable and the Pi's power supply (a weak supply makes USB drives drop out), then try again.")
+              "Check the drive's cable and the power supply (a weak supply makes USB drives drop out), then try again.")
 
 
 def device_id(path: Path) -> int | None:

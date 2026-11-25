@@ -376,7 +376,7 @@ html#case-root#case-root body .notes-empty { background:rgb(0 0 0 / .14)!importa
 html#case-root#case-root body .notes-empty-icon { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; border-radius:14px!important; }
 html#case-root#case-root body .notes-sidebar-foot { border-top-color:var(--rf-line)!important; color:var(--rf-faint)!important; }
 
-/* Vault: surfaces only. The unlocked vault renders solely on the Pi's own
+/* Vault: surfaces only. The unlocked vault renders solely on the Bothy's own
    screen, so these rules change colour, borders and shadows but no layout. */
 html#case-root#case-root body #vaultRoot :is(.vault-panel,.vault-card,.vault-offline-card,.vault-auth-card,.vault-principles-card) {
   background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-color:var(--rf-line)!important;

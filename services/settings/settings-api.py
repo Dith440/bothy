@@ -104,7 +104,8 @@ SERVICE_CATALOG: tuple[dict[str, Any], ...] = (
     {"key": "bothy-status-api", "unit": "bothy-status-api.service", "label": "Status API", "description": "Header temperature and system status", "manageable": True, "critical": False},
     {"key": "bothy-kiwix", "unit": "bothy-kiwix.service", "label": "Kiwix library", "description": "Offline ZIM library", "manageable": True, "critical": False},
     {"key": "bothy-kiwix-delayed-start", "unit": "bothy-kiwix-delayed-start.timer", "label": "Kiwix delayed start", "description": "Boot timer that starts Kiwix after the kiosk", "manageable": False, "critical": False},
-    {"key": "ollama", "unit": "ollama.service", "label": "Ollama AI", "description": "Local language-model runtime", "manageable": True, "critical": False},
+    {"key": "ollama", "unit": "ollama.service", "label": "Ollama AI", "description": "Local language-model runtime", "manageable": True, "critical": False,
+     "needs": "/usr/local/bin/ollama", "hint": "Not installed. Add it with the installer's Ask AI option, or: sudo bothy content ai"},
     {"key": "bothy-ask", "unit": "bothy-ask.service", "label": "Ask AI web", "description": "Offline retrieval and answer interface", "manageable": True, "critical": False},
     {"key": "bothy-meshtastic-demo", "unit": "bothy-meshtastic-demo.service", "label": "Mesh bridge", "description": "Meshtastic messaging bridge", "manageable": True, "critical": False},
     {"key": "bothy-mesh-settings", "unit": "bothy-mesh-settings.service", "label": "Mesh settings", "description": "Meshtastic radio configuration API", "manageable": True, "critical": False},
@@ -169,6 +170,9 @@ def service_status(item: dict[str, Any]) -> dict[str, Any]:
     rc_enabled, enabled, enabled_error = run(["systemctl", "is-enabled", unit], timeout=5)
     rc_load, load, _ = run(["systemctl", "show", "-p", "LoadState", "--value", unit], timeout=5)
     present = rc_load == 0 and load not in {"", "not-found"}
+    # A unit whose program comes later (Ollama) counts as not installed until the program is there.
+    if present and item.get("needs") and not os.path.exists(str(item["needs"])):
+        present = False
     return {
         **item,
         "present": present,

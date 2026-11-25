@@ -5,7 +5,7 @@ set -eu
 user_config="${XDG_CONFIG_HOME:-$HOME/.config}/labwc"
 config="$XDG_RUNTIME_DIR/bothy-kiosk-labwc"
 
-# Touch screens send real touch events (swipe to scroll, tap, pinch). Raspberry Pi OS writes
+# Touch screens send real touch events (swipe to scroll, tap, pinch). The desktop setup writes
 # mouseEmulation="yes" for the touch screens it finds, and labwc then turns every touch into a mouse click.
 # The IQS550 trackpad is the exception: its driver reports it as a small touch screen, so it needs
 # mouse emulation to move the pointer. It gets its own line, because labwc gives a device without one

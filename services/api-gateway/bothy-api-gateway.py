@@ -13,10 +13,12 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import http.client
 import json
 import math
 import os
 import re
+import select
 import socket
 import threading
 import time
@@ -27,7 +29,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 VERSION = "1.1.0-release4b"
 HOST = os.environ.get("BOTHY_GATEWAY_HOST", "127.0.0.1")
@@ -283,6 +285,20 @@ ROUTES: dict[str, Route] = {
 }
 
 
+# BOTHY_UPLOADS_V1: files sent from the Media and Games pages. The body streams through in pieces (films and disc
+# images are gigabytes); the service behind checks the name, the type, the size and the free space.
+# path -> (upstream, token name, allowed query parameters)
+UPLOADS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "/api/media/upload": ("http://127.0.0.1:8097/api/upload", "media", ("category", "name", "check", "size")),
+    "/api/gaming/upload": ("http://127.0.0.1:8104/api/upload", "gaming", ("system", "name", "check", "size")),
+}
+# check=1 (no body, size=<bytes>): the service only says whether it would take the file, so a file it would refuse
+# (its type, its name, no space) is never sent at all.
+UPLOAD_MAX = 64 * 1024**3
+UPLOAD_RATE = 240  # files a minute per browser: a folder of ROMs is many small files
+UPLOAD_CHUNK = 1024 * 1024
+
+
 class RateLimiter:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -512,7 +528,7 @@ class Handler(BaseHTTPRequestHandler):
             headers["Content-Type"] = "application/json"
         request = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            # Exporting a large pack can take minutes on a Pi.
+            # Exporting a large pack can take minutes on a small device.
             with urllib.request.urlopen(request, timeout=600) as response:
                 status, raw = int(response.status), response.read(EDITOR_MAX_RESPONSE + 1)
         except urllib.error.HTTPError as exc:
@@ -528,6 +544,95 @@ class Handler(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, ValueError):
             payload = {"ok": False, "error": raw.decode("utf-8", "replace")[:500]}
         self.end_json(payload if isinstance(payload, dict) else {"ok": False}, status)
+
+    def upload(self, path: str) -> None:
+        upstream, secret, allowed = UPLOADS[path]
+        if self.authenticate(csrf=True) is None:
+            return
+        ok, wait = LIMITER.allow(self.client_ip(), path, UPLOAD_RATE)
+        if not ok:
+            self.end_json({"ok": False, "error": f"rate limit exceeded; retry in {wait} seconds", "retry_after": wait}, 429, [("Retry-After", str(wait))])
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "-1"))
+        except ValueError:
+            length = -1
+        checking = parse_qs(urlsplit(self.path).query).get("check") == ["1"]
+        if checking and length < 0 and "Transfer-Encoding" not in self.headers:
+            length = 0  # a check has no body; some clients leave out Content-Length then
+        if length < 0 or (length == 0 and not checking) or (checking and length):
+            self.end_json({"ok": False, "error": "Content-Length is required"}, 411)
+            return
+        if length > UPLOAD_MAX:
+            self.end_json({"ok": False, "error": "the file is larger than 64 GB"}, 413)
+            return
+        try:
+            token = UPSTREAM_SECRETS.get(secret)
+        except KeyError:
+            self.end_json({"ok": False, "error": "Uploads aren't set up on this device yet. Run the Bothy installer again."}, 503)
+            return
+        query = parse_qs(urlsplit(self.path).query)
+        params = {key: query[key][0] for key in allowed if query.get(key)}
+        target = urlsplit(upstream)
+        connection = http.client.HTTPConnection(target.hostname, target.port, timeout=3600)
+        try:
+            connection.putrequest("PUT", target.path + "?" + urlencode(params))
+            connection.putheader("Content-Length", str(length))
+            connection.putheader("Content-Type", "application/octet-stream")
+            connection.putheader("X-Bothy-Gateway", token)
+            connection.endheaders()
+            remaining = length
+            while remaining:
+                chunk = self.rfile.read(min(UPLOAD_CHUNK, remaining))
+                if not chunk:
+                    # The browser stopped sending (cancelled, connection lost): the service drops the partial file.
+                    connection.close()
+                    self.end_json({"ok": False, "error": "the upload stopped before the whole file arrived"}, 400)
+                    return
+                try:
+                    connection.send(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+                remaining -= len(chunk)
+                # The service may refuse the file before reading all of it (a bad name or type, no space): it
+                # answers at once, and that answer is what the person should see. Stop sending and pass it on.
+                if remaining and select.select([connection.sock], [], [], 0)[0]:
+                    break
+            response = connection.getresponse()
+            status, raw = int(response.status), response.read(MAX_RESPONSE + 1)
+        except (OSError, http.client.HTTPException) as exc:
+            self.end_json({"ok": False, "error": f"upstream service unavailable: {exc}"}, 502)
+            return
+        finally:
+            connection.close()
+        if remaining:
+            # Refused early: take in a little more of what the browser is still sending, so nginx can deliver the
+            # answer instead of a broken connection. (The page asks with check=1 first, so this is rare.)
+            try:
+                self.connection.settimeout(5)
+                left = min(remaining, 64 * 1024 * 1024)
+                while left > 0:
+                    chunk = self.rfile.read(min(UPLOAD_CHUNK, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+            except OSError:
+                pass
+        try:
+            payload = json.loads(raw.decode("utf-8")) if raw and len(raw) <= MAX_RESPONSE else {"ok": 200 <= status < 300}
+        except (UnicodeDecodeError, ValueError):
+            payload = {"ok": 200 <= status < 300, "error": raw.decode("utf-8", "replace")[:500]}
+        self.end_json(payload if isinstance(payload, dict) else {"ok": 200 <= status < 300}, status)
+
+    def do_PUT(self) -> None:
+        if not self.proxy_ok():
+            self.end_json({"ok": False, "error": "dashboard proxy required"}, 403)
+            return
+        path = urlsplit(self.path).path.rstrip("/") or "/"
+        if path not in UPLOADS:
+            self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
+            return
+        self.upload(path)
 
     def do_OPTIONS(self) -> None:
         if not self.proxy_ok():
