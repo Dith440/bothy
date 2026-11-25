@@ -826,7 +826,7 @@ def create_guide(body):
         gid = free_guide_id(cat, title)
     titles = {"en": "", "de": ""}
     titles[lang] = title
-    kind = body.get("kind") or "howto"
+    kind = bothy_packs.entry_kind(body.get("kind") or "howto")
     if kind not in bothy_packs.KINDS:
         raise Problem("This Bothy doesn't know that kind of entry.")
     # A how-to carries no kind, like every guide before entries, so older Bothys still read it.
@@ -932,6 +932,8 @@ def _pair(value, where):
 
 def check_entry_parts(guide):
     """The kind and the modules beyond how-tos: their shape and how much they may hold. Texts get both languages."""
+    if "kind" in guide:
+        guide["kind"] = bothy_packs.entry_kind(guide["kind"])
     if "kind" in guide and guide["kind"] not in bothy_packs.KINDS:
         raise Problem("This Bothy doesn't know that kind of entry.")
     for key, limit in ENTRY_LIMITS.items():
@@ -990,12 +992,9 @@ ENTRY_START = {
     "explainer": {"fields": ["summary", "notes", "factSheets", "figures", "sourceRefs"]},
     "profile": {"fields": ["summary", "facts", "factSheets", "figures", "callouts"], "facts": ["season", "where"],
                 "callout": "caution"},
-    "comparison": {"fields": ["summary", "tables", "callouts"], "callout": "tip"},
     "reference": {"fields": ["summary", "tables", "factSheets"]},
-    "report": {"fields": ["summary", "facts", "notes", "figures"], "facts": ["when", "where"]},
 }
-FACT_WORDS = {"season": {"en": "Season", "de": "Saison"}, "where": {"en": "Where", "de": "Wo"},
-              "when": {"en": "When", "de": "Wann"}}
+FACT_WORDS = {"season": {"en": "Season", "de": "Saison"}, "where": {"en": "Where", "de": "Wo"}}
 
 
 def entry_start(kind, lang):

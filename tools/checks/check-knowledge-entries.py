@@ -78,6 +78,10 @@ def refused(change):
 
 
 check("an unknown kind is refused", refused({"kind": "poem"}))
+s3, t3 = bp.guide_to_files({**ENTRY, "kind": "comparison"}, lambda src: src)
+check("a retired kind is stored as the nearest kind there is", s3["kind"] == "reference")
+check("a retired kind is read as the nearest kind there is",
+      bp.files_to_guide({**structure, "kind": "report"}, texts, lambda m: m.get("src"))["kind"] == "explainer")
 check("an unknown callout type is refused", refused({"callouts": [{"type": "shout", "title": p("x"), "text": p("y")}]}))
 check("a table row with the wrong number of cells is refused",
       refused({"tables": [{"title": p("t"), "header": [p("a"), p("b")], "rows": [[p("1")]]}]}))
