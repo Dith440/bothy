@@ -75,7 +75,7 @@
       "/tools/": [
         "Tools",
         "Calculators, converters and timers",
-        "47 tools"
+        "50 tools"
       ],
       "/translate/": [
         "Translate",
@@ -191,7 +191,7 @@
       "/tools/": [
         "Werkzeuge",
         "Rechner, Umrechner und Timer",
-        "47 Werkzeuge"
+        "50 Werkzeuge"
       ],
       "/translate/": [
         "Übersetzen",

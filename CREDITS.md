@@ -6,6 +6,7 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 
 | Part | Where | Licence |
 |---|---|---|
+| @noble/ciphers 1.3.0 and @noble/hashes 1.8.0 (AES-GCM, scrypt, SHA-2, SHA-1, MD5), bundled | `web/tools/assets/vendor/bothy-crypto-v1.js` | MIT (Paul Miller; notices in the file, [encryption.md](docs/encryption.md)) |
 | MapLibre GL JS 5.24.0 | `web/maps/assets/vendor/maplibre-gl.js`, `.css` | BSD-3-Clause |
 | PMTiles JS | `web/maps/assets/vendor/pmtiles.js` | BSD-3-Clause |
 | Protomaps basemaps (style code) | `web/maps/assets/vendor/basemaps.js` | BSD-3-Clause |

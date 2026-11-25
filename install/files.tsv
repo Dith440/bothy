@@ -195,6 +195,7 @@ services/webbrowser/native/launcher_api.py	/usr/local/lib/bothy-native-webbrowse
 services/webbrowser/systemd/bothy-native-webbrowser.service	/etc/systemd/system/bothy-native-webbrowser.service	644	root:root	/etc/systemd/system/cyberdeck-native-webbrowser.service
 tools/bothy/bothy	/usr/local/bin/bothy	755	root:root	-
 tools/bothy/bothy_content.py	/usr/local/lib/bothy/bothy_content.py	644	root:root	-
+tools/bothy/bothy_crypt.py	/usr/local/lib/bothy/bothy_crypt.py	644	root:root	-
 tools/checks/motion-check.py	-	664	user:user	/home/user/rf-design/motion-check.py
 tools/checks/render-check.py	-	664	user:user	/home/user/rf-design/render-check.py
 tools/deck/bin/bothy-header-v3	/usr/local/bin/bothy-header-v3	755	root:root	/usr/local/bin/cyberdeck-header-v3
@@ -1471,3 +1472,6 @@ web/media/assets/media-upload-v1.js	/var/www/html/media/assets/media-upload-v1.j
 web/gaming/assets/gaming-upload-v1.js	/var/www/html/gaming/assets/gaming-upload-v1.js	644	root:root	-
 web/media/assets/media-player-v3.css	/var/www/html/media/assets/media-player-v3.css	644	root:root	-
 web/media/assets/media-player-v3.js	/var/www/html/media/assets/media-player-v3.js	644	root:root	-
+web/tools/assets/field-tools-security-v1.css	/var/www/html/tools/assets/field-tools-security-v1.css	644	root:root	-
+web/tools/assets/field-tools-security-v1.js	/var/www/html/tools/assets/field-tools-security-v1.js	644	root:root	-
+web/tools/assets/vendor/bothy-crypto-v1.js	/var/www/html/tools/assets/vendor/bothy-crypto-v1.js	644	root:root	-

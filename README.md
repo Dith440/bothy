@@ -19,7 +19,7 @@ Bothy turns a small Linux computer into an offline field computer. Wikipedia, ma
 | **Ask AI** | Questions answered from your Library by a small local model (Ollama). |
 | **Mesh** | Text messages over Meshtastic radios, without phone network or internet. |
 | **Translate** | Offline translation (Argos models). |
-| **Field tools** | 47 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more. |
+| **Field tools** | 50 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more, plus **Data & Security**: encrypt messages and files ([encryption.md](docs/encryption.md)), checksums, passwords, encode/decode. |
 | **Notes** | Notes and checklists. |
 | **Vault** | Passwords and secrets, encrypted (Argon2 and AES), opened only on the device's own screen. |
 | **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |

@@ -81,7 +81,7 @@ const TOOL_META={
   const nowIso=()=>new Date().toISOString();
   const stable=value=>JSON.stringify(value);
   const toolIds=()=>api?api.TOOLS.map(tool=>tool.id):Object.keys(TOOL_META);
-  const categoryIds=()=>api?api.CATEGORIES.map(category=>category.id):['favorites','all','navigation','measurement','medical','survival','communications','electrical','weather','utility','reference','logging'];
+  const categoryIds=()=>api?api.CATEGORIES.map(category=>category.id):['favorites','all','navigation','measurement','medical','survival','communications','electrical','weather','utility','security','logging'];
 
   function validIso(value){return typeof value==='string'&&value.length<=40&&Number.isFinite(Date.parse(value));}
   function safeIso(value,fallback=nowIso()){return validIso(value)?new Date(value).toISOString():fallback;}
@@ -350,13 +350,14 @@ const TOOL_META={
       if(id==='waypoints')return normalizeWaypoints([{name:'A',lat:47,lon:8,time:'2026-01-01T00:00:00Z'}]).length===1;
       if(id==='equipment')return normalizeEquipment([{name:'Radio',state:'ready',date:'2026-01-01',note:''}]).length===1;
       if(id==='backup')return normalizeHistory([{expression:'2+2',result:'4'}]).length===1;
+      if(EXTENSION_TESTS[id])return Boolean(EXTENSION_TESTS[id]());
       return true;
     }catch(_){return false;}
   }
   function runReferenceTests(){
     const tests=(api?.TOOLS||[]).map(tool=>({id:tool.id,label:language()==='de'?tool.de:tool.en,ok:referenceTest(tool.id)}));
     const passed=tests.filter(test=>test.ok).length,failed=tests.length-passed,output=$('ft4TestOutput');
-    if(output){output.dataset.hasRun='1';output.classList.toggle('has-failures',failed>0);output.innerHTML=`<strong>${passed}/${tests.length} ${txt('checks passed','Prüfungen bestanden')}</strong>${failed?`<ul>${tests.filter(test=>!test.ok).map(test=>`<li>${esc(test.label)}</li>`).join('')}</ul>`:`<span>${txt('All 47 tools have a source/method contract; core navigation, calculator, checksum and storage references also passed.','Alle 47 Werkzeuge besitzen einen Quellen-/Methodenvertrag; Kernprüfungen für Navigation, Rechner, Prüfsumme und Speicher sind ebenfalls bestanden.')}</span>`}`;}
+    if(output){output.dataset.hasRun='1';output.classList.toggle('has-failures',failed>0);output.innerHTML=`<strong>${passed}/${tests.length} ${txt('checks passed','Prüfungen bestanden')}</strong>${failed?`<ul>${tests.filter(test=>!test.ok).map(test=>`<li>${esc(test.label)}</li>`).join('')}</ul>`:`<span>${txt(`All ${tests.length} tools have a source/method contract; core navigation, calculator, checksum, encryption and storage references also passed.`,`Alle ${tests.length} Werkzeuge besitzen einen Quellen-/Methodenvertrag; Kernprüfungen für Navigation, Rechner, Prüfsumme, Verschlüsselung und Speicher sind ebenfalls bestanden.`)}</span>`}`;}
     return{passed,failed,tests};
   }
   function printableReferenceHtml(){
@@ -379,7 +380,7 @@ const TOOL_META={
     const due=backupDue(),dueButton=$('ft4BackupDue'),dataButton=$('ft4DataButton');
     if(dueButton){dueButton.hidden=!due;dueButton.textContent=txt('Backup due','Sicherung fällig');}
     if(dataButton)dataButton.textContent=txt('Data & reference','Daten & Referenz');
-    const labels={ft4DialogTitle:['Data & formula reference','Daten & Formelreferenz'],ft4DialogIntro:['Validated browser-local data, backups, and offline formula checks.','Validierte lokale Browserdaten, Sicherungen und Offline-Formelprüfungen.'],ft4BackupHeading:['Backup and restore','Sicherung und Wiederherstellung'],ft4BackupText:['Field Tools data exists only in this browser profile.','Field-Tools-Daten existieren nur in diesem Browserprofil.'],ft4TestHeading:['Formula self-test','Formel-Selbsttest'],ft4TestText:['Runs one offline reference or schema test for each of the 47 tools.','Führt für jedes der 47 Werkzeuge eine Offline-Referenz- oder Schemaprüfung aus.'],ft4DialogFoot:['No data is sent to a server.','Es werden keine Daten an einen Server gesendet.']};
+    const labels={ft4DialogTitle:['Data & formula reference','Daten & Formelreferenz'],ft4DialogIntro:['Validated browser-local data, backups, and offline formula checks.','Validierte lokale Browserdaten, Sicherungen und Offline-Formelprüfungen.'],ft4BackupHeading:['Backup and restore','Sicherung und Wiederherstellung'],ft4BackupText:['Field Tools data exists only in this browser profile.','Field-Tools-Daten existieren nur in diesem Browserprofil.'],ft4TestHeading:['Formula self-test','Formel-Selbsttest'],ft4TestText:['Runs one offline reference or schema test for each tool.','Führt für jedes Werkzeug eine Offline-Referenz- oder Schemaprüfung aus.'],ft4DialogFoot:['No data is sent to a server.','Es werden keine Daten an einen Server gesendet.']};
     for(const [id,pair] of Object.entries(labels)){const el=$(id);if(el)el.textContent=language()==='de'?pair[1]:pair[0];}
     const buttons={ft4Export:['Export validated backup','Validierte Sicherung exportieren'],ft4ImportChoose:['Import backup','Sicherung importieren'],ft4UndoImport:['Undo last import','Letzten Import rückgängig'],ft4RunTests:['Run 47 checks','47 Prüfungen starten'],ft4PrintReference:['Print formula reference','Formelreferenz drucken']};
     for(const [id,pair] of Object.entries(buttons)){const el=$(id);if(el)el.textContent=language()==='de'?pair[1]:pair[0];}
@@ -396,6 +397,9 @@ const TOOL_META={
     const content=$('ft3ToolContent');if(content)new MutationObserver(scheduleEnhance).observe(content,{childList:true,subtree:true});
     window.addEventListener('hashchange',scheduleEnhance);window.addEventListener('bothyLanguageChanged',()=>{updateUi();qsa('.ft4-method-card',$('ft3ToolContent')||document).forEach(node=>node.remove());scheduleEnhance();});
   }
+  // BOTHY_FIELD_TOOLS_EXTENSIONS_V1: tools added by other scripts bring their method cards and reference tests.
+  const EXTENSION_TESTS={};
+  (window.BothyFieldToolsExtensions||[]).forEach(extension=>{Object.assign(TOOL_META,extension.meta||{});Object.assign(EXTENSION_TESTS,extension.tests||{});});
   function init(attempt=0){
     api=window.__bothyFieldToolsV3;
     if(!api){if(attempt<80)return setTimeout(()=>init(attempt+1),25);console.error('Field Tools v3 API unavailable');return;}

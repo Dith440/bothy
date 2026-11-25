@@ -78,8 +78,8 @@ const CATEGORIES=[
   {id:'communications',icon:'radio',en:'Communications',de:'Kommunikation',kickerEn:'RADIO + MESSAGES',kickerDe:'FUNK + MELDUNGEN',descEn:'NATO spelling, Morse, Q-codes, radio math, messages, and UTC.',descDe:'NATO-Buchstabieren, Morse, Q-Codes, Funkberechnung, Meldungen und UTC.'},
   {id:'electrical',icon:'bolt',en:'Electrical',de:'Elektrik',kickerEn:'POWER + ENERGY',kickerDe:'LEISTUNG + ENERGIE',descEn:'Ohm’s law, resistor colors, batteries, solar, dividers, and voltage drop.',descDe:'Ohmsches Gesetz, Widerstandsfarbcode, Akkus, Solar, Spannungsteiler und Spannungsfall.'},
   {id:'weather',icon:'cloud',en:'Weather',de:'Wetter',kickerEn:'FIELD CONDITIONS',kickerDe:'FELDBEDINGUNGEN',descEn:'Wind chill, heat index, dew point, Beaufort, and moon phase.',descDe:'Windchill, Hitzeindex, Taupunkt, Beaufort und Mondphase.'},
-  {id:'utility',icon:'timer',en:'Utility',de:'Hilfsmittel',kickerEn:'TIME + SECURITY',kickerDe:'ZEIT + SICHERHEIT',descEn:'Timers, checksums, passphrases, random values, and screen light.',descDe:'Timer, Prüfsummen, Passphrasen, Zufall und Bildschirmlicht.'},
-  {id:'reference',icon:'code',en:'Reference',de:'Referenz',kickerEn:'QUICK LOOKUP',kickerDe:'SCHNELLREFERENZ',descEn:'Number bases and ASCII lookup.',descDe:'Zahlensysteme und ASCII-Nachschlagewerk.'},
+  {id:'utility',icon:'timer',en:'Utility',de:'Hilfsmittel',kickerEn:'TIME + LIGHT',kickerDe:'ZEIT + LICHT',descEn:'Timers, interval training, random values, and screen light.',descDe:'Timer, Intervalltraining, Zufallswerte und Bildschirmlicht.'},
+  {id:'security',icon:'shield',en:'Data & Security',de:'Daten & Sicherheit',kickerEn:'OFFLINE + PRIVATE',kickerDe:'OFFLINE + PRIVAT',descEn:'Encrypt messages and files, check downloads, make passwords, and convert data. Nothing leaves this device.',descDe:'Nachrichten und Dateien verschlüsseln, Downloads prüfen, Passwörter erzeugen und Daten umwandeln. Nichts verlässt dieses Gerät.'},
   {id:'logging',icon:'log',en:'Logging',de:'Protokolle',kickerEn:'LOCAL RECORDS',kickerDe:'LOKALE PROTOKOLLE',descEn:'Waypoints, equipment, and Field Tools data export.',descDe:'Wegpunkte, Ausrüstung und Field-Tools-Datenexport.'}
 ];
 
@@ -129,19 +129,22 @@ const TOOLS=[
   {id:'stopwatch',cat:'utility',icon:'timer',en:'Stopwatch',de:'Stoppuhr',descEn:'Stopwatch with lap times.',descDe:'Stoppuhr mit Rundenzeiten.',keywords:'time lap'},
   {id:'countdown',cat:'utility',icon:'timer',en:'Countdown',de:'Countdown',descEn:'Preset or custom countdown timer.',descDe:'Voreingestellter oder eigener Countdown.',keywords:'timer alarm'},
   {id:'interval',cat:'utility',icon:'timer',en:'Interval timer',de:'Intervalltimer',descEn:'Repeating work and rest periods.',descDe:'Wiederholte Arbeits- und Ruhephasen.',keywords:'training maintenance rounds'},
-  {id:'checksum',cat:'utility',icon:'hash',en:'SHA-256 checksum',de:'SHA-256-Prüfsumme',descEn:'Hash text or a local file without upload.',descDe:'Text oder lokale Datei ohne Upload hashen.',keywords:'hash verify file'},
-  {id:'passphrase',cat:'utility',icon:'key',en:'Passphrase & random',de:'Passphrase & Zufall',descEn:'Generate passphrases, UUIDs, dice, and coin flips.',descDe:'Passphrasen, UUIDs, Würfel und Münzwürfe erzeugen.',keywords:'password uuid dice coin'},
+  {id:'checksum',cat:'security',icon:'hash',en:'Checksum',de:'Prüfsumme',descEn:'SHA-256, SHA-512, SHA-1 or MD5 of text or a file, and does it match?',descDe:'SHA-256, SHA-512, SHA-1 oder MD5 von Text oder einer Datei, und stimmt sie?',keywords:'hash verify file sha256 sha512 md5 sha1 download iso'},
+  {id:'passphrase',cat:'security',icon:'key',en:'Passwords & passphrases',de:'Passwörter & Passphrasen',descEn:'Random passwords and passphrases with their strength, plus UUIDs, dice and coins.',descDe:'Zufällige Passwörter und Passphrasen mit ihrer Stärke, dazu UUIDs, Würfel und Münzen.',keywords:'password passphrase generator entropy uuid dice coin random'},
   {id:'flashlight',cat:'utility',icon:'flashlight',en:'Screen light',de:'Bildschirmlicht',descEn:'Full-screen white, red, or amber light.',descDe:'Vollbild-Licht in Weiß, Rot oder Bernstein.',keywords:'light torch red night'},
 
-  {id:'bases',cat:'reference',icon:'code',en:'Number bases',de:'Zahlensysteme',descEn:'Decimal, hexadecimal, binary, and octal.',descDe:'Dezimal, Hexadezimal, Binär und Oktal.',keywords:'binary hex octal decimal'},
-  {id:'ascii',cat:'reference',icon:'code',en:'ASCII table',de:'ASCII-Tabelle',descEn:'Search printable ASCII characters and codes.',descDe:'Druckbare ASCII-Zeichen und Codes durchsuchen.',keywords:'character code text'},
+  {id:'encrypt-text',cat:'security',icon:'lock',en:'Encrypt a message',de:'Nachricht verschlüsseln',descEn:'Lock text with a passphrase, to send over Mesh, radio or paper.',descDe:'Text mit einer Passphrase sperren, für Mesh, Funk oder Papier.',keywords:'encrypt decrypt cipher aes secret message passphrase'},
+  {id:'encrypt-file',cat:'security',icon:'file',en:'Encrypt a file',de:'Datei verschlüsseln',descEn:'Lock any file with a passphrase, and open it again.',descDe:'Jede Datei mit einer Passphrase sperren und wieder öffnen.',keywords:'encrypt decrypt file aes bothyenc secret'},
+  {id:'encode',cat:'security',icon:'code',en:'Encode & decode',de:'Kodieren & dekodieren',descEn:'Base64, URL, hex and HTML entities, both ways.',descDe:'Base64, URL, Hex und HTML-Entities, in beide Richtungen.',keywords:'base64 url hex html encode decode utf8'},
+  {id:'bases',cat:'security',icon:'code',en:'Number bases',de:'Zahlensysteme',descEn:'Decimal, hexadecimal, binary, and octal.',descDe:'Dezimal, Hexadezimal, Binär und Oktal.',keywords:'binary hex octal decimal'},
+  {id:'ascii',cat:'security',icon:'code',en:'ASCII table',de:'ASCII-Tabelle',descEn:'Search printable ASCII characters and codes.',descDe:'Druckbare ASCII-Zeichen und Codes durchsuchen.',keywords:'character code text'},
   {id:'resistor',cat:'electrical',icon:'resistor',en:'Resistor color code',de:'Widerstandsfarbcode',descEn:'Four-band resistance and tolerance lookup.',descDe:'Vierband-Widerstand und Toleranz nachschlagen.',keywords:'ohm color bands electronics elektrik widerstand farbcode'},
 
   {id:'waypoints',cat:'logging',icon:'pin',en:'Waypoint log',de:'Wegpunktprotokoll',descEn:'Store named coordinates locally and export CSV.',descDe:'Benannte Koordinaten lokal speichern und als CSV exportieren.',keywords:'gps log location'},
   {id:'equipment',cat:'logging',icon:'check',en:'Equipment log',de:'Ausrüstungsprotokoll',descEn:'Track equipment condition and service notes.',descDe:'Zustand und Wartungshinweise von Ausrüstung verfolgen.',keywords:'inventory maintenance checklist'},
   {id:'backup',cat:'logging',icon:'backup',en:'Field Tools backup',de:'Field-Tools-Backup',descEn:'Export or import all Field Tools local data.',descDe:'Alle lokalen Field-Tools-Daten exportieren oder importieren.',keywords:'json export import backup'},
 ];
-const TOOL_BY_ID=Object.fromEntries(TOOLS.map(tool=>[tool.id,tool]));
+let TOOL_BY_ID=Object.fromEntries(TOOLS.map(tool=>[tool.id,tool]));
 const CATEGORY_BY_ID=Object.fromEntries(CATEGORIES.map(cat=>[cat.id,cat]));
 
 /* ---------- navigation math ---------- */
@@ -681,8 +684,18 @@ function bindShell(){
   window.addEventListener('bothyLanguageChanged',event=>{forcedLang=String(event.detail?.lang||event.detail||'').toLowerCase().startsWith('de')?'de':'en';applyLanguage();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(!$('ft3Flashlight').hidden){$('ft3Flashlight').hidden=true;return;}if(currentTool)closeTool();}if(event.key==='/'&&!currentTool&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){event.preventDefault();$('ft3Search').focus();}});
 }
+// BOTHY_FIELD_TOOLS_EXTENSIONS_V1: window.BothyFieldToolsExtensions holds objects with setup(api) -> {renderers, binders};
+// they are loaded before this script and get the page's helpers. (Method cards and tests: field-tools-assurance-v4.)
+function applyExtensions(){
+  const api={txt,esc,icon,panel,field,selectField,actionButton,copyText,toast,$,getValue,storeGet,storeSet,randomInt,uuid,PASS_WORDS,language};
+  (window.BothyFieldToolsExtensions||[]).forEach(extension=>{
+    try{const parts=extension.setup(api)||{};Object.assign(RENDERERS,parts.renderers||{});Object.assign(BINDERS,parts.binders||{});}
+    catch(error){console.error('Field Tools extension failed',error);}
+  });
+  TOOL_BY_ID=Object.fromEntries(TOOLS.map(tool=>[tool.id,tool]));
+}
 function boot(){
-  loadFavorites();let saved=storeGet('category','favorites');if(!CATEGORY_BY_ID[saved])saved='favorites';currentCategory=saved;bindShell();const state=parseHash();if(state.tool)openTool(state.tool,false);else{if(state.category)currentCategory=state.category;renderBrowser();}applyLanguage();
+  applyExtensions();loadFavorites();let saved=storeGet('category','favorites');if(!CATEGORY_BY_ID[saved])saved='favorites';currentCategory=saved;bindShell();const state=parseHash();if(state.tool)openTool(state.tool,false);else{if(state.category)currentCategory=state.category;renderBrowser();}applyLanguage();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 window.__bothyFieldToolsV3={TOOLS,CATEGORIES,calculateExpression,latLonToUtm,utmToLatLon,maidenheadEncode,maidenheadDecode,haversine,sunEvent,sha256Bytes,normalizeNatoInput,spellNato};

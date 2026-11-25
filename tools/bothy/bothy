@@ -14,6 +14,8 @@
     bothy uninstall   removes Bothy; content and settings stay (needs sudo, asks first)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
                       (bothy content --help lists what it can do)
+    bothy crypt       encrypts and decrypts files and messages like Tools > Data & Security
+                      (bothy crypt encrypt FILE, decrypt FILE.bothyenc, encrypt-text, decrypt-text)
 """
 import json
 import os
@@ -593,6 +595,12 @@ def cmd_content(args):
     return bothy_content.run(parser.parse_args(["content", *args]))
 
 
+def cmd_crypt(args):
+    import bothy_crypt
+
+    return bothy_crypt.run(args)
+
+
 def menu_choice(title, labels, exit_label):
     color = bothy_cli.color_enabled()
     paint = lambda text, code: bothy_cli.style(text, code, color)  # noqa: E731
@@ -783,7 +791,8 @@ def cmd_menu(args):
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
-                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "uninstall": cmd_uninstall}
+                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "uninstall": cmd_uninstall,
+                "crypt": cmd_crypt}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2
