@@ -112,6 +112,22 @@ def compiled_medical():
     return json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
 
 
+def same_review(saved, original, key):
+    """The saved structure file is the original one, and its review record kept the state, name and note: only the
+    time of the save ("at") is new, and a file without a record comes back as a draft."""
+    saved, original = dict(saved), dict(original)
+    record = {k: v for k, v in (saved.pop(key, None) or {}).items() if k != "at"}
+    before = {k: v for k, v in (original.pop(key, None) or {"state": "draft"}).items() if k != "at"}
+    return saved == original and record == before
+
+
+def same_text(path_a, path_b):
+    """The same text file; a Windows line end (CRLF, from a checkout made on Windows) counts as the LF the editor
+    writes."""
+    read = lambda p: open(p, "rb").read().replace(b"\r\n", b"\n")
+    return read(path_a) == read(path_b)
+
+
 def cleanup():
     for name in os.listdir(PACKS):
         if name in (TEST_PACK, TEST_MED) or name.startswith(COPY_PREFIX):
@@ -706,17 +722,18 @@ def main():
                     if status != 200:
                         differ.append(f"{cat_id}/{gid}: read {res}")
                         continue
-                    status, res = call("/guide/save", {"pack": copy, "category": cat_id, "guide": res["guide"]}, direct=True)
+                    # as the edit mode saves it: the guide and its review record, as read
+                    status, res = call("/guide/save", {"pack": copy, "category": cat_id, "guide": res["guide"],
+                                                       "originalId": gid, "review": res["review"]}, direct=True)
                     if status != 200:
                         differ.append(f"{cat_id}/{gid}: save {res}")
                         continue
                     dst = os.path.join(PACKS, copy, cat_id, gid)
-                    saved = json.load(open(os.path.join(dst, "guide.json")))
-                    saved.pop("review", None)
-                    if saved != json.load(open(os.path.join(src, "guide.json"))):
+                    if not same_review(json.load(open(os.path.join(dst, "guide.json"))),
+                                       json.load(open(os.path.join(src, "guide.json"))), "review"):
                         differ.append(f"{cat_id}/{gid}: guide.json")
                     for lang in ("en", "de"):
-                        if open(os.path.join(dst, f"guide.{lang}.md"), "rb").read() != open(os.path.join(src, f"guide.{lang}.md"), "rb").read():
+                        if not same_text(os.path.join(dst, f"guide.{lang}.md"), os.path.join(src, f"guide.{lang}.md")):
                             differ.append(f"{cat_id}/{gid}: guide.{lang}.md")
                     if sorted(os.listdir(os.path.join(src, "images")) if os.path.isdir(os.path.join(src, "images")) else []) != \
                             sorted(os.listdir(os.path.join(dst, "images")) if os.path.isdir(os.path.join(dst, "images")) else []):
@@ -739,16 +756,16 @@ def main():
                 src, dst = os.path.join(PACKS, name, "protocols", pid), os.path.join(PACKS, copy, "protocols", pid)
                 status, res = call("/protocol", query=f"pack={copy}&id={pid}", direct=True)
                 if status == 200:
-                    status, res = call("/protocol/save", {"pack": copy, "protocol": res["protocol"]}, direct=True)
+                    status, res = call("/protocol/save", {"pack": copy, "protocol": res["protocol"], "review": res["review"]},
+                                       direct=True)
                 if status != 200:
                     differ.append(f"{pid}: {res}")
                     continue
-                saved = json.load(open(os.path.join(dst, "protocol.json")))
-                saved.pop("reviewState", None)
-                if saved != json.load(open(os.path.join(src, "protocol.json"))):
+                if not same_review(json.load(open(os.path.join(dst, "protocol.json"))),
+                                   json.load(open(os.path.join(src, "protocol.json"))), "reviewState"):
                     differ.append(f"{pid}: protocol.json")
                 for lang in ("en", "de"):
-                    if open(os.path.join(dst, f"protocol.{lang}.md"), "rb").read() != open(os.path.join(src, f"protocol.{lang}.md"), "rb").read():
+                    if not same_text(os.path.join(dst, f"protocol.{lang}.md"), os.path.join(src, f"protocol.{lang}.md")):
                         differ.append(f"{pid}: protocol.{lang}.md")
             if json.load(open(os.path.join(PACKS, copy, "pack.json"))) != meta:
                 differ.append("pack.json")

@@ -115,12 +115,13 @@ MULTILINE = ("body", "text")  # a step's text, an own section's text, the warnin
 
 def tidy(value, key="", lines=False):
     """Trimmed text; one line, except in the texts that may have several (each line trimmed, no empty ones);
-    code is kept as typed."""
+    code is kept as typed. The spaces inside a line stay as they are, as in one-line text: a table's empty cell is
+    "|  |", and a protocol or guide saved unchanged keeps its files byte for byte."""
     if isinstance(value, str):
         if key == "code":
             return value
         if lines:
-            return "\n".join(part for part in (re.sub(r"[ \t\f\v]+", " ", x).strip() for x in value.split("\n")) if part)
+            return "\n".join(part for part in (x.strip() for x in value.split("\n")) if part)
         return re.sub(r"\s*[\r\n]+\s*", " ", value).strip()
     if isinstance(value, list):
         return [tidy(v, key, lines) for v in value]
