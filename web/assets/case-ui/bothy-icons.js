@@ -99,7 +99,9 @@
   const SKIP_WITHIN = '#cf-header, .cf-header, .maplibregl-ctrl, .mapboxgl-ctrl';
   // Clickable cards: the card itself gets no icon, buttons inside it can.
   const SKIP_SELF = '.cf-card, .kh-category-card, .tr-phrase-card, .media-resume-card, .media-card, .bw-tile, .bw-seg, .bw-chip-open, .bw-text, ' +
-    '.med20-priority, .med20-cabcde-step, .med20-protocol-card, .ft3-tool-card, .kfv-book-card, .gaming-game-card';
+    '.med20-priority, .med20-cabcde-step, .med20-protocol-card, .ft3-tool-card, .kfv-book-card, .gaming-game-card, ' +
+    // The Knowledge editor's own controls: their + and ✕ are part of the text, as on the community site.
+    '.kem-add, .kem-module-add, .kem-field-remove, .kem-mod-tool, .kem-tool';
   const FILLED_GLYPHS = new Set(['★']);
 
   function labelOf(el) {

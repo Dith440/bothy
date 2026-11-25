@@ -136,8 +136,12 @@ const SELECTORS={
     if(state) el.dataset.cdState=state;
   }
 
+  // The Knowledge editor's controls (its bar, dialogs, + Add pills, module tools) and the Knowledge back button keep
+  // the look knowledge-edit-mode-v1.css gives them, the same as on the community site, which runs no button layer.
+  const OWN_STYLED='.kem-add,.kem-module-add,.kem-field-remove,.kem-mod-tool,.kem-tool,.kh-back-button';
+  function isOwnStyled(el){return Boolean(el.matches(OWN_STYLED)||el.closest('.kem-bar,.kem-dialog,[data-cd-ui-own]'));}
   function classifyButton(el){
-    if(isHeaderControl(el)||isMapNativeControl(el)||isStructuralControl(el))return;
+    if(isHeaderControl(el)||isMapNativeControl(el)||isStructuralControl(el)||isOwnStyled(el))return;
     el.dataset.cdUiButton='1';
     const classes=el.classList;
     const explicit=el.dataset.variant||el.dataset.cdVariant||'';
