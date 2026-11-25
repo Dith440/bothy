@@ -39,21 +39,24 @@
         tools: ['You need', 'What to have at hand'], warning: ['Warning', 'What to watch out for'],
         steps: ['Steps', 'Numbered steps'], note: ['Own section', 'A heading and a text'],
         checks: ['Check', 'How to tell it worked'], mistakes: ['Common mistakes', 'What often goes wrong'],
-        sources: ['Sources', 'Books, PDFs, websites'], custom: ['Own module', 'Your icon, colour and form']},
+        sources: ['Sources', 'Books, PDFs, websites'], custom: ['Own module', 'Your icon, colour and form'],
+        text: ['Text', 'Paragraphs, sub-headings, lists, links'], factsheet: ['Key facts', 'Label and value, like a fact sheet'],
+        table: ['Table', 'Rows and columns'], callout: ['Callout', 'Good to know, tip, caution, danger'],
+        links: ['See also', 'Other entries, pages, websites']},
       another: '+ another', onPage: 'On the page', customTitle: 'Your own module', moduleLook: 'Icon, colour and form',
       iconLabel: 'Icon', colorLabel: 'Colour', formLabel: 'Form', formText: 'Text', formList: 'Bullet list', formNumbered: 'Numbered list',
       formHint: 'In a list, each line is one item (Shift+Enter starts the next).', addIt: 'Add',
       colors: {teal: 'Teal', green: 'Green', blue: 'Blue', violet: 'Violet', amber: 'Yellow', red: 'Red', grey: 'Grey'},
       addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
       editButton: 'Edit', new: 'New', newWhat: 'What would you like to make?',
-      newGuide: 'A guide', newGuideHint: 'Step-by-step instructions, in a section of a shelf.',
+      newGuide: 'An entry', newGuideHint: 'A how-to, an explainer, a profile, a comparison, a reference card or a field report.',
       newSection: 'A section', newSectionHint: 'A new group of guides on a shelf, e.g. “Smoking fish”.',
       newPage: 'A page (tab)', newPageHint: 'A free page next to Sections, Guides, Lexicon …, e.g. “Season calendar”.',
       newShelf: 'A shelf', newShelfHint: 'A whole new topic, e.g. “Fishing”, with its own sections.',
       shelf: 'Shelf', section: 'Section', newSectionOption: '+ New section …', sectionName: 'Name of the new section',
       name: 'Name', description: 'Description (optional)', group: 'Group', icon: 'Symbol', next: 'Create',
-      startWriting: 'Write a new guide', startWritingHint: 'Choose a shelf and a section, give it a title, and start writing.',
-      addGuideHere: '+ Guide', addSection: '+ Add a section', addSectionHint: 'A new group of guides on this shelf.',
+      startWriting: 'Write a new entry', startWritingHint: 'Choose what kind of entry, where it goes, and give it a title.',
+      addGuideHere: '+ Entry', addSection: '+ Add a section', addSectionHint: 'A new group of entries on this shelf.',
       addPage: '+ Page', rename: 'Rename', describe: 'Describe', deleteSection: 'Delete this section?',
       deleteSectionText: 'Only sections you made, and only when no guide is left in them.',
       shelfIntro: 'About this shelf', shelfName: 'Name of the shelf', deleteShelf: 'Delete shelf',
@@ -62,12 +65,12 @@
       heading: 'Heading', text: 'Text', deletePage: 'Delete page', deletePageTitle: 'Delete this page?',
       deletePageText: 'It disappears from this shelf.', communityPage: 'This page comes from the community collection.',
       guideIn: 'New guide in “{section}”',
-      editGuides: 'Edit guides', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage guides', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
+      editGuides: 'Edit entries', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage guides', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
       writing: 'Guides are written in English.', done: 'Done', undo: 'Undo', share: 'Share',
       getGuides: 'Get guides', deleteGuide: 'Delete guide', copyToMine: 'Copy to My guides',
       community: 'This guide comes from the community collection, so it can’t be changed here.',
-      addGuide: 'Add a guide here', addGuideLead: 'A new guide in this section. You can change the title later.',
-      guideTitle: 'Title of the guide', create: 'Create', cancel: 'Cancel', save: 'Save', remove: 'Remove', close: 'Close',
+      addGuide: 'Add an entry here', addGuideLead: 'A how-to, an explainer, a profile, a comparison, a reference card or a field report, in this section.',
+      guideTitle: 'Title', create: 'Create', cancel: 'Cancel', save: 'Save', remove: 'Remove', close: 'Close',
       add: 'Add', addItem: 'Add an item', addStep: 'Add a step', addPicture: 'Add a picture', replace: 'Replace', labels: 'Labels',
       up: 'Move up', down: 'Move down', saving: 'Saving…', saved: 'Saved', failed: 'Not saved: {error}',
       title: 'Title', summary: 'Summary', outcome: 'Outcome', time: 'Time', level: 'Level',
@@ -145,6 +148,17 @@
       risk: 'Risk', risks: {normal: 'Normal', caution: 'Caution', 'high-consequence': 'High consequence', critical: 'Critical'},
       keywords: 'Search words', keywordsHint: 'Separated by commas, in the language you write in.', keywordsBoth: 'Search words (both languages)',
       guideReviewed: 'Reviewed', guideReviewedBy: 'A reviewed guide needs the name of the person who checked it.',
+      entryKind: 'What kind of entry?', kindHint: 'Only a starting point: any entry can hold any module.',
+      kinds: {howto: ['How-to', 'Doing something, step by step'], explainer: ['Explainer', 'How and why something works'],
+        profile: ['Profile', 'One thing: a plant, an animal, a knot, a device'], comparison: ['Comparison', 'Choosing between options'],
+        reference: ['Reference card', 'Numbers, codes and tables to look up'], report: ['Field report', 'What happened, what was learned']},
+      quickFact: '+ Quick fact', factLabel: 'Label', factValue: 'Value', addFactRow: 'Add a row', removeFact: 'Remove this quick fact',
+      addTableRow: 'Add a row', addColumn: 'Add a column', removeColumn: 'Remove this column', columnHeading: 'Column heading', cell: 'Cell',
+      calloutType: 'Kind of callout', calloutTypes: {info: 'Good to know', tip: 'Tip', caution: 'Caution', danger: 'Danger'},
+      addLink: 'Add a link', linkTo: 'Leads to', linkEntry: 'An entry in Knowledge', linkAddress: 'A page of this Bothy or a website',
+      linkAddressHint: 'For example /tools/#knots or https://…', linkText: 'Text (optional: the entry’s title otherwise)',
+      linkBad: 'Enter an address that starts with / or https://.', linkPick: 'Choose an entry.',
+      textHint: 'Shift+Enter: new line. ### a sub-heading, - a bullet, **bold**, *italic*, [text](https://…).',
     },
     de: {
       typeHere: 'Hier tippen', notSaved: 'Nicht gespeichert', figuresField: 'Bilder', stepsField: 'Schritte', sourcesField: 'Quellen',
@@ -166,21 +180,24 @@
         tools: ['Du brauchst', 'Was man bereithalten muss'], warning: ['Warnung', 'Worauf man achten muss'],
         steps: ['Schritte', 'Nummerierte Schritte'], note: ['Eigener Abschnitt', 'Überschrift und Text'],
         checks: ['Ergebnis prüfen', 'Woran man den Erfolg erkennt'], mistakes: ['Häufige Fehler', 'Was oft schiefgeht'],
-        sources: ['Quellen', 'Bücher, PDFs, Webseiten'], custom: ['Eigenes Modul', 'Dein Symbol, deine Farbe, deine Form']},
+        sources: ['Quellen', 'Bücher, PDFs, Webseiten'], custom: ['Eigenes Modul', 'Dein Symbol, deine Farbe, deine Form'],
+        text: ['Text', 'Absätze, Zwischenüberschriften, Listen, Links'], factsheet: ['Steckbrief', 'Bezeichnung und Wert'],
+        table: ['Tabelle', 'Zeilen und Spalten'], callout: ['Hinweis', 'Gut zu wissen, Tipp, Vorsicht, Gefahr'],
+        links: ['Siehe auch', 'Andere Einträge, Seiten, Websites']},
       another: '+ noch eins', onPage: 'Schon auf der Seite', customTitle: 'Eigenes Modul', moduleLook: 'Symbol, Farbe und Form',
       iconLabel: 'Symbol', colorLabel: 'Farbe', formLabel: 'Form', formText: 'Text', formList: 'Aufzählung', formNumbered: 'Nummerierte Liste',
       formHint: 'In einer Liste ist jede Zeile ein Punkt (Umschalt+Enter beginnt den nächsten).', addIt: 'Hinzufügen',
       colors: {teal: 'Türkis', green: 'Grün', blue: 'Blau', violet: 'Violett', amber: 'Gelb', red: 'Rot', grey: 'Grau'},
       addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
       editButton: 'Bearbeiten', new: 'Neu', newWhat: 'Was möchtest du anlegen?',
-      newGuide: 'Eine Anleitung', newGuideHint: 'Schritt für Schritt, in einem Abschnitt eines Regals.',
+      newGuide: 'Ein Eintrag', newGuideHint: 'Eine Anleitung, ein Hintergrund, ein Steckbrief, ein Vergleich, eine Nachschlagekarte oder ein Erfahrungsbericht.',
       newSection: 'Einen Abschnitt', newSectionHint: 'Eine neue Gruppe von Anleitungen in einem Regal, z. B. „Fisch räuchern“.',
       newPage: 'Eine Seite (Reiter)', newPageHint: 'Eine freie Seite neben Abschnitte, Anleitungen, Lexikon …, z. B. „Saison-Kalender“.',
       newShelf: 'Ein Regal', newShelfHint: 'Ein ganz neues Thema, z. B. „Fischen“, mit eigenen Abschnitten.',
       shelf: 'Regal', section: 'Abschnitt', newSectionOption: '+ Neuer Abschnitt …', sectionName: 'Name des neuen Abschnitts',
       name: 'Name', description: 'Beschreibung (optional)', group: 'Gruppe', icon: 'Symbol', next: 'Anlegen',
-      startWriting: 'Neue Anleitung schreiben', startWritingHint: 'Regal und Abschnitt wählen, Titel geben und losschreiben.',
-      addGuideHere: '+ Anleitung', addSection: '+ Abschnitt hinzufügen', addSectionHint: 'Eine neue Gruppe von Anleitungen in diesem Regal.',
+      startWriting: 'Neuen Eintrag schreiben', startWritingHint: 'Art des Eintrags, Ort und Titel wählen, dann losschreiben.',
+      addGuideHere: '+ Eintrag', addSection: '+ Abschnitt hinzufügen', addSectionHint: 'Eine neue Gruppe von Anleitungen in diesem Regal.',
       addPage: '+ Seite', rename: 'Umbenennen', describe: 'Beschreiben', deleteSection: 'Diesen Abschnitt löschen?',
       deleteSectionText: 'Nur selbst angelegte Abschnitte, und nur wenn keine Anleitung mehr darin ist.',
       shelfIntro: 'Über dieses Regal', shelfName: 'Name des Regals', deleteShelf: 'Regal löschen',
@@ -189,11 +206,11 @@
       heading: 'Überschrift', text: 'Text', deletePage: 'Seite löschen', deletePageTitle: 'Diese Seite löschen?',
       deletePageText: 'Sie verschwindet aus diesem Regal.', communityPage: 'Diese Seite stammt aus der Community-Sammlung.',
       guideIn: 'Neue Anleitung in „{section}“',
-      editGuides: 'Anleitungen bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Anleitungen verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
+      editGuides: 'Einträge bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Anleitungen verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
       writing: 'Anleitungen werden auf Englisch geschrieben.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
       getGuides: 'Anleitungen holen', deleteGuide: 'Anleitung löschen', copyToMine: 'In Meine Anleitungen kopieren',
       community: 'Diese Anleitung stammt aus der Community-Sammlung und lässt sich hier nicht ändern.',
-      addGuide: 'Hier eine Anleitung hinzufügen', addGuideLead: 'Eine neue Anleitung in diesem Abschnitt. Den Titel kannst du später ändern.',
+      addGuide: 'Hier einen Eintrag hinzufügen', addGuideLead: 'Eine Anleitung, ein Hintergrund, ein Steckbrief, ein Vergleich, eine Nachschlagekarte oder ein Erfahrungsbericht, in diesem Abschnitt.',
       guideTitle: 'Titel der Anleitung', create: 'Anlegen', cancel: 'Abbrechen', save: 'Speichern', remove: 'Entfernen', close: 'Schließen',
       add: 'Hinzufügen', addItem: 'Eintrag hinzufügen', addStep: 'Schritt hinzufügen', addPicture: 'Bild hinzufügen', replace: 'Ersetzen', labels: 'Beschriftungen',
       up: 'Nach oben', down: 'Nach unten', saving: 'Speichert …', saved: 'Gespeichert', failed: 'Nicht gespeichert: {error}',
@@ -272,6 +289,17 @@
       risk: 'Risiko', risks: {normal: 'Normal', caution: 'Vorsicht', 'high-consequence': 'Folgenschwer', critical: 'Kritisch'},
       keywords: 'Suchwörter', keywordsHint: 'Durch Kommas getrennt, in der Sprache, in der du schreibst.', keywordsBoth: 'Suchwörter (beide Sprachen)',
       guideReviewed: 'Geprüft', guideReviewedBy: 'Eine geprüfte Anleitung braucht den Namen der Person, die sie geprüft hat.',
+      entryKind: 'Was für ein Eintrag?', kindHint: 'Nur ein Anfang: jeder Eintrag kann jedes Modul enthalten.',
+      kinds: {howto: ['Anleitung', 'Etwas tun, Schritt für Schritt'], explainer: ['Hintergrund', 'Wie und warum etwas funktioniert'],
+        profile: ['Steckbrief', 'Eine Sache: Pflanze, Tier, Knoten, Gerät'], comparison: ['Vergleich', 'Zwischen Möglichkeiten wählen'],
+        reference: ['Nachschlagen', 'Zahlen, Codes und Tabellen'], report: ['Erfahrungsbericht', 'Was geschah, was man lernte']},
+      quickFact: '+ Kurzinfo', factLabel: 'Bezeichnung', factValue: 'Wert', addFactRow: 'Zeile hinzufügen', removeFact: 'Diese Kurzinfo entfernen',
+      addTableRow: 'Zeile hinzufügen', addColumn: 'Spalte hinzufügen', removeColumn: 'Diese Spalte entfernen', columnHeading: 'Spaltenüberschrift', cell: 'Zelle',
+      calloutType: 'Art des Hinweises', calloutTypes: {info: 'Gut zu wissen', tip: 'Tipp', caution: 'Vorsicht', danger: 'Gefahr'},
+      addLink: 'Link hinzufügen', linkTo: 'Führt zu', linkEntry: 'Einem Eintrag in Wissen', linkAddress: 'Einer Seite dieses Bothy oder einer Website',
+      linkAddressHint: 'Zum Beispiel /tools/#knots oder https://…', linkText: 'Text (optional: sonst der Titel des Eintrags)',
+      linkBad: 'Eine Adresse eingeben, die mit / oder https:// beginnt.', linkPick: 'Einen Eintrag wählen.',
+      textHint: 'Umschalt+Enter: neue Zeile. ### Zwischenüberschrift, - Aufzählung, **fett**, *kursiv*, [Text](https://…).',
     },
   };
 
@@ -667,7 +695,111 @@
       inline(box.querySelector('p'), notes[i].text, (v) => quickSave((x) => setLang(x.notes[i], 'text', v)), {name: t('noteText'), focusKey: `notes-${i}-text`, keepLines: true});
     });
     decorateSources();
+    decorateEntryParts();
     decorateModules();
+  }
+  // BOTHY_KNOWLEDGE_ENTRIES_V1: quick facts on the title card, and key facts, tables, callouts and see-also links.
+  const entryItem = (m) => (current.guide[INDEXED[m.module]] || [])[m.index];
+  const typeIn = (m, change) => quickSave((g) => change(g[INDEXED[m.module]][m.index]));
+  const reshape = (m, change, focus) => saveGuide((g) => change(g[INDEXED[m.module]][m.index]), focus);
+  const smallTool = (text, title, fn) => h('button', {type: 'button', class: 'kem-tool', title, 'aria-label': title,
+    onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); }}, text);
+  function decorateEntryParts() {
+    const g = current.guide;
+    content.querySelectorAll('.kh-guide-intro [data-field="facts"][data-fact]').forEach((pill) => {
+      const i = Number(pill.dataset.fact), fact = (g.facts || [])[i];
+      if (!fact) return;
+      inline(pill.querySelector('span'), fact.label, (v) => quickSave((x) => setLang(x.facts[i], 'label', v)), {name: t('factLabel'), focusKey: `facts-${i}-label`});
+      inline(pill.querySelector('strong'), fact.value, (v) => quickSave((x) => setLang(x.facts[i], 'value', v)), {name: t('factValue'), focusKey: `facts-${i}-value`});
+      pill.append(smallTool('✕', t('removeFact'), () => saveGuide((x) => { x.facts.splice(i, 1); if (!x.facts.length) delete x.facts; })));
+    });
+    content.querySelectorAll('.kh-guide-note[data-style="text"]').forEach((box) => box.append(h('small', {class: 'kem-note kem-text-hint', text: t('textHint')})));
+    for (const m of placed()) {
+      if (m.module === 'factsheet') decorateFactsheet(m);
+      if (m.module === 'table') decorateTable(m);
+      if (m.module === 'callout') decorateCallout(m);
+      if (m.module === 'links') decorateLinks(m);
+    }
+  }
+  function decorateFactsheet(m) {
+    const sheet = entryItem(m);
+    if (!sheet) return;
+    inline(m.el.querySelector('header h3'), sheet.title, (v) => typeIn(m, (x) => setLang(x, 'title', v)), {name: moduleText('factsheet', 0), focusKey: `factsheet-${m.index}-title`});
+    m.el.querySelectorAll('.kh-fact-row').forEach((row, j) => {
+      if (!sheet.rows[j]) return;
+      inline(row.querySelector('dt'), sheet.rows[j].label, (v) => typeIn(m, (x) => setLang(x.rows[j], 'label', v)), {name: t('factLabel'), focusKey: `factsheet-${m.index}-${j}-label`});
+      inline(row.querySelector('dd'), sheet.rows[j].value, (v) => typeIn(m, (x) => setLang(x.rows[j], 'value', v)), {name: t('factValue'), focusKey: `factsheet-${m.index}-${j}-value`});
+      row.append(itemTools(sheet.rows, j, (fn) => reshape(m, (x) => fn(x.rows))));
+    });
+    m.el.querySelector('.kh-fact-list')?.after(h('button', {type: 'button', class: 'kem-add', onclick: () =>
+      reshape(m, (x) => x.rows.push({label: pair(), value: pair()}), `factsheet-${m.index}-${sheet.rows.length}-label`)}, '+ ' + t('addFactRow')));
+  }
+  function decorateTable(m) {
+    const table = entryItem(m);
+    if (!table) return;
+    const cols = table.header.length;
+    inline(m.el.querySelector('header h3'), table.title, (v) => typeIn(m, (x) => setLang(x, 'title', v)), {name: moduleText('table', 0), focusKey: `table-${m.index}-title`});
+    m.el.querySelectorAll('thead th').forEach((th, c) => {
+      inline(th, table.header[c], (v) => typeIn(m, (x) => setLang(x.header, c, v)), {name: t('columnHeading'), focusKey: `table-${m.index}-h${c}`});
+      if (cols > 1) th.append(smallTool('✕', t('removeColumn'), () => reshape(m, (x) => { x.header.splice(c, 1); x.rows.forEach((row) => row.splice(c, 1)); })));
+    });
+    m.el.querySelector('thead tr')?.append(h('th', {class: 'kem-row-tools-head'}));
+    m.el.querySelectorAll('tbody tr').forEach((tr, r) => {
+      tr.querySelectorAll('td').forEach((td, c) => inline(td, table.rows[r][c], (v) => typeIn(m, (x) => setLang(x.rows[r], c, v)), {name: t('cell'), focusKey: `table-${m.index}-${r}-${c}`}));
+      tr.append(h('td', {class: 'kem-row-tools'}, itemTools(table.rows, r, (fn) => reshape(m, (x) => fn(x.rows)))));
+    });
+    m.el.querySelector('.kh-entry-table-wrap')?.after(h('div', {class: 'kem-table-adds'},
+      h('button', {type: 'button', class: 'kem-add', onclick: () =>
+        reshape(m, (x) => x.rows.push(x.header.map(() => pair())), `table-${m.index}-${table.rows.length}-0`)}, '+ ' + t('addTableRow')),
+      cols < 8 ? h('button', {type: 'button', class: 'kem-add', onclick: () =>
+        reshape(m, (x) => { x.header.push(pair()); x.rows.forEach((row) => row.push(pair())); }, `table-${m.index}-h${cols}`)}, '+ ' + t('addColumn')) : null));
+  }
+  function decorateCallout(m) {
+    const c = entryItem(m);
+    if (!c) return;
+    inline(m.el.querySelector('header h3'), c.title, (v) => typeIn(m, (x) => setLang(x, 'title', v)), {name: moduleText('callout', 0), focusKey: `callout-${m.index}-title`});
+    inline(m.el.querySelector('p.kh-note-text'), c.text, (v) => typeIn(m, (x) => setLang(x, 'text', v)), {name: t('noteText'), focusKey: `callout-${m.index}-text`, keepLines: true});
+    m.el.querySelector('.kh-callout').append(h('small', {class: 'kem-note kem-text-hint', text: t('textHint')}));
+  }
+  function calloutTypeDialog(index) {
+    let type = (current.guide.callouts || [])[index]?.type || 'tip';
+    const types = (T[lang()] || T.en).calloutTypes;
+    const choices = h('div', {class: 'kem-choice'}, ['info', 'tip', 'caution', 'danger'].map((v) =>
+      h('label', {}, h('input', {type: 'radio', name: 'kemCalloutType', checked: v === type, onchange: () => { type = v; }}), h('span', {text: types[v]}))));
+    dialog(h('h2', {text: t('calloutType')}), choices,
+      actions(button(t('cancel'), closeDialog), button(t('save'), () => { closeDialog(); saveGuide((g) => { g.callouts[index].type = type; }); }, true)));
+  }
+  function decorateLinks(m) {
+    const block = entryItem(m);
+    if (!block) return;
+    inline(m.el.querySelector('header h3'), block.title, (v) => typeIn(m, (x) => setLang(x, 'title', v)), {name: moduleText('links', 0), focusKey: `links-${m.index}-title`});
+    // In edit mode a link is a text to change, not a way off the page.
+    m.el.addEventListener('click', (e) => { if (e.target.closest('a.kh-link-item')) e.preventDefault(); }, true);
+    m.el.querySelectorAll('.kh-link-list > li').forEach((li, j) => {
+      if (!block.items[j]) return;
+      inline(li.querySelector('.kh-link-text'), block.items[j].label, (v) => typeIn(m, (x) => setLang(x.items[j], 'label', v)), {name: t('linkText'), focusKey: `links-${m.index}-${j}`});
+      li.append(itemTools(block.items, j, (fn) => reshape(m, (x) => fn(x.items))));
+    });
+    m.el.querySelector('.kh-link-list')?.after(h('button', {type: 'button', class: 'kem-add', onclick: () => linkDialog(m)}, '+ ' + t('addLink')));
+  }
+  function linkDialog(m) {
+    let mode = 'entry';
+    const shelves = Object.values(window.KNOWLEDGE_HUB_CONTENT?.categories || {});
+    const entry = h('select', {}, h('option', {value: ''}, '—'), shelves.filter((c) => (c.guides || []).length).map((c) =>
+      h('optgroup', {label: label(c.title) || c.id}, c.guides.map((g) => h('option', {value: `guide:${c.id}/${g.id}`}, label(g.title) || g.id)))));
+    const address = h('input', {type: 'text', placeholder: 'https://'});
+    const text = h('input', {type: 'text'});
+    const entryBox = field(t('linkEntry'), entry), addressBox = field(t('linkAddress'), address, t('linkAddressHint'));
+    addressBox.hidden = true;
+    const modes = h('div', {class: 'kem-choice'}, [['entry', t('linkEntry')], ['address', t('linkAddress')]].map(([v, words]) =>
+      h('label', {}, h('input', {type: 'radio', name: 'kemLinkMode', checked: v === mode, onchange: () => { mode = v; entryBox.hidden = v !== 'entry'; addressBox.hidden = v === 'entry'; }}), h('span', {text: words}))));
+    formDialog(t('addLink'), null, [h('div', {class: 'kem-field'}, h('span', {text: t('linkTo')}), modes), entryBox, addressBox, field(t('linkText'), text)], async () => {
+      const to = mode === 'entry' ? entry.value : address.value.trim();
+      if (mode === 'entry' && !to) throw new Error(t('linkPick'));
+      if (mode !== 'entry' && !/^(?:\/(?!\/)|https?:\/\/)\S+$/.test(to)) throw new Error(t('linkBad'));
+      closeDialog();
+      reshape(m, (x) => x.items.push({to, label: {...pair(), [WRITE]: text.value.trim()}}));
+    }, t('add'));
   }
   function decorateSteps(m, k) {
     const steps = partOf(m);
@@ -692,6 +824,16 @@
   // a module of one's own that looks like it (a guide has one of each built-in kind).
   const MODULES = [
     {module: 'figures', key: 'figures', icon: 'image', tone: 'blue', make: () => []},
+    // BOTHY_KNOWLEDGE_ENTRIES_V1: modules beyond how-tos. "text" is an own section in the Text form; the others are
+    // indexed like own sections (the n-th module of a kind shows the n-th item of its list).
+    {module: 'text', key: 'notes', icon: 'list', tone: 'teal', text: true},
+    {module: 'factsheet', key: 'factSheets', icon: 'list', tone: 'blue', indexed: true,
+      make: () => ({title: pair(), rows: [{label: pair(), value: pair()}]}), focus: (n) => `factsheet-${n}-0-label`},
+    {module: 'table', key: 'tables', icon: 'table', tone: 'teal', indexed: true,
+      make: () => ({title: pair(), header: [pair(), pair(), pair()], rows: [[pair(), pair(), pair()]]}), focus: (n) => `table-${n}-h0`},
+    {module: 'callout', key: 'callouts', icon: 'lightbulb', tone: 'green', indexed: true,
+      make: () => ({type: 'tip', title: pair(), text: pair()}), focus: (n) => `callout-${n}-text`},
+    {module: 'links', key: 'links', icon: 'guides', tone: 'violet', indexed: true, make: () => ({title: pair(), items: []})},
     {module: 'tools', key: 'tools', icon: 'backpack', tone: 'teal', make: () => [pair()], focus: 'tools-0', preset: {icon: 'backpack', color: 'teal', style: 'list'}},
     {module: 'warning', key: 'warning', icon: 'alert', tone: 'amber', make: () => ({title: pair(), text: pair()}), focus: 'warning-title', preset: {icon: 'alert', color: 'amber', style: 'text'}},
     {module: 'steps', key: 'steps', icon: 'steps', tone: 'teal', make: () => [{title: pair(), body: pair()}], focus: 'steps-0-title', preset: {icon: 'steps', color: 'teal', style: 'numbered'}},
@@ -708,7 +850,9 @@
   const svgIcon = (name, cls = 'kem-tile-icon') => { const box = h('span', {class: cls, 'aria-hidden': 'true'});
     box.innerHTML = `<svg class="kh-icon"><use href="#kh-icon-${name}"></use></svg>`; return box; };
   const noteFilled = (note) => filled({title: note?.title, text: note?.text});
-  const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true};
+  const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true,
+    factsheet: false, table: true, callout: false, links: true};
+  const INDEXED = {factsheet: 'factSheets', table: 'tables', callout: 'callouts', links: 'links'};
   const moduleText = (module, part) => ((T[lang()] || T.en).modules[module] || [module, ''])[part];
   const moduleGrid = () => content.querySelector('.kh-guide-modules');
   const SLICED = {figures: 'figures', tools: 'tools', steps: 'steps', checks: 'checks', mistakes: 'mistakes'};  // module: its list
@@ -716,6 +860,7 @@
     let title = null;
     try { title = el.dataset.title ? JSON.parse(el.dataset.title) : null; } catch (_) { /* none */ }
     return {module: el.dataset.module, wide: el.dataset.wide === '1', note: el.dataset.note === undefined ? null : Number(el.dataset.note),
+      index: el.dataset.index === undefined ? null : Number(el.dataset.index),
       from: Number(el.dataset.from || 0), count: Number(el.dataset.count || 0), title, el};
   });
   const partOf = (m) => JSON.parse(JSON.stringify((current.guide[SLICED[m.module]] || []).slice(m.from, m.from + m.count)));
@@ -740,6 +885,11 @@
     const old = g.notes || [];
     const notes = items.filter((m) => m.module === 'note').map((m) => m.fresh || old[m.note]).filter(Boolean);
     if (notes.length) g.notes = notes; else delete g.notes;
+    for (const [module, key] of Object.entries(INDEXED)) {  // the same for key facts, tables, callouts, see also
+      const before = g[key] || [];
+      const list_ = items.filter((m) => m.module === module).map((m) => m.fresh || before[m.index]).filter(Boolean);
+      if (list_.length) g[key] = list_; else delete g[key];
+    }
     // Each list is put together again from its modules' parts, in their order on the page.
     for (const [module, key] of Object.entries(SLICED)) {
       const copies = items.filter((m) => m.module === module);
@@ -757,6 +907,14 @@
   function addModule(def, index, note = null) {
     const items = placed();
     const at = index === undefined || index === null ? items.length : index;
+    if (def.indexed || def.text) {  // as often as wanted, each with its own content
+      const module = def.text ? 'note' : def.module;
+      const fresh = def.text ? {title: pair(), text: pair(), icon: 'info', color: 'teal', style: 'text'} : def.make();
+      const n = items.slice(0, at).filter((m) => m.module === module).length;
+      items.splice(at, 0, {module, wide: WIDE[module], fresh});
+      saveGuide((g) => withLayout(g, items), def.text ? `notes-${n}-text` : def.focus ? def.focus(n) : null);
+      return;
+    }
     const sliced = Boolean(SLICED[def.module]);
     const asNote = def.module === 'note' || (!sliced && hasModule(def));
     const item = {module: asNote ? 'note' : def.module, wide: WIDE[def.module]};
@@ -824,6 +982,7 @@
     const def = MODULES.find((d) => d.module === item.module);
     const g = current.guide;
     const value = item.module === 'note' ? {title: (g.notes || [])[item.note]?.title, text: (g.notes || [])[item.note]?.text}
+      : INDEXED[item.module] ? (g[INDEXED[item.module]] || [])[item.index]
       : item.module === 'sources' ? [...(g.sourceRefs || []), ...(g.externalRefs || [])] : g[def.key];
     const shownValue = SLICED[item.module] ? partOf(item) : value;
     if (filled(shownValue) && !(await ask(t('removeFieldTitle', {name: moduleText(item.module, 0)}), t('removeFieldText'), t('remove')))) return;
@@ -831,7 +990,7 @@
     saveGuide((x) => {
       if (item.module === 'sources') { delete x.sourceRefs; delete x.externalRefs; }
       else if (SLICED[item.module]) { if (!items.some((m) => m.module === item.module)) delete x[def.key]; }
-      else if (item.module !== 'note') delete x[def.key];
+      else if (item.module !== 'note' && !INDEXED[item.module]) delete x[def.key];
       withLayout(x, items);
     });
   }
@@ -853,6 +1012,7 @@
       });
       m.el.append(h('div', {class: 'kem-mod-bar'}, h('span', {class: 'kem-mod-name', text: name}), handle,
         m.module === 'note' ? tool('◐', t('moduleLook'), () => lookDialog(m.note)) : null,
+        m.module === 'callout' ? tool('◐', t('calloutType'), () => calloutTypeDialog(m.index)) : null,
         tool(m.wide ? '½' : svgIcon('width', 'kem-width-icon'), m.wide ? t('makeNarrow') : t('makeWide'), () => toggleWide(i)),
         m.module === 'technical' ? null : tool('✕', t('removeModule'), () => removeModule(i), ' kem-mod-remove')));
     });
@@ -868,7 +1028,7 @@
   function openPalette() {
     if (!current || current.located.readOnly) return;
     const tiles = MODULES.map((d) => {
-      const present = d.module !== 'note' && hasModule(d);
+      const present = d.module !== 'note' && !d.indexed && !d.text && hasModule(d);
       const single = present && d.module === 'sources';  // sources: already here, add to that one
       const name = moduleText(d.custom ? 'custom' : d.module, 0);
       const tile = h('button', {type: 'button', class: 'kem-palette-tile' + (single ? ' kem-tile-here' : '') + (d.custom ? ' kem-tile-custom' : ''),
@@ -889,6 +1049,11 @@
     });
     const small = FIELDS.filter((f) => ['summary', 'outcome', 'time', 'level'].includes(f.key) && !has(f.key)).map((f) =>
       h('button', {type: 'button', class: 'kem-chip', onclick: () => { closePalette(); saveGuide((x) => { x[f.key] = f.make(); }, f.key); }}, t(f.name)));
+    small.push(h('button', {type: 'button', class: 'kem-chip', onclick: () => {
+      closePalette();
+      const n = (current.guide.facts || []).length;
+      saveGuide((x) => { (x.facts = x.facts || []).push({label: pair(), value: pair()}); }, `facts-${n}-label`);
+    }}, t('quickFact')));
     palette.setAttribute('aria-label', t('modulesTitle'));
     palette.replaceChildren(...[  // (replaceChildren would write a left-out part as the text "null")
       h('header', {}, h('h2', {text: t('modulesTitle')}),
@@ -1164,24 +1329,8 @@
     const panel = content.querySelector('.kh-section-page-grid > .kh-page-panel');
     if (!panel) return;
     const add = h('div', {role: 'button', tabindex: '0', class: 'kem-add-guide',
-      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }, onclick: () => {
-      const title = h('input', {});
-      const error = h('p', {class: 'kem-error', hidden: true});
-      const create = async () => {
-        if (!title.value.trim()) return;
-        try {
-          const r = await post('/guide/create', {category: route.category, section: route.section, title: title.value, lang: WRITE});
-          closeDialog();
-          store.set(SCROLL_KEY, null);
-          location.hash = `#/guide/${r.category}/${r.id}`;
-          location.reload();
-        } catch (err) { error.textContent = err.message; error.hidden = false; }
-      };
-      title.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
-      dialog(h('h2', {text: t('addGuide')}), h('p', {class: 'kem-note', text: t('addGuideLead')}),
-        h('label', {class: 'kem-field'}, h('span', {text: t('guideTitle')}), title), error,
-        actions(button(t('cancel'), closeDialog), button(t('create'), create, true)));
-    }}, h('strong', {text: '+ ' + t('addGuide')}), h('span', {text: t('addGuideLead')}));
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } },
+      onclick: () => newGuideDialog(route.category, route.section)}, h('strong', {text: '+ ' + t('addGuide')}), h('span', {text: t('addGuideLead')}));
     // In the list of guides; on a section without guides above the "No guides yet" notice.
     const grid = panel.querySelector('.kh-guide-grid');
     const heading = panel.querySelector('.kh-section-heading');
@@ -1268,7 +1417,13 @@
     sectionSel.addEventListener('change', () => { newBox.hidden = sectionSel.value !== '__new'; });
     fill();
     const title = h('input', {});
-    formDialog(t('startWriting'), t('startWritingHint'), [field(t('shelf'), shelfSel), field(t('section'), sectionSel), newBox,
+    let kind = 'howto';
+    const kinds = (T[lang()] || T.en).kinds;
+    const kindCards = h('div', {class: 'kem-kinds', role: 'radiogroup', 'aria-label': t('entryKind')}, Object.entries(kinds).map(([v, [name, hint]]) =>
+      h('label', {class: 'kem-kind'}, h('input', {type: 'radio', name: 'kemKind', value: v, checked: v === kind, onchange: () => { kind = v; }}),
+        h('strong', {text: name}), h('span', {text: hint}))));
+    formDialog(t('startWriting'), t('startWritingHint'), [h('div', {class: 'kem-field'}, h('span', {text: t('entryKind')}), kindCards,
+      h('small', {text: t('kindHint')})), field(t('shelf'), shelfSel), field(t('section'), sectionSel), newBox,
       field(t('guideTitle'), title)], async () => {
       if (!title.value.trim()) throw new Error(t('guideTitle'));
       let section = sectionSel.value;
@@ -1276,7 +1431,7 @@
         if (!newName.value.trim()) throw new Error(t('sectionName'));
         section = (await post('/section/create', {category: shelfSel.value, title: newName.value, lang: WRITE})).section;
       }
-      const r = await post('/guide/create', {category: shelfSel.value, section, title: title.value, lang: WRITE});
+      const r = await post('/guide/create', {category: shelfSel.value, section, title: title.value, kind, lang: WRITE});
       goTo(`#/guide/${r.category}/${r.id}`);
     });
   }

@@ -102,46 +102,46 @@
 
   const ui={
     en:{
-      sidebarKicker:'OFFLINE FIELD REFERENCE',sidebarTitle:'Knowledge',sidebarIntro:'Practical guides, visual references, and local source books for field use.',searchPlaceholder:'Find a topic…',offlineReady:'Offline knowledge ready',noContentYet:'12 categories · 254 guides · 10 track entries · 16 knot entries',textSize:'Larger text',
-      overview:'Overview',dashboard:'Dashboard',allGuides:'All guides',lexicons:'Lexicon',sourceLibrary:'Source library',
+      sidebarKicker:'OFFLINE FIELD REFERENCE',sidebarTitle:'Knowledge',sidebarIntro:'Guides, explanations, profiles and references, and local source books, for field use.',searchPlaceholder:'Find a topic…',offlineReady:'Offline knowledge ready',noContentYet:'12 categories · 254 guides · 10 track entries · 16 knot entries',textSize:'Larger text',
+      overview:'Overview',dashboard:'Dashboard',allGuides:'All entries',lexicons:'Lexicon',sourceLibrary:'Source library',
       dashboardKicker:'OFFLINE FIELD KNOWLEDGE',dashboardTitle:'Knowledge',dashboardLead:'Practical skills for life outdoors. Explore field guides, illustrated references and the original source books.',
-      categories:'Categories',sections:'Sections',guides:'Guides',sources:'Sources',references:'References',terms:'Terms',offline:'Offline',ready:'Ready',
+      categories:'Categories',sections:'Sections',guides:'Entries',sources:'Sources',references:'References',terms:'Terms',offline:'Offline',ready:'Ready',
       quickAccess:'Quick access',quickNote:'Animal Tracking, Water, Fire & Heat, Knots & Rope, Shelter, and Food & Preservation are live. Other shortcuts open prepared category structures.',
-      browseCategories:'Browse categories',browseLead:'Pick a topic to find guides and references. Empty topics are marked.',emptyHub:'No guides yet. Knowledge starts empty and is filled with knowledge packs: copy a pack into knowledge/packs in your content folder, using Files or a USB stick.',
+      browseCategories:'Browse categories',browseLead:'Pick a topic to find entries and references. Empty topics are marked.',emptyHub:'No guides yet. Knowledge starts empty and is filled with knowledge packs: copy a pack into knowledge/packs in your content folder, using Files or a USB stick.',
       contentFormats:'Content formats',contentFormatsLead:'The same readable format will be reused as each category is filled.',
       formatGuides:'Practical guides',formatGuidesCopy:'Large numbered actions, original diagrams, checks, cautions, and source pages.',
       formatLexicons:'Identification lexicons',formatLexiconsCopy:'Regional track atlases, visual terminology, and comparison cards.',
       formatReference:'Reference tables',formatReferenceCopy:'Measurements, definitions, decision aids, and field records.',
       formatSources:'Source library',formatSourcesCopy:'Local PDFs with exact page ranges, paths, checksums, and limitations.',
       structureReady:'Reviewed categories live',structureReadyCopy:'The content engine, source links, guide layouts, bilingual text, and responsive views are now active.',structureStatus:'Tracking + Water + Fire + Knots + Shelter + Food + Navigation + Gardening + Communications + Tools + Construction + Clothing · 254 guides · 225 visual guide and atlas entries · 44 local PDFs',
-      categoryOverview:'Sections',categoryGuides:'Guides',categoryLexicon:'Lexicon',categoryVisualGuides:'Illustrated guides',categoryReference:'Reference',categorySources:'Sources',categoryMedia:'Media',
-      sectionReady:'Section ready',sectionReadyCopy:'Pick a section to see its guides.',
-      categoryReadyCopy:'Guides, terms and sources on this topic.',
-      noGuidesTitle:'No guides added yet',noGuidesCopy:'Write the first one with Edit, or bring in guides others have shared with Get guides.',
+      categoryOverview:'Sections',categoryGuides:'Entries',categoryLexicon:'Lexicon',categoryVisualGuides:'Illustrated guides',categoryReference:'Reference',categorySources:'Sources',categoryMedia:'Media',
+      sectionReady:'Section ready',sectionReadyCopy:'Pick a section to see its entries.',
+      categoryReadyCopy:'Entries, terms and sources on this topic.',
+      noGuidesTitle:'No entries added yet',noGuidesCopy:'Write the first one with Edit, or bring in entries others have shared with Get guides.',
       noLexiconTitle:'No lexicon entries yet',noLexiconCopy:'Add terms with Edit, or get guide packs that bring their own.',
       noReferenceTitle:'No reference data yet',noReferenceCopy:'Reference tables come with guide packs that include them.',
-      noSourcesTitle:'No sources yet',noSourcesAllCopy:'Sources appear here once guides cite them.',noSourcesCopy:'Sources appear here once guides on this shelf cite them.',
+      noSourcesTitle:'No sources yet',noSourcesAllCopy:'Sources appear here once entries cite them.',noSourcesCopy:'Sources appear here once entries on this shelf cite them.',
       filterSearch:'Search',filterCategory:'Category',filterLanguage:'Language',allCategories:'All categories',allLanguages:'All languages',allSections:'All sections',
       name:'Name',type:'Type',status:'Status',empty:'Empty',preparedFolder:'Prepared folder',sourceFolderNote:'The persistent PDF folder is ready for future documents.',
-      uploadPackZip:'Upload pack ZIP',guidePageTitle:'All practical guides',guidePageLead:'Every guide on this Bothy: written here, or brought in from the community collection.',
+      uploadPackZip:'Upload pack ZIP',guidePageTitle:'All entries',guidePageLead:'Every entry on this Bothy: written here, or brought in from the community collection.',
       lexiconPageTitle:'Lexicon',lexiconPageLead:'Terms and what they mean, from every shelf.',
-      sourcePageTitle:'Source library',sourcePageLead:'The books, documents and websites the guides cite. Their PDFs come with the guide packs.',
+      sourcePageTitle:'Source library',sourcePageLead:'The books, documents and websites the entries cite. Their PDFs come with the packs.',
       entries:'entries',noEntries:'0 entries',
       sectionTemplateTitle:'Content slots',sectionTemplateLead:'The page structure is ready. Each slot stays empty until reviewed material is added.',
       slotGuide:'Step-by-step guides',slotGuideCopy:'Task-oriented instructions with one action per step and large supporting visuals.',
       slotQuick:'Quick reference',slotQuickCopy:'Compact facts that remain readable without opening a full guide.',
       slotTrouble:'Troubleshooting',slotTroubleCopy:'Common failures, checks, alternatives, and clear stop conditions.',
       slotSource:'Sources',slotSourceCopy:'Exact document, page, author, date, license, and verification status.',
-      contentStatus:'Content status',contentStatusCopy:'This section has no published guidance yet.',sourceCoverage:'Source coverage',sourceCoverageCopy:'No guide in this section cites a source yet.',
+      contentStatus:'Content status',contentStatusCopy:'This section has no published guidance yet.',sourceCoverage:'Source coverage',sourceCoverageCopy:'No entry in this section cites a source yet.',
       searchNoResults:'No matching categories, sections, guides, illustrated guides, references, track entries, or knot entries.',searchResultsLabel:'Search results',
       breadcrumbHome:'Knowledge',structure:'Structure',largerTextOn:'Larger text enabled',largerTextOff:'Default text size restored',
-      folder:'Folder',planned:'No guides yet',populated:'Guides available',categoryShell:'Category shell',subsection:'Subsection',
+      folder:'Folder',planned:'No entries yet',populated:'Entries available',categoryShell:'Category shell',subsection:'Subsection',
       lexiconFood:'Food illustrated guides',lexiconGardening:'Gardening illustrated guides',lexiconKnots:'Knot lexicon',lexiconPlants:'Plant & herb lexicon',lexiconMushrooms:'Mushroom lexicon',lexiconTracks:'Track atlas',lexiconMeasures:'Measurement reference',
-      viewStructure:'Open structure',guideCount:'guides',sourceCount:'sources',referenceCount:'references',rootFolder:'/data/knowledge/pdfs/inbox/',
-      pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open guide',
-      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
-      backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested guide was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
-      localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Guide',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
+      viewStructure:'Open structure',guideCount:'entries',sourceCount:'sources',referenceCount:'references',rootFolder:'/data/knowledge/pdfs/inbox/',
+      pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open entry',
+      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_comparison:'Comparison',kind_reference:'Reference card',kind_report:'Field report',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
+      backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested entry was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
+      localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Entry',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
       editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
       sourceFolderReady:'Persistent source folder',sourceFolderReadyCopy:'Knowledge PDFs are stored outside the interface so website updates and rollbacks do not remove them.',
       officialChecks:'Official verification',officialChecksLead:'Current public-health and civil-protection sources used to verify safety-critical instructions.',openOnline:'Open official source',reviewedOn:'Reviewed',onlineSource:'Online verification',lexiconWater:'Water terminology',visualGuideCount:'illustrated guides',pdfPage:'PDF page',openVisualGuide:'Open illustrated guide',
@@ -149,46 +149,46 @@
       trackAtlas:'Track atlas',trackAtlasLead:'Compare common DACH tracks by shape, size, toes, claws, trail pattern, and likely look-alikes.',atlasEntries:'track entries',atlasStarter:'DACH starter atlas',openTrack:'Open track entry',fieldMarks:'Identification marks',lookAlikes:'Common look-alikes',trailPattern:'Trail pattern',quickIdentification:'Quick identification',sizeLabel:'Typical size',toesLabel:'Toes / hoof',clawsLabel:'Claws',shapeLabel:'Overall shape',confidenceWarning:'Do not confirm a species from one print. Compare several prints, measurements, gait, substrate, habitat, and associated sign.',backToAtlas:'Back to track atlas',sourceBasis:'Editorial source basis',recommendedAtlas:'Free regional reference',isbn:'Format',speciesNotFound:'The requested track entry was not found.',groupOverview:'Category group',groupLead:'The shelves in this group.',compareWith:'Compare with',trackAtlasCount:'10 DACH starter entries',knotAtlas:'Knot atlas',knotAtlasLead:'Choose a knot by purpose, then open the full practical guide for large steps, checks, and limits.',knotEntries:'knot entries',openKnot:'Open knot guide',knotPurpose:'Purpose',knotDifficulty:'Difficulty',knotSourceNote:'Locally extracted source illustrations from the reviewed knot PDF.'
     },
     de:{
-      sidebarKicker:'OFFLINE-FELDREFERENZ',sidebarTitle:'Wissen',sidebarIntro:'Praktische Anleitungen, visuelle Referenzen und lokale Quellenbücher für den Feldeinsatz.',searchPlaceholder:'Thema finden…',offlineReady:'Offline-Wissen bereit',noContentYet:'12 Kategorien · 254 Anleitungen · 10 Spuren- · 16 Knoteneinträge',textSize:'Größere Schrift',
-      overview:'Übersicht',dashboard:'Startseite',allGuides:'Alle Anleitungen',lexicons:'Lexikon',sourceLibrary:'Quellenbibliothek',
+      sidebarKicker:'OFFLINE-FELDREFERENZ',sidebarTitle:'Wissen',sidebarIntro:'Anleitungen, Erklärungen, Steckbriefe und Nachschlagewerke, dazu lokale Quellbücher, für den Einsatz draußen.',searchPlaceholder:'Thema finden…',offlineReady:'Offline-Wissen bereit',noContentYet:'12 Kategorien · 254 Anleitungen · 10 Spuren- · 16 Knoteneinträge',textSize:'Größere Schrift',
+      overview:'Übersicht',dashboard:'Startseite',allGuides:'Alle Einträge',lexicons:'Lexikon',sourceLibrary:'Quellenbibliothek',
       dashboardKicker:'OFFLINE-FELDWISSEN',dashboardTitle:'Wissen',dashboardLead:'Praktisches Wissen für draußen. Entdecke Anleitungen, Bildreferenzen und die ursprünglichen Quellenbücher.',
-      categories:'Kategorien',sections:'Bereiche',guides:'Anleitungen',sources:'Quellen',references:'Referenzen',terms:'Begriffe',offline:'Offline',ready:'Bereit',
+      categories:'Kategorien',sections:'Bereiche',guides:'Einträge',sources:'Quellen',references:'Referenzen',terms:'Begriffe',offline:'Offline',ready:'Bereit',
       quickAccess:'Schnellzugriff',quickNote:'Tierspuren, Wasser, Feuer & Wärme, Knoten & Seiltechnik, Unterkunft sowie Nahrung & Konservierung sind verfügbar. Andere Verknüpfungen öffnen vorbereitete Kategorien.',
-      browseCategories:'Kategorien durchsuchen',browseLead:'Wähle ein Thema, um Anleitungen und Referenzen zu entdecken. Leere Themen sind gekennzeichnet.',emptyHub:'Noch keine Anleitungen. Wissen startet leer und wird mit Wissenspaketen gefüllt: Kopiere ein Paket über Dateien oder einen USB-Stick nach knowledge/packs in deinem Inhaltsordner.',
+      browseCategories:'Kategorien durchsuchen',browseLead:'Wähle ein Thema, um Einträge und Referenzen zu finden. Leere Themen sind markiert.',emptyHub:'Noch keine Anleitungen. Wissen startet leer und wird mit Wissenspaketen gefüllt: Kopiere ein Paket über Dateien oder einen USB-Stick nach knowledge/packs in deinem Inhaltsordner.',
       contentFormats:'Inhaltsformate',contentFormatsLead:'Dasselbe gut lesbare Format wird für jede weitere Kategorie wiederverwendet.',
       formatGuides:'Praktische Anleitungen',formatGuidesCopy:'Große nummerierte Handlungen, eigene Diagramme, Prüfungen, Warnungen und Quellseiten.',
       formatLexicons:'Bestimmungslexika',formatLexiconsCopy:'Regionale Spurenatlanten, visuelle Begriffe und Vergleichskarten.',
       formatReference:'Referenztabellen',formatReferenceCopy:'Messungen, Definitionen, Entscheidungshilfen und Feldberichte.',
       formatSources:'Quellenbibliothek',formatSourcesCopy:'Lokale PDFs mit exakten Seitenbereichen, Pfaden, Prüfsummen und Einschränkungen.',
       structureReady:'Geprüfte Kategorien aktiv',structureReadyCopy:'Inhaltsmodul, Quellenlinks, Anleitungsseiten, zweisprachiger Text und responsive Ansichten sind aktiv.',structureStatus:'Tierspuren + Wasser + Feuer + Knoten + Unterkunft + Nahrung + Navigation + Gartenbau + Kommunikation + Werkzeuge + Bauen + Kleidung · 254 Anleitungen · 225 Bildanleitungs- und Atlas-Einträge · 44 lokale PDFs',
-      categoryOverview:'Bereiche',categoryGuides:'Anleitungen',categoryLexicon:'Lexikon',categoryVisualGuides:'Bildanleitungen',categoryReference:'Referenz',categorySources:'Quellen',categoryMedia:'Medien',
-      sectionReady:'Bereich vorbereitet',sectionReadyCopy:'Wähle einen Bereich, um seine Anleitungen zu sehen.',
-      categoryReadyCopy:'Anleitungen, Begriffe und Quellen zu diesem Thema.',
-      noGuidesTitle:'Noch keine Anleitungen',noGuidesCopy:'Schreib die erste mit „Bearbeiten“, oder hol dir mit „Anleitungen holen“ Anleitungen, die andere geteilt haben.',
+      categoryOverview:'Bereiche',categoryGuides:'Einträge',categoryLexicon:'Lexikon',categoryVisualGuides:'Bildanleitungen',categoryReference:'Referenz',categorySources:'Quellen',categoryMedia:'Medien',
+      sectionReady:'Bereich vorbereitet',sectionReadyCopy:'Wähle einen Bereich, um seine Einträge zu sehen.',
+      categoryReadyCopy:'Einträge, Begriffe und Quellen zu diesem Thema.',
+      noGuidesTitle:'Noch keine Einträge',noGuidesCopy:'Schreibe den ersten mit Bearbeiten oder hole Einträge, die andere geteilt haben, mit Anleitungen holen.',
       noLexiconTitle:'Noch keine Lexikoneinträge',noLexiconCopy:'Füge mit „Bearbeiten“ Begriffe hinzu, oder hol dir Anleitungspakete, die welche mitbringen.',
       noReferenceTitle:'Noch keine Referenzdaten',noReferenceCopy:'Referenztabellen kommen mit Anleitungspaketen, die welche enthalten.',
-      noSourcesTitle:'Noch keine Quellen',noSourcesAllCopy:'Quellen erscheinen hier, sobald Anleitungen sie zitieren.',noSourcesCopy:'Quellen erscheinen hier, sobald Anleitungen in diesem Regal sie zitieren.',
+      noSourcesTitle:'Noch keine Quellen',noSourcesAllCopy:'Quellen erscheinen hier, sobald Einträge sie zitieren.',noSourcesCopy:'Quellen erscheinen hier, sobald Einträge in diesem Regal sie zitieren.',
       filterSearch:'Suchen',filterCategory:'Kategorie',filterLanguage:'Sprache',allCategories:'Alle Kategorien',allLanguages:'Alle Sprachen',allSections:'Alle Bereiche',
       name:'Name',type:'Typ',status:'Status',empty:'Leer',preparedFolder:'Vorbereiteter Ordner',sourceFolderNote:'Der dauerhafte PDF-Ordner ist für spätere Dokumente bereit.',
-      uploadPackZip:'Paket-ZIP hochladen',guidePageTitle:'Alle praktischen Anleitungen',guidePageLead:'Alle Anleitungen auf diesem Bothy: hier geschrieben oder aus der Community-Sammlung geholt.',
+      uploadPackZip:'Paket-ZIP hochladen',guidePageTitle:'Alle Einträge',guidePageLead:'Jeder Eintrag auf diesem Bothy: hier geschrieben oder aus der Community-Sammlung geholt.',
       lexiconPageTitle:'Lexikon',lexiconPageLead:'Begriffe und was sie bedeuten, aus allen Regalen.',
-      sourcePageTitle:'Quellenbibliothek',sourcePageLead:'Die Bücher, Dokumente und Webseiten, auf die sich die Anleitungen stützen. Ihre PDFs kommen mit den Anleitungspaketen.',
+      sourcePageTitle:'Quellenbibliothek',sourcePageLead:'Die Bücher, Dokumente und Websites, die die Einträge zitieren. Ihre PDFs kommen mit den Paketen.',
       entries:'Einträge',noEntries:'0 Einträge',
       sectionTemplateTitle:'Inhaltsplätze',sectionTemplateLead:'Die Seitenstruktur ist bereit. Jeder Platz bleibt leer, bis geprüftes Material hinzugefügt wird.',
       slotGuide:'Schritt-für-Schritt-Anleitungen',slotGuideCopy:'Aufgabenbezogene Anweisungen mit einer Handlung pro Schritt und großen Bildern.',
       slotQuick:'Schnellreferenz',slotQuickCopy:'Kompakte Fakten, die ohne vollständige Anleitung lesbar bleiben.',
       slotTrouble:'Fehlerhilfe',slotTroubleCopy:'Häufige Fehler, Prüfungen, Alternativen und klare Abbruchkriterien.',
       slotSource:'Quellen',slotSourceCopy:'Exaktes Dokument, Seite, Autor, Datum, Lizenz und Prüfstatus.',
-      contentStatus:'Inhaltsstatus',contentStatusCopy:'Für diesen Bereich gibt es noch keine veröffentlichte Anleitung.',sourceCoverage:'Quellenabdeckung',sourceCoverageCopy:'Noch keine Anleitung in diesem Bereich zitiert eine Quelle.',
+      contentStatus:'Inhaltsstatus',contentStatusCopy:'Für diesen Bereich gibt es noch keine veröffentlichte Anleitung.',sourceCoverage:'Quellenabdeckung',sourceCoverageCopy:'Noch kein Eintrag in diesem Bereich zitiert eine Quelle.',
       searchNoResults:'Keine passenden Kategorien, Bereiche, Anleitungen, Bildanleitungen, Referenzen, Spuren- oder Knoteneinträge.',searchResultsLabel:'Suchergebnisse',
       breadcrumbHome:'Wissen',structure:'Struktur',largerTextOn:'Größere Schrift aktiviert',largerTextOff:'Standard-Schriftgröße wiederhergestellt',
-      folder:'Ordner',planned:'Vorbereitet',populated:'Gefüllt',categoryShell:'Kategoriegerüst',subsection:'Unterbereich',
+      folder:'Ordner',planned:'Noch keine Einträge',populated:'Einträge vorhanden',categoryShell:'Kategoriegerüst',subsection:'Unterbereich',
       lexiconFood:'Bebilderte Lebensmittel-Anleitungen',lexiconKnots:'Knotenlexikon',lexiconPlants:'Pflanzen- & Kräuterlexikon',lexiconMushrooms:'Pilzlexikon',lexiconTracks:'Spurenatlas',lexiconMeasures:'Messwertreferenz',
-      viewStructure:'Struktur öffnen',guideCount:'Anleitungen',sourceCount:'Quellen',referenceCount:'Referenzen',rootFolder:'/data/knowledge/pdfs/inbox/',
-      pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Anleitung öffnen',
-      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
-      backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Die angeforderte Anleitung wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
-      localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Anleitung',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
+      viewStructure:'Struktur öffnen',guideCount:'Einträge',sourceCount:'Quellen',referenceCount:'Referenzen',rootFolder:'/data/knowledge/pdfs/inbox/',
+      pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Eintrag öffnen',
+      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_comparison:'Vergleich',kind_reference:'Nachschlagen',kind_report:'Erfahrungsbericht',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
+      backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Der gesuchte Eintrag wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
+      localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Eintrag',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
       editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
       sourceFolderReady:'Dauerhafter Quellenordner',sourceFolderReadyCopy:'Wissens-PDFs liegen außerhalb der Oberfläche, damit Updates und Rollbacks sie nicht entfernen.',
       officialChecks:'Amtliche Prüfung',officialChecksLead:'Aktuelle Quellen aus Gesundheits- und Bevölkerungsschutz zur Prüfung sicherheitskritischer Anweisungen.',openOnline:'Amtliche Quelle öffnen',reviewedOn:'Geprüft',onlineSource:'Online-Prüfquelle',lexiconWater:'Wasserbegriffe',visualGuideCount:'Bildanleitungen',pdfPage:'PDF-Seite',openVisualGuide:'Bildanleitung öffnen',
@@ -471,10 +471,41 @@
   function draftBadge(guide){
     return guide.reviewState==='draft'?` <span class="kh-draft-badge" title="${escapeHtml(tr('draftTitle'))}">${escapeHtml(tr('draftBadge'))}</span>`:'';
   }
+  // BOTHY_KNOWLEDGE_ENTRIES_V1: an entry's kind (how-to, explainer, profile, comparison, reference card, field report).
+  const KINDS=['howto','explainer','profile','comparison','reference','report'];
+  function kindLabel(guide){return tr('kind_'+(KINDS.includes(guide?.kind)?guide.kind:'howto'));}
+  // Filter chips over a list of entries, when it holds more than one kind.
+  function kindFilter(guides){
+    const kinds=KINDS.filter(kind=>guides.some(guide=>(guide.kind||'howto')===kind));
+    if(kinds.length<2)return'';
+    return `<div class="kh-kind-filter" role="group">${['all',...kinds].map(kind=>`<button type="button" class="kh-kind-chip" data-kind-filter="${kind}" aria-pressed="${kind==='all'}">${escapeHtml(kind==='all'?tr('allKinds'):tr('kind_'+kind))}</button>`).join('')}</div>`;
+  }
+  // Text with a little formatting, for the Text module and callouts: "### " a sub-heading, "- " a bullet, **bold**,
+  // *italic*, [text](link). Escaped first, so nothing else gets through.
+  function linkHref(to){
+    const value=String(to||'');
+    const m=value.match(/^guide:([a-z0-9-]+)\/([a-z0-9-]+)$/);
+    if(m)return `#/guide/${m[1]}/${m[2]}`;
+    if(/^\/(?!\/)/.test(value)||/^https?:\/\//.test(value))return value;
+    return '';
+  }
+  function richInline(text){
+    return escapeHtml(text).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*(?=\S)(.+?)\*(?!\*)/g,'$1<em>$2</em>')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(all,words,to)=>{const href=linkHref(to.replace(/&amp;/g,'&'));if(!href)return all;const outside=/^https?:/.test(href);return `<a href="${escapeHtml(href)}"${outside?' target="_blank" rel="noopener noreferrer"':''}>${words}</a>`;});
+  }
+  function richText(text){
+    const out=[];let list=null;
+    for(const line of String(text||'').split('\n').map(l=>l.trim()).filter(Boolean)){
+      if(line.startsWith('- ')){if(!list){list=[];out.push(list);}list.push(`<li>${richInline(line.slice(2))}</li>`);continue;}
+      list=null;
+      out.push(line.startsWith('### ')?`<h4>${richInline(line.slice(4))}</h4>`:`<p>${richInline(line)}</p>`);
+    }
+    return out.map(part=>Array.isArray(part)?`<ul class="kh-simple-list">${part.join('')}</ul>`:part).join('');
+  }
   function guideCard(guide){
     const category=categories.get(guide.categoryId);
     const section=sectionOf(guide.categoryId,guide.sectionId);
-    return `<button class="kh-guide-card" type="button" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta"><span>${escapeHtml(label(section?.title))}</span>${label(guide.level)?`<span>·</span><span>${escapeHtml(label(guide.level))}</span>`:''}</span>${icon('arrow','kh-arrow')}</div></button>`;
+    return `<button class="kh-guide-card" type="button" data-kind="${escapeHtml(guide.kind||'howto')}" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time)||kindLabel(guide))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta">${guide.kind&&guide.kind!=='howto'&&label(guide.time)?`<span class="kh-kind-label">${escapeHtml(kindLabel(guide))}</span><span>·</span>`:''}<span>${escapeHtml(label(section?.title))}</span>${label(guide.level)?`<span>·</span><span>${escapeHtml(label(guide.level))}</span>`:''}</span>${icon('arrow','kh-arrow')}</div></button>`;
   }
 
   function renderCategoryGuides(category){
@@ -873,7 +904,7 @@
     content.innerHTML=`
       ${sectionBackButton(category)}<section class="kh-page-hero"><div class="kh-page-heading"><span class="kh-page-icon">${icon(category.icon)}</span><div><p class="kh-kicker">${escapeHtml(label(category.title))}</p><h2>${escapeHtml(label(section.title))}</h2>${description?`<p>${escapeHtml(description)}</p>`:''}</div></div><div class="kh-page-stats">${pageStat(String(guides.length),tr('guides'))}${pageStat(String(refs.length),tr('references'))}${pageStat(String(sourceList.length),tr('sources'))}</div></section>
       <div class="kh-section-page-grid">
-        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3>${description?`<p>${escapeHtml(description)}</p>`:''}</div></header>${guides.length?`<div class="kh-guide-grid">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
+        <section class="kh-page-panel" style="margin-top:0"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryGuides'))}</h3>${description?`<p>${escapeHtml(description)}</p>`:''}</div></header>${guides.length?`${kindFilter(guides)}<div class="kh-guide-grid" data-kind-shown="all">${guides.map(guideCard).join('')}</div>`:emptyState('guides',tr('noGuidesTitle'),tr('noGuidesCopy'))}${refsMarkup}</section>
         <aside class="kh-side-stack"><section class="kh-info-panel"><h3>${escapeHtml(tr('contentStatus'))}</h3><p>${escapeHtml(tr(guides.length?'categoryReadyCopy':'contentStatusCopy'))}</p><div class="kh-info-list"><div><span>${escapeHtml(tr('guideCount'))}</span><strong>${guides.length}</strong></div><div><span>${escapeHtml(tr('referenceCount'))}</span><strong>${refs.length}</strong></div></div></section><section class="kh-info-panel"><h3>${escapeHtml(tr('sourceCoverage'))}</h3><p>${escapeHtml(label(sourceList[0]?.limits||'')||(sourceList.length?'':tr('sourceCoverageCopy')))}</p></section></aside>
       </div>`;
   }
@@ -910,14 +941,17 @@
     const technical=renderGuideTechnicalDetails(guide);
     const notes=guide.notes||[];
     const present={figures:has('figures'),technical:Boolean(technical),tools:has('tools'),warning:has('warning'),steps:has('steps'),checks:has('checks'),mistakes:has('mistakes'),sources:sourcesField};
+    // Modules that each show one item of their list, like own sections: key facts, tables, callouts, see also.
+    const indexed=Object.fromEntries(Object.entries(INDEXED_MODULES).map(([module,key])=>[module,(guide[key]||[]).length]));
     const shown={technical:true,warning:filled(guide.warning),sources:sourceTotal>0};
     const lengths=Object.fromEntries(Object.keys(MODULE_SLICES).map(type=>[type,(guide[type]||[]).length]));
-    const modules=guideModules(guide.layout,present,notes.length,lengths);
+    const modules=guideModules(guide.layout,present,indexed,lengths);
     const noteFilled=note=>filled({title:note.title,text:note.text});
     // A list module (pictures, you need, steps, checks, mistakes) may be on the page several times; each shows its own
     // part of the guide's list (m.from, m.count) under its own heading (m.title) if it has one.
     const part=m=>(guide[m.module]||[]).slice(m.from,m.from+m.count);
-    modules.forEach(m=>{m.show=m.module==='note'?noteFilled(notes[m.note]):m.module in MODULE_SLICES?part(m).some(item=>filled(item)):shown[m.module];});
+    const itemOf=m=>(guide[INDEXED_MODULES[m.module]]||[])[m.index];
+    modules.forEach(m=>{m.show=m.module==='note'?noteFilled(notes[m.note]):m.module in INDEXED_MODULES?filled(itemOf(m)):m.module in MODULE_SLICES?part(m).some(item=>filled(item)):shown[m.module];});
     const heading=(m,fallback)=>escapeHtml(label(m.title)||fallback);
     const sliceField=(m,extra)=>`data-field="${m.module}" data-from="${m.from}" class="${extra}${m.count?'':' kh-field-empty'}"`;
     const readSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:m.show})));
@@ -933,42 +967,77 @@
         // A module of one's own: its icon, and its text as written, as bullets or numbered (one line per item).
         const note=notes[index],style=note.style||'text';
         const lines=label(note.text).split('\n').filter(line=>line.trim());
-        const items=style==='text'?'':`<${style==='list'?'ul':'ol'} class="kh-note-items ${style==='list'?'kh-simple-list':'kh-note-numbered'}">${lines.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</${style==='list'?'ul':'ol'}>`;
+        const items=style==='text'?`<div class="kh-note-items kh-rich-text">${richText(label(note.text))}</div>`:`<${style==='list'?'ul':'ol'} class="kh-note-items ${style==='list'?'kh-simple-list':'kh-note-numbered'}">${lines.map(line=>`<li>${richInline(line)}</li>`).join('')}</${style==='list'?'ul':'ol'}>`;
         return `<section data-field="notes" data-note="${index}" data-style="${style}" class="kh-guide-section kh-guide-note${noteFilled(note)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon(note.icon||'info')}</span><h3>${escapeHtml(label(note.title))}</h3></header><p class="kh-note-text">${escapeHtml(label(note.text))}</p>${items}</section>`;
       },
       checks:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('check')}</span><h3>${heading(m,tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${itemList(part(m))}</ul></section>`,
       mistakes:m=>`<section ${sliceField(m,'kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('xcircle')}</span><h3>${heading(m,tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${itemList(part(m))}</ul></section>`,
+      factsheet:m=>{
+        const sheet=itemOf(m);
+        const rows=sheet.rows.map((row,j)=>`<div class="kh-fact-row" data-row="${j}"><dt>${escapeHtml(label(row.label))}</dt><dd>${escapeHtml(label(row.value))}</dd></div>`).join('');
+        return `<section data-field="factSheets" data-index="${m.index}" class="kh-guide-section kh-factsheet${filled(sheet)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('list')}</span><h3>${escapeHtml(label(sheet.title)||tr('keyFacts'))}</h3></header><dl class="kh-fact-list">${rows}</dl></section>`;
+      },
+      table:m=>{
+        const table=itemOf(m);
+        const head=table.header.map((cell,c)=>`<th scope="col" data-col="${c}">${escapeHtml(label(cell))}</th>`).join('');
+        const body=table.rows.map((row,r)=>`<tr data-row="${r}">${row.map((cell,c)=>`<td data-col="${c}">${escapeHtml(label(cell))}</td>`).join('')}</tr>`).join('');
+        return `<section data-field="tables" data-index="${m.index}" class="kh-guide-section kh-table-module${filled(table)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('table')}</span><h3>${escapeHtml(label(table.title)||tr('tableTitle'))}</h3></header><div class="kh-entry-table-wrap"><table class="kh-entry-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
+      },
+      callout:m=>{
+        const c=itemOf(m),type=CALLOUT_ICONS[c.type]?c.type:'info';
+        return `<section data-field="callouts" data-index="${m.index}" data-callout="${type}" class="kh-guide-section kh-callout${filled({title:c.title,text:c.text})?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon(CALLOUT_ICONS[type])}</span><h3>${escapeHtml(label(c.title)||tr('callout_'+type))}</h3></header><p class="kh-note-text">${escapeHtml(label(c.text))}</p><div class="kh-note-items kh-rich-text">${richText(label(c.text))}</div></section>`;
+      },
+      links:m=>{
+        const block=itemOf(m);
+        const items=block.items.map((item,j)=>{
+          const target=item.to.match(/^guide:([a-z0-9-]+)\/([a-z0-9-]+)$/),entry=target?guideMap.get(`${target[1]}/${target[2]}`):null;
+          const text=label(item.label)||label(entry?.title)||item.to;
+          const kind=target?(entry?kindLabel(entry):tr('linkEntry')):/^https?:/.test(item.to)?tr('linkWeb'):tr('linkPage');
+          const href=linkHref(item.to),outside=/^https?:/.test(href);
+          return `<li data-item="${j}"><a class="kh-link-item" href="${escapeHtml(href)}"${outside?' target="_blank" rel="noopener noreferrer"':''}><span class="kh-link-text">${escapeHtml(text)}</span><small>${escapeHtml(kind)}</small>${icon(outside?'external':'arrow','kh-arrow')}</a></li>`;
+        }).join('');
+        return `<section data-field="links" data-index="${m.index}" class="kh-guide-section kh-links-module${block.items.length?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(label(block.title)||tr('seeAlso'))}</h3></header><ul class="kh-link-list">${items}</ul></section>`;
+      },
       sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
     };
-    const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):MODULE_TONE[m.module];
-    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${tone(m)}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
+    const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):m.module==='callout'?CALLOUT_TONE[itemOf(m).type]||'blue':MODULE_TONE[m.module];
+    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${tone(m)}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in INDEXED_MODULES?` data-index="${m.index}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
     content.innerHTML=`
       <div class="kh-guide-article">
         <button class="kh-back-button" type="button" data-route="#/section/${guide.categoryId}/${guide.sectionId}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
         <div class="kh-guide-modules">
-          <section class="kh-guide-intro" style="--rs:7;--es:7"><p class="kh-guide-kicker">${escapeHtml(tr('practicalGuide'))} · ${escapeHtml(label(section.title))}${draftBadge(guide)}</p><h2>${escapeHtml(label(guide.title))}</h2><p ${field('summary','kh-guide-summary')}>${escapeHtml(label(guide.summary))}</p><p ${field('outcome','kh-guide-outcome')}><strong>${escapeHtml(tr('outcome'))}:</strong> ${escapeHtml(label(guide.outcome))}</p><div class="kh-guide-meta-row"><span ${field('time','kh-guide-meta-pill')}><span>${escapeHtml(tr('duration'))}</span><strong>${escapeHtml(label(guide.time))}</strong></span><span ${field('level','kh-guide-meta-pill')}><span>${escapeHtml(tr('level'))}</span><strong>${escapeHtml(label(guide.level))}</strong></span><span class="kh-guide-meta-pill${sourceTotal?'':' kh-field-empty'}"><span>${escapeHtml(tr('sourceSingular'))}</span><strong>${sourceTotal}</strong></span></div></section>
+          <section class="kh-guide-intro" style="--rs:7;--es:7"><p class="kh-guide-kicker"><span class="kh-kind-label">${escapeHtml(kindLabel(guide))}</span> · ${escapeHtml(label(section.title))}${draftBadge(guide)}</p><h2>${escapeHtml(label(guide.title))}</h2><p ${field('summary','kh-guide-summary')}>${escapeHtml(label(guide.summary))}</p><p ${field('outcome','kh-guide-outcome')}><strong>${escapeHtml(tr('outcome'))}:</strong> ${escapeHtml(label(guide.outcome))}</p><div class="kh-guide-meta-row"><span class="kh-guide-meta-pill kh-kind-pill" data-kind="${escapeHtml(guide.kind||'howto')}"><strong>${escapeHtml(kindLabel(guide))}</strong></span><span ${field('time','kh-guide-meta-pill')}><span>${escapeHtml(tr('duration'))}</span><strong>${escapeHtml(label(guide.time))}</strong></span><span ${field('level','kh-guide-meta-pill')}><span>${escapeHtml(tr('level'))}</span><strong>${escapeHtml(label(guide.level))}</strong></span><span class="kh-guide-meta-pill${sourceTotal?'':' kh-field-empty'}"><span>${escapeHtml(tr('sourceSingular'))}</span><strong>${sourceTotal}</strong></span>${(guide.facts||[]).map((fact,i)=>`<span data-field="facts" data-fact="${i}" class="kh-guide-meta-pill kh-fact-pill${filled(fact.value)?'':' kh-field-empty'}"><span>${escapeHtml(label(fact.label))}</span><strong>${escapeHtml(label(fact.value))}</strong></span>`).join('')}</div></section>
           ${moduleMarkup}
         </div>
       </div>`;
   }
   // The modules a guide page can have, in the classic order, and whether each spans the whole width by default.
-  const GUIDE_MODULES=[['figures',false],['technical',true],['tools',false],['warning',false],['steps',true],['note',true],['checks',false],['mistakes',false],['sources',true]];
+  const GUIDE_MODULES=[['figures',false],['technical',true],['factsheet',false],['tools',false],['warning',false],['callout',false],['steps',true],['note',true],['table',true],['checks',false],['mistakes',false],['links',true],['sources',true]];
+  // Modules whose n-th copy shows the n-th item of a list in the entry (own sections work the same way).
+  const INDEXED_MODULES={note:'notes',factsheet:'factSheets',table:'tables',callout:'callouts',links:'links'};
+  const CALLOUT_ICONS={info:'info',tip:'lightbulb',caution:'alert',danger:'alert'};
+  const CALLOUT_TONE={info:'blue',tip:'green',caution:'amber',danger:'red'};
   const MODULE_WIDE=Object.fromEntries(GUIDE_MODULES);
-  const MODULE_TONE={figures:'blue',technical:'teal',tools:'teal',warning:'amber',steps:'teal',checks:'green',mistakes:'red',sources:'violet'};
+  const MODULE_TONE={figures:'blue',technical:'teal',tools:'teal',warning:'amber',steps:'teal',checks:'green',mistakes:'red',sources:'violet',factsheet:'blue',table:'teal',links:'violet'};
   // List modules: the guide keeps one list of each, and a module of that kind shows the next `count` items of it (the
   // last one of a kind shows the rest), so the same kind can be on the page several times.
   const MODULE_SLICES={figures:true,tools:true,steps:true,checks:true,mistakes:true};
-  function guideModules(layout,present,noteCount,lengths={}){
-    const out=[],placed=new Set();let notes=0;
+  function guideModules(layout,present,indexed,lengths={}){
+    if(typeof indexed==='number')indexed={note:indexed};  // older callers: the number of own sections
+    const out=[],placed=new Set(),next={};
     const take=(module,wide,entry={},again=false)=>{
-      if(module==='note'){if(notes<noteCount)out.push({module,wide,note:notes++});return;}
+      if(module in INDEXED_MODULES){
+        const n=next[module]||0;
+        if(n<(indexed[module]||0)){next[module]=n+1;out.push(module==='note'?{module,wide,note:n}:{module,wide,index:n});}
+        return;
+      }
       if(!present[module]||(placed.has(module)&&!(again&&module in MODULE_SLICES)))return;
       placed.add(module);
       const title=entry.title&&typeof entry.title==='object'?entry.title:null;
       out.push({module,wide,count:Number.isInteger(entry.count)?entry.count:null,title});
     };
     for(const m of Array.isArray(layout)?layout:[]) if(m&&Object.prototype.hasOwnProperty.call(MODULE_WIDE,m.module)) take(m.module,typeof m.wide==='boolean'?m.wide:MODULE_WIDE[m.module],m,true);
-    for(const [module,wide] of GUIDE_MODULES){if(module==='note')while(notes<noteCount)take('note',wide);else take(module,wide);}
+    for(const [module,wide] of GUIDE_MODULES){if(module in INDEXED_MODULES)while((next[module]||0)<(indexed[module]||0))take(module,wide);else take(module,wide);}
     for(const type of Object.keys(MODULE_SLICES)){
       const copies=out.filter(m=>m.module===type),len=lengths[type]||0;
       let pos=0;
@@ -1210,6 +1279,13 @@
   }
 
   document.addEventListener('click',event=>{
+    const chip=event.target.closest?.('[data-kind-filter]');
+    if(chip){
+      const kind=chip.dataset.kindFilter,box=chip.parentElement,grid=box.nextElementSibling;
+      box.querySelectorAll('[data-kind-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===chip)));
+      if(grid)grid.querySelectorAll('.kh-guide-card').forEach(card=>{card.hidden=kind!=='all'&&card.dataset.kind!==kind;});
+      return;
+    }
     const trackPicture=event.target.closest('.kh-species-art img');
     if(trackPicture&&!document.documentElement.classList.contains('kh-edit-mode')){
       const button=trackPicture.closest('.kh-species-art').querySelector('[data-track-enlarge]');

@@ -1107,8 +1107,8 @@ html:not(.kem-on) .kh-module-empty{display:none}
 .kh-note-numbered li{counter-increment:kh-note;position:relative;padding-left:30px;color:var(--kh-muted);font-size:.76rem;line-height:1.5}
 .kh-note-numbered li::before{content:counter(kh-note);position:absolute;left:0;top:-1px;width:21px;height:21px;display:grid;place-items:center;
   border-radius:7px;background:rgba(var(--tone,79,191,180),.14);color:rgb(var(--tone,79,191,180));font:800 .64rem/1 var(--kh-mono)}
-html:not(.kem-on) .kh-guide-note:not([data-style="text"])>.kh-note-text{display:none}
-html.kem-on .kh-guide-note>.kh-note-items{display:none}
+html:not(.kem-on) :is(.kh-guide-note,.kh-callout)>.kh-note-text{display:none}
+html.kem-on :is(.kh-guide-note,.kh-callout)>.kh-note-items{display:none}
 .kh-module[data-tone="red"]>.kh-warning-panel{border-color:rgba(var(--tone),.32);background:rgba(var(--tone),.045)}
 /* BOTHY_KNOWLEDGE_SINGLE_BOX_FIELDS_V1: a filter dropdown is one box (the dropdown itself), not a box in a box; the search
    fields are search shells (data-cd-ui-search-shell), so their input draws flat inside them. */
@@ -1129,3 +1129,38 @@ html.kem-on .kh-guide-note>.kh-note-items{display:none}
 .kh-media-downloader-progress{margin:0;font-size:.7rem;color:var(--kh-muted);overflow-wrap:anywhere}
 .kh-media-downloader-progress.ok{color:var(--kh-accent)}
 .kh-media-downloader-progress.error{color:#e8745f}
+
+/* BOTHY_KNOWLEDGE_ENTRIES_V1: entries beyond how-tos. The kind label, filter chips, quick facts, and the modules key
+   facts, table, callout and see also. Colours come from the theme (Cabin), with the older Knowledge ones as fallback. */
+.kh-kind-label{font-weight:700;color:var(--cab-accent-text,var(--kh-accent,#7899dc))}
+.kh-kind-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.kh-kind-chip{min-height:34px;padding:0 14px;border:1px solid var(--cab-edge,rgba(127,127,127,.3));border-radius:999px;background:transparent;color:var(--cab-muted,var(--kh-muted));font:600 .8125rem/1 inherit;cursor:pointer}
+.kh-kind-chip[aria-pressed="true"]{background:var(--cab-accent,#7899dc);border-color:transparent;color:var(--cab-on-accent,#0f1412)}
+.kh-guide-card[hidden]{display:none!important}
+.kh-rich-text{display:grid;gap:8px}
+.kh-rich-text>:is(p,h4,ul){margin:0}
+.kh-rich-text h4{margin-top:6px;font-size:.92rem;color:var(--cab-ink,var(--kh-text))}
+.kh-rich-text p{color:var(--cab-muted,var(--kh-muted));line-height:1.6}
+.kh-rich-text a{color:var(--cab-accent-text,var(--kh-accent));text-decoration:underline;text-underline-offset:2px}
+.kh-fact-list{display:grid;margin:0;border-top:1px solid var(--cab-rule,rgba(127,127,127,.2))}
+.kh-fact-row{display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);gap:12px;padding:9px 2px;border-bottom:1px solid var(--cab-rule,rgba(127,127,127,.2))}
+.kh-fact-row dt{color:var(--cab-muted,var(--kh-muted));font-size:.82rem;font-weight:600}
+.kh-fact-row dd{margin:0;color:var(--cab-ink,var(--kh-text));font-size:.88rem;overflow-wrap:anywhere}
+.kh-entry-table-wrap{overflow-x:auto;border:1px solid var(--cab-rule,rgba(127,127,127,.2));border-radius:var(--cab-r-card,12px)}
+.kh-entry-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.kh-entry-table :is(th,td){padding:9px 12px;border-bottom:1px solid var(--cab-rule,rgba(127,127,127,.2));text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.kh-entry-table th{background:var(--cab-sunken,rgba(0,0,0,.12));color:var(--cab-muted,var(--kh-muted));font-weight:700;font-size:.8rem}
+.kh-entry-table tbody tr:last-child td{border-bottom:0}
+.kh-entry-table td{color:var(--cab-ink,var(--kh-text))}
+.kh-callout{border-left:3px solid var(--kh-callout,var(--cab-accent,#7899dc))!important}
+.kh-callout[data-callout="tip"]{--kh-callout:var(--cab-ok,#6fbf8a)}
+.kh-callout[data-callout="caution"]{--kh-callout:var(--cab-warn,#d9a441)}
+.kh-callout[data-callout="danger"]{--kh-callout:var(--cab-danger,#e06c5f)}
+.kh-callout .kh-icon-wrap{color:var(--kh-callout,var(--cab-accent-text))}
+.kh-link-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.kh-link-item{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--cab-rule,rgba(127,127,127,.2));border-radius:var(--cab-r-ctl,10px);color:var(--cab-ink,var(--kh-text));text-decoration:none}
+.kh-link-item:hover{background:var(--cab-hover,rgba(127,127,127,.08))}
+.kh-link-item small{color:var(--cab-muted,var(--kh-muted));font-size:.76rem}
+.kh-link-item .kh-arrow{width:16px;height:16px;color:var(--cab-muted,var(--kh-muted))}
+.kh-fact-pill strong{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kh-kind-pill strong{color:var(--cab-accent-text,var(--kh-accent,#7899dc))}

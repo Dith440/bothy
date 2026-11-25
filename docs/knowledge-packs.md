@@ -92,7 +92,67 @@ A guide has only the fields it uses: leave a section out and the page doesn't sh
 
 The page is a grid of modules after the title card: pictures, "you need", warning, steps, sections of the guide's own (one module each), checks, common mistakes and sources. `guide.json` may hold their order and width as `"layout": [{"module": "warning", "wide": false}, {"module": "note", "wide": true}, ...]` (modules: `figures`, `technical`, `tools`, `warning`, `steps`, `note`, `checks`, `mistakes`, `sources`; the n-th `note` is the n-th own section). Pictures, you need, steps, checks and common mistakes may be listed more than once: the guide still keeps one list of each, and each such module shows the next `count` items of it (the last one shows the rest), under its own `"title": {"en", "de"}` if it has one. Without a layout the page uses the classic order; a module the guide has but the layout doesn't list goes at the end.
 
-German files (older packs) use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
+### Entries: kinds and the modules beyond how-tos
+
+A guide is an **entry**, and an entry can be any kind of knowledge, not only instructions. `guide.json` may name its
+**kind**: `"kind": "explainer"` (how and why something works), `"profile"` (one thing: a plant, an animal, a knot, a
+device), `"comparison"` (choosing between options), `"reference"` (numbers, codes, tables to look up) or `"report"`
+(a field report). An entry without a kind is a **how-to**, as every older guide is. The kind is a label and where a
+new entry starts; any entry may hold any module.
+
+Five sections hold the modules beyond how-tos. Their Markdown:
+
+```markdown
+## Quick facts
+
+- **Season:** June–October
+- **Edible:** Yes, cooked
+
+## Key facts
+
+1. **Identification**
+   - **Cap:** 3–10 cm, egg-yellow
+   - **Underside:** forked ridges
+
+## Tables
+
+1. **Look-alikes**
+   | Species | Underside |
+   | --- | --- |
+   | False chanterelle | True gills \| thin |
+
+## Callouts
+
+1. **Never eat on one feature** Check every feature.
+   If in doubt, leave it.
+
+## See also
+
+1. **Related**
+   - False chanterelle
+   - QR codes in Tools
+```
+
+- **Quick facts** are shown on the title card, as label and value. A label is one line without `**`; an empty value is
+  written as `- **Label:**`.
+- **Key facts**, **Tables**, **Callouts** and **See also** may each hold several modules (numbered); the n-th module of
+  a kind in `"layout"` (`factsheet`, `table`, `callout`, `links`) shows the n-th of them. An empty heading is `****`,
+  and the page then shows the usual one.
+- A table has 1–8 columns and up to 60 rows, each with a cell per column; a `|` in a cell is written `\|`.
+- A callout's kind is in `guide.json`, `"callouts": [{"type": "danger"}]`: `info`, `tip`, `caution` or `danger`.
+  Its text may have several lines, like a step's.
+- A link's target is in `guide.json`, `"links": [{"items": [{"to": "guide:mushrooms/false-chanterelle"}, ...]}]`:
+  another entry (`guide:<shelf>/<entry>`), a page of the Bothy (`/tools/#qr`) or a website (`https://…`). The
+  Markdown holds the link's text; an empty one shows the entry's title.
+- In a Text module (an own section in the Text form) and in callouts, `### ` starts a sub-heading, `- ` a bullet,
+  and `**bold**`, `*italic*` and `[text](link)` work inside a line.
+
+Bothy 0.1.1 and older can't read kinds or these sections. A pack that uses them names the first Bothy that can:
+`"minBothy": "0.1.2"` in `pack.json`, which Bothy's export and the community site add on their own, so older
+Bothys list such a pack as needing a newer Bothy instead of failing on it.
+
+German files (older packs) use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*; for the sections above *Kurzinfo*, *Steckbrief*, *Tabellen*,
+*Hinweise*, *Siehe auch*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
 
 ### Pictures
 
@@ -159,14 +219,16 @@ The Medical page has an edit mode of its own that works like the Knowledge one. 
 
 Changes are drawn in place; the page doesn't reload.
 
-## Writing guides on the Knowledge pages
+## Writing entries on the Knowledge pages
 
-A new install has every shelf (Water, Shelter, ...) with its sections, and no guides. You write them right on the Knowledge pages:
+A new install has every shelf (Water, Shelter, ...) with its sections, and no entries. You write them right on the Knowledge pages:
 
 1. Tap **Edit** in the Knowledge bar. On the Bothy screen itself that's all; from a phone or laptop on the network, Bothy asks for the Settings PIN.
-2. Tap **Write a new guide** at the top of the overview, or **New** in the bar at the bottom: choose a shelf and a section (or make a new section right there), give it a title, and the new guide opens, laid out as readers will see it. On a shelf, every section card also has **+ Guide**, and an empty section shows **+ Add a guide here**.
+2. Tap **Write a new entry** at the top of the overview, or **New** in the bar at the bottom: choose what kind of entry it is, a shelf and a section (or make a new section right there), give it a title, and the new entry opens, laid out as readers will see it. On a shelf, every section card also has **+ Entry**, and a section page has **+ Add an entry here**.
+   The kind decides what the entry starts with, nothing more: a **how-to** pictures, "you need", a warning and steps; an **explainer** a text, key facts, pictures and sources; a **profile** quick facts (season, where), key facts, pictures and a caution; a **comparison** a table and a tip; a **reference card** a table and key facts; a **field report** quick facts (when, where), a text and pictures. The kind shows on the entry and its card, and a section with several kinds can be filtered by kind.
 3. Tap any text and type: title, summary, the warning, each step, each list item. There's no dialog; Bothy saves a moment after you stop typing (the bar shows **Saved**). Enter finishes a text, Shift+Enter starts a new line in a step, a section or the warning, Esc takes back what you typed. Lists and steps have **+ Add**, ↑ ↓ to move and ✕ to remove.
-4. The page is built from **modules** you arrange yourself, each with its own icon and colour. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module to where it should go on the page, or tap it to add it at the end. Pictures, "you need", steps, checks and common mistakes can be on the page as often as you like ("+ another" in the palette), each with its own items and, if you type one, its own heading; a second warning comes in as a module of your own that looks the same. Sources gather in one module. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list or a numbered list (one line per item). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level); their ✕ removes them. Readers see only the modules that have something in them.
+4. The page is built from **modules** you arrange yourself, each with its own icon and colour. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module to where it should go on the page, or tap it to add it at the end. Pictures, "you need", steps, checks and common mistakes can be on the page as often as you like ("+ another" in the palette), each with its own items and, if you type one, its own heading; a second warning comes in as a module of your own that looks the same. Sources gather in one module. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list or a numbered list (one line per item). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level) and **quick facts** (a label and a value of your own, like "Season" or "Range"); their ✕ removes them. Readers see only the modules that have something in them.
+   Beyond how-tos, the palette has **Text** (paragraphs with sub-headings, bullets, bold, italic and links), **Key facts** (label and value rows, like a fact sheet), **Table** (+ Add a row, + Add a column, ✕ on a column heading removes the column), **Callout** (good to know, tip, caution or danger; ◐ in its bar changes the kind) and **See also** (**+ Add a link** to another entry, a page of this Bothy such as `/tools/#qr`, or a website). Each can be on the page as often as you like.
 5. **Sources:** **+ Add a source** cites a book or document (with the pages and what it says about this guide) or a website. A book can come with its PDF: Bothy asks who made it, where it comes from and its licence, keeps it with the pack, and readers open it at the right page. A source the pack already has can be picked again.
 6. **+ Add a picture**: tap it or drop a picture onto it. Bothy asks what it shows, who made it, where it comes from and its licence (remembered for the next one), and shrinks photos to 1600 px. Each picture can be replaced, labelled, moved or removed.
 7. Every change is saved straight away, and the page shows it as readers will. **Undo** takes back the last change; the bar also has **Delete guide**. Changes are shown in place; the page doesn't reload.

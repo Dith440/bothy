@@ -384,3 +384,21 @@ html#case-root#case-root#case-root body .kem-bar-popover > button.cf-btn { justi
   .kem-bar-more > summary { width: 100%; box-sizing: border-box; }
   html.kem-on:has(.kem-bar-more) .kh-content-scroll { padding-bottom: 176px; }
 }
+
+/* BOTHY_KNOWLEDGE_ENTRIES_V1: the kind of a new entry, and editing key facts, tables, callouts and see-also links. */
+.kem-kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.kem-kind{position:relative;display:grid;gap:3px;padding:10px 12px 10px 36px;border:1px solid var(--cab-edge,rgba(127,127,127,.3));border-radius:var(--cab-r-ctl,10px);cursor:pointer}
+.kem-kind input{position:absolute;left:12px;top:12px;margin:0}
+.kem-kind strong{font-size:.9rem}
+.kem-kind span{color:var(--cab-muted,#a4a9a2);font-size:.78rem;line-height:1.35}
+.kem-kind:has(input:checked){border-color:var(--cab-accent,#7899dc);background:color-mix(in srgb,var(--cab-accent,#7899dc) 10%,transparent)}
+.kem-table-adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kem-table-adds .kem-add{margin:0}
+.kh-entry-table .kem-row-tools,.kh-entry-table .kem-row-tools-head{width:1%;white-space:nowrap;padding:4px 6px}
+.kh-entry-table th .kem-tool{margin-left:6px}
+.kh-fact-row{position:relative}
+.kh-fact-row .kem-tools,.kh-link-list>li .kem-tools{align-self:center}
+.kh-fact-row:has(.kem-tools){grid-template-columns:minmax(90px,34%) minmax(0,1fr) auto}
+.kh-link-list>li:has(.kem-tools){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.kh-fact-pill .kem-tool{margin-left:6px}
+.kem-text-hint{display:block;margin-top:8px;color:var(--cab-muted,#a4a9a2);font-size:.76rem}

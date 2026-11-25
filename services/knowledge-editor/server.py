@@ -54,7 +54,12 @@ MAX_IMAGE_SIDE = 1600
 KEEP_VERSIONS = 50
 PREFIX = "/api/knowledge-editor"
 REVIEW_STATES = ("draft", "ready", "reviewed")
-GUIDE_MODULES = ("figures", "technical", "tools", "warning", "steps", "note", "checks", "mistakes", "sources")
+GUIDE_MODULES = ("figures", "technical", "tools", "warning", "steps", "note", "checks", "mistakes", "sources",
+                 "factsheet", "table", "callout", "links")
+# An entry's parts beyond how-tos (BOTHY_KNOWLEDGE_ENTRIES_V1), each with the most it may hold.
+ENTRY_LIMITS = {"facts": 12, "factSheets": 10, "tables": 10, "callouts": 20, "links": 10}
+# Where a see-also link may lead: another entry, a page of this Bothy, or a website.
+LINK_TARGET = re.compile(r"^(?:guide:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*|/(?!/)[A-Za-z0-9._~/#?=&%-]{0,300}|https?://[^\s\"<>]{1,1000})$")
 # How an own section (a module of one's own) may look.
 NOTE_ICONS = ("guides", "info", "alert", "check", "xcircle", "backpack", "steps", "list", "image", "book", "lightbulb",
               "star", "heart", "flag", "clock", "water", "fire", "shelter", "food", "knot", "navigation", "tools",
@@ -820,8 +825,13 @@ def create_guide(body):
         gid = free_guide_id(cat, title)
     titles = {"en": "", "de": ""}
     titles[lang] = title
-    result = save_guide({"pack": MY_PACK, "category": cat, "review": {"state": "draft"},
-                         "guide": {"id": gid, "sectionId": section, "title": titles}})
+    kind = body.get("kind") or "howto"
+    if kind not in bothy_packs.KINDS:
+        raise Problem("This Bothy doesn't know that kind of entry.")
+    # A how-to carries no kind, like every guide before entries, so older Bothys still read it.
+    guide = {"id": gid, "sectionId": section, **({"kind": kind} if kind != "howto" else {}), "title": titles,
+             **entry_start(kind, lang), "risk": "normal"}
+    result = save_guide({"pack": MY_PACK, "category": cat, "review": {"state": "draft"}, "guide": guide})
     return {"pack": MY_PACK, "category": cat, "id": gid, "build": result["build"]}
 
 
@@ -911,6 +921,115 @@ def place_guide(info, gid, section, remove=False):
             ids.append(gid)
 
 
+def _pair(value, where):
+    """{"en": ..., "de": ...} with both languages, each a string."""
+    if not isinstance(value, dict) or set(value) - set(bothy_packs.LANGS) \
+            or not all(isinstance(v, str) and len(v) <= 6000 for v in value.values()):
+        raise Problem(f"{where} isn't readable.")
+    return {lang: value.get(lang, "") for lang in bothy_packs.LANGS}
+
+
+def check_entry_parts(guide):
+    """The kind and the modules beyond how-tos: their shape and how much they may hold. Texts get both languages."""
+    if "kind" in guide and guide["kind"] not in bothy_packs.KINDS:
+        raise Problem("This Bothy doesn't know that kind of entry.")
+    for key, limit in ENTRY_LIMITS.items():
+        if key in guide and (not isinstance(guide[key], list) or len(guide[key]) > limit
+                             or not all(isinstance(x, dict) for x in guide[key])):
+            raise Problem(f"An entry holds up to {limit} of these: {key}.")
+    fact = lambda f, where: {"label": _pair(f.get("label", {}), where), "value": _pair(f.get("value", {}), where)}
+    if "facts" in guide:
+        guide["facts"] = [fact(f, "A quick fact") for f in guide["facts"]]
+    if "factSheets" in guide:
+        sheets = []
+        for sheet in guide["factSheets"]:
+            rows = sheet.get("rows", [])
+            if not isinstance(rows, list) or len(rows) > 40 or not all(isinstance(r, dict) for r in rows):
+                raise Problem("A key-facts module holds up to 40 rows.")
+            sheets.append({"title": _pair(sheet.get("title", {}), "A key-facts heading"), "rows": [fact(r, "A key fact") for r in rows]})
+        guide["factSheets"] = sheets
+    if "tables" in guide:
+        tables = []
+        for table in guide["tables"]:
+            header, rows = table.get("header", []), table.get("rows", [])
+            if not isinstance(header, list) or not 1 <= len(header) <= bothy_packs.TABLE_COLUMNS or not isinstance(rows, list) \
+                    or len(rows) > bothy_packs.TABLE_ROWS or any(not isinstance(r, list) or len(r) != len(header) for r in rows):
+                raise Problem(f"A table has 1 to {bothy_packs.TABLE_COLUMNS} columns and up to {bothy_packs.TABLE_ROWS} rows, "
+                              "each with a cell per column.")
+            tables.append({"title": _pair(table.get("title", {}), "A table's heading"),
+                           "header": [_pair(c, "A column heading") for c in header],
+                           "rows": [[_pair(c, "A table cell") for c in row] for row in rows]})
+        guide["tables"] = tables
+    if "callouts" in guide:
+        callouts = []
+        for c in guide["callouts"]:
+            if c.get("type") not in bothy_packs.CALLOUT_TYPES:
+                raise Problem("A callout is info, tip, caution or danger.")
+            callouts.append({"type": c["type"], "title": _pair(c.get("title", {}), "A callout's heading"),
+                             "text": _pair(c.get("text", {}), "A callout's text")})
+        guide["callouts"] = callouts
+    if "links" in guide:
+        blocks = []
+        for block in guide["links"]:
+            items = block.get("items", [])
+            if not isinstance(items, list) or len(items) > 30 or not all(isinstance(i, dict) for i in items):
+                raise Problem("A see-also module holds up to 30 links.")
+            for item in items:
+                if not isinstance(item.get("to"), str) or not LINK_TARGET.match(item["to"]):
+                    raise Problem("A link leads to an entry, a page of this Bothy (/…), or a website (https://…).")
+            blocks.append({"title": _pair(block.get("title", {}), "A see-also heading"),
+                           "items": [{"to": i["to"], "label": _pair(i.get("label", {}), "A link's text")} for i in items]})
+        guide["links"] = blocks
+
+
+# How a new entry of each kind starts: its modules (in this order) and, for some, the labels of its quick facts.
+# Everything can be changed on the page afterwards.
+ENTRY_START = {
+    "howto": {"fields": ["summary", "time", "level", "figures", "tools", "warning", "steps"]},
+    "explainer": {"fields": ["summary", "notes", "factSheets", "figures", "sourceRefs"]},
+    "profile": {"fields": ["summary", "facts", "factSheets", "figures", "callouts"], "facts": ["season", "where"],
+                "callout": "caution"},
+    "comparison": {"fields": ["summary", "tables", "callouts"], "callout": "tip"},
+    "reference": {"fields": ["summary", "tables", "factSheets"]},
+    "report": {"fields": ["summary", "facts", "notes", "figures"], "facts": ["when", "where"]},
+}
+FACT_WORDS = {"season": {"en": "Season", "de": "Saison"}, "where": {"en": "Where", "de": "Wo"},
+              "when": {"en": "When", "de": "Wann"}}
+
+
+def entry_start(kind, lang):
+    """The fields a new entry of this kind starts with (empty, ready to fill in on the page)."""
+    start = ENTRY_START[kind]
+    empty = lambda: {"en": "", "de": ""}
+    out, layout = {}, []
+    for key in start["fields"]:
+        if key in ("summary", "time", "level"):
+            out[key] = empty()
+        elif key == "facts":
+            out["facts"] = [{"label": {**empty(), lang: FACT_WORDS[w][lang]}, "value": empty()} for w in start["facts"]]
+        elif key == "warning":
+            out["warning"] = {"title": empty(), "text": empty()}
+            layout.append({"module": "warning", "wide": False})
+        elif key == "notes":
+            out["notes"] = [{"title": empty(), "text": empty(), "icon": "info", "color": "teal", "style": "text"}]
+            layout.append({"module": "note", "wide": True})
+        elif key == "factSheets":
+            out["factSheets"] = [{"title": empty(), "rows": [{"label": empty(), "value": empty()}]}]
+            layout.append({"module": "factsheet", "wide": False})
+        elif key == "tables":
+            out["tables"] = [{"title": empty(), "header": [empty(), empty(), empty()], "rows": [[empty(), empty(), empty()]]}]
+            layout.append({"module": "table", "wide": True})
+        elif key == "callouts":
+            out["callouts"] = [{"type": start["callout"], "title": empty(), "text": empty()}]
+            layout.append({"module": "callout", "wide": False})
+        else:  # figures, tools, steps, sourceRefs: lists that start empty
+            out[key] = []
+            module = {"sourceRefs": "sources"}.get(key, key)
+            layout.append({"module": module, "wide": module in ("steps", "sources")})
+    out["layout"] = layout
+    return out
+
+
 def save_guide(body):
     pack_id, cat = body.get("pack"), body.get("category")
     guide = tidy(body.get("guide") or {})
@@ -938,6 +1057,7 @@ def save_guide(body):
                 or note.get("icon", "guides") not in NOTE_ICONS or note.get("color", "teal") not in NOTE_COLORS \
                 or note.get("style", "text") not in NOTE_STYLES:
             raise Problem("A section of the guide's own has a look this Bothy doesn't know.")
+    check_entry_parts(guide)
     review = body.get("review") or {"state": "draft"}
     if review.get("state") not in REVIEW_STATES:
         raise Problem("The review state is draft, ready or reviewed.")
@@ -965,7 +1085,7 @@ def save_guide(body):
             for extra in ("licence", "url"):
                 fig.pop(extra, None)
             fig.setdefault("alt", {"en": "", "de": ""})
-        if not old:  # a new guide starts with the usual fields; more can be added (and these removed) on the page
+        if not old and "kind" not in guide:  # a new guide (from elsewhere) starts as a how-to; entries bring their own
             guide.setdefault("summary", {"en": "", "de": ""})
             for key in ("figures", "tools"):
                 guide.setdefault(key, [])

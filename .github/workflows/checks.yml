@@ -44,6 +44,8 @@ jobs:
         run: python3 tools/checks/check-crypt.py
       - name: Secret-sharing parts (Tools > Data & Security)
         run: python3 tools/checks/check-secret-share.py
+      - name: Knowledge entries (kinds and the modules beyond how-tos)
+        run: python3 tools/checks/check-knowledge-entries.py
       - name: Version tags on the pages' scripts and styles match the files
         run: python3 tools/release/stamp-assets.py
 
