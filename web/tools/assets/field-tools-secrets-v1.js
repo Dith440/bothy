@@ -161,6 +161,22 @@
   function wifiEscape(s) { return String(s).replace(/([\\;,:"])/g, '\\$1'); }
   function vcardEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
 
+  // ---------------------------------------------------------------------------------------------- jsQR, on demand
+  var JSQR_URL = '/tools/assets/vendor/jsqr-1.4.0.js', jsqrLoading = null;
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (!jsqrLoading) {
+      jsqrLoading = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = JSQR_URL;
+        script.onload = function () { if (window.jsQR) resolve(window.jsQR); else { jsqrLoading = null; reject(new Error('jsQR')); } };
+        script.onerror = function () { jsqrLoading = null; reject(new Error('jsQR')); };
+        document.head.appendChild(script);
+      });
+    }
+    return jsqrLoading;
+  }
+
   // ---------------------------------------------------------------------------------------------- printing
   function printHtml(html, title) {
     var area = document.createElement('div');
@@ -374,41 +390,89 @@
       };
       render();
 
-      // Reading: the browser's own BarcodeDetector where it has one. The camera needs a secure origin (the Bothy's
-      // own screen); a photo works everywhere.
+      // Reading: the browser's own BarcodeDetector where it has one, else jsQR (vendor/jsqr-1.4.0.js, loaded only when
+      // a code is read). A photo works everywhere (on a phone the file button offers the camera); the live camera
+      // needs a secure origin, such as the Bothy's own screen.
       var reader = $('fts-qr-reader');
-      var canDetect = 'BarcodeDetector' in window;
-      var canCamera = canDetect && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext;
-      if (!canDetect) {
-        reader.innerHTML = note(t('This browser can’t read QR codes on its own. Most phone camera apps read them directly; point the camera at the code.',
-          'Dieser Browser kann QR-Codes nicht selbst lesen. Die meisten Kamera-Apps von Handys lesen sie direkt; die Kamera auf den Code richten.'));
-        return;
-      }
+      var canCamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext);
       reader.innerHTML = `<div class="ft3-form-grid">
-          <label class="ft3-field"><span>${t('From a photo', 'Aus einem Foto')}</span><input class="ft3-input" id="fts-qr-photo" type="file" accept="image/*" capture="environment"></label>
+          <label class="ft3-field"><span>${t('From a photo or screenshot', 'Aus einem Foto oder Screenshot')}</span><input class="ft3-input" id="fts-qr-photo" type="file" accept="image/*" capture="environment"></label>
           ${canCamera ? `<div class="fts-camera-cell">${api.actionButton('fts-qr-cam', t('Use the camera', 'Kamera verwenden'))}</div>` : ''}</div>
         <video class="fts-qr-video" id="fts-qr-video" playsinline muted hidden></video>
-        <div class="ft3-output fts-secret" id="fts-qr-read" aria-live="polite">—</div>`;
-      var detector = new window.BarcodeDetector({formats: ['qr_code']});
-      var stream = null, looping = false;
-      var stop = function () { looping = false; if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; } var v = $('fts-qr-video'); if (v) v.hidden = true; };
-      if (api.onLeave) api.onLeave(stop);
-      var found = function (codes) {
-        if (!codes.length) { setOut('fts-qr-read', t('No QR code found in it.', 'Kein QR-Code darin gefunden.'), true); return false; }
-        setOut('fts-qr-read', codes[0].rawValue); return true;
+        <div class="ft3-output fts-secret" id="fts-qr-read" aria-live="polite">—</div>
+        <div class="ft3-actions">${api.actionButton('fts-qr-read-copy', t('Copy text', 'Text kopieren'))}</div>` +
+        (canCamera ? '' : note(t('The live camera works on the Bothy’s own screen. Here, the photo button takes a picture on a phone.',
+          'Die Live-Kamera geht am Bildschirm des Bothy. Hier nimmt der Foto-Knopf auf einem Handy ein Bild auf.')));
+      var stream = null, looping = false, canvas = document.createElement('canvas');
+      var stop = function () {
+        looping = false;
+        if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; }
+        var v = $('fts-qr-video'); if (v) v.hidden = true;
+        var b = $('fts-qr-cam'); if (b) b.textContent = t('Use the camera', 'Kamera verwenden');
       };
+      if (api.onLeave) api.onLeave(stop);
+      var detector = null;
+      try { if ('BarcodeDetector' in window) detector = new window.BarcodeDetector({formats: ['qr_code']}); } catch (_) { detector = null; }
+      // Draws the middle `crop` part of the source at most `max` pixels wide or high and asks jsQR; null when no code
+      // is found. jsQR finds a code at some scales and misses it at others, so a photo gets many quick tries: several
+      // small sizes of the whole picture and of its centre, then once more for light-on-dark codes. A camera frame
+      // gets one try, the size changing from frame to frame.
+      var withJsQR = function (source, width, height, max, crop, inversion) {
+        return loadJsQR().then(function (jsQR) {
+          var cw = width * crop, ch = height * crop, sx = (width - cw) / 2, sy = (height - ch) / 2;
+          var scale = Math.min(1, max / Math.max(cw, ch)), w = Math.max(1, Math.round(cw * scale)), h = Math.max(1, Math.round(ch * scale));
+          canvas.width = w; canvas.height = h;
+          var g = canvas.getContext('2d', {willReadFrequently: true});
+          g.drawImage(source, sx, sy, cw, ch, 0, 0, w, h);
+          var code = null;
+          try { code = jsQR(g.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: inversion}); } catch (_) { code = null; }  // some scales trip jsQR up
+          return code ? code.data : null;
+        });
+      };
+      var TRIES = [];
+      [480, 400, 560, 640, 320, 720, 440, 520, 800, 360].forEach(function (size) {
+        [1, 0.6, 0.4].forEach(function (crop) { TRIES.push([size, crop, 'dontInvert']); });
+      });
+      [480, 640, 400].forEach(function (size) { TRIES.push([size, 1, 'invertFirst']); });
+      var FRAME_TRIES = [[480, 1], [640, 1], [400, 1], [480, 0.6], [560, 1], [400, 0.6]], frame = 0;
+      var decode = function (source, width, height, still) {
+        var viaJsQR = function () {
+          if (!still) { var f = FRAME_TRIES[frame++ % FRAME_TRIES.length]; return withJsQR(source, width, height, f[0], f[1], 'attemptBoth'); }
+          var started = Date.now();
+          var next = function (i) {
+            if (i >= TRIES.length) return Promise.resolve(null);
+            var pause = i % 4 === 0 ? new Promise(function (r) { setTimeout(r, 0); }) : Promise.resolve();  // let the page breathe
+            return pause.then(function () { return withJsQR(source, width, height, TRIES[i][0], TRIES[i][1], TRIES[i][2]); })
+              .then(function (text) { return text !== null || Date.now() - started > 8000 ? text : next(i + 1); });
+          };
+          return next(0);
+        };
+        if (!detector) return viaJsQR();
+        return detector.detect(source).then(function (codes) { return codes.length ? codes[0].rawValue : viaJsQR(); }, viaJsQR);
+      };
+      var show = function (text) {
+        if (text === null) { setOut('fts-qr-read', t('No QR code found in it. Fill the picture with the code and keep it sharp.', 'Kein QR-Code darin gefunden. Den Code bildfüllend und scharf aufnehmen.'), true); return false; }
+        setOut('fts-qr-read', text); return true;
+      };
+      $('fts-qr-read-copy').onclick = function () { var o = $('fts-qr-read'); if (!o.classList.contains('is-error') && o.textContent !== '—') api.copyText(o.textContent); };
       $('fts-qr-photo').onchange = function () {
         var file = this.files && this.files[0]; if (!file) return;
-        createImageBitmap(file).then(function (img) { return detector.detect(img); }).then(found)
+        setOut('fts-qr-read', t('Reading …', 'Lese …'));
+        createImageBitmap(file).then(function (img) { return decode(img, img.width, img.height, true); }).then(show)
           .catch(function () { setOut('fts-qr-read', t('This image can’t be read.', 'Dieses Bild lässt sich nicht lesen.'), true); });
       };
       if (canCamera) $('fts-qr-cam').onclick = function () {
         if (stream) return stop();
         navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}}).then(function (s) {
           stream = s; var v = $('fts-qr-video'); v.srcObject = s; v.hidden = false; v.play(); looping = true;
+          $('fts-qr-cam').textContent = t('Stop the camera', 'Kamera beenden');
+          setOut('fts-qr-read', t('Hold the code in front of the camera …', 'Den Code vor die Kamera halten …'));
           var tick = function () {
             if (!looping || !document.body.contains(v)) return stop();
-            detector.detect(v).then(function (codes) { if (codes.length) { found(codes); stop(); } else setTimeout(tick, 250); }).catch(function () { setTimeout(tick, 500); });
+            if (!v.videoWidth) return setTimeout(tick, 200);
+            decode(v, v.videoWidth, v.videoHeight, false)
+              .then(function (text) { if (text !== null) { show(text); stop(); } else setTimeout(tick, 200); })
+              .catch(function () { setTimeout(tick, 500); });
           };
           tick();
         }).catch(function () { setOut('fts-qr-read', t('The camera isn’t available here.', 'Die Kamera ist hier nicht verfügbar.'), true); });
@@ -567,12 +631,12 @@
       units: 'parts', rounding: 'exact',
       limitsEn: 'Whoever gathers enough parts has the secret. A part doesn’t prove who made it.',
       limitsDe: 'Wer genug Teile sammelt, hat das Geheimnis. Ein Teil beweist nicht, wer ihn erstellt hat.'},
-    qr: {source: 'ISO/IEC 18004 (QR code model 2), byte mode; Reed-Solomon error correction',
+    qr: {source: 'ISO/IEC 18004 (QR code model 2), byte mode; Reed-Solomon error correction; reading: BarcodeDetector or jsQR 1.4.0 (Apache-2.0)',
       formulaEn: 'UTF-8 bytes in the smallest version that fits the chosen error correction; the mask with the lowest penalty is used.',
       formulaDe: 'UTF-8-Bytes in der kleinsten Version, die zur gewählten Fehlerkorrektur passt; die Maske mit der kleinsten Strafwertung wird verwendet.',
       units: 'bytes, modules', rounding: 'exact',
-      limitsEn: 'A QR code isn’t secret: anyone who sees it can read it. Reading needs a browser with a QR reader.',
-      limitsDe: 'Ein QR-Code ist nicht geheim: wer ihn sieht, kann ihn lesen. Lesen braucht einen Browser mit QR-Leser.'},
+      limitsEn: 'A QR code isn’t secret: anyone who sees it can read it. Reading uses the browser’s own reader or jsQR 1.4.0; very blurred or bent codes may not read.',
+      limitsDe: 'Ein QR-Code ist nicht geheim: wer ihn sieht, kann ihn lesen. Gelesen wird mit dem Leser des Browsers oder jsQR 1.4.0; sehr unscharfe oder gebogene Codes gehen vielleicht nicht.'},
     'one-time-pad': {source: 'Vernam cipher / one-time pad (Shannon 1949), letters mod 26',
       formulaEn: 'Cipher letter = (message letter + key letter) mod 26 with A = 0; decryption subtracts. Key letters from crypto.getRandomValues, without bias.',
       formulaDe: 'Geheimbuchstabe = (Nachrichtenbuchstabe + Schlüsselbuchstabe) mod 26 mit A = 0; Entschlüsseln zieht ab. Schlüsselbuchstaben aus crypto.getRandomValues, ohne Verzerrung.',
@@ -608,5 +672,5 @@
   var QR_REFERENCE = 'c390c29132941341';
 
   window.BothyFieldToolsExtensions = (window.BothyFieldToolsExtensions || []).concat([{setup: setup, meta: C && Q ? META : {}, tests: C && Q ? TESTS : {}}]);
-  window.BothySecrets = Object.freeze({split: split, parseShare: parseShare, combine: combine, hotp: hotp, b32encode: b32encode, b32decode: b32decode, normaliseMessage: normaliseMessage, shiftLetters: shiftLetters});
+  window.BothySecrets = Object.freeze({loadJsQR: loadJsQR, split: split, parseShare: parseShare, combine: combine, hotp: hotp, b32encode: b32encode, b32decode: b32decode, normaliseMessage: normaliseMessage, shiftLetters: shiftLetters});
 })();

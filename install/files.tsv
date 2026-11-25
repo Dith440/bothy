@@ -1479,3 +1479,5 @@ web/tools/assets/field-tools-secrets-v1.js	/var/www/html/tools/assets/field-tool
 web/tools/assets/field-tools-data-v1.js	/var/www/html/tools/assets/field-tools-data-v1.js	644	root:root	-
 web/tools/assets/field-tools-regex-worker-v1.js	/var/www/html/tools/assets/field-tools-regex-worker-v1.js	644	root:root	-
 web/tools/assets/vendor/bothy-crypto-v1.js	/var/www/html/tools/assets/vendor/bothy-crypto-v1.js	644	root:root	-
+web/tools/assets/vendor/jsqr-1.4.0.js	/var/www/html/tools/assets/vendor/jsqr-1.4.0.js	644	root:root	-
+web/tools/assets/vendor/LICENSE-jsQR.txt	/var/www/html/tools/assets/vendor/LICENSE-jsQR.txt	644	root:root	-
