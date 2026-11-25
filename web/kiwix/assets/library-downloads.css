@@ -119,3 +119,15 @@ html#case-root body #library-remove .lr-close svg { width: 16px !important; heig
   #library-remove { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
   #library-remove .lr-header, #library-remove .lr-body { padding: 16px; }
 }
+
+#library-downloads .ld-book-title { display: flex; align-items: center; gap: 10px; }
+#library-downloads .ld-cover {
+  display: inline-grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  background: var(--cab-sunken); color: var(--cab-muted); border-radius: 6px;
+}
+#library-downloads .ld-cover::before {
+  content: ""; width: 20px; height: 20px; margin: 0; background: currentColor;
+  mask: var(--cd-icon-mask) center / contain no-repeat;
+}
+#library-downloads .ld-cover:has(img)::before { display: none; }
+#library-downloads .ld-cover img { display: block; object-fit: contain; border-radius: inherit; }

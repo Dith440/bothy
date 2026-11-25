@@ -138,6 +138,15 @@ const TOOLS=[
   {id:'encode',cat:'security',icon:'code',en:'Encode & decode',de:'Kodieren & dekodieren',descEn:'Base64, URL, hex and HTML entities, both ways.',descDe:'Base64, URL, Hex und HTML-Entities, in beide Richtungen.',keywords:'base64 url hex html encode decode utf8'},
   {id:'bases',cat:'security',icon:'code',en:'Number bases',de:'Zahlensysteme',descEn:'Decimal, hexadecimal, binary, and octal.',descDe:'Dezimal, Hexadezimal, Binär und Oktal.',keywords:'binary hex octal decimal'},
   {id:'ascii',cat:'security',icon:'code',en:'ASCII table',de:'ASCII-Tabelle',descEn:'Search printable ASCII characters and codes.',descDe:'Druckbare ASCII-Zeichen und Codes durchsuchen.',keywords:'character code text'},
+  {id:'secret-share',cat:'security',icon:'split',en:'Secret sharing',de:'Geheimnis teilen',descEn:'Split a secret into parts; any chosen number bring it back.',descDe:'Ein Geheimnis in Teile aufteilen; eine gewählte Anzahl stellt es wieder her.',keywords:'shamir split share secret backup passphrase vault parts'},
+  {id:'qr',cat:'security',icon:'qr',en:'QR codes',de:'QR-Codes',descEn:'Make a QR code from text, Wi-Fi, a contact or a place; read one.',descDe:'QR-Code aus Text, WLAN, Kontakt oder Ort erstellen; einen lesen.',keywords:'qr code barcode wifi wlan vcard contact scan'},
+  {id:'one-time-pad',cat:'security',icon:'pad',en:'One-time pad',de:'One-Time-Pad',descEn:'Printable pad sheets; encrypt short messages for radio by hand.',descDe:'Druckbare Blätter; kurze Nachrichten für Funk von Hand verschlüsseln.',keywords:'otp one time pad cipher radio numbers letters vernam'},
+  {id:'totp',cat:'security',icon:'key',en:'2FA codes (TOTP)',de:'2FA-Codes (TOTP)',descEn:'Sign-in codes from an account’s setup key, without the phone.',descDe:'Anmeldecodes aus dem Einrichtungsschlüssel eines Kontos, ohne Handy.',keywords:'totp 2fa mfa authenticator otp code google authenticator'},
+  {id:'network',cat:'security',icon:'network',en:'Network',de:'Netzwerk',descEn:'IPv4 and IPv6 subnets, and what a MAC address says.',descDe:'IPv4- und IPv6-Subnetze, und was eine MAC-Adresse sagt.',keywords:'ip ipv4 ipv6 cidr subnet netmask mac oui vendor network'},
+  {id:'json',cat:'security',icon:'braces',en:'JSON',de:'JSON',descEn:'Check JSON, find the error, format or compact it.',descDe:'JSON prüfen, den Fehler finden, formatieren oder kompakt machen.',keywords:'json format validate pretty minify lint'},
+  {id:'diff',cat:'security',icon:'diff',en:'Compare texts',de:'Texte vergleichen',descEn:'Lines removed and added between two versions.',descDe:'Entfernte und hinzugefügte Zeilen zwischen zwei Fassungen.',keywords:'diff compare text changes config versions'},
+  {id:'regex',cat:'security',icon:'regex',en:'Regex tester',de:'Regex-Tester',descEn:'Try a regular expression: matches, groups, replacement.',descDe:'Regulären Ausdruck ausprobieren: Treffer, Gruppen, Ersetzung.',keywords:'regex regexp regular expression pattern match replace'},
+  {id:'unixtime',cat:'security',icon:'clock',en:'Unix time',de:'Unix-Zeit',descEn:'Unix timestamps to dates and back.',descDe:'Unix-Zeitstempel in Daten und zurück.',keywords:'unix epoch timestamp time date iso 8601 log'},
   {id:'resistor',cat:'electrical',icon:'resistor',en:'Resistor color code',de:'Widerstandsfarbcode',descEn:'Four-band resistance and tolerance lookup.',descDe:'Vierband-Widerstand und Toleranz nachschlagen.',keywords:'ohm color bands electronics elektrik widerstand farbcode'},
 
   {id:'waypoints',cat:'logging',icon:'pin',en:'Waypoint log',de:'Wegpunktprotokoll',descEn:'Store named coordinates locally and export CSV.',descDe:'Benannte Koordinaten lokal speichern und als CSV exportieren.',keywords:'gps log location'},
@@ -623,7 +632,8 @@ function enhanceTool(){
     scope.classList.add('ft3-live');
   });
 }
-function cleanupTimers(){Object.keys(timers).forEach(key=>{clearInterval(timers[key]);clearTimeout(timers[key]);delete timers[key];});}
+const leaveHandlers=[];
+function cleanupTimers(){Object.keys(timers).forEach(key=>{clearInterval(timers[key]);clearTimeout(timers[key]);delete timers[key];});leaveHandlers.splice(0).forEach(fn=>{try{fn();}catch(_){}});}
 function openTool(id,pushHash=true){
   const tool=TOOL_BY_ID[id];if(!tool)return;
   currentTool=id;cleanupTimers();$('ft3Browser').hidden=true;$('ft3ToolView').hidden=false;
@@ -687,7 +697,7 @@ function bindShell(){
 // BOTHY_FIELD_TOOLS_EXTENSIONS_V1: window.BothyFieldToolsExtensions holds objects with setup(api) -> {renderers, binders};
 // they are loaded before this script and get the page's helpers. (Method cards and tests: field-tools-assurance-v4.)
 function applyExtensions(){
-  const api={txt,esc,icon,panel,field,selectField,actionButton,copyText,toast,$,getValue,storeGet,storeSet,randomInt,uuid,PASS_WORDS,language};
+  const api={txt,esc,icon,panel,field,selectField,actionButton,copyText,toast,$,getValue,storeGet,storeSet,randomInt,uuid,PASS_WORDS,language,timers,onLeave:fn=>leaveHandlers.push(fn)};
   (window.BothyFieldToolsExtensions||[]).forEach(extension=>{
     try{const parts=extension.setup(api)||{};Object.assign(RENDERERS,parts.renderers||{});Object.assign(BINDERS,parts.binders||{});}
     catch(error){console.error('Field Tools extension failed',error);}

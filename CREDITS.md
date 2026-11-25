@@ -7,6 +7,7 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 | Part | Where | Licence |
 |---|---|---|
 | @noble/ciphers 1.3.0 and @noble/hashes 1.8.0 (AES-GCM, scrypt, SHA-2, SHA-1, MD5), bundled | `web/tools/assets/vendor/bothy-crypto-v1.js` | MIT (Paul Miller; notices in the file, [encryption.md](docs/encryption.md)) |
+| QR code generator: Bothy's own code, structured after Project Nayuki's QR Code generator library | `web/tools/assets/bothy-qr-v1.js` | Bothy's licence; the reference design is MIT (Project Nayuki) |
 | MapLibre GL JS 5.24.0 | `web/maps/assets/vendor/maplibre-gl.js`, `.css` | BSD-3-Clause |
 | PMTiles JS | `web/maps/assets/vendor/pmtiles.js` | BSD-3-Clause |
 | Protomaps basemaps (style code) | `web/maps/assets/vendor/basemaps.js` | BSD-3-Clause |

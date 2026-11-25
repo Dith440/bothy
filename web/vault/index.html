@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/bothy-final/final-v3.min.css?v=87d5cd2259">
   <link rel="stylesheet" href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc">
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
-  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=33e53c6745">
+  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=3e88d6fd56">
   <link rel="stylesheet" href="/vault/assets/vault-recovery-v2.css?v=85f95c9bae">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
   <script src="/assets/bothy-ui/components-v2.js?v=bed55d8dca" data-cd-ui-components="v2" defer></script>
@@ -43,7 +43,7 @@
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=90981d4d42" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=018b487435" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=8d4ed2292c" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=f8e2d5069e" defer></script>
@@ -246,7 +246,7 @@
         <input id="vaultSearch" type="search" autocomplete="off" placeholder="Search vault..." data-i18n-placeholder="searchVault">
         <button id="clearSearch" type="button" class="vault-search-clear" aria-label="Clear search" hidden>×</button>
       </label>
-      <nav class="vault-nav" aria-label="Vault sections" data-case-side-nav="1">
+      <nav class="vault-nav" aria-label="Vault sections" data-case-side-nav="1" data-rf-no-icons>
         <button type="button" class="active" data-section="overview" data-vault-icon="overview" data-case-side-item="1"><span data-i18n="overview">Overview</span><b id="navAllCount">0</b></button>
         <button type="button" data-section="passwords" data-vault-icon="key" data-case-side-item="1"><span data-i18n="passwords">Passwords</span><b id="navPasswordCount">0</b></button>
         <button type="button" data-section="notes" data-vault-icon="note" data-case-side-item="1"><span data-i18n="secureNotes">Secure notes</span><b id="navNoteCount">0</b></button>
@@ -257,7 +257,7 @@
       <div class="vault-sidebar-foot" data-case-side-foot="1">
         <div class="vault-session-meter"><span id="sessionMeter"></span></div>
         <div class="vault-session-row"><span data-i18n="autoLocksIn">Auto-locks in</span><strong id="sessionCountdown">--:--</strong></div>
-        <button class="vault-btn vault-lock-btn" id="sidebarLock" type="button"><span class="vault-lock-small"></span><span data-i18n="lockNow">Lock now</span></button>
+        <button class="vault-btn vault-lock-btn" id="sidebarLock" type="button" data-cd-icon="lock"><span data-i18n="lockNow">Lock now</span></button>
       </div>
     </aside>
 
@@ -267,11 +267,7 @@
           <p class="vault-kicker" id="workspaceKicker" data-i18n="overview">Overview</p>
           <h2 id="workspaceTitle" data-i18n="vaultOverview">Vault overview</h2>
         </div>
-        <div class="vault-toolbar-actions">
-          <span class="vault-memory-badge"><i></i><span data-i18n="memoryOnlyShort">KEY IN MEMORY</span></span>
-          <button class="vault-btn" id="toolbarNewNote" type="button" data-action="new-note"><span class="vault-plus-icon"></span><span data-i18n="newNote">New note</span></button>
-          <button class="vault-btn vault-primary" id="toolbarNewPassword" type="button" data-action="new-password"><span class="vault-key-white"></span><span data-i18n="newPassword">New password</span></button>
-        </div>
+        <span class="vault-memory-badge"><i></i><span data-i18n="memoryOnlyShort">KEY IN MEMORY</span></span>
       </header>
 
       <div class="vault-workspace-scroll" id="vaultWorkspaceScroll">
@@ -493,7 +489,7 @@
 <script src="/assets/bothy-core/classic-runtime-v2.js?v=780420d8e6" defer></script>
 <script src="/vault/assets/vault-v1.js?v=1f2165cc0f" defer></script>
 <script src="/vault/assets/vault-recovery-v2.js?v=4e8c76d927" defer></script>
-<script src="/assets/bothy-core/static-i18n-v1.js?v=6f50584a77" defer></script>
+<script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>

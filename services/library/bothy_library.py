@@ -150,6 +150,11 @@ def catalogue(query):
             item = {"id": ident, "filename": filename, "size": int(links[0].get("length", 0))}
             for field in ("title", "summary", "language", "flavour", "updated", "category"):
                 item[field] = (entry.findtext("a:" + field, "", ATOM) or "")[:1600]
+            thumbnail = entry.find("a:link[@rel='http://opds-spec.org/image/thumbnail']", ATOM)
+            if thumbnail is not None:
+                href = urllib.parse.urljoin(CATALOGUE, thumbnail.get("href", ""))
+                if href.startswith("https://opds.library.kiwix.org/catalog/v2/illustration/"):
+                    item["thumbnail"] = href
             items.append(item)
             choices[ident] = (time.time() + 3600, dict(item, meta4=url))
         total = int(feed.findtext("a:totalResults", str(len(items)), ATOM))

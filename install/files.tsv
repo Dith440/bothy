@@ -1474,4 +1474,8 @@ web/media/assets/media-player-v3.css	/var/www/html/media/assets/media-player-v3.
 web/media/assets/media-player-v3.js	/var/www/html/media/assets/media-player-v3.js	644	root:root	-
 web/tools/assets/field-tools-security-v1.css	/var/www/html/tools/assets/field-tools-security-v1.css	644	root:root	-
 web/tools/assets/field-tools-security-v1.js	/var/www/html/tools/assets/field-tools-security-v1.js	644	root:root	-
+web/tools/assets/bothy-qr-v1.js	/var/www/html/tools/assets/bothy-qr-v1.js	644	root:root	-
+web/tools/assets/field-tools-secrets-v1.js	/var/www/html/tools/assets/field-tools-secrets-v1.js	644	root:root	-
+web/tools/assets/field-tools-data-v1.js	/var/www/html/tools/assets/field-tools-data-v1.js	644	root:root	-
+web/tools/assets/field-tools-regex-worker-v1.js	/var/www/html/tools/assets/field-tools-regex-worker-v1.js	644	root:root	-
 web/tools/assets/vendor/bothy-crypto-v1.js	/var/www/html/tools/assets/vendor/bothy-crypto-v1.js	644	root:root	-

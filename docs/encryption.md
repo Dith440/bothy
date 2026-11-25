@@ -47,6 +47,25 @@ All numbers are big-endian.
 
 `tools/checks/check-crypt.py` (run in CI) opens files the Tools page made in a browser and checks the rules above.
 
+## Secret sharing parts
+
+*Secret sharing* (same category) splits a secret into parts with Shamir's scheme. A part is one line of text, also
+shown as a QR code:
+
+```
+BOTHY-S1-<needed>-<part number>-<set id>-<data>-<check>
+```
+
+- **needed**: how many parts restore the secret; **part number**: 1 to 255; **set id**: 4 hex digits, the same for
+  all parts of one split.
+- **data**: Base32 (RFC 4648, no padding; spaces are ignored) of one byte per byte of *secret | first 4 bytes of
+  SHA-256(secret)*. Each byte is the value at x = part number of a random polynomial over GF(2⁸) (the AES polynomial
+  x⁸ + x⁴ + x³ + x + 1) whose constant term is the original byte and whose degree is *needed* − 1.
+- **check**: the first 20 bits of SHA-256 of everything before `-<check>`, as 4 Base32 characters, to catch typos.
+
+To restore, Lagrange interpolation at x = 0 over *needed* parts gives the bytes back; the last 4 must equal the start
+of the SHA-256 of the rest, which shows that the parts belong together and weren't changed.
+
 ## The library
 
 The browser's own Web Crypto works only on secure origins (`https://` or the Bothy's own screen), not on a phone
