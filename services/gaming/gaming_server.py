@@ -274,7 +274,8 @@ def find_mounts(config: GamingConfig) -> list[dict[str, Any]]:
         import subprocess
 
         result = subprocess.run(
-            ["findmnt", "-J", "-o", "SOURCE,TARGET,FSTYPE,OPTIONS"],
+            # -l: a flat list. Without it findmnt -J nests every mount under /, and USB sticks were never found.
+            ["findmnt", "-J", "-l", "-o", "SOURCE,TARGET,FSTYPE,OPTIONS"],
             capture_output=True,
             text=True,
             timeout=8,
@@ -334,12 +335,35 @@ def mount_by_id(config: GamingConfig, mount_id: str) -> dict[str, Any]:
     raise GamingError("The selected USB drive is no longer mounted")
 
 
+def only_system(suffix: str) -> str:
+    """The system a file type belongs to when only one uses it (.sfc: SNES); "" when several do (.zip, .iso)."""
+    owners = [key for key, value in SYSTEMS.items() if key != "all" and suffix in value["extensions"]]
+    return owners[0] if len(owners) == 1 else ""
+
+
+def import_items(config: GamingConfig, job_id: str, mount_id: str, items: list[Any]) -> dict[str, Any]:
+    """BOTHY_GAMES_ADD_V1: files from a USB stick, each with its own system, copied in one job."""
+    if not isinstance(items, list) or not items or len(items) > 500:
+        raise GamingError("Choose between 1 and 500 files")
+    groups: dict[str, list[str]] = {}
+    for entry in items:
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not isinstance(entry.get("system"), str):
+            raise GamingError("Each file needs a path and a system")
+        groups.setdefault(entry["system"], []).append(entry["path"])
+    results = []
+    for system, paths in groups.items():
+        results.append({"system": system, **copy_import(config, job_id, mount_id, system, paths)})
+    return {"ok": True, "files": sum(r.get("files", 0) for r in results), "groups": results}
+
+
 def usb_candidates(config: GamingConfig, mount_id: str, system: str) -> list[dict[str, Any]]:
     mount = mount_by_id(config, mount_id)
     root = Path(mount["target"]).resolve()
     if system == "bios":
         extensions = {".bin", ".rom"}
-    elif system in SYSTEMS and system != "all":
+    elif system == "all":  # BOTHY_GAMES_ADD_V1: every game file, for the Add games dialog
+        extensions = {ext for key, value in SYSTEMS.items() if key != "all" for ext in value["extensions"]}
+    elif system in SYSTEMS:
         extensions = set(SYSTEMS[system]["extensions"])
     else:
         raise GamingError("Unknown import system")
@@ -353,7 +377,8 @@ def usb_candidates(config: GamingConfig, mount_id: str, system: str) -> list[dic
             resolved = path.resolve()
             rel = resolved.relative_to(root).as_posix()
             st = resolved.stat()
-            files.append({"path": rel, "name": path.name, "size": st.st_size, "size_label": human_size(st.st_size)})
+            files.append({"path": rel, "name": path.name, "size": st.st_size, "size_label": human_size(st.st_size),
+                          "system": system if system not in {"all", "bios"} else only_system(path.suffix.lower())})
         except (OSError, ValueError):
             continue
     files.sort(key=lambda item: item["path"].lower())
@@ -730,7 +755,19 @@ class GamingHandler(BaseHTTPRequestHandler):
                     raise GamingError("Game was not found")
                 self.json_response(200, {"ok": True, "id": game_id, "favorite": favorite})
                 return
+            if path == "/api/import" and self.gateway_ok() and isinstance(body.get("items"), list):
+                mount_id = str(body.get("mount_id") or "")
+                items = body["items"]
+                job = launch_job("import", "Add games from USB", lambda job_id: import_items(self.config, job_id, mount_id, items))
+                self.json_response(202, {"ok": True, "job": job})
+                return
             if not self.require_local():
+                return
+            if path == "/api/import" and isinstance(body.get("items"), list):
+                mount_id = str(body.get("mount_id") or "")
+                items = body["items"]
+                job = launch_job("import", "Add games from USB", lambda job_id: import_items(self.config, job_id, mount_id, items))
+                self.json_response(202, {"ok": True, "job": job})
                 return
             if path == "/api/scan":
                 job = launch_job("scan", "Scan game library", self.scan_worker)

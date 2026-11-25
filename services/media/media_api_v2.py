@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import glob
 import hashlib
 import hmac
 import html
@@ -147,6 +148,43 @@ def upload_target(root: Path, category: str, name: str) -> Path:
         target = folder / f"{stem} ({n}){suffix}"
         n += 1
     return target
+
+
+# BOTHY_MEDIA_PLAYBACK_V3: what a browser can't play is repackaged or converted while it plays.
+# Browsers play H.264, VP8/VP9 and AV1 video; Chromium on the device has no H.265 (HEVC) decoder, so such a film
+# played with sound and no picture. "direct": the file as it is (with seeking by byte range). "remux": the video is
+# fine but the container isn't (H.264 in MKV, AVI, TS) - repacked as fragmented MP4, almost no CPU. "convert": the
+# video is re-encoded to H.264 while playing (a Pi 5 does 1080p at about 1.7x real time).
+BROWSER_VIDEO = {"h264", "vp8", "vp9", "av1"}
+BROWSER_AUDIO = {"aac", "mp3", "opus", "vorbis", "flac"}
+COPY_AUDIO_TO_MP4 = {"aac", "mp3"}
+PLAY_CONTAINERS = {".mp4", ".m4v", ".mov", ".webm"}
+
+
+def play_mode(ext: str, video_codec: str, audio_codec: str) -> str:
+    video, audio = (video_codec or "").lower(), (audio_codec or "").lower()
+    if not video:  # music, recordings and photos play as they are
+        return "direct"
+    if video in BROWSER_VIDEO and ext in PLAY_CONTAINERS and (not audio or audio in BROWSER_AUDIO):
+        return "direct"
+    return "remux" if video in BROWSER_VIDEO else "convert"
+
+
+def stream_command(ffmpeg: str, path: Path, mode: str, start: float, audio_codec: str) -> list[str]:
+    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin"]
+    if start > 0:
+        cmd += ["-ss", f"{start:.3f}"]
+    cmd += ["-i", str(path), "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn", "-map_chapters", "-1", "-map_metadata", "-1"]
+    if mode == "convert":
+        cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                "-vf", "scale='trunc(min(1920,iw)/2)*2':-2", "-g", "50"]
+    else:
+        cmd += ["-c:v", "copy"]
+    if (audio_codec or "").lower() in COPY_AUDIO_TO_MP4:
+        cmd += ["-c:a", "copy"]
+    else:
+        cmd += ["-c:a", "aac", "-b:a", "192k", "-ac", "2"]
+    return cmd + ["-f", "mp4", "-movflags", "frag_keyframe+empty_moov+default_base_moof", "pipe:1"]
 
 
 def discard_body(handler: Any, length: int, limit: int = 8 * 1024 * 1024) -> None:
@@ -993,6 +1031,8 @@ class MediaVault:
                 "completed": bool(row["progress_completed"] if "progress_completed" in row.keys() else 0),
             },
             "direct_play": ext in DIRECT_PLAY_EXTS,
+            "play_mode": play_mode(ext, row["video_codec"] or "", row["audio_codec"] or ""),
+            "play_url": f"/api/play/{row['id']}",
             "file_url": f"/api/file/{row['id']}",
             "art_url": f"/api/art/{row['id']}?v={int(safe_float(row['updated_at']))}",
         }
@@ -1213,6 +1253,46 @@ class MediaVault:
         with self.connect() as conn:
             return conn.execute("SELECT * FROM items WHERE id=?", (ident,)).fetchone()
 
+    def claim_converter(self, proc: subprocess.Popen) -> None:
+        """One conversion at a time: a new one (often the same film after a jump) stops the one before."""
+        with self.stream_lock:
+            old = getattr(self, "converter", None)
+            self.converter = proc
+        if old is not None and old.poll() is None:
+            old.kill()
+
+    def release_converter(self, proc: subprocess.Popen) -> None:
+        with self.stream_lock:
+            if getattr(self, "converter", None) is proc:
+                self.converter = None
+
+    def delete_item(self, ident: str) -> dict[str, Any]:
+        """BOTHY_MEDIA_DELETE_V1: deletes the file of a media item, its subtitles beside it (same name), its progress,
+        favourite mark and cached cover."""
+        row = self.row_for_id(ident)
+        if not row:
+            raise KeyError("Unknown media item")
+        path = self.path_for_row(row)
+        removed: list[str] = []
+        try:
+            if path.exists():
+                path.unlink()
+                removed.append(path.name)
+            for sibling in path.parent.glob(glob.escape(path.stem) + ".*"):
+                if sibling.suffix.lower() in SUBTITLE_EXTS and sibling.is_file():
+                    sibling.unlink()
+                    removed.append(sibling.name)
+        except PermissionError as exc:
+            raise PermissionError(f"{path.name} can't be deleted: the Media service may not change this folder.") from exc
+        with self.connect() as conn:
+            for table, column in (("progress", "item_id"), ("favorites", "item_id"), ("items", "id")):
+                conn.execute(f"DELETE FROM {table} WHERE {column}=?", (ident,))
+        for cached in (self.thumbnail_cache_path(ident), self.artwork_dir / f"{ident}.jpg"):
+            with contextlib.suppress(OSError):
+                cached.unlink()
+        LOG.info("deleted media item %s: %s", ident, ", ".join(removed) or "(file was already gone)")
+        return {"ok": True, "id": ident, "removed": removed}
+
     def cached_art(self, ident: str) -> Path | None:
         optimized = self.thumbnail_cache_path(ident)
         if optimized.is_file():
@@ -1338,6 +1418,28 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
                     self.send_error_json(404, "Media item not found")
                 else:
                     self.send_json({"ok": True, "item": detail})
+                return
+            if path.startswith("/api/play/"):
+                ident = path.rsplit("/", 1)[-1]
+                row = self.vault.row_for_id(ident)
+                if not row:
+                    self.send_error_json(404, "Media item not found")
+                    return
+                try:
+                    file_path = self.vault.path_for_row(row)
+                except ValueError:
+                    self.send_error_json(403, "Invalid media path")
+                    return
+                mode = play_mode(file_path.suffix.lower(), row["video_codec"] or "", row["audio_codec"] or "")
+                if mode == "direct":
+                    self.vault.begin_stream()
+                    try:
+                        self.send_file(file_path, head_only=head_only, allow_range=True)
+                    finally:
+                        self.vault.end_stream()
+                    return
+                start = max(0.0, safe_float((query.get("start") or ["0"])[0], 0.0))
+                self.send_live(file_path, mode, start, row["audio_codec"] or "", head_only)
                 return
             if path.startswith("/api/file/"):
                 ident = path.rsplit("/", 1)[-1]
@@ -1486,6 +1588,12 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
                 self.vault.set_favorite(ident, enabled)
                 self.send_json({"ok": True, "favorite": enabled})
                 return
+            if path == "/api/delete":
+                try:
+                    self.send_json(self.vault.delete_item(str(data.get("id") or "")))
+                except PermissionError as exc:
+                    self.send_error_json(403, str(exc))
+                return
             self.send_error_json(404, "Not found")
         except KeyError as exc:
             self.send_error_json(404, str(exc))
@@ -1494,6 +1602,43 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             LOG.exception("POST failed for %s", self.path)
             self.send_error_json(500, str(exc))
+
+    def send_live(self, file_path: Path, mode: str, start: float, audio_codec: str, head_only: bool) -> None:
+        """A repackaged or converted stream (fragmented MP4) from `start` seconds; the player jumps by asking again."""
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            self.send_error_json(503, "ffmpeg is missing, so this video can't be converted for playback.")
+            return
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Bothy-Play-Mode", mode)
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if head_only:
+            return
+        proc = subprocess.Popen(stream_command(ffmpeg, file_path, mode, start, audio_codec),
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        if mode == "convert":
+            self.vault.claim_converter(proc)
+        self.vault.begin_stream()
+        try:
+            fd = proc.stdout.fileno()
+            while True:
+                chunk = os.read(fd, 256 * 1024)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass  # the player went away (closed, or jumped and asked again)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait()
+            self.vault.release_converter(proc)
+            self.vault.end_stream()
 
     def read_json_body(self) -> dict[str, Any]:
         length = safe_int(self.headers.get("Content-Length"), 0)

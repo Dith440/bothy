@@ -1469,3 +1469,5 @@ web/assets/bothy-ui/upload-dialog-v1.css	/var/www/html/assets/bothy-ui/upload-di
 web/assets/bothy-ui/upload-dialog-v1.js	/var/www/html/assets/bothy-ui/upload-dialog-v1.js	644	root:root	-
 web/media/assets/media-upload-v1.js	/var/www/html/media/assets/media-upload-v1.js	644	root:root	-
 web/gaming/assets/gaming-upload-v1.js	/var/www/html/gaming/assets/gaming-upload-v1.js	644	root:root	-
+web/media/assets/media-player-v3.css	/var/www/html/media/assets/media-player-v3.css	644	root:root	-
+web/media/assets/media-player-v3.js	/var/www/html/media/assets/media-player-v3.js	644	root:root	-

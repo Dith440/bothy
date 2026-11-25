@@ -69,3 +69,23 @@
   .bud-dialog .bud-status { grid-column: 1 / -1; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .bud-dialog .bud-bar { transition: none; } }
+
+/* BOTHY_GAMES_ADD_V1: files on USB sticks in the Bothy, above the picker. */
+.bud-dialog .bud-usb { display: grid; gap: 8px; }
+.bud-dialog .bud-usb h3 { margin: 0; font-size: .95rem; font-weight: 700; }
+.bud-dialog .bud-usb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bud-dialog .bud-usb-note { margin: 0; color: var(--cab-muted, #a7b5b6); font-size: .88rem; }
+.bud-dialog .bud-usb-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 12px 14px; border: 1px dashed var(--cab-edge, rgba(127, 127, 127, .35)); border-radius: var(--cab-r-control, 10px); }
+.bud-dialog .bud-drive { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--cab-edge, rgba(127, 127, 127, .25));
+  border-radius: var(--cab-r-control, 10px); background: var(--cab-sunken, rgba(0, 0, 0, .15)); }
+.bud-dialog .bud-drive-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.bud-dialog .bud-drive-name { display: grid; gap: 2px; min-width: 0; }
+.bud-dialog .bud-drive-name span { color: var(--cab-muted, #a7b5b6); font-size: .82rem; }
+.bud-dialog .bud-drive-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bud-dialog .bud-usb-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.bud-dialog .bud-usb-files[hidden] { display: none; }
+.bud-dialog .bud-usb-files li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 4px 0; }
+.bud-dialog .bud-usb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.bud-dialog .bud-usb-size { color: var(--cab-muted, #a7b5b6); font-size: .8rem; }
+.bud-dialog .bud-here { margin: 4px 0 0; color: var(--cab-muted, #a7b5b6); font-size: .85rem; font-weight: 600; }

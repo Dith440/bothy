@@ -21,7 +21,7 @@
       playerHint:'Space play/pause · ←/→ seek · F fullscreen · Esc close', recommendedLayout:'Recommended layout', organizeVault:'Organize the vault.',
       layoutHelp:'The scanner understands these folders and common movie/episode naming. Artwork is optional.', supportedArt:'Artwork: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Subtitles: matching .vtt or .srt files',
       play:'Play', resumeFrom:'Resume', details:'Details', favorite:'Favorite', removeFavorite:'Remove favorite', duration:'Duration', resolution:'Resolution', video:'Video', audioCodec:'Audio', size:'Size', format:'Format', path:'Path',
-      seasons:'seasons', episodes:'episodes', season:'Season', episode:'Episode', directPlay:'Direct play', conversionRecommended:'This format may not play directly in Chromium. H.264/AAC in an MP4 container is recommended.', tryPlayback:'Try playback',
+      seasons:'seasons', playFailed:'This video couldn’t be played. Try again, or check the file on a computer.', convertsLabel:'Converts while playing', convertWhilePlaying:'This video is converted while it plays (the Bothy’s browser can’t show its format), which takes more power. Jumping restarts the conversion at the new point.', deleteItem:'Delete', deleteTitle:'Delete this file?', deleteText:'{name} will be deleted from the Bothy, together with its subtitles. This can’t be undone.', deleteConfirm:'Delete file', cancelDelete:'Cancel', deleted:'Deleted.', episodes:'episodes', season:'Season', episode:'Episode', directPlay:'Direct play', conversionRecommended:'This format may not play directly in Chromium. H.264/AAC in an MP4 container is recommended.', tryPlayback:'Try playback',
       noResults:'No matching media.', noResultsHelp:'Change the search term or category to see the rest of the vault.', searchResults:'Search results', favoritesTitle:'Favorites', recentPhotos:'Recent photos', musicLibrary:'Music library', recordingsTitle:'Field recordings', seriesLibrary:'Series library', movieLibrary:'Movie library',
       scanStarted:'Library scan started.', scanBusy:'A library scan is already running.', scanDone:'Library scan finished.', scanCancelled:'Library scan cancelled; the previous index was kept.', scanCancelFailed:'The scan could not be cancelled.', scanFailed:'Library scan could not be started.', serviceError:'Media service is not responding.',
       progressSaved:'Progress saved', now:'now', never:'never', today:'today', yesterday:'yesterday', ago:'ago', min:'min', hour:'h', photo:'Photo', movie:'Movie', recording:'Recording',
@@ -39,7 +39,7 @@
       playerHint:'Leertaste Wiedergabe · ←/→ Spulen · F Vollbild · Esc Schließen', recommendedLayout:'Empfohlene Struktur', organizeVault:'Archiv organisieren.',
       layoutHelp:'Der Scanner erkennt diese Ordner sowie übliche Film- und Episodennamen. Bilder sind optional.', supportedArt:'Bilder: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Untertitel: passende .vtt- oder .srt-Dateien',
       play:'Abspielen', resumeFrom:'Fortsetzen', details:'Details', favorite:'Favorit', removeFavorite:'Favorit entfernen', duration:'Dauer', resolution:'Auflösung', video:'Video', audioCodec:'Audio', size:'Größe', format:'Format', path:'Pfad',
-      seasons:'Staffeln', episodes:'Episoden', season:'Staffel', episode:'Episode', directPlay:'Direkte Wiedergabe', conversionRecommended:'Dieses Format wird in Chromium möglicherweise nicht direkt abgespielt. Empfohlen wird H.264/AAC in einem MP4-Container.', tryPlayback:'Wiedergabe versuchen',
+      seasons:'Staffeln', playFailed:'Dieses Video konnte nicht abgespielt werden. Versuche es noch einmal oder prüfe die Datei an einem Computer.', convertsLabel:'Wird beim Abspielen umgewandelt', convertWhilePlaying:'Dieses Video wird beim Abspielen umgewandelt (der Browser des Bothy kann sein Format nicht anzeigen). Das braucht mehr Strom. Springen startet die Umwandlung an der neuen Stelle.', deleteItem:'Löschen', deleteTitle:'Diese Datei löschen?', deleteText:'{name} wird mit seinen Untertiteln vom Bothy gelöscht. Das lässt sich nicht rückgängig machen.', deleteConfirm:'Datei löschen', cancelDelete:'Abbrechen', deleted:'Gelöscht.', episodes:'Episoden', season:'Staffel', episode:'Episode', directPlay:'Direkte Wiedergabe', conversionRecommended:'Dieses Format wird in Chromium möglicherweise nicht direkt abgespielt. Empfohlen wird H.264/AAC in einem MP4-Container.', tryPlayback:'Wiedergabe versuchen',
       noResults:'Keine passenden Medien.', noResultsHelp:'Suchbegriff oder Kategorie ändern, um den Rest des Archivs anzuzeigen.', searchResults:'Suchergebnisse', favoritesTitle:'Favoriten', recentPhotos:'Neue Fotos', musicLibrary:'Musikbibliothek', recordingsTitle:'Feldaufnahmen', seriesLibrary:'Serienbibliothek', movieLibrary:'Filmbibliothek',
       scanStarted:'Bibliotheksscan gestartet.', scanBusy:'Ein Bibliotheksscan läuft bereits.', scanDone:'Bibliotheksscan abgeschlossen.', scanCancelled:'Bibliotheksscan abgebrochen; der vorherige Index blieb erhalten.', scanCancelFailed:'Der Scan konnte nicht abgebrochen werden.', scanFailed:'Bibliotheksscan konnte nicht gestartet werden.', serviceError:'Der Mediendienst antwortet nicht.',
       progressSaved:'Fortschritt gespeichert', now:'jetzt', never:'nie', today:'heute', yesterday:'gestern', ago:'her', min:'Min.', hour:'Std.', photo:'Foto', movie:'Film', recording:'Aufnahme',
@@ -236,7 +236,7 @@
       ? `${Math.round(progress)}%`
       : item.progress && item.progress.position > 5 && !item.progress.completed
         ? `${t('resumeFrom')} ${formatPosition(item.progress.position)}`
-        : item.direct_play === false ? t('tryPlayback') : t('directPlay');
+        : item.play_mode === 'convert' ? t('convertsLabel') : t('directPlay');
     return `<article class="media-card" tabindex="0" role="button" data-id="${escapeHtml(item.id)}" data-kind="${escapeHtml(item.kind)}"${item.series_title ? ` data-series="${escapeHtml(item.series_title)}"` : ''} aria-label="${escapeHtml(itemTitle(item))}">
       <div class="media-card-art">
         <img src="${escapeHtml(apiPath(item.art_url))}" data-art-src="${escapeHtml(apiPath(item.art_url))}" alt="" loading="lazy" decoding="async" fetchpriority="low" width="480" height="300">
@@ -652,12 +652,14 @@
       tech.push(techCell(t('size'), item.size_display || '--'));
       $('detailTech').innerHTML = tech.join('');
       const progress = item.progress || {};
-      const actionLabel = progress.position > 5 && !progress.completed ? `${t('resumeFrom')} ${formatPosition(progress.position)}` : (item.direct_play === false ? t('tryPlayback') : t('play'));
-      $('detailActions').innerHTML = `<button class="media-btn primary" type="button" data-detail-play="${escapeHtml(item.id)}"><span aria-hidden="true">▶</span><span>${escapeHtml(actionLabel)}</span></button>`;
+      const actionLabel = progress.position > 5 && !progress.completed ? `${t('resumeFrom')} ${formatPosition(progress.position)}` : t('play');
+      // BOTHY_MEDIA_DELETE_V1: Delete beside Play, asked once more before anything goes.
+      $('detailActions').innerHTML = `<button class="media-btn primary" type="button" data-detail-play="${escapeHtml(item.id)}"><span aria-hidden="true">▶</span><span>${escapeHtml(actionLabel)}</span></button>`
+        + `<button class="media-btn danger media-delete" type="button" data-cd-icon="delete" data-detail-delete="${escapeHtml(item.id)}"><span>${escapeHtml(t('deleteItem'))}</span></button>`;
       $('episodeWrap').hidden = true;
       const compat = $('compatNotice');
-      compat.hidden = item.direct_play !== false;
-      compat.textContent = item.direct_play === false ? t('conversionRecommended') : '';
+      compat.hidden = item.play_mode !== 'convert';
+      compat.textContent = item.play_mode === 'convert' ? t('convertWhilePlaying') : '';
       $('closeDetail').focus({preventScroll:true});
     } catch (error) {
       toast(error.message, 'error');
@@ -759,37 +761,16 @@
         media = document.createElement('img');
         media.src = fileUrl;
         media.alt = itemTitle(item);
-      } else if (item.kind === 'music' || (!item.video_codec && item.audio_codec)) {
-        const wrap = document.createElement('div');
-        wrap.className = 'media-audio-stage';
-        wrap.innerHTML = `<div class="media-audio-disc" aria-hidden="true">♫</div>`;
-        media = document.createElement('audio');
-        media.controls = true;
-        media.autoplay = true;
-        media.preload = 'metadata';
-        media.src = fileUrl;
-        wrap.appendChild(media);
-        stage.appendChild(wrap);
       } else {
-        media = document.createElement('video');
-        media.controls = true;
-        media.autoplay = true;
-        media.playsInline = true;
-        media.preload = 'metadata';
-        media.src = fileUrl;
-        (item.subtitles || []).forEach((track, index) => {
-          const element = document.createElement('track');
-          element.kind = 'subtitles';
-          element.label = track.label || `Subtitles ${index + 1}`;
-          element.srclang = track.srclang || 'und';
-          element.src = apiPath(track.url);
-          element.addEventListener('error',()=>toast(t('subtitleFailed'),'error'),{once:true});
-          if (index === 0) element.default = false;
-          media.appendChild(element);
+        // BOTHY_MEDIA_PLAYER_V3: own controls; what the browser can't play comes repackaged or converted.
+        media = window.BothyMediaPlayer.mount(stage, item, {
+          url: apiPath(item.play_url || item.file_url),
+          subtitles: (item.subtitles || []).map(track => ({...track, url: apiPath(track.url)})),
+          onSubtitleError: () => toast(t('subtitleFailed'), 'error'),
         });
       }
-      if (!stage.contains(media)) stage.appendChild(media);
-      state.activeMedia = media instanceof HTMLMediaElement ? media : null;
+      if (media instanceof HTMLElement && !stage.contains(media)) stage.appendChild(media);
+      state.activeMedia = media && typeof media.play === 'function' ? media : null;
       if (state.activeMedia) {
         const progress = item.progress || {};
         state.activeMedia.addEventListener('loadedmetadata', () => {
@@ -805,7 +786,7 @@
           }
         });
         state.activeMedia.addEventListener('ended', () => saveProgress(true));
-        state.activeMedia.addEventListener('error', () => toast(t('conversionRecommended'), 'error'));
+        state.activeMedia.addEventListener('error', () => toast(t('playFailed'), 'error'));
       }
     } catch (error) {
       toast(error.message, 'error');
@@ -824,6 +805,41 @@
         item.progress.completed = completed;
       }
     } catch {}
+  }
+
+  // BOTHY_MEDIA_DELETE_V1: asks in a popup, then deletes through the Settings gateway (the PIN on other devices).
+  function confirmDelete(id) {
+    const item = state.selected && state.selected.id === id ? state.selected : {id, title: ''};
+    const dialog = document.createElement('dialog');
+    dialog.className = 'media-confirm';
+    dialog.setAttribute('aria-labelledby', 'mediaConfirmTitle');
+    dialog.innerHTML = `<h2 id="mediaConfirmTitle">${escapeHtml(t('deleteTitle'))}</h2>
+      <p>${escapeHtml(t('deleteText').replace('{name}', itemTitle(item) || item.relpath || ''))}</p>
+      <p class="media-confirm-error" role="alert" hidden></p>
+      <footer><button class="media-btn" type="button" data-confirm-cancel>${escapeHtml(t('cancelDelete'))}</button>
+      <button class="media-btn danger" type="button" data-confirm-delete>${escapeHtml(t('deleteConfirm'))}</button></footer>`;
+    const error = dialog.querySelector('.media-confirm-error');
+    dialog.querySelector('[data-confirm-cancel]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-confirm-delete]').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      error.hidden = true;
+      try {
+        await protectedRequest('/delete', {id}, 20000);
+        dialog.close();
+        closeDetail();
+        toast(t('deleted'), 'ok');
+        loadLibrary(false);
+      } catch (failure) {
+        error.textContent = failure.message;
+        error.hidden = false;
+        button.disabled = false;
+      }
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    dialog.querySelector('[data-confirm-cancel]').focus();
   }
 
   function closePlayer() {
@@ -890,6 +906,8 @@
     $('detailActions').addEventListener('click', event => {
       const button = event.target.closest('[data-detail-play]');
       if (button) playItem(button.dataset.detailPlay);
+      const remove = event.target.closest('[data-detail-delete]');
+      if (remove) confirmDelete(remove.dataset.detailDelete);
     });
     $('seasonTabs').addEventListener('click', event => {
       const button = event.target.closest('[data-season]');

@@ -238,6 +238,36 @@ def media_favorite(value: Any) -> dict[str, Any]:
     return {"id": ident, "enabled": body["enabled"]}
 
 
+def media_delete(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    ident = str(body.get("id", "")).strip()
+    if not re.fullmatch(r"[0-9a-f]{20}", ident):
+        raise ValueError("invalid media item id")
+    return {"id": ident}
+
+
+
+def gaming_import(value: Any) -> dict[str, Any]:
+    """BOTHY_GAMES_ADD_V1: files on a USB stick in the Bothy, each with the system it's for."""
+    body = require_object(value)
+    mount_id = str(body.get("mount_id", "")).strip()
+    if not re.fullmatch(r"[0-9a-f]{16}", mount_id):
+        raise ValueError("invalid USB drive id")
+    items = body.get("items")
+    if not isinstance(items, list) or not 1 <= len(items) <= 500:
+        raise ValueError("choose between 1 and 500 files")
+    clean = []
+    for entry in items:
+        if not isinstance(entry, dict):
+            raise ValueError("invalid file entry")
+        path, system = entry.get("path"), entry.get("system")
+        if not isinstance(path, str) or not 0 < len(path) <= 1024 or "\0" in path or path.startswith("/"):
+            raise ValueError("invalid USB path")
+        if not isinstance(system, str) or not re.fullmatch(r"[a-z0-9]{2,16}", system):
+            raise ValueError("invalid system")
+        clean.append({"path": path, "system": system})
+    return {"mount_id": mount_id, "items": clean}
+
 Validator = Callable[[Any], dict[str, Any]]
 
 
@@ -277,6 +307,8 @@ ROUTES: dict[str, Route] = {
     "/api/media/scan/cancel": Route("POST", "http://127.0.0.1:8097/api/scan/cancel", empty_body, "media", 15, 12),
     "/api/media/progress": Route("POST", "http://127.0.0.1:8097/api/progress", media_progress, "media", 15, 180),
     "/api/media/favorite": Route("POST", "http://127.0.0.1:8097/api/favorite", media_favorite, "media", 15, 60),
+    "/api/media/delete": Route("POST", "http://127.0.0.1:8097/api/delete", media_delete, "media", 15, 60),
+    "/api/gaming/import": Route("POST", "http://127.0.0.1:8104/api/import", gaming_import, "gaming", 30, 30),
     "/api/translator/packs/estimate": Route("POST", "http://127.0.0.1:8098/api/packs/estimate", require_object, "translator", 8, 12),
     "/api/translator/packs/download": Route("POST", "http://127.0.0.1:8098/api/packs/download", require_object, "translator", 8, 12),
     "/api/translator/packs/status": Route("POST", "http://127.0.0.1:8098/api/packs/status", require_object, "translator", 8, 60),

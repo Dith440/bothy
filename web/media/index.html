@@ -443,9 +443,8 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 </div>
 <div class="media-player-layer" hidden="" id="playerLayer">
 <section aria-labelledby="playerTitle" aria-modal="true" class="media-player" role="dialog">
-<header class="media-player-head"><div><p class="cf-kicker" id="playerKicker">MEDIA VAULT</p><h2 id="playerTitle">--</h2></div><button aria-label="Close player" class="media-close" data-cd-icon="close" id="closePlayer" type="button"></button></header>
+<header class="media-player-head"><div><p class="cf-kicker" id="playerKicker">MEDIA VAULT</p><h2 id="playerTitle">--</h2><p class="media-player-info" id="playerInfo"></p></div><button aria-label="Close player" class="media-close" data-cd-icon="close" id="closePlayer" type="button"></button></header>
 <div class="media-player-stage" id="playerStage"></div>
-<footer class="media-player-foot"><span id="playerInfo"></span><span data-i18n="playerHint">Space play/pause · ←/→ seek · F fullscreen · Esc close</span></footer>
 </section>
 </div>
 <div class="media-folder-modal" hidden="" id="folderModal">
@@ -470,7 +469,9 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 </div>
 <div aria-live="polite" class="media-toast" id="mediaToast" role="status"></div>
 <script src="/assets/bothy-core/protected-api-v1.js?v=d0cf3ea71d" defer></script>
-<script src="/media/assets/media-v2.js?v=21443e8b2b" defer></script>
+<link rel="stylesheet" href="/media/assets/media-player-v3.css?v=c6d373a025" data-bothy-media-player="v3">
+<script src="/media/assets/media-player-v3.js?v=051dcc94b8" defer></script>
+<script src="/media/assets/media-v2.js?v=afdaba8716" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->
@@ -479,8 +480,8 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=583018d75f" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>
-<link rel="stylesheet" href="/assets/bothy-ui/upload-dialog-v1.css?v=801fb9aaac" data-bothy-upload-dialog="v1">
-<script src="/assets/bothy-ui/upload-dialog-v1.js?v=bfd2802101" data-bothy-upload-dialog="v1" defer></script>
+<link rel="stylesheet" href="/assets/bothy-ui/upload-dialog-v1.css?v=fc86ddb5f2" data-bothy-upload-dialog="v1">
+<script src="/assets/bothy-ui/upload-dialog-v1.js?v=fc09699918" data-bothy-upload-dialog="v1" defer></script>
 <script src="/media/assets/media-upload-v1.js?v=c40e9c1d69" defer></script>
 </body>
 </html>

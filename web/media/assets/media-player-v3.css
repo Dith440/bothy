@@ -1,0 +1,136 @@
+/* BOTHY_MEDIA_PLAYER_V3: the player popup in the page theme, like every other popup (the X comes from
+   popup-frame-v1), with a black screen and its own control bar (media-player-v3.js). */
+
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-layer:not(#mp3-a) {
+  padding: 16px !important;
+  background: var(--cab-scrim, rgb(0 0 0 / .82)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player:not(#mp3-a):not(#mp3-b) {
+  width: min(1180px, calc(100vw - 32px)) !important;
+  min-width: 0 !important;
+  height: min(780px, calc(100dvh - 32px)) !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  border: 1px solid var(--cab-edge, rgba(127, 127, 127, .3)) !important;
+  border-radius: var(--cab-r-card, 12px) !important;
+  background: var(--cab-surface, #1e2220) !important;
+  color: var(--cab-ink, #e8e7e2) !important;
+  box-shadow: 0 28px 70px -18px rgb(0 0 0 / .7) !important;
+  overflow: hidden !important;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-head:not(#mp3-a):not(#mp3-b) {
+  display: block !important;
+  padding: 16px 72px 14px 20px !important;
+  border-bottom: 1px solid var(--cab-edge, rgba(127, 127, 127, .25)) !important;
+  background: transparent !important;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-head .cf-kicker:not(#mp3-a) {
+  margin: 0 0 2px !important;
+  color: var(--cab-muted, #a7b5b6) !important;
+  font-size: .72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-head h2:not(#mp3-a) {
+  margin: 0 !important;
+  font-size: 1.3rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--cab-ink, #e8e7e2) !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-info:not(#mp3-a) {
+  margin: 3px 0 0 !important;
+  color: var(--cab-muted, #a7b5b6) !important;
+  font-size: .86rem !important;
+}
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-foot:not(#mp3-a) { display: none !important; }
+:is(html#case-root#case-root#case-root, html) body.media-page .media-player-stage:not(#mp3-a) {
+  min-height: 0 !important;
+  display: grid !important;
+  place-items: stretch !important;
+  background: #000 !important;
+  overflow: hidden !important;
+}
+
+/* The player itself */
+.mp3 { position: relative; display: grid; min-height: 0; height: 100%; background: #000; color: #f2f2ef; user-select: none; }
+.mp3 video { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #000; display: block; cursor: pointer; }
+.mp3 video::cue { font-size: 1.4rem; background: rgb(0 0 0 / .6); }
+.mp3 img { width: 100%; height: 100%; object-fit: contain; }
+.mp3-audio { place-items: center; align-content: center; gap: 0; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--cab-accent-text, #7899dc) 22%, #000), #000 70%); }
+.mp3-audio audio { display: none; }
+.mp3-disc { display: grid; place-items: center; width: min(220px, 40vmin); aspect-ratio: 1; margin-bottom: 96px; border-radius: 50%;
+  background: color-mix(in srgb, var(--cab-accent-text, #7899dc) 18%, #111); border: 1px solid rgb(255 255 255 / .12); font-size: 4rem; color: rgb(255 255 255 / .8); }
+
+.mp3-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: grid; gap: 4px; padding: 28px 16px 12px;
+  background: linear-gradient(to top, rgb(0 0 0 / .82), rgb(0 0 0 / .45) 60%, transparent);
+  transition: opacity .25s ease;
+}
+.mp3.is-idle .mp3-bar { opacity: 0; pointer-events: none; }
+.mp3.is-idle video { cursor: none; }
+.mp3-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.mp3-left, .mp3-right { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.mp3-time { font-variant-numeric: tabular-nums; font-size: .9rem; color: #f2f2ef; white-space: nowrap; }
+.mp3-sep { margin: 0 4px; color: rgb(255 255 255 / .55); font-size: .9rem; }
+.mp3-total { color: rgb(255 255 255 / .72); }
+.mp3-badge { margin-left: 10px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .22);
+  color: rgb(255 255 255 / .82); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+:is(html#case-root#case-root#case-root, html) body .mp3 .mp3-btn:not(#mp3-a):not(#mp3-b):not(#mp3-c) {
+  display: grid !important; place-items: center !important; flex: none !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; box-shadow: none !important; color: #f2f2ef !important; cursor: pointer;
+}
+:is(html#case-root#case-root#case-root, html) body .mp3 .mp3-btn:not(#mp3-a):not(#mp3-b):not(#mp3-c):hover,
+:is(html#case-root#case-root#case-root, html) body .mp3 .mp3-btn.is-on:not(#mp3-a):not(#mp3-b):not(#mp3-c) {
+  background: rgb(255 255 255 / .14) !important;
+}
+:is(html#case-root#case-root#case-root, html) body .mp3 .mp3-btn:not(#mp3-a):not(#mp3-b):not(#mp3-c):focus-visible { outline: 2px solid var(--cab-accent-text, #7899dc) !important; outline-offset: 1px; }
+.mp3 .mp3-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mp3 .mp3-play svg { fill: currentColor; stroke: none; width: 28px; height: 28px; }
+
+.mp3 input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; margin: 0; cursor: pointer; }
+.mp3 input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: rgb(255 255 255 / .28); }
+.mp3 input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: rgb(255 255 255 / .28); }
+.mp3 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: #fff; border: 0; }
+.mp3 input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 0; }
+.mp3 .mp3-seek { width: 100%; height: 22px; }
+.mp3 .mp3-seek::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--cab-accent-text, #7899dc) var(--mp3-fill, 0%), rgb(255 255 255 / .28) var(--mp3-fill, 0%)); }
+.mp3 .mp3-volume { width: 96px; height: 22px; }
+
+.mp3-spinner { position: absolute; left: 50%; top: 50%; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / .2); border-top-color: #fff; opacity: 0; pointer-events: none; animation: mp3-spin 1s linear infinite; }
+.mp3.is-loading .mp3-spinner { opacity: 1; }
+@keyframes mp3-spin { to { transform: rotate(360deg); } }
+
+/* Phones: the player fills the screen; the volume slider gives way to the mute button. */
+@media (max-width: 700px) {
+  :is(html#case-root#case-root#case-root, html) body.media-page .media-player-layer:not(#mp3-a) { padding: 0 !important; }
+  :is(html#case-root#case-root#case-root, html) body.media-page .media-player:not(#mp3-a):not(#mp3-b) {
+    width: 100vw !important; height: 100dvh !important; border: 0 !important; border-radius: 0 !important;
+  }
+  .mp3 .mp3-volume, .mp3 .mp3-back, .mp3 .mp3-forward, .mp3-sep, .mp3-total { display: none !important; }
+  .mp3-bar { padding: 24px 8px 8px; }
+  .mp3-badge { max-width: 40vw; }
+}
+@media (prefers-reduced-motion: reduce) { .mp3-bar { transition: none; } .mp3-spinner { animation-duration: 3s; } }
+
+/* BOTHY_MEDIA_DELETE_V1: the "Delete this file?" popup (its X comes from popup-frame-v1). */
+:is(html#case-root#case-root#case-root, html) body dialog.media-confirm:not(#mp3-a):not(#mp3-b) {
+  box-sizing: border-box !important; width: min(480px, calc(100vw - 32px)) !important; max-width: none !important;
+  margin: auto !important; inset: 0 !important; padding: 20px !important;
+  border: 1px solid var(--cab-edge, rgba(127, 127, 127, .3)) !important; border-radius: var(--cab-r-card, 12px) !important;
+  background: var(--cab-surface, #1e2220) !important; color: var(--cab-ink, #e8e7e2) !important;
+  box-shadow: 0 28px 70px -18px rgb(0 0 0 / .65) !important; overflow: hidden !important;
+}
+dialog.media-confirm::backdrop { background: var(--cab-scrim, rgb(0 0 0 / .6)); }
+dialog.media-confirm h2 { margin: 0 56px 8px 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+dialog.media-confirm p { margin: 0 0 16px; color: var(--cab-muted, #a7b5b6); line-height: 1.5; overflow-wrap: anywhere; }
+dialog.media-confirm .media-confirm-error { color: var(--cab-danger, #e06c5f); }
+dialog.media-confirm footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
