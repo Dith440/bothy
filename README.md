@@ -37,7 +37,9 @@ Apps you don't need can be switched off. The interface comes in four themes, wor
 
 ## Installing
 
-On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, with desktop):
+On Raspberry Pi OS Desktop and Lite, the installer configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart.
+
+On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
 curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.1/bothy-0.1.1.tar.gz

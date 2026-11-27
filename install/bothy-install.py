@@ -588,6 +588,16 @@ class Installer:
         self.run("apt-get", "install", "-y", "--no-install-recommends", *APT_KEEP_CONFIGS, *install,
                  env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
 
+    def boot_screen(self):
+        if self.test or not getattr(self, "model", "").startswith("Raspberry Pi"):
+            print("  skipped (no real Raspberry Pi)")
+            return
+        import bothy_boot
+        note = bothy_boot.install(self.run)
+        if note:
+            self.notes.append(note)
+            print("  " + note)
+
     def users(self):
         for name in SYSTEM_USERS:
             if self.test:
@@ -1138,6 +1148,7 @@ class Installer:
             ("Content folders", self.content_dirs),
             ("Python environments", self.venvs),
             ("Enable services", self.services),
+            ("Boot screen", self.boot_screen),
             ("Record installation", self.save_state),
             ("Downloads", self.edition_extras),
         )

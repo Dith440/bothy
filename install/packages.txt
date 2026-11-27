@@ -37,6 +37,11 @@ rfkill
 i2c-tools
 raspi-utils
 
+# Boot screen (Desktop and Lite)
+plymouth
+plymouth-themes
+initramfs-tools
+
 # Kiosk session and fonts
 labwc
 chromium
