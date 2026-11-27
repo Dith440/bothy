@@ -259,6 +259,10 @@
 
   function scan(root) {
     if (!root || !root.querySelectorAll) return;
+    const badges = '.media-readonly,.media-live-badge,.tr-status-pill,.terminal-pill,.gaming-status-pill,.med20-badge,.cf-badge';
+    if (root.matches?.(badges)) root.classList.add('bothy-status-badge');
+    root.querySelectorAll(badges).forEach(el => el.classList.add('bothy-status-badge'));
+
     if (root.matches && root.matches(CANDIDATES)) decorate(root);
     root.querySelectorAll(CANDIDATES).forEach(decorate);
     root.querySelectorAll(TABS).forEach(decorateTab);
@@ -438,7 +442,7 @@
   // its dropdown. Existing Status dropdowns are moved next to the title;
   // pages without one get a new one, which the shared popover script adopts.
   const WORDS = {
-    ready: ['Ready', 'Bereit'], attention: ['Attention', 'Achtung'], error: ['Error', 'Fehler'], online: ['Online', 'Online'],
+    empty: ['No offline books', 'Keine Offline-Bücher'], noModel: ['No AI model', 'Kein KI-Modell'], ready: ['Ready', 'Bereit'], attention: ['Attention', 'Achtung'], error: ['Error', 'Fehler'], online: ['Online', 'Online'],
     offline: ['Offline', 'Offline'], connected: ['Connected', 'Verbunden'], disconnected: ['Disconnected', 'Getrennt'],
     locked: ['Locked', 'Gesperrt'], unlocked: ['Unlocked', 'Entsperrt'], open: ['Open', 'Offen'], idle: ['Idle', 'Leerlauf'],
     playing: ['Playing', 'Läuft'], readonly: ['Read only', 'Nur lesen'], checking: ['Checking', 'Prüfe']
@@ -455,23 +459,9 @@
     { path: '/', exact: true, row: '.case-home-hero', status: ':scope > details.case-disclosure',
       state: () => { const l = ($('[data-home-health-summary]') || {}).dataset?.level || 'ok'; return l === 'attention' ? ['attention', 'warn'] : /crit|error|fail/.test(l) ? ['error', 'bad'] : ['ready', 'ok']; } },
     { path: '/ask/', row: '.ask-hero', status: '.case-ask-utilities > details.cf-system',
-      // The page's own Kiwix/Ollama fields get reset to "checking" by the old
-      // translation layer, so ask the service directly and fix those fields too.
-      state: (c) => {
-        if (!c.t || Date.now() - c.t > 15000) {
-          c.t = Date.now();
-          fetch('/ask/status', { cache: 'no-store' }).then((r) => r.json()).then((s) => {
-            c.s = s;
-            [['kiwixStatus', s.kiwix], ['ollamaStatus', s.ollama]].forEach(([id, up]) => {
-              const el = document.getElementById(id);
-              if (!el) return;
-              ['data-polish-ui-en', 'data-polish-ui-de', 'data-polish-ui-source'].forEach((a) => el.removeAttribute(a));
-              el.textContent = up ? 'online' : 'offline';
-            });
-          }).catch(() => { c.s = { kiwix: false, ollama: false }; });
-        }
-        if (!c.s) return ['checking', 'off'];
-        return c.s.kiwix && c.s.ollama ? ['ready', 'ok'] : ['offline', 'bad'];
+      state: () => {
+        const state = document.getElementById('modelStatus')?.dataset.askState || 'checking';
+        return [state, state === 'ready' ? 'ok' : state === 'offline' ? 'bad' : 'off'];
       } },
     { path: '/mesh/', row: '.mesh-hero', lift: ['.mesh-actions'], status: 'details.mesh-system',
       state: () => (/^connected/i.test(txt('#statusConnection')) && !/off/i.test(txt('#statusApi')) ? ['connected', 'ok'] : ['disconnected', 'bad']) },
@@ -480,7 +470,14 @@
     { path: '/terminal/', row: 'main.terminal-shell > .terminal-intro', into: ['.terminal-summary'],
       state: () => { const s = txt('#sessionText'); return /lock|gesperrt/i.test(s) ? ['locked', 'off'] : /open|activ|connect|offen|aktiv/i.test(s) ? ['open', 'ok'] : ['checking', 'off']; } },
     { path: '/kiwix/', row: '.kfv-hero', status: 'details.kfv-system',
-      state: () => [/online/i.test(txt('[data-kfv-native]')) ? 'online' : 'offline', /online/i.test(txt('[data-kfv-native]')) ? 'ok' : 'bad', fig(num('[data-kfv-count]'), 'books')] },
+      state: () => {
+        const catalog = document.getElementById('bookGrid')?.dataset.catalog;
+        if (!catalog) return ['checking', 'off'];
+        if (catalog === 'error') return ['error', 'bad'];
+        if (catalog === 'empty') return ['empty', 'off'];
+        const online = /^online$/i.test(txt('[data-kfv-native]'));
+        return [online ? 'online' : 'offline', online ? 'ok' : 'bad', fig(num('[data-kfv-count]'), 'books')];
+      } },
     { path: '/media/', row: '.media-hero', lift: ['.media-hero-actions'], into: ['#mediaLiveBadge'], status: 'details.media-telemetry',
       state: () => (($('#mediaLiveBadge') || { classList: { contains: () => false } }).classList.contains('online') ? ['online', 'ok'] : ['offline', 'bad']) },
     { path: '/medical/', row: '.med20-hero', into: ['.med20-eyebrow-row'],
@@ -576,11 +573,21 @@
   // and left alone.
   const LANG_NAMES = { ENG: ['English', 'Englisch'], DEU: ['German', 'Deutsch'], FRA: ['French', 'Französisch'], SPA: ['Spanish', 'Spanisch'] };
   function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
-  function decorateCards() {
+  function changedCards(selector, roots) {
+    if (!roots) return document.querySelectorAll(selector);
+    const cards = new Set();
+    for (const root of roots) {
+      const card = root.closest?.(selector);
+      if (card) cards.add(card);
+      root.querySelectorAll(selector).forEach(item => cards.add(item));
+    }
+    return cards;
+  }
+  function decorateCards(roots) {
     const de = isDe();
     const locale = de ? 'de-DE' : 'en-GB';
     // Library: "363,797 articles · 2.1 GB · English · Nov 2025" and one category chip.
-    document.querySelectorAll('.kfv-book-card').forEach((card) => {
+    changedCards('.kfv-book-card', roots).forEach((card) => {
       const tags = [...card.querySelectorAll(':scope > .kfv-book-meta > .kfv-tag')].map((t) => t.textContent.trim());
       const notes = card.querySelectorAll(':scope > .kfv-file-note');
       if (tags.length < 4) return;
@@ -604,7 +611,7 @@
     });
     // Media: no year in the title when it is in the details, no repeated
     // format, size in the details line, and a plain action word.
-    document.querySelectorAll('.media-card').forEach((card) => {
+    changedCards('.media-card', roots).forEach((card) => {
       const h = card.querySelector('.media-card-body > h3');
       const sub = card.querySelector('.media-card-sub');
       const foot = card.querySelector('.media-card-foot');
@@ -1214,12 +1221,13 @@
     copies.forEach(syncCopy);
     relocate();
     statusRow();
-    decorateCards();
+    decorateCards(roots);
     appsMenu();
     // Cards rendered before the sidebar get their icon once it exists.
     document.querySelectorAll('.kh-category-visual:not([data-rf-art])').forEach(decorateKhVisual);
   }
   function queue(node) {
+    if (document.hidden) return;
     pending.add(node);
     if (!queued) { queued = true; requestAnimationFrame(flush); }
   }
@@ -1237,12 +1245,21 @@
     minFont([document.body]);
     // Copies follow their originals; the Status label follows the page's state.
     // Card text depends on tab state that apps change through attributes only.
-    setInterval(() => { copies.forEach(syncCopy); statusRow(); decorateCards(); }, 1000);
+    const refreshState = () => {
+      if (document.hidden) return;
+      copies.forEach(syncCopy);
+      statusRow();
+      decorateCards();
+    };
+    document.addEventListener('change', () => requestAnimationFrame(refreshState));
+    document.addEventListener('click', () => requestAnimationFrame(refreshState));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) queue(document.body); });
+    document.addEventListener('bothyStatusChanged', refreshState);
     syncTitle();
     new MutationObserver(syncTitle).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     new MutationObserver((records) => {
       for (const r of records) {
-        if (r.type === 'attributes') queue(r.target);
+        if (r.type === 'attributes') { if (r.oldValue !== r.target.getAttribute(r.attributeName)) queue(r.target); }
         else if (r.type === 'characterData') { const p = r.target.parentElement; if (p) queue(p.closest(CANDIDATES) || p); }
         else {
           // The motion marker and "Updated" note need no decorating pass.
@@ -1253,7 +1270,7 @@
           if (r.target.nodeType === 1 && r.target.matches(CANDIDATES)) queue(r.target);
         }
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-cd-ui-button'] });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-cd-ui-button', 'data-cd-state', 'data-state', 'aria-pressed', 'disabled'] });
     motion();
   }
 

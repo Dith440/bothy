@@ -67,6 +67,15 @@ bothy_wait_for_external_kiosk() {
   done
 }
 
+# Set BOTHY_BATTERY_IDLE_SECONDS=0 to disable automatic display sleep.
+idle_seconds="${BOTHY_BATTERY_IDLE_SECONDS:-0}"
+if [[ "$idle_seconds" =~ ^[1-9][0-9]*$ ]] && command -v swayidle >/dev/null; then
+  bothy-display-idle resume
+  swayidle -w timeout "$idle_seconds" 'bothy-display-idle sleep' resume 'bothy-display-idle resume' &
+  idle_pid=$!
+  trap 'kill "$idle_pid" 2>/dev/null; bothy-display-idle resume' EXIT
+fi
+
 while true; do
   bothy_wait_for_gaming_session
   if bothy_dedicated_kiosk_running; then

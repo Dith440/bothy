@@ -1,0 +1,17 @@
+#!/bin/sh
+# Derive the local-only ordering from the installed Debian unit on each reload.
+# Administrator unit overrides retain normal systemd precedence.
+set -eu
+out=$1
+vendor=/usr/lib/systemd/system/nginx.service
+[ -r "$vendor" ] || exit 0
+set -- /etc/nginx/sites-enabled/*
+[ "$#" = 1 ] && [ "$(readlink -f "$1")" = "$(readlink -f /opt/bothy/current/nginx/bothy-main.conf)" ] || exit 0
+set -- /etc/nginx/conf.d/*.conf
+[ "$#" = 1 ] && [ "$(readlink -f "$1")" = "$(readlink -f /opt/bothy/current/nginx/bothy-perf.conf)" ] || exit 0
+# Only adapt the known vendor dependency lines. Preserve every other directive.
+grep -qx 'Wants=network-online.target' "$vendor" || exit 0
+grep -qx 'After=network-online.target remote-fs.target nss-lookup.target' "$vendor" || exit 0
+sed -e '/^Wants=network-online.target$/d' \
+    -e 's/^After=network-online.target remote-fs.target nss-lookup.target$/After=network.target remote-fs.target nss-lookup.target/' \
+    "$vendor" > "$out/nginx.service"

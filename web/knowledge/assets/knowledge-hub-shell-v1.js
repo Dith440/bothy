@@ -272,7 +272,7 @@
 
   function navButton(routeKey,title,iconName,count){
     const active=currentRoute.type===routeKey;
-    return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}" type="button" data-route="${routeHash({type:routeKey})}"${active?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(title)}</span><small>${escapeHtml(count)}</small></button>`;
+    return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}" type="button" aria-label="${escapeHtml(title)}" data-route="${routeHash({type:routeKey})}"${active?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(title)}</span><small>${escapeHtml(count)}</small></button>`;
   }
 
   function renderNavigation(){

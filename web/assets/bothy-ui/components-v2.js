@@ -546,7 +546,7 @@ const SELECTORS={
   window.__BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0__=true;
 
   const CSS_URL='/assets/bothy-ups-v3/widget.css?v=34fe440ecb';
-  const JS_URL='/assets/bothy-ups-v3/widget.js?v=583018d75f';
+  const JS_URL='/assets/bothy-ups-v3/widget.js?v=d317171608';
 
   function isAskPage(){
     const path=(location.pathname||'').replace(/\/+$/,'')||'/';

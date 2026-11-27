@@ -1,11 +1,11 @@
 # BOTHY_USB_AUTOSHOW_V1
 [Unit]
-Description=Scan for Bothy USB media every three seconds
+Description=Initial and recovery scan for Bothy USB media
 
 [Timer]
 OnBootSec=2s
-OnUnitInactiveSec=3s
-AccuracySec=1s
+OnUnitInactiveSec=5min
+AccuracySec=10s
 Unit=bothy-usb-automount.service
 
 [Install]

@@ -4124,7 +4124,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=284f31a4e1" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=986c5b0dbc" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
@@ -4149,10 +4149,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=90e14efd55" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=5977aabab0" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/bothy-icons.js?v=3098bede97" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=bf5f14266d" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=c74a6c4cc8" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=1263e4caf5" data-cab-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=46035f410b" data-cd-topbar-first-frame="v1"></script>
@@ -4211,9 +4211,9 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
     <aside class="cf-system">
       <div class="cf-card-title" data-polish-ui-en="System" data-polish-ui-de="System" data-polish-ui-source="System">System</div>
       <div class="cf-status-grid">
-        <div><span>Kiwix</span><strong id="kiwixStatus" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div>
-        <div><span>Ollama</span><strong id="ollamaStatus" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div>
-        <div><span data-polish-ui-en="Model" data-polish-ui-de="Modell" data-polish-ui-source="Model">Model</span><strong id="modelStatus" data-polish-ui-en="checking" data-polish-ui-de="Wird geprüft" data-polish-ui-source="checking">checking</strong></div>
+        <div><span>Kiwix</span><strong id="kiwixStatus">checking</strong><a id="askGetBooks" class="cf-btn" href="/kiwix/?download=1" hidden>Download books</a></div>
+        <div><span>Ollama</span><strong id="ollamaStatus">checking</strong></div>
+        <div><span data-polish-ui-en="Model" data-polish-ui-de="Modell" data-polish-ui-source="Model">Model</span><strong id="modelStatus">checking</strong></div>
         <div><span data-polish-ui-en="Sources" data-polish-ui-de="Quellen" data-polish-ui-source="Sources">Sources</span><strong id="sourceStatus">--</strong></div>
       </div>
     </aside>
@@ -4950,13 +4950,17 @@ JS = r'''// BOTHY_CLASSIC_ASK_APP_V1
   });
   function modelInstalled(requested,installed){const req=String(requested||'');return installed.some(name=>name===req||name===`${req}:latest`||name.replace(/:latest$/,'')===req.replace(/:latest$/,''));}
   async function refreshAskStatus(){
-    try{const r=await fetch('/ask/status',{cache:'no-store'}),s=await r.json();set('kiwixStatus',s.kiwix?'online':'offline');set('ollamaStatus',s.ollama?'online':'offline');
+    try{const r=await fetch('/ask/status',{cache:'no-store'}),s=await r.json();const empty=s.library_count===0, de=document.documentElement.lang==='de';
+      set('kiwixStatus',empty?(de?'Keine Offline-Bücher installiert':'No offline books installed'):(s.kiwix?'online':'offline'));
+      const books=document.getElementById('askGetBooks');books.hidden=!empty;books.textContent=de?'Bücher herunterladen':'Download books';set('ollamaStatus',s.ollama?'online':'offline');
+      document.getElementById('modelStatus').dataset.askState = !s.ollama ? 'offline' : !s.available_models?.length ? 'noModel' : 'ready';
+      document.dispatchEvent(new Event('bothyStatusChanged'));
       const installed=Array.isArray(s.installed_models)?s.installed_models:[],allowed=Array.isArray(s.allowed_models)?s.allowed_models:[];let previous=localStorage.getItem('bothy.ask.model')||s.default_model||'';modelSelect.textContent='';
       const available=allowed.filter(name=>modelInstalled(name,installed));if(previous==='tinyllama'&&s.default_model&&s.default_model!=='tinyllama'&&available.includes(s.default_model)&&localStorage.getItem('bothy.ask.quality-v1')!=='1'){previous=s.default_model;try{localStorage.setItem('bothy.ask.model',previous);localStorage.setItem('bothy.ask.quality-v1','1');}catch(_){}}available.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name===s.default_model?name+' · recommended':(name==='tinyllama'?name+' · basic quality':name);modelSelect.appendChild(option);});
       if(available.includes(previous))modelSelect.value=previous;else if(available.includes(s.default_model))modelSelect.value=s.default_model;else if(available.length)modelSelect.value=available[0];
       set('modelStatus',modelSelect.value||'unavailable');const pdf=s.pdf_index||{};if(pdf.building)set('sourceStatus','indexing PDFs');else if(pdf.ready)set('sourceStatus',`${pdf.documents||0} PDFs`);else set('sourceStatus','Kiwix only');if(modelNote){modelNote.textContent=available.length?`${available.length} installed model${available.length===1?'':'s'} available · one request at a time`:'No allowed local model is installed.';modelNote.className='ask-model-note '+(available.length?'good':'bad');}
       if(submitBtn&&!controller)submitBtn.disabled=!available.length;
-    }catch(_){set('kiwixStatus','offline');set('ollamaStatus','offline');set('modelStatus','unknown');}
+    }catch(_){document.getElementById('askGetBooks').hidden=true;set('kiwixStatus','offline');set('ollamaStatus','offline');set('modelStatus','unknown');document.getElementById('modelStatus').dataset.askState='offline';document.dispatchEvent(new Event('bothyStatusChanged'));}
   }
   modelSelect?.addEventListener('change',()=>{try{localStorage.setItem('bothy.ask.model',modelSelect.value);}catch(_){}set('modelStatus',modelSelect.value||'unavailable');});
   const STATUS_API='/api/status';
@@ -5140,6 +5144,23 @@ def source_record(url, raw, index):
         "url": public_url,
         "open_url": "/kiwix/viewer.html?u=" + urllib.parse.quote(public_url, safe=""),
     }
+
+
+def library_count():
+    """Read the live catalogue only when the indexer replaces it."""
+    path = "/var/www/html/kiwix/assets/library-live.json"
+    try:
+        st = os.stat(path)
+        key = (st.st_ino, st.st_mtime_ns, st.st_size)
+        cached = getattr(library_count, "cached", None)
+        if cached and cached[0] == key:
+            return cached[1]
+        with open(path, encoding="utf-8") as source:
+            count = json.load(source).get("count")
+        library_count.cached = key, count
+        return count
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def pdf_index_status():
@@ -5683,6 +5704,7 @@ class Handler(BaseHTTPRequestHandler):
                 "ok": True,
                 "api_version": ASK_VERSION,
                 "pdf_index": pdf_index_status(),
+                "library_count": library_count(),
                 "kiwix": ok_url(KIWIX_URL + "/"),
                 "ollama": ok_url(ollama_base() + "/api/version"),
                 "default_model": preferred_model(names),

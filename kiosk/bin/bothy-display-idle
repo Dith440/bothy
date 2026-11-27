@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+"""Apply the kiosk battery display timeout; called by swayidle as the desktop user."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+def main():
+    marker = Path(os.environ["XDG_RUNTIME_DIR"]) / "bothy-idle-outputs"
+    if sys.argv[1:] == ["resume"]:
+        if marker.is_file():
+            for output in marker.read_text().splitlines():
+                subprocess.run(["wlopm", "--on", output], check=True)
+            marker.unlink()
+        return
+    if sys.argv[1:] != ["sleep"]:
+        raise SystemExit(2)
+    status = json.loads(Path("/run/bothy-ups-monitor/status.json").read_text())
+    age = time.time() - status["timestamp_epoch"]
+    if not status.get("ok") or status.get("charger_present") is not False or not 0 <= age <= 45:
+        return
+    if subprocess.run(["systemctl","is-active","--quiet","bothy-gaming-session.service"]).returncode == 0:
+        return
+    # Chromium and native players publish playback through MPRIS.
+    playback = subprocess.run(["playerctl","--all-players","status"],text=True,capture_output=True)
+    if "Playing" in playback.stdout.splitlines():
+        return
+    windows = subprocess.check_output(["wlrctl","toplevel","list"],text=True).lower()
+    if not windows.strip() or any(word in windows for word in ("maps","karten","media","medien","gaming","spiele")):
+        return
+    outputs = subprocess.check_output(["wlopm"],text=True)
+    enabled = [line[:-3] for line in outputs.splitlines() if line.endswith(" on")]
+    if enabled and not marker.exists():
+        marker.write_text(chr(10).join(enabled))
+        for output in enabled:
+            subprocess.run(["wlopm","--off",output],check=True)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        print("Bothy display idle:", exc, file=sys.stderr)

@@ -140,6 +140,7 @@
       .map(normalizeItem)
       .filter(item => item.title && item.available);
 
+    $('bookGrid').dataset.catalog = !data ? 'error' : state.items.length ? 'ready' : 'empty';
     $('nativeKiwix').href = nativeBase + '/';
     updateCatalogSummary();
     probeNative();
@@ -175,11 +176,15 @@
     if(query){
       items = items.filter(item => `${item.title} ${item.description} ${item.category} ${item.filename} ${item.lang}`.toLowerCase().includes(query));
     }
+    if(grid.dataset.catalog === 'error'){
+      grid.textContent = document.documentElement.lang === 'de' ? 'Der lokale Katalog konnte nicht geladen werden. Bitte neu laden.' : 'The local catalogue could not be loaded. Refresh to retry.';
+      return;
+    }
     if(!state.items.length){
       // Nothing in the catalogue at all: a fresh install. Say where ZIM files go instead of blaming the filter.
 
       const de = document.documentElement.lang === 'de';
-      grid.innerHTML = `<div class="kfv-empty"><strong>${de ? 'Deine Offline-Bibliothek beginnt hier.' : 'Your offline library starts here.'}</strong><p>${de ? 'Lade Bücher von Kiwix direkt auf Bothy herunter und lies sie ohne Internet.' : 'Download books from Kiwix to Bothy and read them without internet.'}</p><button class="cf-btn primary" type="button" data-library-downloads>${de ? 'Bücher herunterladen' : 'Download books'}</button></div>`;
+      grid.innerHTML = `<div class="kfv-empty"><strong>${de ? 'Keine Offline-Bücher installiert.' : 'No offline books installed.'}</strong><p>${de ? 'Lade Bücher von Kiwix direkt auf Bothy herunter und lies sie ohne Internet.' : 'Download books from Kiwix to Bothy and read them without internet.'}</p><button class="cf-btn primary" type="button" data-library-downloads>${de ? 'Bücher herunterladen' : 'Download books'}</button></div>`;
       return;
     }
     if(!items.length){

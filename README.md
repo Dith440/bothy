@@ -35,6 +35,11 @@ Apps you don't need can be switched off. The interface comes in four themes, wor
 | ![Maps](docs/screenshots/maps.png) | ![Library](docs/screenshots/library.png) |
 | ![Field tools](docs/screenshots/tools.png) | ![Mesh](docs/screenshots/mesh.png) |
 
+The kiosk can turn off the display after inactivity on battery power. Set
+`BOTHY_BATTERY_IDLE_SECONDS=600` in `/etc/bothy/bothy.conf` and restart the kiosk
+session to use a ten-minute timeout. Zero disables it. Input wakes the display.
+Maps, Media and Gaming keep it awake. A missing or stale UPS reading also keeps it awake.
+
 ## Installing
 
 On Raspberry Pi OS Desktop and Lite, the installer configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart.

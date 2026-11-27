@@ -216,6 +216,10 @@
   window.addEventListener('bothyLanguageChanged', () => {
     if (dialog && !dialog.open) { dialog.remove(); dialog = null; items = []; }
   });
+  if (new URLSearchParams(location.search).get('download') === '1') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open, { once: true });
+    else open();
+  }
 })();
 
 /* Local-book removal uses a separate confirmation, also when the catalogue is offline. */

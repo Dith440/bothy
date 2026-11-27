@@ -1481,3 +1481,7 @@ web/tools/assets/field-tools-regex-worker-v1.js	/var/www/html/tools/assets/field
 web/tools/assets/vendor/bothy-crypto-v1.js	/var/www/html/tools/assets/vendor/bothy-crypto-v1.js	644	root:root	-
 web/tools/assets/vendor/jsqr-1.4.0.js	/var/www/html/tools/assets/vendor/jsqr-1.4.0.js	644	root:root	-
 web/tools/assets/vendor/LICENSE-jsQR.txt	/var/www/html/tools/assets/vendor/LICENSE-jsQR.txt	644	root:root	-
+services/usb-automount/udev/95-bothy-usb-media.rules	/usr/lib/udev/rules.d/95-bothy-usb-media.rules	644	root:root	-
+web/knowledge/assets/knowledge-categories.css	/var/www/html/knowledge/assets/knowledge-categories.css	644	root:root	-
+kiosk/bin/bothy-display-idle	/usr/local/bin/bothy-display-idle	755	root:root	-
+nginx/bothy-local-web-generator	/usr/lib/systemd/system-generators/bothy-local-web-generator	755	root:root	-

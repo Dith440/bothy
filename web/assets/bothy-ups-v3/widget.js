@@ -495,8 +495,7 @@
 
     const cached = loadCachedStatus();
     render(cached);
-    poll();
-    if (!timer) timer = setInterval(poll, POLL_MS);
+    schedulePolling();
     return true;
   }
 
@@ -510,11 +509,14 @@
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
   window.addEventListener('bothyLanguageChanged', () => render(lastStatus));
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      render(lastStatus);
-      poll();
-    }
-  });
+  function schedulePolling() {
+    clearInterval(timer);
+    timer = null;
+    if (document.hidden || !panel) return;
+    render(lastStatus);
+    poll();
+    timer = setInterval(poll, POLL_MS);
+  }
+  document.addEventListener('visibilitychange', schedulePolling);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => boot(), { once: true }); else boot();
 })();

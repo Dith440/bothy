@@ -46,6 +46,10 @@ initramfs-tools
 labwc
 chromium
 wlr-randr
+wlrctl
+playerctl
+wlopm
+swayidle
 libinput-tools
 pulseaudio-utils
 fonts-noto-core
