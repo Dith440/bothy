@@ -1192,6 +1192,24 @@ html#case-root[data-cab-theme] .mesh-bubble.delivery-failed { border-color: var(
 
 /* Shared dropdown design. Keep the live page-specific data and controls, while
    using the same Cabin surfaces, readouts and spacing in every menu. */
+/* Page status controls share the Mesh surface in each palette. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body details[data-cd-slot="status"] {
+  background: var(--cab-surface) !important;
+  border: 1px solid var(--cab-edge) !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body #browserApp > .browser-start[data-cd-std-row] {
+  padding: 0 0 16px !important;
+  margin: 0 0 20px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--cab-rule) !important;
+  border-radius: 0 !important;
+  column-gap: 12px !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body #browserApp > .browser-start[data-cd-std-row] > h1 {
+  display: flex !important;
+  align-items: center !important;
+}
+
 html#case-root#case-root#case-root#case-root[data-cab-theme] body :is([data-case-popover-open], .case-disclosure[open] > .case-disclosure-body, .cf-apps[open] > .cf-apps-menu, #cd-ups-v3-panel):not(#cab-x) {
   background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important;
   color: var(--cab-ink) !important; border-radius: var(--cab-r-card, 12px) !important;
