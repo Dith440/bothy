@@ -4256,6 +4256,16 @@ html#case-root #bothy-ai-disabled-overlay .ask-recovery-grid > .cf-panel { margi
 .ask-recovery-grid .ask-recovery-feedback[data-state="error"] { color: var(--rf-danger, #ff8a80); }
 .ask-recovery-status { margin: 0; }
 .ask-recovery-status > div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--case-line); }
+/* Keep the Library shortcut inside the two-column status grid, including long translations. */
+html#case-root#case-root#case-root#case-root body #askGetBooks {
+  box-sizing: border-box !important;
+  max-inline-size: 100% !important;
+  min-inline-size: 0 !important;
+  padding-inline: 6px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  text-align: center;
+}
 .ask-recovery-status > div:last-child { border-bottom: 0; }
 .ask-recovery-status dt { color: var(--rf-muted, var(--cf-muted)); }
 .ask-recovery-status dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
