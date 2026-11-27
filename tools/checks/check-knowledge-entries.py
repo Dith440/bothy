@@ -90,7 +90,73 @@ check("a table with more than 8 columns is refused",
 check("a label with ** is refused", refused({"facts": [{"label": p("a**b"), "value": p("c")}]}))
 check("a fact on two lines is refused", refused({"facts": [{"label": p("a"), "value": p("b\nc")}]}))
 
+# Release 2: Q&A, quotes, features, look-alikes, season calendar, comparisons, media, places.
+PIC = "/knowledge/packs/x/water/chanterelle/images/cap.webp"
+PROFILE = {
+    "id": "chanterelle-2", "sectionId": "edible", "kind": "profile", "title": p("Chanterelle", "Pfifferling"),
+    "figures": [{"src": PIC, "alt": p("The cap", "Der Hut"), "credit": "Own photo"}],
+    "qas": [{"title": p("Questions"), "items": [{"q": p("Can I eat it raw?"), "a": p("No. Cook it first.\nAt least 15 minutes.")},
+                                                 {"q": p("Does it keep?"), "a": p("")}]}],
+    "quotes": [{"source": p("Field guide, p. 112"), "text": p("Never eat a mushroom you can't name.\nNot even a little.")}],
+    "features": [{"title": p("Features"), "rows": [{"label": p("Cap"), "value": p("Egg-yellow"), "picture": PIC},
+                                                  {"label": p("Smell"), "value": p("Apricot")}]}],
+    "lookalikes": [{"title": p("Look-alikes"), "items": [{"name": p("False chanterelle"), "text": p("True gills.\n- thin\n- orange"),
+                                                          "picture": PIC},
+                                                         {"name": p("Jack-o'-lantern"), "text": p("Grows in clusters on wood.")}]}],
+    "seasons": [{"title": p("Season"), "rows": [{"label": p("Fruiting", "Fruchtkörper"), "months": [6, 7, 8, 9, 10]},
+                                                {"label": p("Best"), "months": []}]}],
+    "comparisons": [{"title": p("Which filter?"), "options": [
+        {"name": p("Pump"), "what": p("A hand pump"), "good": p("Groups"), "bad": p("Heavy"), "when": p("Base camp")},
+        {"name": p("Straw"), "what": p(""), "good": p("One person"), "bad": p("Slow"), "when": p("Day trips")}]}],
+    "media": [{"title": p("Clips"), "items": [{"file": "Cleaning chanterelles.mp4", "label": p("Cleaning")},
+                                              {"file": "call.mp3", "label": p("")}]}],
+    "places": [{"title": p("Where I found them"), "items": [{"name": p("Beech wood"), "note": p("North slope"), "lat": 47.5, "lon": 9.25},
+                                                            {"name": p("Spring"), "note": p(""), "lat": -33, "lon": 151.2}]}],
+    "layout": [{"module": "qa", "wide": True}, {"module": "quote", "wide": False}, {"module": "features", "wide": False},
+               {"module": "lookalike", "wide": True}, {"module": "season", "wide": True}, {"module": "comparison", "wide": True},
+               {"module": "media", "wide": True}, {"module": "place", "wide": False}],
+}
+s4, t4 = bp.guide_to_files(PROFILE, lambda src: src.rsplit("/", 1)[1])
+back4 = bp.files_to_guide(s4, t4, lambda meta: PIC if meta.get("file") == "images/cap.webp" else None)
+check("an entry with every release 2 part reads back unchanged", back4 == PROFILE)
+check("pictures of features and look-alikes name the entry's picture file",
+      s4["features"][0]["rows"] == [{"picture": "images/cap.webp"}, {}] and s4["lookalikes"][0]["items"][0] == {"picture": "images/cap.webp"})
+check("months, clip files and coordinates are in guide.json",
+      s4["seasons"][0]["rows"][0]["months"] == [6, 7, 8, 9, 10] and s4["media"][0]["items"][1] == {"file": "call.mp3"}
+      and s4["places"][0]["items"][1] == {"lat": -33, "lon": 151.2})
+md4 = t4["en"]
+check("Q&A: the question in bold, the answer's lines indented", "## Questions\n\n1. **Questions**\n   - **Can I eat it raw?** No. Cook it first.\n     At least 15 minutes." in md4)
+check("a season row lists its months by name", "   - **Fruiting:** Jun, Jul, Aug, Sep, Oct" in md4 and "   - **Fruchtkörper:** Jun, Jul, Aug, Sep, Okt" in t4["de"])
+check("a comparison's option has its four fields under it",
+      "   - **Pump**\n     - **What it is:** A hand pump\n     - **Good for:** Groups\n     - **Downsides:** Heavy\n     - **Choose it when:** Base camp" in md4)
+check("a look-alike's text may hold a list", "   - **False chanterelle** True gills.\n     - thin\n     - orange" in md4)
+check("a place without a note is just its name", "   - **Spring**\n" in md4)
+check("German section names", all(f"## {w}" in t4["de"] for w in ("Fragen", "Zitate", "Merkmale", "Verwechslungen", "Jahreskalender", "Vergleiche", "Video und Audio", "Orte")))
+
+
+def refused4(change):
+    try:
+        bp.guide_to_files({**PROFILE, **change}, lambda src: src.rsplit("/", 1)[1])
+    except bp.PackError:
+        return True
+    return False
+
+
+check("a picture that isn't one of the entry's is refused",
+      refused4({"features": [{"title": p("F"), "rows": [{"label": p("a"), "value": p("b"), "picture": "/elsewhere.webp"}]}]}))
+check("months out of order or out of range are refused",
+      refused4({"seasons": [{"title": p("S"), "rows": [{"label": p("a"), "months": [8, 6]}]}]})
+      and refused4({"seasons": [{"title": p("S"), "rows": [{"label": p("a"), "months": [13]}]}]}))
+check("a comparison with five options is refused",
+      refused4({"comparisons": [{"title": p("C"), "options": [PROFILE["comparisons"][0]["options"][0]] * 5}]}))
+check("a clip that isn't a media file is refused",
+      refused4({"media": [{"title": p("M"), "items": [{"file": "../etc/passwd", "label": p("")}]}]})
+      and refused4({"media": [{"title": p("M"), "items": [{"file": "notes.txt", "label": p("")}]}]}))
+check("a place off the globe is refused", refused4({"places": [{"title": p("P"), "items": [{"name": p("x"), "note": p(""), "lat": 91, "lon": 0}]}]}))
+check("a question with ** is refused", refused4({"qas": [{"title": p("Q"), "items": [{"q": p("a**b"), "a": p("c")}]}]}))
+
 check("an entry with parts needs a newer Bothy", bp.uses_entry_parts(ENTRY) and bp.uses_entry_parts(structure))
+check("release 2 parts need it too", bp.uses_entry_parts({"id": "x", "fieldOrder": ["places"]}))
 check("a how-to without a kind doesn't", not bp.uses_entry_parts(old) and not bp.uses_entry_parts(s2))
 
 print(f"{failures} failure(s)")

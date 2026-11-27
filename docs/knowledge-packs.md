@@ -147,12 +147,79 @@ Five sections hold the modules beyond how-tos. Their Markdown:
 - In a Text module (an own section in the Text form) and in callouts, `### ` starts a sub-heading, `- ` a bullet,
   and `**bold**`, `*italic*` and `[text](link)` work inside a line.
 
+Eight more sections are for profiles and comparisons. Their Markdown:
+
+```markdown
+## Questions
+
+1. **Common questions**
+   - **Can I eat it raw?** No. Cook it first.
+     At least 15 minutes.
+
+## Quotes
+
+1. **Field guide, p. 112** Never eat a mushroom you can't name.
+
+## Features
+
+1. **Identification**
+   - **Cap:** Egg-yellow, 3–10 cm
+
+## Look-alikes
+
+1. **Look-alikes**
+   - **False chanterelle** True gills, thinner flesh.
+
+## Season calendar
+
+1. **Season**
+   - **Fruiting:** Jun, Jul, Aug, Sep, Oct
+
+## Comparisons
+
+1. **Which filter?**
+   - **Pump filter**
+     - **What it is:** A hand pump with a ceramic cartridge
+     - **Good for:** Groups
+     - **Downsides:** Heavy
+     - **Choose it when:** Base camp
+
+## Video and audio
+
+1. **Clips**
+   - Cleaning chanterelles
+
+## Places
+
+1. **Where I found them**
+   - **Beech wood** North slope
+```
+
+- **Questions** (Q&A): a question in bold, then its answer, whose further lines are indented five spaces. **Quotes**:
+  the source (with its page) in bold, then the passage, like a callout.
+- **Features** are written like key facts. **Look-alikes** are a name in bold and how to tell them apart, which may go
+  on over indented lines. A feature or a look-alike may show one of the entry's own pictures (with that picture's
+  licence): `guide.json` names it, `"features": [{"rows": [{"picture": "images/cap.webp"}, {}]}]`, and the same under
+  `"lookalikes": [{"items": [...]}]`.
+- A **season calendar**'s months are in `guide.json`, `"seasons": [{"rows": [{"months": [6, 7, 8, 9, 10]}]}]` (1 is
+  January, in order, each once); the Markdown lists them by name for reading.
+- A **comparison** has 1 to 4 options, each with its four fields in this order: what it is, good for, downsides, choose
+  it when. The labels are for reading; an empty field is written as its label alone.
+- A clip of **Video and audio** is a file of the shelf's media folder (Knowledge › the shelf › Media), named in
+  `guide.json`, `"media": [{"items": [{"file": "Cleaning chanterelles.mp4"}]}]`; video (MP4, WebM, OGG, MOV, MKV) or
+  audio (MP3, M4A, Opus, WAV, FLAC). The clip itself isn't in the pack: a Bothy that has a file of that name in the
+  shelf's media folder plays it, others say it isn't there.
+- A **place**'s coordinates are in `guide.json`, `"places": [{"items": [{"lat": 47.5123, "lon": 9.2501}]}]` (degrees,
+  north and east positive); the Markdown has its name in bold and a note. **Open in Maps** opens Maps there.
+- Each of these may be on the page several times; their modules in `"layout"` are `qa`, `quote`, `features`,
+  `lookalike`, `season`, `comparison`, `media` and `place`.
+
 Bothy 0.1.1 and older can't read kinds or these sections. A pack that uses them names the first Bothy that can:
 `"minBothy": "0.1.2"` in `pack.json`, which Bothy's export and the community site add on their own, so older
 Bothys list such a pack as needing a newer Bothy instead of failing on it.
 
 German files (older packs) use the German section names: *Warnung*, *Abbildungen*, *Du brauchst*, *Schritte*, *Prüfen*, *Häufige Fehler*, *Notizen*, *Quellenhinweise*, *Weiterführend*; for the sections above *Kurzinfo*, *Steckbrief*, *Tabellen*,
-*Hinweise*, *Siehe auch*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
+*Hinweise*, *Siehe auch*, *Fragen*, *Zitate*, *Merkmale*, *Verwechslungen*, *Jahreskalender*, *Vergleiche*, *Video und Audio*, *Orte*. Lists are numbered in the same order in both languages, so the n-th step in German is the n-th step in English.
 
 ### Pictures
 
@@ -229,6 +296,7 @@ A new install has every shelf (Water, Shelter, ...) with its sections, and no en
 3. Tap any text and type: title, summary, the warning, each step, each list item. There's no dialog; Bothy saves a moment after you stop typing (the bar shows **Saved**). Enter finishes a text, Shift+Enter starts a new line in a step, a section or the warning, Esc takes back what you typed. Lists and steps have **+ Add**, ↑ ↓ to move and ✕ to remove.
 4. The page is built from **modules** you arrange yourself, each with its own icon and colour. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module to where it should go on the page, or tap it to add it at the end. Pictures, "you need", steps, checks and common mistakes can be on the page as often as you like ("+ another" in the palette), each with its own items and, if you type one, its own heading; a second warning comes in as a module of your own that looks the same. Sources gather in one module. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list or a numbered list (one line per item). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level) and **quick facts** (a label and a value of your own, like "Season" or "Range"); their ✕ removes them. Readers see only the modules that have something in them.
    Beyond how-tos, the palette has **Text** (paragraphs with sub-headings, bullets, bold, italic and links), **Key facts** (label and value rows, like a fact sheet), **Table** (+ Add a row, + Add a column, ✕ on a column heading removes the column), **Callout** (good to know, tip, caution or danger; ◐ in its bar changes the kind) and **See also** (**+ Add a link** to another entry, a page of this Bothy such as `/tools/#qr`, or a website). Each can be on the page as often as you like.
+   For profiles and comparisons there are also **Q&A** (+ Add a question), **Quote** (the passage and its source), **Features** and **Look-alikes** (the picture tool on a row picks one of the entry's pictures, so add pictures with the Pictures module first), **Season calendar** (tap a month to mark it), **Comparison** (two to four options side by side, each with what it is, good for, downsides and when to choose it), **Video or audio** (+ Add a clip picks a video or audio file from the shelf's Media tab, which now also takes MP3, M4A, Opus, WAV and FLAC) and **Place** (+ Add a place asks a name, the coordinates as latitude, longitude, and a note; readers get **Open in Maps**).
 5. **Sources:** **+ Add a source** cites a book or document (with the pages and what it says about this guide) or a website. A book can come with its PDF: Bothy asks who made it, where it comes from and its licence, keeps it with the pack, and readers open it at the right page. A source the pack already has can be picked again.
 6. **+ Add a picture**: tap it or drop a picture onto it. Bothy asks what it shows, who made it, where it comes from and its licence (remembered for the next one), and shrinks photos to 1600 px. Each picture can be replaced, labelled, moved or removed.
 7. Every change is saved straight away, and the page shows it as readers will. **Undo** takes back the last change; the bar also has **Delete guide**. Changes are shown in place; the page doesn't reload.
@@ -245,7 +313,7 @@ On any shelf, the "About this topic" text has a ✎ too. The **Lexicon** tab has
 
 Guides and protocols are written in English, whatever language Bothy's screens are set to (Settings → Display → Language). A text that exists only in German (older packs) shows faintly as a hint while you write the English one; changing a text replaces it with the English one.
 
-New guides go into a pack called **My guides**, made the first time you add one. A guide from one of your other packs is changed in that pack. A guide from the community collection can't be changed in place: **Copy to My guides** makes your own copy, which is then the one Knowledge shows.
+New entries go into a pack called **My entries** (its folder is `my-guides`; a pack still named "My guides" from before is renamed when you next add an entry), made the first time you add one. An entry from one of your other packs is changed in that pack. An entry from the community collection can't be changed in place: **Copy to My entries** makes your own copy, which is then the one Knowledge shows.
 
 On a guide, the bar also has **History** (every earlier version, each with **Restore**) and **Details**: the guide's shelf and section (choosing others moves it), its risk, its search words, and who reviewed it.
 
@@ -260,7 +328,7 @@ The editor service (`bothy-knowledge-editor`) listens only on the device itself.
 
 ## Sharing your guides
 
-In edit mode, **Share** makes a shareable file of one guide, its shelf, or everything in My guides, and leaves out pictures that aren't free to share. It then shows two QR codes:
+In edit mode, **Share** makes a shareable file of one entry, its shelf, or everything in My entries, and leaves out pictures that aren't free to share. It then shows two QR codes:
 
 1. **Get the file** onto a phone or laptop on the same network (it's also in the Files app).
 2. **Open the "Share guides" form** of the community collection on GitHub and attach the file. A free GitHub account is all it takes; no programs, no git.

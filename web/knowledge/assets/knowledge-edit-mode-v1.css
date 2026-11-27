@@ -410,6 +410,11 @@ html#case-root#case-root#case-root body .kem-bar .kem-bar-disclosure[open] > sum
 @media (max-width:420px){.kem-kinds{grid-template-columns:1fr}}
 .kem-kind{position:relative;display:grid;gap:3px;padding:10px 12px 10px 36px;border:1px solid var(--cab-edge,rgba(127,127,127,.3));border-radius:var(--cab-r-ctl,10px);cursor:pointer}
 .kem-kind input{position:absolute;left:12px;top:12px;margin:0}
+/* Its own ring and dot, the same in every theme (a native radio took the page's input fill: a solid dark dot in
+   the light themes). */
+html#case-root#case-root#case-root body .kem-kind input[type="radio"]:not(#kem-a){appearance:none;-webkit-appearance:none;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;border:1.5px solid var(--cab-muted,#8a8f88)!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+html#case-root#case-root#case-root body .kem-kind input[type="radio"]:checked:not(#kem-a){border-color:var(--cab-accent,#2f62c9)!important;box-shadow:inset 0 0 0 3px var(--cab-surface,#fff),inset 0 0 0 8px var(--cab-accent,#2f62c9)!important}
+html#case-root#case-root#case-root body .kem-kind input[type="radio"]:focus-visible:not(#kem-a){outline:2px solid var(--cab-accent,#2f62c9);outline-offset:2px}
 .kem-kind strong{font-size:.9rem}
 .kem-kind span{color:var(--cab-muted,#a4a9a2);font-size:.78rem;line-height:1.35}
 .kem-kind:has(input:checked){border-color:var(--cab-accent,#7899dc);background:color-mix(in srgb,var(--cab-accent,#7899dc) 10%,transparent)}
@@ -423,3 +428,19 @@ html#case-root#case-root#case-root body .kem-bar .kem-bar-disclosure[open] > sum
 .kh-link-list>li:has(.kem-tools){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .kh-fact-pill .kem-tool{margin-left:6px}
 .kem-text-hint{display:block;margin-top:8px;color:var(--cab-muted,#a4a9a2);font-size:.76rem}
+
+/* Release 2 modules while editing: pictures to pick, months to tap, the tools of options, clips and places. */
+.kem-picture-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.kem-picture-choice{display:grid;place-items:center;aspect-ratio:1;padding:0;overflow:hidden;border:2px solid transparent;border-radius:var(--cab-r-ctl,10px);background:var(--cab-sunken,rgba(127,127,127,.12));color:var(--cab-muted,#a4a9a2);font:600 .8rem/1.2 inherit;cursor:pointer}
+.kem-picture-choice img{width:100%;height:100%;object-fit:cover}
+.kem-picture-choice[aria-pressed="true"]{border-color:var(--cab-accent,#2f62c9)}
+html.kem-on .kh-season td[data-month]{cursor:pointer}
+html.kem-on .kh-season td[data-month]:hover .kh-season-bar{outline:2px solid var(--cab-accent,#2f62c9);outline-offset:-2px}
+html.kem-on .kh-season td[data-month]:focus-visible{outline:2px solid var(--cab-accent,#2f62c9);outline-offset:1px}
+.kh-season .kem-row-tools,.kh-season .kem-row-tools-head{width:auto;background:transparent}
+.kh-option,.kh-lookalike,.kh-qa-item,.kh-place,.kh-clip{position:relative}
+.kh-option>.kem-tools,.kh-lookalike>.kem-tools{justify-self:end}
+.kem-clip-choice{max-height:50vh;overflow:auto}
+.kem-tool-icon{display:inline-grid;place-items:center;width:16px;height:16px}
+.kh-place>.kem-tools,.kh-feature-row>.kem-tools{grid-column:1/-1}
+.kem-tool-icon .kh-icon{width:15px;height:15px}

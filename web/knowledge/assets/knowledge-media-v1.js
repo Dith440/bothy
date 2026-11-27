@@ -37,8 +37,8 @@
       refresh: 'Refresh',
       scanFolder: 'Scan folder',
       hideUploader: 'Close uploader',
-      chooseVideo: 'Choose or drop a video',
-      chooseHelp: 'MP4 (H.264/AAC) or WebM is recommended. MOV and MKV playback depends on the installed Chromium codecs.',
+      chooseVideo: 'Choose or drop a video or audio file',
+      chooseHelp: 'Video: MP4 (H.264/AAC) or WebM is recommended; MOV and MKV playback depends on the installed Chromium codecs. Audio: MP3, M4A, Opus, WAV or FLAC.',
       noFile: 'No video selected',
       titleLabel: 'Title',
       titlePlaceholder: 'Example: Make a feather stick',
@@ -181,8 +181,8 @@
       refresh: 'Aktualisieren',
       scanFolder: 'Ordner scannen',
       hideUploader: 'Uploader schließen',
-      chooseVideo: 'Video wählen oder hier ablegen',
-      chooseHelp: 'MP4 (H.264/AAC) oder WebM wird empfohlen. Die Wiedergabe von MOV und MKV hängt von den Chromium-Codecs ab.',
+      chooseVideo: 'Video- oder Audiodatei wählen oder hier ablegen',
+      chooseHelp: 'Video: MP4 (H.264/AAC) oder WebM wird empfohlen; die Wiedergabe von MOV und MKV hängt von den Chromium-Codecs ab. Audio: MP3, M4A, Opus, WAV oder FLAC.',
       noFile: 'Kein Video ausgewählt',
       titleLabel: 'Titel',
       titlePlaceholder: 'Beispiel: Feather Stick herstellen',
@@ -492,7 +492,7 @@
           <section class="kh-media-dialog kh-media-dialog-upload" role="dialog" aria-modal="true" aria-labelledby="khMediaUploadTitle">
             <header class="kh-media-dialog-head"><div><p class="kh-kicker">${escapeHtml(tr(lang, 'browserUpload'))}</p><h3 id="khMediaUploadTitle">${escapeHtml(tr(lang, 'uploadDialogTitle'))}</h3><p>${escapeHtml(tr(lang, 'uploadDialogLead'))}</p></div><button class="kh-icon-button" type="button" data-media-modal-close="upload" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button></header>
             <form class="kh-media-uploader" data-media-upload-form>
-              <label class="kh-media-dropzone" data-media-dropzone><input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.m4v,.webm,.ogv,.ogg,.mov,.mkv" data-media-file hidden><span class="kh-media-drop-icon">${icon('upload')}</span><strong>${escapeHtml(tr(lang, 'chooseVideo'))}</strong><small>${escapeHtml(tr(lang, 'chooseHelp'))}</small><em data-media-file-name>${escapeHtml(tr(lang, 'noFile'))}</em></label>
+              <label class="kh-media-dropzone" data-media-dropzone><input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,audio/*,.mp4,.m4v,.webm,.ogv,.ogg,.mov,.mkv,.mp3,.m4a,.opus,.wav,.flac" data-media-file hidden><span class="kh-media-drop-icon">${icon('upload')}</span><strong>${escapeHtml(tr(lang, 'chooseVideo'))}</strong><small>${escapeHtml(tr(lang, 'chooseHelp'))}</small><em data-media-file-name>${escapeHtml(tr(lang, 'noFile'))}</em></label>
               <div class="kh-media-upload-fields"><div class="kh-media-form-grid"><label><span>${escapeHtml(tr(lang, 'titleLabel'))}</span><input type="text" maxlength="160" data-media-title placeholder="${escapeHtml(tr(lang, 'titlePlaceholder'))}" required></label><label><span>${escapeHtml(tr(lang, 'sectionLabel'))}</span><select data-media-section>${sectionOptions}</select></label><label><span>${escapeHtml(tr(lang, 'languageLabel'))}</span><select data-media-language><option value="neutral">${escapeHtml(tr(lang, 'neutral'))}</option><option value="en">${escapeHtml(tr(lang, 'english'))}</option><option value="de">${escapeHtml(tr(lang, 'german'))}</option></select></label><label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="3" maxlength="1200" data-media-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label></div><div class="kh-media-upload-progress" data-media-progress-wrap hidden><div><span data-media-progress-text>${escapeHtml(tr(lang, 'uploading'))}</span><strong data-media-progress-percent>0%</strong></div><progress max="100" value="0" data-media-progress></progress></div><div class="kh-media-form-actions"><button class="kh-media-action" type="button" data-media-upload-cancel>${escapeHtml(tr(lang, 'cancel'))}</button><button class="kh-media-action primary" type="submit" data-media-upload-submit>${icon('upload')}<span>${escapeHtml(tr(lang, 'upload'))}</span></button></div></div>
             </form>
           </section>

@@ -22,16 +22,16 @@
     en: {
       typeHere: 'Type here', notSaved: 'Not saved', figuresField: 'Pictures', stepsField: 'Steps', sourcesField: 'Sources',
       ownSection: '+ Section of your own', noteTitle: 'Heading', noteText: 'Text', addField: 'Add a field',
-      addFieldHint: 'Choose what this guide shows. ✕ on a field removes it again.', removeField: 'Remove this field',
+      addFieldHint: 'Choose what this entry shows. ✕ on a field removes it again.', removeField: 'Remove this field',
       removeFieldTitle: 'Remove “{name}”?', removeFieldText: 'What is written in it goes too. Undo brings it back.',
       addSource: 'Add a source', sourcePick: 'Source', newSource: 'A new source …', kindDocument: 'Book or document', kindWebsite: 'Website',
       sourceTitle: 'Title', authorOfSource: 'Author', organization: 'Published by', year: 'Year', address: 'Address',
       pdfOptional: 'PDF (optional)', pdfNeeds: 'The PDF needs who made it, where it comes from, and its licence. Without an open licence it stays on this Bothy and isn’t shared.',
-      privateLicence: 'Other (not shareable)', pages: 'Pages', sourceNote: 'What it says about this guide',
+      privateLicence: 'Other (not shareable)', pages: 'Pages', sourceNote: 'What it says about this entry',
       stateDraft: 'Draft', stateReady: 'Ready to share', stateReviewed: 'Reviewed', markReady: 'Mark as ready',
       markDraft: 'Back to draft', markedReady: 'Marked as ready to share.', markedDraft: 'Marked as a draft again.',
-      draftsShared: '{n} of these guides are still drafts. They are shared marked as drafts; mark each one ready in its bar when it is finished.',
-      draftShared: 'This guide is still a draft. It is shared marked as a draft; “Mark as ready” in the bar when it is finished.',
+      draftsShared: '{n} of these entries are still drafts. They are shared marked as drafts; mark each one ready in its bar when it is finished.',
+      draftShared: 'This entry is still a draft. It is shared marked as a draft; “Mark as ready” in the bar when it is finished.',
       addModule: 'Add a module', modulesTitle: 'Modules', inTitleCard: 'In the title card',
       modulesHint: 'Drag a module to where it should go on the page, or tap it to add it at the end.',
       dragModule: 'Drag to move', makeWide: 'Full width', makeNarrow: 'Half width', removeModule: 'Remove',
@@ -42,7 +42,20 @@
         sources: ['Sources', 'Books, PDFs, websites'], custom: ['Own module', 'Your icon, colour and form'],
         text: ['Text', 'Paragraphs, sub-headings, lists, links'], factsheet: ['Key facts', 'Label and value, like a fact sheet'],
         table: ['Table', 'Rows and columns'], callout: ['Callout', 'Good to know, tip, caution, danger'],
-        links: ['See also', 'Other entries, pages, websites']},
+        links: ['See also', 'Other entries, pages, websites'],
+        qa: ['Q&A', 'Questions and their answers'], quote: ['Quote', 'A passage from a source'],
+        features: ['Features', 'What it looks like, with pictures'], lookalike: ['Look-alikes', 'How to tell it from others'],
+        season: ['Season calendar', 'Months: flowering, harvest, …'], comparison: ['Comparison', 'Two to four options side by side'],
+        media: ['Video or audio', 'A clip from this shelf’s media'], place: ['Place', 'A spot that opens in Maps']},
+      question: 'Question', answer: 'Answer', addQuestion: 'Add a question', quoteSource: 'Source and page', quoteText: 'The passage',
+      addFeature: 'Add a feature', lookalikeName: 'Name', lookalikeText: 'How to tell them apart', addLookalike: 'Add a look-alike',
+      pictureTool: 'Picture', pickPicture: 'Which picture?', noPicture: 'No picture', noPicturesYet: 'Add pictures to this entry first (the Pictures module); then pick one of them here.',
+      seasonRow: 'What happens', addSeasonRow: 'Add a row', seasonHint: 'Tap a month to mark it, again to clear it.',
+      optionName: 'Option', addOption: 'Add an option', optionWhat: 'What it is', optionGood: 'Good for', optionBad: 'Downsides', optionWhen: 'Choose it when',
+      clipName: 'Name of the clip', addClip: 'Add a clip', pickClip: 'Which clip?', clipNone: 'This shelf has no videos or audio yet. Add them on the shelf’s Media tab first.',
+      clipLoad: 'The shelf’s media can’t be read right now.', placeName: 'Name of the place', placeNote: 'Note', addPlace: 'Add a place', editPlace: 'Place',
+      placeCoords: 'Coordinates', placeCoordsHint: 'Latitude, longitude in degrees, e.g. 47.5123, 9.2501', placeBad: 'Write the coordinates as latitude, longitude, e.g. 47.5123, 9.2501.',
+      coordsTool: 'Coordinates',
       another: '+ another', onPage: 'On the page', customTitle: 'Your own module', moduleLook: 'Icon, colour and form',
       iconLabel: 'Icon', colorLabel: 'Colour', formLabel: 'Form', formText: 'Text', formList: 'Bullet list', formNumbered: 'Numbered list',
       formHint: 'In a list, each line is one item (Shift+Enter starts the next).', addIt: 'Add',
@@ -50,25 +63,25 @@
       addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
       editButton: 'Edit', new: 'New', newWhat: 'What would you like to make?',
       newGuide: 'An entry', newGuideHint: 'A how-to, an explainer, a profile or a reference card.',
-      newSection: 'A section', newSectionHint: 'A new group of guides on a shelf, e.g. “Smoking fish”.',
-      newPage: 'A page (tab)', newPageHint: 'A free page next to Sections, Guides, Lexicon …, e.g. “Season calendar”.',
+      newSection: 'A section', newSectionHint: 'A new group of entries on a shelf, e.g. “Smoking fish”.',
+      newPage: 'A page (tab)', newPageHint: 'A free page next to Sections, Entries, Lexicon …, e.g. “Season calendar”.',
       newShelf: 'A shelf', newShelfHint: 'A whole new topic, e.g. “Fishing”, with its own sections.',
       shelf: 'Shelf', section: 'Section', newSectionOption: '+ New section …', sectionName: 'Name of the new section',
       name: 'Name', description: 'Description (optional)', group: 'Group', icon: 'Symbol', next: 'Create',
       startWriting: 'Write a new entry', startWritingHint: 'Choose what kind of entry, where it goes, and give it a title.',
       addGuideHere: '+ Entry', addSection: '+ Add a section', addSectionHint: 'A new group of entries on this shelf.',
       addPage: '+ Page', rename: 'Rename', describe: 'Describe', deleteSection: 'Delete this section?',
-      deleteSectionText: 'Only sections you made, and only when no guide is left in them.',
+      deleteSectionText: 'Only sections you made, and only when no entry is left in them.',
       shelfIntro: 'About this shelf', shelfName: 'Name of the shelf', deleteShelf: 'Delete shelf',
-      deleteShelfTitle: 'Delete this shelf?', deleteShelfText: 'Only when no guide or page is left on it.',
+      deleteShelfTitle: 'Delete this shelf?', deleteShelfText: 'Only when no entry or page is left on it.',
       pageTitle: 'Name of the page', addHeading: '+ Heading', addText: '+ Text', addImage: '+ Picture',
       heading: 'Heading', text: 'Text', deletePage: 'Delete page', deletePageTitle: 'Delete this page?',
       deletePageText: 'It disappears from this shelf.', communityPage: 'This page comes from the community collection.',
-      guideIn: 'New guide in “{section}”',
-      editGuides: 'Edit entries', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage guides', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
-      writing: 'Guides are written in English.', done: 'Done', undo: 'Undo', share: 'Share',
-      getGuides: 'Get guides', deleteGuide: 'Delete guide', copyToMine: 'Copy to My guides',
-      community: 'This guide comes from the community collection, so it can’t be changed here.',
+      guideIn: 'New entry in “{section}”',
+      editGuides: 'Edit entries', editing: 'Edit mode', more: 'More', shortcuts: 'Shortcuts', manageGuides: 'Manage entries', guideLanguage: 'Editing in English', fromPack: 'From {pack}', hint: 'Click a text to change it. Enter saves, Shift+Enter starts a new line, Esc undoes.',
+      writing: 'Entries are written in English.', done: 'Done', undo: 'Undo', share: 'Share',
+      getGuides: 'Get entries', deleteGuide: 'Delete entry', copyToMine: 'Copy to My entries',
+      community: 'This entry comes from the community collection, so it can’t be changed here.',
       addGuide: 'Add an entry here', addGuideLead: 'A how-to, an explainer, a profile or a reference card, in this section.',
       guideTitle: 'Title', create: 'Create', cancel: 'Cancel', save: 'Save', remove: 'Remove', close: 'Close',
       add: 'Add', addItem: 'Add an item', addStep: 'Add a step', addPicture: 'Add a picture', replace: 'Replace', labels: 'Labels',
@@ -82,43 +95,43 @@
       dropHere: 'Drop a picture here or tap', author: 'Made by', origin: 'Where it comes from', licence: 'Licence',
       otherLicence: 'Other (can’t be shared)', licenceName: 'Licence name', pictureNeeds: 'Fill in who made the picture, where it comes from and its licence.',
       tooBig: 'That picture is larger than 20 MB.', uploading: 'Adding the picture…', removePicture: 'Remove this picture?',
-      deleteTitle: 'Delete this guide?', deleteText: 'This removes only this guide from {pack}. You can restore it from All guides → Deleted guides. Copies in other packs and exported files stay available.',
-      undoTitle: 'Undo the last change?', undoText: 'The guide goes back to how it was before the last save.', nothingToUndo: 'Nothing to undo yet.',
+      deleteTitle: 'Delete this entry?', deleteText: 'This removes only this entry from {pack}. You can restore it from All entries → Deleted entries. Copies in other packs and exported files stay available.',
+      undoTitle: 'Undo the last change?', undoText: 'The entry goes back to how it was before the last save.', nothingToUndo: 'Nothing to undo yet.',
       pinTitle: 'Unlock editing', pinLead: 'Enter the Settings PIN. On the Bothy screen itself this isn’t needed.', pin: 'Settings PIN',
       unlock: 'Unlock', wrongPin: 'That PIN is not right.',
-      shareTitle: 'Share with the community', shareLead: 'Bothy makes a file with your guides, leaving out pictures that aren’t free to share. Then you send it with your phone or laptop.',
-      shareAuthor: 'Author (optional)', shareWhat: 'What to share', thisGuide: 'This guide', thisShelf: 'This shelf from {pack}', allMine: 'Everything in {pack}',
-      shareName: 'Name for the shared guides', shareNameHint: 'Shown to others, for example “Water purification basics”.',
+      shareTitle: 'Share with the community', shareLead: 'Bothy makes a file with your entries, leaving out pictures that aren’t free to share. Then you send it with your phone or laptop.',
+      shareAuthor: 'Author (optional)', shareWhat: 'What to share', thisGuide: 'This entry', thisShelf: 'This shelf from {pack}', allMine: 'Everything in {pack}',
+      shareName: 'Name for the shared entries', shareNameHint: 'Shown to others, for example “Water purification basics”.',
       makeFile: 'Make the file', making: 'Making the file…', leftOut: '{n} pictures without an open licence were left out.',
       step1: '1. Get the file on your phone or laptop', step1Hint: 'Scan the code (same network as Bothy), or find it under Files → Packs → Exports.',
       step2: '2. Send it to the community', step2Hint: 'Open the form, sign in to GitHub (free), and attach the file. A robot checks it and replies within minutes.',
-      download: 'Download the file', openForm: 'Open the form', noShareable: 'Only guides you wrote can be shared from here.',
+      download: 'Download the file', openForm: 'Open the form', noShareable: 'Only entries you wrote can be shared from here.',
       sendTitle: 'Send to the community', sendLead: 'Goes to {user}’s account on {site}; moderators read it before it’s published. Pictures without an open licence are left out.',
-      sendRights: 'I wrote these guides, or may share them, under this licence.', sendRightsNeeded: 'Tick the box to confirm you may share these guides.',
+      sendRights: 'I wrote these entries, or may share them, under this licence.', sendRightsNeeded: 'Tick the box to confirm you may share these entries.',
       send: 'Send', sendingNow: 'Sending…', orFile: 'Or make a file (for the GitHub form)',
       sentReview: 'Sent. It’s now in review on the community site. Community shows what the moderators decide.',
       sentDrafts: 'Sent, and saved as drafts on the community site: {problem}', sentQueued: 'No connection to the community site right now. It waits in the outbox and goes out on its own.',
       drawingsLeftOut: '{n} drawings (SVG) weren’t sent: the community site takes photos only (JPEG, PNG, WebP).',
-      sentFailed: 'Not sent: {error}', sendHintText: 'Link your community account to send guides directly, without a file or GitHub.', linkAccount: 'Link account',
-      getTitle: 'Guides from the community', getLead: 'Guides other Bothy users shared. Installed ones update from here.',
-      offline: 'Can’t reach the community collection right now (no internet?).', none: 'The collection doesn’t offer any guides yet.',
+      sentFailed: 'Not sent: {error}', sendHintText: 'Link your community account to send entries directly, without a file or GitHub.', linkAccount: 'Link account',
+      getTitle: 'Entries from the community', getLead: 'Entries other Bothy users shared. Installed ones update from here.',
+      offline: 'Can’t reach the community collection right now (no internet?).', none: 'The collection doesn’t offer any entries yet.',
       install: 'Install', update: 'Update to {v}', installed: 'Installed', taken: 'One of your packs uses this name',
-      guides1: '1 guide', guidesN: '{n} guides', protocols: 'protocols',
+      guides1: '1 entry', guidesN: '{n} entries', protocols: 'protocols',
       packs: 'Packs', packsTitle: 'Packs on this Bothy', noPacks: 'There are no packs yet.', back: 'Back', open: 'Open', leave: 'Leave', stay: 'Stay',
-      packsLead: 'Guides and Medical protocols come in packs. Here you make, export, import and remove packs, and write protocols.',
-      kindKnowledge: 'Knowledge guides', kindMedical: 'Medical protocols', protocol1: '1 protocol', protocolsN: '{n} protocols',
+      packsLead: 'Knowledge entries and Medical protocols come in packs. Here you make, export, import and remove packs, and write protocols.',
+      kindKnowledge: 'Knowledge entries', kindMedical: 'Medical protocols', protocol1: '1 protocol', protocolsN: '{n} protocols',
       ownPack: 'Your own', communityPack: 'From the community collection, read-only', builtInPack: 'Built in, read-only',
       versionOf: 'version {v}', textsUnder: 'texts under {licence}', packBroken: 'Doesn’t load: {error}',
-      allPacks: 'Files › Packs', newPack: 'New pack', newPackLead: 'An empty pack of your own, for guides or for Medical protocols.',
+      allPacks: 'Files › Packs', newPack: 'New pack', newPackLead: 'An empty pack of your own, for Knowledge entries or for Medical protocols.',
       packId: 'Pack id', idHint: 'Lowercase letters, digits and hyphens.', packKind: 'Kind', packLicence: 'Licence for its texts',
       packAuthor: 'Author (optional)', packMade: 'Pack created.', exportPack: 'Export', removePack: 'Remove pack',
       removePackTitle: 'Remove “{name}”?', removePackText: 'What it holds disappears from this Bothy. The pack is kept aside on the device, not deleted.',
       packRemoved: 'Pack removed.', makeCopy: 'Make an editable copy',
-      copyLead: 'A pack of your own with the same contents, which you can change. Your own packs come first when both have the same guide.',
+      copyLead: 'A pack of your own with the same contents, which you can change. Your own packs come first when both have the same entry.',
       copyDone: 'Copy made. You can change it now.', readOnlyPack: 'This pack can’t be changed here.',
       protocolsTitle: 'Protocols', noProtocols: 'No protocols in this pack yet.', newProtocol: 'New protocol',
-      deletedTitle: 'Deleted guides', deletedLead: 'Kept in the pack’s history. Restore brings a guide back where it was.',
-      noDeleted: 'No deleted guides.', restore: 'Restore', restored: 'Restored.', deletedOn: 'deleted {when}',
+      deletedTitle: 'Deleted entries', deletedLead: 'Kept in the pack’s history. Restore brings an entry back where it was.',
+      noDeleted: 'No deleted entries.', restore: 'Restore', restored: 'Restored.', deletedOn: 'deleted {when}',
       history: 'History', historyTitle: 'Earlier versions', historyEmpty: 'No earlier versions yet.', deletedVersion: 'deleted',
       historyLead: 'Each save keeps the version before it. Restore brings one back; the version you have now is kept as well.',
       newProtocolMenu: 'A Medical protocol', newProtocolHint: 'For the Medical app: red flags, steps and what to avoid.',
@@ -132,22 +145,22 @@
       deleteProtocolTitle: 'Delete this protocol?', deleteProtocolText: 'It disappears from the Medical app.', protocolDeleted: 'Protocol deleted.',
       needTitle: 'Give it a title first.', leaveUnsaved: 'What you changed here isn’t saved. Leave anyway?',
       exportTitle: 'Export a pack file', exportWhat: 'What', wholePack: 'The whole pack', shelfOnly: 'This shelf: {name}',
-      guideOnly: 'This guide: {name}', exportKind: 'Kind', backup: 'Backup', backupHint: 'Everything, as it is, for your own decks.',
+      guideOnly: 'This entry: {name}', exportKind: 'Kind', backup: 'Backup', backupHint: 'Everything, as it is, for your own decks.',
       shareable: 'Shareable', shareableHint: 'Only pictures with an open licence, for passing on and the community collection.',
       textLicence: 'Licence for the texts', textLicenceHint: 'Only if you wrote the texts or may share them.',
       fileName: 'Name in the file', fileId: 'Pack id in the file', saveTo: 'Save to', toFiles: 'Files (download it from any device)',
       toDrive: 'USB stick', noDrive: 'No USB stick', exportBtn: 'Export', exporting: 'Exporting… a large pack can take a minute.',
       exported: 'Pack file ready', savedOn: 'Saved on {where}.', inFiles: 'It is also in the Files app.', picturesN: 'pictures: {n}',
       importTitle: 'Import a pack file', importBtn: 'Import', openFiles: 'Open Files', noPackFiles: 'No pack files found.',
-      importLead: 'Pack files in the Files app and on USB sticks. Add one from a phone or laptop in the Files app; packs others shared are under Get guides.',
+      importLead: 'Pack files in the Files app and on USB sticks. Add one from a phone or laptop in the Files app; packs others shared are under Get entries.',
       filesApp: 'Files app', checking: 'Checking the file…', packInfo: '{kind} · version {version} · {count} · pictures: {pics} ({open} openly licensed)',
       licenceTexts: 'Texts: {licence}', alreadyHere: 'This pack is already installed (version {version}).', replacePack: 'Replace it',
       replaceHint: 'The installed pack is kept aside, not deleted.', asCopy: 'Import as a copy', copyId: 'Id for the copy',
       imported: 'Pack imported.', importedZipTrashed: 'The ZIP was moved to Files Trash.', importedZipLeft: 'The ZIP is still in the Inbox.', notShareable: '{n} reasons it can’t be shared as it is.', notShareable1: '1 reason it can’t be shared as it is.',
-      details: 'Details', detailsTitle: 'About this guide', detailsLead: 'Where the guide stands, how risky it is, what finds it, and who checked it.',
+      details: 'Details', detailsTitle: 'About this entry', detailsLead: 'Where the entry stands, how risky it is, what finds it, and who checked it.',
       risk: 'Risk', risks: {normal: 'Normal', caution: 'Caution', 'high-consequence': 'High consequence', critical: 'Critical'},
       keywords: 'Search words', keywordsHint: 'Separated by commas, in the language you write in.', keywordsBoth: 'Search words (both languages)',
-      guideReviewed: 'Reviewed', guideReviewedBy: 'A reviewed guide needs the name of the person who checked it.',
+      guideReviewed: 'Reviewed', guideReviewedBy: 'A reviewed entry needs the name of the person who checked it.',
       entryKind: 'What kind of entry?', kindHint: 'Only a starting point: any entry can hold any module.',
       kinds: {howto: ['How-to', 'Doing something, step by step'], explainer: ['Explainer', 'How and why something works'],
         profile: ['Profile', 'One thing: a plant, an animal, a knot, a device'],
@@ -163,16 +176,16 @@
     de: {
       typeHere: 'Hier tippen', notSaved: 'Nicht gespeichert', figuresField: 'Bilder', stepsField: 'Schritte', sourcesField: 'Quellen',
       ownSection: '+ Eigener Abschnitt', noteTitle: 'Überschrift', noteText: 'Text', addField: 'Feld hinzufügen',
-      addFieldHint: 'Wähle, was diese Anleitung zeigt. ✕ an einem Feld entfernt es wieder.', removeField: 'Feld entfernen',
+      addFieldHint: 'Wähle, was dieser Eintrag zeigt. ✕ an einem Feld entfernt es wieder.', removeField: 'Feld entfernen',
       removeFieldTitle: '„{name}“ entfernen?', removeFieldText: 'Was darin steht, geht mit. Rückgängig holt es zurück.',
       addSource: 'Quelle hinzufügen', sourcePick: 'Quelle', newSource: 'Eine neue Quelle …', kindDocument: 'Buch oder Dokument', kindWebsite: 'Webseite',
       sourceTitle: 'Titel', authorOfSource: 'Autor', organization: 'Herausgeber', year: 'Jahr', address: 'Adresse',
       pdfOptional: 'PDF (optional)', pdfNeeds: 'Zum PDF gehören, wer es gemacht hat, woher es stammt und die Lizenz. Ohne freie Lizenz bleibt es auf diesem Bothy und wird nicht geteilt.',
-      privateLicence: 'Andere (nicht teilbar)', pages: 'Seiten', sourceNote: 'Was sie zu dieser Anleitung sagt',
+      privateLicence: 'Andere (nicht teilbar)', pages: 'Seiten', sourceNote: 'Was sie zu diesem Eintrag sagt',
       stateDraft: 'Entwurf', stateReady: 'Bereit zum Teilen', stateReviewed: 'Geprüft', markReady: 'Als fertig markieren',
       markDraft: 'Zurück auf Entwurf', markedReady: 'Als bereit zum Teilen markiert.', markedDraft: 'Wieder als Entwurf markiert.',
-      draftsShared: '{n} dieser Anleitungen sind noch Entwürfe. Sie werden als Entwurf markiert geteilt; markiere jede in ihrer Leiste als fertig, wenn sie es ist.',
-      draftShared: 'Diese Anleitung ist noch ein Entwurf. Sie wird als Entwurf markiert geteilt; „Als fertig markieren“ in der Leiste, wenn sie fertig ist.',
+      draftsShared: '{n} dieser Einträge sind noch Entwürfe. Sie werden als Entwurf markiert geteilt; markiere jeden in seiner Leiste als fertig, wenn er es ist.',
+      draftShared: 'Dieser Eintrag ist noch ein Entwurf. Er wird als Entwurf markiert geteilt; „Als fertig markieren“ in der Leiste, wenn er fertig ist.',
       addModule: 'Modul hinzufügen', modulesTitle: 'Module', inTitleCard: 'Im Titelbereich',
       modulesHint: 'Zieh ein Modul an die Stelle der Seite, wo es hin soll, oder tippe es an, um es unten anzufügen.',
       dragModule: 'Ziehen zum Verschieben', makeWide: 'Ganze Breite', makeNarrow: 'Halbe Breite', removeModule: 'Entfernen',
@@ -183,7 +196,20 @@
         sources: ['Quellen', 'Bücher, PDFs, Webseiten'], custom: ['Eigenes Modul', 'Dein Symbol, deine Farbe, deine Form'],
         text: ['Text', 'Absätze, Zwischenüberschriften, Listen, Links'], factsheet: ['Steckbrief', 'Bezeichnung und Wert'],
         table: ['Tabelle', 'Zeilen und Spalten'], callout: ['Hinweis', 'Gut zu wissen, Tipp, Vorsicht, Gefahr'],
-        links: ['Siehe auch', 'Andere Einträge, Seiten, Websites']},
+        links: ['Siehe auch', 'Andere Einträge, Seiten, Websites'],
+        qa: ['Fragen', 'Fragen und ihre Antworten'], quote: ['Zitat', 'Eine Stelle aus einer Quelle'],
+        features: ['Merkmale', 'Wie es aussieht, mit Bildern'], lookalike: ['Verwechslungen', 'Woran man es von anderen unterscheidet'],
+        season: ['Jahreskalender', 'Monate: Blüte, Ernte, …'], comparison: ['Vergleich', 'Zwei bis vier Möglichkeiten nebeneinander'],
+        media: ['Video oder Audio', 'Ein Clip aus den Medien des Regals'], place: ['Ort', 'Eine Stelle, die sich in Karten öffnet']},
+      question: 'Frage', answer: 'Antwort', addQuestion: 'Frage hinzufügen', quoteSource: 'Quelle und Seite', quoteText: 'Die Stelle',
+      addFeature: 'Merkmal hinzufügen', lookalikeName: 'Name', lookalikeText: 'Woran man sie unterscheidet', addLookalike: 'Verwechslung hinzufügen',
+      pictureTool: 'Bild', pickPicture: 'Welches Bild?', noPicture: 'Kein Bild', noPicturesYet: 'Füge dem Eintrag zuerst Bilder hinzu (Modul Bilder); dann wählst du hier eines davon.',
+      seasonRow: 'Was passiert', addSeasonRow: 'Zeile hinzufügen', seasonHint: 'Tippe auf einen Monat, um ihn zu markieren, noch einmal, um ihn zu entfernen.',
+      optionName: 'Möglichkeit', addOption: 'Möglichkeit hinzufügen', optionWhat: 'Was es ist', optionGood: 'Gut für', optionBad: 'Nachteile', optionWhen: 'Wählen, wenn',
+      clipName: 'Name des Clips', addClip: 'Clip hinzufügen', pickClip: 'Welcher Clip?', clipNone: 'Dieses Regal hat noch keine Videos oder Audios. Füge sie zuerst im Reiter Medien des Regals hinzu.',
+      clipLoad: 'Die Medien des Regals lassen sich gerade nicht lesen.', placeName: 'Name des Orts', placeNote: 'Notiz', addPlace: 'Ort hinzufügen', editPlace: 'Ort',
+      placeCoords: 'Koordinaten', placeCoordsHint: 'Breite, Länge in Grad, z. B. 47.5123, 9.2501', placeBad: 'Schreibe die Koordinaten als Breite, Länge, z. B. 47.5123, 9.2501.',
+      coordsTool: 'Koordinaten',
       another: '+ noch eins', onPage: 'Schon auf der Seite', customTitle: 'Eigenes Modul', moduleLook: 'Symbol, Farbe und Form',
       iconLabel: 'Symbol', colorLabel: 'Farbe', formLabel: 'Form', formText: 'Text', formList: 'Aufzählung', formNumbered: 'Nummerierte Liste',
       formHint: 'In einer Liste ist jede Zeile ein Punkt (Umschalt+Enter beginnt den nächsten).', addIt: 'Hinzufügen',
@@ -191,27 +217,27 @@
       addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
       editButton: 'Bearbeiten', new: 'Neu', newWhat: 'Was möchtest du anlegen?',
       newGuide: 'Ein Eintrag', newGuideHint: 'Eine Anleitung, ein Hintergrund, ein Steckbrief oder eine Nachschlagekarte.',
-      newSection: 'Einen Abschnitt', newSectionHint: 'Eine neue Gruppe von Anleitungen in einem Regal, z. B. „Fisch räuchern“.',
-      newPage: 'Eine Seite (Reiter)', newPageHint: 'Eine freie Seite neben Abschnitte, Anleitungen, Lexikon …, z. B. „Saison-Kalender“.',
+      newSection: 'Einen Abschnitt', newSectionHint: 'Eine neue Gruppe von Einträgen in einem Regal, z. B. „Fisch räuchern“.',
+      newPage: 'Eine Seite (Reiter)', newPageHint: 'Eine freie Seite neben Abschnitte, Einträge, Lexikon …, z. B. „Saison-Kalender“.',
       newShelf: 'Ein Regal', newShelfHint: 'Ein ganz neues Thema, z. B. „Fischen“, mit eigenen Abschnitten.',
       shelf: 'Regal', section: 'Abschnitt', newSectionOption: '+ Neuer Abschnitt …', sectionName: 'Name des neuen Abschnitts',
       name: 'Name', description: 'Beschreibung (optional)', group: 'Gruppe', icon: 'Symbol', next: 'Anlegen',
       startWriting: 'Neuen Eintrag schreiben', startWritingHint: 'Art des Eintrags, Ort und Titel wählen, dann losschreiben.',
-      addGuideHere: '+ Eintrag', addSection: '+ Abschnitt hinzufügen', addSectionHint: 'Eine neue Gruppe von Anleitungen in diesem Regal.',
+      addGuideHere: '+ Eintrag', addSection: '+ Abschnitt hinzufügen', addSectionHint: 'Eine neue Gruppe von Einträgen in diesem Regal.',
       addPage: '+ Seite', rename: 'Umbenennen', describe: 'Beschreiben', deleteSection: 'Diesen Abschnitt löschen?',
-      deleteSectionText: 'Nur selbst angelegte Abschnitte, und nur wenn keine Anleitung mehr darin ist.',
+      deleteSectionText: 'Nur selbst angelegte Abschnitte, und nur wenn kein Eintrag mehr darin ist.',
       shelfIntro: 'Über dieses Regal', shelfName: 'Name des Regals', deleteShelf: 'Regal löschen',
-      deleteShelfTitle: 'Dieses Regal löschen?', deleteShelfText: 'Nur wenn keine Anleitung und keine Seite mehr darauf ist.',
+      deleteShelfTitle: 'Dieses Regal löschen?', deleteShelfText: 'Nur wenn kein Eintrag und keine Seite mehr darauf ist.',
       pageTitle: 'Name der Seite', addHeading: '+ Überschrift', addText: '+ Text', addImage: '+ Bild',
       heading: 'Überschrift', text: 'Text', deletePage: 'Seite löschen', deletePageTitle: 'Diese Seite löschen?',
       deletePageText: 'Sie verschwindet aus diesem Regal.', communityPage: 'Diese Seite stammt aus der Community-Sammlung.',
-      guideIn: 'Neue Anleitung in „{section}“',
-      editGuides: 'Einträge bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Anleitungen verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
-      writing: 'Anleitungen werden auf Englisch geschrieben.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
-      getGuides: 'Anleitungen holen', deleteGuide: 'Anleitung löschen', copyToMine: 'In Meine Anleitungen kopieren',
-      community: 'Diese Anleitung stammt aus der Community-Sammlung und lässt sich hier nicht ändern.',
+      guideIn: 'Neuer Eintrag in „{section}“',
+      editGuides: 'Einträge bearbeiten', editing: 'Bearbeiten', more: 'Mehr', shortcuts: 'Tastenkürzel', manageGuides: 'Einträge verwalten', guideLanguage: 'Bearbeitung auf Deutsch', fromPack: 'Aus „{pack}“', hint: 'Klicke in einen Text, um ihn zu ändern. Enter speichert, Umschalt+Enter macht eine neue Zeile, Esc macht rückgängig.',
+      writing: 'Einträge werden auf Englisch geschrieben.', done: 'Fertig', undo: 'Rückgängig', share: 'Teilen',
+      getGuides: 'Einträge holen', deleteGuide: 'Eintrag löschen', copyToMine: 'In Meine Einträge kopieren',
+      community: 'Dieser Eintrag stammt aus der Community-Sammlung und lässt sich hier nicht ändern.',
       addGuide: 'Hier einen Eintrag hinzufügen', addGuideLead: 'Eine Anleitung, ein Hintergrund, ein Steckbrief oder eine Nachschlagekarte, in diesem Abschnitt.',
-      guideTitle: 'Titel der Anleitung', create: 'Anlegen', cancel: 'Abbrechen', save: 'Speichern', remove: 'Entfernen', close: 'Schließen',
+      guideTitle: 'Titel des Eintrags', create: 'Anlegen', cancel: 'Abbrechen', save: 'Speichern', remove: 'Entfernen', close: 'Schließen',
       add: 'Hinzufügen', addItem: 'Eintrag hinzufügen', addStep: 'Schritt hinzufügen', addPicture: 'Bild hinzufügen', replace: 'Ersetzen', labels: 'Beschriftungen',
       up: 'Nach oben', down: 'Nach unten', saving: 'Speichert …', saved: 'Gespeichert', failed: 'Nicht gespeichert: {error}',
       title: 'Titel', summary: 'Zusammenfassung', outcome: 'Ergebnis', time: 'Zeit', level: 'Stufe',
@@ -223,43 +249,43 @@
       dropHere: 'Bild hierher ziehen oder tippen', author: 'Erstellt von', origin: 'Herkunft', licence: 'Lizenz',
       otherLicence: 'Andere (nicht teilbar)', licenceName: 'Name der Lizenz', pictureNeeds: 'Gib an, wer das Bild gemacht hat, woher es stammt und die Lizenz.',
       tooBig: 'Das Bild ist größer als 20 MB.', uploading: 'Bild wird hinzugefügt …', removePicture: 'Dieses Bild entfernen?',
-      deleteTitle: 'Diese Anleitung löschen?', deleteText: 'Nur diese Anleitung wird aus „{pack}“ entfernt. Du kannst sie unter Alle Anleitungen → Gelöschte Anleitungen wiederherstellen. Kopien in anderen Paketen und exportierte Dateien bleiben erhalten.',
-      undoTitle: 'Letzte Änderung rückgängig machen?', undoText: 'Die Anleitung kehrt zum Stand vor dem letzten Speichern zurück.', nothingToUndo: 'Noch nichts rückgängig zu machen.',
+      deleteTitle: 'Diesen Eintrag löschen?', deleteText: 'Nur dieser Eintrag wird aus „{pack}“ entfernt. Du kannst ihn unter Alle Einträge → Gelöschte Einträge wiederherstellen. Kopien in anderen Paketen und exportierte Dateien bleiben erhalten.',
+      undoTitle: 'Letzte Änderung rückgängig machen?', undoText: 'Der Eintrag kehrt zum Stand vor dem letzten Speichern zurück.', nothingToUndo: 'Noch nichts rückgängig zu machen.',
       pinTitle: 'Bearbeiten entsperren', pinLead: 'Gib die Einstellungs-PIN ein. Am Bothy-Bildschirm selbst ist das nicht nötig.', pin: 'Einstellungs-PIN',
       unlock: 'Entsperren', wrongPin: 'Diese PIN stimmt nicht.',
-      shareTitle: 'Mit der Community teilen', shareLead: 'Bothy erstellt eine Datei mit deinen Anleitungen und lässt Bilder weg, die nicht frei teilbar sind. Dann schickst du sie mit Handy oder Laptop.',
+      shareTitle: 'Mit der Community teilen', shareLead: 'Bothy erstellt eine Datei mit deinen Einträgen und lässt Bilder weg, die nicht frei teilbar sind. Dann schickst du sie mit Handy oder Laptop.',
       sendTitle: 'An die Community senden', sendLead: 'Geht an das Konto {user} auf {site}; die Moderation liest es vor der Veröffentlichung. Bilder ohne freie Lizenz werden weggelassen.',
-      sendRights: 'Ich habe diese Anleitungen geschrieben oder darf sie unter dieser Lizenz teilen.', sendRightsNeeded: 'Bestätige mit dem Häkchen, dass du diese Anleitungen teilen darfst.',
+      sendRights: 'Ich habe diese Einträge geschrieben oder darf sie unter dieser Lizenz teilen.', sendRightsNeeded: 'Bestätige mit dem Häkchen, dass du diese Einträge teilen darfst.',
       send: 'Senden', sendingNow: 'Wird gesendet…', orFile: 'Oder eine Datei erstellen (für das GitHub-Formular)',
       sentReview: 'Gesendet. Es ist jetzt auf der Community-Seite in Prüfung. Unter Community siehst du, wie die Moderation entscheidet.',
       sentDrafts: 'Gesendet und auf der Community-Seite als Entwurf gespeichert: {problem}', sentQueued: 'Gerade keine Verbindung zur Community-Seite. Es wartet im Postausgang und geht von selbst raus.',
       drawingsLeftOut: '{n} Zeichnungen (SVG) wurden nicht gesendet: Die Community-Seite nimmt nur Fotos (JPEG, PNG, WebP).',
-      sentFailed: 'Nicht gesendet: {error}', sendHintText: 'Verbinde dein Community-Konto, um Anleitungen direkt zu senden, ohne Datei und ohne GitHub.', linkAccount: 'Konto verbinden',
-      shareAuthor: 'Autor (optional)', shareWhat: 'Was geteilt wird', thisGuide: 'Diese Anleitung', thisShelf: 'Dieses Regal aus {pack}', allMine: 'Alles in {pack}',
-      shareName: 'Name der geteilten Anleitungen', shareNameHint: 'Für andere sichtbar, z. B. „Wasser aufbereiten – Grundlagen“.',
+      sentFailed: 'Nicht gesendet: {error}', sendHintText: 'Verbinde dein Community-Konto, um Einträge direkt zu senden, ohne Datei und ohne GitHub.', linkAccount: 'Konto verbinden',
+      shareAuthor: 'Autor (optional)', shareWhat: 'Was geteilt wird', thisGuide: 'Dieser Eintrag', thisShelf: 'Dieses Regal aus {pack}', allMine: 'Alles in {pack}',
+      shareName: 'Name der geteilten Einträge', shareNameHint: 'Für andere sichtbar, z. B. „Wasser aufbereiten – Grundlagen“.',
       makeFile: 'Datei erstellen', making: 'Datei wird erstellt …', leftOut: '{n} Bilder ohne freie Lizenz wurden weggelassen.',
       step1: '1. Datei aufs Handy oder den Laptop holen', step1Hint: 'Code scannen (im selben Netz wie Bothy) oder unter Dateien → Pakete → Exporte finden.',
       step2: '2. An die Community schicken', step2Hint: 'Formular öffnen, bei GitHub anmelden (kostenlos) und die Datei anhängen. Ein Roboter prüft sie und antwortet in wenigen Minuten.',
-      download: 'Datei herunterladen', openForm: 'Formular öffnen', noShareable: 'Von hier lassen sich nur Anleitungen teilen, die du geschrieben hast.',
-      getTitle: 'Anleitungen aus der Community', getLead: 'Anleitungen, die andere Bothy-Nutzer geteilt haben. Installierte werden hier aktualisiert.',
-      offline: 'Die Community-Sammlung ist gerade nicht erreichbar (kein Internet?).', none: 'Die Sammlung bietet noch keine Anleitungen an.',
+      download: 'Datei herunterladen', openForm: 'Formular öffnen', noShareable: 'Von hier lassen sich nur Einträge teilen, die du geschrieben hast.',
+      getTitle: 'Einträge aus der Community', getLead: 'Einträge, die andere Bothy-Nutzer geteilt haben. Installierte werden hier aktualisiert.',
+      offline: 'Die Community-Sammlung ist gerade nicht erreichbar (kein Internet?).', none: 'Die Sammlung bietet noch keine Einträge an.',
       install: 'Installieren', update: 'Auf {v} aktualisieren', installed: 'Installiert', taken: 'Eines deiner Pakete hat diesen Namen',
-      guides1: '1 Anleitung', guidesN: '{n} Anleitungen', protocols: 'Protokolle',
+      guides1: '1 Eintrag', guidesN: '{n} Einträge', protocols: 'Protokolle',
       packs: 'Pakete', packsTitle: 'Pakete auf diesem Bothy', noPacks: 'Noch keine Pakete.', back: 'Zurück', open: 'Öffnen', leave: 'Verwerfen', stay: 'Bleiben',
-      packsLead: 'Anleitungen und Medizin-Protokolle kommen in Paketen. Hier legst du Pakete an, exportierst, importierst und entfernst sie und schreibst Protokolle.',
-      kindKnowledge: 'Wissens-Anleitungen', kindMedical: 'Medizin-Protokolle', protocol1: '1 Protokoll', protocolsN: '{n} Protokolle',
+      packsLead: 'Wissens-Einträge und Medizin-Protokolle kommen in Paketen. Hier legst du Pakete an, exportierst, importierst und entfernst sie und schreibst Protokolle.',
+      kindKnowledge: 'Wissens-Einträge', kindMedical: 'Medizin-Protokolle', protocol1: '1 Protokoll', protocolsN: '{n} Protokolle',
       ownPack: 'Dein eigenes', communityPack: 'Aus der Community-Sammlung, schreibgeschützt', builtInPack: 'Eingebaut, schreibgeschützt',
       versionOf: 'Version {v}', textsUnder: 'Texte unter {licence}', packBroken: 'Lädt nicht: {error}',
-      allPacks: 'Dateien › Pakete', newPack: 'Neues Paket', newPackLead: 'Ein leeres eigenes Paket, für Anleitungen oder für Medizin-Protokolle.',
+      allPacks: 'Dateien › Pakete', newPack: 'Neues Paket', newPackLead: 'Ein leeres eigenes Paket, für Wissens-Einträge oder für Medizin-Protokolle.',
       packId: 'Paket-ID', idHint: 'Kleinbuchstaben, Ziffern und Bindestriche.', packKind: 'Art', packLicence: 'Lizenz der Texte',
       packAuthor: 'Autor (optional)', packMade: 'Paket angelegt.', exportPack: 'Exportieren', removePack: 'Paket entfernen',
       removePackTitle: '„{name}“ entfernen?', removePackText: 'Was darin ist, verschwindet von diesem Bothy. Das Paket wird auf dem Gerät beiseitegelegt, nicht gelöscht.',
       packRemoved: 'Paket entfernt.', makeCopy: 'Bearbeitbare Kopie anlegen',
-      copyLead: 'Ein eigenes Paket mit demselben Inhalt, das du ändern kannst. Haben beide dieselbe Anleitung, kommen deine eigenen Pakete zuerst.',
+      copyLead: 'Ein eigenes Paket mit demselben Inhalt, das du ändern kannst. Haben beide denselben Eintrag, kommen deine eigenen Pakete zuerst.',
       copyDone: 'Kopie angelegt. Du kannst sie jetzt ändern.', readOnlyPack: 'Dieses Paket lässt sich hier nicht ändern.',
       protocolsTitle: 'Protokolle', noProtocols: 'Dieses Paket hat noch keine Protokolle.', newProtocol: 'Neues Protokoll',
-      deletedTitle: 'Gelöschte Anleitungen', deletedLead: 'Im Verlauf des Pakets aufbewahrt. Zurückholen stellt eine Anleitung wieder an ihren Platz.',
-      noDeleted: 'Keine gelöschten Anleitungen.', restore: 'Zurückholen', restored: 'Zurückgeholt.', deletedOn: 'gelöscht {when}',
+      deletedTitle: 'Gelöschte Einträge', deletedLead: 'Im Verlauf des Pakets aufbewahrt. Zurückholen stellt einen Eintrag wieder an seinen Platz.',
+      noDeleted: 'Keine gelöschten Einträge.', restore: 'Zurückholen', restored: 'Zurückgeholt.', deletedOn: 'gelöscht {when}',
       history: 'Verlauf', historyTitle: 'Frühere Fassungen', historyEmpty: 'Noch keine früheren Fassungen.', deletedVersion: 'gelöscht',
       historyLead: 'Jedes Speichern bewahrt die Fassung davor auf. Zurückholen stellt eine wieder her; die jetzige bleibt ebenfalls erhalten.',
       newProtocolMenu: 'Ein Medizin-Protokoll', newProtocolHint: 'Für die Medizin-App: Warnzeichen, Schritte und was zu vermeiden ist.',
@@ -273,22 +299,22 @@
       deleteProtocolTitle: 'Dieses Protokoll löschen?', deleteProtocolText: 'Es verschwindet aus der Medizin-App.', protocolDeleted: 'Protokoll gelöscht.',
       needTitle: 'Gib ihm zuerst einen Titel.', leaveUnsaved: 'Deine Änderungen hier sind nicht gespeichert. Trotzdem verlassen?',
       exportTitle: 'Paketdatei exportieren', exportWhat: 'Was', wholePack: 'Das ganze Paket', shelfOnly: 'Dieses Regal: {name}',
-      guideOnly: 'Diese Anleitung: {name}', exportKind: 'Art', backup: 'Sicherung', backupHint: 'Alles, wie es ist, für deine eigenen Geräte.',
+      guideOnly: 'Dieser Eintrag: {name}', exportKind: 'Art', backup: 'Sicherung', backupHint: 'Alles, wie es ist, für deine eigenen Geräte.',
       shareable: 'Teilbar', shareableHint: 'Nur Bilder mit freier Lizenz, zum Weitergeben und für die Community-Sammlung.',
       textLicence: 'Lizenz der Texte', textLicenceHint: 'Nur wenn du die Texte geschrieben hast oder teilen darfst.',
       fileName: 'Name in der Datei', fileId: 'Paket-ID in der Datei', saveTo: 'Speichern in', toFiles: 'Dateien (von jedem Gerät herunterladen)',
       toDrive: 'USB-Stick', noDrive: 'Kein USB-Stick', exportBtn: 'Exportieren', exporting: 'Exportiert … ein großes Paket kann eine Minute dauern.',
       exported: 'Paketdatei bereit', savedOn: 'Gespeichert auf {where}.', inFiles: 'Sie liegt auch in der Dateien-App.', picturesN: 'Bilder: {n}',
       importTitle: 'Paketdatei importieren', importBtn: 'Importieren', openFiles: 'Dateien öffnen', noPackFiles: 'Keine Paketdateien gefunden.',
-      importLead: 'Paketdateien in der Dateien-App und auf USB-Sticks. Vom Handy oder Laptop fügst du sie in der Dateien-App hinzu; was andere geteilt haben, steht unter Anleitungen holen.',
+      importLead: 'Paketdateien in der Dateien-App und auf USB-Sticks. Vom Handy oder Laptop fügst du sie in der Dateien-App hinzu; was andere geteilt haben, steht unter Einträge holen.',
       filesApp: 'Dateien-App', checking: 'Datei wird geprüft …', packInfo: '{kind} · Version {version} · {count} · Bilder: {pics} ({open} frei lizenziert)',
       licenceTexts: 'Texte: {licence}', alreadyHere: 'Dieses Paket ist schon installiert (Version {version}).', replacePack: 'Ersetzen',
       replaceHint: 'Das installierte Paket wird beiseitegelegt, nicht gelöscht.', asCopy: 'Als Kopie importieren', copyId: 'ID der Kopie',
       imported: 'Paket importiert.', importedZipTrashed: 'Die ZIP-Datei wurde in den Datei-Papierkorb verschoben.', importedZipLeft: 'Die ZIP-Datei liegt noch im Eingang.', notShareable: '{n} Gründe, warum es so nicht teilbar ist.', notShareable1: '1 Grund, warum es so nicht teilbar ist.',
-      details: 'Details', detailsTitle: 'Über diese Anleitung', detailsLead: 'Wo die Anleitung steht, wie riskant sie ist, womit man sie findet und wer sie geprüft hat.',
+      details: 'Details', detailsTitle: 'Über diesen Eintrag', detailsLead: 'Wo der Eintrag steht, wie riskant er ist, womit man ihn findet und wer ihn geprüft hat.',
       risk: 'Risiko', risks: {normal: 'Normal', caution: 'Vorsicht', 'high-consequence': 'Folgenschwer', critical: 'Kritisch'},
       keywords: 'Suchwörter', keywordsHint: 'Durch Kommas getrennt, in der Sprache, in der du schreibst.', keywordsBoth: 'Suchwörter (beide Sprachen)',
-      guideReviewed: 'Geprüft', guideReviewedBy: 'Eine geprüfte Anleitung braucht den Namen der Person, die sie geprüft hat.',
+      guideReviewed: 'Geprüft', guideReviewedBy: 'Ein geprüfter Eintrag braucht den Namen der Person, die ihn geprüft hat.',
       entryKind: 'Was für ein Eintrag?', kindHint: 'Nur ein Anfang: jeder Eintrag kann jedes Modul enthalten.',
       kinds: {howto: ['Anleitung', 'Etwas tun, Schritt für Schritt'], explainer: ['Hintergrund', 'Wie und warum etwas funktioniert'],
         profile: ['Steckbrief', 'Eine Sache: Pflanze, Tier, Knoten, Gerät'],
@@ -719,6 +745,14 @@
       if (m.module === 'table') decorateTable(m);
       if (m.module === 'callout') decorateCallout(m);
       if (m.module === 'links') decorateLinks(m);
+      if (m.module === 'qa') decorateQa(m);
+      if (m.module === 'quote') decorateQuote(m);
+      if (m.module === 'features') decorateFeatures(m);
+      if (m.module === 'lookalike') decorateLookalike(m);
+      if (m.module === 'season') decorateSeason(m);
+      if (m.module === 'comparison') decorateComparison(m);
+      if (m.module === 'media') decorateMedia(m);
+      if (m.module === 'place') decoratePlaces(m);
     }
   }
   function decorateFactsheet(m) {
@@ -801,6 +835,189 @@
       reshape(m, (x) => x.items.push({to, label: {...pair(), [WRITE]: text.value.trim()}}));
     }, t('add'));
   }
+  // Release 2 (profiles and comparisons) ------------------------------------------------------------------------
+  // The community site (contribute…) has no media folder and no Maps; its page body says it is that site.
+  const onCommunitySite = () => document.body.hasAttribute('data-community-kind');
+  const addButton = (text, fn) => h('button', {type: 'button', class: 'kem-add', onclick: fn}, '+ ' + text);
+  const hint = (text) => h('small', {class: 'kem-note kem-text-hint', text});
+  const blockTitle = (m, block, name) => inline(m.el.querySelector('header h3'), block.title, (v) => typeIn(m, (x) => setLang(x, 'title', v)),
+    {name, focusKey: `${m.module}-${m.index}-title`});
+  function decorateQa(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('qa', 0));
+    m.el.querySelectorAll('.kh-qa-item').forEach((row, j) => {
+      if (!b.items[j]) return;
+      inline(row.querySelector('dt'), b.items[j].q, (v) => typeIn(m, (x) => setLang(x.items[j], 'q', v)), {name: t('question'), focusKey: `qa-${m.index}-${j}-q`});
+      inline(row.querySelector('.kh-note-text'), b.items[j].a, (v) => typeIn(m, (x) => setLang(x.items[j], 'a', v)), {name: t('answer'), focusKey: `qa-${m.index}-${j}-a`, keepLines: true});
+      row.append(itemTools(b.items, j, (fn) => reshape(m, (x) => fn(x.items))));
+    });
+    m.el.querySelector('.kh-qa-list')?.after(addButton(t('addQuestion'), () => reshape(m, (x) => x.items.push({q: pair(), a: pair()}), `qa-${m.index}-${b.items.length}-q`)),
+      hint(t('textHint')));
+  }
+  function decorateQuote(m) {
+    const q = entryItem(m);
+    if (!q) return;
+    inline(m.el.querySelector('.kh-note-text'), q.text, (v) => typeIn(m, (x) => setLang(x, 'text', v)), {name: t('quoteText'), focusKey: `quote-${m.index}-text`, keepLines: true});
+    inline(m.el.querySelector('.kh-quote-source'), q.source, (v) => typeIn(m, (x) => setLang(x, 'source', v)), {name: t('quoteSource'), focusKey: `quote-${m.index}-source`});
+    m.el.querySelector('.kh-quote')?.after(hint(t('textHint')));
+  }
+  // A picture of the entry for a feature or a look-alike (the entry's own pictures, with their licences).
+  function choosePictureDialog(chosen, set) {
+    const figs = current.guide.figures || [];
+    const pick = (src) => { closeDialog(); set(src); };
+    const choices = figs.length ? h('div', {class: 'kem-picture-choices'},
+      figs.map((f) => h('button', {type: 'button', class: 'kem-picture-choice', 'aria-pressed': f.src === chosen ? 'true' : 'false',
+        title: label(f.alt) || '', onclick: () => pick(f.src)}, h('img', {src: f.src, alt: label(f.alt) || ''}))),
+      h('button', {type: 'button', class: 'kem-picture-choice kem-picture-none', 'aria-pressed': chosen ? 'false' : 'true', onclick: () => pick(null)}, t('noPicture')))
+      : h('p', {class: 'kem-note', text: t('noPicturesYet')});
+    dialog(h('h2', {text: t('pickPicture')}), choices, actions(button(t('cancel'), closeDialog)));
+  }
+  const pictureTool = (m, item, change) => smallTool(svgIcon('image', 'kem-tool-icon'), t('pictureTool'), () => choosePictureDialog(item.picture, (src) =>
+    reshape(m, (x) => { const target = change(x); if (src) target.picture = src; else delete target.picture; })));
+  function decorateFeatures(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('features', 0));
+    m.el.querySelectorAll('.kh-feature-row').forEach((row, j) => {
+      if (!b.rows[j]) return;
+      inline(row.querySelector('dt'), b.rows[j].label, (v) => typeIn(m, (x) => setLang(x.rows[j], 'label', v)), {name: t('factLabel'), focusKey: `features-${m.index}-${j}-label`});
+      inline(row.querySelector('dd'), b.rows[j].value, (v) => typeIn(m, (x) => setLang(x.rows[j], 'value', v)), {name: t('factValue'), focusKey: `features-${m.index}-${j}-value`});
+      const tools = itemTools(b.rows, j, (fn) => reshape(m, (x) => fn(x.rows)));
+      tools.prepend(pictureTool(m, b.rows[j], (x) => x.rows[j]));
+      row.append(tools);
+    });
+    m.el.querySelector('.kh-fact-list')?.after(addButton(t('addFeature'), () =>
+      reshape(m, (x) => x.rows.push({label: pair(), value: pair()}), `features-${m.index}-${b.rows.length}-label`)));
+  }
+  function decorateLookalike(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('lookalike', 0));
+    m.el.querySelectorAll('.kh-lookalike').forEach((card_, j) => {
+      if (!b.items[j]) return;
+      inline(card_.querySelector('h4'), b.items[j].name, (v) => typeIn(m, (x) => setLang(x.items[j], 'name', v)), {name: t('lookalikeName'), focusKey: `lookalike-${m.index}-${j}-name`});
+      inline(card_.querySelector('.kh-note-text'), b.items[j].text, (v) => typeIn(m, (x) => setLang(x.items[j], 'text', v)), {name: t('lookalikeText'), focusKey: `lookalike-${m.index}-${j}-text`, keepLines: true});
+      const tools = itemTools(b.items, j, (fn) => reshape(m, (x) => fn(x.items)));
+      tools.prepend(pictureTool(m, b.items[j], (x) => x.items[j]));
+      card_.append(tools);
+    });
+    m.el.querySelector('.kh-lookalike-grid')?.after(addButton(t('addLookalike'), () =>
+      reshape(m, (x) => x.items.push({name: pair(), text: pair()}), `lookalike-${m.index}-${b.items.length}-name`)), hint(t('textHint')));
+  }
+  function decorateSeason(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('season', 0));
+    m.el.querySelector('thead tr')?.append(h('th', {class: 'kem-row-tools-head'}));
+    m.el.querySelectorAll('tbody tr').forEach((tr_, j) => {
+      if (!b.rows[j]) return;
+      inline(tr_.querySelector('th'), b.rows[j].label, (v) => typeIn(m, (x) => setLang(x.rows[j], 'label', v)), {name: t('seasonRow'), focusKey: `season-${m.index}-${j}-label`});
+      tr_.querySelectorAll('td[data-month]').forEach((td) => {
+        const month = Number(td.dataset.month);
+        td.tabIndex = 0;
+        td.setAttribute('role', 'checkbox');
+        td.setAttribute('aria-checked', td.classList.contains('on') ? 'true' : 'false');
+        td.setAttribute('aria-label', `${label(b.rows[j].label) || t('seasonRow')}: ${td.title}`);
+        const toggle = () => reshape(m, (x) => {
+          const months = new Set(x.rows[j].months || []);
+          if (months.has(month)) months.delete(month); else months.add(month);
+          x.rows[j].months = [...months].sort((a, c) => a - c);
+        });
+        td.addEventListener('click', toggle);
+        td.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      });
+      tr_.append(h('td', {class: 'kem-row-tools'}, itemTools(b.rows, j, (fn) => reshape(m, (x) => fn(x.rows)))));
+    });
+    m.el.querySelector('.kh-season-wrap')?.after(addButton(t('addSeasonRow'), () =>
+      reshape(m, (x) => x.rows.push({label: pair(), months: []}), `season-${m.index}-${b.rows.length}-label`)), hint(t('seasonHint')));
+  }
+  function decorateComparison(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('comparison', 0));
+    const words = {what: 'optionWhat', good: 'optionGood', bad: 'optionBad', when: 'optionWhen'};
+    m.el.querySelectorAll('.kh-option').forEach((card_, j) => {
+      if (!b.options[j]) return;
+      inline(card_.querySelector('h4'), b.options[j].name, (v) => typeIn(m, (x) => setLang(x.options[j], 'name', v)), {name: t('optionName'), focusKey: `comparison-${m.index}-${j}-name`});
+      card_.querySelectorAll('.kh-option-field').forEach((box) => {
+        const key = box.dataset.key;
+        inline(box.querySelector('dd'), b.options[j][key], (v) => typeIn(m, (x) => setLang(x.options[j], key, v)), {name: t(words[key]), focusKey: `comparison-${m.index}-${j}-${key}`});
+      });
+      const tools = h('span', {class: 'kem-tools'},
+        smallTool('←', t('up'), () => j > 0 && reshape(m, (x) => { [x.options[j - 1], x.options[j]] = [x.options[j], x.options[j - 1]]; })),
+        smallTool('→', t('down'), () => j < b.options.length - 1 && reshape(m, (x) => { [x.options[j + 1], x.options[j]] = [x.options[j], x.options[j + 1]]; })),
+        b.options.length > 1 ? smallTool('✕', t('remove'), () => reshape(m, (x) => { x.options.splice(j, 1); })) : null);
+      card_.append(tools);
+    });
+    if (b.options.length < 4) m.el.querySelector('.kh-option-grid')?.after(addButton(t('addOption'), () =>
+      reshape(m, (x) => x.options.push(newOption()), `comparison-${m.index}-${b.options.length}-name`)));
+  }
+  function decorateMedia(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('media', 0));
+    m.el.querySelectorAll('.kh-clip').forEach((li, j) => {
+      if (!b.items[j]) return;
+      inline(li.querySelector('.kh-clip-name'), b.items[j].label, (v) => typeIn(m, (x) => setLang(x.items[j], 'label', v)), {name: t('clipName'), focusKey: `media-${m.index}-${j}`});
+      li.append(itemTools(b.items, j, (fn) => reshape(m, (x) => fn(x.items))));
+    });
+    if (!onCommunitySite()) m.el.querySelector('.kh-clip-list')?.after(addButton(t('addClip'), () => clipDialog(m)));
+  }
+  async function clipDialog(m) {
+    let items = [];
+    try {
+      const base = window.KnowledgeMediaV1?.apiBase?.() ?? '';
+      const r = await fetch(`${base}/api/items?category=${encodeURIComponent(current.located.category)}`, {cache: 'no-store'});
+      if (!r.ok) throw new Error();
+      items = (await r.json()).items || [];
+    } catch (_) { toast(t('clipLoad'), true); return; }
+    if (!items.length) { dialog(h('h2', {text: t('addClip')}), h('p', {class: 'kem-note', text: t('clipNone')}), actions(button(t('cancel'), closeDialog))); return; }
+    let chosen = items[0];
+    const list_ = h('div', {class: 'kem-choice kem-clip-choice'}, items.map((item, i) =>
+      h('label', {}, h('input', {type: 'radio', name: 'kemClip', checked: i === 0, onchange: () => { chosen = item; }}),
+        h('span', {text: `${item.title || item.storedName} · ${String(item.mime || '').startsWith('audio/') ? 'Audio' : 'Video'}`}))));
+    dialog(h('h2', {text: t('pickClip')}), list_, actions(button(t('cancel'), closeDialog), button(t('add'), () => {
+      closeDialog();
+      reshape(m, (x) => x.items.push({file: chosen.storedName, label: {...pair(), [WRITE]: chosen.title || ''}}));
+    }, true)));
+  }
+  function parseCoordinates(text) {
+    const m_ = String(text || '').trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)$/);
+    if (!m_) return null;
+    const lat = Number(m_[1].replace(',', '.')), lon = Number(m_[2].replace(',', '.'));
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {lat: Math.round(lat * 1e6) / 1e6, lon: Math.round(lon * 1e6) / 1e6} : null;
+  }
+  function placeDialog(m, j) {
+    const b = entryItem(m), item = j === null ? null : b.items[j];
+    const name = h('input', {type: 'text', value: label(item?.name) || ''});
+    const coords = h('input', {type: 'text', inputmode: 'decimal', placeholder: '47.5123, 9.2501', value: item ? `${item.lat}, ${item.lon}` : ''});
+    const note = h('input', {type: 'text', value: label(item?.note) || ''});
+    const fields = item ? [field(t('placeCoords'), coords, t('placeCoordsHint'))]
+      : [field(t('placeName'), name), field(t('placeCoords'), coords, t('placeCoordsHint')), field(t('placeNote'), note)];
+    formDialog(item ? t('editPlace') : t('addPlace'), null, fields, async () => {
+      const at = parseCoordinates(coords.value);
+      if (!at) throw new Error(t('placeBad'));
+      closeDialog();
+      if (item) reshape(m, (x) => Object.assign(x.items[j], at));
+      else reshape(m, (x) => x.items.push({name: {...pair(), [WRITE]: name.value.trim()}, note: {...pair(), [WRITE]: note.value.trim()}, ...at}));
+    }, item ? t('save') : t('add'));
+  }
+  function decoratePlaces(m) {
+    const b = entryItem(m);
+    if (!b) return;
+    blockTitle(m, b, moduleText('place', 0));
+    m.el.addEventListener('click', (e) => { if (e.target.closest('a.kh-place-open')) e.preventDefault(); }, true);
+    m.el.querySelectorAll('.kh-place').forEach((li, j) => {
+      if (!b.items[j]) return;
+      inline(li.querySelector('.kh-place-name'), b.items[j].name, (v) => typeIn(m, (x) => setLang(x.items[j], 'name', v)), {name: t('placeName'), focusKey: `place-${m.index}-${j}-name`});
+      inline(li.querySelector('.kh-place-note'), b.items[j].note, (v) => typeIn(m, (x) => setLang(x.items[j], 'note', v)), {name: t('placeNote'), focusKey: `place-${m.index}-${j}-note`});
+      const tools = itemTools(b.items, j, (fn) => reshape(m, (x) => fn(x.items)));
+      tools.prepend(smallTool(svgIcon('pin', 'kem-tool-icon'), t('coordsTool'), () => placeDialog(m, j)));
+      li.append(tools);
+    });
+    m.el.querySelector('.kh-place-list')?.after(addButton(t('addPlace'), () => placeDialog(m, null)));
+  }
   function decorateSteps(m, k) {
     const steps = partOf(m);
     const h3 = m.el.querySelector('.kh-guide-section > header h3');
@@ -834,6 +1051,21 @@
     {module: 'callout', key: 'callouts', icon: 'lightbulb', tone: 'green', indexed: true,
       make: () => ({type: 'tip', title: pair(), text: pair()}), focus: (n) => `callout-${n}-text`},
     {module: 'links', key: 'links', icon: 'guides', tone: 'violet', indexed: true, make: () => ({title: pair(), items: []})},
+    // Release 2: profiles and comparisons.
+    {module: 'features', key: 'features', icon: 'search', tone: 'blue', indexed: true,
+      make: () => ({title: pair(), rows: [{label: pair(), value: pair()}]}), focus: (n) => `features-${n}-0-label`},
+    {module: 'lookalike', key: 'lookalikes', icon: 'alert', tone: 'amber', indexed: true,
+      make: () => ({title: pair(), items: [{name: pair(), text: pair()}]}), focus: (n) => `lookalike-${n}-0-name`},
+    {module: 'season', key: 'seasons', icon: 'clock', tone: 'green', indexed: true,
+      make: () => ({title: pair(), rows: [{label: pair(), months: []}]}), focus: (n) => `season-${n}-0-label`},
+    {module: 'comparison', key: 'comparisons', icon: 'planning', tone: 'teal', indexed: true,
+      make: () => ({title: pair(), options: [newOption(), newOption()]}), focus: (n) => `comparison-${n}-0-name`},
+    {module: 'qa', key: 'qas', icon: 'info', tone: 'blue', indexed: true,
+      make: () => ({title: pair(), items: [{q: pair(), a: pair()}]}), focus: (n) => `qa-${n}-0-q`},
+    {module: 'quote', key: 'quotes', icon: 'book', tone: 'violet', indexed: true,
+      make: () => ({source: pair(), text: pair()}), focus: (n) => `quote-${n}-text`},
+    {module: 'media', key: 'media', icon: 'play', tone: 'blue', indexed: true, bothyOnly: true, make: () => ({title: pair(), items: []})},
+    {module: 'place', key: 'places', icon: 'pin', tone: 'green', indexed: true, make: () => ({title: pair(), items: []})},
     {module: 'tools', key: 'tools', icon: 'backpack', tone: 'teal', make: () => [pair()], focus: 'tools-0', preset: {icon: 'backpack', color: 'teal', style: 'list'}},
     {module: 'warning', key: 'warning', icon: 'alert', tone: 'amber', make: () => ({title: pair(), text: pair()}), focus: 'warning-title', preset: {icon: 'alert', color: 'amber', style: 'text'}},
     {module: 'steps', key: 'steps', icon: 'steps', tone: 'teal', make: () => [{title: pair(), body: pair()}], focus: 'steps-0-title', preset: {icon: 'steps', color: 'teal', style: 'numbered'}},
@@ -851,8 +1083,12 @@
     box.innerHTML = `<svg class="kh-icon"><use href="#kh-icon-${name}"></use></svg>`; return box; };
   const noteFilled = (note) => filled({title: note?.title, text: note?.text});
   const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true,
-    factsheet: false, table: true, callout: false, links: true};
-  const INDEXED = {factsheet: 'factSheets', table: 'tables', callout: 'callouts', links: 'links'};
+    factsheet: false, table: true, callout: false, links: true,
+    features: false, lookalike: true, season: true, comparison: true, qa: true, quote: false, media: true, place: false};
+  const INDEXED = {factsheet: 'factSheets', table: 'tables', callout: 'callouts', links: 'links',
+    qa: 'qas', quote: 'quotes', features: 'features', lookalike: 'lookalikes', season: 'seasons', comparison: 'comparisons',
+    media: 'media', place: 'places'};
+  const newOption = () => ({name: pair(), what: pair(), good: pair(), bad: pair(), when: pair()});
   const moduleText = (module, part) => ((T[lang()] || T.en).modules[module] || [module, ''])[part];
   const moduleGrid = () => content.querySelector('.kh-guide-modules');
   const SLICED = {figures: 'figures', tools: 'tools', steps: 'steps', checks: 'checks', mistakes: 'mistakes'};  // module: its list
@@ -1027,7 +1263,7 @@
   const closePalette = () => { palette.hidden = true; };
   function openPalette() {
     if (!current || current.located.readOnly) return;
-    const tiles = MODULES.map((d) => {
+    const tiles = MODULES.filter((d) => !(d.bothyOnly && onCommunitySite())).map((d) => {
       const present = d.module !== 'note' && !d.indexed && !d.text && hasModule(d);
       const single = present && d.module === 'sources';  // sources: already here, add to that one
       const name = moduleText(d.custom ? 'custom' : d.module, 0);

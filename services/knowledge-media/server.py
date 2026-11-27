@@ -56,6 +56,12 @@ SAFE_EXTENSIONS = {
     ".ogg": "video/ogg",
     ".mov": "video/quicktime",
     ".mkv": "video/x-matroska",
+    # Audio, for the Video and audio module of Knowledge entries (bird calls, radio procedure, ...).
+    ".mp3": "audio/mpeg",
+    ".m4a": "audio/mp4",
+    ".opus": "audio/ogg",
+    ".wav": "audio/wav",
+    ".flac": "audio/flac",
 }
 INDEX_LOCK = threading.RLock()
 JOB_LOCK = threading.RLock()
@@ -1154,7 +1160,7 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             return
 
         mime = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-        if not mime.startswith("video/"):
+        if not mime.startswith(("video/", "audio/")):
             mime = SAFE_EXTENSIONS[ext]
         item = {
             "id": media_id,

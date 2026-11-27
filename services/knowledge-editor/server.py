@@ -55,9 +55,12 @@ KEEP_VERSIONS = 50
 PREFIX = "/api/knowledge-editor"
 REVIEW_STATES = ("draft", "ready", "reviewed")
 GUIDE_MODULES = ("figures", "technical", "tools", "warning", "steps", "note", "checks", "mistakes", "sources",
-                 "factsheet", "table", "callout", "links")
+                 "factsheet", "table", "callout", "links",
+                 "qa", "quote", "features", "lookalike", "season", "comparison", "media", "place")
 # An entry's parts beyond how-tos (BOTHY_KNOWLEDGE_ENTRIES_V1), each with the most it may hold.
-ENTRY_LIMITS = {"facts": 12, "factSheets": 10, "tables": 10, "callouts": 20, "links": 10}
+ENTRY_LIMITS = {"facts": 12, "factSheets": 10, "tables": 10, "callouts": 20, "links": 10,
+                "qas": 10, "quotes": 20, "features": 10, "lookalikes": 10, "seasons": 10, "comparisons": 10, "media": 10,
+                "places": 10}
 # Where a see-also link may lead: another entry, a page of this Bothy, or a website.
 LINK_TARGET = re.compile(r"^(?:guide:[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*|/(?!/)[A-Za-z0-9._~/#?=&%-]{0,300}|https?://[^\s\"<>]{1,1000})$")
 # How an own section (a module of one's own) may look.
@@ -320,14 +323,24 @@ def locate(query):
     raise Problem("That isn't in any pack on this device.")
 
 
+MY_PACK_TITLE = {"en": "My entries", "de": "Meine Einträge"}
+OLD_MY_PACK_TITLES = ({"en": "My guides", "de": "Meine Anleitungen"}, "My guides")
+
+
 def ensure_my_pack():
-    """The pack for guides written on the Knowledge pages; made the first time it's needed."""
+    """The pack for entries written on the Knowledge pages; made the first time it's needed. A pack that still has
+    the name it was given before entries ("My guides") gets the new one; a name someone chose stays."""
     path = os.path.join(PACKS, MY_PACK)
     if not os.path.isfile(os.path.join(path, "pack.json")):
-        create_pack({"id": MY_PACK, "kind": "knowledge", "title": "My guides", "licence": "CC BY-SA 4.0"})
+        create_pack({"id": MY_PACK, "kind": "knowledge", "title": MY_PACK_TITLE["en"], "licence": "CC BY-SA 4.0"})
         meta = read_json(os.path.join(path, "pack.json"))
-        meta["title"] = {"en": "My guides", "de": "Meine Anleitungen"}
+        meta["title"] = dict(MY_PACK_TITLE)
         write_json(os.path.join(path, "pack.json"), meta)
+    else:
+        meta = read_json(os.path.join(path, "pack.json"))
+        if meta.get("title") in OLD_MY_PACK_TITLES:
+            meta["title"] = dict(MY_PACK_TITLE)
+            write_json(os.path.join(path, "pack.json"), meta)
     return path
 
 
@@ -983,6 +996,87 @@ def check_entry_parts(guide):
             blocks.append({"title": _pair(block.get("title", {}), "A see-also heading"),
                            "items": [{"to": i["to"], "label": _pair(i.get("label", {}), "A link's text")} for i in items]})
         guide["links"] = blocks
+    check_profile_parts(guide)
+
+
+def _items(block, key, most, what):
+    items = block.get(key, [])
+    if not isinstance(items, list) or len(items) > most or not all(isinstance(i, dict) for i in items):
+        raise Problem(f"{what} holds up to {most}.")
+    return items
+
+
+def check_profile_parts(guide):
+    """Release 2 (profiles and comparisons): Q&A, quotes, features, look-alikes, season calendar, comparisons, video
+    and audio, places. A picture is one of the entry's own pictures; one that was removed from the entry is dropped."""
+    pictures = {f.get("src") for f in guide.get("figures") or [] if isinstance(f, dict)}
+
+    def picture(item, out):
+        if isinstance(item.get("picture"), str) and item["picture"] in pictures:
+            out["picture"] = item["picture"]
+        return out
+
+    if "qas" in guide:
+        guide["qas"] = [{"title": _pair(b.get("title", {}), "A Q&A heading"),
+                         "items": [{"q": _pair(i.get("q", {}), "A question"), "a": _pair(i.get("a", {}), "An answer")}
+                                   for i in _items(b, "items", 40, "A Q&A module")]} for b in guide["qas"]]
+    if "quotes" in guide:
+        guide["quotes"] = [{"source": _pair(q.get("source", {}), "A quote's source"), "text": _pair(q.get("text", {}), "A quote")}
+                           for q in guide["quotes"]]
+    if "features" in guide:
+        guide["features"] = [{"title": _pair(b.get("title", {}), "A features heading"),
+                              "rows": [picture(r, {"label": _pair(r.get("label", {}), "A feature"),
+                                                   "value": _pair(r.get("value", {}), "A feature's description")})
+                                       for r in _items(b, "rows", 40, "A features module")]} for b in guide["features"]]
+    if "lookalikes" in guide:
+        guide["lookalikes"] = [{"title": _pair(b.get("title", {}), "A look-alikes heading"),
+                                "items": [picture(i, {"name": _pair(i.get("name", {}), "A look-alike's name"),
+                                                      "text": _pair(i.get("text", {}), "How to tell them apart")})
+                                          for i in _items(b, "items", 12, "A look-alikes module")]} for b in guide["lookalikes"]]
+    if "seasons" in guide:
+        seasons = []
+        for b in guide["seasons"]:
+            rows = []
+            for r in _items(b, "rows", 12, "A season calendar"):
+                months = r.get("months", [])
+                if not isinstance(months, list) or any(type(m) is not int or not 1 <= m <= 12 for m in months):
+                    raise Problem("A season row's months are 1 to 12.")
+                rows.append({"label": _pair(r.get("label", {}), "A season row"), "months": sorted(set(months))})
+            seasons.append({"title": _pair(b.get("title", {}), "A season calendar's heading"), "rows": rows})
+        guide["seasons"] = seasons
+    if "comparisons" in guide:
+        comparisons = []
+        for b in guide["comparisons"]:
+            options = _items(b, "options", 4, "A comparison")
+            if not options:
+                raise Problem("A comparison has at least one option.")
+            comparisons.append({"title": _pair(b.get("title", {}), "A comparison's heading"),
+                                "options": [{"name": _pair(o.get("name", {}), "An option's name"),
+                                             **{k: _pair(o.get(k, {}), "An option's field") for k in bothy_packs.OPTION_FIELDS}}
+                                            for o in options]})
+        guide["comparisons"] = comparisons
+    if "media" in guide:
+        media = []
+        for b in guide["media"]:
+            items = _items(b, "items", 12, "A video and audio module")
+            for i in items:
+                if not isinstance(i.get("file"), str) or not bothy_packs.MEDIA_FILE.match(i["file"]):
+                    raise Problem("A clip is a video or audio file of the shelf's media folder.")
+            media.append({"title": _pair(b.get("title", {}), "A video and audio heading"),
+                          "items": [{"file": i["file"], "label": _pair(i.get("label", {}), "A clip's name")} for i in items]})
+        guide["media"] = media
+    if "places" in guide:
+        places = []
+        for b in guide["places"]:
+            items = _items(b, "items", 30, "A places module")
+            for i in items:
+                lat, lon = i.get("lat"), i.get("lon")
+                if type(lat) not in (int, float) or type(lon) not in (int, float) or not -90 <= lat <= 90 or not -180 <= lon <= 180:
+                    raise Problem("A place's latitude is -90 to 90 and its longitude -180 to 180.")
+            places.append({"title": _pair(b.get("title", {}), "A places heading"),
+                           "items": [{"name": _pair(i.get("name", {}), "A place's name"), "note": _pair(i.get("note", {}), "A place's note"),
+                                      "lat": round(float(i["lat"]), 6), "lon": round(float(i["lon"]), 6)} for i in items]})
+        guide["places"] = places
 
 
 # How a new entry of each kind starts: its modules (in this order) and, for some, the labels of its quick facts.
@@ -1073,18 +1167,26 @@ def save_guide(body):
         old = read_json(os.path.join(old_dir, "guide.json"), {})
         # guide.json remembers where a converted picture originally came from; keep that for unchanged pictures.
         old_src = {f["file"]: f.get("src") for f in old.get("figures", [])}
-        file_of = {}
+        file_of, renamed = {}, {}
         for fig in guide.get("figures", []):
             if not re.fullmatch(r"images/[A-Za-z0-9._-]+", fig.get("file", "")):
                 raise Problem("A picture is missing its file. Add the picture again.")
             if not os.path.exists(os.path.join(old_dir, fig["file"])):
                 raise Problem(f"The picture {fig['file']} isn't in this guide's folder any more. Add it again.")
             file = fig.pop("file")
+            shown_as = fig.get("src")
             fig["src"] = old_src.get(file) or file
+            renamed[shown_as] = fig["src"]
             file_of[fig["src"]] = os.path.basename(file)
             for extra in ("licence", "url"):
                 fig.pop(extra, None)
             fig.setdefault("alt", {"en": "", "de": ""})
+        # Features and look-alikes show the entry's pictures by the address the page had; they follow the pictures.
+        for parts_key, part in (("features", "rows"), ("lookalikes", "items")):
+            for part_block in guide.get(parts_key) or []:
+                for part_item in part_block.get(part, []):
+                    if "picture" in part_item:
+                        part_item["picture"] = renamed.get(part_item["picture"], part_item["picture"])
         if not old and "kind" not in guide:  # a new guide (from elsewhere) starts as a how-to; entries bring their own
             guide.setdefault("summary", {"en": "", "de": ""})
             for key in ("figures", "tools"):

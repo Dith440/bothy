@@ -139,7 +139,7 @@
       lexiconFood:'Food illustrated guides',lexiconGardening:'Gardening illustrated guides',lexiconKnots:'Knot lexicon',lexiconPlants:'Plant & herb lexicon',lexiconMushrooms:'Mushroom lexicon',lexiconTracks:'Track atlas',lexiconMeasures:'Measurement reference',
       viewStructure:'Open structure',guideCount:'entries',sourceCount:'sources',referenceCount:'references',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open entry',
-      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_reference:'Reference card',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
+      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_reference:'Reference card',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',qaTitle:'Questions',quoteTitle:'From a source',featuresTitle:'Features',lookalikesTitle:'Look-alikes: how to tell them apart',seasonTitle:'Season calendar',comparisonTitle:'Comparison',optionWhat:'What it is',optionGood:'Good for',optionBad:'Downsides',optionWhen:'Choose it when',mediaTitle:'Video and audio',clipMissing:'This clip isn’t in this shelf’s media folder on this Bothy.',placesTitle:'Places',openInMaps:'Open in Maps',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'January,February,March,April,May,June,July,August,September,October,November,December',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
       backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested entry was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
       localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Entry',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
       editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
@@ -186,7 +186,7 @@
       lexiconFood:'Bebilderte Lebensmittel-Anleitungen',lexiconKnots:'Knotenlexikon',lexiconPlants:'Pflanzen- & Kräuterlexikon',lexiconMushrooms:'Pilzlexikon',lexiconTracks:'Spurenatlas',lexiconMeasures:'Messwertreferenz',
       viewStructure:'Struktur öffnen',guideCount:'Einträge',sourceCount:'Quellen',referenceCount:'Referenzen',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Eintrag öffnen',
-      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_reference:'Nachschlagen',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
+      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_reference:'Nachschlagen',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',qaTitle:'Fragen',quoteTitle:'Aus einer Quelle',featuresTitle:'Merkmale',lookalikesTitle:'Verwechslungen: so unterscheidest du sie',seasonTitle:'Jahreskalender',comparisonTitle:'Vergleich',optionWhat:'Was es ist',optionGood:'Gut für',optionBad:'Nachteile',optionWhen:'Wählen, wenn',mediaTitle:'Video und Audio',clipMissing:'Dieser Clip liegt auf diesem Bothy nicht im Medienordner des Regals.',placesTitle:'Orte',openInMaps:'In Karten öffnen',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
       backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Der gesuchte Eintrag wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
       localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Eintrag',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
       editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
@@ -504,6 +504,34 @@
       out.push(line.startsWith('### ')?`<h4>${richInline(line.slice(4))}</h4>`:`<p>${richInline(line)}</p>`);
     }
     return out.map(part=>Array.isArray(part)?`<ul class="kh-simple-list">${part.join('')}</ul>`:part).join('');
+  }
+  // A picture of the entry (features, look-alikes): its own picture, with that picture's description.
+  function pictureTag(src){
+    if(!src)return'';
+    const fig=(currentGuidePictures||[]).find(f=>f.src===src);
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(label(fig?.alt))}" loading="lazy">`;
+  }
+  let currentGuidePictures=[];
+  function coordinates(lat,lon){
+    const f=(v,pos,neg)=>`${Math.abs(Number(v)).toFixed(5)}° ${Number(v)<0?neg:pos}`;
+    return `${f(lat,'N','S')}, ${f(lon,'E','W')}`;
+  }
+  // Clips of Video and audio modules: found by file name in the shelf's media folder (Knowledge › Media).
+  async function mountClips(categoryId){
+    const boxes=[...content.querySelectorAll('[data-clip-file]')];
+    if(!boxes.length)return;
+    let items=[],base='';
+    try{
+      base=window.KnowledgeMediaV1?.apiBase?.()??'';
+      if(window.KnowledgeMediaV1){const r=await fetch(`${base}/api/items?category=${encodeURIComponent(categoryId)}`,{cache:'no-store'});if(r.ok)items=(await r.json()).items||[];}
+    }catch(_){items=[];}
+    for(const box of boxes){
+      if(!box.isConnected)continue;
+      const file=box.dataset.clipFile,item=items.find(i=>i.storedName===file||i.originalName===file);
+      if(!item){box.innerHTML=`<p class="kh-clip-missing">${escapeHtml(tr('clipMissing'))}</p>`;continue;}
+      const tag=String(item.mime||'').startsWith('audio/')?'audio':'video';
+      box.innerHTML=`<${tag} controls preload="metadata" src="${escapeHtml(base+item.streamPath)}"></${tag}>`;
+    }
   }
   function guideCard(guide){
     const category=categories.get(guide.categoryId);
@@ -936,7 +964,8 @@
     // BOTHY_KNOWLEDGE_GUIDE_FIELDS_V1: a guide shows only the fields it has. A field it has but hasn't filled in yet
     // is there for edit mode and hidden from readers (CSS: kh-field-empty). data-field tells edit mode which is which.
     const has=key=>Object.prototype.hasOwnProperty.call(guide,key);
-    const filled=value=>Array.isArray(value)?value.length>0:value&&typeof value==='object'?Object.values(value).some(v=>typeof v==='string'?v.trim():filled(v)):Boolean(value);
+    // Something to read: a list counts when one of its items does (an entry starts with empty rows to fill in).
+    const filled=value=>Array.isArray(value)?value.some(v=>filled(v)):value&&typeof value==='object'?Object.values(value).some(v=>typeof v==='string'?v.trim():filled(v)):Boolean(value);
     const field=(key,extra='')=>`data-field="${key}" class="${extra}${has(key)?(filled(guide[key])?'':' kh-field-empty'):' kh-field-absent'}"`;
     // BOTHY_KNOWLEDGE_GUIDE_MODULES_V1: the page is a grid of modules after the title card (pictures, you need, warning,
     // steps, sections of the guide's own, ...). guide.layout gives their order and width; without one, the classic order.
@@ -949,12 +978,13 @@
     const shown={technical:true,warning:filled(guide.warning),sources:sourceTotal>0};
     const lengths=Object.fromEntries(Object.keys(MODULE_SLICES).map(type=>[type,(guide[type]||[]).length]));
     const modules=guideModules(guide.layout,present,indexed,lengths);
+    currentGuidePictures=guide.figures||[];
     const noteFilled=note=>filled({title:note.title,text:note.text});
     // A list module (pictures, you need, steps, checks, mistakes) may be on the page several times; each shows its own
     // part of the guide's list (m.from, m.count) under its own heading (m.title) if it has one.
     const part=m=>(guide[m.module]||[]).slice(m.from,m.from+m.count);
     const itemOf=m=>(guide[INDEXED_MODULES[m.module]]||[])[m.index];
-    modules.forEach(m=>{m.show=m.module==='note'?noteFilled(notes[m.note]):m.module in INDEXED_MODULES?filled(itemOf(m)):m.module in MODULE_SLICES?part(m).some(item=>filled(item)):shown[m.module];});
+    modules.forEach(m=>{m.show=m.module==='note'?noteFilled(notes[m.note]):m.module==='callout'?filled({title:itemOf(m).title,text:itemOf(m).text}):m.module in INDEXED_MODULES?filled(itemOf(m)):m.module in MODULE_SLICES?part(m).some(item=>filled(item)):shown[m.module];});
     const heading=(m,fallback)=>escapeHtml(label(m.title)||fallback);
     const sliceField=(m,extra)=>`data-field="${m.module}" data-from="${m.from}" class="${extra}${m.count?'':' kh-field-empty'}"`;
     const readSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:m.show})));
@@ -1001,6 +1031,47 @@
         }).join('');
         return `<section data-field="links" data-index="${m.index}" class="kh-guide-section kh-links-module${block.items.length?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('guides')}</span><h3>${escapeHtml(label(block.title)||tr('seeAlso'))}</h3></header><ul class="kh-link-list">${items}</ul></section>`;
       },
+      // Release 2: Q&A, quotes, features, look-alikes, season calendar, comparisons, video and audio, places.
+      qa:m=>{
+        const b=itemOf(m);
+        const items=b.items.map((it,j)=>`<div class="kh-qa-item" data-item="${j}"><dt>${escapeHtml(label(it.q))}</dt><dd class="kh-rt"><p class="kh-note-text">${escapeHtml(label(it.a))}</p><div class="kh-note-items kh-rich-text">${richText(label(it.a))}</div></dd></div>`).join('');
+        return `<section data-field="qas" data-index="${m.index}" class="kh-guide-section kh-qa-module${filled(b.items)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('info')}</span><h3>${escapeHtml(label(b.title)||tr('qaTitle'))}</h3></header><dl class="kh-qa-list">${items}</dl></section>`;
+      },
+      quote:m=>{
+        const q=itemOf(m);
+        return `<section data-field="quotes" data-index="${m.index}" class="kh-guide-section kh-quote-module${filled(q)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('quoteTitle'))}</h3></header><blockquote class="kh-quote"><div class="kh-rt"><p class="kh-note-text">${escapeHtml(label(q.text))}</p><div class="kh-note-items kh-rich-text">${richText(label(q.text))}</div></div><footer><cite class="kh-quote-source">${escapeHtml(label(q.source))}</cite></footer></blockquote></section>`;
+      },
+      features:m=>{
+        const b=itemOf(m),pics=b.rows.some(r=>r.picture);
+        const rows=b.rows.map((r,j)=>`<div class="kh-fact-row kh-feature-row" data-row="${j}">${pics?`<span class="kh-feature-pic">${pictureTag(r.picture)}</span>`:''}<dt>${escapeHtml(label(r.label))}</dt><dd>${escapeHtml(label(r.value))}</dd></div>`).join('');
+        return `<section data-field="features" data-index="${m.index}" class="kh-guide-section kh-features-module${pics?' kh-has-pics':''}${filled(b.rows)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('search')}</span><h3>${escapeHtml(label(b.title)||tr('featuresTitle'))}</h3></header><dl class="kh-fact-list">${rows}</dl></section>`;
+      },
+      lookalike:m=>{
+        const b=itemOf(m);
+        const items=b.items.map((it,j)=>`<article class="kh-lookalike" data-item="${j}">${it.picture?`<div class="kh-lookalike-pic">${pictureTag(it.picture)}</div>`:''}<h4>${escapeHtml(label(it.name))}</h4><div class="kh-rt"><p class="kh-note-text">${escapeHtml(label(it.text))}</p><div class="kh-note-items kh-rich-text">${richText(label(it.text))}</div></div></article>`).join('');
+        return `<section data-field="lookalikes" data-index="${m.index}" class="kh-guide-section kh-lookalike-module${filled(b.items)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('alert')}</span><h3>${escapeHtml(label(b.title)||tr('lookalikesTitle'))}</h3></header><div class="kh-lookalike-grid">${items}</div></section>`;
+      },
+      season:m=>{
+        const b=itemOf(m),letters=tr('monthLetters').split(','),names=tr('monthNames').split(','),now=new Date().getMonth();
+        const head=`<tr><th scope="col" class="kh-season-label"></th>${letters.map((x,i)=>`<th scope="col" title="${escapeHtml(names[i])}"${i===now?' class="kh-season-now"':''}><abbr title="${escapeHtml(names[i])}">${escapeHtml(x)}</abbr></th>`).join('')}</tr>`;
+        const rows=b.rows.map((r,j)=>`<tr data-row="${j}"><th scope="row" class="kh-season-label">${escapeHtml(label(r.label))}</th>${letters.map((x,i)=>{const on=(r.months||[]).includes(i+1);return `<td data-month="${i+1}" class="${on?'on':''}${i===now?' kh-season-now':''}" title="${escapeHtml(names[i])}"><span class="kh-season-bar"></span><span class="kh-visually-hidden">${on?escapeHtml(names[i]):''}</span></td>`;}).join('')}</tr>`).join('');
+        return `<section data-field="seasons" data-index="${m.index}" class="kh-guide-section kh-season-module${filled(b.rows)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('clock')}</span><h3>${escapeHtml(label(b.title)||tr('seasonTitle'))}</h3></header><div class="kh-season-wrap"><table class="kh-season"><thead>${head}</thead><tbody>${rows}</tbody></table></div></section>`;
+      },
+      comparison:m=>{
+        const b=itemOf(m),fields=[['what','optionWhat'],['good','optionGood'],['bad','optionBad'],['when','optionWhen']];
+        const cards=b.options.map((o,j)=>`<article class="kh-option" data-option="${j}"><h4>${escapeHtml(label(o.name))}</h4><dl>${fields.map(([k,word])=>`<div class="kh-option-field${label(o[k]).trim()?'':' kh-option-empty'}" data-key="${k}"><dt>${escapeHtml(tr(word))}</dt><dd>${escapeHtml(label(o[k]))}</dd></div>`).join('')}</dl></article>`).join('');
+        return `<section data-field="comparisons" data-index="${m.index}" class="kh-guide-section kh-comparison-module${filled(b.options)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('planning')}</span><h3>${escapeHtml(label(b.title)||tr('comparisonTitle'))}</h3></header><div class="kh-option-grid" style="--options:${Math.max(1,b.options.length)}">${cards}</div></section>`;
+      },
+      media:m=>{
+        const b=itemOf(m);
+        const items=b.items.map((it,j)=>`<li class="kh-clip" data-item="${j}"><span class="kh-clip-name">${escapeHtml(label(it.label)||it.file)}</span><div class="kh-clip-player" data-clip-file="${escapeHtml(it.file)}"></div></li>`).join('');
+        return `<section data-field="media" data-index="${m.index}" class="kh-guide-section kh-media-module${b.items.length?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('play')}</span><h3>${escapeHtml(label(b.title)||tr('mediaTitle'))}</h3></header><ul class="kh-clip-list">${items}</ul></section>`;
+      },
+      place:m=>{
+        const b=itemOf(m),maps=!document.body.hasAttribute('data-community-kind');
+        const items=b.items.map((it,j)=>`<li class="kh-place" data-item="${j}"><span class="kh-icon-wrap">${icon('pin')}</span><div class="kh-place-text"><strong class="kh-place-name">${escapeHtml(label(it.name))}</strong><span class="kh-place-note">${escapeHtml(label(it.note))}</span><small class="kh-place-coords">${escapeHtml(coordinates(it.lat,it.lon))}</small></div>${maps?`<a class="kh-place-open" href="/maps/#14/${Number(it.lat)}/${Number(it.lon)}">${escapeHtml(tr('openInMaps'))}${icon('arrow','kh-arrow')}</a>`:''}</li>`).join('');
+        return `<section data-field="places" data-index="${m.index}" class="kh-guide-section kh-places-module${b.items.length?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('pin')}</span><h3>${escapeHtml(label(b.title)||tr('placesTitle'))}</h3></header><ul class="kh-place-list">${items}</ul></section>`;
+      },
       sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
     };
     const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):m.module==='callout'?CALLOUT_TONE[itemOf(m).type]||'blue':MODULE_TONE[m.module];
@@ -1013,15 +1084,18 @@
           ${moduleMarkup}
         </div>
       </div>`;
+    mountClips(guide.categoryId);
   }
   // The modules a guide page can have, in the classic order, and whether each spans the whole width by default.
-  const GUIDE_MODULES=[['figures',false],['technical',true],['factsheet',false],['tools',false],['warning',false],['callout',false],['steps',true],['note',true],['table',true],['checks',false],['mistakes',false],['links',true],['sources',true]];
+  const GUIDE_MODULES=[['figures',false],['technical',true],['factsheet',false],['features',false],['tools',false],['warning',false],['callout',false],['steps',true],['note',true],['lookalike',true],['season',true],['comparison',true],['table',true],['qa',true],['quote',false],['checks',false],['mistakes',false],['media',true],['place',false],['links',true],['sources',true]];
   // Modules whose n-th copy shows the n-th item of a list in the entry (own sections work the same way).
-  const INDEXED_MODULES={note:'notes',factsheet:'factSheets',table:'tables',callout:'callouts',links:'links'};
+  const INDEXED_MODULES={note:'notes',factsheet:'factSheets',table:'tables',callout:'callouts',links:'links',
+    qa:'qas',quote:'quotes',features:'features',lookalike:'lookalikes',season:'seasons',comparison:'comparisons',media:'media',place:'places'};
   const CALLOUT_ICONS={info:'info',tip:'lightbulb',caution:'alert',danger:'alert'};
   const CALLOUT_TONE={info:'blue',tip:'green',caution:'amber',danger:'red'};
   const MODULE_WIDE=Object.fromEntries(GUIDE_MODULES);
-  const MODULE_TONE={figures:'blue',technical:'teal',tools:'teal',warning:'amber',steps:'teal',checks:'green',mistakes:'red',sources:'violet',factsheet:'blue',table:'teal',links:'violet'};
+  const MODULE_TONE={figures:'blue',technical:'teal',tools:'teal',warning:'amber',steps:'teal',checks:'green',mistakes:'red',sources:'violet',factsheet:'blue',table:'teal',links:'violet',
+    qa:'blue',quote:'violet',features:'blue',lookalike:'amber',season:'green',comparison:'teal',media:'blue',place:'green'};
   // List modules: the guide keeps one list of each, and a module of that kind shows the next `count` items of it (the
   // last one of a kind shows the rest), so the same kind can be on the page several times.
   const MODULE_SLICES={figures:true,tools:true,steps:true,checks:true,mistakes:true};
