@@ -242,6 +242,27 @@ html#case-root#case-root#case-root#case-root body.media-page .media-sidebar #med
   justify-self: stretch !important;
   padding-top: 6px !important;
 }
+/* Use the active palette for file paths and the folder example. */
+html#case-root#case-root#case-root#case-root body.media-page :is(#folderModal pre, #detailPath) {
+  background: var(--cab-sunken, var(--cf-panel)) !important;
+  color: var(--cab-ink, var(--cf-text)) !important;
+  border: 1px solid var(--cab-edge, var(--cf-line)) !important;
+}
+html#case-root#case-root#case-root#case-root body #mediaDetail.is-photo .media-detail-art {
+  display: grid !important;
+  place-items: center;
+  min-height: 0 !important;
+  background: var(--cab-sunken, var(--cf-panel)) !important;
+}
+html#case-root#case-root#case-root#case-root body #mediaDetail.is-photo #detailArt {
+  width: 100% !important;
+  height: min(52vh, 460px) !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+}
+html#case-root#case-root#case-root#case-root body #mediaDetail.is-photo :is(.media-detail-kind, .media-detail-scrim) {
+  display: none !important;
+}
 </style>
 <!-- BOTHY_MEDIA_GAMING_NAV_V11_END -->
 
@@ -497,7 +518,7 @@ html[data-cd-ui="v2"][data-cd-customized="1"] body.media-page button.media-resum
 <script src="/assets/bothy-core/protected-api-v1.js?v=d0cf3ea71d" defer></script>
 <link rel="stylesheet" href="/media/assets/media-player-v3.css?v=c6d373a025" data-bothy-media-player="v3">
 <script src="/media/assets/media-player-v3.js?v=051dcc94b8" defer></script>
-<script src="/media/assets/media-v2.js?v=f73276d95f" defer></script>
+<script src="/media/assets/media-v2.js?v=955db040f6" defer></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->
 
 <!-- BOTHY_FIELD_SUITE_LITE_V2_SCRIPT -->

@@ -20,7 +20,7 @@
       sourceOffline:'Media source offline', serviceUnavailable:'The Media Vault service is unavailable.', offlineHelp:'The dashboard remains safe. Check the service and drive, then retry.', retry:'Retry', openSettings:'Open settings',
       playerHint:'Space play/pause · ←/→ seek · F fullscreen · Esc close', recommendedLayout:'Recommended layout', organizeVault:'Organize the vault.',
       layoutHelp:'The scanner understands these folders and common movie/episode naming. Artwork is optional.', supportedArt:'Artwork: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Subtitles: matching .vtt or .srt files',
-      play:'Play', resumeFrom:'Resume', details:'Details', favorite:'Favorite', removeFavorite:'Remove favorite', duration:'Duration', resolution:'Resolution', video:'Video', audioCodec:'Audio', size:'Size', format:'Format', path:'Path',
+      viewPhoto:'Enlarge photo', play:'Play', resumeFrom:'Resume', details:'Details', favorite:'Favorite', removeFavorite:'Remove favorite', duration:'Duration', resolution:'Resolution', video:'Video', audioCodec:'Audio', size:'Size', format:'Format', path:'Path',
       seasons:'seasons', playFailed:'This video couldn’t be played. Try again, or check the file on a computer.', convertsLabel:'Converts while playing', convertWhilePlaying:'This video is converted while it plays (the Bothy’s browser can’t show its format), which takes more power. Jumping restarts the conversion at the new point.', deleteItem:'Delete', deleteTitle:'Delete this file?', deleteText:'{name} will be deleted from the Bothy, together with its subtitles. This can’t be undone.', deleteConfirm:'Delete file', cancelDelete:'Cancel', deleted:'Deleted.', episodes:'episodes', season:'Season', episode:'Episode', directPlay:'Direct play', conversionRecommended:'This format may not play directly in Chromium. H.264/AAC in an MP4 container is recommended.', tryPlayback:'Try playback',
       noResults:'No matching media.', noResultsHelp:'Change the search term or category to see the rest of the vault.', searchResults:'Search results', favoritesTitle:'Favorites', recentPhotos:'Recent photos', musicLibrary:'Music library', recordingsTitle:'Field recordings', seriesLibrary:'Series library', movieLibrary:'Movie library',
       scanStarted:'Library scan started.', scanBusy:'A library scan is already running.', scanDone:'Library scan finished.', scanCancelled:'Library scan cancelled; the previous index was kept.', scanCancelFailed:'The scan could not be cancelled.', scanFailed:'Library scan could not be started.', serviceError:'Media service is not responding.',
@@ -38,7 +38,7 @@
       sourceOffline:'Medienquelle offline', serviceUnavailable:'Der Medienarchiv-Dienst ist nicht verfügbar.', offlineHelp:'Das Dashboard bleibt sicher. Dienst und Laufwerk prüfen und erneut versuchen.', retry:'Erneut versuchen', openSettings:'Einstellungen öffnen',
       playerHint:'Leertaste Wiedergabe · ←/→ Spulen · F Vollbild · Esc Schließen', recommendedLayout:'Empfohlene Struktur', organizeVault:'Archiv organisieren.',
       layoutHelp:'Der Scanner erkennt diese Ordner sowie übliche Film- und Episodennamen. Bilder sind optional.', supportedArt:'Bilder: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Untertitel: passende .vtt- oder .srt-Dateien',
-      play:'Abspielen', resumeFrom:'Fortsetzen', details:'Details', favorite:'Favorit', removeFavorite:'Favorit entfernen', duration:'Dauer', resolution:'Auflösung', video:'Video', audioCodec:'Audio', size:'Größe', format:'Format', path:'Pfad',
+      viewPhoto:'Foto vergrößern', play:'Abspielen', resumeFrom:'Fortsetzen', details:'Details', favorite:'Favorit', removeFavorite:'Favorit entfernen', duration:'Dauer', resolution:'Auflösung', video:'Video', audioCodec:'Audio', size:'Größe', format:'Format', path:'Pfad',
       seasons:'Staffeln', playFailed:'Dieses Video konnte nicht abgespielt werden. Versuche es noch einmal oder prüfe die Datei an einem Computer.', convertsLabel:'Wird beim Abspielen umgewandelt', convertWhilePlaying:'Dieses Video wird beim Abspielen umgewandelt (der Browser des Bothy kann sein Format nicht anzeigen). Das braucht mehr Strom. Springen startet die Umwandlung an der neuen Stelle.', deleteItem:'Löschen', deleteTitle:'Diese Datei löschen?', deleteText:'{name} wird mit seinen Untertiteln vom Bothy gelöscht. Das lässt sich nicht rückgängig machen.', deleteConfirm:'Datei löschen', cancelDelete:'Abbrechen', deleted:'Gelöscht.', episodes:'Episoden', season:'Staffel', episode:'Episode', directPlay:'Direkte Wiedergabe', conversionRecommended:'Dieses Format wird in Chromium möglicherweise nicht direkt abgespielt. Empfohlen wird H.264/AAC in einem MP4-Container.', tryPlayback:'Wiedergabe versuchen',
       noResults:'Keine passenden Medien.', noResultsHelp:'Suchbegriff oder Kategorie ändern, um den Rest des Archivs anzuzeigen.', searchResults:'Suchergebnisse', favoritesTitle:'Favoriten', recentPhotos:'Neue Fotos', musicLibrary:'Musikbibliothek', recordingsTitle:'Feldaufnahmen', seriesLibrary:'Serienbibliothek', movieLibrary:'Filmbibliothek',
       scanStarted:'Bibliotheksscan gestartet.', scanBusy:'Ein Bibliotheksscan läuft bereits.', scanDone:'Bibliotheksscan abgeschlossen.', scanCancelled:'Bibliotheksscan abgebrochen; der vorherige Index blieb erhalten.', scanCancelFailed:'Der Scan konnte nicht abgebrochen werden.', scanFailed:'Bibliotheksscan konnte nicht gestartet werden.', serviceError:'Der Mediendienst antwortet nicht.',
@@ -232,7 +232,7 @@
     const favorite = Boolean(item.favorite);
     const canFavorite = item.kind !== 'series';
     const playGlyph = item.kind === 'photo' ? '⌕' : item.kind === 'series' ? '›' : '▶';
-    const footText = item.kind === 'series'
+    const footText = item.kind === 'photo' ? kindLabel('photo') : item.kind === 'series'
       ? `${Math.round(progress)}%`
       : item.progress && item.progress.position > 5 && !item.progress.completed
         ? `${t('resumeFrom')} ${formatPosition(item.progress.position)}`
@@ -288,7 +288,7 @@
       [3200, 9000, 20000].forEach((delay, attempt) => {
         const timer = setTimeout(() => {
           state.artworkTimers.delete(timer);
-          if (!img.isConnected || document.hidden || !base) return;
+          if (!img.isConnected || document.hidden || !base || img.dataset.artSrc !== base) return;
           const separator = base.includes('?') ? '&' : '?';
           img.src = `${base}${separator}retry=${attempt + 1}`;
         }, delay + ((index % 12) * 110));
@@ -627,8 +627,11 @@
       state.selected = item;
       $('detailBackdrop').hidden = false;
       document.body.style.overflow = 'hidden';
-      $('detailArt').src = apiPath(item.art_url);
-      $('detailArt').dataset.artSrc = apiPath(item.art_url);
+      const photo = item.kind === 'photo';
+      $('mediaDetail').classList.toggle('is-photo', photo);
+      $('detailArt').src = apiPath(photo ? item.file_url : item.art_url);
+      if (photo) delete $('detailArt').dataset.artSrc;
+      else $('detailArt').dataset.artSrc = apiPath(item.art_url);
       delete $('detailArt').dataset.artRefreshBound;
       $('detailArt').alt = itemTitle(item);
       scheduleArtworkRefresh($('mediaDetail'));
@@ -644,22 +647,22 @@
       favorite.textContent = item.favorite ? '★' : '☆';
       favorite.setAttribute('aria-label', item.favorite ? t('removeFavorite') : t('favorite'));
       const tech = [];
-      if (item.duration) tech.push(techCell(t('duration'), formatDuration(item.duration)));
+      if (!photo && item.duration) tech.push(techCell(t('duration'), formatDuration(item.duration)));
       if (item.width && item.height) tech.push(techCell(t('resolution'), `${item.width}×${item.height}`));
-      if (item.video_codec) tech.push(techCell(t('video'), item.video_codec.toUpperCase()));
-      if (item.audio_codec) tech.push(techCell(t('audioCodec'), item.audio_codec.toUpperCase()));
+      if (!photo && item.video_codec) tech.push(techCell(t('video'), item.video_codec.toUpperCase()));
+      if (!photo && item.audio_codec) tech.push(techCell(t('audioCodec'), item.audio_codec.toUpperCase()));
       tech.push(techCell(t('format'), String(item.container || '').toUpperCase()));
       tech.push(techCell(t('size'), item.size_display || '--'));
       $('detailTech').innerHTML = tech.join('');
       const progress = item.progress || {};
-      const actionLabel = progress.position > 5 && !progress.completed ? `${t('resumeFrom')} ${formatPosition(progress.position)}` : t('play');
+      const actionLabel = photo ? t('viewPhoto') : progress.position > 5 && !progress.completed ? `${t('resumeFrom')} ${formatPosition(progress.position)}` : t('play');
       // BOTHY_MEDIA_DELETE_V1: Delete beside Play, asked once more before anything goes.
-      $('detailActions').innerHTML = `<button class="media-btn primary" type="button" data-detail-play="${escapeHtml(item.id)}"><span aria-hidden="true">▶</span><span>${escapeHtml(actionLabel)}</span></button>`
+      $('detailActions').innerHTML = `<button class="media-btn primary" type="button" data-detail-play="${escapeHtml(item.id)}">${photo ? '' : '<span aria-hidden="true">▶</span>'}<span>${escapeHtml(actionLabel)}</span></button>`
         + `<button class="media-btn danger media-delete" type="button" data-cd-icon="delete" data-detail-delete="${escapeHtml(item.id)}"><span>${escapeHtml(t('deleteItem'))}</span></button>`;
       $('episodeWrap').hidden = true;
       const compat = $('compatNotice');
-      compat.hidden = item.play_mode !== 'convert';
-      compat.textContent = item.play_mode === 'convert' ? t('convertWhilePlaying') : '';
+      compat.hidden = photo || item.play_mode !== 'convert';
+      compat.textContent = !compat.hidden ? t('convertWhilePlaying') : '';
       $('closeDetail').focus({preventScroll:true});
     } catch (error) {
       toast(error.message, 'error');
@@ -673,6 +676,7 @@
       state.selected = item;
       $('detailBackdrop').hidden = false;
       document.body.style.overflow = 'hidden';
+      $('mediaDetail').classList.remove('is-photo');
       $('detailArt').src = apiPath(item.art_url);
       $('detailArt').dataset.artSrc = apiPath(item.art_url);
       delete $('detailArt').dataset.artRefreshBound;
