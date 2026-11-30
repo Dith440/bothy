@@ -441,6 +441,10 @@ html.kem-on .kh-season td[data-month]:focus-visible{outline:2px solid var(--cab-
 .kh-option,.kh-lookalike,.kh-qa-item,.kh-place,.kh-clip{position:relative}
 .kh-option>.kem-tools,.kh-lookalike>.kem-tools{justify-self:end}
 .kem-clip-choice{max-height:50vh;overflow:auto}
+/* Hints for writing go with edit mode (Done leaves the page as it is until it's drawn again). */
+html:not(.kem-on) .kem-text-hint{display:none!important}
+html.kem-on .kh-season .kem-row-tools-head{width:104px}
+.kem-tool .kem-tool-icon .kh-icon{width:16px!important;height:16px!important;min-width:16px}
 .kem-tool-icon{display:inline-grid;place-items:center;width:16px;height:16px}
 .kh-place>.kem-tools,.kh-feature-row>.kem-tools{grid-column:1/-1}
 .kem-tool-icon .kh-icon{width:15px;height:15px}
