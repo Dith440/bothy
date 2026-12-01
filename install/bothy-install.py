@@ -420,9 +420,11 @@ class Installer:
             print("  no profile" + ("" if first else " (this device keeps its settings)"))
             return
         import bothy_profiles
-        # The common cases first, then the rest by name.
-        common = ("bothy-deck", "pi-hdmi")
-        profiles = sorted(bothy_profiles.available(REPO),
+        # The common cases first, then the rest by name. pi-hdmi only differs from Automatic in never looking for a
+        # battery, so it isn't offered here; sudo bothy profile pi-hdmi and --profile pi-hdmi still apply it.
+        common = ("bothy-deck",)
+        hidden = ("pi-hdmi",)
+        profiles = sorted((item for item in bothy_profiles.available(REPO) if item[0] not in hidden),
                           key=lambda item: (common.index(item[0]) if item[0] in common else len(common), item[0]))
         names = [name for name, _ in profiles]
         # A profile's first comment line reads "Title: details"; both are wrapped to the window, never cut.
