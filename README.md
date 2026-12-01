@@ -1,12 +1,46 @@
-# Bothy
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/bothy-dark.png">
+    <img src="docs/logo/bothy-light.png" alt="Bothy" width="300">
+  </picture>
+</p>
+
+<p align="center">
+  <b>An offline field computer for the Raspberry Pi.</b><br>
+  Wikipedia, maps, first aid, field guides, a mesh messenger and more, all on the device itself.
+</p>
+
+<p align="center">
+  <a href="#installing">Install</a> ·
+  <a href="#a-community-project">Join the community</a> ·
+  <a href="https://contribute.bothy.cloud">Write guides</a> ·
+  <a href="docs/install.md">Documentation</a>
+</p>
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-Bothy turns a small Linux computer into an offline field computer. Wikipedia, maps, first aid, guides, a mesh messenger, media and games all run on the device itself, in one calm, touch-friendly interface that opens full screen when the device starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+Bothy turns a small Linux computer into an offline field computer. Everything runs on the device, in one calm, touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
-![The Bothy home screen](docs/screenshots/home.png)
+<p align="center">
+  <img src="docs/screenshots/home-light.png" alt="The Bothy home screen in the light Stone theme" width="49%">
+  <img src="docs/screenshots/home-dark.png" alt="The Bothy home screen in the dark Peat theme" width="49%">
+  <br><sub>Home in the light and dark themes (Stone and Peat). Night and Snow are the other two.</sub>
+</p>
 
 > **Version 0.1.1 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+
+## A community project
+
+Bothy is built in the open, and its field guides are written by the people who use it. The software is ready; what it needs most now is **writers**. Water, shelter, fire, knots, plants, repairs, radio, first aid: if you know something worth knowing when the network is down, your guide can end up on every Bothy.
+
+**How to start writing:**
+
+1. **Join the Bothy Community on Discord** (invite link coming soon) and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
+2. **Ask for the Content Creator role.** In `#get-access`, open a private ticket and tell us what you'd like to write about. We look at it and give you the role.
+3. **Write.** Sign in at [contribute.bothy.cloud](https://contribute.bothy.cloud) with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
+4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them with **Get guides**.
+
+Not a writer? Trying Bothy on your own hardware, reporting bugs, and pull requests help just as much. Everyone is welcome on the Discord.
 
 ## What's inside
 
@@ -32,17 +66,10 @@ Apps you don't need can be switched off. The interface comes in four themes, wor
 
 | | |
 |---|---|
-| ![Maps](docs/screenshots/maps.png) | ![Library](docs/screenshots/library.png) |
-| ![Field tools](docs/screenshots/tools.png) | ![Mesh](docs/screenshots/mesh.png) |
-
-The kiosk can turn off the display after inactivity on battery power. Set
-`BOTHY_BATTERY_IDLE_SECONDS=600` in `/etc/bothy/bothy.conf` and restart the kiosk
-session to use a ten-minute timeout. Zero disables it. Input wakes the display.
-Maps, Media and Gaming keep it awake. A missing or stale UPS reading also keeps it awake.
+| ![Knowledge: field guides by category, dark theme](docs/screenshots/knowledge.png) | ![Medical: the anaphylaxis protocol, light theme](docs/screenshots/medical.png) |
+| ![Maps: offline map of Switzerland, light theme](docs/screenshots/maps.jpg) | ![Library: download books from the Kiwix catalogue, dark theme](docs/screenshots/library.png) |
 
 ## Installing
-
-On Raspberry Pi OS Desktop and Lite, the installer configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart.
 
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
@@ -53,6 +80,8 @@ sudo ./install.sh
 ```
 
 The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+
+The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
 
 Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
 
@@ -107,6 +136,8 @@ Settings → Backup saves your settings, notes, app data and the Vault to a USB 
 ## Hardware
 
 Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
+
+On battery power, the kiosk can turn the display off after a while without input: set `BOTHY_BATTERY_IDLE_SECONDS=600` in `/etc/bothy/bothy.conf` for ten minutes (0 turns it off) and restart the kiosk session. Any input wakes the display. Maps, Media and Games keep it awake, and so does a missing or stale battery reading.
 
 ## Settings
 
