@@ -46,6 +46,7 @@ initramfs-tools
 labwc
 chromium
 wlr-randr
+swaybg
 wlrctl
 playerctl
 wlopm

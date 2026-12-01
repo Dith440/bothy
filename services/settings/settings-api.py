@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 import urllib.error
+import urllib.parse
 import urllib.request
 import sys
 
@@ -407,6 +408,9 @@ def target_for_url(url: str) -> str:
     return "custom"
 
 
+KIOSK_LOADING = "http://127.0.0.1/boot/?"
+
+
 def active_kiosk() -> dict[str, Any]:
     try:
         uid = pwd.getpwnam(USER_NAME).pw_uid
@@ -447,6 +451,10 @@ def active_kiosk() -> dict[str, Any]:
     pid = -negative_pid
     zoom = next((arg.split("=", 1)[1] for arg in args if arg.startswith("--force-device-scale-factor=")), None)
     url = next((arg for arg in reversed(args) if arg.startswith(("http://", "https://"))), None)
+    # The kiosk opens the loading page first (web/boot/, bothy-kiosk); the start page is its ?to=.
+    if url and url.startswith(KIOSK_LOADING):
+        to = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("to", ["/"])[0]
+        url = "http://127.0.0.1" + (to if to.startswith("/") and not to.startswith("//") else "/")
     return {"running": True, "pid": pid, "zoom": zoom, "url": url, "browser_score": score}
 
 

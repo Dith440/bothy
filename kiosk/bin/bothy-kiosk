@@ -1,6 +1,82 @@
 #!/usr/bin/env bash
 # BOTHY_GAMING_KIOSK_HANDOFF_FIX_V1
 set -u
+# In the kiosk session, until Chromium shows its loading page (web/boot/), the screen shows that page's look
+# (the boot splash's, install/bothy_boot.py): its background, the Bothy mark and the spinner standing still,
+# taken from the page and put at the very pixels where the boot splash (Plymouth two-step) puts them on this
+# screen, as the loading page does too. Without the page, just the background. It stays behind Chromium, so a
+# restart of Chromium shows it too, not a black screen. The picture is kept, so the next start shows it at
+# once; it is made again only when it would come out different. SPLASH is "scale screen" for the loading
+# page: the boot splash's scale on this screen (Plymouth doubles everything on large high-resolution screens)
+# and the screen's size in pixels (Chromium's own idea of it changes with the kiosk's zoom).
+SPLASH_INFO="$(cat "$HOME/.cache/bothy-kiosk/splash-info" 2>/dev/null)"
+if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
+   ! pgrep -u "$(id -u)" -x swaybg >/dev/null 2>&1; then
+  SPLASH="$HOME/.cache/bothy-kiosk/splash.png"
+  splash_pid=""
+  if [ -s "$SPLASH" ]; then
+    swaybg -o '*' -m center -c '#151816' -i "$SPLASH" >/dev/null 2>&1 &
+    splash_pid=$!
+  fi
+  mkdir -p "$(dirname "$SPLASH")"
+  if SPLASH_INFO="$(python3 - /var/www/html/boot/index.html "$SPLASH.new" 2>/dev/null <<'PY'
+import base64, configparser, io, json, re, subprocess, sys
+from PIL import Image
+page, out = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
+def picture(name):
+    data = re.search(r'--bothy-' + name + r':\s*url\("data:image/png;base64,([A-Za-z0-9+/=]+)"\)', page)[1]
+    return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
+outputs = json.loads(subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True, timeout=5).stdout)
+output = next(o for o in outputs if o.get("enabled"))
+mode = next(m for m in output["modes"] if m.get("current"))
+w, h = mode["width"], mode["height"]
+mm = output.get("physical_size") or {}
+wmm, hmm = mm.get("width") or 0, mm.get("height") or 0
+if str(output.get("transform", "")).endswith(("90", "270")):
+    w, h, wmm, hmm = h, w, hmm, wmm
+# Plymouth's scale (ply-utils.c, get_device_scale): DeviceScale= in its settings, else 2 on screens at least
+# 1200 pixels high with more than 192 dpi both ways, else 1.
+scale = 1
+settings = configparser.ConfigParser(interpolation=None, strict=False)
+settings.read(["/usr/share/plymouth/plymouthd.defaults", "/etc/plymouth/plymouthd.conf"])
+forced = settings.get("Daemon", "DeviceScale", fallback="").strip()
+if forced.isdigit() and int(forced) > 0:
+    scale = min(int(forced), 2)
+elif h >= 1200 and (wmm, hmm) not in ((160, 90), (160, 100), (16, 9), (16, 10)) and wmm > 0 and hmm > 0         and w / (wmm / 25.4) > 192 and h / (hmm / 25.4) > 192:
+    scale = 2
+# Plymouth two-step: it works in screen pixels divided by the scale, cuts positions to whole pixels and draws
+# the pictures that many times larger; the mark at width * .5 - its width * .5, height * .46 - its height
+# * .46, the spinner's middle at width * .5, height * .66. The same as web/boot/ (BothyBootSplash).
+lw, lh = w // scale, h // scale
+canvas = Image.new("RGBA", (w, h), (0x15, 0x18, 0x16, 255))
+mark, spinner = picture("mark"), picture("spinner")
+for img, x, y in ((mark, int(lw * .5 - mark.width * .5), int(lh * .46 - mark.height * .46)),
+                  (spinner, int(lw * .5 - spinner.width / 2), int(lh * .66 - spinner.height / 2))):
+    if scale != 1:
+        img = img.resize((img.width * scale, img.height * scale), Image.BILINEAR)
+    canvas.alpha_composite(img, (x * scale, y * scale))
+canvas.convert("RGB").save(out, "PNG")
+print(scale, f"{w}x{h}")
+PY
+)"; then
+    if ! cmp -s "$SPLASH.new" "$SPLASH"; then
+      mv -f "$SPLASH.new" "$SPLASH"
+      swaybg -o '*' -m center -c '#151816' -i "$SPLASH" >/dev/null 2>&1 &
+      # The new one draws over the old one before that one goes, so the screen never goes black.
+      [ -z "$splash_pid" ] || { sleep 0.5; kill "$splash_pid" 2>/dev/null; }
+    fi
+  else
+    SPLASH_INFO=""
+    [ -n "$splash_pid" ] || swaybg -o '*' -m solid_color -c '#151816' >/dev/null 2>&1 &
+  fi
+  echo "$SPLASH_INFO" > "$HOME/.cache/bothy-kiosk/splash-info"
+  rm -f "$SPLASH.new"
+fi
+SPLASH_ARGS=""
+if [[ "$SPLASH_INFO" =~ ^([12])\ ([1-9][0-9]{1,4}x[1-9][0-9]{1,4})$ ]]; then
+  SPLASH_ARGS="&scale=${BASH_REMATCH[1]}&screen=${BASH_REMATCH[2]}"
+fi
+
 . /usr/local/lib/bothy/bothy-conf.sh  # deck settings: BOTHY_CONTENT, BOTHY_USER, BOTHY_HOME
 URL="http://127.0.0.1/"
 PROFILE="$BOTHY_HOME/.config/bothy-kiosk/chromium-profile"
@@ -105,6 +181,11 @@ PY
     SCALE="$(python3 /usr/local/lib/bothy/bothy_hardware.py scale 2>/dev/null)" || SCALE=1
   fi
   case "$SCALE" in ''|*[!0-9.]*) SCALE=1 ;; esac
+  # Chromium opens the loading page (web/boot/), which stays up until the start page has fully loaded.
+  OPEN="${START:-$URL}"
+  if [ -f /var/www/html/boot/index.html ]; then
+    OPEN="${URL}boot/?to=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1][len("http://127.0.0.1"):] or "/", safe="/"))' "$OPEN")$SPLASH_ARGS" || OPEN="${START:-$URL}"
+  fi
   "$BROWSER" \
     --kiosk \
     --start-fullscreen \
@@ -116,6 +197,6 @@ PY
     --ozone-platform=wayland \
     --user-data-dir="$PROFILE" \
     --force-device-scale-factor="$SCALE" \
-    "${START:-$URL}" >> "$LOG" 2>&1
+    "$OPEN" >> "$LOG" 2>&1
   sleep 2
 done

@@ -8,13 +8,60 @@
    been read. MutationObserver callbacks run before the browser gets to draw, so the first
    frame is already the finished top bar. The page scripts later set the same values, so
    nothing changes on screen. Only sets what the page scripts would set; never adds
-   anything of its own. */
+   anything of its own (except the kiosk's loading screen, below). */
 (function () {
   'use strict';
   if (window.__BOTHY_TOPBAR_FIRST_FRAME_V1__ || document.readyState !== 'loading' || !window.MutationObserver) return;
   window.__BOTHY_TOPBAR_FIRST_FRAME_V1__ = true;
 
   var ROOT = document.documentElement;
+
+  // BOTHY_KIOSK_LOADING_V1: opened by the kiosk's loading page (web/boot/), the page keeps that page's look
+  // (the boot splash's background, Bothy mark and spinner) over everything, top bar and scroll bar included,
+  // until it is ready (data-cd-page-boot, topbar-stability-v1.js). So the kiosk never shows a half-built
+  // page and nothing moves: the spinner goes on turning where it was. The loading page leaves a note, with
+  // its pictures, for the one page it opens.
+  (function () {
+    var note = null;
+    try {
+      note = JSON.parse(sessionStorage.getItem('bothy.kiosk.loading') || 'null');
+      sessionStorage.removeItem('bothy.kiosk.loading');
+    } catch (_) {}
+    if (!note || typeof note.at !== 'number' || Date.now() - note.at > 15000) return;
+    if (ROOT.getAttribute('data-cd-page-boot') !== 'loading') return;
+    function picture(value) {
+      return typeof value === 'string' && /^url\("data:image\/png;base64,[A-Za-z0-9+\/=]+"\)$/.test(value) ? value : 'none';
+    }
+    // At the very pixels the loading page used (the boot splash's places on this screen, web/boot/), in page
+    // pixels as it has them: screen pixels divided by the kiosk's zoom.
+    var dpr = window.devicePixelRatio || 1;
+    function place(r) {
+      return r instanceof Array && r.length === 4 && r.every(function (n) { return typeof n === 'number' && isFinite(n) && n >= 0; })
+        ? r.map(function (n) { return n / dpr; }) : null;
+    }
+    var places = note.places || {};
+    var mark = place(places.mark), spin = place(places.spin);
+    var on = 'html[data-cd-page-boot="loading"]';
+    var css = on + '{overflow:hidden!important;scrollbar-width:none!important;background:#151816!important}' +
+      on + '::-webkit-scrollbar{display:none!important}' +
+      on + '::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:auto;background:#151816' +
+      (mark ? ' ' + picture(note.mark) + ' no-repeat ' + mark[0] + 'px ' + mark[1] + 'px/' + mark[2] + 'px ' + mark[3] + 'px' : '') + '}';
+    var spinner = picture(note.spinner);
+    if (spin && spinner !== 'none') {
+      // The spinner goes on turning where it was.
+      var turned = typeof note.spin === 'number' ? ((Date.now() - note.spin) % 1000) / 1000 : 0;
+      css += '@keyframes bothy-kiosk-turn{to{transform:rotate(360deg)}}' +
+        on + '::before{content:"";position:fixed;z-index:2147483647;pointer-events:none;' +
+        'left:' + spin[0] + 'px;top:' + spin[1] + 'px;width:' + spin[2] + 'px;height:' + spin[3] + 'px;' +
+        'background:' + spinner + ' no-repeat center/100% 100%;' +
+        'animation:bothy-kiosk-turn 1s linear infinite;animation-delay:-' + turned.toFixed(3) + 's}';
+    }
+    var style = document.createElement('style');
+    style.setAttribute('data-bothy-kiosk-loading', '');
+    style.textContent = css;
+    (document.head || ROOT).appendChild(style);
+  })();
+
   var TEMP_KEY = 'bothy.topbar.temp';                // last temperature shown, this tab only
   var UPS_KEY = 'bothy.ups.v3.lastStatus.3.3';       // the battery widget's own cache (widget.js)
   var UPS_STALE_SECONDS = 45;                        // same as widget.js

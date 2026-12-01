@@ -18,6 +18,7 @@ kiosk/config/environment	@BOTHY_HOME@/.config/labwc/environment	644	user:user	/h
 kiosk/config/rc.xml	@BOTHY_HOME@/.config/labwc/rc.xml	664	user:user	/home/user/.config/labwc/rc.xml
 kiosk/config/themerc-override	@BOTHY_HOME@/.config/labwc/themerc-override	664	user:user	/home/user/.config/labwc/themerc-override
 kiosk/systemd/autologin.conf	/etc/systemd/system/getty@tty1.service.d/autologin.conf	644	root:root	/etc/systemd/system/getty@tty1.service.d/autologin.conf
+kiosk/systemd/lightdm-boot-splash.conf	/etc/systemd/system/lightdm.service.d/bothy-boot-splash.conf	644	root:root	-
 nginx/bothy-main.conf	/etc/nginx/sites-available/bothy-main.conf	644	root:root	/etc/nginx/sites-available/cyberdeck-main.conf
 nginx/bothy-perf.conf	/etc/nginx/conf.d/bothy-perf.conf	644	root:root	/etc/nginx/conf.d/cyberdeck-perf.conf
 services/api-gateway/bothy-api-gateway.py	/opt/bothy/bothy-api-gateway.py	755	root:root	/opt/cyberdeck/cyberdeck-api-gateway.py
@@ -282,6 +283,7 @@ web/assets/fonts/LICENSE-Roboto.txt	/var/www/html/assets/fonts/LICENSE-Roboto.tx
 web/assets/fonts/Roboto-Bold.ttf	/var/www/html/assets/fonts/Roboto-Bold.ttf	644	root:root	/var/www/html/assets/fonts/Roboto-Bold.ttf
 web/assets/fonts/Roboto-Medium.ttf	/var/www/html/assets/fonts/Roboto-Medium.ttf	644	root:root	/var/www/html/assets/fonts/Roboto-Medium.ttf
 web/assets/fonts/Roboto-Regular.ttf	/var/www/html/assets/fonts/Roboto-Regular.ttf	644	root:root	/var/www/html/assets/fonts/Roboto-Regular.ttf
+web/boot/index.html	/var/www/html/boot/index.html	644	root:root	-
 web/gaming/assets/gaming-menu-polish-v1.css	/var/www/html/gaming/assets/gaming-menu-polish-v1.css	644	root:root	/var/www/html/gaming/assets/gaming-menu-polish-v1.css
 web/gaming/assets/gaming-nav-v1.js	/var/www/html/gaming/assets/gaming-nav-v1.js	644	root:root	/var/www/html/gaming/assets/gaming-nav-v1.js
 web/gaming/assets/gaming-v1.css	/var/www/html/gaming/assets/gaming-v1.css	644	root:root	/var/www/html/gaming/assets/gaming-v1.css

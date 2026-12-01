@@ -32,4 +32,6 @@ for file in rc.xml environment themerc-override; do
 done
 printf '#!/bin/sh\n' > "$config/autostart"
 chmod 700 "$config/autostart"
+# bothy-kiosk shows the boot splash's look behind Chromium only in this session, not on a desktop.
+export BOTHY_KIOSK_SESSION=1
 exec labwc --config-dir "$config" --startup /usr/local/bin/bothy-kiosk
