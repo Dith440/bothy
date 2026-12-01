@@ -139,6 +139,24 @@
     window.dispatchEvent(new CustomEvent('bothyLanguageChanged',{detail:{lang:value}}));
   }
 
+  // A newer release (the status API checks GitHub every few hours): a link to Settings → Updates, left of the temperature.
+  function updateNotice(u){
+    const header=document.getElementById('cf-header');if(!header)return;
+    let link=header.querySelector(':scope > .cf-update');
+    const tag=u&&u.available&&typeof u.tag==='string'?u.tag.replace(/^v/,''):'';
+    if(!/^\d+\.\d+\.\d+$/.test(tag)){link?.remove();return;}
+    if(!link){
+      link=document.createElement('a');link.className='cf-update';link.href='/settings/#updates';
+      link.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-cf-update-label></span>';
+      header.insertBefore(link,header.querySelector(':scope > .cf-status'));
+    }
+    const de=document.documentElement.lang==='de';
+    const title=de?`Bothy ${tag} ist da: Einstellungen → Updates`:`Bothy ${tag} is available: Settings → Updates`;
+    const label=link.querySelector('[data-cf-update-label]'),text=`Update ${tag}`;
+    if(label.textContent!==text)label.textContent=text;
+    if(link.title!==title){link.title=title;link.setAttribute('aria-label',title);}
+  }
+
   async function status(){
     if(document.hidden)return;
     try{
@@ -153,6 +171,7 @@
       write('[data-cf-kiwix]',d.services?.['bothy-kiwix']||'--');
       write('[data-cf-ai]',d.services?.['bothy-ask']||'--');
       write('[data-cf-disk]',d.data_disk?.percent||'--');
+      updateNotice(d.update);
       window.dispatchEvent(new CustomEvent('bothyStatus',{detail:d}));
     }catch(_){}
   }

@@ -41,6 +41,12 @@ TEMP_TTL = float(os.environ.get("BOTHY_STATUS_TEMP_TTL", "5"))
 POWER_TTL = float(os.environ.get("BOTHY_STATUS_POWER_TTL", "30"))
 BACKUP_TTL = float(os.environ.get("BOTHY_STATUS_BACKUP_TTL", "120"))
 RESOURCE_TTL = float(os.environ.get("BOTHY_STATUS_RESOURCE_TTL", "300"))
+# New releases for the top bar: GitHub is asked a few minutes after start, then every 6 hours (an hour after a
+# failed try, such as while offline). BOTHY_UPDATE_CHECK=off in bothy.conf never asks.
+UPDATE_CHECK = bothy_conf.get("BOTHY_UPDATE_CHECK", "on").strip().lower() not in ("off", "no", "0", "false")
+UPDATE_FIRST = float(os.environ.get("BOTHY_STATUS_UPDATE_FIRST", "180"))
+UPDATE_EVERY = float(os.environ.get("BOTHY_STATUS_UPDATE_EVERY", str(6 * 3600)))
+UPDATE_RETRY = float(os.environ.get("BOTHY_STATUS_UPDATE_RETRY", "3600"))
 
 HOSTNAME = socket.gethostname()
 PLATFORM = platform.platform()
@@ -593,6 +599,48 @@ def manifest_summary(force: bool = False) -> dict[str, Any]:
     return CACHE.get("manifest", RESOURCE_TTL, _manifest_summary_uncached, force=force)
 
 
+_UPDATE_LOCK = threading.Lock()
+_UPDATE = {"tag": None, "next": time.monotonic() + UPDATE_FIRST, "running": False}
+
+
+def _check_update() -> None:
+    tag, ok = None, False
+    try:
+        import bothy_update  # the same check as Settings → Updates
+        result = bothy_update.latest_release()
+        ok = result.get("status") in ("available", "current", "unpublished", "incompatible")
+        if result.get("status") == "available":
+            tag = result.get("tag")
+    except Exception:  # noqa: BLE001  offline, GitHub down: try again later
+        pass
+    with _UPDATE_LOCK:
+        if ok:
+            _UPDATE["tag"] = tag
+        _UPDATE["next"] = time.monotonic() + (UPDATE_EVERY if ok else UPDATE_RETRY)
+        _UPDATE["running"] = False
+
+
+def update_notice() -> dict[str, Any]:
+    """Whether a newer release is out, from the last check. The check runs in the background, so the status never
+    waits for GitHub; an update installed since then hides the notice straight away."""
+    if not UPDATE_CHECK:
+        return {"available": False}
+    with _UPDATE_LOCK:
+        if not _UPDATE["running"] and time.monotonic() >= _UPDATE["next"]:
+            _UPDATE["running"] = True
+            threading.Thread(target=_check_update, name="update-check", daemon=True).start()
+        tag = _UPDATE["tag"]
+    if not tag:
+        return {"available": False}
+    try:
+        import bothy_update
+        if bothy_update.version_key(tag) <= bothy_update.version_key(bothy_update.installed_version()):
+            return {"available": False}
+    except Exception:  # noqa: BLE001
+        return {"available": False}
+    return {"available": True, "tag": tag}
+
+
 def critical_file_status() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for label, relative in CRITICAL_FILES:
@@ -727,6 +775,7 @@ def payload(force: bool = False, include_self_test: bool = False) -> dict[str, A
         "kiwix_inventory": kiwix,
         "web_manifest": manifest,
         "health": health,
+        "update": update_notice(),
     }
     if include_self_test:
         result["self_test"] = {

@@ -1287,3 +1287,21 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[dat
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="ok"] { background: var(--cab-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb,var(--cab-accent) 15%,transparent) !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body select { color-scheme: inherit; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body select option { background: var(--cab-surface); color: var(--cab-ink); }
+
+/* Update notice in the top bar, left of the temperature (classic-runtime-v2.js updateNotice()). */
+html#case-root#case-root#case-root body #cf-header > .cf-update:not(#cab-x):not(#cab-y) {
+  order: 12 !important; flex: 0 0 auto !important; display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  height: 44px !important; min-height: 44px !important; padding: 0 12px !important; margin: 0 !important;
+  border: 1px solid var(--cab-accent, var(--rf-accent)) !important; border-radius: var(--cab-r-ctl, 8px) !important;
+  background: color-mix(in srgb, var(--cab-accent, var(--rf-accent)) 14%, var(--cab-surface, transparent)) !important;
+  color: var(--cab-accent-text, var(--rf-accent)) !important; font-size: 13px !important; font-weight: 700 !important;
+  white-space: nowrap !important; text-decoration: none !important; font-variant-numeric: tabular-nums !important; box-shadow: none !important;
+}
+html#case-root#case-root#case-root body #cf-header > .cf-update:not(#cab-x):not(#cab-y):hover {
+  background: color-mix(in srgb, var(--cab-accent, var(--rf-accent)) 24%, var(--cab-surface, transparent)) !important;
+}
+html#case-root#case-root#case-root body #cf-header > .cf-update > svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 899px) {
+  html#case-root#case-root#case-root body #cf-header > .cf-update:not(#cab-x):not(#cab-y) { padding: 0 10px !important; }
+  html#case-root#case-root#case-root body #cf-header > .cf-update > span { display: none; }
+}

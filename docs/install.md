@@ -146,6 +146,11 @@ shows the hardware Bothy found.
 tries the install in a test folder first, and then installs it. If something fails, it switches
 back to the version you had.
 
+While it's online, Bothy also looks for a new release by itself every 6 hours. When there is one,
+**Update** and the version appear in the top bar next to the temperature; tap it to open Settings →
+Updates. Nothing is downloaded until you install it there. To never look, set `BOTHY_UPDATE_CHECK=off`
+in `/etc/bothy/bothy.conf` and restart `bothy-status-api`.
+
 **By hand:** download and unpack the new release as in step 2, and run `sudo ./install.sh` in its
 folder. The old release stays next to the new one:
 
