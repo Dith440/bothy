@@ -17,8 +17,8 @@ only when its overlay file is installed. `BOTHY_BUTTONS` writes its GPIO button 
 
 | Profile         | For |
 | --------------- | --- |
-| `bothy-deck` | The Bothy deck: Pi 5, McuZone RP15 UPS, USB Meshtastic radio, IQS550 trackpad, any screen (scaled to fit) |
-| `pi-hdmi`       | A Pi 4 or 5 on an HDMI screen, keyboard and mouse, no battery |
+| `bothy-deck` | Built like the Bothy deck: a Pi 5 with the McuZone RP15 battery board and the IQS550 trackpad |
+| `pi-hdmi`       | No battery: a Pi on mains power, such as one on an HDMI monitor; Bothy never looks for a battery |
 | `iqs550-trackpad` | Only the IQS550 trackpad on I2C, wired like the deck (reset on GPIO 17); brings its overlay file if the system has none |
 
-A new profile for your own build is welcome: one file, plus a row here.
+Without a profile, Bothy finds the screen, a USB radio and most batteries by itself. A new profile for your own build is welcome: one file, plus a row here.

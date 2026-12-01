@@ -435,23 +435,25 @@ class Installer:
             for line in textwrap.wrap(detail, width):
                 print(f"      {self.style(line, bothy_cli.DIM)}")
 
-        intro = ("Which device is Bothy going on? A profile switches on the hardware Bothy can't find by itself, "
-                 "such as a battery board or a trackpad, from the next start. You can change it later with "
+        intro = ("Bothy finds the screen, a USB radio and most batteries by itself, so most devices need nothing "
+                 "here. Pick a profile only if yours has one of the parts below: they have to be switched on at "
+                 "boot before Bothy can see them. You can change it later with "
                  "sudo_bothy_profile_NAME.")  # one word while wrapping, so the command stays on one line
         for line in textwrap.wrap(intro, width + 4):
             print(f"  {self.style(line.replace('sudo_bothy_profile_NAME', 'sudo bothy profile NAME'), bothy_cli.DIM)}")
         print()
+        choice("0", "Automatic (most devices)",
+               "Nothing extra is switched on. Bothy finds the screen, a USB radio and any battery Linux knows about.")
+        print(f"\n  {self.style('Only for these parts:', bothy_cli.DIM)}")
         for number, (name, about) in enumerate(profiles, 1):
             detail = about.partition(": ")[2] if ": " in about else about
             choice(str(number), titles[name], detail[:1].upper() + detail[1:])
-        print()
-        choice("0", "Another device", "Nothing extra is switched on. Bothy still finds a USB radio and the screen size.")
         tick = self.style("OK", bothy_cli.BLUE) + "  " if self.pretty else ""
         while True:
             answer = input(f"\n  {self.style(f'Choose 0-{len(names)}', bothy_cli.DIM)} "
                            f"{self.style('[0]', bothy_cli.DIM)} {self.style('>', bothy_cli.BLUE)} ").strip().lower() or "0"
             if answer in ("0", "none"):
-                print(f"  {tick}Another device: no profile")
+                print(f"  {tick}Automatic: no profile")
                 return
             if answer.isdigit() and 1 <= int(answer) <= len(names):
                 answer = names[int(answer) - 1]
