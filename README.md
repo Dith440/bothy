@@ -87,8 +87,6 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 
 ## Bring your own content
 
-The Medical protocols and the medication library come with Bothy and are added on the first install. The protocols are edited summaries of the SAA and BPR 2025 (the German emergency-service standard procedures and treatment pathways of the 6-Länder-AG ÄLRD). Neither has been reviewed by a medical professional: check them against your own training and local protocols. Everything else you add yourself:
-
 | App | What you add |
 |---|---|
 | Library | ZIM files from the Kiwix catalogue (Wikipedia, Wiktionary, Stack Exchange, iFixit, WikiHow…), and PDFs |
