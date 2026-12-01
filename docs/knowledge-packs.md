@@ -29,10 +29,10 @@ Folder names are the ids: lowercase letters, digits and hyphens. `_images` start
 
 ### Shelves, sections and pages of your own
 
-A pack can add to the built-in shelves, or bring shelves of its own. All of it lives in `category.json`:
+A pack can add to the built-in shelves, or bring its own shelves. All of it lives in `category.json`:
 
-- **A shelf of its own:** a category with `"title"`, `"icon"`, `"group"` (one of the built-in groups) and `"custom": true`.
-- **A section of its own:** an entry in `"sections"` with a `"title"` (and `"custom": true`), on any shelf.
+- **A custom shelf:** a category with `"title"`, `"icon"`, `"group"` (one of the built-in groups) and `"custom": true`.
+- **A custom section:** an entry in `"sections"` with a `"title"` (and `"custom": true`), on any shelf.
 - **Pages:** `"pages"` lists free pages, each shown as an extra tab on the shelf: `{"id", "title", "blocks": [...]}`, where a block is `{"type": "heading" | "text", "text": {"en", "de"}}` or `{"type": "image", "src": "/_images/<shelf>/<file>", "alt": {...}}`. The pictures are in the shelf's `_images/`, each with its `.json`.
 
 When two packs share a shelf, Knowledge shows the guides, sections, pages and list entries of both; for each text, the first pack that fills it in wins (your own packs come first).
@@ -86,11 +86,11 @@ keywords: boil | germs
 1. Boiling times at altitude.
 ```
 
-A step's text, a section's text and the warning may have several lines: the further lines are indented by three spaces under their item (`> ` lines for the warning). Every other text is one line.
+A step's text, a section's text and the warning may have several lines: each following line is indented by three spaces under its item (`> ` lines for the warning). Every other text is one line.
 
-A guide has only the fields it uses: leave a section out and the page doesn't show it. **Notes** holds sections of a guide's own, each with a heading and a text. Their look is in `guide.json` under `"notes"`: `icon` (one of the Knowledge icons), `color` (teal, green, blue, violet, amber, red, grey) and `style` (`text`, `list`: one bullet per line, `numbered`: one numbered item per line).
+A guide has only the fields it uses: leave a section out and the page doesn't show it. **Notes** holds the guide's custom sections, each with a heading and a text. Their look is in `guide.json` under `"notes"`: `icon` (one of the Knowledge icons), `color` (teal, green, blue, violet, amber, red, grey) and `style` (`text`, `list`: one bullet per line, `numbered`: one numbered item per line).
 
-The page is a grid of modules after the title card: pictures, "you need", warning, steps, sections of the guide's own (one module each), checks, common mistakes and sources. `guide.json` may hold their order and width as `"layout": [{"module": "warning", "wide": false}, {"module": "note", "wide": true}, ...]` (modules: `figures`, `technical`, `tools`, `warning`, `steps`, `note`, `checks`, `mistakes`, `sources`; the n-th `note` is the n-th own section). Pictures, you need, steps, checks and common mistakes may be listed more than once: the guide still keeps one list of each, and each such module shows the next `count` items of it (the last one shows the rest), under its own `"title": {"en", "de"}` if it has one. Without a layout the page uses the classic order; a module the guide has but the layout doesn't list goes at the end.
+The page is a grid of modules after the title card: pictures, "you need", warning, steps, custom sections (one module each), checks, common mistakes and sources. `guide.json` may hold their order and width as `"layout": [{"module": "warning", "wide": false}, {"module": "note", "wide": true}, ...]` (modules: `figures`, `technical`, `tools`, `warning`, `steps`, `note`, `checks`, `mistakes`, `sources`; the n-th `note` is the n-th custom section). Pictures, you need, steps, checks and common mistakes may be listed more than once: the guide still keeps one list of each, and each such module shows the next `count` items of it (the last one shows the rest), under its own `"title": {"en", "de"}` if it has one. Without a layout the page uses the classic order; a module the guide has but the layout doesn't list goes at the end.
 
 ### Entries: kinds and the modules beyond how-tos
 
@@ -144,7 +144,7 @@ Five sections hold the modules beyond how-tos. Their Markdown:
 - A link's target is in `guide.json`, `"links": [{"items": [{"to": "guide:mushrooms/false-chanterelle"}, ...]}]`:
   another entry (`guide:<shelf>/<entry>`), a page of the Bothy (`/tools/#qr`) or a website (`https://…`). The
   Markdown holds the link's text; an empty one shows the entry's title.
-- In a Text module (an own section in the Text form) and in callouts, `### ` starts a sub-heading, `- ` a bullet,
+- In a Text module (a custom section in the Text form) and in callouts, `### ` starts a sub-heading, `- ` a bullet,
   and `**bold**`, `*italic*` and `[text](link)` work inside a line.
 
 Eight more sections are for profiles and comparisons. Their Markdown:
@@ -195,7 +195,7 @@ Eight more sections are for profiles and comparisons. Their Markdown:
    - **Beech wood** North slope
 ```
 
-- **Questions** (Q&A): a question in bold, then its answer, whose further lines are indented five spaces. **Quotes**:
+- **Questions** (Q&A): a question in bold, then its answer, with each following line indented five spaces. **Quotes**:
   the source (with its page) in bold, then the passage, like a callout.
 - **Features** are written like key facts. **Look-alikes** are a name in bold and how to tell them apart, which may go
   on over indented lines. A feature or a look-alike may show one of the entry's own pictures (with that picture's
@@ -269,22 +269,22 @@ summary: Start chest compressions and get a defibrillator.
 
 German section names: *Warnzeichen*, *Schritte*, *Vermeiden*. A protocol counts as medically reviewed only when a named, qualified reviewer signed it off; otherwise the app shows it as not reviewed.
 
-A protocol may also have sections of its own, under `## Notes` (*Notizen*), written like a guide's: `1. **Heading** text`, further lines indented by three spaces. Their look is in `protocol.json` under `"notes"`, as for a guide's: `icon`, `color` and `style` (`text`, `list`: one bullet per line, `numbered`, `table`: one row per line, cells split by `|`, the first line the header row). `"layout"` in `protocol.json` holds the order and width of the protocol's modules: `[{"module": "red" | "steps" | "avoid" | "note", "wide": false}, ...]`, the n-th `note` being the n-th own section. Without a layout the page shows red flags, steps and things to avoid, then the own sections.
+A protocol may also have custom sections, under `## Notes` (*Notizen*), written like a guide's: `1. **Heading** text`, following lines indented by three spaces. Their look is in `protocol.json` under `"notes"`, as for a guide's: `icon`, `color` and `style` (`text`, `list`: one bullet per line, `numbered`, `table`: one row per line, cells split by `|`, the first line the header row). `"layout"` in `protocol.json` holds the order and width of the protocol's modules: `[{"module": "red" | "steps" | "avoid" | "note", "wide": false}, ...]`, the n-th `note` being the n-th custom section. Without a layout the page shows red flags, steps and things to avoid, then the custom sections.
 
 A protocol's `category` is one of `survey` (primary survey, xABCDE), `resus`, `airway`, `medical`, `trauma`, `obstetric`, `skills`, `medication` and `basics`; the Medical page has a filter for each. A document in `docs.json` with a `"file"` that the pack carries in `_files/` opens from the pack, at the cited page.
 
 ## Writing protocols on the Medical page
 
-The Medical page has an edit mode of its own that works like the Knowledge one. **Edit** (beside the search field) turns it on; as for Knowledge, other devices need the Settings PIN.
+The Medical page has its own edit mode, which works like the Knowledge one. **Edit** (beside the search field) turns it on; as for Knowledge, other devices need the Settings PIN.
 
 - **New protocol** (in the bar, or **Write a new protocol** before the protocol cards): give it a title and a category. It goes into **My protocols**, made the first time, or another Medical pack of yours, and opens right away.
 - A protocol opens in the Protocols tab, in place of the protocol cards (its address is `/medical/#/protocol/<id>`); the tabs and filters stay. **Back** and the browser's back button return to where it was opened from.
-- In an open protocol, tap any text and type: title, summary, each red flag, step and thing to avoid, and the headings and texts of its own sections. Lists have **Add an item**, ↑ ↓ and ✕. Bothy saves a moment after you stop typing.
-- The protocol is built from **modules**, each with its own icon and colour: red flags, immediate priorities, cautions, and sections of its own. **Add a module** (in the bar, and at the end of the protocol) opens the module palette: drag a module to where it should go, or tap it to add it at the end. A kind the protocol already has comes in again as an own section that looks like it ("+ another"). For medication and procedure cards the palette also has ready-made modules: indications, contraindications, a dosage table, side effects and target values. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list, a numbered list (one line per item) or a table (one row per line, cells split by `|`, the first line the header). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it.
+- In an open protocol, tap any text and type: title, summary, each red flag, step and thing to avoid, and the headings and texts of its custom sections. Lists have **Add an item**, ↑ ↓ and ✕. Bothy saves a moment after you stop typing.
+- The protocol is built from **modules**, each with its own icon and colour: red flags, immediate priorities, cautions, and custom sections. **Add a module** (in the bar, and at the end of the protocol) opens the module palette: drag a module to where it should go, or tap it to add it at the end. A kind the protocol already has comes in again as a custom section that looks like it ("+ another"). For medication and procedure cards the palette also has ready-made modules: indications, contraindications, a dosage table, side effects and target values. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list, a numbered list (one line per item) or a table (one row per line, cells split by `|`, the first line the header). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change a custom module's look, ↔ / ½ for full or half width, ✕ to remove it.
 - The bar also has **Undo**, **History** (every earlier version, with **Restore**), **Details** (category, short label, severity, for trained people only, review), **Delete protocol**, and **Mark as ready** / **Back to draft**. **Deleted protocols** (with no protocol open) brings deleted ones back.
 - A protocol from a pack that can't be changed here (the community collection) has **Copy to My protocols**.
 
-Changes are drawn in place; the page doesn't reload.
+Changes show up straight away, without reloading the page.
 
 ## Writing entries on the Knowledge pages
 
@@ -294,12 +294,12 @@ A new install has every shelf (Water, Shelter, ...) with its sections, and no en
 2. Tap **Write a new entry** at the top of the overview, or **New** in the bar at the bottom: choose what kind of entry it is, a shelf and a section (or make a new section right there), give it a title, and the new entry opens, laid out as readers will see it. On a shelf, every section card also has **+ Entry**, and a section page has **+ Add an entry here**.
    The kind decides what the entry starts with, nothing more: a **how-to** pictures, "you need", a warning and steps; an **explainer** a text, key facts, pictures and sources; a **profile** quick facts (season, where), key facts, pictures and a caution; a **reference card** a table and key facts. The kind shows on the entry and its card, and a section with several kinds can be filtered by kind.
 3. Tap any text and type: title, summary, the warning, each step, each list item. There's no dialog; Bothy saves a moment after you stop typing (the bar shows **Saved**). Enter finishes a text, Shift+Enter starts a new line in a step, a section or the warning, Esc takes back what you typed. Lists and steps have **+ Add**, ↑ ↓ to move and ✕ to remove.
-4. The page is built from **modules** you arrange yourself, each with its own icon and colour. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module to where it should go on the page, or tap it to add it at the end. Pictures, "you need", steps, checks and common mistakes can be on the page as often as you like ("+ another" in the palette), each with its own items and, if you type one, its own heading; a second warning comes in as a module of your own that looks the same. Sources gather in one module. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list or a numbered list (one line per item). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change an own module's look, ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level) and **quick facts** (a label and a value of your own, like "Season" or "Range"); their ✕ removes them. Readers see only the modules that have something in them.
+4. The page is built from **modules** you arrange yourself, each with its own icon and colour. A new guide starts with pictures, "you need", a warning and steps. **Add a module** (in the bar, and at the bottom of the page) opens the module palette: drag a module to where it should go on the page, or tap it to add it at the end. Pictures, "you need", steps, checks and common mistakes can be on the page as often as you like ("+ another" in the palette), each with its own items and, if you type one, its own heading; a second warning comes in as a custom module that looks the same. Sources gather in one module. **Own module** lets you pick a heading, an icon, a colour and a form: text, a bullet list or a numbered list (one line per item). Each module has a small bar: ⠿ to drag it somewhere else (arrow keys work too), ◐ to change a custom module's look, ↔ / ½ for full or half width, ✕ to remove it. The palette also adds the title card's small fields (outcome, time, level) and **quick facts** (a label and a value of your own, like "Season" or "Range"); their ✕ removes them. Readers see only the modules that have something in them.
    Beyond how-tos, the palette has **Text** (paragraphs with sub-headings, bullets, bold, italic and links), **Key facts** (label and value rows, like a fact sheet), **Table** (+ Add a row, + Add a column, ✕ on a column heading removes the column), **Callout** (good to know, tip, caution or danger; ◐ in its bar changes the kind) and **See also** (**+ Add a link** to another entry, a page of this Bothy such as `/tools/#qr`, or a website). Each can be on the page as often as you like.
    For profiles and comparisons there are also **Q&A** (+ Add a question), **Quote** (the passage and its source), **Features** and **Look-alikes** (the picture tool on a row picks one of the entry's pictures, so add pictures with the Pictures module first), **Season calendar** (tap a month to mark it), **Comparison** (two to four options side by side, each with what it is, good for, downsides and when to choose it), **Video or audio** (+ Add a clip picks a video or audio file from the shelf's Media tab, which now also takes MP3, M4A, Opus, WAV and FLAC) and **Place** (+ Add a place asks a name, the coordinates as latitude, longitude, and a note; readers get **Open in Maps**).
 5. **Sources:** **+ Add a source** cites a book or document (with the pages and what it says about this guide) or a website. A book can come with its PDF: Bothy asks who made it, where it comes from and its licence, keeps it with the pack, and readers open it at the right page. A source the pack already has can be picked again.
 6. **+ Add a picture**: tap it or drop a picture onto it. Bothy asks what it shows, who made it, where it comes from and its licence (remembered for the next one), and shrinks photos to 1600 px. Each picture can be replaced, labelled, moved or removed.
-7. Every change is saved straight away, and the page shows it as readers will. **Undo** takes back the last change; the bar also has **Delete guide**. Changes are shown in place; the page doesn't reload.
+7. Every change is saved straight away, and the page shows it as readers will. **Undo** takes back the last change; the bar also has **Delete guide**.
 8. **Draft or ready:** a new guide is a **draft**, and the Knowledge pages mark it so. When it's finished, tap **Mark as ready** in the bar (**Back to draft** undoes it). **Share** says when a guide you share is still a draft.
 9. **Done** leaves edit mode.
 
@@ -331,13 +331,13 @@ The editor service (`bothy-knowledge-editor`) listens only on the device itself.
 In edit mode, **Share** makes a shareable file of one entry, its shelf, or everything in My entries, and leaves out pictures that aren't free to share. It then shows two QR codes:
 
 1. **Get the file** onto a phone or laptop on the same network (it's also in the Files app).
-2. **Open the "Share guides" form** of the community collection on GitHub and attach the file. A free GitHub account is all it takes; no programs, no git.
+2. **Open the "Share guides" form** of the community collection on GitHub and attach the file. You only need a free GitHub account, not git.
 
-A robot on GitHub checks the file within minutes and replies on the form: what to fix, or that it has prepared the addition. A maintainer reads the guides before they go live, and from then on every Bothy can install them with **Get guides**.
+A robot on GitHub checks the file within minutes and replies on the form: what to fix, or that it has prepared the addition. A maintainer reads the guides before they go live, and from then on every Bothy can install them from **Community** in Knowledge.
 
 ### Sending straight to the community site
 
-With a community account (you get the site's link once you're approved on the Discord; sign-in with Discord), a Bothy can send guides without a file or GitHub:
+With a community account (you get the site's link once you're approved on the Discord, and sign in with Discord), a Bothy can send guides without a file or GitHub:
 
 1. **Link once:** Knowledge → **Community** → **Link account** shows a code and a QR code. On a phone or laptop, open the address it shows, sign in, and enter the code. Bothy carries on by itself within a few seconds. The link is listed on the site under **My account → Linked Bothys**, where it can be removed; **Unlink** on the Bothy removes it too.
 2. **Send:** in edit mode, **Share** now offers **Send**: choose the licence for the texts and confirm that you wrote the guides or may share them. The guides go to your account on the site, as drafts sent for review; pictures without an open licence are left out, and so are drawings (SVG), because the site takes photos only (JPEG, PNG, WebP). A guide that isn't complete yet (a title and summary in the same language, for example) stays a draft on the site, and Bothy says why, so you can finish it there.
@@ -353,7 +353,7 @@ The site only accepts a linked Bothy while the account is active: a locked accou
 - **Installed** packs, with **Export** (backup or shareable; the file goes into the Inbox) and **Remove** (kept aside on the device, not deleted).
 - The **Community collection**: **Check for updates** lists its packs with Install and Update.
 
-Exporting the same pack again doesn't pile up files: an older file of the same name made by Bothy goes to the Inbox trash, and an identical one is simply reused. The Packs dialog in Knowledge's edit mode does the same for one pack at a time.
+Exporting the same pack again doesn't pile up files: an older file of the same name made by Bothy goes to the Inbox trash, and an identical one is reused. The Packs dialog in Knowledge's edit mode does the same for one pack at a time.
 
 ## Pack files
 
@@ -372,7 +372,7 @@ The file goes to the **Files** app, where any phone or laptop on the network can
 - the pack: its format, and that it compiles;
 - every picture is a real picture, and SVGs carry no scripts.
 
-A new pack is simply added. If a pack with the same id is installed, you choose: replace it (the old one is kept aside in `knowledge/.replaced`, the last three per pack) or import it as a copy under a new id. **Remove** takes a pack off the device the same way, kept aside rather than deleted.
+A new pack is added. If a pack with the same id is installed, you choose: replace it (the old one is kept aside in `knowledge/.replaced`, the last three per pack) or import it as a copy under a new id. **Remove** takes a pack off the device the same way, kept aside rather than deleted.
 
 When two packs have the same guide on the same shelf, the Knowledge pages show one and the build reports the others: your own packs come before packs from the community collection, and otherwise packs are read in name order.
 

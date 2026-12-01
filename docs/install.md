@@ -16,8 +16,9 @@ Bothy works offline.
 ## 1. Put Raspberry Pi OS on the card
 
 1. Open [Raspberry Pi Imager](https://www.raspberrypi.com/software/) on your PC.
-2. Choose your Pi model, then **Raspberry Pi OS (64-bit)**, the version *with desktop*. Bothy
-   needs the 64-bit Debian 13 ("trixie") release; the Lite version has no desktop for the kiosk.
+2. Choose your Pi model, then **Raspberry Pi OS (64-bit)**. Bothy needs the 64-bit Debian 13
+   ("trixie") release. The version with desktop is the quickest to set up; on Lite, the installer
+   adds the desktop parts the kiosk needs.
 3. In the settings (the gear, or "Edit settings"), set a user name and password, your Wi-Fi and
    your country, and turn on SSH if you want to install from another computer.
 4. Write the card, put it into the Pi and start it. The first boot takes a few minutes.

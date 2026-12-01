@@ -19,7 +19,7 @@
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-Bothy turns a small Linux computer into an offline field computer. Everything runs on the device, in one calm, touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+Bothy turns a small Linux computer into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="The Bothy home screen in the light Stone theme" width="49%">
@@ -31,16 +31,16 @@ Bothy turns a small Linux computer into an offline field computer. Everything ru
 
 ## A community project
 
-Bothy is built in the open, and its field guides are written by the people who use it. The software is ready; what it needs most now is **writers**. Water, shelter, fire, knots, plants, repairs, radio, first aid: if you know something worth knowing when the network is down, your guide can end up on every Bothy.
+Bothy is built in the open, and its field guides are written by the people who use it. What Bothy needs most now is **writers**. Water, shelter, fire, knots, plants, repairs, radio, first aid: if you know something worth knowing when the network is down, your guide can end up on every Bothy.
 
 **How to start writing:**
 
 1. **[Join the Bothy Community on Discord](https://discord.gg/wCFtBQZxW2)** and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
 2. **Ask for the Content Creator role.** In `#get-access`, open a private ticket and tell us what you'd like to write about. We look at it and give you the role.
 3. **Write.** Once you're approved, you get the link to the community site. Sign in there with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
-4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them with **Get guides**.
+4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them from the **Community** button in Knowledge.
 
-Not a writer? Trying Bothy on your own hardware, reporting bugs, and pull requests help just as much. Everyone is welcome on the [Discord](https://discord.gg/wCFtBQZxW2).
+You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests.
 
 ## What's inside
 
@@ -91,7 +91,7 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 |---|---|
 | Library | ZIM files from the Kiwix catalogue (Wikipedia, Wiktionary, Stack Exchange, iFixit, WikiHow…), and PDFs |
 | Maps | `.pmtiles` map files |
-| Knowledge, Medical | Guides and more protocols: write your own on the page, or install packs from the [community collection](https://github.com/Dith440/bothy-knowledge) with **Get guides**. Stored as plain files; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
+| Knowledge, Medical | Guides and more protocols: write your own on the page, or install packs from the [community collection](https://github.com/Dith440/bothy-knowledge) with **Community** in Knowledge. Stored as plain files; see [docs/knowledge-packs.md](docs/knowledge-packs.md) |
 | Media | Movies, series, music, photos |
 | Games | Your own ROMs and BIOS files |
 | Ask AI, Translate | Models, downloaded when you turn the app on |

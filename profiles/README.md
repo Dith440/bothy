@@ -4,9 +4,9 @@ A profile is a saved set of choices for a kind of device: the battery, the mesh 
 scale, which apps start switched off, and the lines the Raspberry Pi's boot configuration needs.
 
 ```bash
-bothy profile                        # list the profiles
-sudo bothy profile bothy-deck     # apply one (backs up the files it changes)
-sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
+bothy profile                          # list the profiles
+sudo bothy profile bothy-deck          # apply one (backs up the files it changes)
+sudo ./install.sh --profile pi-hdmi    # or choose one while installing (in the release folder)
 ```
 
 `NAME.conf` holds `KEY=value` lines for `/etc/bothy/bothy.conf` (`BOTHY_POWER`, `BOTHY_MESH`,

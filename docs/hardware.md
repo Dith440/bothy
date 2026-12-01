@@ -56,7 +56,7 @@ the other services read. A new battery type only needs a new driver in
 | Value              | Radio |
 | ------------------ | ----- |
 | `auto`             | A Meshtastic radio on USB, found by itself (or `MESH_PORT` in `/etc/default/bothy-meshtastic-demo`). |
-| `serial`           | The same, said explicitly. |
+| `serial`           | The same as `auto`. |
 | `serial:/dev/...`  | That serial port. `/dev/serial/by-id/...` names stay the same when you replug. |
 | `tcp:host`         | A radio on the network, such as one with Wi-Fi or Ethernet: `tcp:192.168.1.50` or `tcp:meshtastic.local`. Port 4403 unless you add one: `tcp:192.168.1.50:4403`. |
 | `ble`              | The only Meshtastic radio in Bluetooth range. |
@@ -161,9 +161,9 @@ A profile sets all of the above for one kind of device at once, plus the lines t
 boot configuration needs (such as I²C for a UPS board). `profiles/README.md` lists them.
 
 ```bash
-bothy profile                       # the profiles in this release
-sudo bothy profile bothy-deck    # apply one; restart the device afterwards
-sudo ./bothy/install.sh --profile pi-hdmi   # or choose one while installing
+bothy profile                          # the profiles in this release
+sudo bothy profile bothy-deck          # apply one; restart the device afterwards
+sudo ./install.sh --profile pi-hdmi    # or choose one while installing (in the release folder)
 ```
 
 The files a profile changes (`/etc/bothy/bothy.conf`, `/boot/firmware/config.txt`) are backed up

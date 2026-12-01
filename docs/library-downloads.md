@@ -1,53 +1,40 @@
 # Library downloads
 
-Open **Library → Download books**. Search the official Kiwix catalogue, choose a
-content language, optionally filter by category next to the language selector,
-and choose a book, then confirm its download. Categories come from Kiwix and are
-combined with the search and language filters across all result pages. Sizes are shown before
-downloading; catalogue sizes are approximate and the exact size is checked against
-Kiwix's Metalink metadata before transfer. Internet access is needed to browse the
-catalogue and download. Reading a downloaded book works offline.
+**Library → Download books** searches the official Kiwix catalogue. Choose a language, and a category if you
+like, then pick a book and confirm. The size shows before the download starts: the catalogue's figure is rough,
+so Bothy gets the exact size from Kiwix before anything is transferred. Browsing and downloading need the
+internet; reading a book you have doesn't.
 
-To remove a downloaded book, use **Delete** below its Library card. A confirmation
-shows the book, exact relative filename and size. **Cancel** keeps the file;
-**Delete book** permanently removes only that ZIM and refreshes the Library and
-reader. This also works without internet. The same administrator access as
-downloads is required. If the catalogue refresh fails, use **Refresh Library**;
-this retry never deletes another file. Deleting the last book returns to the empty
-Library view. Other ZIMs, media, maps and partial downloads are kept.
+Downloads run on the Bothy itself, one at a time, and carry on when you close the page. You can pause and resume
+them, and an unfinished download can be resumed after a restart. **Discard** removes only the unfinished download,
+never a finished book. From another device, downloading needs the Settings PIN, like other protected settings.
 
-Downloads run on Bothy, one at a time, and continue when the page is closed.
-Pause and resume are available. After a device restart an unfinished download can
-be resumed from this dialog. Discard removes only the unfinished download, never
-a completed book. Downloads require the same administrator session as other
-protected content controls; remote clients can unlock it in Settings.
+When a download is finished, Bothy checks it against Kiwix's SHA-256 checksum and the ZIM's signature, then adds it
+to the Library without overwriting a file that's already there. A download only starts with at least 200 MiB free,
+and the space is checked again while it runs. If adding a finished book to the Library fails, **Add to Library**
+tries again without downloading it again.
 
-Completed files are verified against Kiwix's SHA-256 checksum and ZIM signature,
-then published without overwriting an existing file. Bothy refreshes the local
-catalogue and Kiwix server automatically. The download manager retains at least
-200 MiB of free space before starting a transfer, with a further low-space check
-during the download. Existing ZIMs, media, maps and other content are preserved.
+## Deleting a book
 
-Implementation:
+**Delete** under a book's Library card asks first, and shows the book, its file name and its size. **Delete book**
+removes only that ZIM file and updates the Library; **Cancel** keeps it. This works offline too, and needs the same
+access as downloading. If updating the Library fails afterwards, **Refresh Library** tries again; it never deletes
+another file. Other ZIM files, media, maps and unfinished downloads stay where they are.
 
-- Official catalogue: `https://opds.library.kiwix.org/catalog/v2/entries`.
-- Download metadata: official `download.kiwix.org` / `lb.download.kiwix.org` ZIM
-  Metalinks over HTTPS. Transfers use Kiwix's selected download mirror.
-- Service: `bothy-library.service`, loopback port 8108, the `bothy` service user, 160 MB limit. ZIM files go into the shared `kiwix/` folder (group `bothy`).
-- Public read-only endpoints: `/api/library/catalogue`, `/api/library/downloads`.
-- Protected gateway routes: `/library/download`, `/library/pause`,
-  `/library/resume`, `/library/discard`, `/library/remove` via `BothyProtectedAPI`.
-  Removal requires an explicit confirmation and an inventory identifier tied to
-  the file's path, inode, size and timestamps. Changed files must be confirmed
-  again. Symlinks and non-ZIM files cannot be removed through this API.
-- Content: configured Bothy content root, `kiwix/`. Incomplete files are stored in
-  its private `.bothy-download/` directory and are never indexed.
-- Job state: `/var/lib/bothy-library/job.json`.
-- Removal/index-refresh state: `/var/lib/bothy-library/removal.json`.
-- A fixed root operation (`bothy-library-index.path` / `.service`) runs the
-  existing Kiwix refresh command after publication. Its result is written to
-  root-owned `/var/lib/bothy-library-index/result.json`; no download runs as root.
-- If indexing fails, use **Add to Library** to retry without downloading again.
+## How it works
 
-All runtime files, service units and gateway secrets are included in the normal
-Bothy installer manifests. This feature adds no Python or browser dependencies.
+- Catalogue: `https://opds.library.kiwix.org/catalog/v2/entries`.
+- Downloads: each ZIM's Metalink from `download.kiwix.org` / `lb.download.kiwix.org` over HTTPS; the file comes
+  from the mirror Kiwix picks.
+- Service: `bothy-library.service` on local port 8108, as the `bothy` user, with at most 160 MB of memory. ZIM files
+  go into the shared `kiwix/` folder of the content folder (group `bothy`).
+- Open to anyone: `/api/library/catalogue` and `/api/library/downloads` (read only).
+- Behind the Settings gateway (`BothyProtectedAPI`): `/library/download`, `/library/pause`, `/library/resume`,
+  `/library/discard` and `/library/remove`. Deleting needs a confirmation and an id tied to the file's path, inode,
+  size and times, so a file that has changed since must be confirmed again. Links and files that aren't ZIMs can't
+  be deleted this way.
+- Unfinished downloads wait in `kiwix/.bothy-download/`, which the Library never reads.
+- State: `/var/lib/bothy-library/job.json` for downloads, `/var/lib/bothy-library/removal.json` for deleting and
+  refreshing.
+- Updating the Library runs as root through a fixed unit (`bothy-library-index.path` / `.service`) that calls the
+  usual Kiwix refresh, and writes its result to `/var/lib/bothy-library-index/result.json`. No download runs as root.
