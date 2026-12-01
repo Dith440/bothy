@@ -2125,7 +2125,7 @@ def community_status(_):
 
 
 def community(_):
-    """The community collection's packs, asked now (Check now, and the editor's Get guides)."""
+    """The community collection's packs, asked now (Check now in the Community library)."""
     with CHECKING:
         state = fetch_community()
     return community_view(state)
