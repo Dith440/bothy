@@ -2254,7 +2254,7 @@ def install_downloader(body):
 
 # HTTP --------------------------------------------------------------------------------------------------------
 
-# BOTHY_COMMUNITY_SITE_V1: sending guides to the community site (contribute.bothy.cloud) from this Bothy.
+# BOTHY_COMMUNITY_SITE_V1: sending guides to the community site (its address: BOTHY_COMMUNITY_SITE) from this Bothy.
 # Linking works like signing in on a TV: Bothy asks the site for a code and shows it; the person signs in on the
 # site with a phone or laptop and enters the code; Bothy then gets its own key for that account (kept here, readable
 # by this service only). Send puts a pack file made like Share makes it into the outbox; the outbox delivers it

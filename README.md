@@ -14,7 +14,6 @@
   <a href="#installing">Install</a> ·
   <a href="https://discord.gg/wCFtBQZxW2">Discord</a> ·
   <a href="#a-community-project">Join the community</a> ·
-  <a href="https://contribute.bothy.cloud">Write guides</a> ·
   <a href="docs/install.md">Documentation</a>
 </p>
 
@@ -38,7 +37,7 @@ Bothy is built in the open, and its field guides are written by the people who u
 
 1. **[Join the Bothy Community on Discord](https://discord.gg/wCFtBQZxW2)** and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
 2. **Ask for the Content Creator role.** In `#get-access`, open a private ticket and tell us what you'd like to write about. We look at it and give you the role.
-3. **Write.** Sign in at [contribute.bothy.cloud](https://contribute.bothy.cloud) with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
+3. **Write.** Once you're approved, you get the link to the community site. Sign in there with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them with **Get guides**.
 
 Not a writer? Trying Bothy on your own hardware, reporting bugs, and pull requests help just as much. Everyone is welcome on the [Discord](https://discord.gg/wCFtBQZxW2).
@@ -151,7 +150,7 @@ Everything specific to one device lives in `/etc/bothy/bothy.conf`, as plain `KE
 | `BOTHY_APPS_OFF` | empty | Apps that are switched off |
 | `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |
 | `BOTHY_KNOWLEDGE_CATALOGUE_KEY` | empty | The public key another collection signs its catalogue with; the community collection's own key is built in |
-| `BOTHY_COMMUNITY_SITE` | `https://contribute.bothy.cloud` | The community site that guides are sent to (Knowledge → Community → link your account) |
+| `BOTHY_COMMUNITY_SITE` | the Bothy community site | The community site that guides are sent to (Knowledge → Community → link your account) |
 
 Python code reads them through `bothy_conf` and shell scripts through `bothy-conf.sh`, in this order: environment, then the file, then the defaults. Unit files, default configs and the nginx site hold `@BOTHY_…@` placeholders that `install/render.py` fills in at install time.
 

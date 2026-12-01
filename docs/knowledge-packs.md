@@ -337,9 +337,9 @@ A robot on GitHub checks the file within minutes and replies on the form: what t
 
 ### Sending straight to the community site
 
-With a community account (contribute.bothy.cloud, sign-in with Discord), a Bothy can send guides without a file or GitHub:
+With a community account (you get the site's link once you're approved on the Discord; sign-in with Discord), a Bothy can send guides without a file or GitHub:
 
-1. **Link once:** Knowledge → **Community** → **Link account** shows a code and a QR code. On a phone or laptop, open the address it shows (`contribute.bothy.cloud/link`), sign in, and enter the code. Bothy carries on by itself within a few seconds. The link is listed on the site under **My account → Linked Bothys**, where it can be removed; **Unlink** on the Bothy removes it too.
+1. **Link once:** Knowledge → **Community** → **Link account** shows a code and a QR code. On a phone or laptop, open the address it shows, sign in, and enter the code. Bothy carries on by itself within a few seconds. The link is listed on the site under **My account → Linked Bothys**, where it can be removed; **Unlink** on the Bothy removes it too.
 2. **Send:** in edit mode, **Share** now offers **Send**: choose the licence for the texts and confirm that you wrote the guides or may share them. The guides go to your account on the site, as drafts sent for review; pictures without an open licence are left out, and so are drawings (SVG), because the site takes photos only (JPEG, PNG, WebP). A guide that isn't complete yet (a title and summary in the same language, for example) stays a draft on the site, and Bothy says why, so you can finish it there.
 3. **Outbox:** without a connection, the guides wait on the Bothy and go out on their own once the site can be reached (every 10 minutes, and when Community is opened). **Community** lists what was sent and what the moderators decided: in review, accepted, or changes requested with their note.
 
