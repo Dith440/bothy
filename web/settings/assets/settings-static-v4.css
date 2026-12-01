@@ -234,4 +234,11 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 
 #bothyUpdateCard .bothy-update-actions {display:flex;flex-wrap:wrap;gap:8px}
 #bothyUpdateCard .bothy-update-message {min-height:1.5em;margin:12px 0}
+/* Progress bar while an update downloads, is tested and installs (bothy_update.py reports the percent). */
+#bothyUpdateCard .bothy-update-bar {position:relative;height:8px;margin:0 0 6px;border-radius:999px;background:var(--ui-control,#061113);overflow:hidden}
+#bothyUpdateCard .bothy-update-bar[hidden], #bothyUpdateCard .bothy-update-progress[hidden] {display:none!important}
+#bothyUpdateCard .bothy-update-bar>span {position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:var(--ui-accent,#66e6cf);transition:width .8s ease}
+#bothyUpdateCard .bothy-update-bar.is-done>span {width:100%}
+#bothyUpdateCard .bothy-update-progress {margin:0 0 12px;font-size:.9em;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#bothyUpdateCard .bothy-update-bar>span{transition:none}}
 #bothyUpdateCard [hidden] {display:none!important}

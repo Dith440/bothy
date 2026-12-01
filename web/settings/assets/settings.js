@@ -748,6 +748,7 @@
         confirmInstall: 'Install Bothy {version}? Bothy services will restart during the update.',
         confirmTest: 'Download Bothy {version} and test the installer in Docker?',
         error: 'The update check or installation failed.', reconnect: 'Waiting for Bothy to respond…',
+        downloaded: '{done} of {total} MB', step: 'step {step} of {steps}',
       },
       de: {
         idle: 'Auf GitHub nach einer neueren stabilen Version suchen.',
@@ -764,6 +765,7 @@
         confirmInstall: 'Bothy {version} installieren? Die Bothy-Dienste werden dabei neu gestartet.',
         confirmTest: 'Bothy {version} herunterladen und die Installation in Docker testen?',
         error: 'Die Update-Prüfung oder Installation ist fehlgeschlagen.', reconnect: 'Warte auf die Verbindung zu Bothy …',
+        downloaded: '{done} von {total} MB', step: 'Schritt {step} von {steps}',
       },
     };
     const tr = key => (words[document.documentElement.lang.startsWith('de') ? 'de' : 'en'][key] || '');
@@ -772,6 +774,36 @@
     let release = null;
     let working = false;
     let observing = false;
+
+    // The bar follows the job's progress (0-100) from bothy_update.py: the download by bytes, then the
+    // test install and the real install by the installer's steps. It stays full after an install.
+    function showProgress(job) {
+      const bar = $('bothyUpdateBar');
+      const fill = $('bothyUpdateBarFill');
+      const note = $('bothyUpdateProgress');
+      if (!bar || !fill || !note) return;
+      const phase = job?.phase;
+      const done = phase === 'installed' || phase === 'tested';
+      if (!activePhases.has(phase) && !done) {
+        bar.hidden = true;
+        note.hidden = true;
+        return;
+      }
+      const percent = done ? 100 : Math.max(0, Math.min(99, Math.round(Number(job.progress) || 0)));
+      fill.style.width = `${percent}%`;
+      bar.setAttribute('aria-valuenow', String(percent));
+      bar.hidden = false;
+      const lang = document.documentElement.lang.startsWith('de') ? 'de-DE' : 'en-GB';
+      const mb = bytes => (Number(bytes) / 1024 ** 2).toLocaleString(lang, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+      let detail = '';
+      if (phase === 'download' && Number(job.total) > 0) {
+        detail = tr('downloaded').replace('{done}', mb(job.bytes || 0)).replace('{total}', mb(job.total));
+      } else if (Number(job.steps) > 0 && !done) {
+        detail = tr('step').replace('{step}', job.step).replace('{steps}', job.steps);
+      }
+      note.textContent = [lang === 'de-DE' ? `${percent} %` : `${percent}%`, detail].filter(Boolean).join(' · ');
+      note.hidden = false;
+    }
 
     function renderVersion(data) {
       setText('bothyUpdateCurrent', data.current || '—');
@@ -792,15 +824,17 @@
             if (job?.id === id) {
               setText('bothyUpdateLatest', job.tag);
               message(job.phase === 'failed' ? 'error' : job.phase, job.message);
+              showProgress(job);
               if (!activePhases.has(job.phase)) return;
             }
           } catch (error) {
             if (error.status === 401) return;
             message('reconnect');
           }
-          await new Promise(resolve => setTimeout(resolve, 3000));
+          await new Promise(resolve => setTimeout(resolve, 1500));
         }
         message('error');
+        showProgress(null);
       } finally {
         working = false;
         checkButton.disabled = false;
@@ -834,6 +868,7 @@
       checkButton.disabled = true;
       installButton.hidden = true;
       release = null;
+      showProgress(null);
       message('checking');
       try {
         if (!await ensureAuth()) return;
@@ -869,6 +904,7 @@
         });
         release = null;
         message('download');
+        showProgress({phase: 'download', progress: 0});
         await watchJob(response.details.id);
       } catch (error) {
         message('error', error.message);

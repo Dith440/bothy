@@ -5,10 +5,12 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -22,6 +24,10 @@ CURRENT = Path('/opt/bothy/current')
 INSTALL_STATE = Path('/var/lib/bothy/install.json')
 STATE = Path('/var/lib/bothy-updater/status.json')
 UNIT = 'bothy-software-update'
+# How far along each phase takes the progress bar in Settings, in percent: the download is quick,
+# the test install skips the system packages, the real install takes longest.
+PROGRESS = {'download': (0, 15), 'validate': (15, 35), 'install': (35, 99)}
+STEP_LINE = re.compile(r'== \[(\d{1,3})/(\d{1,3})\] (.{1,80})')
 MAX_DOWNLOAD = 512 * 1024**2
 MAX_UNPACKED = 1536 * 1024**2
 TAG = re.compile(r'v?(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})(-[A-Za-z0-9.-]{1,48})?\Z')
@@ -126,8 +132,14 @@ def start_update(tag, digest):
     return {'id': job_id}
 
 
-def save_status(job_id, tag, phase, message=''):
+def save_status(job_id, tag, phase, message='', **detail):
     value = {'id': job_id, 'tag': tag, 'phase': phase, 'message': message, 'updated': int(time.time())}
+    if phase in PROGRESS:
+        start, end = PROGRESS[phase]
+        value['progress'] = start + round((end - start) * min(max(detail.pop('fraction', 0), 0), 1))
+    elif phase in {'installed', 'tested'}:
+        value['progress'] = 100
+    value.update(detail)
     with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=STATE.parent, delete=False) as target:
         path = Path(target.name)
         json.dump(value, target)
@@ -138,16 +150,20 @@ def save_status(job_id, tag, phase, message=''):
         path.unlink(missing_ok=True)
 
 
-def download_release(release, archive):
+def download_release(release, archive, report=None):
     digest = hashlib.sha256()
     size = 0
+    reported = 0.0
     with github_open(release['url']) as response, archive.open('wb') as output:
-        while chunk := response.read(1024**2):
+        while chunk := response.read(256 * 1024):
             size += len(chunk)
             if size > release['size']:
                 raise UpdateError('The package exceeded its published size.')
             output.write(chunk)
             digest.update(chunk)
+            if report and time.monotonic() - reported >= 0.5:
+                reported = time.monotonic()
+                report(size)
     if size != release['size'] or 'sha256:' + digest.hexdigest() != release['digest']:
         raise UpdateError('The package did not match its published SHA-256 checksum.')
 
@@ -180,16 +196,47 @@ def unpack_release(archive, dest, tag):
     return root
 
 
-def install_package(root, dry_root=None):
-    command = ['/bin/sh', str(root / 'install.sh'), '--no-kiosk']
+def install_package(root, dry_root=None, report=None):
+    command = ['/bin/sh', str(root / 'install.sh'), '--no-kiosk', '--plain']
     if dry_root is not None:
         import bothy_conf
         command.extend(['--root', str(dry_root), '--user', bothy_conf.USER, '--content', bothy_conf.CONTENT,
                         '--generate-pin', '--no-packages'])
     elif not Path('/etc/bothy-settings/security.json').is_file() or not Path('/etc/bothy/bothy.conf').is_file():
         raise UpdateError('The updater requires an existing configured Bothy installation.')
-    subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL, check=True, timeout=1500,
-                   env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bin', 'DEBIAN_FRONTEND': 'noninteractive'})
+    # The installer's output still goes to the service log; its step lines ("== [07/18] System packages")
+    # move the progress bar.
+    process = subprocess.Popen(command, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace',
+                               start_new_session=True,
+                               env={'PATH': '/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bin',
+                                    'DEBIAN_FRONTEND': 'noninteractive'})
+    def stop():  # the whole group: a child left running would keep the output open
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    watchdog = threading.Timer(1500, stop)
+    watchdog.start()
+    try:
+        for line in process.stdout:
+            sys.stdout.write(line)
+            step = STEP_LINE.match(line.strip())
+            if report and step and 0 < int(step[1]) <= int(step[2]):
+                report(int(step[1]), int(step[2]), step[3])
+        process.wait()
+    finally:
+        timed_out = not watchdog.is_alive() and process.returncode not in (0, None)
+        watchdog.cancel()
+        if process.poll() is None:
+            stop()
+            process.wait()
+    sys.stdout.flush()
+    if timed_out:
+        raise subprocess.TimeoutExpired(command, 1500)
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command)
 
 
 def snapshot_links(old_state, candidate_state):
@@ -234,6 +281,12 @@ def restore_version(previous_link, state, links):
     subprocess.run(['systemctl', 'reload-or-restart', 'nginx.service'], check=True, timeout=30)
 
 
+def steps(job_id, tag, phase):
+    def report(number, total, title):
+        save_status(job_id, tag, phase, fraction=(number - 1) / total, step=number, steps=total, title=title)
+    return report
+
+
 def run_update(job_id, tag, digest):
     save_status(job_id, tag, 'download')
     try:
@@ -243,11 +296,12 @@ def run_update(job_id, tag, digest):
         with tempfile.TemporaryDirectory(prefix='package-', dir=STATE.parent) as temporary:
             work = Path(temporary)
             archive = work / 'bothy.tar.gz'
-            download_release(release, archive)
+            download_release(release, archive, lambda done: save_status(
+                job_id, tag, 'download', fraction=done / release['size'], bytes=done, total=release['size']))
             save_status(job_id, tag, 'validate')
             root = unpack_release(archive, work / 'release', tag)
             dry_root = work / 'test-install'
-            install_package(root, dry_root=dry_root)
+            install_package(root, dry_root=dry_root, report=steps(job_id, tag, 'validate'))
             if SIMULATION:
                 save_status(job_id, tag, 'tested')
                 return
@@ -256,7 +310,7 @@ def run_update(job_id, tag, digest):
             links = snapshot_links(state, dry_root / INSTALL_STATE.relative_to('/'))
             save_status(job_id, tag, 'install')
             try:
-                install_package(root)
+                install_package(root, report=steps(job_id, tag, 'install'))
                 if installed_version() != tag.removeprefix('v'):
                     raise UpdateError('The installer did not activate the requested version.')
                 for service in ['nginx.service', 'bothy-settings-api.service']:

@@ -49,7 +49,7 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=9c3f2c35f5" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=18b52e0981" rel="stylesheet"/>
-<link href="/settings/assets/settings-static-v4.css?v=4f51c70f38" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=4edbaf5c8e" rel="stylesheet"/>
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=28976a0dd6" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=93f739c84f" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0690404cfb" rel="stylesheet"/>
@@ -518,6 +518,8 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
         <div><small data-polish-ui-en="Latest release" data-polish-ui-de="Neuester Release" data-polish-ui-source="Latest release">Latest release</small><strong id="bothyUpdateLatest">—</strong></div>
       </div>
       <p class="settings-muted bothy-update-message" id="bothyUpdateMessage" role="status" aria-live="polite"></p>
+      <div class="bothy-update-bar" id="bothyUpdateBar" hidden role="progressbar" aria-labelledby="bothyUpdateMessage" aria-valuemin="0" aria-valuemax="100"><span id="bothyUpdateBarFill"></span></div>
+      <p class="settings-muted bothy-update-progress" id="bothyUpdateProgress" hidden></p>
       <div class="bothy-update-actions">
         <button type="button" class="cf-btn primary" id="bothyUpdateCheck"><span data-polish-ui-en="Check for updates" data-polish-ui-de="Nach Updates suchen" data-polish-ui-source="Check for updates">Check for updates</span></button>
         <button type="button" class="cf-btn" id="bothyUpdateInstall" hidden><span></span></button>
@@ -762,7 +764,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Bildschirm des Bothy wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
-<script src="/settings/assets/settings.js?v=64377617ed" defer></script>
+<script src="/settings/assets/settings.js?v=ccc6865f97" defer></script>
 <script src="/settings/assets/settings-pills-v1.js?v=99ab2f3f67" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=0a75972d81" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=8deb2e8f8e" defer></script>
