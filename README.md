@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#installing">Install</a> ·
+  <a href="https://discord.gg/wCFtBQZxW2">Discord</a> ·
   <a href="#a-community-project">Join the community</a> ·
   <a href="https://contribute.bothy.cloud">Write guides</a> ·
   <a href="docs/install.md">Documentation</a>
@@ -35,12 +36,12 @@ Bothy is built in the open, and its field guides are written by the people who u
 
 **How to start writing:**
 
-1. **Join the Bothy Community on Discord** (invite link coming soon) and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
+1. **[Join the Bothy Community on Discord](https://discord.gg/wCFtBQZxW2)** and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
 2. **Ask for the Content Creator role.** In `#get-access`, open a private ticket and tell us what you'd like to write about. We look at it and give you the role.
 3. **Write.** Sign in at [contribute.bothy.cloud](https://contribute.bothy.cloud) with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them with **Get guides**.
 
-Not a writer? Trying Bothy on your own hardware, reporting bugs, and pull requests help just as much. Everyone is welcome on the Discord.
+Not a writer? Trying Bothy on your own hardware, reporting bugs, and pull requests help just as much. Everyone is welcome on the [Discord](https://discord.gg/wCFtBQZxW2).
 
 ## What's inside
 
