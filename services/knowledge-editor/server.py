@@ -31,6 +31,7 @@ sys.path.insert(2, os.path.join(HERE, "..", "common"))
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_packs  # noqa: E402
 import bothy_pack_files  # noqa: E402
+import bothy_pdf_clean  # noqa: E402
 
 PORT = int(os.environ.get("KNOWLEDGE_EDITOR_PORT", "8101"))
 TOKEN = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
@@ -729,6 +730,16 @@ def get_sources(query):
     return {"sources": brief(srcs.get("sources", [])), "verificationSources": brief(srcs.get("verificationSources", []))}
 
 
+def clean_pdf(data):
+    """The PDF without scripts, automatic actions and attached files (bothy_pdf_clean), before it is stored. A PDF
+    without any is kept as it is."""
+    try:
+        cleaned, removed = bothy_pdf_clean.clean_bytes(data, "This file")
+    except bothy_pdf_clean.PdfProblem as exc:
+        raise Problem(str(exc)[0].upper() + str(exc)[1:] + ".")
+    return cleaned if removed else data
+
+
 def add_source(body):
     """Cite a source in a guide: a book or document (optionally with its PDF), or a website.
     New sources are added to the guide's pack; the PDF goes to the pack's _files/ with its licence."""
@@ -749,6 +760,7 @@ def add_source(body):
             raise Problem("The PDF didn't arrive complete. Try again.")
         if not data.startswith(b"%PDF-"):
             raise Problem("That file isn't a PDF.")
+        data = clean_pdf(data)
     with LOCK:
         path, meta = pack_dir(pack_id, "knowledge")
         srcs_path = os.path.join(path, "sources.json")
@@ -1491,6 +1503,7 @@ def upload_medical_attachment(body):
     if kind == "pdf":
         if not re.match(rb"%PDF-[12]\.[0-9]", data) or b"%%EOF" not in data[-1024:]:
             raise Problem("Choose a valid PDF file.")
+        data = clean_pdf(data)
         extension, folder, catalog = ".pdf", bothy_packs.PACK_FILES, "docs.json"
     else:
         if not (data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")) or

@@ -86,6 +86,7 @@ services/knowledge-media/systemd/bothy-knowledge-media.service	/etc/systemd/syst
 services/knowledge-packs/bin/bothy-knowledge-pack	/usr/local/bin/bothy-knowledge-pack	755	root:root	-
 services/knowledge-packs/bothy_packs.py	/usr/local/lib/bothy/bothy_packs.py	644	root:root	-
 services/knowledge-packs/bothy_pack_files.py	/usr/local/lib/bothy/bothy_pack_files.py	644	root:root	-
+services/knowledge-packs/bothy_pdf_clean.py	/usr/local/lib/bothy/bothy_pdf_clean.py	644	root:root	-
 services/knowledge-packs/systemd/bothy-knowledge-build.path	/etc/systemd/system/bothy-knowledge-build.path	644	root:root	-
 services/knowledge-packs/systemd/bothy-knowledge-build.service	/etc/systemd/system/bothy-knowledge-build.service	644	root:root	-
 services/maintainability/bin/bothy-maintain	/usr/local/bin/bothy-maintain	755	root:root	/usr/local/bin/cyberdeck-maintain

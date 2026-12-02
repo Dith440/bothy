@@ -517,7 +517,10 @@ def main():
     status, res = call("/export", export)
     check("marked ready: no longer a draft", shown.get("reviewState") == "ready" and res.get("drafts") == 0, res)
     call("/guide/save", {"pack": TEST_PACK, "category": cat, "guide": body, "originalId": "zz-fields"})
-    pdf = b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
+    page = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R{}>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+            b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
+    pdf = page.replace(b"{}", b"")
+    scripted = page.replace(b"{}", b"/OpenAction<</S/JavaScript/JS(app.alert(1))>>")
     file = {"name": "Water Handbook.pdf", "data": base64.b64encode(pdf).decode(), "author": "T", "source": "Made for this check", "licence": "CC0"}
     status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
                                        "title": "Zz handbook", "author": "T", "year": "2024", "pages": "12-14", "note": "Boiling times",
@@ -539,6 +542,18 @@ def main():
     check("the PDF and its licence note are in the pack's _files folder",
           os.path.exists(os.path.join(PACKS, TEST_PACK, "_files", "water-handbook.pdf"))
           and json.load(open(os.path.join(PACKS, TEST_PACK, "_files", "water-handbook.json"))).get("licence") == "CC0")
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
+                                       "title": "Zz scripted", "lang": "en",
+                                       "file": {**file, "name": "Scripted.pdf", "data": base64.b64encode(scripted).decode()}})
+    stored = open(os.path.join(PACKS, TEST_PACK, "_files", "scripted.pdf"), "rb").read() if status == 200 else b""
+    scripted_src = next((x for x in compiled()["sources"] if x["id"] == res.get("source")), {})
+    check("a PDF's script is taken out before it is stored, and the checksum is the stored file's",
+          stored.startswith(b"%PDF-") and b"app.alert" not in stored and b"/OpenAction" not in stored
+          and scripted_src.get("expectedSha256") == hashlib.sha256(stored).hexdigest(), (status, res))
+    status, res = call("/source/add", {"pack": TEST_PACK, "category": cat, "guide": "zz-fields", "kind": "document",
+                                       "title": "Zz broken", "lang": "en",
+                                       "file": {**file, "data": base64.b64encode(b"%PDF-1.4 nothing else").decode()}})
+    check("a PDF that can't be read: refused", status == 400 and "readable" in str(res), res)
     shown = {x["id"]: x for x in data["categories"][cat]["guides"]}.get("zz-fields", {})
     check("the guide cites it with pages and note", (shown.get("sourceRefs") or [{}])[0].get("page") == 12
           and shown["sourceRefs"][0].get("note", {}).get("en") == "Boiling times", shown.get("sourceRefs"))

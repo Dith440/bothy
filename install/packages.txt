@@ -9,6 +9,7 @@ python3-venv
 python3-pip
 python3-pil
 python3-lxml
+python3-pikepdf
 python3-argon2
 python3-cryptography
 python3-serial

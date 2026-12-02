@@ -235,6 +235,8 @@ Only pictures with an open licence (CC BY, CC BY-SA, CC0 or public domain) can g
 
 `sources.json` lists books and documents under `"sources"` and websites under `"verificationSources"`. A book's PDF lives in the pack's `_files/` with a `.json` next to it like a picture's, and the source points at it with `"localPath": "/_files/<name>.pdf"` and its SHA-256. A guide cites a book in `sourceRefs` (`{"sourceId", "pages", "page"}`, the note in the Markdown) and a website in `externalRefs`. The same licence rule applies: a shareable pack carries only openly licensed PDFs; the others are left out and the source is still cited.
 
+A Bothy keeps no active content in a PDF: when a pack is installed (from a pack file or the community collection) and when a PDF is added in the editor, every PDF is rewritten without scripts, automatic actions, attached files, media and links to programs or other files (`bothy_pdf_clean.py`, with python3-pikepdf; links to web pages stay). A PDF without any is kept byte for byte. A password-protected PDF, or one that can't be read, stops the import or the upload. The community site and the collection's checks use the same rules.
+
 ## A Medical pack
 
 ```

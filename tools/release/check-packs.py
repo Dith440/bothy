@@ -191,6 +191,64 @@ with tempfile.TemporaryDirectory() as tmp:
           shared_src["localPath"] == "" and shared_src["id"] == "water-book"
           and not os.path.exists(os.path.join(root, "pdf-shared", "_files", "book.pdf")), shared_src)
 
+    # Every PDF that comes in with a pack is rewritten without active content (bothy_pdf_clean); one that can't be
+    # opened stops the import.
+    try:
+        import pikepdf
+    except ImportError:
+        pikepdf = None
+        print("PDF cleaning: skipped (python3-pikepdf is missing)")
+    if pikepdf:
+        import io
+        import shutil
+        N = pikepdf.Name
+
+        def pdf_bytes(risky=False, password=None):
+            doc = pikepdf.new()
+            doc.add_blank_page()
+            if risky:
+                doc.Root.OpenAction = pikepdf.Dictionary(S=N.JavaScript, JS=pikepdf.String("app.alert(1)"))
+                spec = pikepdf.Dictionary(Type=N.Filespec, F=pikepdf.String("a.exe"),
+                                          EF=pikepdf.Dictionary(F=doc.make_stream(b"embedded program")))
+                doc.Root.Names = pikepdf.Dictionary(EmbeddedFiles=pikepdf.Dictionary(Names=pikepdf.Array([pikepdf.String("a.exe"), spec])))
+                link = lambda uri: pikepdf.Dictionary(Type=N.Annot, Subtype=N.Link, Rect=[0, 0, 10, 10],
+                                                      A=pikepdf.Dictionary(S=N.URI, URI=pikepdf.String(uri)))
+                doc.pages[0].Annots = doc.make_indirect(pikepdf.Array([link("https://example.org/"), link("javascript:alert(1)")]))
+            buf = io.BytesIO()
+            doc.save(buf, encryption=pikepdf.Encryption(owner="o", user=password) if password else False)
+            return buf.getvalue()
+
+        def pdf_pack_file(data, new_id):
+            src = os.path.join(tempfile.mkdtemp(), "test")
+            shutil.copytree(pdf_pack, src)
+            with open(os.path.join(src, "_files", "book.pdf"), "wb") as fh:
+                fh.write(data)
+            json.dump({"origin": "/_files/book.pdf", "author": "A", "source": "S", "licence": "CC BY 4.0"},
+                      open(os.path.join(src, "_files", "book.json"), "w"))
+            return bothy_pack_files.export(src, out, shareable=True, new_id=new_id)["file"]
+
+        got = bothy_pack_files.install(pdf_pack_file(pdf_bytes(risky=True), "pdf-risky"), root, stage)
+        kept = open(os.path.join(root, "pdf-risky", "_files", "book.pdf"), "rb").read()
+        with pikepdf.open(io.BytesIO(kept)) as doc:
+            uris = [str(a.A.get("/URI", "")) for a in doc.pages[0].Annots]
+            left = [k for k in ("/OpenAction", "/Names") if k in doc.Root and (k != "/Names" or "/EmbeddedFiles" in doc.Root.Names)]
+        check("an installed pack's PDF loses its script, attached file and javascript: link, and keeps its web link",
+              got["pdfsCleaned"] == 1 and not left and b"app.alert" not in kept and uris == ["https://example.org/", ""],
+              (got.get("pdfsCleaned"), left, uris))
+        plain = pdf_bytes()
+        got = bothy_pack_files.install(pdf_pack_file(plain, "pdf-plain"), root, stage)
+        check("a PDF without active content is installed as it was", got["pdfsCleaned"] == 0
+              and open(os.path.join(root, "pdf-plain", "_files", "book.pdf"), "rb").read() == plain, got.get("pdfsCleaned"))
+        for data, new_id, reason, what in ((pdf_bytes(password="secret"), "pdf-locked", "password-protected", "a locked PDF"),
+                                           (b"%PDF-1.4\n%test\n", "pdf-broken", "isn't a readable PDF", "a broken PDF")):
+            try:
+                bothy_pack_files.install(pdf_pack_file(data, new_id), root, stage)
+                problem = "installed"
+            except bothy_pack_files.PackError as exc:
+                problem = str(exc)
+            check(f"a pack with {what} isn't installed",
+                  reason in problem and not os.path.exists(os.path.join(root, new_id)), problem)
+
     check("a guide in two packs is shown once, and reported", len(ids) == len(set(ids)) and len(dups) > 0, (ids, dups))
     community = os.path.join(root, "aaa-community")  # sorts first by name, but is from the community collection
     import shutil
