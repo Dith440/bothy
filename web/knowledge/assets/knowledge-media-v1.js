@@ -539,6 +539,21 @@
     }
   }
 
+  // Changes (uploads, removals, URL imports, the YouTube session file, scans) go through the Settings gateway: other
+  // devices unlock with the Settings PIN first, the Bothy screen itself is let in. Reading stays on request().
+  async function unlock() {
+    if (!window.BothyProtectedAPI) throw new Error('Settings gateway unavailable');
+    if (typeof window.BothyKnowledgeUnlock === 'function' && !(await window.BothyKnowledgeUnlock())) {
+      throw new Error(document.documentElement.lang === 'de' ? 'Entsperren abgebrochen.' : 'Unlock cancelled.');
+    }
+    return window.BothyProtectedAPI;
+  }
+
+  async function change(path, options = {}, timeout = 15000) {
+    const api = await unlock();
+    return api.request(`/knowledge-media${path.replace(/^\/api/, '')}`, {...options, timeout});
+  }
+
   function sectionLabel(item, sectionMap, lang) {
     if (!item.section) return tr(lang, 'allCategory');
     return sectionMap.get(item.section) || item.section;
@@ -714,7 +729,7 @@
     if (input) input.disabled = true;
     if (label) label.textContent = tr(config.lang, 'uploading');
     try {
-      const payload = await request('/api/youtube/auth/cookies', {
+      const payload = await change('/api/youtube/auth/cookies', {
         method: 'PUT',
         headers: {'Content-Type': 'text/plain; charset=utf-8', 'X-Knowledge-Media-Client': VERSION},
         body: file,
@@ -735,7 +750,7 @@
     const button = root.querySelector('[data-media-auth-remove]');
     if (button) button.disabled = true;
     try {
-      const payload = await request('/api/youtube/auth/cookies', {method: 'DELETE'}, 15000);
+      const payload = await change('/api/youtube/auth/cookies', {method: 'DELETE'}, 15000);
       config.status.downloader.authentication = payload.authentication;
       renderAuth(root, config.lang, payload.authentication);
       showFeedback(root, tr(config.lang, 'authRemoved'));
@@ -890,7 +905,7 @@
     const submit = form.querySelector('[data-media-link-submit]');
     submit.disabled = true;
     try {
-      const payload = await request('/api/youtube', {
+      const payload = await change('/api/youtube', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'X-Knowledge-Media-Client': VERSION},
         body: JSON.stringify({
@@ -918,7 +933,7 @@
   async function cancelJob(root, config, jobId) {
     if (!jobId) return;
     try {
-      const payload = await request(`/api/youtube/job/${encodeURIComponent(jobId)}`, {method: 'DELETE'}, 15000);
+      const payload = await change(`/api/youtube/job/${encodeURIComponent(jobId)}`, {method: 'DELETE'}, 15000);
       renderJob(root, config, payload.job);
     } catch (error) {
       showFeedback(root, `${tr(config.lang, 'jobFailed')} ${error.message}`, 'error');
@@ -1041,48 +1056,43 @@
       return;
     }
 
-    const query = new URLSearchParams({
+    const query = {
       category: config.categoryId,
-      filename: file.name,
       title,
       section: form.querySelector('[data-media-section]').value,
       language: form.querySelector('[data-media-language]').value,
       notes: form.querySelector('[data-media-notes]').value.trim(),
-    });
-    const xhr = new XMLHttpRequest();
-    activeUpload = xhr;
+    };
     const wrap = form.querySelector('[data-media-progress-wrap]');
     const progress = form.querySelector('[data-media-progress]');
     const percent = form.querySelector('[data-media-progress-percent]');
     const progressText = form.querySelector('[data-media-progress-text]');
     const submit = form.querySelector('[data-media-upload-submit]');
+    const controller = new AbortController();
+    activeUpload = controller;
     wrap.hidden = false;
     progress.value = 0;
     percent.textContent = '0%';
     progressText.textContent = tr(config.lang, 'uploading');
     submit.disabled = true;
 
-    xhr.open('PUT', `${apiBase()}/api/upload?${query.toString()}`);
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader('X-Knowledge-Media-Client', VERSION);
-    xhr.upload.onprogress = event => {
-      if (!event.lengthComputable) return;
-      const value = Math.min(100, Math.round((event.loaded / event.total) * 100));
-      progress.value = value;
-      percent.textContent = `${value}%`;
-    };
-    xhr.onerror = () => finish(false, tr(config.lang, 'uploadFailed'));
-    xhr.onabort = () => finish(false, tr(config.lang, 'uploadAborted'));
-    xhr.onload = () => {
-      let payload = {};
-      try { payload = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
-      if (xhr.status >= 200 && xhr.status < 300 && payload.ok !== false) finish(true, tr(config.lang, 'uploadComplete'));
-      else finish(false, `${tr(config.lang, 'uploadFailed')} ${payload.error || `HTTP ${xhr.status}`}`);
-    };
-    xhr.send(file);
+    // Through the Settings gateway (BothyProtectedAPI.upload): it asks whether the file would be taken first, then
+    // streams it with progress.
+    unlock()
+      .then(api => api.upload('/knowledge-media/upload', file, {
+        query,
+        signal: controller.signal,
+        onProgress(loaded, total) {
+          const value = Math.min(100, Math.round((loaded / total) * 100));
+          progress.value = value;
+          percent.textContent = `${value}%`;
+        },
+      }))
+      .then(() => finish(true, tr(config.lang, 'uploadComplete')),
+            error => finish(false, error?.data?.cancelled ? tr(config.lang, 'uploadAborted') : `${tr(config.lang, 'uploadFailed')} ${error.message}`));
 
     async function finish(ok, message) {
-      if (activeUpload === xhr) activeUpload = null;
+      if (activeUpload === controller) activeUpload = null;
       submit.disabled = false;
       progressText.textContent = message;
       showFeedback(root, message, ok ? 'ok' : 'error');
@@ -1097,7 +1107,7 @@
     const item = config.itemMap?.get(id);
     if (!item || !window.confirm(`${tr(config.lang, 'confirmRemove')}\n\n${item.title}`)) return;
     try {
-      await request(`/api/item/${encodeURIComponent(id)}`, {method: 'DELETE'}, 15000);
+      await change(`/api/item/${encodeURIComponent(id)}`, {method: 'DELETE'}, 15000);
       showFeedback(root, tr(config.lang, 'removed'));
       closePlayer(root);
       await load(root, config, mountGeneration);
@@ -1110,7 +1120,7 @@
     const button = root.querySelector('[data-media-scan]');
     button.disabled = true;
     try {
-      const result = await request(`/api/scan?category=${encodeURIComponent(config.categoryId)}`, {method: 'POST'}, 120000);
+      const result = await change(`/api/scan?category=${encodeURIComponent(config.categoryId)}`, {method: 'POST'}, 120000);
       showFeedback(root, `${tr(config.lang, 'scanDone')} +${result.added || 0} / -${result.removed || 0}`);
       renderItems(root, config, result.items || [], config.status || {});
     } catch (error) {

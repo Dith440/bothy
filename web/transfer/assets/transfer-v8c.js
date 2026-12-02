@@ -9,7 +9,7 @@
   const TRANSFER_API = '/api/transfer';
   const SETTINGS_API = '/api/settings';
   const MAX_UPLOAD = 2 * 1024 ** 3;
-  const HOTSPOT_URL = 'http://10.42.0.1/';
+  const HOTSPOT_URL = 'https://10.42.0.1/';
   const SSID_RE = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/;
   const PASSWORD_RE = /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{}:,.?]{8,63}$/;
 
@@ -56,7 +56,7 @@
       hotspotConfirmStart: 'Start the field hotspot? The current Wi-Fi connection and this browser session may disconnect.',
       hotspotConfirmStop: 'Stop the field hotspot? Connected devices will disconnect. The previous saved Wi-Fi profile will be restored when possible.',
       hotspotConfirmRestore: 'Retry the previous saved Wi-Fi connection?',
-      hotspotCommandSent: 'The hotspot command was sent. Reconnect through http://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.',
+      hotspotCommandSent: 'The hotspot command was sent. Reconnect through https://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.',
       hotspotSwitching: 'Network switching. The hotspot may already be active; connect to BOTHY-PI and open 10.42.0.1.',
       hotspotStatusUnavailable: 'Live status is temporarily unavailable. The last confirmed hotspot state is still shown.',
       hotspotUnlockHint: 'Unlock with the administrator PIN to manage the hotspot.',
@@ -97,7 +97,7 @@
       hotspotConfirmStart: 'Feld-Hotspot starten? Die aktuelle WLAN-Verbindung und diese Browsersitzung können getrennt werden.',
       hotspotConfirmStop: 'Feld-Hotspot stoppen? Verbundene Geräte werden getrennt. Das vorherige gespeicherte WLAN-Profil wird nach Möglichkeit wiederhergestellt.',
       hotspotConfirmRestore: 'Die vorherige gespeicherte WLAN-Verbindung erneut herstellen?',
-      hotspotCommandSent: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über http://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.',
+      hotspotCommandSent: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über https://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.',
       hotspotSwitching: 'Das Netzwerk wird gewechselt. Der Hotspot kann bereits aktiv sein; mit BOTHY-PI verbinden und 10.42.0.1 öffnen.',
       hotspotStatusUnavailable: 'Der Live-Status ist vorübergehend nicht erreichbar. Der zuletzt bestätigte Hotspot-Status bleibt sichtbar.',
       hotspotUnlockHint: 'Mit der Administrator-PIN entsperren, um den Hotspot zu verwalten.',

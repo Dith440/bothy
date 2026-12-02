@@ -155,10 +155,10 @@
     return send(GATEWAY_BASE + route, options);
   }
 
-  // BOTHY_UPLOADS_V1: one file to a gateway upload route (Media, Games), streamed as the request body, with progress
+  // BOTHY_UPLOADS_V1: one file to a gateway upload route (Media, Games, Knowledge Media), streamed as the request body, with progress
   // (fetch can't report upload progress). Asks for the PIN first when needed, like the other protected requests.
   async function upload(route, file, {query = {}, onProgress, signal} = {}) {
-    if (!/^\/(media|gaming)\/upload$/.test(String(route))) throw new TypeError('Unknown upload route');
+    if (!/^\/(media|gaming|knowledge-media)\/upload$/.test(String(route))) throw new TypeError('Unknown upload route');
     const de = document.documentElement.lang === 'de';
     const attempt = auth => new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();

@@ -702,7 +702,7 @@ def wifi_hotspot_status() -> dict[str, Any]:
         return {
             "ok": True, "available": False, "active": False, "configured": False,
             "error": "nmcli is not installed", "radio": radio, "suggested_ssid": suggested,
-            "address": HOTSPOT_ADDRESS, "url": f"http://{HOTSPOT_ADDRESS.split('/', 1)[0]}/", "clients": [],
+            "address": HOTSPOT_ADDRESS, "url": f"https://{HOTSPOT_ADDRESS.split('/', 1)[0]}/", "clients": [],
         }
     device = _wifi_device()
     profile = _hotspot_profile()
@@ -743,7 +743,7 @@ def wifi_hotspot_status() -> dict[str, Any]:
         "band": resolved_band,
         "band_label": HOTSPOT_BANDS.get(resolved_band, "2.4 GHz"),
         "address": address,
-        "url": f"http://{address.split('/', 1)[0]}/",
+        "url": f"https://{address.split('/', 1)[0]}/",
         "clients": clients,
         "client_count": len(clients),
         "previous_profile": str(state.get("previous_name") or ""),

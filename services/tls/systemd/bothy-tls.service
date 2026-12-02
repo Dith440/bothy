@@ -1,0 +1,7 @@
+[Unit]
+Description=Bothy: renew the https:// certificate when an address is new or it nears its end
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bothy-tls --reload

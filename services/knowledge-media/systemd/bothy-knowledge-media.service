@@ -16,6 +16,7 @@ CacheDirectoryMode=0700
 Environment=TMPDIR=/var/cache/bothy-knowledge-media
 Environment=DENO_DIR=/tmp/bothy-deno-cache
 EnvironmentFile=-/etc/default/bothy-knowledge-media
+EnvironmentFile=/etc/bothy-api-gateway/knowledge-media.env
 WorkingDirectory=@BOTHY_CONTENT@/knowledge/media
 ExecStart=/usr/bin/python3 -u /usr/local/lib/bothy-knowledge-media/server.py
 Restart=on-failure

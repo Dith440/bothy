@@ -5,6 +5,7 @@ This service intentionally has no third-party Python dependencies. It stores
 metadata in an atomic JSON index and streams large uploads directly to disk.
 """
 import hashlib
+import hmac
 import json
 import mimetypes
 import os
@@ -32,6 +33,10 @@ PORT = int(os.environ.get("KNOWLEDGE_MEDIA_PORT", "8097"))
 ROOT = Path(os.environ.get("KNOWLEDGE_MEDIA_ROOT", bothy_conf.content("knowledge/media"))).resolve()
 VIDEOS = ROOT / "videos"
 INDEX = ROOT / "index.json"
+# Changes (uploads, removals, URL imports, the YouTube session file, scans) come only through the Settings gateway,
+# which checks the Settings session and CSRF token and adds this token (/etc/bothy-api-gateway/knowledge-media.env).
+# Reading (the list, the videos, the status) stays open, through nginx's read-only /api/knowledge-media/.
+GATEWAY_TOKEN = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 MAX_BYTES = int(os.environ.get("KNOWLEDGE_MEDIA_MAX_BYTES", str(8 * 1024**3)))
 RESERVE_BYTES = int(os.environ.get("KNOWLEDGE_MEDIA_RESERVE_BYTES", str(64 * 1024**2)))
 YTDLP = Path(os.environ.get("KNOWLEDGE_MEDIA_YTDLP", "/usr/local/bin/yt-dlp")).resolve()
@@ -872,6 +877,17 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             return True
         return False
 
+    def _reject_change(self) -> bool:
+        """Refuse a change that didn't come through the Settings gateway (or any request from a foreign page)."""
+        if self._reject_origin():
+            return True
+        supplied = self.headers.get("X-Bothy-Gateway", "")
+        if not GATEWAY_TOKEN or not hmac.compare_digest(supplied.encode(), GATEWAY_TOKEN.encode()):
+            self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Changes go through the Settings gateway (Settings PIN).",
+                                              "authentication_required": True})
+            return True
+        return False
+
     def _json(self, status: int, payload: Dict[str, Any], *, cors: bool = True) -> None:
         body = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
         self.send_response(status)
@@ -1068,7 +1084,7 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             pass
 
     def do_PUT(self) -> None:
-        if self._reject_origin():
+        if self._reject_change():
             return
         path = urlparse(self.path).path
         if path == "/api/youtube/auth/cookies":
@@ -1094,7 +1110,8 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             return
         query = self._query()
         category = clean_text(query.get("category", ""), 64).lower()
-        filename = unquote(clean_text(query.get("filename", ""), 240))
+        # name= is what the Settings gateway's upload helper sends (protected-api-v1.js); filename= the older page.
+        filename = unquote(clean_text(query.get("name") or query.get("filename", ""), 240))
         title = clean_text(query.get("title", ""), 160)
         section = clean_text(query.get("section", ""), 80)
         language = clean_text(query.get("language", "neutral"), 16).lower()
@@ -1117,6 +1134,15 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
             content_length = int(self.headers.get("Content-Length", ""))
         except ValueError:
             content_length = -1
+        if query.get("check") == "1":
+            # check=1&size=<bytes>, no body: only say whether this file would be taken, so a refused one isn't sent.
+            try:
+                content_length = int(query.get("size", ""))
+            except ValueError:
+                content_length = -1
+            if content_length >= 1 and content_length <= MAX_BYTES and disk_status()["free"] >= content_length + RESERVE_BYTES:
+                self._json(HTTPStatus.OK, {"ok": True})
+                return
         if content_length < 1:
             self._json(HTTPStatus.LENGTH_REQUIRED, {"ok": False, "error": "Content-Length is required"})
             return
@@ -1185,7 +1211,7 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
         self._json(HTTPStatus.CREATED, {"ok": True, "item": public_item(item)})
 
     def do_POST(self) -> None:
-        if self._reject_origin():
+        if self._reject_change():
             return
         path = urlparse(self.path).path
         if path == "/api/scan":
@@ -1212,7 +1238,7 @@ class KnowledgeMediaHandler(BaseHTTPRequestHandler):
         self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
 
     def do_DELETE(self) -> None:
-        if self._reject_origin():
+        if self._reject_change():
             return
         path = urlparse(self.path).path
         if path == "/api/youtube/auth/cookies":

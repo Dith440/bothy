@@ -50,7 +50,7 @@
       hotspotConfirmRestore: 'Retry the previous saved Wi-Fi connection?',
       hotspotInvalidSsid: 'Use 1–32 letters, numbers, spaces, dots, dashes or underscores for the hotspot name.',
       hotspotInvalidPassword: 'Use 8–63 letters, numbers or common punctuation for the hotspot password.',
-      hotspotChanged: 'The hotspot command was sent. Reconnect through http://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.'
+      hotspotChanged: 'The hotspot command was sent. Reconnect through https://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.'
     },
     de: {
       manage: 'Verwalten', close: 'Schließen', wifi: 'WLAN', bluetooth: 'Bluetooth',
@@ -86,7 +86,7 @@
       hotspotConfirmRestore: 'Die vorherige gespeicherte WLAN-Verbindung erneut herstellen?',
       hotspotInvalidSsid: 'Für den Hotspot-Namen 1–32 Buchstaben, Zahlen, Leerzeichen, Punkte, Bindestriche oder Unterstriche verwenden.',
       hotspotInvalidPassword: 'Für das Hotspot-Passwort 8–63 Buchstaben, Zahlen oder übliche Satzzeichen verwenden.',
-      hotspotChanged: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über http://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.'
+      hotspotChanged: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über https://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.'
     }
   };
 
@@ -344,7 +344,7 @@
     const clients = Array.isArray(hotspot.clients) ? hotspot.clients : [];
     setText('wifiHotspotState', active ? t('hotspotActive') : restorePending ? t('hotspotRestore') : t('hotspotStopped'));
     setText('wifiHotspotSsid', hotspot.ssid || hotspot.suggested_ssid || '--');
-    setText('wifiHotspotUrl', hotspot.url || 'http://10.42.0.1/');
+    setText('wifiHotspotUrl', hotspot.url || 'https://10.42.0.1/');
     setText('wifiHotspotBand', hotspot.band_label || (hotspot.band === 'a' ? '5 GHz' : '2.4 GHz'));
     setText('wifiHotspotClientCount', String(Number(hotspot.client_count) || clients.length || 0));
     setText('wifiHotspotClientBadge', String(Number(hotspot.client_count) || clients.length || 0));

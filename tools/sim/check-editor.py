@@ -601,6 +601,27 @@ def main():
           and res.get("state") in ("idle", "starting", "running", "done", "failed"), res)
     out = subprocess.run(["systemctl", "is-enabled", "bothy-knowledge-downloader-install.path"], capture_output=True, text=True).stdout.strip()
     check("the download helper can be installed from the page (its trigger is set up)", out == "enabled", out)
+    # Changes only through the Settings gateway (tools/checks/check-knowledge-media-access.py checks the rest).
+    def media(url, method, headers=None):
+        req = urllib.request.Request(url, method=method, headers={"Origin": "http://127.0.0.1", **(headers or {})})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+    check("the media list is readable through nginx", media("http://127.0.0.1/api/knowledge-media/api/items", "GET") == 200)
+    for method, path in (("POST", "/api/scan?category=zz-check"), ("DELETE", "/api/youtube/auth/cookies")):
+        check(f"{method} {path.split('?')[0]} through nginx's reading route: refused",
+              media("http://127.0.0.1/api/knowledge-media" + path, method) == 403)
+        check(f"{method} {path.split('?')[0]} on the service's port without the gateway token: refused",
+              media("http://127.0.0.1:8099" + path, method) == 403)
+    session_headers = {"Cookie": f"bothy_settings_session={COOKIE}", "X-Bothy-CSRF": CSRF, "Content-Length": "0"}
+    check("ask through the gateway whether an upload would be taken",
+          media("http://127.0.0.1/api/settings/gateway/knowledge-media/upload?category=zz-check&name=a.mp4&check=1&size=10",
+                "PUT", session_headers) == 200)
+    check("the same without a Settings session: refused",
+          media("http://127.0.0.1/api/settings/gateway/knowledge-media/upload?category=zz-check&name=a.mp4&check=1&size=10",
+                "PUT", {"Content-Length": "0"}) == 401)
 
     print("Community collection")
     status, res = call("/community")

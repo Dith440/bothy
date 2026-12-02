@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""bothy-tls: this Bothy's certificate for https:// (see /usr/local/lib/bothy/bothy_tls.py)."""
+import sys
+
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_tls  # noqa: E402
+
+bothy_tls.main(sys.argv[1:])

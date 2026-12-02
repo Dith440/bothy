@@ -4237,7 +4237,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   </section>
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty">Sources will appear here after a search.</div></div></section>
 </main>
-<script src="/assets/bothy-core/protected-api-v1.js?v=d0cf3ea71d"></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */

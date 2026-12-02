@@ -82,7 +82,16 @@ sudo reboot
 ```
 
 The Bothy home screen opens by itself. From another device on the same network, open
-`http://` followed by the Pi's address (`hostname -I` shows it).
+`https://` followed by the Pi's address (`hostname -I` shows it), or `https://10.42.0.1/` on the field hotspot.
+An `http://` address takes you there too.
+
+Other devices reach the Bothy over `https://`, so the Settings PIN and what you change travel encrypted. Each
+Bothy makes its own certificate, which browsers don't know, so the first visit shows a warning: check the address,
+then continue. To lose the warning for good, open `http://<the Pi's address>/bothy-ca.crt` on the phone or laptop
+and install it as a trusted certificate (on iPhones: Settings → General → About → Certificate Trust Settings, after
+installing the profile). `sudo bothy-tls` prints its fingerprint, to compare with what the phone shows. The
+certificate names the Pi's current addresses and is renewed by itself when a new one appears (`bothy-tls.timer`);
+the Bothy's own screen stays on `http://127.0.0.1/`.
 
 ### Options
 

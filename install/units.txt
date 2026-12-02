@@ -33,6 +33,7 @@ bothy-knowledge-media-restart.path
 bothy-knowledge-downloader-install.path
 bothy-maintainability-refresh.timer
 bothy-pdf-index.timer
+bothy-tls.timer
 bothy-power-restore.timer
 bothy-usb-automount.timer
 

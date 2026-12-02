@@ -65,7 +65,7 @@ SYSTEM_USERS = ("bothy-settings", "bothy-vault", SERVICE_USER)
 SHARED_CONTENT = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "media/music", "media/photos", "media/recordings")
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
-                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("maps", "maps"), ("library", "library"),
+                   ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("knowledge_media", "knowledge-media"), ("maps", "maps"), ("library", "library"),
                    ("gaming", "gaming"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
@@ -218,10 +218,10 @@ class Installer:
                 probe.connect(("10.255.255.255", 9))  # picks the outgoing interface; nothing is sent
                 ip = probe.getsockname()[0]
             if not ip.startswith("127."):
-                return f"http://{ip}/"
+                return f"https://{ip}/"
         except OSError:
             pass
-        return f"http://{socket.gethostname()}.local/"
+        return f"https://{socket.gethostname()}.local/"
 
     def finish(self):
         message = (f"Test install complete in {self.root}" if self.test
@@ -830,6 +830,11 @@ class Installer:
                     pin = json.loads(result.stdout).get("pin", "")
                     self.notes.append(f"Settings PIN: {pin}  (write it down; change it in Settings)")
                 created.append("/etc/bothy-settings/security.json")
+        # BOTHY_TLS_V1: the https:// certificate other devices reach the Bothy with (services/common/bothy_tls.py).
+        # nginx listens on 443 with it, so it must exist before nginx is reloaded.
+        import bothy_tls
+        if bothy_tls.ensure(self.root)[0]:
+            created.append(bothy_tls.TLS_DIR + "/server.crt")
         if self.pretty:
             print(f"  {len(created)} keys and tokens created for this device" if created
                   else "  all keys and tokens already present")

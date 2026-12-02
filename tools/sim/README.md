@@ -8,6 +8,6 @@ tools/sim/sim.sh install   # copy this repo in and run install.sh (first run: 15
 tools/sim/sim.sh doctor    # bothy doctor
 ```
 
-The web UI is then at http://localhost:8088/. `tools/sim/sim.sh down` deletes the container.
+The web UI is then at http://localhost:8088/, which sends the browser on to https://localhost:8443/ as a phone would be sent to https:// (the simulated Bothy's own certificate: the browser warns once). `tools/sim/sim.sh down` deletes the container.
 
 What it can't simulate: Pi hardware (Meshtastic radio, battery board, trackpad, screen), the kiosk session, and the speed of a real Pi. `bothy doctor` reports the hardware as not connected. Content starts empty; copy ZIMs or maps into the container's `/data` to try those apps.

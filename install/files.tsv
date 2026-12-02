@@ -43,6 +43,7 @@ services/common/bothy_profiles.py	/usr/local/lib/bothy/bothy_profiles.py	644	roo
 services/common/bothy_buttons.py	/usr/local/lib/bothy/bothy_buttons.py	644	root:root	-
 services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
 services/common/bothy_cli.py	/usr/local/lib/bothy/bothy_cli.py	644	root:root	-
+services/common/bothy_tls.py	/usr/local/lib/bothy/bothy_tls.py	644	root:root	-
 services/common/config/bothy.conf	/etc/bothy/bothy.conf	644	root:root	-
 services/gaming/bin/bothy-gaming-install-emulators	/usr/local/bin/bothy-gaming-install-emulators	755	root:root	/usr/local/bin/cyberdeck-gaming-install-emulators
 services/gaming/bin/bothy-gaming-install-gamecube	/usr/local/bin/bothy-gaming-install-gamecube	755	root:root	/usr/local/bin/cyberdeck-gaming-install-gamecube
@@ -137,6 +138,9 @@ services/settings/systemd/bothy-settings-helper.socket	/etc/systemd/system/bothy
 services/settings/systemd/bothy-settings-helper@.service	/etc/systemd/system/bothy-settings-helper@.service	644	root:root	/etc/systemd/system/cyberdeck-settings-helper@.service
 services/status-api/bothy-status-api.py	/opt/bothy/bothy-status-api.py	755	root:root	/opt/cyberdeck/cyberdeck-status-api.py
 services/status-api/systemd/bothy-status-api.service	/etc/systemd/system/bothy-status-api.service	644	root:root	/etc/systemd/system/cyberdeck-status-api.service
+services/tls/bothy-tls	/usr/local/sbin/bothy-tls	755	root:root	-
+services/tls/systemd/bothy-tls.service	/etc/systemd/system/bothy-tls.service	644	root:root	-
+services/tls/systemd/bothy-tls.timer	/etc/systemd/system/bothy-tls.timer	644	root:root	-
 services/terminal/config/bothy-terminal.json	/etc/bothy-terminal.json	644	root:root	/etc/cyberdeck-terminal.json
 services/terminal/libexec/bothy-terminal-server	/usr/local/libexec/bothy-terminal-server	755	root:root	/usr/local/libexec/cyberdeck-terminal-server
 services/terminal/nginx/bothy-terminal-v1.conf	/etc/nginx/snippets/bothy-terminal-v1.conf	644	root:root	/etc/nginx/snippets/cyberdeck-terminal-v1.conf

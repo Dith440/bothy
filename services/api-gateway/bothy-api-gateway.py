@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-VERSION = "1.1.0-release4b"
+VERSION = "1.2.0"  # 1.2: Knowledge Media's changes
 HOST = os.environ.get("BOTHY_GATEWAY_HOST", "127.0.0.1")
 PORT = int(os.environ.get("BOTHY_GATEWAY_PORT", "8090"))
 PROXY_MARKER = os.environ.get("BOTHY_GATEWAY_PROXY_MARKER", "bothy-gateway-v1")
@@ -324,6 +324,20 @@ UPLOADS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "/api/media/upload": ("http://127.0.0.1:8097/api/upload", "media", ("category", "name", "check", "size")),
     "/api/gaming/upload": ("http://127.0.0.1:8104/api/upload", "gaming", ("system", "name", "check", "size")),
 }
+KNOWLEDGE_MEDIA = os.environ.get("BOTHY_KNOWLEDGE_MEDIA_UPSTREAM", "http://127.0.0.1:8099")
+UPLOADS["/api/knowledge-media/upload"] = (KNOWLEDGE_MEDIA + "/api/upload", "knowledge_media",
+                                          ("category", "name", "title", "section", "language", "notes", "check", "size"))
+
+# Knowledge Media's other changes (BOTHY_KNOWLEDGE_MEDIA_PROXY_V1 serves only reading): method, path, the largest
+# body, the query parameters passed on, and the rate per browser and minute. Uploads are in UPLOADS above.
+KNOWLEDGE_MEDIA_ROUTES: tuple[tuple[str, re.Pattern[str], int, tuple[str, ...], int], ...] = (
+    ("POST", re.compile(r"/api/knowledge-media/scan"), 0, ("category",), 6),
+    ("POST", re.compile(r"/api/knowledge-media/youtube"), MAX_BODY, (), 12),
+    ("DELETE", re.compile(r"/api/knowledge-media/youtube/job/[a-f0-9]{32}"), 0, (), 30),
+    ("DELETE", re.compile(r"/api/knowledge-media/item/[a-f0-9]{32}"), 0, (), 60),
+    ("PUT", re.compile(r"/api/knowledge-media/youtube/auth/cookies"), 2 * 1024 * 1024, (), 6),
+    ("DELETE", re.compile(r"/api/knowledge-media/youtube/auth/cookies"), 0, (), 6),
+)
 # check=1 (no body, size=<bytes>): the service only says whether it would take the file, so a file it would refuse
 # (its type, its name, no space) is never sent at all.
 UPLOAD_MAX = 64 * 1024**3
@@ -507,6 +521,9 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(EDITOR_PREFIX) and method in {"GET", "POST"}:
             self.knowledge_editor(method, path)
             return
+        if path.startswith("/api/knowledge-media/") and method == "POST":
+            self.knowledge_media(method)
+            return
         route = ROUTES.get(path)
         if route is None or route.method != method:
             self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
@@ -576,6 +593,57 @@ class Handler(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, ValueError):
             payload = {"ok": False, "error": raw.decode("utf-8", "replace")[:500]}
         self.end_json(payload if isinstance(payload, dict) else {"ok": False}, status)
+
+    def knowledge_media(self, method: str) -> None:
+        path = urlsplit(self.path).path.rstrip("/")
+        route = next((r for r in KNOWLEDGE_MEDIA_ROUTES if r[0] == method and r[1].fullmatch(path)), None)
+        if route is None:
+            self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
+            return
+        _, _, max_body, allowed, rate = route
+        if self.authenticate(csrf=True) is None:
+            return
+        ok, wait = LIMITER.allow(self.client_ip(), method + " " + route[1].pattern, rate)
+        if not ok:
+            self.end_json({"ok": False, "error": f"rate limit exceeded; retry in {wait} seconds", "retry_after": wait}, 429, [("Retry-After", str(wait))])
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError:
+            length = -1
+        if length < 0 or length > max_body:
+            self.end_json({"ok": False, "error": "request body is too large"}, 413)
+            return
+        try:
+            token = UPSTREAM_SECRETS.get("knowledge_media")
+        except KeyError:
+            self.end_json({"ok": False, "error": "Knowledge Media isn't set up for the Settings gateway yet. Run the Bothy installer again."}, 503)
+            return
+        data = self.rfile.read(length) if length else None
+        query = parse_qs(urlsplit(self.path).query)
+        params = {key: query[key][0] for key in allowed if query.get(key)}
+        url = KNOWLEDGE_MEDIA + path.replace("/api/knowledge-media/", "/api/", 1) + ("?" + urlencode(params) if params else "")
+        headers = {"Accept": "application/json", "X-Bothy-Gateway": token}
+        if data is not None:
+            headers["Content-Type"] = self.headers.get("Content-Type", "application/octet-stream")
+        request = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            # A scan of a large folder takes a while on a small device.
+            with urllib.request.urlopen(request, timeout=150) as response:
+                status, raw = int(response.status), response.read(MAX_RESPONSE + 1)
+        except urllib.error.HTTPError as exc:
+            status, raw = int(exc.code), exc.read(MAX_RESPONSE + 1)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            self.end_json({"ok": False, "error": f"the Knowledge Media service isn't running: {exc}"}, 502)
+            return
+        if len(raw) > MAX_RESPONSE:
+            self.end_json({"ok": False, "error": "upstream response was too large"}, 502)
+            return
+        try:
+            payload = json.loads(raw.decode("utf-8")) if raw else {"ok": 200 <= status < 300}
+        except (UnicodeDecodeError, ValueError):
+            payload = {"ok": False, "error": raw.decode("utf-8", "replace")[:500]}
+        self.end_json(payload if isinstance(payload, dict) else {"ok": 200 <= status < 300}, status)
 
     def upload(self, path: str) -> None:
         upstream, secret, allowed = UPLOADS[path]
@@ -661,10 +729,18 @@ class Handler(BaseHTTPRequestHandler):
             self.end_json({"ok": False, "error": "dashboard proxy required"}, 403)
             return
         path = urlsplit(self.path).path.rstrip("/") or "/"
-        if path not in UPLOADS:
+        if path in UPLOADS:
+            self.upload(path)
+        elif path.startswith("/api/knowledge-media/"):
+            self.knowledge_media("PUT")
+        else:
             self.end_json({"ok": False, "error": "route or method is not allowed"}, 404)
+
+    def do_DELETE(self) -> None:
+        if not self.proxy_ok():
+            self.end_json({"ok": False, "error": "dashboard proxy required"}, 403)
             return
-        self.upload(path)
+        self.knowledge_media("DELETE")
 
     def do_OPTIONS(self) -> None:
         if not self.proxy_ok():

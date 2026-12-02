@@ -156,7 +156,8 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 
 ## Security
 
-- **Settings PIN.** Settings and the Knowledge editor ask for it when opened from another device. On the device's own screen they don't.
+- **Settings PIN.** Settings, the Knowledge editor and changes to Knowledge Media ask for it when opened from another device. On the device's own screen they don't.
+- **HTTPS for other devices.** Phones and PCs are sent to `https://`, with a certificate each Bothy makes for itself, so the PIN never crosses the network unencrypted ([install.md](docs/install.md) says how to trust it). The device's own screen uses `http://127.0.0.1/`.
 - **Vault.** Encrypted (AES) with a key derived from your master passphrase (Argon2id), which is never stored. It opens only on the device's own screen, never over the network.
 - **Accounts.** The services run under separate system accounts, so a fault in one can't reach the rest:
 
@@ -199,7 +200,7 @@ tools/release/  repo checks: check-settings.py, check-install.py (test install i
                 and the release build, started by pushing a version tag
 ```
 
-To try it without the hardware, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088`. Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
+To try it without the hardware, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088` (sent on to `https://localhost:8443`). Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
 
 ## Licence
 

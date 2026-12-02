@@ -937,11 +937,17 @@ class Handler(BaseHTTPRequestHandler):
         token = self.cookie_token()
         return decode_session(token, self.client_ip()) if token else None
 
+    def https(self) -> bool:
+        # nginx passes the scheme it was reached on (proxy_ok makes sure the request came through it).
+        return self.headers.get("X-Forwarded-Proto", "").strip().lower() == "https"
+
     def set_session_cookie(self, token: str, max_age: int) -> str:
-        return f"{SESSION_COOKIE}={token}; Path={SESSION_PATH}; Max-Age={max_age}; HttpOnly; SameSite=Strict"
+        secure = "; Secure" if self.https() else ""
+        return f"{SESSION_COOKIE}={token}; Path={SESSION_PATH}; Max-Age={max_age}; HttpOnly; SameSite=Strict{secure}"
 
     def clear_session_cookie(self) -> str:
-        return f"{SESSION_COOKIE}=; Path={SESSION_PATH}; Max-Age=0; HttpOnly; SameSite=Strict"
+        secure = "; Secure" if self.https() else ""
+        return f"{SESSION_COOKIE}=; Path={SESSION_PATH}; Max-Age=0; HttpOnly; SameSite=Strict{secure}"
 
     def end_json(self, value: Any, code: int = 200, headers: list[tuple[str, str]] | None = None) -> None:
         raw = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -1187,6 +1193,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/auth/login":
             if not self.origin_ok():
                 self.end_json({"ok": False, "error": "request origin was rejected"}, 403)
+                return
+            # BOTHY_TLS_V1: from another device the PIN only travels encrypted. (nginx already sends those devices
+            # to https://; this holds even if that is changed.) The Bothy's own screen is on the device itself.
+            if not self.is_local_client() and not self.https():
+                self.end_json({"ok": False, "https_required": True,
+                               "error": "Sign in over https:// so the PIN travels encrypted."}, 403)
                 return
             allowed, wait = LOGIN_LIMITER.allowed(self.client_ip())
             if not allowed:
