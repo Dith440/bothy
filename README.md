@@ -19,7 +19,7 @@
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-Bothy turns a small Linux computer into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+Bothy turns a Raspberry Pi into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="The Bothy home screen in the light Stone theme" width="49%">
