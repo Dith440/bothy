@@ -56,6 +56,18 @@
       if(active===entry)active=null;
       if(restoreFocus)entry.summary.focus({preventScroll:true});
     }
+    // Panels stay clear of the bars across the screen: the top bar (in Rugged, the status line above the side
+    // rail) from above and Rugged's bottom bar on phones from below. A side rail spans neither way.
+    function bars(top,width,height){
+      let above=top,below=top+height;
+      for(const bar of document.querySelectorAll('#cf-header,#rg-strip')){
+        const r=bar.getBoundingClientRect();
+        if(!r.height||r.width<width/2)continue;
+        if(r.top<=top+1)above=Math.max(above,r.bottom);
+        else if(r.bottom>=top+height-1)below=Math.min(below,r.top);
+      }
+      return {above,below};
+    }
     function place(entry){
       const {owner,summary,panel}=entry;
       if(!owner.isConnected||!owner.open){close(entry);return;}
@@ -64,10 +76,10 @@
       const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
       const edge=12,gap=8;
       const anchor=summary.getBoundingClientRect();
-      const header=document.getElementById('cf-header')?.getBoundingClientRect();
-      const ceiling=Math.max(top+edge,header&&header.bottom>top?header.bottom+gap:top+edge);
-      const floor=top+height-edge;
-      if(anchor.bottom<(owner.closest('#cf-header')?top:ceiling-gap)||anchor.top>floor||anchor.right<left||anchor.left>left+width){close(entry);return;}
+      const bar=bars(top,width,height),inBar=owner.closest('#cf-header');
+      const ceiling=Math.max(top+edge,bar.above>top?bar.above+gap:top+edge);
+      const floor=bar.below-edge;
+      if(anchor.bottom<(inBar?top:ceiling-gap)||anchor.top>(inBar?top+height:floor)||anchor.right<left||anchor.left>left+width){close(entry);return;}
       const preferred=owner.matches('.cf-apps')?(width>=900?432:280):owner.matches('.kh-quick-panel')?440:owner.matches('.case-map-options')?280:320;
       const w=Math.min(preferred,width-edge*2);
       panel.style.setProperty('--case-popover-width',w+'px');

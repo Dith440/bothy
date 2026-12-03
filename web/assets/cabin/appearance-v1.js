@@ -20,11 +20,14 @@
       spacing: 'Spacing', corners: 'Corners', surfaces: 'Surfaces and motion', background: 'Background', darkTheme: 'Dark theme',
       motion: 'Motion', contrast: 'Contrast', stronger: 'Stronger text and edges', standard: 'Back to the standard look',
       export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The top bar and every page keep their layout; only colour, size, spacing and corners change.',
-      night: 'Night keeps everything red to protect your night vision. Your colour comes back with the other themes.',
+      night: 'This theme keeps everything red to protect your night vision. Your colour comes back with the other themes.',
       white: 'White text', darkText: 'Dark text', easy: 'easy to read', large: 'large text only', darkened: 'shade adjusted for text',
       imported: 'Look imported. Apply keeps it.', badFile: 'This file is not a Bothy look.',
-      themes: { stone: ['Stone', 'Light, warm'], peat: ['Peat', 'Dark, warm'], night: ['Night', 'Red, for the dark'], snow: ['Snow', 'Sunlight, most contrast'] },
-      accents: { blue: 'Blue', teal: 'Teal', moss: 'Moss', amber: 'Amber', rust: 'Rust', plum: 'Plum', slate: 'Slate' },
+      themes: { stone: ['Stone', 'Light, warm'], peat: ['Peat', 'Dark, warm'], night: ['Night', 'Red, for the dark'], snow: ['Snow', 'Sunlight, most contrast'],
+                field: ['Field kit', 'Dark, olive'], signal: ['Night signal', 'Dark, cool'], whiteout: ['Whiteout', 'Sunlight, most contrast'],
+                redlight: ['Red light', 'Red, for the dark'] },
+      accents: { blue: 'Blue', teal: 'Teal', moss: 'Moss', amber: 'Amber', rust: 'Rust', plum: 'Plum', slate: 'Slate',
+                 hazard: 'Hazard', cyan: 'Cyan', lime: 'Lime', magenta: 'Magenta', bone: 'Bone', ember: 'Ember' },
       options: { comfortable: 'Comfortable', compact: 'Compact', rounded: 'Rounded', small: 'Small', square: 'Square',
                  plain: 'Plain', grid: 'Grid', lines: 'Lines', peat: 'Peat', black: 'Black (saves power)', full: 'Full', reduced: 'Reduced', off: 'Off' },
       sample: { home: 'Home', medical: 'Medical', medicalDesc: 'First aid and protocols', ready: 'Ready', maps: 'Maps', mapsDesc: 'Offline maps',
@@ -39,11 +42,14 @@
       spacing: 'Abstände', corners: 'Ecken', surfaces: 'Flächen und Bewegung', background: 'Hintergrund', darkTheme: 'Dunkles Schema',
       motion: 'Bewegung', contrast: 'Kontrast', stronger: 'Kräftigere Schrift und Linien', standard: 'Zurück zum Standard',
       export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Kopfleiste und alle Seiten behalten ihren Aufbau; nur Farbe, Größe, Abstände und Ecken ändern sich.',
-      night: 'Nacht bleibt ganz rot, damit deine Augen an die Dunkelheit gewöhnt bleiben. Deine Farbe gilt wieder in den anderen Schemata.',
+      night: 'Dieses Schema bleibt ganz rot, damit deine Augen an die Dunkelheit gewöhnt bleiben. Deine Farbe gilt wieder in den anderen Schemata.',
       white: 'Weiße Schrift', darkText: 'Dunkle Schrift', easy: 'gut lesbar', large: 'nur große Schrift', darkened: 'für Text angepasst',
       imported: 'Aussehen importiert. Übernehmen speichert es.', badFile: 'Diese Datei ist kein Bothy-Aussehen.',
-      themes: { stone: ['Stein', 'Hell, warm'], peat: ['Torf', 'Dunkel, warm'], night: ['Nacht', 'Rot, für die Dunkelheit'], snow: ['Schnee', 'Sonnenlicht, höchster Kontrast'] },
-      accents: { blue: 'Blau', teal: 'Petrol', moss: 'Moos', amber: 'Bernstein', rust: 'Rost', plum: 'Pflaume', slate: 'Schiefer' },
+      themes: { stone: ['Stein', 'Hell, warm'], peat: ['Torf', 'Dunkel, warm'], night: ['Nacht', 'Rot, für die Dunkelheit'], snow: ['Schnee', 'Sonnenlicht, höchster Kontrast'],
+                field: ['Feldausrüstung', 'Dunkel, oliv'], signal: ['Nachtsignal', 'Dunkel, kühl'], whiteout: ['Whiteout', 'Sonnenlicht, höchster Kontrast'],
+                redlight: ['Rotlicht', 'Rot, für die Dunkelheit'] },
+      accents: { blue: 'Blau', teal: 'Petrol', moss: 'Moos', amber: 'Bernstein', rust: 'Rost', plum: 'Pflaume', slate: 'Schiefer',
+                 hazard: 'Warngelb', cyan: 'Cyan', lime: 'Limette', magenta: 'Magenta', bone: 'Elfenbein', ember: 'Glut' },
       options: { comfortable: 'Großzügig', compact: 'Kompakt', rounded: 'Rund', small: 'Leicht', square: 'Eckig',
                  plain: 'Schlicht', grid: 'Raster', lines: 'Linien', peat: 'Torf', black: 'Schwarz (spart Strom)', full: 'Voll', reduced: 'Reduziert', off: 'Aus' },
       sample: { home: 'Start', medical: 'Medizin', medicalDesc: 'Erste Hilfe und Protokolle', ready: 'Bereit', maps: 'Karten', mapsDesc: 'Offline-Karten',
@@ -53,7 +59,10 @@
   };
   var THEME_SWATCH = {
     stone: { bg: '#EEEDE9', ink: '#1E2220', edge: '#D6D3CB' }, peat: { bg: '#151816', ink: '#E8E7E2', edge: '#343A36' },
-    night: { bg: '#000000', ink: '#FF7A6B', edge: '#3A120E' }, snow: { bg: '#FFFFFF', ink: '#000000', edge: '#000000' }
+    night: { bg: '#000000', ink: '#FF7A6B', edge: '#3A120E' }, snow: { bg: '#FFFFFF', ink: '#000000', edge: '#000000' },
+    // Rugged's themes (web/assets/rugged/rugged.css): the page, its text and its panel edges.
+    field: { bg: '#0D0F0B', ink: '#E6E8DC', edge: '#3A4431' }, signal: { bg: '#07080C', ink: '#DDE6F2', edge: '#24405A' },
+    whiteout: { bg: '#ECEBE4', ink: '#141510', edge: '#A3A092' }, redlight: { bg: '#000000', ink: '#FF7A6B', edge: '#4A1510' }
   };
   var SEGMENTS = {
     density: ['comfortable', 'compact'], corners: ['rounded', 'small', 'square'],
@@ -151,7 +160,7 @@
     if (document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
     root.querySelector('#cabApCheckBtn').textContent = (accent.on === '#FFFFFF' ? t.white : t.darkText) + ' · ' + accent.buttonRatio.toFixed(1) + ':1 · ' + (accent.buttonRatio >= 4.5 ? t.easy : t.large);
     root.querySelector('#cabApCheckText').textContent = accent.textRatio.toFixed(1) + ':1 · ' + (accent.adjusted ? t.darkened : t.easy);
-    root.querySelector('#cabApNight').hidden = draft.theme !== 'night';
+    root.querySelector('#cabApNight').hidden = draft.theme !== 'night' && draft.theme !== 'redlight';
     var range = root.querySelector('#cabApText');
     range.value = draft.text;
     root.querySelector('#cabApTextOut').textContent = draft.text + ' %';

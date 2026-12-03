@@ -596,7 +596,8 @@
 
   function scrollPanelIntoView(name){
     const panel=document.querySelector(`[data-panel="${name}"]`);if(!panel)return;
-    const header=$('cf-header');const offset=(header?.getBoundingClientRect().height||0)+12;
+    // Below the bars across the top: the top bar, or in Rugged the status line (its top bar is a side rail).
+    const offset=[$('cf-header'),$('rg-strip')].reduce((max,bar)=>{const r=bar?.getBoundingClientRect();return r&&r.height&&r.top<=1&&r.width>=innerWidth/2?Math.max(max,r.bottom):max;},0)+12;
     const top=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-offset);
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({top,behavior:reduced?'auto':'smooth'});

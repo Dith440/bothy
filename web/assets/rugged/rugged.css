@@ -433,5 +433,9 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#rg-x):not(#rg-y) { right: 96px !important; }
     & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) { min-height: 120px !important; padding: 14px !important; }
     & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) h2 { font-size: 1.2rem !important; }
+    /* The map fills the screen and doesn't scroll, so it ends above the bar (its scale and credits sit at its foot). */
+    & body.map-page:not([data-cd-native-header-shell]) .map-app:not(#rg-x):not(#rg-y) {
+      height: calc(100dvh - var(--rg-strip-h) - var(--rg-bar-h) - env(safe-area-inset-bottom, 0px)) !important;
+    }
   }
 }

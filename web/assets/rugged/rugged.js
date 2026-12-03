@@ -24,8 +24,9 @@
           wait: 'Dienste …', storage: 'Speicher', uptime: 'Laufzeit' }
   };
   // The older style layers name "Bothy UI" (and "Segoe UI") as their font, which cabin.css points at Figtree.
-  // In Rugged they point at Chakra Petch instead: these faces come after cabin.css's, so they win, and they
-  // are only there while the design is Rugged (Settings › Appearance can switch back without a reload).
+  // In Rugged they point at Chakra Petch instead: faces added from a script come after cabin.css's, so they
+  // win, and they are only there while the design is Rugged (Settings › Appearance can switch back without a
+  // reload). A script's faces, unlike a <style> element, are allowed where a page's CSP has style-src 'self'.
   var FONTS = [
     ['/assets/fonts/ChakraPetch-Medium.ttf?v=d480f4f974', '100 449'],
     ['/assets/fonts/ChakraPetch-SemiBold.ttf?v=45264de320', '450 619'],
@@ -45,17 +46,20 @@
   }
 
   function syncFaces() {
-    if (!rugged()) { if (faces) { faces.remove(); faces = null; } return; }
-    if (faces || !document.head) return;
-    faces = document.createElement('style');
-    faces.id = 'rg-fonts';
-    faces.textContent = ['Bothy UI', 'Segoe UI'].map(function (family) {
-      return FONTS.map(function (font) {
-        return '@font-face{font-family:"' + family + '";src:url("' + font[0] + '") format("truetype");font-weight:' + font[1] +
-          ';font-style:normal;font-display:swap}';
-      }).join('');
-    }).join('');
-    document.head.appendChild(faces);
+    if (!document.fonts || typeof FontFace !== 'function') return;
+    if (!rugged()) {
+      if (faces) { faces.forEach(function (face) { document.fonts.delete(face); }); faces = null; }
+      return;
+    }
+    if (faces) return;
+    faces = [];
+    ['Bothy UI', 'Segoe UI'].forEach(function (family) {
+      FONTS.forEach(function (font) {
+        var face = new FontFace(family, 'url("' + font[0] + '") format("truetype")', { weight: font[1], style: 'normal', display: 'swap' });
+        document.fonts.add(face);
+        faces.push(face);
+      });
+    });
   }
 
   function words() { return /^de\b/i.test(ROOT.lang || '') ? WORDS.de : WORDS.en; }
