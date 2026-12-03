@@ -225,8 +225,8 @@ def bridge(mesh):
 
 tcp = bridge("tcp:192.168.1.50:4404")
 tcp.start()
-for _ in range(100):
-    if tcp.STATE["connected"]:
+for _ in range(250):  # the bridge's thread marks it connected, then adds its message: wait for both
+    if tcp.STATE["connected"] and any("Network connection" in m["text"] for m in tcp.MESSAGES):
         break
     time.sleep(0.02)
 assert StandInRadio.opened == [{"hostname": "192.168.1.50", "portNumber": 4404}], StandInRadio.opened
@@ -234,8 +234,8 @@ status = tcp.status()
 assert status["connected"] and status["mode"] == "tcp" and status["serial"] == "192.168.1.50:4404", status
 assert tcp.serial_health()["network"] and any("Network connection" in m["text"] for m in tcp.MESSAGES)
 assert tcp.queue_text("hello")["ok"] and tcp.MESSAGES[-1]["from"] == "you"
-for _ in range(100):  # a network radio really sends (it once only pretended to, like the demo)
-    if StandInRadio.sent:
+for _ in range(250):  # a network radio really sends (it once only pretended to, like the demo)
+    if StandInRadio.sent and tcp.MESSAGES[-1]["delivery"] == "sent":
         break
     time.sleep(0.02)
 assert StandInRadio.sent == ["hello"] and tcp.MESSAGES[-1]["delivery"] == "sent", (StandInRadio.sent, tcp.MESSAGES[-1])
@@ -244,8 +244,8 @@ print("PASS the bridge opens a network radio at the right host and port, reports
 
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
 ble.start()
-for _ in range(100):
-    if ble.STATE["connected"]:
+for _ in range(250):
+    if ble.STATE["connected"] and any("Bluetooth connection" in m["text"] for m in ble.MESSAGES):
         break
     time.sleep(0.02)
 assert StandInRadio.opened[-1] == {"ble": "AA:BB:CC:DD:EE:0F"}, StandInRadio.opened
@@ -253,7 +253,7 @@ status = ble.status()
 assert status["connected"] and status["mode"] == "ble" and status["serial"] == "Bluetooth AA:BB:CC:DD:EE:0F", status
 assert ble.serial_health()["bluetooth"] and any("Bluetooth connection" in m["text"] for m in ble.MESSAGES)
 assert ble.queue_text("over bluetooth")["ok"]
-for _ in range(100):
+for _ in range(250):
     if "over bluetooth" in StandInRadio.sent:
         break
     time.sleep(0.02)
