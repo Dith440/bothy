@@ -61,19 +61,27 @@ Run it as the user who will use the Pi (not as root), with `sudo` in front. The 
 
    You can add either later on a Light install: `sudo bothy-gaming-install-emulators` and
    `sudo bothy content translate all` (or `core` for just German, Spanish and French).
-5. Asks whether to install **Ask AI**'s model server: Ollama and the small model tinyllama, about
+5. Asks for the **design**, how Bothy looks on the screen:
+   - **Classic** (the default): calm and rounded, the look Bothy has always had.
+   - **Rugged**: angular panels, stencil type and a live status strip; high contrast, easier to
+     read outdoors.
+
+   Every browser starts with it until it picks its own look in Settings › Appearance. Change it
+   later with `sudo bothy look design rugged` (or `classic`); `bothy look` lists the themes. A
+   reinstall or update keeps the device's design.
+6. Asks whether to install **Ask AI**'s model server: Ollama and the small model tinyllama, about
    2 GB, downloaded at the very end. Say yes if you want Ask AI to answer questions; without it,
    Ask AI and Settings show Ollama as not installed. You can add it later:
    `sudo bothy content ai`. A reinstall or update keeps the last answer.
-6. Installs the packages it needs (this is the long part), and Python environments for the mesh
+7. Installs the packages it needs (this is the long part), and Python environments for the mesh
    radio and Translate. If the Pi has no Raspberry Pi desktop yet, it adds it (`rpd-wayland-core`).
-7. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
-8. Places the files, enables the services and sets up the kiosk login (LightDM starts the
+8. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
+9. Places the files, enables the services and sets up the kiosk login (LightDM starts the
    "Bothy Kiosk" session straight away, without the desktop), so the kiosk opens when
    the Pi starts.
-9. Downloads what you chose: the Full edition's emulators and languages, and Ask AI's model
-   server. If a download fails, Bothy is still installed, and the note at the end shows the
-   command that tries again.
+10. Downloads what you chose: the Full edition's emulators and languages, and Ask AI's model
+    server. If a download fails, Bothy is still installed, and the note at the end shows the
+    command that tries again.
 
 When it says **Bothy is installed**, it offers to open the device menu (`bothy menu`). Then restart the Pi:
 
@@ -98,6 +106,7 @@ the Bothy's own screen stays on `http://127.0.0.1/`.
 | Option | Does |
 | ------ | ---- |
 | `--edition light`, `--edition full` | Chooses the edition without asking. Without it, a reinstall or update keeps the last choice. |
+| `--design classic`, `--design rugged` | Chooses the design without asking. Without it, a reinstall or update keeps the device's design. |
 | `--ask-ai`, `--no-ask-ai` | Installs Ask AI's model server (Ollama and a small model) at the end, or doesn't, without asking. |
 | `--content DIR` | Where your content goes (default `/data`). Use a folder on an SSD, such as `--content /mnt/ssd/bothy`. |
 | `--user NAME` | The desktop user the kiosk runs as (default: the user who ran `sudo`). |
@@ -107,7 +116,7 @@ the Bothy's own screen stays on `http://127.0.0.1/`.
 | `--generate-pin`, `--pin-file FILE` | For an install without questions. There's no option that takes the PIN itself, so it never lands in your shell history. |
 | `--plain` | Plain text output, without colours and progress bars. |
 
-Running the installer again is safe: your settings, PIN, keys, edition and content stay as they are.
+Running the installer again is safe: your settings, PIN, keys, edition, design and content stay as they are.
 `bothy version` shows the release and edition.
 
 ## 4. Add content

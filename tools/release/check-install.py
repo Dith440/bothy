@@ -24,9 +24,9 @@ def fail(msg):
     print("FAIL", msg)
 
 
-def install(root):
+def install(root, *extra):
     env = {k: v for k, v in os.environ.items() if not k.startswith("BOTHY_")}
-    r = subprocess.run(["sh", os.path.join(repo, "install.sh"), "--root", root, "--user", "user"],
+    r = subprocess.run(["sh", os.path.join(repo, "install.sh"), "--root", root, "--user", "user", *extra],
                        capture_output=True, text=True, env=env)
     if r.returncode:
         fail(f"installer exited with {r.returncode}: {r.stderr.strip()[-400:]}")
@@ -133,6 +133,39 @@ with tempfile.TemporaryDirectory() as root:
         fail(f"the kiosk login link didn't survive a run without the kiosk step (kept {kept}, recorded {recorded})")
     else:
         print("kiosk login: kept by a run without the kiosk step")
+
+    # The Design step (BOTHY_INSTALL_DESIGN_V1): Classic unless --design says otherwise, kept by later runs with the
+    # device's theme, written to bothy.conf, the pages' copy (/bothy/look.js) and the install record.
+    conf_path, page_path = os.path.join(root, "etc/bothy/bothy.conf"), os.path.join(root, "var/lib/bothy/look.js")
+
+    def look():
+        conf = open(conf_path, encoding="utf-8").read()
+        values = dict(re.findall(r"^(BOTHY_DESIGN|BOTHY_THEME)=(.*)$", conf, re.M))
+        page = re.search(r"BOTHY_DEVICE_LOOK = (\{.*\});", open(page_path).read()) if os.path.isfile(page_path) else None
+        page = json.loads(page.group(1)) if page else {}
+        return (values.get("BOTHY_DESIGN"), values.get("BOTHY_THEME"), page.get("design"), page.get("theme"),
+                json.load(open(state_path)).get("design"))
+
+    def expect(name, want):
+        got = look()
+        if got != want:
+            fail(f"design: {name}: conf, page and record are {got}, not {want}")
+        else:
+            print(f"design: {name}")
+
+    expect("a first install is Classic", ("classic", "", "classic", "peat", "classic"))
+    install(root, "--design", "rugged")
+    expect("--design rugged starts with Field kit", ("rugged", "field", "rugged", "field", "rugged"))
+    conf = open(conf_path, encoding="utf-8").read()
+    open(conf_path, "w", encoding="utf-8").write(conf.replace("BOTHY_THEME=field", "BOTHY_THEME=signal"))
+    install(root)
+    expect("an update keeps the design and the device's theme", ("rugged", "signal", "rugged", "signal", "rugged"))
+    install(root, "--design", "classic")
+    expect("--design classic switches back", ("classic", "peat", "classic", "peat", "classic"))
+    conf = open(conf_path, encoding="utf-8").read()
+    open(conf_path, "w", encoding="utf-8").write(re.sub(r"^BOTHY_(DESIGN|THEME)=.*\n", "", conf, flags=re.M))
+    install(root)
+    expect("an update from before designs adds the lines", ("classic", "peat", "classic", "peat", "classic"))
 
 print(f"{len(failures)} failure(s)")
 sys.exit(min(len(failures), 100))

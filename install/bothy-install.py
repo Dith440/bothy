@@ -484,6 +484,43 @@ class Installer:
         self.edition = self.edition or previous or "light"
         print(f"  {self.style('OK', bothy_cli.BLUE) + '  ' if self.pretty else ''}{self.edition.title()} edition")
 
+    def choose_design(self):
+        """BOTHY_INSTALL_DESIGN_V1: how Bothy looks on the screen, Classic or Rugged, kept in bothy.conf (BOTHY_DESIGN).
+        Every browser starts with it until it picks its own look; Enable services writes the pages' copy. A reinstall
+        or update keeps the device's design, and its theme with it. sudo bothy look design NAME changes it later."""
+        import bothy_look
+        conf = self.path("/etc/bothy/bothy.conf")
+        current = bothy_look.setting(conf)
+        names = list(bothy_look.DESIGNS)
+        self.design = self.args.design
+        if not self.design and not self.test and sys.stdin.isatty():
+            default = str(names.index(current["design"]) + 1)
+            num = lambda n: self.style(n, "1;" + bothy_cli.BLUE)  # noqa: E731
+            print("  How Bothy looks on the screen. Colours and text size are set later in Settings.")
+            print(f"  {num('1')}  {self.style('Classic', '1')}   calm and rounded, the look Bothy has today")
+            print(f"  {num('2')}  {self.style('Rugged', '1')}    angular panels, stencil type and a live status strip;")
+            print(self.style("               high contrast, easier to read outdoors", "2"))
+            print(self.style("  You can switch any time: sudo bothy look design classic (or rugged)", "2"))
+            while not self.design:
+                answer = input(f"\n  Design {self.style(f'[{default}]', '2')} > ").strip().lower() or default
+                self.design = (names[int(answer) - 1] if answer.isdigit() and 1 <= int(answer) <= len(names)
+                               else answer if answer in names else None)
+                if not self.design:
+                    print(f"  Choose 1 or {len(names)}.")
+        self.design = self.design or current["design"]
+        # The same design keeps the device's theme; another design starts with its first theme.
+        # An update from before designs adds the lines; otherwise the file is only touched when the design changes
+        # (a typo in it stays for bothy doctor to point out).
+        try:
+            text = open(conf, encoding="utf-8").read()
+        except OSError:
+            text = ""
+        missing = not all(re.search(rf"^{key}=", text, re.M) for key in (bothy_look.DESIGN_KEY, bothy_look.THEME_KEY))
+        if missing or self.design != current["design"]:
+            bothy_look.save(self.design, current["theme"] if self.design == current["design"] else "", conf)
+        print(f"  {self.style('OK', bothy_cli.BLUE) + '  ' if self.pretty else ''}"
+              f"{bothy_look.DESIGNS[self.design][0]} design")
+
     def choose_ai(self):
         """BOTHY_INSTALL_ASK_AI_V1: Ask AI answers with Ollama, a local model server, and a small model (about 2 GB,
         downloaded at the end). Without it, starting Ollama on the Ask AI or Settings page has nothing to start.
@@ -1131,6 +1168,7 @@ class Installer:
     def save_state(self):
         state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
                  "previous": self.previous, "links": self.links, "edition": self.edition,
+                 "design": getattr(self, "design", None) or self.load_state().get("design"),
                  "profile": self.args.profile or self.load_state().get("profile"),
                  "askAi": getattr(self, "ai", None) or self.load_state().get("askAi"),
                  "starterPacks": getattr(self, "placed_packs", None) or self.load_state().get("starterPacks") or [],
@@ -1153,6 +1191,7 @@ class Installer:
             ("Device settings", self.settings),
             ("Settings PIN", self.choose_pin),
             ("Edition", self.choose_edition),
+            ("Design", self.choose_design),
             ("Ask AI", self.choose_ai),
             ("System packages", self.packages),
             ("System accounts", self.users),
@@ -1197,6 +1236,9 @@ def main():
     parser.add_argument("--edition", choices=("light", "full"),
                         help="light: the Bothy apps; full: also game emulators and all Translate languages "
                              "(default: ask, or the last choice, or light)")
+    parser.add_argument("--design", choices=("classic", "rugged"),
+                        help="how Bothy looks: classic, or rugged (angular, high contrast); "
+                             "default: ask, or the device's design, or classic")
     ai = parser.add_mutually_exclusive_group()
     ai.add_argument("--ask-ai", dest="ask_ai", action="store_true", default=None,
                     help="install Ollama and a small model for Ask AI at the end (about 2 GB; default: ask)")
