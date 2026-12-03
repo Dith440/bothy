@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # BOTHY_GAMING_N64_CORE_V1
-"""Install and validate the official AArch64 ParaLLEl-N64 libretro core.
+"""Install and validate the official ParaLLEl-N64 libretro core for this system (AArch64 or x86-64).
 
 The helper downloads only an emulator core from Libretro's official buildbot.
 It never downloads games, firmware or BIOS files. The ZIP and ELF are checked
@@ -28,7 +28,10 @@ from typing import Any
 
 VERSION = "1.0.0"
 MARKER = "BOTHY_GAMING_N64_CORE_V1"
-DEFAULT_URL = "https://buildbot.libretro.com/nightly/linux/aarch64/latest/parallel_n64_libretro.so.zip"
+# The buildbot folder and the ELF machine number of each system the core is installed on.
+ARCHES = {"aarch64": ("aarch64", 183), "arm64": ("aarch64", 183), "x86_64": ("x86_64", 62), "amd64": ("x86_64", 62)}
+ARCH, ELF_MACHINE = ARCHES.get(os.environ.get("BOTHY_GAMING_ARCH") or platform.machine().lower(), ARCHES["aarch64"])
+DEFAULT_URL = f"https://buildbot.libretro.com/nightly/linux/{ARCH}/latest/parallel_n64_libretro.so.zip"
 SOURCE_URL = "https://github.com/libretro/parallel-n64"
 LICENSE = "GPL-2.0"
 CORE_NAME = "parallel_n64_libretro.so"
@@ -157,8 +160,8 @@ def _section_headers(data: bytes) -> list[tuple[int, int, int, int, int]]:
     e_type, e_machine = struct.unpack_from("<HH", data, 16)
     if e_type != 3:
         raise CoreInstallError("The core is not an ELF shared object")
-    if e_machine != 183:
-        raise CoreInstallError(f"The core is not AArch64 (ELF machine {e_machine})")
+    if e_machine != ELF_MACHINE:
+        raise CoreInstallError(f"The core is not built for {ARCH} (ELF machine {e_machine})")
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_shentsize = struct.unpack_from("<H", data, 58)[0]
     e_shnum = struct.unpack_from("<H", data, 60)[0]
@@ -232,7 +235,7 @@ def validate_core(path: Path, runtime_dependencies: bool = False) -> dict[str, A
             raise CoreInstallError("The core has unavailable runtime dependencies:\n" + result.stdout.strip())
     return {
         "ok": True,
-        "architecture": "aarch64",
+        "architecture": ARCH,
         "bytes": size,
         "sha256": sha256_file(path),
         "symbols": sorted(REQUIRED_SYMBOLS),
@@ -312,8 +315,8 @@ def main() -> int:
             print(json.dumps(validate_core(args.validate, runtime_dependencies=runtime_check), indent=2, sort_keys=True))
             return 0
         machine = platform.machine().lower()
-        if machine not in {"aarch64", "arm64"} and not os.environ.get("BOTHY_GAMING_TEST_MODE"):
-            raise CoreInstallError(f"This helper is for AArch64 systems; detected {machine or 'unknown'}")
+        if machine not in ARCHES and not os.environ.get("BOTHY_GAMING_TEST_MODE"):
+            raise CoreInstallError(f"This helper is for AArch64 and x86-64 systems; detected {machine or 'unknown'}")
         if args.prepare:
             provenance = prepare(args.archive, args.url, args.prepare)
             print(json.dumps({"ok": True, "prepared": str(args.prepare), **provenance}, indent=2, sort_keys=True))
@@ -329,7 +332,7 @@ def main() -> int:
                 print(json.dumps({"ok": True, "dry_run": True, **provenance}, indent=2, sort_keys=True))
                 return 0
             if not args.yes:
-                print("Official ParaLLEl-N64 AArch64 libretro core validated.")
+                print(f"Official ParaLLEl-N64 libretro core validated ({ARCH}).")
                 print(f"Source: {provenance['official_download_url']}")
                 print("N64 support remains experimental and depends on the game.")
                 response = input("Install this core for the Bothy Gaming Hub? [y/N] ").strip().lower()

@@ -184,8 +184,25 @@ def read_jsonl(path: Path, limit: int | None = None) -> list[dict[str, Any]]:
     return values
 
 
+CPU_SENSORS = ("cpu-thermal", "cpu_thermal", "x86_pkg_temp", "k10temp", "coretemp", "zenpower")
+
+
+def temp_paths() -> list[Path]:
+    """Temperature files, the CPU's first: cpu-thermal on a Pi, x86_pkg_temp, k10temp or coretemp on a PC (a PC's
+    first thermal zone is often the board's ACPI sensor, not the CPU)."""
+    found = []
+    for pattern, label in (("thermal/thermal_zone*/temp", "type"), ("hwmon/hwmon*/temp1_input", "name")):
+        for path in sorted(Path("/sys/class").glob(pattern)):
+            try:
+                kind = (path.parent / label).read_text().strip()
+            except OSError:
+                kind = ""
+            found.append((kind in CPU_SENSORS, path))
+    return [path for cpu, path in found if cpu] + [path for cpu, path in found if not cpu]
+
+
 def temp_c() -> float | None:
-    for path in (Path("/sys/class/thermal/thermal_zone0/temp"), Path("/sys/class/hwmon/hwmon0/temp1_input")):
+    for path in temp_paths():
         try:
             value = float(path.read_text().strip())
             return round(value / 1000 if value > 1000 else value, 1)

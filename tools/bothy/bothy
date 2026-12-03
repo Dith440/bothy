@@ -302,7 +302,9 @@ class Doctor:
             self.report(OK if nginx.returncode == 0 else FAIL,
                         "nginx configuration " + ("valid" if nginx.returncode == 0 else "invalid: " + nginx.stderr.strip()[-200:]))
         self.section("Hardware")
-        if os.path.exists("/dev/i2c-1"):
+        if not bothy_hardware.has_device_tree():
+            self.report(OK, "PC: Bothy reads a laptop battery from Linux, no I2C needed")
+        elif os.path.exists("/dev/i2c-1"):
             self.report(OK, "I2C bus present")
         elif bothy_hardware.power_setting() in ("linux-battery", "none") or bothy_hardware.battery_folders():
             self.report(OK, "I2C bus off; not needed for this battery setup")

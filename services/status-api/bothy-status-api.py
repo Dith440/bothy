@@ -149,11 +149,25 @@ def run_json(cmd: list[str], timeout: float = 5.0) -> dict[str, Any]:
         return {}
 
 
+CPU_SENSORS = ("cpu-thermal", "cpu_thermal", "x86_pkg_temp", "k10temp", "coretemp", "zenpower")
+
+
+def temp_paths() -> list[Path]:
+    """Temperature files, the CPU's first: cpu-thermal on a Pi, x86_pkg_temp, k10temp or coretemp on a PC (a PC's
+    first thermal zone is often the board's ACPI sensor, not the CPU)."""
+    found = []
+    for pattern, label in (("thermal/thermal_zone*/temp", "type"), ("hwmon/hwmon*/temp1_input", "name")):
+        for path in sorted(Path("/sys/class").glob(pattern)):
+            try:
+                kind = (path.parent / label).read_text().strip()
+            except OSError:
+                kind = ""
+            found.append((kind in CPU_SENSORS, path))
+    return [path for cpu, path in found if cpu] + [path for cpu, path in found if not cpu]
+
+
 def _cpu_temp_uncached() -> float | None:
-    for path in (
-        "/sys/class/thermal/thermal_zone0/temp",
-        "/sys/class/hwmon/hwmon0/temp1_input",
-    ):
+    for path in temp_paths():
         try:
             raw = Path(path).read_text(encoding="ascii").strip()
             if raw:

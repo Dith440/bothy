@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installs or updates Bothy on Debian 13 (trixie), 64-bit ARM. Run through ../install.sh.
+"""Installs or updates Bothy on Debian 13 (trixie): a 64-bit Raspberry Pi, or a 64-bit PC. Run through ../install.sh.
 
 Layout on the device:
     /opt/bothy/releases/<version>/   this repo, with the @BOTHY_*@ templates filled in for this device
@@ -50,6 +50,8 @@ LOG_FILE = "/var/log/bothy-install.log"
 # install keeps it: updates run with --no-kiosk and must not send the device back to a login screen.
 KIOSK_LIGHTDM = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf"
 KIOSK_LIGHTDM_TARGET = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
+# The display manager systemd starts. On a PC that already logs in with another one (GDM, SDDM), Bothy leaves it.
+DISPLAY_MANAGER = "/etc/systemd/system/display-manager.service"
 SPINNER = "|/-\\"  # plain ASCII: see services/common/bothy_cli.py
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 BAR_WIDTH = 30
@@ -334,15 +336,28 @@ class Installer:
         print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'board unknown'}")
         if release.get("VERSION_CODENAME") != "trixie" and not self.test:
             self.warn_or_stop("Bothy is made for Debian 13 (trixie).")
-        if machine != "aarch64" and not self.test:
-            self.warn_or_stop("Bothy needs a 64-bit system (aarch64).")
-        if not re.search(r"Raspberry Pi [45]", model) and not self.test:
+        # A PC has no device tree: no I2C battery board, GPIO buttons or boot configuration to set up.
+        self.pc = machine == "x86_64"
+        if machine not in ("aarch64", "x86_64") and not self.test:
+            self.warn_or_stop("Bothy needs a 64-bit system: a Raspberry Pi (aarch64) or a PC (x86-64).")
+        if self.pc:
+            if not self.test and not os.path.exists(self.path("/etc/bothy/bothy.conf")):  # first install only
+                self.notes.append("On a PC, Bothy finds a laptop battery by itself; the battery boards, GPIO buttons "
+                                  "and trackpad in docs/hardware.md are for the Raspberry Pi.")
+        elif not re.search(r"Raspberry Pi [45]", model) and not self.test:
             self.notes.append("This board hasn't been tested with Bothy; the hardware features may not work.")
-        self.pi_kiosk = (not self.test and not self.args.no_kiosk
-                         and model.startswith("Raspberry Pi "))
-        if self.pi_kiosk and self.args.no_packages and not self.has_pi_desktop():
+        self.kiosk = (not self.test and not self.args.no_kiosk
+                      and (model.startswith("Raspberry Pi ") or self.pc))
+        other = self.other_display_manager() if self.kiosk and self.pc else None
+        if other:
+            # The PC already has a desktop that logs in with another display manager: keep it. Bothy still runs,
+            # in that desktop's browser.
+            self.kiosk = False
+            self.notes.append(f"This PC logs in with {other}, so the kiosk wasn't set up: "
+                              "open http://localhost/ in a browser.")
+        if self.kiosk and self.args.no_packages and not self.has_kiosk_desktop():
             # Without packages nothing can add the desktop later: stop now, before anything is changed.
-            sys.exit("The kiosk needs the rpd-wayland-core Wayland desktop. "
+            sys.exit(f"The kiosk needs {self.kiosk_desktop()}. "
                      "Rerun without --no-packages, or use --no-kiosk.")
         mem_kb = 0
         for line in open("/proc/meminfo"):
@@ -636,18 +651,48 @@ class Installer:
             for name in ("rpd-labwc", "LXDE-pi-labwc")
         )
 
+    def has_kiosk_desktop(self):
+        """What the kiosk session runs on is there: the Pi's own Wayland desktop, or on a PC LightDM and labwc."""
+        if not self.pc:
+            return self.has_pi_desktop()
+        return os.path.isfile("/usr/sbin/lightdm") and bool(shutil.which("labwc"))
+
+    def kiosk_desktop(self):
+        return "LightDM and labwc (packages marked pc in install/packages.txt)" if self.pc \
+            else "the rpd-wayland-core Wayland desktop"
+
+    def other_display_manager(self):
+        """The name of a display manager other than LightDM that this system starts, or None."""
+        try:
+            unit = os.path.basename(os.path.realpath(self.path(DISPLAY_MANAGER)))
+        except OSError:
+            return None
+        if not os.path.lexists(self.path(DISPLAY_MANAGER)) or unit in ("lightdm.service", "display-manager.service"):
+            return None
+        return {"gdm3.service": "GDM", "gdm.service": "GDM", "sddm.service": "SDDM"}.get(unit, unit.removesuffix(".service"))
+
+    def wanted_packages(self):
+        """install/packages.txt for this machine. A second word limits a line: pi (a Raspberry Pi only) or pc
+        (a PC's kiosk desktop, only when Bothy sets up the kiosk; a Pi's comes with rpd-wayland-core)."""
+        wanted = []
+        for line in open(os.path.join(REPO, "install/packages.txt")):
+            parts = line.split("#", 1)[0].split()
+            if not parts:
+                continue
+            only = parts[1] if len(parts) > 1 else ""
+            if only == "pi" and self.pc or only == "pc" and not (self.pc and self.kiosk):
+                continue
+            wanted.append(parts[0])
+        return wanted
+
     def packages(self):
         if self.args.no_packages or self.test:
             print("  skipped")
             return
-        wanted = []
-        for line in open(os.path.join(REPO, "install/packages.txt")):
-            line = line.split("#", 1)[0].strip()
-            if line:
-                wanted.append(line)
+        wanted = self.wanted_packages()
         print("  Updating the package lists", flush=True)
         self.run("apt-get", "update")
-        if self.pi_kiosk and not self.has_pi_desktop():
+        if self.kiosk and not self.pc and not self.has_pi_desktop():
             print("  Installing the Wayland desktop components for the kiosk", flush=True)
             self.run("apt-get", "install", "-y", *APT_KEEP_CONFIGS, "rpd-wayland-core",
                      env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"})
@@ -1139,9 +1184,9 @@ class Installer:
         # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
         if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)
-        if self.pi_kiosk:
-            if not self.has_pi_desktop():
-                sys.exit("The kiosk needs the rpd-wayland-core Wayland desktop. Install it, "
+        if self.kiosk:
+            if not self.has_kiosk_desktop():
+                sys.exit(f"The kiosk needs {self.kiosk_desktop()}. Install it, "
                          "or rerun without --no-packages.")
             state = os.path.join(self.home, ".local", "state")
             os.makedirs(state, exist_ok=True)

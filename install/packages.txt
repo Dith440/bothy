@@ -1,5 +1,7 @@
 # Debian packages the installer adds (apt-get install --no-install-recommends).
 # One package per line; text after # is a comment. Optional extras are listed at the end and not installed by default.
+# A second word limits a package: pi (a Raspberry Pi only) or pc (a PC's kiosk desktop, added only when the installer
+# sets up the kiosk; on a Pi, rpd-wayland-core brings the same parts).
 
 # Web server, Python and core tools
 adduser
@@ -36,7 +38,7 @@ network-manager
 bluez
 rfkill
 i2c-tools
-raspi-utils
+raspi-utils  pi
 
 # GPS receiver (BOTHY_GPS) and the clock it sets; chrony takes over from systemd-timesyncd
 gpsd
@@ -60,6 +62,17 @@ libinput-tools
 pulseaudio-utils
 fonts-noto-core
 fonts-noto-color-emoji
+
+# A PC's kiosk desktop: the login, graphics drivers and sound a Pi gets from rpd-wayland-core
+lightdm              pc
+lightdm-gtk-greeter  pc
+xwayland             pc
+libgl1-mesa-dri      pc
+dbus-user-session    pc
+polkitd              pc
+pipewire             pc
+pipewire-pulse       pc
+wireplumber          pc
 
 # Web browser app (embedded and native)
 xvfb

@@ -173,5 +173,37 @@ with tempfile.TemporaryDirectory() as root:
     install(root)
     expect("an update from before designs adds the lines", ("classic", "peat", "classic", "peat", "classic"))
 
+# A PC and a Pi get the packages meant for them, and a PC's own login (GDM, SDDM) is left alone.
+import importlib.util  # noqa: E402
+import types  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("bothy_install", os.path.join(repo, "install/bothy-install.py"))
+installer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(installer)
+with tempfile.TemporaryDirectory() as root:
+    def machine(pc, kiosk):
+        fake = types.SimpleNamespace(pc=pc, kiosk=kiosk, root=root)
+        fake.path = lambda p: os.path.join(root, p.lstrip("/"))
+        return fake
+    for pc, kiosk, has_raspi, has_lightdm in ((False, True, True, False), (True, True, False, True),
+                                              (True, False, False, False)):
+        wanted = installer.Installer.wanted_packages(machine(pc, kiosk))
+        if ("raspi-utils" in wanted, "lightdm" in wanted) != (has_raspi, has_lightdm) or "pc" in wanted or "pi" in wanted:
+            fail(f"packages for {'a PC' if pc else 'a Pi'}{' with the kiosk' if kiosk else ''}: "
+                 f"raspi-utils {'raspi-utils' in wanted}, lightdm {'lightdm' in wanted}")
+    manager = os.path.join(root, "etc/systemd/system/display-manager.service")
+    found = [installer.Installer.other_display_manager(machine(True, True))]
+    os.makedirs(os.path.dirname(manager))
+    for unit in ("/lib/systemd/system/lightdm.service", "/lib/systemd/system/gdm3.service",
+                 "/usr/lib/systemd/system/sddm.service"):
+        if os.path.lexists(manager):
+            os.remove(manager)
+        os.symlink(unit, manager)
+        found.append(installer.Installer.other_display_manager(machine(True, True)))
+    if found != [None, None, "GDM", "SDDM"]:
+        fail(f"display managers found: {found}")
+    else:
+        print("PC and Pi: the right packages; GDM and SDDM are left alone")
+
 print(f"{len(failures)} failure(s)")
 sys.exit(min(len(failures), 100))
