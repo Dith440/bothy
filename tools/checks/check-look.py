@@ -3,6 +3,8 @@
 the designs: the look script the pages run, the native browser, nginx, the install list and every page.
 
     python3 tools/checks/check-look.py
+
+node tools/checks/check-look.js runs the look script itself (which look a browser starts with, design switches).
 """
 import os
 import re

@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/* The look script every page runs (web/assets/cabin/look-v1.js), run against a stand-in page: which look a
+   browser starts with (its own saved look, then the device's from /bothy/look.js, then Classic), that a
+   design's themes and accents stay together, and that every accent reads on every theme of its design.
+
+       node tools/checks/check-look.js
+
+   tools/checks/check-look.py checks the rest: the device's setting, the palettes in rugged.css and that every
+   page loads the scripts. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SOURCE = fs.readFileSync(path.join(__dirname, '../../web/assets/cabin/look-v1.js'), 'utf8');
+const failures = [];
+
+function check(name, cond, detail) {
+  console.log((cond ? 'PASS ' : 'FAIL ') + name + (cond ? '' : '  -> ' + JSON.stringify(detail)));
+  if (!cond) failures.push(name);
+}
+
+/** Runs look-v1.js in a page of its own: `saved` in localStorage, `cookie` as its cookie, `device` as
+    /bothy/look.js would set it. Returns the page's BothyLook and the attributes it set on <html>. */
+function page({ saved, cookie, device } = {}) {
+  const attrs = {}, store = {};
+  if (saved !== undefined) store['bothy.look.v1'] = JSON.stringify(saved);
+  let jar = cookie !== undefined ? 'bothy_look_v1=' + encodeURIComponent(JSON.stringify(cookie)) : '';
+  const root = {
+    setAttribute: (k, v) => { attrs[k] = String(v); },
+    removeAttribute: (k) => { delete attrs[k]; },
+    getAttribute: (k) => (k in attrs ? attrs[k] : null),
+    style: { setProperty() {}, removeProperty() {} }
+  };
+  const document = {
+    documentElement: root,
+    querySelector: () => null,
+    get cookie() { return jar; },
+    set cookie(value) { jar = value.split(';')[0]; }
+  };
+  const window = {
+    BOTHY_DEVICE_LOOK: device,
+    dispatchEvent() {},
+    localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }
+  };
+  const context = vm.createContext({
+    window, document, localStorage: window.localStorage, CustomEvent: function () {}, JSON, Math, Object, String,
+    parseInt, isNaN
+  });
+  vm.runInContext(SOURCE, context);
+  return { look: window.BothyLook, attrs };
+}
+
+function pair(p) { return [p.attrs['data-bothy-design'], p.attrs['data-bothy-theme']]; }
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+// ---- which look a browser starts with -------------------------------------------------------------------
+check('nothing saved, no device setting: Classic, Peat', same(pair(page()), ['classic', 'peat']), pair(page()));
+let p = page({ device: { design: 'rugged', theme: 'signal' } });
+check("nothing saved: the device's design and theme", same(pair(p), ['rugged', 'signal']), pair(p));
+p = page({ device: { design: 'rugged', theme: 'signal' }, saved: { design: 'classic', theme: 'snow', accent: 'teal' } });
+check("the browser's own look wins over the device's", same(pair(p), ['classic', 'snow']) && p.look.current().accent === 'teal',
+      p.look.current());
+p = page({ device: { design: 'rugged', theme: 'whiteout' }, cookie: { design: 'classic', theme: 'stone' } });
+check('a look kept only in the cookie counts as saved', same(pair(p), ['classic', 'stone']), pair(p));
+p = page({ device: { design: 'rugged', theme: 'signal' }, saved: { theme: 'stone', accent: 'blue', text: '110' } });
+check("a look saved before designs follows the device's design and theme, and keeps the rest",
+      same(pair(p), ['rugged', 'signal']) && p.look.current().text === '110' && p.look.current().accent === 'cyan',
+      p.look.current());
+p = page({ device: { design: 'neon', theme: 'signal' } });
+check("an unknown device design is Classic", same(pair(p), ['classic', 'peat']), pair(p));
+p = page({ device: { design: 'rugged', theme: 'stone' } });
+check("a device theme of the other design: the design's first", same(pair(p), ['rugged', 'field']), pair(p));
+p = page({ device: { design: 'classic', theme: 'snow' }, saved: { design: 'rugged' } });
+check('a saved design without its theme starts with its first', same(pair(p), ['rugged', 'field']), pair(p));
+p = page({ device: { design: 'rugged', theme: 'signal' }, saved: { design: 'rugged' } });
+check("…or with the device's theme when it is the device's design", same(pair(p), ['rugged', 'signal']), pair(p));
+check('the device look is reported as given', same(p.look.device(), { design: 'rugged', theme: 'signal' }), p.look.device());
+
+// ---- switching design -----------------------------------------------------------------------------------
+p = page();
+let next = p.look.normalize({ ...p.look.current(), design: 'rugged' });
+check('switching to Rugged takes its first theme and that theme\'s accent',
+      next.theme === 'field' && next.accent === 'hazard', next);
+next = p.look.normalize({ ...next, design: 'classic' });
+check('switching back takes Classic\'s theme and accent', next.theme === 'peat' && next.accent === 'blue', next);
+next = p.look.normalize({ design: 'rugged', theme: 'signal', accent: 'custom', custom: '#12ab34' });
+check('a custom accent survives a design switch', next.accent === 'custom' && next.custom === '#12AB34', next);
+p.look.preview({ design: 'rugged', theme: 'redlight' });
+check('preview sets the design and theme on <html>', same(pair(p), ['rugged', 'redlight']), pair(p));
+check('the red light theme keeps Classic Night underneath', p.attrs['data-cab-theme'] === 'night', p.attrs);
+p.look.revert();
+check('revert goes back to the saved look', same(pair(p), ['classic', 'peat']), pair(p));
+
+// ---- the lists Settings shows, and the colours ------------------------------------------------------------
+check('two designs, Classic first', same(p.look.designs(), ['classic', 'rugged']), p.look.designs());
+for (const design of p.look.designs()) {
+  const themes = p.look.themes(design), accents = Object.keys(p.look.accents(design));
+  check(`${design} has four themes`, themes.length === 4, themes);
+  for (const theme of themes) {
+    const bad = [];
+    for (const accent of accents) {
+      const look = p.look.normalize({ design, theme, accent });
+      const shades = p.look.accentFor(look);
+      if (look.theme !== theme || look.accent !== accent) bad.push({ accent, kept: [look.theme, look.accent] });
+      else if (shades.textRatio < 4.5 || shades.buttonRatio < 4.5) {
+        bad.push({ accent, text: +shades.textRatio.toFixed(2), button: +shades.buttonRatio.toFixed(2) });
+      }
+    }
+    check(`${design}: every accent stays as chosen and reads on ${theme} at 4.5:1, as text and as a button`,
+          bad.length === 0, bad);
+  }
+}
+
+console.log(`\n${failures.length} failure(s)`);
+process.exit(failures.length ? 1 : 0);

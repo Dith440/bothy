@@ -216,8 +216,10 @@ html#case-root[data-case-design="1"] dialog::backdrop { background:rgb(5 8 9 / .
 /* Scrollbars: thin and tonal. */
 html#case-root[data-case-design="1"] * { scrollbar-width:thin; scrollbar-color:rgb(255 255 255 / .14) transparent; }
 
+/* Reduced motion stops movement; it doesn't move things. (Clearing every transform here showed the skip link,
+   which waits above the page, all the time.) */
 @media (prefers-reduced-motion:reduce) {
-  html#case-root[data-case-design="1"] * { transition:none!important; transform:none!important; }
+  html#case-root[data-case-design="1"] * { transition:none!important; }
 }
 
 /* ── App screens ─────────────────────────────────────────────────────────

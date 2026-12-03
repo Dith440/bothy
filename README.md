@@ -60,14 +60,37 @@ You can also help by trying Bothy on your own hardware, reporting bugs or sendin
 | **Media** | Your movies, series, music and photos. **Upload** adds them from the page, also from a USB stick. |
 | **Games** | Your own games, played with RetroArch emulators. **Upload games** adds them from the page, also from a USB stick. |
 | **Web Browser**, **Terminal** | For when there is a network, and for the device itself. |
-| **Settings**, **System** | Themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
+| **Settings**, **System** | Design and themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
 
-Apps you don't need can be switched off. The interface comes in four themes, works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
+Apps you don't need can be switched off. The interface comes in two designs with four themes each (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
 
 | | |
 |---|---|
 | ![Knowledge: field guides by category, dark theme](docs/screenshots/knowledge.png) | ![Medical: the anaphylaxis protocol, light theme](docs/screenshots/medical.png) |
 | ![Maps: offline map of Switzerland, light theme](docs/screenshots/maps.jpg) | ![Library: download books from the Kiwix catalogue, dark theme](docs/screenshots/library.png) |
+
+## Designs
+
+Bothy comes in two designs. **Classic** is calm and rounded, with the apps in a bar along the top. **Rugged** is
+angular and high-contrast, for outdoors: the apps on a rail at the side (a bar at the bottom on phones), a status line
+with the services, storage, battery and temperature, stencil headings and cut corners.
+
+<p align="center">
+  <img src="docs/screenshots/home-rugged.png" alt="The Bothy home screen in the Rugged design, Field kit theme" width="49%">
+  <img src="docs/screenshots/medical-rugged.png" alt="Medical in the Rugged design, Night signal theme" width="49%">
+  <br><sub>Rugged: Home in Field kit, Medical in Night signal.</sub>
+</p>
+
+| Design | Themes |
+|---|---|
+| Classic | Stone (light), Peat (dark), Night (red, for the dark), Snow (sunlight, most contrast) |
+| Rugged | Field kit (dark, olive), Night signal (dark, cool), Whiteout (sunlight, most contrast), Red light (red, for the dark) |
+
+Every browser keeps its own look: pick the design, theme, accent colour, text size and spacing in **Settings ›
+Appearance**. A browser that hasn't picked one, like the kiosk on a new install, starts with the device's design and
+theme. The installer asks for it (`--design rugged` skips the question); change it later with **Use as this device's
+default** in Settings › Appearance (from another device it asks for the Settings PIN) or with
+`sudo bothy look design rugged`.
 
 ## Installing
 
@@ -79,7 +102,7 @@ tar -xzf bothy-0.1.5.tar.gz && cd bothy-0.1.5
 sudo ./install.sh
 ```
 
-The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN and an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN, an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), a design (**Classic** or **Rugged**) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
 
@@ -119,6 +142,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy hw` | The hardware Bothy found and what it uses |
 | `bothy status` | Every Bothy service and timer |
 | `bothy apps` | Which apps are on; `sudo bothy apps off ask translate` switches some off |
+| `bothy look` | The device's design and theme; `sudo bothy look design rugged` (or `classic`) and `sudo bothy look theme signal` change them |
 | `bothy profile` | Device profiles; `sudo bothy profile NAME` applies one |
 | `bothy mesh scan` | Meshtastic radios in Bluetooth range |
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
@@ -148,6 +172,7 @@ Everything specific to one device lives in `/etc/bothy/bothy.conf`, as plain `KE
 | `BOTHY_HOME` | that user's home | Only needed if the home folder is somewhere unusual |
 | `BOTHY_POWER`, `BOTHY_MESH`, `BOTHY_DISPLAY_SCALE`, `BOTHY_BUTTONS` | `auto` / empty | Hardware; see [docs/hardware.md](docs/hardware.md) |
 | `BOTHY_APPS_OFF` | empty | Apps that are switched off |
+| `BOTHY_DESIGN`, `BOTHY_THEME` | `classic`, empty | The look a browser starts with until it picks its own; set them with `bothy look` |
 | `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |
 | `BOTHY_KNOWLEDGE_CATALOGUE_KEY` | empty | The public key another collection signs its catalogue with; the community collection's own key is built in |
 | `BOTHY_COMMUNITY_SITE` | the Bothy community site | The community site that guides are sent to (Knowledge → Community → link your account) |

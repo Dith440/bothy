@@ -16,7 +16,7 @@ jobs:
     container: debian:trixie
     steps:
       - name: Tools
-        run: apt-get update -qq && apt-get install -y -qq git python3 python3-cryptography python3-pikepdf ca-certificates > /dev/null
+        run: apt-get update -qq && apt-get install -y -qq git python3 python3-cryptography python3-pikepdf nodejs ca-certificates > /dev/null
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -51,7 +51,7 @@ jobs:
       - name: The https:// certificate, and the Settings PIN only over https:// from other devices
         run: python3 tools/checks/check-tls.py && python3 tools/checks/check-settings-https.py
       - name: The device's design and theme (bothy look), and every page starting with it
-        run: python3 tools/checks/check-look.py
+        run: python3 tools/checks/check-look.py && node tools/checks/check-look.js
       - name: Version tags on the pages' scripts and styles match the files
         run: python3 tools/release/stamp-assets.py
 
