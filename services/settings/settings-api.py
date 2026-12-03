@@ -50,6 +50,7 @@ import sys
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_apps  # noqa: E402  (apps that can be switched off)
+import bothy_look  # noqa: E402  (the device's design and theme)
 
 import bothy_update
 
@@ -568,7 +569,17 @@ def status_payload() -> dict[str, Any]:
         "backups": backups,
         "last_action": read_state().get("last_action"),
         "apps": apps_status(),
+        "look": look_status(),
     }
+
+
+def look_status() -> dict[str, Any]:
+    """The device's design and theme (bothy look) and every design's themes, for Settings > Appearance."""
+    current = bothy_look.setting()
+    return {"design": current["design"], "theme": current["theme"],
+            "designs": [{"id": design, "en": en, "de": de,
+                         "themes": [{"id": t, "en": t_en, "de": t_de} for t, (t_en, t_de) in themes.items()]}
+                        for design, (en, de, themes) in bothy_look.DESIGNS.items()]}
 
 
 def apps_status() -> dict[str, Any]:
@@ -1503,6 +1514,16 @@ class Handler(BaseHTTPRequestHandler):
             enable = bool(request.get("enable"))
             result = helper_call("apps", {"app": app, "enable": enable}, timeout=180)
             return self.success(action, "active", result.get("message", "App updated."), result), 200
+
+        if action == "look-default":
+            design = str(request.get("design", ""))
+            theme = str(request.get("theme", ""))
+            if design not in bothy_look.DESIGNS:
+                raise ValueError("Unknown design")
+            if theme and theme not in bothy_look.DESIGNS[design][2]:
+                raise ValueError("Unknown theme for this design")
+            result = helper_call("look-default", {"design": design, "theme": theme}, timeout=30)
+            return self.success(action, "active", result.get("message", "Device look updated."), result), 200
 
         if action == "service":
             key = str(request.get("service", ""))

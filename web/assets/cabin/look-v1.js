@@ -4,7 +4,10 @@
    the accent colour's shades for the chosen theme so text in that colour always stays readable
    (4.5:1 against the page), and sets them on <html> for cabin.css:
 
-     data-cab-theme      stone | peat | night | snow
+     data-bothy-design   classic | rugged      (rugged.css draws Rugged on top of cabin.css)
+     data-bothy-theme    the design's theme: stone | peat | night | snow, or field | signal | whiteout | redlight
+     data-cab-theme      stone | peat | night | snow   (a Rugged theme sets the Classic theme closest to it,
+                                                       so cabin.css still gives every page a matching base)
      data-cab-dark       peat | black          (how dark Peat is)
      data-cab-bg         plain | grid | lines
      data-cab-corners    rounded | small | square
@@ -15,7 +18,11 @@
      --cab-accent, --cab-accent-rgb, --cab-on-accent, --cab-accent-text, --cab-accent-soft
 
    window.BothyLook is the API the Settings › Appearance panel uses. The look before Cabin
-   (bothy.appearance.v1) is carried over once. */
+   (bothy.appearance.v1) is carried over once.
+
+   A browser that hasn't saved a look of its own starts with the device's design and theme:
+   /bothy/look.js (bothy look, the installer's Design step) sets window.BOTHY_DEVICE_LOOK before this
+   runs. A look saved before designs existed has no design, so it follows the device's design too. */
 (function () {
   'use strict';
   if (window.BothyLook) return;
@@ -24,24 +31,40 @@
   var KEY = 'bothy.look.v1', COOKIE = 'bothy_look_v1';
   var OLD_KEY = 'bothy.appearance.v1', OLD_COOKIE = 'bothy_appearance_v1';
 
-  // Surfaces the accent is checked against, per theme (cabin.css holds the full palettes).
+  // Per theme: the surface the accent is checked against and the ink it is darkened towards (cabin.css and
+  // rugged.css hold the full palettes), the Classic theme cabin.css draws underneath, whether a dark theme
+  // lightens the accent (Peat does; Rugged keeps it at full strength), whether everything stays red (night
+  // vision) and the accent a design switch starts with.
   var THEMES = {
-    stone: { surface: '#FBFBF9', ink: '#1E2220', dark: false },
-    peat:  { surface: '#1F2321', ink: '#E8E7E2', dark: true },
-    night: { surface: '#130707', ink: '#FF7A6B', dark: true },
-    snow:  { surface: '#FFFFFF', ink: '#000000', dark: false }
+    stone:    { surface: '#FBFBF9', ink: '#1E2220', dark: false, base: 'stone', accent: 'blue' },
+    peat:     { surface: '#1F2321', ink: '#E8E7E2', dark: true, lift: true, base: 'peat', accent: 'blue' },
+    night:    { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'blue' },
+    snow:     { surface: '#FFFFFF', ink: '#000000', dark: false, base: 'snow', accent: 'blue' },
+    field:    { surface: '#151912', ink: '#E6E8DC', dark: true, base: 'peat', baseDark: 'peat', accent: 'hazard' },
+    signal:   { surface: '#0E1118', ink: '#DDE6F2', dark: true, base: 'peat', baseDark: 'black', accent: 'cyan' },
+    whiteout: { surface: '#F4F3EE', ink: '#141510', dark: false, base: 'snow', accent: 'ember' },
+    redlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'hazard' }
+  };
+  // Each design: its themes (in the order Settings shows them), the theme it starts with and its accents.
+  // Keep in step with DESIGNS in services/common/bothy_look.py.
+  var DESIGNS = {
+    classic: { themes: ['stone', 'peat', 'night', 'snow'], theme: 'peat',
+               accents: ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate'] },
+    rugged:  { themes: ['field', 'signal', 'whiteout', 'redlight'], theme: 'field',
+               accents: ['hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember'] }
   };
   var ACCENTS = {
     blue: '#2F62C9', teal: '#127A74', moss: '#2F5D43', amber: '#B7791F',
-    rust: '#B4462A', plum: '#7A3E8E', slate: '#475467'
+    rust: '#B4462A', plum: '#7A3E8E', slate: '#475467',
+    hazard: '#F5A524', cyan: '#36E3F5', lime: '#8BD450', magenta: '#FF6FBF', bone: '#E6E8DC', ember: '#C2410C'
   };
-  var NIGHT_ACCENT = '#FF7A6B';  // night keeps everything red, whatever the accent
+  var NIGHT_ACCENT = '#FF7A6B';  // night and red light keep everything red, whatever the accent
   var DEFAULTS = {
-    theme: 'peat', accent: 'blue', custom: '', text: '100', density: 'comfortable',
+    design: 'classic', theme: 'peat', accent: 'blue', custom: '', text: '100', density: 'comfortable',
     corners: 'rounded', background: 'plain', dark: 'peat', motion: 'full', contrast: 'standard'
   };
   var VALID = {
-    theme: ['stone', 'peat', 'night', 'snow'], accent: ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate', 'custom'],
+    design: Object.keys(DESIGNS), theme: Object.keys(THEMES), accent: Object.keys(ACCENTS).concat('custom'),
     text: ['90', '95', '100', '105', '110', '115', '120', '125', '130'], density: ['comfortable', 'compact'],
     corners: ['rounded', 'small', 'square'], background: ['plain', 'grid', 'lines'], dark: ['peat', 'black'],
     motion: ['full', 'reduced', 'off'], contrast: ['standard', 'strong']
@@ -59,9 +82,9 @@
 
   /** The accent's shades for one look: fill (buttons), on (text on it), text (links, icons), soft (tints). */
   function accentFor(look) {
-    var theme = THEMES[look.theme];
-    var base = look.theme === 'night' ? NIGHT_ACCENT : (look.accent === 'custom' && isHex(look.custom) ? look.custom : ACCENTS[look.accent] || ACCENTS.blue);
-    var fill = theme.dark && look.theme !== 'night' ? mix(base, '#FFFFFF', 0.35) : base;
+    var theme = THEMES[look.theme] || THEMES.peat;
+    var base = theme.red ? NIGHT_ACCENT : (look.accent === 'custom' && isHex(look.custom) ? look.custom : ACCENTS[look.accent] || ACCENTS[theme.accent]);
+    var fill = theme.lift ? mix(base, '#FFFFFF', 0.35) : base;
     var on = ratio(fill, '#FFFFFF') >= ratio(fill, '#111111') ? '#FFFFFF' : '#111111';
     var text = fill, adjusted = false;
     for (var i = 0; i < 14 && ratio(text, theme.surface) < 4.5; i += 1) { text = mix(text, theme.ink, 0.15); adjusted = true; }
@@ -75,14 +98,29 @@
   // ---- storage -----------------------------------------------------------------------------
   function normalize(input) {
     var data = input && typeof input === 'object' ? input : {};
+    var start = device();
     var out = {};
     Object.keys(DEFAULTS).forEach(function (key) {
       var value = data[key] == null ? '' : String(data[key]);
       out[key] = VALID[key] && VALID[key].indexOf(value) !== -1 ? value : DEFAULTS[key];
     });
+    // No design (a new browser, or a look saved before designs existed): the device's. The theme and accent
+    // must belong to the design; otherwise the device's theme (or the design's first) and the theme's accent.
+    if (VALID.design.indexOf(String(data.design)) === -1) out.design = start.design;
+    var design = DESIGNS[out.design];
+    if (design.themes.indexOf(String(data.theme)) === -1) out.theme = out.design === start.design ? start.theme : design.theme;
+    if (out.accent !== 'custom' && design.accents.indexOf(out.accent) === -1) out.accent = THEMES[out.theme].accent;
     out.custom = isHex(data.custom) ? String(data.custom).toUpperCase() : '';
-    if (out.accent === 'custom' && !out.custom) out.accent = DEFAULTS.accent;
+    if (out.accent === 'custom' && !out.custom) out.accent = THEMES[out.theme].accent;
     return out;
+  }
+
+  /** The device's design and theme from /bothy/look.js, or Classic when there is none or it's unknown. */
+  function device() {
+    var given = window.BOTHY_DEVICE_LOOK;
+    var design = given && DESIGNS.hasOwnProperty(given.design) ? given.design : 'classic';
+    var theme = given && DESIGNS[design].themes.indexOf(given.theme) !== -1 ? given.theme : DESIGNS[design].theme;
+    return { design: design, theme: theme };
   }
 
   /** The look from before Cabin, in Cabin's terms. Old themes were all dark, so they map to Peat. */
@@ -142,8 +180,11 @@
     OLD_ATTRS.forEach(function (name) { ROOT.removeAttribute('data-cd-' + name); });
     ['--cd-custom-accent', '--cd-custom-accent-rgb', '--cd-custom-accent-text'].forEach(function (p) { ROOT.style.removeProperty(p); });
 
-    ROOT.setAttribute('data-cab-theme', clean.theme);
-    ROOT.setAttribute('data-cab-dark', clean.dark);
+    var theme = THEMES[clean.theme];
+    ROOT.setAttribute('data-bothy-design', clean.design);
+    ROOT.setAttribute('data-bothy-theme', clean.theme);
+    ROOT.setAttribute('data-cab-theme', theme.base);
+    ROOT.setAttribute('data-cab-dark', theme.baseDark || clean.dark);
     ROOT.setAttribute('data-cab-bg', clean.background);
     ROOT.setAttribute('data-cab-corners', clean.corners);
     ROOT.setAttribute('data-cab-density', clean.density);
@@ -158,7 +199,10 @@
     ROOT.style.setProperty('--cab-accent-soft', accent.soft);
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', { stone: '#F6F5F2', peat: clean.dark === 'black' ? '#000000' : '#1A1D1B', night: '#000000', snow: '#FFFFFF' }[clean.theme]);
+    if (meta) meta.setAttribute('content', {
+      stone: '#F6F5F2', peat: clean.dark === 'black' ? '#000000' : '#1A1D1B', night: '#000000', snow: '#FFFFFF',
+      field: '#0D0F0B', signal: '#07080C', whiteout: '#F4F3EE', redlight: '#000000'
+    }[clean.theme]);
     try { window.dispatchEvent(new CustomEvent('bothyLookChanged', { detail: { look: clean, accent: accent } })); } catch (_) {}
     return clean;
   }
@@ -173,7 +217,15 @@
     preview: apply,                          // show without saving
     revert: function () { return apply(current); },
     accentFor: accentFor, ratio: ratio,
-    accents: function () { return JSON.parse(JSON.stringify(ACCENTS)); },
-    themes: function () { return Object.keys(THEMES); }
+    // A design's accents ({id: hex}) and themes, in the order Settings shows them; without a design, the
+    // current look's.
+    accents: function (design) {
+      var out = {};
+      (DESIGNS[design] || DESIGNS[current.design]).accents.forEach(function (id) { out[id] = ACCENTS[id]; });
+      return out;
+    },
+    themes: function (design) { return (DESIGNS[design] || DESIGNS[current.design]).themes.slice(); },
+    designs: function () { return Object.keys(DESIGNS); },
+    device: device                           // the look a browser starts with (/bothy/look.js)
   };
 })();

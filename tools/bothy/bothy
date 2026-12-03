@@ -7,6 +7,7 @@
     bothy doctor      checks the whole install and says what's wrong, in plain words
     bothy hw          the hardware Bothy found and what it uses (read-only)
     bothy apps        which apps are on and off; sudo bothy apps off|on APP... switches them
+    bothy look        the design and theme browsers start with; sudo bothy look design rugged changes it
     bothy profile     device profiles (profiles/); sudo bothy profile NAME applies one
     bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
     bothy buttons     GPIO buttons (BOTHY_BUTTONS); sudo bothy buttons apply writes them into config.txt
@@ -29,6 +30,7 @@ sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_apps  # noqa: E402  (apps that can be switched off)
 import bothy_buttons  # noqa: E402  (GPIO buttons)
+import bothy_look  # noqa: E402  (the device's design and theme)
 import bothy_cli  # noqa: E402
 import bothy_profiles  # noqa: E402  (device profiles)
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
@@ -217,6 +219,11 @@ class Doctor:
             self.report(FAIL, f"{bothy_apps.PAGE_DATA} is missing, so pages can't tell which apps are off. "
                               "Run: sudo bothy apps")
         off_units = {u for a in apps_off for u in bothy_apps.APPS[a][2]}
+        look = bothy_look.setting()
+        for problem in look["problems"]:
+            self.report(WARN, f"{problem}; pages use {look['design']} / {look['theme']} (bothy look lists them)")
+        if not os.path.isfile(bothy_look.PAGE_DATA):
+            self.report(WARN, f"{bothy_look.PAGE_DATA} is missing, so browsers start with Classic. Run: sudo bothy look")
         self.section("Content")
         content = bothy_conf.CONTENT
         if os.path.isdir(content):
@@ -500,6 +507,46 @@ To use one: pair it once (the radio shows its PIN, or uses 123456), then set it 
   sudo bluetoothctl            then: pair {address}   trust {address}   quit
   sudo nano /etc/bothy/bothy.conf      BOTHY_MESH=ble:{address}
   sudo systemctl restart bothy-meshtastic-demo""")
+    return 0
+
+
+def cmd_look(args):
+    """bothy look [design DESIGN [THEME] | theme THEME]: show or change the device's design and theme (needs sudo)."""
+    color = bothy_cli.color_enabled()
+    current = bothy_look.setting()
+    if not args:
+        for design, (name, _, themes) in bothy_look.DESIGNS.items():
+            mark = bothy_cli.style("*", "32", color) if design == current["design"] else " "
+            names = ", ".join((bothy_cli.style(f"{t} ({n})", "1", color) if design == current["design"]
+                               and t == current["theme"] else f"{t} ({n})") for t, (n, _) in themes.items())
+            print(f"  {mark} {name:<8} {design:<8} {names}")
+        for problem in current["problems"]:
+            print(f"  {problem}", file=sys.stderr)
+        print()
+        print("A browser starts with this look until it applies its own in Settings > Appearance.")
+        print("Change it with: sudo bothy look design rugged   (or: sudo bothy look theme signal)")
+        if os.geteuid() == 0:  # keep the pages' copy in step with the setting
+            bothy_look.write_page_data(current["design"], current["theme"])
+        return 0
+    verb, words = args[0].lower(), [a.lower() for a in args[1:]]
+    if verb == "design" and words and words[0] in bothy_look.DESIGNS:
+        design, theme = words[0], (words[1] if len(words) > 1 else "")
+    elif verb == "theme" and len(words) == 1:
+        design, theme = current["design"], words[0]
+    else:
+        print(f"Use: sudo bothy look design {'|'.join(bothy_look.DESIGNS)} [THEME]  or  sudo bothy look theme THEME",
+              file=sys.stderr)
+        return 2
+    themes = bothy_look.DESIGNS[design][2]
+    if theme and theme not in themes:
+        print(f"{bothy_look.DESIGNS[design][0]} has no theme \"{theme}\". Its themes: {' '.join(themes)}", file=sys.stderr)
+        return 2
+    if os.geteuid() != 0:
+        print(f"Run with sudo: sudo bothy look {' '.join(args)}", file=sys.stderr)
+        return 1
+    design, theme = bothy_look.apply(design, theme)
+    print(f"Browsers start with {bothy_look.DESIGNS[design][0]}, {themes[theme][0]}, after a reload. "
+          "One that applied its own look in Settings > Appearance keeps it.")
     return 0
 
 
@@ -790,7 +837,7 @@ def cmd_menu(args):
 
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
-                "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps,
+                "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps, "look": cmd_look,
                 "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "uninstall": cmd_uninstall,
                 "crypt": cmd_crypt}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:

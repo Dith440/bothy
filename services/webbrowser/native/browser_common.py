@@ -16,9 +16,11 @@ APPEARANCE_VALUES = {
     'corners': ['rounded','compact','tactical'], 'motion': ['full','reduced','off'],
     'shadows': ['soft','off'], 'header': ['glass','solid'], 'contrast': ['standard','high'],
 }
-CABIN_VALUES = {
-    'theme': ['stone', 'peat', 'night', 'snow'],
-    'accent': ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate', 'custom'],
+CABIN_VALUES = {  # keep in step with DESIGNS, THEMES and ACCENTS in web/assets/cabin/look-v1.js
+    'design': ['classic', 'rugged'],
+    'theme': ['stone', 'peat', 'night', 'snow', 'field', 'signal', 'whiteout', 'redlight'],
+    'accent': ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate',
+               'hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember', 'custom'],
     'text': ['90', '95', '100', '105', '110', '115', '120', '125', '130'],
     'density': ['comfortable', 'compact'], 'corners': ['rounded', 'small', 'square'],
     'background': ['plain', 'grid', 'lines'], 'dark': ['peat', 'black'],

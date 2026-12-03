@@ -39,6 +39,7 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_update  # noqa: E402  (Settings > Updates)
 import bothy_apps  # noqa: E402  (Settings > Services > Apps; the same as `bothy apps`)
+import bothy_look  # noqa: E402  (Settings > Appearance > device default; the same as `bothy look`)
 
 VERSION = "2.5.0"
 USER_NAME = bothy_conf.USER
@@ -234,6 +235,18 @@ def set_app(app: str, enable: bool) -> dict[str, Any]:
         raise ActionError(f"{name}: some services didn't follow", {"failed": failed, "off": sorted(wanted)})
     return {"ok": True, "app": app, "enabled": enable, "off": [a for a in bothy_apps.APPS if a in wanted],
             "message": f"{name} switched {'on' if enable else 'off'}."}
+
+
+def set_look_default(design: str, theme: str) -> dict[str, Any]:
+    """Make a design and theme the look every browser starts with, exactly as `sudo bothy look design` does."""
+    if design not in bothy_look.DESIGNS:
+        raise ActionError("Unknown design")
+    if theme and theme not in bothy_look.DESIGNS[design][2]:
+        raise ActionError("Unknown theme for this design")
+    design, theme = bothy_look.apply(design, theme)
+    name, _, themes = bothy_look.DESIGNS[design]
+    return {"ok": True, "design": design, "theme": theme,
+            "message": f"{name}, {themes[theme][0]} is now this device's look for browsers that haven't picked their own."}
 
 
 def _radio_kind(value: Any) -> str | None:
@@ -1907,6 +1920,8 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
         return manage_service(str(args.get("service", "")), bool(args.get("enable")))
     if command == "apps":
         return set_app(str(args.get("app", "")), bool(args.get("enable")))
+    if command == "look-default":
+        return set_look_default(str(args.get("design", "")), str(args.get("theme", "")))
     if command == "radio-status":
         return radio_status()
     if command == "radio":

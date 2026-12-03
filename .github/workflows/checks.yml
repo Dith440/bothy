@@ -50,6 +50,8 @@ jobs:
         run: python3 tools/checks/check-knowledge-media-access.py
       - name: The https:// certificate, and the Settings PIN only over https:// from other devices
         run: python3 tools/checks/check-tls.py && python3 tools/checks/check-settings-https.py
+      - name: The device's design and theme (bothy look), and every page starting with it
+        run: python3 tools/checks/check-look.py
       - name: Version tags on the pages' scripts and styles match the files
         run: python3 tools/release/stamp-assets.py
 

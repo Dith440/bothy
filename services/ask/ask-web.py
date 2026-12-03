@@ -112,7 +112,8 @@ PAGE_TEMPLATE = r'''<!doctype html>
 <html lang="en" data-cd-ui="v2" data-case-polish="1" id="case-root" data-case-design="1" data-cd-persistent-topbar="1" data-cd-page-boot="loading" data-case-refinement="1">
 <head>
   <meta charset="utf-8">
-  <script src="/assets/cabin/look-v1.js?v=5d21753240" data-cab-look="v1"></script>
+  <script src="/bothy/look.js"></script>
+  <script src="/assets/cabin/look-v1.js?v=abb95ba431" data-cab-look="v1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png">

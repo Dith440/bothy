@@ -1028,6 +1028,12 @@ class Installer:
                 bothy_apps.unboot(unit, self.root)  # not `systemctl disable`: it deletes linked unit files
             self.run("systemctl", "stop", *disable, check=False)
         bothy_apps.write_page_data(apps_off, self.path(bothy_apps.PAGE_DATA))
+        # The design and theme a browser starts with until it picks its own look (BOTHY_DESIGN, bothy look).
+        import bothy_look
+        look = bothy_look.setting(self.path("/etc/bothy/bothy.conf"))
+        for problem in look["problems"]:
+            self.notes.append(f"{problem}; using {look['design']} / {look['theme']} instead (bothy look lists them).")
+        bothy_look.write_page_data(look["design"], look["theme"], self.path(bothy_look.PAGE_DATA))
         # Whether the arrow keys move between buttons (GPIO buttons, BOTHY_BUTTONS). config.txt itself only
         # changes through bothy buttons apply or a profile.
         import bothy_buttons
