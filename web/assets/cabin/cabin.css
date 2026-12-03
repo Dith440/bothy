@@ -397,6 +397,17 @@ html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section
   column-gap: 12px !important; row-gap: 0 !important;
 }
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):hover { background: var(--cab-hover) !important; }
+/* Rows in a list don't give way or lift (bothy-ui.css's press and hover rules are for freestanding cards): a
+   shrunken row pulled away from its neighbours and the list's edge, and its highlight looked like a smaller box
+   floating inside the list. A pressed row only takes the hover colour, which is also the feedback on the touch
+   screen. (More ids than the press rule, which counts six.) */
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w),
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:hover, :active):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+  scale: none !important; translate: none !important; transform: none !important;
+  transition-property: background-color, border-color, color !important;
+  transition-duration: .15s !important; transition-timing-function: ease !important;
+}
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:active:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { background: var(--cab-hover) !important; transition-duration: 0s !important; }
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-device-title) .cf-card:first-child:not(#cab-x),
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-work-title) .cf-card:nth-child(-n+2):not(#cab-x) { border-top: 0 !important; }
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-work-title) .cf-card:nth-child(odd):not(#cab-x) { border-right: 1px solid var(--cab-rule) !important; }
