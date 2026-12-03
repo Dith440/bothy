@@ -396,18 +396,27 @@ html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section
   grid-template-areas: "icon title meta chev" "icon desc meta chev" !important;
   column-gap: 12px !important; row-gap: 0 !important;
 }
-html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):hover { background: var(--cab-hover) !important; }
-/* Rows in a list don't give way or lift (bothy-ui.css's press and hover rules are for freestanding cards): a
-   shrunken row pulled away from its neighbours and the list's edge, and its highlight looked like a smaller box
-   floating inside the list. A pressed row only takes the hover colour, which is also the feedback on the touch
-   screen. (More ids than the press rule, which counts six.) */
-html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w),
-html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:hover, :active):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
-  scale: none !important; translate: none !important; transform: none !important;
-  transition-property: background-color, border-color, color !important;
-  transition-duration: .15s !important; transition-timing-function: ease !important;
+/* Rows in a list: a press still gives way and a mouse still lifts a row (bothy-ui.css), but the grey behind it
+   stays the row's full size. With the grey on the row itself, a pressed row's highlight shrank with it and looked
+   like a smaller box floating inside the list. So the grey is drawn on ::before, which scales and moves the other
+   way while the row's content gives way, and covers the row's own top line, which would shorten with it. It comes
+   at once on a press (the feedback on the touch screen) and fades in on hover. */
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):hover { background: transparent !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):not(#cab-y) { position: relative !important; isolation: isolate; }
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#cab-x):not(#cab-y)::before {
+  content: "" !important; display: block !important; position: absolute !important; inset: -1px 0 0 0 !important;
+  z-index: -1; pointer-events: none; background: var(--cab-hover) !important; opacity: 0;
+  transition: opacity .15s ease, scale .2s cubic-bezier(.2, .7, .2, 1), translate .2s cubic-bezier(.2, .7, .2, 1);
 }
-html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:active:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { background: var(--cab-hover) !important; transition-duration: 0s !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:hover, :active):not(#cab-x):not(#cab-y)::before { opacity: 1; }
+html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:active:not(#cab-x):not(#cab-y)::before { transition-duration: 0s, .09s, .2s; }
+/* The press and the lift come from bothy-ui.css under these same conditions; undo them only where they apply. */
+@media (prefers-reduced-motion: no-preference) {
+  html#case-root#case-root#case-root[data-cab-theme]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:active:not(#cab-x):not(#cab-y)::before { scale: calc(1 / .95); }
+  @media (hover: hover) and (pointer: fine) {
+    html#case-root#case-root#case-root[data-cab-theme]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:hover:not(:active):not(#cab-x):not(#cab-y)::before { translate: 0 3px; }
+  }
+}
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-device-title) .cf-card:first-child:not(#cab-x),
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-work-title) .cf-card:nth-child(-n+2):not(#cab-x) { border-top: 0 !important; }
 html#case-root#case-root#case-root[data-cab-theme] body .case-home .case-section:has(#case-work-title) .cf-card:nth-child(odd):not(#cab-x) { border-right: 1px solid var(--cab-rule) !important; }
