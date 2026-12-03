@@ -3,7 +3,11 @@
    Every choice is shown at once on the whole page (BothyLook.preview); Apply saves it in this
    browser (BothyLook.save). Undo goes back to the saved look; "Back to the standard look" picks
    the defaults (Apply then saves them). Export and Import move a look between devices as a
-   small JSON file. Replaces the panel of customization-v2.js. */
+   small JSON file. Replaces the panel of customization-v2.js.
+
+   The design (Classic or Rugged) comes first: picking one draws the panel again with that design's themes
+   and accents. "Use as this device's default" sends the design and theme to the settings API (look-default,
+   behind the Settings PIN), which writes /bothy/look.js: the look browsers start with until they pick their own. */
 (function () {
   'use strict';
   if (!window.BothyLook || window.__BOTHY_CABIN_APPEARANCE__) return;
@@ -19,7 +23,14 @@
       own: 'Own colour', hex: 'Hex', button: 'Button', linkText: 'Link text', layout: 'Layout', textSize: 'Text size',
       spacing: 'Spacing', corners: 'Corners', surfaces: 'Surfaces and motion', background: 'Background', darkTheme: 'Dark theme',
       motion: 'Motion', contrast: 'Contrast', stronger: 'Stronger text and edges', standard: 'Back to the standard look',
-      export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The top bar and every page keep their layout; only colour, size, spacing and corners change.',
+      export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The preview shows colour, size, spacing and corners. A new design shows on the whole page at once.',
+      design: 'Interface design', designHint: 'Layout, shapes and type. The theme below sets the colours.',
+      designs: { classic: ['Classic', 'Calm and rounded, with a bar along the top'], rugged: ['Rugged', 'Angular and high-contrast, with a side rail'] },
+      cut: { rounded: 'Cut', small: 'Small cut', square: 'Square' },
+      device: 'Device default', deviceNow: 'This device starts every browser with {look}.',
+      makeDefault: "Use as this device's default", isDefault: "This is the device's default",
+      defaultHint: "Browsers that haven't picked their own look start with the device's design and theme. Needs the Settings PIN.",
+      defaultBusy: 'Saving…', defaultSaved: '{look} is now the device default.', defaultFailed: "The device default wasn't changed: {why}",
       night: 'This theme keeps everything red to protect your night vision. Your colour comes back with the other themes.',
       white: 'White text', darkText: 'Dark text', easy: 'easy to read', large: 'large text only', darkened: 'shade adjusted for text',
       imported: 'Look imported. Apply keeps it.', badFile: 'This file is not a Bothy look.',
@@ -41,7 +52,14 @@
       own: 'Eigene Farbe', hex: 'Hex', button: 'Schaltfläche', linkText: 'Linktext', layout: 'Darstellung', textSize: 'Textgröße',
       spacing: 'Abstände', corners: 'Ecken', surfaces: 'Flächen und Bewegung', background: 'Hintergrund', darkTheme: 'Dunkles Schema',
       motion: 'Bewegung', contrast: 'Kontrast', stronger: 'Kräftigere Schrift und Linien', standard: 'Zurück zum Standard',
-      export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Kopfleiste und alle Seiten behalten ihren Aufbau; nur Farbe, Größe, Abstände und Ecken ändern sich.',
+      export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Vorschau zeigt Farbe, Größe, Abstände und Ecken. Ein neues Design ist sofort auf der ganzen Seite zu sehen.',
+      design: 'Oberflächendesign', designHint: 'Aufbau, Formen und Schrift. Die Farben kommen vom Farbschema darunter.',
+      designs: { classic: ['Klassisch', 'Ruhig und abgerundet, mit Leiste oben'], rugged: ['Rugged', 'Kantig und kontrastreich, mit Seitenleiste'] },
+      cut: { rounded: 'Abgeschrägt', small: 'Leicht abgeschrägt', square: 'Eckig' },
+      device: 'Gerätestandard', deviceNow: 'Dieses Gerät startet jeden Browser mit {look}.',
+      makeDefault: 'Als Standard für dieses Gerät', isDefault: 'Das ist der Gerätestandard',
+      defaultHint: 'Browser ohne eigenes Aussehen starten mit Design und Farbschema des Geräts. Dafür ist die Einstellungen-PIN nötig.',
+      defaultBusy: 'Wird gespeichert …', defaultSaved: '{look} ist jetzt der Gerätestandard.', defaultFailed: 'Der Gerätestandard wurde nicht geändert: {why}',
       night: 'Dieses Schema bleibt ganz rot, damit deine Augen an die Dunkelheit gewöhnt bleiben. Deine Farbe gilt wieder in den anderen Schemata.',
       white: 'Weiße Schrift', darkText: 'Dunkle Schrift', easy: 'gut lesbar', large: 'nur große Schrift', darkened: 'für Text angepasst',
       imported: 'Aussehen importiert. Übernehmen speichert es.', badFile: 'Diese Datei ist kein Bothy-Aussehen.',
@@ -71,15 +89,28 @@
 
   var draft = Look.current();
   var root = null, message = '';
+  var drawn = '';                       // the design the theme and accent choices were drawn for
+  var device = { busy: false, saved: null, why: '' };   // the last "device default" result, worded when drawn
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var same = function (a, b) { return JSON.stringify(Look.normalize(a)) === JSON.stringify(Look.normalize(b)); };
+  /** "Rugged · Field kit" */
+  var lookName = function (design, theme) { var t = de() ? T.de : T.en; return t.designs[design][0] + ' · ' + t.themes[theme][0]; };
+
+  // A small drawing of each design: Classic's bar along the top and round tiles, Rugged's side rail, status
+  // line and cut tiles. Fixed colours (Peat and Field kit), so both read the same whatever is shown now.
+  var DESIGN_SKETCH = {
+    classic: '<span class="cab-ap-dz cab-ap-dz-classic" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
+    rugged: '<span class="cab-ap-dz cab-ap-dz-rugged" aria-hidden="true"><i class="cab-ap-dz-rail"></i><i class="cab-ap-dz-strip"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>'
+  };
 
   function markup() {
     var t = de() ? T.de : T.en;
-    var accents = Look.accents();
-    var seg = function (key) {
-      return '<div class="cab-ap-seg" role="group">' + SEGMENTS[key].map(function (v) {
-        return '<button type="button" class="cab-ap-btn cab-ap-seg-item" data-set="' + key + '" data-value="' + v + '">' + esc(t.options[v]) + '</button>';
+    var accents = Look.accents(draft.design);
+    var seg = function (key, only) {
+      return '<div class="cab-ap-seg" role="group"' + (only ? ' data-only="' + only + '"' : '') + '>' + SEGMENTS[key].map(function (v) {
+        // Rugged cuts its corners rather than rounding them.
+        var label = key === 'corners' && draft.design === 'rugged' ? t.cut[v] : t.options[v];
+        return '<button type="button" class="cab-ap-btn cab-ap-seg-item" data-set="' + key + '" data-value="' + v + '">' + esc(label) + '</button>';
       }).join('') + '</div>';
     };
     return '' +
@@ -90,8 +121,18 @@
         '<button type="button" class="cab-ap-btn cab-ap-primary" id="cabApApply">' + esc(t.apply) + '</button>' +
       '</div>' +
       '<div class="cab-ap-cols"><div class="cab-ap-main">' +
+        '<section class="cab-ap-card"><div class="cab-ap-head"><h3>' + esc(t.design) + '</h3><span>' + esc(t.designHint) + '</span></div>' +
+          '<div class="cab-ap-designs" role="radiogroup" aria-label="' + esc(t.design) + '">' +
+          Look.designs().map(function (id) {
+            return '<button type="button" class="cab-ap-btn cab-ap-design" role="radio" data-set="design" data-value="' + id + '">' +
+              DESIGN_SKETCH[id] + '<b>' + esc(t.designs[id][0]) + '</b><span>' + esc(t.designs[id][1]) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="cab-ap-device"><div><b>' + esc(t.device) + '</b><span id="cabApDevice"></span></div>' +
+            '<button type="button" class="cab-ap-btn cab-ap-secondary" id="cabApDefault"></button></div>' +
+          '<p class="cab-ap-note" id="cabApDeviceNote" role="status"></p>' +
+        '</section>' +
         '<section class="cab-ap-card"><h3>' + esc(t.theme) + '</h3><div class="cab-ap-themes" role="radiogroup" aria-label="' + esc(t.theme) + '">' +
-          Look.themes().map(function (id) {
+          Look.themes(draft.design).map(function (id) {
             var sw = THEME_SWATCH[id];
             return '<button type="button" class="cab-ap-btn cab-ap-theme" role="radio" data-set="theme" data-value="' + id + '">' +
               '<span class="cab-ap-swatch" style="background:' + sw.bg + ';border-color:' + sw.edge + '"><span class="cab-ap-swatch-bar" data-theme-bar="' + id + '"></span><span style="color:' + sw.ink + '">Aa</span></span>' +
@@ -118,7 +159,8 @@
         '</div></section>' +
         '<section class="cab-ap-card"><h3>' + esc(t.surfaces) + '</h3><div class="cab-ap-grid">' +
           '<span>' + esc(t.background) + '</span>' + seg('background') +
-          '<span>' + esc(t.darkTheme) + '</span>' + seg('dark') +
+          // Only Classic's Peat has a darker variant; Rugged's themes are fixed.
+          '<span data-only="classic">' + esc(t.darkTheme) + '</span>' + seg('dark', 'classic') +
           '<span>' + esc(t.motion) + '</span>' + seg('motion') +
           '<span>' + esc(t.contrast) + '</span><button type="button" class="cab-ap-btn cab-ap-switch" role="switch" id="cabApContrast"><span class="cab-ap-track"><span class="cab-ap-knob"></span></span>' + esc(t.stronger) + '</button>' +
         '</div></section>' +
@@ -140,10 +182,52 @@
       '</div>';
   }
 
+  /** Draws the panel again when the design changed: its themes, accents and corner names differ. */
+  function redraw() {
+    var focused = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
+    var keep = focused && focused.hasAttribute('data-set') ? '[data-set="' + focused.getAttribute('data-set') + '"][data-value="' + focused.getAttribute('data-value') + '"]' : '';
+    root.innerHTML = markup();
+    drawn = draft.design;
+    wire();
+    var again = keep && root.querySelector(keep);
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  function updateDevice(t) {
+    var start = Look.device();
+    var isDefault = start.design === draft.design && start.theme === draft.theme;
+    root.querySelector('#cabApDevice').textContent = t.deviceNow.replace('{look}', lookName(start.design, start.theme));
+    var button = root.querySelector('#cabApDefault');
+    button.textContent = device.busy ? t.defaultBusy : isDefault ? t.isDefault : t.makeDefault;
+    button.disabled = device.busy || isDefault || !window.BothyProtectedAPI;
+    root.querySelector('#cabApDeviceNote').textContent =
+      device.saved ? t.defaultSaved.replace('{look}', lookName(device.saved.design, device.saved.theme))
+        : device.why ? t.defaultFailed.replace('{why}', device.why) : t.defaultHint;
+  }
+
+  function makeDefault() {
+    var api = window.BothyProtectedAPI;
+    var look = { design: draft.design, theme: draft.theme };
+    if (!api || device.busy) return;
+    device.busy = true; device.saved = null; device.why = ''; update();
+    api.settingsAction({ action: 'look-default', design: look.design, theme: look.theme }).then(function () {
+      // The page's copy of /bothy/look.js, so this panel and Look.defaults() agree without a reload.
+      window.BOTHY_DEVICE_LOOK = look;
+      device.saved = look;
+    }).catch(function (error) {
+      // The API answers with a short message; anything else (an error page) is shown by its status alone.
+      var why = String((error && error.message) || '');
+      device.why = !why || /^\s*</.test(why) || why.length > 160 ? (error && error.status ? 'HTTP ' + error.status : '?') : why;
+    }).then(function () { device.busy = false; update(); });
+  }
+
   function update() {
     if (!root) return;
+    if (drawn !== draft.design) redraw();
     var t = de() ? T.de : T.en;
     var accent = Look.accentFor(draft);
+    root.querySelectorAll('[data-only]').forEach(function (el) { el.hidden = el.getAttribute('data-only') !== draft.design; });
+    updateDevice(t);
     root.querySelectorAll('[data-set]').forEach(function (el) {
       var on = draft[el.getAttribute('data-set')] === el.getAttribute('data-value');
       el.setAttribute(el.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed', on ? 'true' : 'false');
@@ -153,7 +237,7 @@
     });
     var own = draft.accent === 'custom';
     root.querySelector('#cabApOwn').setAttribute('data-on', own ? 'true' : 'false');
-    var hex = own ? draft.custom : Look.accents()[draft.accent];
+    var hex = own ? draft.custom : Look.accents(draft.design)[draft.accent];
     var color = root.querySelector('#cabApColor');
     if (color.value.toUpperCase() !== hex.toUpperCase()) color.value = hex.toLowerCase();
     var hexInput = root.querySelector('#cabApHex');
@@ -188,6 +272,8 @@
       draft = Look.save(draft); message = ''; update();
     } else if (el.id === 'cabApUndo') {
       draft = Look.current(); message = ''; Look.revert(); update();
+    } else if (el.id === 'cabApDefault') {
+      makeDefault();
     } else if (el.id === 'cabApStandard') {
       change(Look.defaults());
     } else if (el.id === 'cabApContrast') {
@@ -234,13 +320,12 @@
     root.id = 'cabAppearance';
     root.className = 'cab-ap';
     root.setAttribute('data-rf-no-icons', '');
-    root.innerHTML = markup();
     grid.prepend(root);
     root.addEventListener('click', onClick);
-    wire();
+    redraw();
     update();
     var intro = document.querySelector('[data-settings-category="appearance"] .settings-pane-heading-v3 p');
-    if (intro) intro.textContent = de() ? 'Farbschema, Akzentfarbe, Textgröße und Abstände.' : 'Theme, accent colour, text size and spacing.';
+    if (intro) intro.textContent = de() ? 'Design, Farbschema, Akzentfarbe, Textgröße und Abstände.' : 'Design, theme, accent colour, text size and spacing.';
     return true;
   }
 
@@ -252,7 +337,7 @@
     new MutationObserver(function () { if (!root || !root.isConnected) mount(); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('bothyLanguageChanged', function () {
       if (!root) return;
-      root.innerHTML = markup(); wire(); update(); mount();
+      redraw(); update(); mount();
     });
   }
 

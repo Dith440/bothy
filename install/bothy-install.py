@@ -500,7 +500,7 @@ class Installer:
             print(f"  {num('1')}  {self.style('Classic', '1')}   calm and rounded, the look Bothy has today")
             print(f"  {num('2')}  {self.style('Rugged', '1')}    angular panels, stencil type and a live status strip;")
             print(self.style("               high contrast, easier to read outdoors", "2"))
-            print(self.style("  You can switch any time: sudo bothy look design classic (or rugged)", "2"))
+            print(self.style("  Switch any time in Settings > Appearance, or: sudo bothy look design rugged", "2"))
             while not self.design:
                 answer = input(f"\n  Design {self.style(f'[{default}]', '2')} > ").strip().lower() or default
                 self.design = (names[int(answer) - 1] if answer.isdigit() and 1 <= int(answer) <= len(names)

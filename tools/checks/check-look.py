@@ -134,6 +134,30 @@ for name in ("rugged/rugged.css", "rugged/rugged.js", "fonts/ChakraPetch-Medium.
           and f"web/assets/{name}\t/var/www/html/assets/{name}\t" in files_tsv)
 check("CREDITS.md lists both Rugged fonts", "LICENSE-ChakraPetch.txt" in credits and "LICENSE-JetBrainsMono.txt" in credits)
 
+# ---- Settings › Appearance (web/assets/cabin/appearance-v1.js) ------------------------------------------
+panel = (REPO / "web/assets/cabin/appearance-v1.js").read_text(encoding="utf-8")
+swatches = re.search(r"var THEME_SWATCH = \{(.*?)\n  \};", panel, re.S)
+words = {lang: re.search(rf"\n    {lang}: \{{(.*?)\n    \}}", panel, re.S) for lang in ("en", "de")}
+check("appearance-v1.js has its swatches and both languages", swatches and all(words.values()))
+js_accents = {design: re.findall(r"'(\w+)'", block)
+              for design, block in re.findall(r"(\w+):\s*\{ themes: \[[^\]]*\], theme: '\w+',\s*accents: \[([^\]]*)\]", look_js)}
+for design, (_, _, themes) in bothy_look.DESIGNS.items():
+    for lang, block in words.items():
+        text = block.group(1) if block else ""
+        check(f"Appearance names the design {design} ({lang})", re.search(rf"\b{design}: \['", text))
+        for theme in themes:
+            check(f"Appearance names the theme {theme} ({lang})", re.search(rf"\b{theme}: \['", text))
+        for accent in js_accents.get(design, []):
+            check(f"Appearance names the accent {accent} ({lang})", re.search(rf"\b{accent}: '", text))
+    for theme in themes:
+        check(f"Appearance has a swatch for {theme}", swatches and re.search(rf"\b{theme}: \{{ bg: '#", swatches.group(1)))
+check("Appearance sends the look-default action the settings API takes",
+      "action: 'look-default'" in panel
+      and 'action == "look-default"' in (REPO / "services/settings/settings-api.py").read_text(encoding="utf-8"))
+settings_page = (REPO / "web/settings/index.html").read_text(encoding="utf-8")
+check("Settings loads the PIN helper before the Appearance panel",
+      re.search(r'protected-api-v1\.js[^>]*></script>\s*<script src="/assets/cabin/appearance-v1\.js', settings_page))
+
 for page in pages:
     text = page.read_text(encoding="utf-8", errors="replace")
     look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js', text)

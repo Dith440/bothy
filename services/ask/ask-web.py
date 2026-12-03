@@ -4154,8 +4154,8 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/bothy-icons.js?v=3098bede97" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=4aaa19c192" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=c08499b63d" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=049b2d542a" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=c52deac827" data-rugged-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=ace7468fbb" data-cd-topbar-first-frame="v1"></script>

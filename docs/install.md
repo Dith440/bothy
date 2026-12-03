@@ -67,7 +67,8 @@ Run it as the user who will use the Pi (not as root), with `sudo` in front. The 
      read outdoors.
 
    Every browser starts with it until it picks its own look in Settings › Appearance. Change it
-   later with `sudo bothy look design rugged` (or `classic`); `bothy look` lists the themes. A
+   later in Settings › Appearance with **Use as this device's default** (it asks for the Settings
+   PIN), or with `sudo bothy look design rugged` (or `classic`); `bothy look` lists the themes. A
    reinstall or update keeps the device's design.
 6. Asks whether to install **Ask AI**'s model server: Ollama and the small model tinyllama, about
    2 GB, downloaded at the very end. Say yes if you want Ask AI to answer questions; without it,

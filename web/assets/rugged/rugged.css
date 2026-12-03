@@ -91,8 +91,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     background-size: 32px 32px, 100% 4px !important;
   }
 
-  /* Square edges everywhere; spinners and round pictures keep their shape. */
-  & body *:not(#rg-x):not([class*="spin"], [class*="loader"], [class*="avatar"], [class*="maplibregl"], [class*="maplibregl"] *, .ups-v3-icon *) {
+  /* Square edges everywhere; spinners, round pictures and the design drawings in Settings keep their shape. */
+  & body *:not(#rg-x):not([class*="spin"], [class*="loader"], [class*="avatar"], [class*="maplibregl"], [class*="maplibregl"] *, .ups-v3-icon *, [class*="cab-ap-dz"]) {
     border-radius: 0 !important;
   }
   & body :is(code, kbd, pre, samp, time, .mono, [class*="-mono"], [class*="mono-"]):not(#rg-x) { font-family: var(--cab-mono) !important; }
