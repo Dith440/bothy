@@ -26,15 +26,15 @@ Bothy works offline.
 ## 2. Get Bothy
 
 On the Pi (in a terminal, or over SSH), download the latest release from the
-[Releases page](https://github.com/Dith440/bothy/releases) and unpack it. For version 0.1.5:
+[Releases page](https://github.com/Dith440/bothy/releases) and unpack it. For version 0.1.6:
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.5/bothy-0.1.5.tar.gz
-tar -xzf bothy-0.1.5.tar.gz
-cd bothy-0.1.5
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.6/bothy-0.1.6.tar.gz
+tar -xzf bothy-0.1.6.tar.gz
+cd bothy-0.1.6
 ```
 
-The release page lists each package's SHA-256; `sha256sum bothy-0.1.5.tar.gz` shows yours. To try the
+The release page lists each package's SHA-256; `sha256sum bothy-0.1.6.tar.gz` shows yours. To try the
 newest development version instead, clone the repo: `git clone https://github.com/Dith440/bothy.git`.
 
 ## 3. Run the installer
