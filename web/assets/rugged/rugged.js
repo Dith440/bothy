@@ -9,7 +9,8 @@
        request of its own. The last ones are kept for this tab, so the next page starts with them.
      - copies of the Mesh and Library links at the top of the Apps menu, which the phone's bottom bar
        (Home, Ask AI, Medical, Maps, Knowledge, More) has no room for.
-   The battery and the temperature stay the top bar's own; rugged.css places them in the line. */
+   The battery and the temperature stay the top bar's own; rugged.css places them in the line, and this script
+   measures them so the line's gaps stay even (fitStrip). */
 (function () {
   'use strict';
   if (window.BothyRugged || !window.MutationObserver) return;
@@ -104,6 +105,36 @@
     strip.setAttribute('aria-label', w.label);
   }
 
+  /** The temperature sits at the line's right end; the battery one gap before it, and the line's own text ends
+      one gap before the battery. Their widths change with the values, so they are measured. Only in Rugged
+      (rugged.css fixes them in the line); in Classic they are in the top bar and nothing is set. */
+  function fitStrip() {
+    var header = document.getElementById('cf-header');
+    var status = header && header.querySelector('.cf-status');
+    if (!strip || !status) return;
+    if (!rugged() || getComputedStyle(status).position !== 'fixed' || !status.offsetWidth) {
+      strip.style.removeProperty('--rg-strip-end');
+      return;
+    }
+    var width = ROOT.clientWidth, gap = parseFloat(getComputedStyle(strip).columnGap) || 22;
+    var edge = status.getBoundingClientRect().left;
+    var slot = header.querySelector('.cd-ups-v3-slot'), button = slot && slot.querySelector('#cd-ups-v3-button');
+    if (slot && button && button.offsetWidth) {
+      // The button has 8 px of air at each side of its icon and number; the gap counts from what is drawn.
+      var air = parseFloat(getComputedStyle(button).paddingRight) || 0;
+      slot.style.setProperty('--rg-ups-right', Math.round(width - edge + gap - air) + 'px');
+      edge = button.getBoundingClientRect().left + (parseFloat(getComputedStyle(button).paddingLeft) || 0);
+    }
+    strip.style.setProperty('--rg-strip-end', Math.max(0, Math.round(width - edge + gap)) + 'px');
+  }
+
+  var fitting = 0;
+  function refit() {
+    if (fitting) return;
+    var run = function () { fitting = 0; fitStrip(); };
+    fitting = window.requestAnimationFrame ? window.requestAnimationFrame(run) : setTimeout(run, 16);
+  }
+
   function addStrip(header) {
     if (strip || !header.parentNode) return;
     strip = document.createElement('div');
@@ -111,6 +142,20 @@
     strip.setAttribute('role', 'group');
     header.parentNode.insertBefore(strip, header.nextSibling);
     render();
+    // The battery and the temperature change width with their values; the battery's slot is filled in later.
+    if (window.ResizeObserver) {
+      var sizes = new ResizeObserver(refit);
+      var watchParts = function () {
+        [header.querySelector('.cf-status'), header.querySelector('#cd-ups-v3-button')].forEach(function (el) {
+          if (el && !el.hasAttribute('data-rg-watched')) { el.setAttribute('data-rg-watched', ''); sizes.observe(el); }
+        });
+      };
+      watchParts();
+      new MutationObserver(function () { watchParts(); refit(); }).observe(header, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', refit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    refit();
   }
 
   function addMoreLinks(header) {
@@ -156,7 +201,7 @@
     render();
   });
   window.addEventListener('bothyLanguageChanged', render);
-  window.addEventListener('bothyLookChanged', function () { if (done) syncFaces(); });
+  window.addEventListener('bothyLookChanged', function () { if (done) { syncFaces(); refit(); } });
 
   preloadFonts();
   if (!finish(false)) {

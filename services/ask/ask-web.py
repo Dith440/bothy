@@ -114,7 +114,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
   <meta charset="utf-8">
   <script src="/bothy/look.js"></script>
   <script src="/assets/cabin/look-v1.js?v=abb95ba431" data-cab-look="v1"></script>
-<script src="/assets/rugged/rugged.js?v=0cd46a1dc2" data-rugged="v1"></script>
+<script src="/assets/rugged/rugged.js?v=b2135c0e9b" data-rugged="v1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png">
@@ -4155,7 +4155,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=049b2d542a" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=c52deac827" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=2576ed6494" data-rugged-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=ace7468fbb" data-cd-topbar-first-frame="v1"></script>

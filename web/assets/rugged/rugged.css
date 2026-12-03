@@ -151,11 +151,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     background: none !important; border: 0 !important; text-decoration: none !important; color: var(--cab-ink) !important;
     font-size: 11px !important; font-weight: 700 !important; letter-spacing: .24em !important; text-transform: uppercase;
   }
+  /* Bothy's own mark (bothy-ui.css draws the house and book over the mark's text, which stays hidden), in the
+     accent colour. */
   & body:not([data-cd-native-header-shell]) #cf-header .case-brand-mark:not(#rg-x):not(#rg-y) {
-    display: grid !important; place-items: center !important; width: 34px !important; height: 34px !important; margin: 0 !important;
-    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; border: 0 !important;
-    font: 700 12px/1 var(--cab-mono) !important; letter-spacing: 0 !important;
-    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    display: block !important; position: relative !important; width: 34px !important; height: 34px !important; margin: 0 !important;
+    background: none !important; color: var(--cab-accent-text) !important; border: 0 !important; box-shadow: none !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important; clip-path: none !important;
   }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#rg-x):not(#rg-y) {
     display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important;
@@ -222,10 +223,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
 
   /* ---- 4. The status line ----------------------------------------------------------------------------
      rugged.js writes the services, storage, uptime and the device's time; the battery and the temperature
-     are the top bar's own (they keep their popover and live values), placed at the line's right end. */
+     are the top bar's own (they keep their popover and live values), placed at the line's right end.
+     rugged.js measures them and sets --rg-ups-right and --rg-strip-end, so the time, the battery and the
+     temperature sit one gap apart whatever their width; the numbers here are for the first frame. */
   & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) {
     display: flex !important; position: fixed; z-index: 999; top: 0; left: var(--rg-rail-w); right: 0; height: var(--rg-strip-h);
-    align-items: center; gap: 22px; padding: 0 250px 0 22px; box-sizing: border-box; overflow: hidden; white-space: nowrap;
+    align-items: center; gap: 22px; padding: 0 var(--rg-strip-end, 200px) 0 22px; box-sizing: border-box; overflow: hidden; white-space: nowrap;
     background: var(--rg-strip); border-bottom: 1px solid var(--cab-rule);
     font: 500 11px/1 var(--cab-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cab-muted);
   }
@@ -237,7 +240,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & #rg-strip .rg-services[data-level="unknown"]:not(#rg-x) { color: var(--cab-muted); }
   & #rg-strip .rg-time:not(#rg-x) { margin-left: auto; color: var(--cab-ink); font-weight: 600; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) {
-    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 16px !important; height: var(--rg-strip-h) !important;
+    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 22px !important;
+    height: var(--rg-strip-h) !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box !important;
     display: flex !important; align-items: center !important; gap: 6px !important; margin: 0 !important; padding: 0 !important;
     background: none !important; border: 0 !important; box-shadow: none !important;
     font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .1em !important; color: var(--cab-ink) !important;
@@ -245,10 +249,25 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y)::before { content: "CPU"; color: var(--cab-muted); font-weight: 500; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status .cf-dot:not(#rg-x) { display: none !important; }
   & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#rg-x):not(#rg-y) {
-    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 110px !important; height: var(--rg-strip-h) !important;
+    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: var(--rg-ups-right, 110px) !important;
+    width: auto !important; min-width: 0 !important; max-width: none !important; flex-basis: auto !important;
+    height: var(--rg-strip-h) !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box !important;
     display: flex; align-items: center !important; margin: 0 !important; padding: 0 !important;
   }
+  /* The battery panel's close button: the size of the title line and level with it; square, as a cut corner
+     would break its border. */
+  & #cd-ups-v3-panel .ups-v3-head:not(#rg-x) { align-items: center !important; }
+  & #cd-ups-v3-panel .ups-v3-close:not(#rg-x):not(#rg-y) {
+    --ups-v3-close-size: 36px; display: flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; flex: none !important;
+    width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    background: transparent !important; border: 1px solid var(--cab-edge) !important; box-shadow: none !important;
+    clip-path: none !important; outline-offset: 2px; color: var(--cab-ink) !important; transform: none !important;
+  }
+  & #cd-ups-v3-panel .ups-v3-close:not(#rg-x):not(#rg-y):is(:hover, :focus-visible) {
+    background: var(--cab-hover) !important; border-color: var(--cab-accent) !important; color: var(--cab-accent-text) !important;
+  }
   & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#rg-x):not(#rg-y) {
+    width: auto !important; min-width: 0 !important; max-width: none !important; flex-basis: auto !important;
     height: 28px !important; min-height: 0 !important; padding: 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
     font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .06em !important; color: var(--cab-ink) !important;
   }
@@ -381,7 +400,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
     &:not(#rg-x):not(#rg-y) { padding: 8px 0 !important; gap: 2px !important; }
     & .cf-brand:not(#rg-x):not(#rg-y) { font-size: 0 !important; margin-bottom: 6px !important; }
-    & .case-brand-mark:not(#rg-x):not(#rg-y) { width: 28px !important; height: 28px !important; font-size: 10px !important; }
+    & .case-brand-mark:not(#rg-x):not(#rg-y) { width: 28px !important; height: 28px !important; }
     & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 44px !important; gap: 3px !important; }
     & .cf-gear:not(#rg-x):not(#rg-y) { height: 38px !important; }
   }
@@ -425,12 +444,11 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & body:not([data-cd-native-header-shell]) #cf-header > .cf-update:not(#rg-x):not(#rg-y) {
       position: fixed !important; z-index: 1001 !important; top: 3px !important; left: 46px !important; width: 40px !important; margin: 0 !important;
     }
-    & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) { left: 0; gap: 14px; padding: 0 200px 0 52px; }
+    & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) { left: 0; gap: 14px; padding: 0 var(--rg-strip-end, 200px) 0 52px; }
     & body:not([data-cd-native-header-shell]):has(#cf-header > .cf-update) #rg-strip:not(#rg-x) { padding-left: 96px; }
     & #rg-strip :is(.rg-storage, .rg-uptime):not(#rg-x) { display: none; }
     & #rg-strip .rg-time:not(#rg-x) { display: none; }
-    & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) { right: 10px !important; }
-    & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#rg-x):not(#rg-y) { right: 96px !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) { right: 12px !important; }
     & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) { min-height: 120px !important; padding: 14px !important; }
     & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) h2 { font-size: 1.2rem !important; }
     /* The map fills the screen and doesn't scroll, so it ends above the bar (its scale and credits sit at its foot). */
