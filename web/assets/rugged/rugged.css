@@ -1,0 +1,437 @@
+/* BOTHY_RUGGED_V1 — the Rugged design.
+
+   A layer over Cabin (cabin.css), switched on by look-v1.js with data-bothy-design="rugged" on <html>;
+   Classic never matches anything here. Rugged keeps every page's structure and only redraws it:
+     1. its own themes (Field kit, Night signal, Whiteout, Red light) fill Cabin's palette (--cab-*), so
+        everything Cabin colours follows;
+     2. the top bar becomes a side rail (a bottom bar on phones) and a status line runs across the top
+        (rugged.js fills it from the top bar's own /api/status refresh);
+     3. cut corners, square edges, Chakra Petch for headings and labels, JetBrains Mono for codes and figures;
+     4. Home: Essentials as cut tiles with [MED]-style codes, the other apps as rows with code chips.
+   Accent, text size, spacing, motion and Stronger text still come from Settings › Appearance. Corners pick
+   the size of the cuts (rounded: 12 px, small: 6 px, square: none). Loaded right after cabin.css. */
+
+/* Chakra Petch and JetBrains Mono (SIL OFL 1.1, /assets/fonts/LICENSE-*.txt). Medium also stands in for the
+   regular weight, which Rugged doesn't use. */
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-Medium.ttf?v=d480f4f974") format("truetype"); font-weight: 100 549; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-SemiBold.ttf?v=45264de320") format("truetype"); font-weight: 550 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-Bold.ttf?v=65fbf76d95") format("truetype"); font-weight: 650 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.ttf?v=48715a42ec") format("truetype"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* The status line exists on every page (rugged.js), but only Rugged shows it. */
+#rg-strip { display: none; }
+html#case-root#case-root#case-root#case-root body .rg-more-link:not(#rg-x):not(#rg-y) { display: none !important; }
+
+/* ---- 1. Themes ------------------------------------------------------------------------------------
+   Cabin's palette names: bg (page), bar, surface (cards, fields), sunken (wells, lists), well, hover, ink
+   (text), muted0, faint, rule (hairlines), edge0 (borders), ok, warn, danger. Rugged adds the rail, the
+   status line, the background grid, a secondary text tone and the warning chip's ground. Every text colour
+   reads at 4.5:1 or better on bg, surface and sunken (tools/checks/check-look.py checks it). */
+html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="field"] {
+  --cab-sunken: #11140E; --cab-bg: #0D0F0B; --cab-bar: #0F120D; --cab-surface: #151912; --cab-well: #1F2516; --cab-hover: #1C2117;
+  --cab-ink: #E6E8DC; --cab-muted0: #A3A996; --cab-faint: #6F7763; --cab-rule: #2E3627; --cab-edge0: #3A4431;
+  --cab-warn: #F5A524; --cab-danger: #FF7B5C; --cab-ok: #8BD450; --cab-scrim: rgb(0 0 0 / .66); --cab-on-danger: #160806;
+  --rg-rail: #0F120D; --rg-strip: #11140E; --rg-grid: rgb(230 232 220 / .028); --rg-sub: #B7BCA9; --rg-warn-bg: #2A2410;
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="signal"] {
+  --cab-sunken: #0B0E14; --cab-bg: #07080C; --cab-bar: #0A0D13; --cab-surface: #0E1118; --cab-well: #131A26; --cab-hover: #131823;
+  --cab-ink: #DDE6F2; --cab-muted0: #95A2B7; --cab-faint: #5E6A7E; --cab-rule: #1F2A3A; --cab-edge0: #24405A;
+  --cab-warn: #FF6FBF; --cab-danger: #FF6B7D; --cab-ok: #4BE3A0; --cab-scrim: rgb(0 0 0 / .7); --cab-on-danger: #160806;
+  --rg-rail: #0A0D13; --rg-strip: #0B0E14; --rg-grid: rgb(54 227 245 / .035); --rg-sub: #A9B5C7; --rg-warn-bg: #2B0B1E;
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="whiteout"] {
+  --cab-sunken: #E9E8E1; --cab-bg: #ECEBE4; --cab-bar: #E4E3DB; --cab-surface: #F4F3EE; --cab-well: #DCDAD0; --cab-hover: #E3E2D9;
+  --cab-ink: #141510; --cab-muted0: #4A4C40; --cab-faint: #77796B; --cab-rule: #CFCDC2; --cab-edge0: #A3A092;
+  --cab-warn: #8A4B00; --cab-danger: #A3260F; --cab-ok: #2D6A1F; --cab-scrim: rgb(20 21 16 / .45); --cab-on-danger: #FFFFFF;
+  --rg-rail: #E4E3DB; --rg-strip: #E9E8E1; --rg-grid: rgb(20 21 16 / .05); --rg-sub: #33352B; --rg-warn-bg: #F3E3C4;
+  color-scheme: light;
+}
+/* Red light keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
+html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="redlight"] {
+  --cab-sunken: #0A0303; --cab-bg: #000000; --cab-bar: #050101; --cab-surface: #130707; --cab-well: #1F0A09; --cab-hover: #1A0807;
+  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #9A3A30; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
+  --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
+  --rg-rail: #050101; --rg-strip: #0A0303; --rg-grid: rgb(255 122 107 / .04); --rg-sub: #F06A5B; --rg-warn-bg: #2E0E0B;
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="rugged"] {
+  --cab-font: "Chakra Petch", "Figtree", "Bothy UI", system-ui, sans-serif;
+  --cab-mono: "JetBrains Mono", "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --cab-r-card: 0px; --cab-r-ctl: 0px; --cab-r-pill: 2px;
+  --rg-rail-w: 92px; --rg-strip-h: 40px; --rg-bar-h: 60px;
+  --rg-cut: 12px; --rg-cut-s: 7px;
+  /* A shape with the top-right and bottom-left corners cut off. */
+  --rg-cut-shape: polygon(0 0, calc(100% - var(--rg-cut)) 0, 100% var(--rg-cut), 100% 100%, var(--rg-cut) 100%, 0 calc(100% - var(--rg-cut)));
+  --rg-cut-shape-s: polygon(0 0, calc(100% - var(--rg-cut-s)) 0, 100% var(--rg-cut-s), 100% 100%, var(--rg-cut-s) 100%, 0 calc(100% - var(--rg-cut-s)));
+  --rg-tab-shape: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+html[data-cab-theme][data-bothy-design="rugged"][data-cab-corners="small"] { --rg-cut: 6px; --rg-cut-s: 4px; }
+html[data-cab-theme][data-bothy-design="rugged"][data-cab-corners="square"] { --rg-cut: 0px; --rg-cut-s: 0px; }
+
+/* ---- 2. Everything else, behind one prefix that outranks Cabin's ------------------------------------ */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
+  /* Pages size themselves under the top bar with these; in Rugged only the status line is above them. */
+  --cf-header-h: var(--rg-strip-h) !important; --cd-header-h: var(--rg-strip-h) !important;
+  --case-header: var(--rg-strip-h) !important; --ui-mobile-header-h: var(--rg-strip-h) !important;
+
+  & body:not(#rg-x) {
+    --cf-header-h: var(--rg-strip-h) !important; --cd-header-h: var(--rg-strip-h) !important;
+    --case-header: var(--rg-strip-h) !important; --ui-mobile-header-h: var(--rg-strip-h) !important;
+    background-color: var(--cab-bg) !important;
+    background-image: linear-gradient(var(--rg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rg-grid) 1px, transparent 1px) !important;
+    background-size: 32px 32px !important; background-attachment: fixed !important;
+  }
+  &[data-cab-bg="grid"] body:not(#rg-x) {
+    background-image: linear-gradient(var(--cab-rule) 1px, transparent 1px), linear-gradient(90deg, var(--cab-rule) 1px, transparent 1px) !important;
+  }
+  &[data-cab-bg="lines"] body:not(#rg-x) {
+    background-image: linear-gradient(var(--rg-grid) 1px, transparent 1px), linear-gradient(var(--cab-rule) 1px, transparent 1px) !important;
+    background-size: 32px 32px, 100% 4px !important;
+  }
+
+  /* Square edges everywhere; spinners and round pictures keep their shape. */
+  & body *:not(#rg-x):not([class*="spin"], [class*="loader"], [class*="avatar"], [class*="maplibregl"], [class*="maplibregl"] *, .ups-v3-icon *) {
+    border-radius: 0 !important;
+  }
+  & body :is(code, kbd, pre, samp, time, .mono, [class*="-mono"], [class*="mono-"]):not(#rg-x) { font-family: var(--cab-mono) !important; }
+
+  /* Headings: Chakra Petch; page titles in capitals with a little air between the letters. */
+  & body :is(h1, h2, h3, h4, legend):not(#rg-x) { font-family: var(--cab-font) !important; letter-spacing: .02em; }
+  & body h1:not(#rg-x):not(#rg-y) { font-weight: 700 !important; letter-spacing: .06em !important; text-transform: uppercase; }
+  & body :is(.cf-kicker, [class*="kicker"], [class*="eyebrow"]):not(#rg-x) {
+    font-family: var(--cab-mono) !important; font-size: 11px !important; font-weight: 600 !important;
+    letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+
+  /* Buttons: capitals, cut corners. The focus ring is drawn inside, where the cut can't hide it. */
+  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#rg-x):not(#rg-y) {
+    font-family: var(--cab-font) !important; font-weight: 600 !important; letter-spacing: .06em !important;
+    text-transform: uppercase; clip-path: var(--rg-cut-shape-s);
+  }
+  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"], .cf-card):focus-visible:not(#rg-x):not(#rg-y) { outline-offset: -3px !important; }
+
+  /* Cards: cut corners on the edge colour. */
+  & body .cf-card:not(#rg-x):not(#rg-y) { clip-path: var(--rg-cut-shape); border-color: var(--cab-edge) !important; }
+
+  /* Status dots are squares; the "on" glow goes. */
+  & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#rg-x):not(#rg-y) { box-shadow: none !important; }
+
+  /* Where you are: the chosen sidebar item and tab in the accent's soft shade with a thicker accent line. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#rg-x):not(#rg-y) {
+    background: var(--cab-accent-soft) !important; color: var(--cab-accent-text) !important;
+    box-shadow: inset 3px 0 0 var(--cab-accent-text) !important;
+  }
+  & body :is(.med20-tabs > button, .kh-tabs .kh-tab):is(.active, .is-active, [aria-selected="true"]):not(#rg-x):not(#rg-y) {
+    color: var(--cab-accent-text) !important; box-shadow: inset 0 -3px 0 var(--cab-accent-text) !important;
+  }
+  & body > .cd-tab-ghost:not(#rg-x):not(#rg-y) { box-shadow: inset 3px 0 0 var(--cab-accent-text) !important; }
+  & body > .cd-tab-ghost[data-axis="row"]:not(#rg-x):not(#rg-y) { box-shadow: inset 0 -3px 0 var(--cab-accent-text) !important; }
+
+  /* ---- 3. The side rail ------------------------------------------------------------------------------
+     The top bar's own links, in the same order (the rotary and the keyboard go through them as before):
+     the logo, the apps as a code with the name under it, Settings at the foot. The native browser's header
+     strip (webbrowser/header.html) stays a top bar: it is a band above the web page, not a page. */
+  & body:not([data-cd-native-header-shell]):not(#rg-x) {
+    padding-left: var(--rg-rail-w) !important; padding-top: var(--rg-strip-h) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-x):not(#rg-y) {
+    position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1000 !important;
+    width: var(--rg-rail-w) !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+    display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: flex-start !important; gap: 4px !important;
+    margin: 0 !important; padding: 12px 0 !important; overflow: visible !important;
+    background: var(--rg-rail) !important; border: 0 !important; border-right: 1px solid var(--cab-rule) !important;
+    font-family: var(--cab-font) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-brand:not(#rg-x):not(#rg-y) {
+    display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important;
+    width: 100% !important; margin: 0 0 10px !important; padding: 0 !important; flex: none !important;
+    background: none !important; border: 0 !important; text-decoration: none !important; color: var(--cab-ink) !important;
+    font-size: 11px !important; font-weight: 700 !important; letter-spacing: .24em !important; text-transform: uppercase;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .case-brand-mark:not(#rg-x):not(#rg-y) {
+    display: grid !important; place-items: center !important; width: 34px !important; height: 34px !important; margin: 0 !important;
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; border: 0 !important;
+    font: 700 12px/1 var(--cab-mono) !important; letter-spacing: 0 !important;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#rg-x):not(#rg-y) {
+    display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important;
+    position: static !important; width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    flex: none !important; overflow: visible !important; background: none !important; border: 0 !important; transform: none !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) {
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+    box-sizing: border-box !important; width: 72px !important; height: 52px !important; min-height: 0 !important; margin: 0 !important; padding: 0 2px !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important; clip-path: var(--rg-cut-shape-s);
+    color: var(--rg-sub) !important; font: 600 10px/1.1 var(--cab-font) !important; letter-spacing: .04em !important; text-transform: none !important;
+    white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-decoration: none !important; list-style: none !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y)::before {
+    content: var(--rg-code, "") !important; display: block !important; position: static !important; flex: none !important;
+    width: auto !important; height: auto !important; margin: 0 !important; background: none !important;
+    -webkit-mask: none !important; mask: none !important; transform: none !important; opacity: 1 !important;
+    font: 600 13px/1 var(--cab-mono) !important; letter-spacing: .06em !important; color: inherit !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y)::after { content: none !important; display: none !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#rg-x):not(#rg-y) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  /* Apps counts as "where you are" only for the apps in its menu: not when the page is on the rail itself (the
+     menu's copies of Mesh and Library are for phones), and not on Settings, which has the gear. */
+  & body:not([data-cd-native-header-shell]):is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#rg-x):not(#rg-y) {
+    background: transparent !important; color: var(--rg-sub) !important;
+  }
+  & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#rg-x):not(#rg-y) {
+    background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#rg-x):not(#rg-y) { position: static !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary::-webkit-details-marker { display: none; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary :is(.cf-apps-caret, svg, img):not(#rg-x) { display: none !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary [data-cd-apps-label]:not(#rg-x) { font: inherit !important; color: inherit !important; }
+
+  /* The Apps menu opens beside the rail, under the status line. refinement.js places it below the top bar and
+     hides it when there's no room there, which a full-height rail never leaves, so Rugged places it itself. */
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps-menu:not(#rg-x):not(#rg-y) {
+    position: fixed !important; inset: calc(var(--rg-strip-h) + 8px) auto auto calc(var(--rg-rail-w) + 8px) !important;
+    transform: none !important; translate: none !important; opacity: 1 !important;
+    width: min(432px, calc(100vw - var(--rg-rail-w) - 20px)) !important; min-width: 0 !important; max-height: calc(100vh - var(--rg-strip-h) - 16px) !important; overflow: auto !important;
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; border-left: 3px solid var(--cab-accent) !important;
+    box-shadow: none !important; z-index: 1002 !important;
+  }
+
+  /* Settings at the foot of the rail; an update notice just above it, as an icon. */
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-spacer:not(#rg-x) { flex: 1 1 auto !important; min-height: 8px !important; width: 100% !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#rg-x):not(#rg-y) {
+    order: 0 !important; flex: none !important; display: grid !important; place-items: center !important;
+    width: 56px !important; height: 46px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; clip-path: var(--rg-cut-shape-s); color: var(--cab-ink) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#rg-x):not(#rg-y):is(:hover, [aria-current="page"], .active) { background: var(--cab-hover) !important; color: var(--cab-accent-text) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear svg:not(#rg-x) { width: 20px !important; height: 20px !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header > .cf-update:not(#rg-x):not(#rg-y) {
+    order: 0 !important; width: 56px !important; height: 34px !important; min-height: 0 !important; padding: 0 !important; justify-content: center !important;
+    clip-path: var(--rg-cut-shape-s); margin: 0 0 4px !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header > .cf-update > span:not(#rg-x) { display: none !important; }
+  /* Whatever else a page adds to the top bar (the old phone menu button) has no place on the rail. */
+  & body:not([data-cd-native-header-shell]) #cf-header > :is(button:not(#cd-ups-v3-button), .cf-lang, [class*="menu-toggle"], [class*="nav-toggle"]):not(#rg-x):not(#rg-y) { display: none !important; }
+
+  /* ---- 4. The status line ----------------------------------------------------------------------------
+     rugged.js writes the services, storage, uptime and the device's time; the battery and the temperature
+     are the top bar's own (they keep their popover and live values), placed at the line's right end. */
+  & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) {
+    display: flex !important; position: fixed; z-index: 999; top: 0; left: var(--rg-rail-w); right: 0; height: var(--rg-strip-h);
+    align-items: center; gap: 22px; padding: 0 250px 0 22px; box-sizing: border-box; overflow: hidden; white-space: nowrap;
+    background: var(--rg-strip); border-bottom: 1px solid var(--cab-rule);
+    font: 500 11px/1 var(--cab-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cab-muted);
+  }
+  & #rg-strip > *:not(#rg-x) { flex: none; white-space: nowrap; }
+  & #rg-strip b:not(#rg-x) { color: var(--cab-ink); font-weight: 600; }
+  & #rg-strip .rg-services:not(#rg-x) { display: inline-flex; align-items: center; gap: 8px; color: var(--cab-ok); }
+  & #rg-strip .rg-services::before { content: ""; width: 8px; height: 8px; background: currentColor; }
+  & #rg-strip .rg-services[data-level="bad"]:not(#rg-x) { color: var(--cab-danger); }
+  & #rg-strip .rg-services[data-level="unknown"]:not(#rg-x) { color: var(--cab-muted); }
+  & #rg-strip .rg-time:not(#rg-x) { margin-left: auto; color: var(--cab-ink); font-weight: 600; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) {
+    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 16px !important; height: var(--rg-strip-h) !important;
+    display: flex !important; align-items: center !important; gap: 6px !important; margin: 0 !important; padding: 0 !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .1em !important; color: var(--cab-ink) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y)::before { content: "CPU"; color: var(--cab-muted); font-weight: 500; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-status .cf-dot:not(#rg-x) { display: none !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#rg-x):not(#rg-y) {
+    position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 110px !important; height: var(--rg-strip-h) !important;
+    display: flex; align-items: center !important; margin: 0 !important; padding: 0 !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#rg-x):not(#rg-y) {
+    height: 28px !important; min-height: 0 !important; padding: 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+    font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .06em !important; color: var(--cab-ink) !important;
+  }
+
+  /* ---- 5. Home -------------------------------------------------------------------------------------- */
+  & body .case-home .case-home-hero:not(#rg-x):not(#rg-y) { display: flex !important; align-items: flex-end !important; gap: 16px !important; flex-wrap: wrap; }
+  & body #case-home-title:not(#rg-x):not(#rg-y) { font-size: 2.6rem !important; line-height: 1 !important; margin: 0 !important; }
+  & body #case-home-title:not(#rg-x):not(#rg-y)::after { content: "_"; color: var(--cab-accent-text); }
+  /* The device's state (the Status disclosure): a chip; hazard stripes when something needs attention. */
+  & body .case-home-hero .cf-system > summary:not(#rg-x):not(#rg-y) {
+    display: inline-flex !important; align-items: center !important; gap: 10px !important; height: 34px !important; min-height: 0 !important;
+    padding: 0 14px 0 0 !important; margin: 0 0 3px !important; border: 0 !important; box-shadow: none !important;
+    background: var(--cab-well) !important; clip-path: var(--rg-cut-shape-s); font-size: 0 !important; color: var(--cab-ok) !important; list-style: none;
+  }
+  & body .case-home-hero .cf-system:not(#rg-x):not(#rg-y) { background: none !important; border: 0 !important; padding: 0 !important; }
+  & body .case-home-hero .cf-system > summary:not(#rg-x):not(#rg-y)::before {
+    content: "" !important; display: block !important; width: 22px !important; height: 34px !important; margin: 0 !important; flex: none;
+    -webkit-mask: none !important; mask: none !important; background: currentColor !important; opacity: .9;
+  }
+  & body .case-home-hero .cf-system > summary:has([data-level="warn"], [data-level="bad"]):not(#rg-x):not(#rg-y) { background: var(--rg-warn-bg) !important; color: var(--cab-warn) !important; }
+  & body .case-home-hero .cf-system > summary:has([data-level="bad"]):not(#rg-x):not(#rg-y) { color: var(--cab-danger) !important; }
+  & body .case-home-hero .cf-system > summary:has([data-level="warn"], [data-level="bad"]):not(#rg-x):not(#rg-y)::before {
+    background: repeating-linear-gradient(135deg, currentColor 0 5px, transparent 5px 10px) !important;
+  }
+  & body .case-home-hero .cf-system > summary .cd-st:not(#rg-x):not(#rg-y) {
+    display: inline-flex !important; align-items: center; gap: 0; background: none !important; border: 0 !important; padding: 0 !important;
+    font: 600 12px/1 var(--cab-mono) !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: inherit !important;
+  }
+  & body .case-home-hero .cf-system > summary .cd-st *:not(#rg-x):not(#rg-y) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+  & body .case-home-hero .cf-system > summary .cd-st-dot:not(#rg-x):not(#rg-y) { display: none !important; }
+
+  /* Section names as tabs: "// ESSENTIALS" on the accent, the others on its soft shade, a line beyond. */
+  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) {
+    display: flex !important; align-items: flex-end !important; margin: 0 0 12px !important; padding: 0 !important;
+  }
+  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y)::after { content: ""; flex: 1; height: 1px; background: var(--cab-rule); }
+  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) > p { display: none !important; }
+  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) h2 {
+    flex: none; margin: 0 !important; padding: 5px 26px 4px 12px !important; clip-path: var(--rg-tab-shape);
+    background: var(--cab-accent-soft) !important; color: var(--cab-accent-text) !important;
+    font: 600 11px/1.2 var(--cab-mono) !important; letter-spacing: .22em !important; text-transform: uppercase !important;
+  }
+  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) h2::before { content: "// "; }
+  & body .case-home .case-section:has(#case-essentials-title) .case-section-heading:not(#rg-x):not(#rg-y) h2 { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .case-section-heading:not(#rg-x):not(#rg-y)::after { background: var(--cab-accent); opacity: .45; }
+
+  /* Every app's code: the rail's links and Home's cards (and the More menu's copies on phones). */
+  & body :is(a[data-page="home"], .cf-card[data-home-id="home"]) { --rg-code: "HOME"; }
+  & body :is(a[data-page="ask"], .cf-card[data-home-id="ask"]) { --rg-code: "ASK"; }
+  & body :is(a[data-page="medical"], .cf-card[data-home-id="medical"]) { --rg-code: "MED"; }
+  & body :is(a[data-page="maps"], .cf-card[data-home-id="maps"]) { --rg-code: "MAP"; }
+  & body :is(a[data-page="knowledge"], .cf-card[data-home-id="knowledge"]) { --rg-code: "KNO"; }
+  & body :is(a[data-page="mesh"], .cf-card[data-home-id="mesh"]) { --rg-code: "MSH"; }
+  & body :is(a[data-page="kiwix"], .cf-card[data-home-id="library"]) { --rg-code: "LIB"; }
+  & body .cf-apps > summary { --rg-code: "APP"; }
+  & body .cf-card[data-home-id="notes"] { --rg-code: "NOT"; }
+  & body .cf-card[data-home-id="tools"] { --rg-code: "TLS"; }
+  & body .cf-card[data-home-id="translate"] { --rg-code: "TRN"; }
+  & body .cf-card[data-home-id="transfer"] { --rg-code: "FIL"; }
+  & body .cf-card[data-home-id="vault"] { --rg-code: "VLT"; }
+  & body .cf-card[data-home-id="webbrowser"] { --rg-code: "WEB"; }
+  & body .cf-card[data-home-id="media"] { --rg-code: "MDA"; }
+  & body .cf-card[data-home-id="gaming"] { --rg-code: "GAM"; }
+  & body .cf-card[data-home-id="terminal"] { --rg-code: "TER"; }
+  & body .cf-card[data-home-id="settings"] { --rg-code: "SET"; }
+
+  /* A card's code replaces its icon. */
+  & body .case-home .cf-card .cf-badge:not(#rg-x):not(#rg-y) {
+    width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; font-size: 0 !important;
+    background: none !important; color: var(--cab-accent-text) !important;
+  }
+  & body .case-home .cf-card .cf-badge:not(#rg-x):not(#rg-y)::before {
+    content: "[" var(--rg-code, "APP") "]" !important; display: inline !important; width: auto !important; height: auto !important;
+    -webkit-mask: none !important; mask: none !important; background: none !important; color: inherit !important;
+    font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .14em !important;
+  }
+
+  /* Essentials: cut tiles, the code and a number on top, the name in capitals, the state at the foot. */
+  & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#rg-x):not(#rg-y) { counter-reset: rg-tile; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) {
+    counter-increment: rg-tile; min-height: 150px !important; padding: 16px 18px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto auto auto 1fr !important;
+    grid-template-areas: "icon num" "title title" "desc desc" "meta meta" !important; row-gap: 6px !important;
+    background: var(--cab-surface) !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y)::after {
+    content: counter(rg-tile, decimal-leading-zero); grid-area: num; position: static !important; display: block !important;
+    font: 500 11px/1 var(--cab-mono); letter-spacing: .14em; color: var(--cab-muted); background: none !important; -webkit-mask: none !important; mask: none !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) .cf-badge { justify-self: start; align-self: center; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) h2 {
+    font-size: 1.6rem !important; font-weight: 700 !important; letter-spacing: .05em !important; text-transform: uppercase; line-height: 1.05 !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) p { color: var(--rg-sub) !important; font-weight: 500 !important; }
+  & body .case-home .cf-card:not(#rg-x):not(#rg-y) .cf-meta {
+    display: inline-flex !important; align-items: center !important; gap: 8px !important; color: var(--cab-ok) !important;
+    font: 500 11px/1.2 var(--cab-mono) !important; letter-spacing: .1em !important; text-transform: uppercase !important;
+  }
+  & body .case-home .cf-card:not(#rg-x):not(#rg-y) .cf-meta > :not(.cf-dot) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) .cf-meta .cf-dot {
+    display: block !important; width: 8px !important; height: 8px !important; flex: none; background: currentColor !important; border: 0 !important;
+  }
+  & body .case-home .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-warn) !important; }
+  & body .case-home .cf-card[data-home-state="failed"]:not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-danger) !important; }
+
+  /* Everyday and Media & system: rows with a code chip, in one sunken frame. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#rg-x):not(#rg-y) {
+    background: var(--cab-sunken) !important; border-color: var(--cab-rule) !important; clip-path: none;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) {
+    clip-path: none; min-height: 62px !important; padding: 8px 16px !important;
+    grid-template-columns: 46px minmax(0, 1fr) auto !important; grid-template-areas: "icon title meta" "icon desc meta" !important; column-gap: 14px !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y)::after { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) .cf-badge {
+    width: 46px !important; height: auto !important; padding: 5px 0 !important; justify-self: stretch; align-self: center;
+    background: var(--cab-accent-soft) !important; clip-path: var(--rg-cut-shape-s); text-align: center;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) .cf-badge::before { content: var(--rg-code, "APP") !important; letter-spacing: .08em !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) h2 { font-size: 1rem !important; font-weight: 600 !important; letter-spacing: .03em !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) .cf-meta { color: var(--rg-sub) !important; text-transform: none !important; letter-spacing: 0 !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-warn) !important; }
+}
+
+/* ---- 6. Smaller screens ------------------------------------------------------------------------------
+   A short screen (a 480 px deck display) keeps the rail with smaller entries; a phone, or a narrow screen held
+   upright, gets a bottom bar: Home, Ask AI, Medical, Maps, Knowledge and More (the Apps menu, with Mesh and
+   Library added at its top by rugged.js). Settings moves to the status line's left end. */
+@media (max-height: 700px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
+    &:not(#rg-x):not(#rg-y) { padding: 8px 0 !important; gap: 2px !important; }
+    & .cf-brand:not(#rg-x):not(#rg-y) { font-size: 0 !important; margin-bottom: 6px !important; }
+    & .case-brand-mark:not(#rg-x):not(#rg-y) { width: 28px !important; height: 28px !important; font-size: 10px !important; }
+    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 44px !important; gap: 3px !important; }
+    & .cf-gear:not(#rg-x):not(#rg-y) { height: 38px !important; }
+  }
+}
+@media (max-height: 540px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
+    & .cf-brand:not(#rg-x):not(#rg-y) { display: none !important; }
+    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 40px !important; font-size: 0 !important; gap: 0 !important; }
+  }
+}
+@media (max-width: 640px), (max-width: 819px) and (orientation: portrait) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
+    --rg-cut: 8px;
+    & body:not([data-cd-native-header-shell]):not(#rg-x) {
+      padding-left: 0 !important; padding-bottom: calc(var(--rg-bar-h) + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-x):not(#rg-y) {
+      inset: auto 0 0 0 !important; width: auto !important; height: calc(var(--rg-bar-h) + env(safe-area-inset-bottom, 0px)) !important;
+      flex-direction: row !important; align-items: center !important; gap: 0 !important; padding: 0 4px env(safe-area-inset-bottom, 0px) !important;
+      border-right: 0 !important; border-top: 1px solid var(--cab-rule) !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-brand, .cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"])):not(#rg-x):not(#rg-y) { display: none !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#rg-x):not(#rg-y) {
+      flex-direction: row !important; flex: 1 1 auto !important; justify-content: space-around !important; gap: 2px !important; height: 100% !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; width: auto !important; max-width: 76px !important; height: 50px !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; max-width: 76px !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary { --rg-code: "MORE"; }
+    /* Here Mesh and Library live in More, so More is where you are on them. */
+    & body:not([data-cd-native-header-shell]):has(#cf-header .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) #cf-header .cf-apps > summary:not(#rg-x):not(#rg-y) {
+      background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-apps-menu:not(#rg-x):not(#rg-y) {
+      inset: auto 8px calc(var(--rg-bar-h) + env(safe-area-inset-bottom, 0px) + 8px) 8px !important; width: auto !important; max-width: none !important; max-height: 70vh !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header .rg-more-link:not(#rg-x):not(#rg-y) { display: flex !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#rg-x):not(#rg-y) {
+      position: fixed !important; z-index: 1001 !important; top: 0 !important; left: 0 !important; width: 44px !important; height: var(--rg-strip-h) !important;
+      background: transparent !important; border: 0 !important; clip-path: none;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header > .cf-update:not(#rg-x):not(#rg-y) {
+      position: fixed !important; z-index: 1001 !important; top: 3px !important; left: 46px !important; width: 40px !important; margin: 0 !important;
+    }
+    & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) { left: 0; gap: 14px; padding: 0 200px 0 52px; }
+    & body:not([data-cd-native-header-shell]):has(#cf-header > .cf-update) #rg-strip:not(#rg-x) { padding-left: 96px; }
+    & #rg-strip :is(.rg-storage, .rg-uptime):not(#rg-x) { display: none; }
+    & #rg-strip .rg-time:not(#rg-x) { display: none; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) { right: 10px !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#rg-x):not(#rg-y) { right: 96px !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) { min-height: 120px !important; padding: 14px !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) h2 { font-size: 1.2rem !important; }
+  }
+}

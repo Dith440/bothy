@@ -93,5 +93,53 @@ for page in pages:
     check(f"{page.relative_to(REPO)} loads /bothy/look.js right before the look script",
           0 <= device < look and "<script" not in text[device + 10:look - 12])
 
+# ---- Rugged (web/assets/rugged) ---------------------------------------------------------------------------
+def luminance(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4 for v in c]
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+
+
+def ratio(a, b):
+    x, y = luminance(a), luminance(b)
+    return (max(x, y) + .05) / (min(x, y) + .05)
+
+
+rugged_css = (REPO / "web/assets/rugged/rugged.css").read_text(encoding="utf-8")
+rugged_js = (REPO / "web/assets/rugged/rugged.js").read_text(encoding="utf-8")
+blocks = dict(re.findall(r'\[data-bothy-theme="(\w+)"\] \{(.*?)\}', rugged_css, re.S))
+for theme in bothy_look.DESIGNS["rugged"][2]:
+    palette = dict(re.findall(r"--(?:cab|rg)-([\w-]+):\s*(#[0-9A-Fa-f]{6})", blocks.get(theme, "")))
+    check(f"rugged.css has the palette for {theme}", palette)
+    if not palette:
+        continue
+    low = sorted((round(ratio(palette[fg], palette[bg]), 2), fg, bg)
+                 for fg in ("ink", "muted0", "sub", "ok", "warn", "danger")
+                 for bg in ("bg", "surface", "sunken", "rail", "strip", "hover"))
+    check(f"{theme}: every text colour reads at 4.5:1 on every background", low[0][0] >= 4.5, low[0])
+    check(f"{theme}: the warning chip reads at 4.5:1", ratio(palette["warn"], palette["warn-bg"]) >= 4.5)
+    # look-v1.js checks the accent against this surface, so it must be the one the page draws.
+    js_surface = re.search(rf"^\s*{theme}:\s*\{{ surface: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
+    check(f"{theme}: look-v1.js checks the accent against rugged.css's surface",
+          js_surface and js_surface.group(1).upper() == palette["surface"].upper(), js_surface and js_surface.group(1))
+
+css_fonts = dict(re.findall(r'src: url\("(/assets/fonts/ChakraPetch-\w+\.ttf)\?v=(\w+)"\)', rugged_css))
+js_fonts = dict(re.findall(r"'(/assets/fonts/ChakraPetch-\w+\.ttf)\?v=(\w+)'", rugged_js))
+check("rugged.js names the same Chakra Petch files as rugged.css", css_fonts and css_fonts == js_fonts, (css_fonts, js_fonts))
+files_tsv = (REPO / "install/files.tsv").read_text(encoding="utf-8")
+credits = (REPO / "CREDITS.md").read_text(encoding="utf-8")
+for name in ("rugged/rugged.css", "rugged/rugged.js", "fonts/ChakraPetch-Medium.ttf", "fonts/ChakraPetch-SemiBold.ttf",
+             "fonts/ChakraPetch-Bold.ttf", "fonts/JetBrainsMono.ttf", "fonts/LICENSE-ChakraPetch.txt", "fonts/LICENSE-JetBrainsMono.txt"):
+    check(f"web/assets/{name} is there and installed", (REPO / "web/assets" / name).is_file()
+          and f"web/assets/{name}\t/var/www/html/assets/{name}\t" in files_tsv)
+check("CREDITS.md lists both Rugged fonts", "LICENSE-ChakraPetch.txt" in credits and "LICENSE-JetBrainsMono.txt" in credits)
+
+for page in pages:
+    text = page.read_text(encoding="utf-8", errors="replace")
+    look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js', text)
+    styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css', text)
+    check(f"{page.relative_to(REPO)} runs rugged.js right after the look script and loads rugged.css after cabin.css",
+          look and styles)
+
 print(f"\n{len(failures)} failure(s)")
 sys.exit(1 if failures else 0)
