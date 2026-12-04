@@ -1,10 +1,11 @@
 """Configure the Bothy Plymouth splash independently of the desktop.
 
-The splash follows the device's design (services/common/bothy_look.py): Classic shows the Bothy wordmark with
+The splash follows the design the device's screen shows (bothy_look.shown() in services/common/bothy_look.py:
+the kiosk's own look when it has reported one, else the device's): Classic shows the Bothy wordmark with
 Plymouth's own spinner, Rugged the hexagon mark with a turning hexagon (tools/release/make-boot-screens.py), red
 on black under the Red light theme. The pictures go into the boot image (initramfs), so a change of design
-rebuilds it: `bothy_boot.py look`, which bothy-boot-look.service runs whenever /var/lib/bothy/look.js changes,
-does that, and nothing when the splash already matches.
+rebuilds it: `bothy_boot.py look`, which bothy-boot-look.service runs whenever /var/lib/bothy/look.js or
+screen-look.json changes, does that, and nothing when the splash already matches.
 
 Debian's Plymouth hook copies its own logo over the watermark.png of every two-step theme it puts in the boot
 image; Bothy's hook (boot-screen/initramfs-hook, run after it) puts Bothy's back, and install() checks the
@@ -16,6 +17,7 @@ import fcntl
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -50,7 +52,7 @@ def device_variant():
             sys.path.insert(0, str(folder))
             break
     import bothy_look
-    look = bothy_look.setting()
+    look = bothy_look.shown()
     return variant(look["design"], look["theme"])
 
 
@@ -153,7 +155,9 @@ def install(run, name=None):
         for png in folder.glob("*.png"):
             if png.name != "spinner.png":
                 shutil.copyfile(png, theme / png.name)
-        (theme / "variant").write_text(name + "\n")
+        # The theme's "variant" note names the splash once the boot image has its pictures; until then it says
+        # "building", which matches no splash, so after an interrupted build the next `look` builds again.
+        (theme / "variant").write_text("building\n")
         with (theme / "bothy.plymouth").open("w") as out:
             theme_config(name).write(out, space_around_delimiters=False)
         HOOK.parent.mkdir(parents=True, exist_ok=True)
@@ -192,6 +196,7 @@ def install(run, name=None):
                 replace(staged, dst)
             run("sync", "-f", str(FIRMWARE))
             run("sync", "-f", str(image))
+        (theme / "variant").write_text(name + "\n")
     except BaseException:
         for dst in reversed(changed):
             if dst in saved:
@@ -234,15 +239,21 @@ def look():
     if not set_up():
         print("The Bothy boot screen isn't set up on this device; nothing to change.")
         return 0
-    wanted = device_variant()
-    if installed_variant() == wanted:
-        print(f"The boot screen already shows the {wanted} splash.")
-        return 0
-    print(f"Changing the boot screen to the {wanted} splash.", flush=True)
-    note = install(run_command, wanted)
-    if note:
-        print(note)
-    return 0
+    # Again after each build: a change of design during one (systemd folds a start request for this running
+    # service into the running one) is built next, so the splash always ends with the last design chosen.
+    built = set()
+    while True:
+        wanted = device_variant()
+        if installed_variant() == wanted:
+            print(f"The boot screen shows the {wanted} splash.")
+            return 0
+        if wanted in built:  # built, yet not shown: install() stopped with a note; don't go round again
+            return 0
+        print(f"Changing the boot screen to the {wanted} splash.", flush=True)
+        note = install(run_command, wanted)
+        built.add(wanted)
+        if note:
+            print(note)
 
 
 def locked(action):
@@ -257,4 +268,8 @@ if __name__ == "__main__":
         sys.exit("usage: bothy_boot.py look")
     if os.geteuid() != 0:
         sys.exit("Run as root.")
+    # A build that has started is finished, also when the device shuts down meanwhile (systemd stops this
+    # service then and waits for it, bothy-boot-look.service): half a boot image is never left behind. The
+    # commands it runs inherit this, so they finish too.
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     sys.exit(locked(look))

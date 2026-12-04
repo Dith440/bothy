@@ -1369,6 +1369,33 @@ class Handler(BaseHTTPRequestHandler):
                          {"kind": "audio"}, bool(session.get("local")))
             self.end_json(payload, code)
             return
+        if path == "/api/screen-look":
+            # The look the device's own screen shows (the loading page reports it at every kiosk start, Settings ›
+            # Appearance on Apply), which the boot splash follows. Only the device itself may say it; it isn't an
+            # administrative change, so it stays out of the audit log and the last action.
+            session = self.require_session(require_csrf=True)
+            if session is None:
+                return
+            if not (session.get("local") and self.is_local_client()):
+                self.end_json({"ok": False, "error": "Only the device's own screen reports its look."}, 403)
+                return
+            try:
+                request = self.read_json()
+                design, theme = str(request.get("design", "")), str(request.get("theme", ""))
+                if design and design not in bothy_look.DESIGNS:  # empty: the screen shows the device's look
+                    raise ValueError("Unknown design")
+                if design and theme and theme not in bothy_look.DESIGNS[design][2]:
+                    raise ValueError("Unknown theme for this design")
+                result = helper_call("screen-look", {"design": design, "theme": theme}, timeout=15)
+            except ValueError as exc:
+                self.end_json({"ok": False, "error": str(exc)}, 400)
+                return
+            except HelperError as exc:
+                self.end_json({"ok": False, "error": str(exc)}, 500)
+                return
+            self.end_json({"ok": True, "design": result.get("design"), "theme": result.get("theme"),
+                           "changed": bool(result.get("changed"))})
+            return
         if path != "/api/action":
             self.end_json({"ok": False, "error": "not found"}, 404)
             return

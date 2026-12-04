@@ -525,6 +525,10 @@ def cmd_look(args):
         print()
         print("A browser starts with this look until it applies its own in Settings > Appearance.")
         print("Change it with: sudo bothy look design rugged   (or: sudo bothy look theme signal)")
+        own = bothy_look.screen()
+        if own:
+            name, _, themes = bothy_look.DESIGNS[own["design"]]
+            print(f"The device's screen shows its own look, {name}, {themes[own['theme']][0]}; the boot screen follows it.")
         if os.geteuid() == 0:  # keep the pages' copy in step with the setting
             bothy_look.write_page_data(current["design"], current["theme"])
         return 0
@@ -546,8 +550,14 @@ def cmd_look(args):
         return 1
     design, theme = bothy_look.apply(design, theme)
     print(f"Browsers start with {bothy_look.DESIGNS[design][0]}, {themes[theme][0]}, after a reload. "
-          "One that applied its own look in Settings > Appearance keeps it. The boot screen follows the design "
-          "from the next start (bothy-boot-look.service redraws it in the background).")
+          "One that applied its own look in Settings > Appearance keeps it.")
+    own = bothy_look.screen()
+    if own:
+        name, _, own_themes = bothy_look.DESIGNS[own["design"]]
+        print(f"The device's screen keeps its own look, {name}, {own_themes[own['theme']][0]}, and so does the boot "
+              "screen; apply a look on the screen in Settings > Appearance to change both.")
+    else:
+        print("The boot screen follows from the next start (bothy-boot-look.service redraws it in the background).")
     return 0
 
 

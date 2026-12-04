@@ -10,6 +10,11 @@ Appearance keeps it; every other browser (the kiosk before its first Apply, a ne
 
 The pages learn it from /bothy/look.js (nginx serves /var/lib/bothy/look.js), written here. The installer asks
 for the design (its Design step, or --design) and Settings › Appearance can make a look the device's default.
+
+The device's own screen (the kiosk) may show a look of its own; it tells the device which (the loading page at
+every start, and Settings › Appearance on Apply, through the settings API), and that goes into
+/var/lib/bothy/screen-look.json. The boot splash and the kiosk's loading picture follow shown(): the screen's
+own look when it has told one, else the device's.
 """
 import json
 import os
@@ -17,6 +22,7 @@ import re
 
 CONF_FILE = os.environ.get("BOTHY_CONF", "/etc/bothy/bothy.conf")
 PAGE_DATA = os.environ.get("BOTHY_LOOK_JS", "/var/lib/bothy/look.js")
+SCREEN_FILE = os.environ.get("BOTHY_SCREEN_LOOK", "/var/lib/bothy/screen-look.json")
 DESIGN_KEY, THEME_KEY = "BOTHY_DESIGN", "BOTHY_THEME"
 
 # design: (English name, German name, {theme: (English name, German name)}); the first theme is the default.
@@ -128,3 +134,41 @@ def apply(design, theme="", conf=None, page=None):
     save(design, theme, conf)
     write_page_data(design, theme, page)
     return design, theme
+
+
+def screen(path=None):
+    """The look the device's own screen last said it shows: {"design", "theme"}, or None when it hasn't."""
+    try:
+        with open(path or SCREEN_FILE, encoding="utf-8") as fh:
+            given = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(given, dict) or given.get("design") not in DESIGNS:
+        return None
+    design, theme = clean(given["design"], given.get("theme", ""))
+    return {"design": design, "theme": theme}
+
+
+def write_screen(design, theme="", path=None):
+    """Record the look the device's own screen shows; an empty design: it shows the device's look (the kiosk
+    has none of its own). Returns (design, theme, changed); an unchanged look isn't written again, so what
+    watches the file (bothy-boot-look.path) only wakes for a real change."""
+    if not design:
+        if screen(path) is None:
+            return "", "", False
+        _write(path or SCREEN_FILE, "{}\n")  # written, not removed: a write surely wakes bothy-boot-look.path
+        return "", "", True
+    design, theme = clean(design, theme)
+    if screen(path) == {"design": design, "theme": theme}:
+        return design, theme, False
+    _write(path or SCREEN_FILE, json.dumps({"design": design, "theme": theme}) + "\n")
+    return design, theme, True
+
+
+def shown(conf=None, screen_path=None):
+    """The look the device's screen shows: its own when it has told one, else the device's."""
+    own = screen(screen_path)
+    if own:
+        return own
+    device = setting(conf)
+    return {"design": device["design"], "theme": device["theme"]}

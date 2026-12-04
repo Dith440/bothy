@@ -57,7 +57,31 @@ with tempfile.TemporaryDirectory() as tmp:
     bad = bothy_look.setting(conf)
     check("a typo is reported and falls back", bad["design"] == "classic" and len(bad["problems"]) == 2, bad)
 
+    # The look the device's own screen reports (the boot splash follows it), over the device's.
+    screen = os.path.join(tmp, "lib/screen-look.json")
+    bothy_look.apply("rugged", "signal", conf, page)
+    check("no screen look yet: the device's is shown",
+          bothy_look.screen(screen) is None and bothy_look.shown(conf, screen) == {"design": "rugged", "theme": "signal"})
+    check("a screen look is written", bothy_look.write_screen("classic", "night", screen) == ("classic", "night", True))
+    check("the screen's own look is shown over the device's",
+          bothy_look.shown(conf, screen) == {"design": "classic", "theme": "night"})
+    stamp = os.stat(screen).st_mtime_ns
+    check("the same screen look again is not written",
+          bothy_look.write_screen("classic", "night", screen)[2] is False and os.stat(screen).st_mtime_ns == stamp)
+    check("an empty design clears it: the device's look again",
+          bothy_look.write_screen("", "", screen)[2] is True and bothy_look.shown(conf, screen)["design"] == "rugged")
+    check("clearing twice changes nothing", bothy_look.write_screen("", "", screen)[2] is False)
+    Path(screen).write_text('{"design": "neon"}', encoding="utf-8")
+    check("an unknown screen design is no screen look", bothy_look.screen(screen) is None)
+
 # ---- everything else agrees ------------------------------------------------------------------------------
+watch = (REPO / "install/systemd/bothy-boot-look.path").read_text(encoding="utf-8")
+check("the boot splash redraws for the device's look and the screen's own",
+      "PathChanged=/var/lib/bothy/look.js" in watch and "PathChanged=/var/lib/bothy/screen-look.json" in watch)
+check("the boot splash follows the look the screen shows",
+      "bothy_look.shown()" in (REPO / "install/bothy_boot.py").read_text(encoding="utf-8"))
+check("the screen look's path is the one the kiosk reads",
+      bothy_look.SCREEN_FILE in (REPO / "kiosk/bin/bothy-kiosk").read_text(encoding="utf-8"))
 look_js = (REPO / "web/assets/cabin/look-v1.js").read_text(encoding="utf-8")
 for design, (_, _, themes) in bothy_look.DESIGNS.items():
     match = re.search(rf"{design}:\s*\{{\s*themes:\s*\[([^\]]*)\],\s*theme:\s*'(\w+)'", look_js)

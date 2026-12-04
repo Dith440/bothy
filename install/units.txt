@@ -30,6 +30,7 @@ bothy-health-snapshot.timer
 bothy-kiwix-delayed-start.timer
 bothy-knowledge-build.path
 bothy-boot-look.path
+bothy-boot-look.service
 bothy-knowledge-media-restart.path
 bothy-knowledge-downloader-install.path
 bothy-maintainability-refresh.timer

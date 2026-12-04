@@ -249,6 +249,17 @@ def set_look_default(design: str, theme: str) -> dict[str, Any]:
             "message": f"{name}, {themes[theme][0]} is now this device's look for browsers that haven't picked their own."}
 
 
+def set_screen_look(design: str, theme: str) -> dict[str, Any]:
+    """Record the look the device's own screen shows (an empty design: the device's look); the boot splash
+    follows it (bothy-boot-look.path)."""
+    if design and design not in bothy_look.DESIGNS:
+        raise ActionError("Unknown design")
+    if design and theme and theme not in bothy_look.DESIGNS[design][2]:
+        raise ActionError("Unknown theme for this design")
+    design, theme, changed = bothy_look.write_screen(design, theme)
+    return {"ok": True, "design": design, "theme": theme, "changed": changed}
+
+
 def _radio_kind(value: Any) -> str | None:
     text = str(value or "").strip().lower().replace("_", " ")
     if any(token in text for token in ("wireless lan", "wlan", "wifi", "wi-fi", "wireless")):
@@ -1922,6 +1933,8 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
         return set_app(str(args.get("app", "")), bool(args.get("enable")))
     if command == "look-default":
         return set_look_default(str(args.get("design", "")), str(args.get("theme", "")))
+    if command == "screen-look":
+        return set_screen_look(str(args.get("design", "")), str(args.get("theme", "")))
     if command == "radio-status":
         return radio_status()
     if command == "radio":

@@ -7,7 +7,8 @@
 
    The design (Classic or Rugged) comes first: picking one draws the panel again with that design's themes
    and accents. "Use as this device's default" sends the design and theme to the settings API (look-default,
-   behind the Settings PIN), which writes /bothy/look.js: the look browsers start with until they pick their own. */
+   behind the Settings PIN), which writes /bothy/look.js: the look browsers start with until they pick their own.
+   On the device's own screen Apply also tells the device the look it shows, for the boot splash (screen-look). */
 (function () {
   'use strict';
   if (!window.BothyLook || window.__BOTHY_CABIN_APPEARANCE__) return;
@@ -221,6 +222,22 @@
     }).then(function () { device.busy = false; update(); });
   }
 
+  // On the device's own screen (the kiosk, at 127.0.0.1) an applied look is what the screen shows, so the boot
+  // splash should show it too: tell the device (the settings API takes this from the device itself only, with
+  // the session the kiosk gets without a PIN). The loading page (web/boot/) says it again at every start.
+  function reportScreenLook(look) {
+    var api = window.BothyProtectedAPI;
+    if (!api || !/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return;
+    api.authStatus(true).then(function (auth) {
+      if (!auth || !auth.csrf_token) return;
+      return fetch('/api/settings/screen-look', {
+        method: 'POST', cache: 'no-store', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Bothy-CSRF': auth.csrf_token },
+        body: JSON.stringify({ design: look.design, theme: look.theme })
+      });
+    }).catch(function () {});
+  }
+
   function update() {
     if (!root) return;
     if (drawn !== draft.design) redraw();
@@ -270,6 +287,7 @@
       change(patch);
     } else if (el.id === 'cabApApply') {
       draft = Look.save(draft); message = ''; update();
+      reportScreenLook(draft);
     } else if (el.id === 'cabApUndo') {
       draft = Look.current(); message = ''; Look.revert(); update();
     } else if (el.id === 'cabApDefault') {

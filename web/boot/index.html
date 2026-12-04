@@ -9,7 +9,8 @@
      (assets/bothy-core/topbar-first-frame-v1.js). ?to=/path is the start page; ?scale= and ?screen= (from
      bothy-kiosk) are the boot splash's scale on this screen (1 or 2) and the screen's size in pixels. The mark and the spinner are
      install/boot-screen/watermark.png and spinner.png, written into the page so the first frame has them;
-     under the Rugged design (the device's, from /bothy/look.js, as the boot splash has it) Rugged's from
+     under the Rugged design (the one this screen shows: its own applied look, else the device's from
+     /bothy/look.js; the page reports it to the device, which draws the boot splash to match) Rugged's from
      install/boot-screen/rugged/ (rugged-red/ under Red light), with its own background. -->
 <html lang="en">
 <head>
@@ -20,13 +21,20 @@
 <title>Bothy</title>
 <script src="/bothy/look.js"></script>
 <script>
-  // The device's design picks the splash: Classic, Rugged, or Rugged in red under Red light (the same rule as
-  // install/bothy_boot.py and bothy-kiosk).
+  // The design this screen shows picks the splash: Classic, Rugged, or Rugged in red under Red light (the same
+  // rule as install/bothy_boot.py and bothy-kiosk). That is the look this browser applied in Settings ›
+  // Appearance (assets/cabin/look-v1.js keeps it under bothy.look.v1), else the device's.
   window.BothyBootSplashFor = function (look) {
     look = look || {};
     return look.design !== 'rugged' ? 'classic' : (look.theme === 'redlight' ? 'rugged-red' : 'rugged');
   };
-  document.documentElement.setAttribute('data-splash', window.BothyBootSplashFor(window.BOTHY_DEVICE_LOOK));
+  window.BothyBootOwnLook = (function () {
+    try {
+      var own = JSON.parse(localStorage.getItem('bothy.look.v1') || 'null');
+      return own && (own.design === 'classic' || own.design === 'rugged') ? { design: own.design, theme: String(own.theme || '') } : null;
+    } catch (_) { return null; }
+  })();
+  document.documentElement.setAttribute('data-splash', window.BothyBootSplashFor(window.BothyBootOwnLook || window.BOTHY_DEVICE_LOOK));
 </script>
 <style>
 :root {
@@ -128,10 +136,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bothy-
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
     fetch(to, { cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
-      .then(function (res) { clearTimeout(timer); if (res.ok) load(); else retry(); })
+      .then(function (res) { clearTimeout(timer); if (res.ok) { load(); report(); } else retry(); })
       .catch(function () { clearTimeout(timer); retry(); });
   }
   function retry() { setTimeout(answer, 500); }
+
+  // Tell the device which look this screen shows, so the boot splash and the picture behind the kiosk match it
+  // at the next start (the settings API takes it only from the device itself; an empty design: the device's
+  // look). Once per start, in the background; nothing waits for it.
+  function report() {
+    if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return;
+    var own = window.BothyBootOwnLook || { design: '', theme: '' };
+    fetch('/api/settings/auth/status', { cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.json(); })
+      .then(function (auth) {
+        if (!auth || !auth.csrf_token) return;
+        return fetch('/api/settings/screen-look', {
+          method: 'POST', cache: 'no-store', credentials: 'same-origin', keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'X-Bothy-CSRF': auth.csrf_token },
+          body: JSON.stringify({ design: own.design, theme: own.theme })
+        });
+      })
+      .catch(function () {});
+  }
 
   // 2. Load it behind the picture and wait until it has settled: loaded, the page has shown its content
   //    (data-cd-page-boot), fonts are ready, no picture is still loading and nothing new has been

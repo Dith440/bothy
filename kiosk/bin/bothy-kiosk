@@ -5,34 +5,30 @@ set -u
 # (the boot splash's, install/bothy_boot.py): its background, the Bothy mark and the spinner standing still,
 # taken from the page and put at the very pixels where the boot splash (Plymouth two-step) puts them on this
 # screen, as the loading page does too. Without the page, just the background. It stays behind Chromium, so a
-# restart of Chromium shows it too, not a black screen. The picture is kept, so the next start shows it at
-# once; it is made again only when it would come out different. SPLASH is "scale screen" for the loading
-# page: the boot splash's scale on this screen (Plymouth doubles everything on large high-resolution screens)
-# and the screen's size in pixels (Chromium's own idea of it changes with the kiosk's zoom); then the splash's
-# background colour.
-# The device's design picks the splash, as for the boot splash and the page (install/bothy_boot.py's
-# variant(), web/boot/'s splashFor()), with that splash's background. Each splash keeps its own picture, so
-# the first start after a change of design shows the new background alone, never the old design's mark.
-DEVICE_LOOK="$(cat /var/lib/bothy/look.js 2>/dev/null)"
-SPLASH_VARIANT=classic SPLASH_BG="#151816"
-if [[ "$DEVICE_LOOK" =~ \"design\":\ *\"rugged\" ]]; then
-  SPLASH_VARIANT=rugged SPLASH_BG="#0D0F0B"
-  [[ "$DEVICE_LOOK" =~ \"theme\":\ *\"redlight\" ]] && { SPLASH_VARIANT=rugged-red SPLASH_BG="#000000"; }
-fi
-SPLASH_INFO="$(cat "$HOME/.cache/bothy-kiosk/splash-info" 2>/dev/null)"
-if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
-   ! pgrep -u "$(id -u)" -x swaybg >/dev/null 2>&1; then
-  SPLASH="$HOME/.cache/bothy-kiosk/splash-$SPLASH_VARIANT.png"
-  rm -f "$HOME/.cache/bothy-kiosk/splash.png"  # the one picture for every design, before 0.1.7
-  splash_pid=""
-  if [ -s "$SPLASH" ]; then
-    swaybg -o '*' -m center -c "$SPLASH_BG" -i "$SPLASH" >/dev/null 2>&1 &
-  else
-    swaybg -o '*' -m solid_color -c "$SPLASH_BG" >/dev/null 2>&1 &
+# restart of Chromium, and the end of the session at shutdown, show it too, not a black screen. The picture is
+# kept, so the next start shows it at once; it is made again only when it would come out different. SPLASH is
+# "scale screen" for the loading page: the boot splash's scale on this screen (Plymouth doubles everything on
+# large high-resolution screens) and the screen's size in pixels (Chromium's own idea of it changes with the
+# kiosk's zoom); then the splash's background colour.
+# The design the screen shows picks the splash, as for the boot splash and the page (install/bothy_boot.py's
+# variant(), web/boot/'s splashFor()), with that splash's background: the kiosk's own look as it last reported
+# it (screen-look.json), else the device's. Each splash keeps its own picture, so a change of design shows the
+# new background alone until its picture is drawn, never the old design's mark. A change during the session
+# (Settings > Appearance, bothy look) redraws it within seconds, so shutdown shows the design chosen last.
+SPLASH_DIR="$HOME/.cache/bothy-kiosk"
+splash_variant() {
+  local look
+  look="$(cat /var/lib/bothy/screen-look.json 2>/dev/null)"
+  [[ "$look" =~ \"design\":\ *\" ]] || look="$(cat /var/lib/bothy/look.js 2>/dev/null)"
+  SPLASH_VARIANT=classic SPLASH_BG="#151816"
+  if [[ "$look" =~ \"design\":\ *\"rugged\" ]]; then
+    SPLASH_VARIANT=rugged SPLASH_BG="#0D0F0B"
+    [[ "$look" =~ \"theme\":\ *\"redlight\" ]] && { SPLASH_VARIANT=rugged-red SPLASH_BG="#000000"; }
   fi
-  splash_pid=$!
-  mkdir -p "$(dirname "$SPLASH")"
-  if SPLASH_INFO="$(python3 - /var/www/html/boot/index.html "$SPLASH.new" "$SPLASH_VARIANT" 2>/dev/null <<'PY'
+}
+# The picture of $SPLASH_VARIANT for this screen into $1; prints its SPLASH_INFO (scale, screen, background).
+splash_draw() {
+  python3 - /var/www/html/boot/index.html "$1" "$SPLASH_VARIANT" 2>/dev/null <<'PY'
 import base64, configparser, io, json, re, subprocess, sys
 from PIL import Image
 page, out, variant = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2], sys.argv[3]
@@ -73,20 +69,58 @@ for img, x, y in ((mark, int(lw * .5 - mark.width * .5), int(lh * .46 - mark.hei
 canvas.convert("RGB").save(out, "PNG")
 print(scale, f"{w}x{h}", bg)
 PY
-)"; then
+}
+# Show $1 (or the background alone when there is no picture yet) over what is shown, then let that go: the new
+# one draws over the old one before that one goes, so the screen never goes black.
+splash_show() {
+  local old="$splash_pid"
+  if [ -s "$1" ]; then
+    swaybg -o '*' -m center -c "$SPLASH_BG" -i "$1" >/dev/null 2>&1 &
+  else
+    swaybg -o '*' -m solid_color -c "$SPLASH_BG" >/dev/null 2>&1 &
+  fi
+  splash_pid=$!
+  [ -z "$old" ] || { sleep 0.5; kill "$old" 2>/dev/null; }
+}
+# Bring the picture in line with the design the screen shows: the kept one at once, then drawn anew.
+splash_update() {
+  local info
+  splash_variant
+  SPLASH="$SPLASH_DIR/splash-$SPLASH_VARIANT.png"
+  [ "$SPLASH" = "$splash_shown" ] || splash_show "$SPLASH"
+  splash_shown="$SPLASH"
+  if info="$(splash_draw "$SPLASH.new")"; then
     if ! cmp -s "$SPLASH.new" "$SPLASH"; then
       mv -f "$SPLASH.new" "$SPLASH"
-      SPLASH_BG="${SPLASH_INFO##* }"
-      swaybg -o '*' -m center -c "$SPLASH_BG" -i "$SPLASH" >/dev/null 2>&1 &
-      # The new one draws over the old one before that one goes, so the screen never goes black.
-      [ -z "$splash_pid" ] || { sleep 0.5; kill "$splash_pid" 2>/dev/null; }
+      SPLASH_BG="${info##* }"
+      splash_show "$SPLASH"
     fi
+    SPLASH_INFO="$info"
   else
     SPLASH_INFO=""
-    [ -n "$splash_pid" ] || swaybg -o '*' -m solid_color -c "$SPLASH_BG" >/dev/null 2>&1 &
   fi
-  echo "$SPLASH_INFO" > "$HOME/.cache/bothy-kiosk/splash-info"
+  echo "$SPLASH_INFO" > "$SPLASH_DIR/splash-info"
   rm -f "$SPLASH.new"
+}
+splash_variant
+SPLASH_INFO="$(cat "$SPLASH_DIR/splash-info" 2>/dev/null)"
+if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
+   ! pgrep -u "$(id -u)" -x swaybg >/dev/null 2>&1; then
+  mkdir -p "$SPLASH_DIR"
+  rm -f "$SPLASH_DIR/splash.png"  # the one picture for every design, before 0.1.7
+  splash_pid="" splash_shown=""
+  splash_update
+  # Follow a change of design for as long as the session runs (a look at two small files every 3 seconds).
+  (
+    trap 'exit 0' TERM
+    seen="$(stat -c %i.%Y.%s /var/lib/bothy/screen-look.json /var/lib/bothy/look.js 2>/dev/null)"
+    while sleep 3 && [ -S "${XDG_RUNTIME_DIR:-/nonexistent}/${WAYLAND_DISPLAY:-none}" ]; do
+      now="$(stat -c %i.%Y.%s /var/lib/bothy/screen-look.json /var/lib/bothy/look.js 2>/dev/null)"
+      [ "$now" = "$seen" ] && continue
+      seen="$now"
+      splash_update
+    done
+  ) >/dev/null 2>&1 &
 fi
 SPLASH_ARGS=""
 if [[ "$SPLASH_INFO" =~ ^([12])\ ([1-9][0-9]{1,4}x[1-9][0-9]{1,4})(\ #[0-9A-Fa-f]{6})?$ ]]; then
