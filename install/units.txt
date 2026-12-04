@@ -29,6 +29,7 @@ iqs550-boot-rebind.service    iqs550
 bothy-health-snapshot.timer
 bothy-kiwix-delayed-start.timer
 bothy-knowledge-build.path
+bothy-boot-look.path
 bothy-knowledge-media-restart.path
 bothy-knowledge-downloader-install.path
 bothy-maintainability-refresh.timer

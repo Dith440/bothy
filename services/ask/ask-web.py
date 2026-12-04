@@ -4155,10 +4155,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=31d50fc590" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=2576ed6494" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=4049800535" data-rugged-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=ace7468fbb" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=e9f62de80b" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">

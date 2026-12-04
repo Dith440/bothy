@@ -1,0 +1,11 @@
+# Puts the boot splash of the device's design (Classic or Rugged) into the boot image (install/bothy_boot.py).
+# Does nothing when the splash already matches or the device has no Bothy boot splash.
+[Unit]
+Description=Bothy boot splash for the device's design
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/bothy/current/install/bothy_boot.py look
+Nice=10

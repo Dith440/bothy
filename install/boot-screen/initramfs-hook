@@ -1,0 +1,15 @@
+#!/bin/sh
+# Bothy (install/bothy_boot.py puts this in /etc/initramfs-tools/hooks/bothy-splash): Debian's Plymouth hook
+# copies Debian's logo over the watermark.png of every two-step theme it adds to the boot image, so the boot
+# splash showed Debian's logo instead of Bothy's. Runs after that hook and puts Bothy's picture back.
+PREREQ="plymouth"
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+	prereqs) prereqs; exit 0 ;;
+esac
+
+THEME_DIR=/usr/share/plymouth/themes/bothy
+if [ -f "$THEME_DIR/watermark.png" ] && [ -d "${DESTDIR}${THEME_DIR}" ]; then
+	cp "$THEME_DIR/watermark.png" "${DESTDIR}${THEME_DIR}/watermark.png"
+fi
+exit 0

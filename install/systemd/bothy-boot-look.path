@@ -1,0 +1,11 @@
+# Redraws the boot splash when the device's design changes (sudo bothy look, Settings › Appearance's
+# "Use as this device's default"): both rewrite /var/lib/bothy/look.js.
+[Unit]
+Description=Watch the device's design for the boot splash
+
+[Path]
+PathChanged=/var/lib/bothy/look.js
+Unit=bothy-boot-look.service
+
+[Install]
+WantedBy=paths.target

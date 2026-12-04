@@ -7,7 +7,16 @@ const VERSION = 'bothy-ui-v3-map';
     const explicitFile = new URLSearchParams(location.search).get('file');
     let file = explicitFile || DEFAULT_FILE;
     let lang = interfaceLang();
-    let theme = localStorage.getItem('bothy.map.theme') || 'dark';
+    // Rugged has a map theme of its own ("rugged", coloured from the page's Rugged theme) and keeps its choice
+    // apart from Classic's, so switching designs brings back each one's map.
+    const rugged = () => document.documentElement.getAttribute('data-bothy-design') === 'rugged';
+    const themeKey = () => rugged() ? 'bothy.map.theme.rugged' : 'bothy.map.theme';
+    const savedTheme = () => {
+      const saved = localStorage.getItem(themeKey());
+      const known = ['dark', 'light'].concat(rugged() ? ['rugged'] : []);
+      return known.includes(saved) ? saved : (rugged() ? 'rugged' : 'dark');
+    };
+    let theme = savedTheme();
     let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'max';
 
     const els = {
@@ -20,11 +29,22 @@ const VERSION = 'bothy-ui-v3-map';
       icons: document.getElementById('iconSelect'),
       fit: document.getElementById('fitBtn')
     };
-    els.lang.value = lang; els.theme.value = theme; els.icons.value = iconMode;
+    function themeOptions(){
+      let option = els.theme.querySelector('option[value="rugged"]');
+      if (rugged() && !option) {
+        option = document.createElement('option');
+        option.value = 'rugged';
+        option.textContent = 'Rugged';
+        els.theme.prepend(option);
+      } else if (!rugged() && option) option.remove();
+      els.theme.value = theme;
+    }
+    themeOptions();
+    els.lang.value = lang; els.icons.value = iconMode;
     enhanceSelects();
     const MAP_COPY={
-      en:{title:'Offline Map',checking:'Checking map…',search:'Search visible area / loaded places',searchTitle:'Searches only map features currently loaded in the visible area',searchButton:'Search',labelLanguage:'Label language',local:'Local names',english:'English',german:'German',theme:'Map theme',dark:'Dark',light:'Light',grayscale:'Grayscale',icons:'POI icons',iconsNormal:'Icons normal',iconsMore:'Icons more',iconsMax:'Icons max',fit:'Fit',waypoints:'Waypoints',noResult:'No loaded feature found',zoomHint:'Zoom in and wait for labels/POIs to load, then search again.'},
-      de:{title:'Offline-Karte',checking:'Karte wird geprüft…',search:'Sichtbaren Bereich / geladene Orte durchsuchen',searchTitle:'Durchsucht nur Kartenmerkmale, die im sichtbaren Bereich geladen sind',searchButton:'Suchen',labelLanguage:'Beschriftungssprache',local:'Lokale Namen',english:'Englisch',german:'Deutsch',theme:'Kartendesign',dark:'Dunkel',light:'Hell',grayscale:'Graustufen',icons:'POI-Symbole',iconsNormal:'Symbole normal',iconsMore:'Mehr Symbole',iconsMax:'Maximale Symbole',fit:'Einpassen',waypoints:'Wegpunkte',noResult:'Kein geladenes Merkmal gefunden',zoomHint:'Hineinzoomen und auf Beschriftungen/POIs warten, dann erneut suchen.'}
+      en:{title:'Offline Map',checking:'Checking map…',search:'Search visible area / loaded places',searchTitle:'Searches only map features currently loaded in the visible area',searchButton:'Search',labelLanguage:'Label language',local:'Local names',english:'English',german:'German',theme:'Map theme',rugged:'Rugged',dark:'Dark',light:'Light',grayscale:'Grayscale',icons:'POI icons',iconsNormal:'Icons normal',iconsMore:'Icons more',iconsMax:'Icons max',fit:'Fit',waypoints:'Waypoints',noResult:'No loaded feature found',zoomHint:'Zoom in and wait for labels/POIs to load, then search again.'},
+      de:{title:'Offline-Karte',checking:'Karte wird geprüft…',search:'Sichtbaren Bereich / geladene Orte durchsuchen',searchTitle:'Durchsucht nur Kartenmerkmale, die im sichtbaren Bereich geladen sind',searchButton:'Suchen',labelLanguage:'Beschriftungssprache',local:'Lokale Namen',english:'Englisch',german:'Deutsch',theme:'Kartendesign',rugged:'Rugged',dark:'Dunkel',light:'Hell',grayscale:'Graustufen',icons:'POI-Symbole',iconsNormal:'Symbole normal',iconsMore:'Mehr Symbole',iconsMax:'Maximale Symbole',fit:'Einpassen',waypoints:'Wegpunkte',noResult:'Kein geladenes Merkmal gefunden',zoomHint:'Hineinzoomen und auf Beschriftungen/POIs warten, dann erneut suchen.'}
     };
     function interfaceLang(){try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
     function applyMapCopy(){
@@ -37,7 +57,8 @@ const VERSION = 'bothy-ui-v3-map';
       const options=(select,values)=>Array.from(select.options).forEach((option,index)=>{if(values[index])option.textContent=values[index];});
       const languageLabels = {local: c.local, en: c.english, de: c.german};
       for (const option of els.lang.options) option.textContent = languageLabels[option.value];
-      options(els.theme,[c.dark,c.light,c.grayscale]);options(els.icons,[c.iconsNormal,c.iconsMore,c.iconsMax]);
+      for (const option of els.theme.options) if (c[option.value]) option.textContent = c[option.value];
+      options(els.icons,[c.iconsNormal,c.iconsMore,c.iconsMax]);
       els.fit.textContent=c.fit;
       document.querySelector('[data-map-waypoint-button]')?.setAttribute('data-map-waypoint-label',c.waypoints);
       document.querySelectorAll('.cyber-select').forEach(node=>node.remove());document.querySelectorAll('select.cyber-native-select').forEach(node=>{node.dataset.enhanced='';node.classList.remove('cyber-native-select');});enhanceSelects();
@@ -60,12 +81,76 @@ const VERSION = 'bothy-ui-v3-map';
       if (!window.maplibregl || !window.pmtiles || !window.basemaps) throw new Error('MapLibre, PMTiles, or Protomaps basemaps asset missing.');
     }
 
+    // The Rugged map: drawn from the page's own Rugged colours (rugged.css), so it follows the theme (Field
+    // kit, Night signal, Whiteout, Red light) and the accent. Land is the page's surface, water a cool shade of
+    // it, green areas a touch of the "ok" colour, roads lines of the text colour, the big roads in the accent;
+    // labels in the text colours with a halo of the page's ground. Red light stays red: water and green areas
+    // are shades of red too.
+    function cssColour(name, fallback){
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      const probe = document.createElement('canvas').getContext('2d');
+      probe.fillStyle = '#000'; probe.fillStyle = value || fallback;
+      const hex = /^#[0-9a-f]{6}$/i.test(probe.fillStyle) ? probe.fillStyle : fallback;
+      return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    }
+    function mix(a, b, t){
+      return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    }
+    function ruggedFlavor(){
+      const themeName = document.documentElement.getAttribute('data-bothy-theme');
+      const red = themeName === 'redlight', light = themeName === 'whiteout';
+      const bg = cssColour('--cab-bg', '#0D0F0B'), land = cssColour('--cab-surface', '#151912');
+      const ink = cssColour('--cab-ink', '#E6E8DC'), muted = cssColour('--cab-muted0', '#A3A996');
+      const faint = cssColour('--cab-faint', '#6F7763'), edge = cssColour('--cab-edge0', '#3A4431');
+      const accent = cssColour('--cab-accent', '#F5A524'), ok = cssColour('--cab-ok', '#8BD450');
+      const blue = red ? ink : (light ? [74, 128, 150] : [62, 120, 140]);
+      const green = red ? ink : ok;
+      const at = (colour, t) => mix(land, colour, t);
+      const water = at(blue, red ? .12 : light ? .32 : .26), park = at(green, light ? .16 : .1), wood = at(green, light ? .22 : .14);
+      const minor = at(ink, light ? .22 : .16), major = at(ink, light ? .34 : .26), highway = at(accent, light ? .7 : .55);
+      const casing = mix(bg, ink, light ? .12 : 0), tunnel = at(ink, .1), halo = mix(bg, land, .5);
+      const flavor = Object.assign({}, basemaps.namedFlavor(light ? 'light' : 'dark'), {
+        background: mix(bg, ink, .02), earth: mix(land, bg, .35), park_a: park, park_b: park, wood_a: wood, wood_b: wood,
+        scrub_a: park, scrub_b: park, hospital: at(ink, .05), industrial: at(ink, .04), school: at(ink, .05),
+        pedestrian: at(ink, .07), glacier: at(ink, .12), sand: at(accent, .06), beach: at(accent, .08), aerodrome: at(ink, .06),
+        runway: at(ink, .18), water, zoo: park, military: at(accent, .05), pier: minor, buildings: at(ink, light ? .1 : .08),
+        railway: mix(land, ink, .42), boundaries: mix(land, muted, .7),
+        other: minor, minor_service: minor, minor_a: minor, minor_b: minor, link: major, major, highway,
+        bridges_other: minor, bridges_minor: minor, bridges_link: major, bridges_major: major, bridges_highway: highway,
+        tunnel_other: tunnel, tunnel_minor: tunnel, tunnel_link: tunnel, tunnel_major: tunnel, tunnel_highway: tunnel,
+        roads_label_minor: mix(land, muted, .85), roads_label_minor_halo: halo, roads_label_major: mix(land, ink, .8),
+        roads_label_major_halo: halo, ocean_label: mix(land, blue, .75), subplace_label: mix(land, muted, .9),
+        subplace_label_halo: halo, city_label: mix(land, ink, .95), city_label_halo: halo, state_label: mix(land, faint, .9),
+        state_label_halo: halo, country_label: mix(land, muted, .9), address_label: mix(land, faint, .95), address_label_halo: halo
+      });
+      for (const key of Object.keys(flavor)) if (/_casing/.test(key)) flavor[key] = casing;
+      flavor.landcover = {
+        grassland: at(green, .07), barren: at(accent, .04), urban_area: at(ink, .03), farmland: at(green, .05),
+        glacier: at(ink, .12), scrub: at(green, .08), forest: wood
+      };
+      if (red) flavor.pois = Object.fromEntries(Object.keys(flavor.pois || {}).map(key => [key, mix(land, ink, .9)]));
+      return flavor;
+    }
+    // Under Red light rugged.css passes the map and its markers through this filter: every colour becomes the red
+    // of the same brightness (Red light's own red, #FF7A6B, stays as it is), so coloured place icons turn red
+    // without lighting up the rest of the map.
+    function addRedLightFilter(){
+      if (document.getElementById('bothy-redlight')) return;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      svg.innerHTML = '<filter id="bothy-redlight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
+        '.363 1.22 .123 0 0  .173 .583 .059 0 0  .152 .512 .052 0 0  0 0 0 1 0"/></filter>';
+      document.body.appendChild(svg);
+    }
+    function spriteName(){ return theme === 'rugged' ? (document.documentElement.getAttribute('data-bothy-theme') === 'whiteout' ? 'light' : 'dark') : theme; }
+
     function makeStyle(){
       const options = lang === 'local' ? {} : { lang };
       return {
         version: 8,
         glyphs: VENDOR + '/basemaps-assets/fonts/{fontstack}/{range}.pbf',
-        sprite: VENDOR + '/basemaps-assets/sprites/v4/' + theme,
+        sprite: VENDOR + '/basemaps-assets/sprites/v4/' + spriteName(),
         sources: {
           protomaps: {
             type: 'vector',
@@ -73,7 +158,7 @@ const VERSION = 'bothy-ui-v3-map';
             attribution: 'Protomaps © OpenStreetMap'
           }
         },
-        layers: basemaps.layers('protomaps', basemaps.namedFlavor(theme), options)
+        layers: basemaps.layers('protomaps', theme === 'rugged' ? ruggedFlavor() : basemaps.namedFlavor(theme), options)
       };
     }
 
@@ -158,8 +243,9 @@ const VERSION = 'bothy-ui-v3-map';
     }
 
     async function loadSpriteSheet(){
-      if (spriteCache?.theme === theme) return spriteCache.promise;
-      const base = VENDOR + '/basemaps-assets/sprites/v4/' + theme;
+      const sprite = spriteName();
+      if (spriteCache?.theme === sprite) return spriteCache.promise;
+      const base = VENDOR + '/basemaps-assets/sprites/v4/' + sprite;
       const url = base + '.png';
       const promise = (async () => {
         const response = await fetch(base + '.json');
@@ -170,7 +256,7 @@ const VERSION = 'bothy-ui-v3-map';
         await image.decode();
         return {json, url, image};
       })();
-      spriteCache = {theme, promise};
+      spriteCache = {theme: sprite, promise};
       try {
         return await promise;
       } catch (error) {
@@ -216,7 +302,7 @@ const VERSION = 'bothy-ui-v3-map';
       const revision = ++markerRevision;
       markerUpdateTimer = setTimeout(async () => {
         if (!map || !map.isStyleLoaded() || map.isMoving()) return;
-        const settings = [theme, iconMode, lang].join('|');
+        const settings = [theme, spriteName(), iconMode, lang].join('|');
         const zoom = map.getZoom();
         const minZoom = iconMode === 'max' ? 13 : 14;
         if (iconMode === 'normal' || zoom < minZoom) {
@@ -228,7 +314,7 @@ const VERSION = 'bothy-ui-v3-map';
         try { sprites = await loadSpriteSheet(); }
         catch (error) { console.warn(error); return; }
         if (revision !== markerRevision || !map.isStyleLoaded() || map.isMoving() ||
-            settings !== [theme, iconMode, lang].join('|') || zoom !== map.getZoom()) return;
+            settings !== [theme, spriteName(), iconMode, lang].join('|') || zoom !== map.getZoom()) return;
 
         const level = Math.floor(zoom);
         if (markerSettings !== settings) {
@@ -358,6 +444,7 @@ const VERSION = 'bothy-ui-v3-map';
         if (window.BothyMapTools) await window.BothyMapTools.preflight(file);
         await loadLibraries();
         await initPmtiles();
+        addRedLightFilter();
         map = new maplibregl.Map({
           container: 'map',
           style: makeStyle(),
@@ -385,7 +472,21 @@ const VERSION = 'bothy-ui-v3-map';
     els.searchBtn.addEventListener('click', runSearch);
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
     els.lang.addEventListener('change', () => setLabelLanguage(els.lang.value));
-    els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem('bothy.map.theme', theme); rebuildStyle(); });
+    els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem(themeKey(), theme); rebuildStyle(); });
+    // Another design brings back that design's map theme; another Rugged theme or accent recolours the Rugged map.
+    let lookSeen = '';
+    function lookNow(){ const root = document.documentElement; return [root.getAttribute('data-bothy-design'), root.getAttribute('data-bothy-theme'), getComputedStyle(root).getPropertyValue('--cab-accent').trim()].join('|'); }
+    window.addEventListener('bothyLookChanged', () => {
+      const now = lookNow();
+      if (now === lookSeen) return;
+      const before = theme;
+      lookSeen = now;
+      theme = savedTheme();
+      themeOptions();
+      applyMapCopy();
+      if (theme === 'rugged' || theme !== before) rebuildStyle();
+    });
+    lookSeen = lookNow();
     els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('bothy.map.icons', iconMode); rebuildStyle(); });
     els.fit.addEventListener('click', () => fit(true));
 

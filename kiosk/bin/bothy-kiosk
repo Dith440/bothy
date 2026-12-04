@@ -8,14 +8,17 @@ set -u
 # restart of Chromium shows it too, not a black screen. The picture is kept, so the next start shows it at
 # once; it is made again only when it would come out different. SPLASH is "scale screen" for the loading
 # page: the boot splash's scale on this screen (Plymouth doubles everything on large high-resolution screens)
-# and the screen's size in pixels (Chromium's own idea of it changes with the kiosk's zoom).
+# and the screen's size in pixels (Chromium's own idea of it changes with the kiosk's zoom); then the splash's
+# background colour (Classic's or Rugged's, from the device's design as the boot splash and the page pick it).
 SPLASH_INFO="$(cat "$HOME/.cache/bothy-kiosk/splash-info" 2>/dev/null)"
+SPLASH_BG="#151816"
+[[ "$SPLASH_INFO" =~ \ (#[0-9A-Fa-f]{6})$ ]] && SPLASH_BG="${BASH_REMATCH[1]}"
 if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
    ! pgrep -u "$(id -u)" -x swaybg >/dev/null 2>&1; then
   SPLASH="$HOME/.cache/bothy-kiosk/splash.png"
   splash_pid=""
   if [ -s "$SPLASH" ]; then
-    swaybg -o '*' -m center -c '#151816' -i "$SPLASH" >/dev/null 2>&1 &
+    swaybg -o '*' -m center -c "$SPLASH_BG" -i "$SPLASH" >/dev/null 2>&1 &
     splash_pid=$!
   fi
   mkdir -p "$(dirname "$SPLASH")"
@@ -23,9 +26,17 @@ if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
 import base64, configparser, io, json, re, subprocess, sys
 from PIL import Image
 page, out = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
+# The splash of the device's design (install/bothy_boot.py's variant(), web/boot/'s splashFor()).
+try:
+    look = json.loads(re.search(r"BOTHY_DEVICE_LOOK = (\{.*?\});", open("/var/lib/bothy/look.js", encoding="utf-8").read())[1])
+except (OSError, TypeError, ValueError):
+    look = {}
+variant = "classic" if look.get("design") != "rugged" else ("rugged-red" if look.get("theme") == "redlight" else "rugged")
+block = page if variant == "classic" else re.search(r':root\[data-splash="' + variant + r'"\]\s*\{([^}]*)\}', page)[1]
 def picture(name):
-    data = re.search(r'--bothy-' + name + r':\s*url\("data:image/png;base64,([A-Za-z0-9+/=]+)"\)', page)[1]
+    data = re.search(r'--bothy-' + name + r':\s*url\("data:image/png;base64,([A-Za-z0-9+/=]+)"\)', block)[1]
     return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGBA")
+bg = re.search(r"--bothy-bg:\s*(#[0-9A-Fa-f]{6})", block)[1]
 outputs = json.loads(subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True, timeout=5).stdout)
 output = next(o for o in outputs if o.get("enabled"))
 mode = next(m for m in output["modes"] if m.get("current"))
@@ -48,7 +59,7 @@ elif h >= 1200 and (wmm, hmm) not in ((160, 90), (160, 100), (16, 9), (16, 10)) 
 # the pictures that many times larger; the mark at width * .5 - its width * .5, height * .46 - its height
 # * .46, the spinner's middle at width * .5, height * .66. The same as web/boot/ (BothyBootSplash).
 lw, lh = w // scale, h // scale
-canvas = Image.new("RGBA", (w, h), (0x15, 0x18, 0x16, 255))
+canvas = Image.new("RGBA", (w, h), tuple(int(bg[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
 mark, spinner = picture("mark"), picture("spinner")
 for img, x, y in ((mark, int(lw * .5 - mark.width * .5), int(lh * .46 - mark.height * .46)),
                   (spinner, int(lw * .5 - spinner.width / 2), int(lh * .66 - spinner.height / 2))):
@@ -56,24 +67,25 @@ for img, x, y in ((mark, int(lw * .5 - mark.width * .5), int(lh * .46 - mark.hei
         img = img.resize((img.width * scale, img.height * scale), Image.BILINEAR)
     canvas.alpha_composite(img, (x * scale, y * scale))
 canvas.convert("RGB").save(out, "PNG")
-print(scale, f"{w}x{h}")
+print(scale, f"{w}x{h}", bg)
 PY
 )"; then
     if ! cmp -s "$SPLASH.new" "$SPLASH"; then
       mv -f "$SPLASH.new" "$SPLASH"
-      swaybg -o '*' -m center -c '#151816' -i "$SPLASH" >/dev/null 2>&1 &
+      SPLASH_BG="${SPLASH_INFO##* }"
+      swaybg -o '*' -m center -c "$SPLASH_BG" -i "$SPLASH" >/dev/null 2>&1 &
       # The new one draws over the old one before that one goes, so the screen never goes black.
       [ -z "$splash_pid" ] || { sleep 0.5; kill "$splash_pid" 2>/dev/null; }
     fi
   else
     SPLASH_INFO=""
-    [ -n "$splash_pid" ] || swaybg -o '*' -m solid_color -c '#151816' >/dev/null 2>&1 &
+    [ -n "$splash_pid" ] || swaybg -o '*' -m solid_color -c "$SPLASH_BG" >/dev/null 2>&1 &
   fi
   echo "$SPLASH_INFO" > "$HOME/.cache/bothy-kiosk/splash-info"
   rm -f "$SPLASH.new"
 fi
 SPLASH_ARGS=""
-if [[ "$SPLASH_INFO" =~ ^([12])\ ([1-9][0-9]{1,4}x[1-9][0-9]{1,4})$ ]]; then
+if [[ "$SPLASH_INFO" =~ ^([12])\ ([1-9][0-9]{1,4}x[1-9][0-9]{1,4})(\ #[0-9A-Fa-f]{6})?$ ]]; then
   SPLASH_ARGS="&scale=${BASH_REMATCH[1]}&screen=${BASH_REMATCH[2]}"
 fi
 

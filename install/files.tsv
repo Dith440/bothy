@@ -19,6 +19,8 @@ kiosk/config/rc.xml	@BOTHY_HOME@/.config/labwc/rc.xml	664	user:user	/home/user/.
 kiosk/config/themerc-override	@BOTHY_HOME@/.config/labwc/themerc-override	664	user:user	/home/user/.config/labwc/themerc-override
 kiosk/systemd/autologin.conf	/etc/systemd/system/getty@tty1.service.d/autologin.conf	644	root:root	/etc/systemd/system/getty@tty1.service.d/autologin.conf
 kiosk/systemd/lightdm-boot-splash.conf	/etc/systemd/system/lightdm.service.d/bothy-boot-splash.conf	644	root:root	-
+install/systemd/bothy-boot-look.path	/etc/systemd/system/bothy-boot-look.path	644	root:root	-
+install/systemd/bothy-boot-look.service	/etc/systemd/system/bothy-boot-look.service	644	root:root	-
 nginx/bothy-main.conf	/etc/nginx/sites-available/bothy-main.conf	644	root:root	/etc/nginx/sites-available/cyberdeck-main.conf
 nginx/bothy-perf.conf	/etc/nginx/conf.d/bothy-perf.conf	644	root:root	/etc/nginx/conf.d/cyberdeck-perf.conf
 services/api-gateway/bothy-api-gateway.py	/opt/bothy/bothy-api-gateway.py	755	root:root	/opt/cyberdeck/cyberdeck-api-gateway.py

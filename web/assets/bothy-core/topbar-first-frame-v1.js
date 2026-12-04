@@ -17,7 +17,7 @@
   var ROOT = document.documentElement;
 
   // BOTHY_KIOSK_LOADING_V1: opened by the kiosk's loading page (web/boot/), the page keeps that page's look
-  // (the boot splash's background, Bothy mark and spinner) over everything, top bar and scroll bar included,
+  // (the boot splash's background, Bothy mark and spinner, Classic's or Rugged's) over everything, top bar and scroll bar included,
   // until it is ready (data-cd-page-boot, topbar-stability-v1.js). So the kiosk never shows a half-built
   // page and nothing moves: the spinner goes on turning where it was. The loading page leaves a note, with
   // its pictures, for the one page it opens.
@@ -42,9 +42,11 @@
     var places = note.places || {};
     var mark = place(places.mark), spin = place(places.spin);
     var on = 'html[data-cd-page-boot="loading"]';
-    var css = on + '{overflow:hidden!important;scrollbar-width:none!important;background:#151816!important}' +
+    // The splash's background: Classic's or Rugged's (web/boot/ picks it from the device's design).
+    var bg = typeof note.bg === 'string' && /^#[0-9a-fA-F]{6}$/.test(note.bg) ? note.bg : '#151816';
+    var css = on + '{overflow:hidden!important;scrollbar-width:none!important;background:' + bg + '!important}' +
       on + '::-webkit-scrollbar{display:none!important}' +
-      on + '::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:auto;background:#151816' +
+      on + '::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:auto;background:' + bg +
       (mark ? ' ' + picture(note.mark) + ' no-repeat ' + mark[0] + 'px ' + mark[1] + 'px/' + mark[2] + 'px ' + mark[3] + 'px' : '') + '}';
     var spinner = picture(note.spinner);
     if (spin && spinner !== 'none') {

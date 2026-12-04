@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Draw the Rugged boot splash pictures in install/boot-screen/ (run it again after changing them).
+
+The boot splash (install/bothy_boot.py, Plymouth's two-step) shows a mark (watermark.png, 261 x 76) and a
+spinner (throbber-0001.png ... throbber-0030.png, 32 x 32, played at 30 frames a second). Classic's are the
+Bothy wordmark and Plymouth's own spinner; Rugged gets its own here, in two colourings:
+
+    rugged/       Field kit: the hexagon in the hazard accent, the name in Field kit's text colour
+    rugged-red/   Red light: everything red on black, for eyes used to the dark
+
+The mark is the hexagon of the Rugged side rail with the house and book of Bothy's mark inside, and BOTHY in
+Chakra Petch. The spinner is a hexagon turning once a second: spinner.png is its first frame, which the kiosk's
+loading page (web/boot/) turns with CSS at the same speed, so nothing jumps from one to the other.
+
+Needs rsvg-convert (librsvg2-bin) and Chakra Petch where fontconfig finds it, so it runs in Debian:
+    tar -cf - tools/release/make-boot-screens.py web/assets/fonts | docker run --rm -i -v "$PWD/install/boot-screen:/out" \\
+      debian:trixie sh -c 'apt-get -qq update && apt-get -qq install -y librsvg2-bin python3 >/dev/null &&
+      mkdir /r && tar -xf - -C /r && mkdir -p /usr/local/share/fonts && cp /r/web/assets/fonts/ChakraPetch-Bold.ttf
+      /usr/local/share/fonts/ && fc-cache && python3 /r/tools/release/make-boot-screens.py /out'
+"""
+import math
+import os
+import subprocess
+import sys
+import tempfile
+
+# Bothy's mark (web/assets/case-ui/bothy-ui.css, the header's house and book), on a 32 x 32 grid.
+GLYPH = ('<g fill="none" stroke="{c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+         '<path d="m3.5 11.5 12.5-8 12.5 8"/>'
+         '<path d="M5.5 15c4-1.3 7.5-.7 10.5 1.7 3-2.4 6.5-3 10.5-1.7v9.5c-4-1.3-7.5-.7-10.5 1.7-3-2.4-6.5-3-10.5-1.7Z"/>'
+         '<path d="M16 16.7v9.5"/></g>'
+         '<path d="M3 18v9c5-1.2 9.3-.4 13 2.3 3.7-2.7 8-3.5 13-2.3v-9" fill="none" stroke="{c}" stroke-width="1.35" '
+         'stroke-linecap="round" stroke-linejoin="round"/>'
+         '<path d="M20.2 14.6q1.9-.45 3.8-.15v7.35l-1.9-1.5-1.9 1.5Z" fill="{c}"/>')
+
+COLOURINGS = {
+    # accent (hexagon), on accent (the house and book), name, dim (the spinner's track)
+    "rugged": ("#F5A524", "#0D0F0B", "#E6E8DC", "#3A4431"),
+    "rugged-red": ("#FF7A6B", "#000000", "#FF7A6B", "#4A1510"),
+}
+FRAMES = 30
+
+
+def hexagon(cx, cy, r):
+    """A hexagon with a point at the top, as the rail's mark."""
+    return " ".join(f"{cx + r * math.cos(math.radians(a)):.2f},{cy + r * math.sin(math.radians(a)):.2f}"
+                    for a in range(-90, 270, 60))
+
+
+def mark(accent, on_accent, name):
+    # The hexagon: 66 high, its middle at (33, 38); the mark inside at 36 x 36.
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="261" height="76" viewBox="0 0 261 76">'
+            f'<polygon points="{hexagon(33, 38, 33)}" fill="{accent}"/>'
+            f'<g transform="translate(15 19) scale(1.125)">{GLYPH.format(c=on_accent)}</g>'
+            f'<text x="80" y="53" font-family="Chakra Petch" font-weight="700" font-size="40" letter-spacing="6" '
+            f'fill="{name}">BOTHY</text>'
+            f'<rect x="81" y="63" width="26" height="3" fill="{accent}"/>'
+            f'</svg>')
+
+
+def spinner(accent, dim, turn):
+    # A hexagon track with two of its six sides lit, turned by `turn` degrees.
+    points = [(16 + 12 * math.cos(math.radians(a)), 16 + 12 * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
+    track = " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+    lit = " ".join(f"{x:.2f},{y:.2f}" for x, y in points[:3])
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'
+            f'<g transform="rotate({turn:.3f} 16 16)">'
+            f'<polygon points="{track}" fill="none" stroke="{dim}" stroke-width="3" stroke-linejoin="miter"/>'
+            f'<polyline points="{lit}" fill="none" stroke="{accent}" stroke-width="3" stroke-linejoin="miter" '
+            f'stroke-linecap="square"/></g></svg>')
+
+
+def render(svg, path):
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as fh:
+        fh.write(svg)
+    try:
+        subprocess.run(["rsvg-convert", "-f", "png", "-o", path, fh.name], check=True)
+    finally:
+        os.unlink(fh.name)
+
+
+def main(out):
+    for folder, (accent, on_accent, name, dim) in COLOURINGS.items():
+        target = os.path.join(out, folder)
+        os.makedirs(target, exist_ok=True)
+        render(mark(accent, on_accent, name), os.path.join(target, "watermark.png"))
+        for i in range(FRAMES):
+            render(spinner(accent, dim, 360 * i / FRAMES), os.path.join(target, f"throbber-{i + 1:04d}.png"))
+        render(spinner(accent, dim, 0), os.path.join(target, "spinner.png"))
+        print("drew", target)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "../../install/boot-screen"))

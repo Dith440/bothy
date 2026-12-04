@@ -546,7 +546,8 @@ def cmd_look(args):
         return 1
     design, theme = bothy_look.apply(design, theme)
     print(f"Browsers start with {bothy_look.DESIGNS[design][0]}, {themes[theme][0]}, after a reload. "
-          "One that applied its own look in Settings > Appearance keeps it.")
+          "One that applied its own look in Settings > Appearance keeps it. The boot screen follows the design "
+          "from the next start (bothy-boot-look.service redraws it in the background).")
     return 0
 
 

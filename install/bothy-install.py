@@ -634,7 +634,7 @@ class Installer:
             print("  skipped (no real Raspberry Pi)")
             return
         import bothy_boot
-        note = bothy_boot.install(self.run)
+        note = bothy_boot.locked(lambda: bothy_boot.install(self.run))
         if note:
             self.notes.append(note)
             print("  " + note)
@@ -684,6 +684,12 @@ class Installer:
         extra = ["VERSION", "install/files.tsv", "install/links.tsv", "install/units.txt", "install/dirs.txt",
                  "install/render.py",
                  "services/common/bothy_conf.py",
+                 # the boot splash, so a later change of design can redraw it (bothy-boot-look.service)
+                 "install/bothy_boot.py",
+                 *sorted(os.path.join("install/boot-screen", d, f)
+                         for d in ("", "rugged", "rugged-red")
+                         for f in os.listdir(os.path.join(REPO, "install/boot-screen", d))
+                         if os.path.isfile(os.path.join(REPO, "install/boot-screen", d, f))),
                  *sorted(os.path.join("profiles", f) for f in os.listdir(os.path.join(REPO, "profiles"))),
                  # overlay files profiles bring along, so `bothy profile NAME` finds them later too
                  *sorted(os.path.join("install/hardware", f) for f in os.listdir(os.path.join(REPO, "install/hardware")))]

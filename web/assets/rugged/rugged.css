@@ -147,16 +147,26 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-brand:not(#rg-x):not(#rg-y) {
     display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important;
+    /* As tall as the hexagon and the name under it (Classic holds it at the mark's height, so the name ran into Home). */
+    height: auto !important; min-height: 0 !important; max-height: none !important;
     width: 100% !important; margin: 0 0 10px !important; padding: 0 !important; flex: none !important;
     background: none !important; border: 0 !important; text-decoration: none !important; color: var(--cab-ink) !important;
     font-size: 11px !important; font-weight: 700 !important; letter-spacing: .24em !important; text-transform: uppercase;
   }
-  /* Bothy's own mark (bothy-ui.css draws the house and book over the mark's text, which stays hidden), in the
-     accent colour. */
+  /* Bothy's own mark in a hexagon of the accent colour (as on the boot splash): bothy-ui.css draws the house and
+     book over the mark's text, which stays hidden; here they sit in the hexagon's middle, in the colour that
+     reads on the accent. A hexagon with a point at the top is .866 times as wide as it is high. */
   & body:not([data-cd-native-header-shell]) #cf-header .case-brand-mark:not(#rg-x):not(#rg-y) {
-    display: block !important; position: relative !important; width: 34px !important; height: 34px !important; margin: 0 !important;
-    background: none !important; color: var(--cab-accent-text) !important; border: 0 !important; box-shadow: none !important;
-    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important; clip-path: none !important;
+    --rg-hex-h: 44px;
+    display: block !important; position: relative !important; flex: none !important; margin: 0 !important;
+    width: calc(var(--rg-hex-h) * .866) !important; height: var(--rg-hex-h) !important;
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; border: 0 !important; box-shadow: none !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .case-brand-mark:not(#rg-x):not(#rg-y)::before {
+    inset: 50% auto auto 50% !important; width: calc(var(--rg-hex-h) * .56) !important; height: calc(var(--rg-hex-h) * .56) !important;
+    transform: translate(-50%, -50%) !important;
   }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#rg-x):not(#rg-y) {
     display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important;
@@ -254,18 +264,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     height: var(--rg-strip-h) !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box !important;
     display: flex; align-items: center !important; margin: 0 !important; padding: 0 !important;
   }
-  /* The battery panel's close button: the size of the title line and level with it; square, as a cut corner
-     would break its border. */
+  /* The battery panel's close button sits level with the title line (its look: "Close buttons" below). */
   & #cd-ups-v3-panel .ups-v3-head:not(#rg-x) { align-items: center !important; }
-  & #cd-ups-v3-panel .ups-v3-close:not(#rg-x):not(#rg-y) {
-    --ups-v3-close-size: 36px; display: flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; flex: none !important;
-    width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
-    background: transparent !important; border: 1px solid var(--cab-edge) !important; box-shadow: none !important;
-    clip-path: none !important; outline-offset: 2px; color: var(--cab-ink) !important; transform: none !important;
-  }
-  & #cd-ups-v3-panel .ups-v3-close:not(#rg-x):not(#rg-y):is(:hover, :focus-visible) {
-    background: var(--cab-hover) !important; border-color: var(--cab-accent) !important; color: var(--cab-accent-text) !important;
-  }
   & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#rg-x):not(#rg-y) {
     width: auto !important; min-width: 0 !important; max-width: none !important; flex-basis: auto !important;
     height: 28px !important; min-height: 0 !important; padding: 0 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
@@ -400,7 +400,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
     &:not(#rg-x):not(#rg-y) { padding: 8px 0 !important; gap: 2px !important; }
     & .cf-brand:not(#rg-x):not(#rg-y) { font-size: 0 !important; margin-bottom: 6px !important; }
-    & .case-brand-mark:not(#rg-x):not(#rg-y) { width: 28px !important; height: 28px !important; }
+    & .case-brand-mark:not(#rg-x):not(#rg-y) { --rg-hex-h: 34px; }
     & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 44px !important; gap: 3px !important; }
     & .cf-gear:not(#rg-x):not(#rg-y) { height: 38px !important; }
   }
@@ -456,4 +456,92 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       height: calc(100dvh - var(--rg-strip-h) - var(--rg-bar-h) - env(safe-area-inset-bottom, 0px)) !important;
     }
   }
+}
+
+/* ---- 7. Close buttons ---------------------------------------------------------------------------------
+   Every popup's X in Rugged: the one popup-frame-v1.js gives each popup (.bothy-popup-x), the battery panel's
+   and the map's feature cards'. A square in the edge colour on the sunken ground with the accent's notch in its
+   top right corner, the X in square-ended strokes; on hover and focus the edge and the X take the accent.
+   .bothy-popup-x keeps its 44 px for the finger (popup-frame-v1.js lines the title up with its middle) and draws
+   the 36 px square inside it: the ground in its content box, the edge as an outline 4 px in. */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
+  --rg-x-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 7 7 17M7 7l10 10' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-sunken);
+
+  & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v) {
+    padding: 4px !important; background: var(--rg-x-ground) !important; background-clip: content-box !important; background-origin: content-box !important;
+    outline: 1px solid var(--cab-edge) !important; outline-offset: -5px !important;
+    color: var(--cab-muted) !important; clip-path: none !important; border-radius: 0 !important;
+  }
+  & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v) svg {
+    width: 18px !important; height: 18px !important; stroke-width: 2.2 !important; stroke-linecap: square !important; stroke-linejoin: miter !important;
+  }
+  & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v):is(:hover, :focus-visible) {
+    --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-hover);
+    outline-color: var(--cab-accent-text) !important; color: var(--cab-accent-text) !important;
+  }
+  & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v):focus-visible { outline-width: 2px !important; outline-offset: -6px !important; }
+  & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v):active {
+    --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-accent-soft);
+  }
+
+  /* The battery panel's and the map cards' own buttons: the square is the button; the X is drawn with the mask. */
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z) {
+    --ups-v3-close-size: 36px;
+    display: block !important; position: relative; flex: none !important; box-sizing: border-box !important;
+    width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    background: var(--rg-x-ground) !important; border: 1px solid var(--cab-edge) !important; border-radius: 0 !important; box-shadow: none !important;
+    clip-path: none !important; outline-offset: 2px; color: var(--cab-muted) !important; transform: none !important;
+    font-size: 0 !important; line-height: 0 !important; cursor: pointer;
+  }
+  & body #map button.maplibregl-popup-close-button:not(#rg-x):not(#rg-y):not(#rg-z) { position: absolute !important; inset: 8px 8px auto auto !important; width: 30px !important; height: 30px !important; }
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z) > * { display: none !important; }
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z)::after {
+    content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; margin: auto !important;
+    width: 18px !important; height: 18px !important; background: currentColor !important; border: 0 !important; transform: none !important;
+    -webkit-mask: var(--rg-x-mask) center / contain no-repeat; mask: var(--rg-x-mask) center / contain no-repeat;
+  }
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z)::before { content: none !important; display: none !important; }
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z):is(:hover, :focus-visible) {
+    --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-hover);
+    border-color: var(--cab-accent-text) !important; color: var(--cab-accent-text) !important;
+  }
+  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z):focus-visible { outline: 2px solid var(--cab-accent-text) !important; }
+}
+
+/* ---- 8. Map -------------------------------------------------------------------------------------------
+   The map's own colours come from maps-viewer-v2.js (its Rugged map theme, from this file's palette). Under Red
+   light the place icons, drawn in colour on the map and as markers over it, turn red as well, through the map
+   page's own colour filter (#bothy-redlight, maps-viewer-v2.js), which keeps each colour's brightness. */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="redlight"] body #map :is(.maplibregl-canvas, .poi-sprite-marker):not(#rg-x) {
+  filter: url(#bothy-redlight);
+}
+/* MapLibre's own controls (zoom buttons, scale bar, credits) in the panels' colours, square, with an edge line. */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body #map {
+  & .maplibregl-ctrl-group:not(#rg-x) {
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  & .maplibregl-ctrl-group > button:not(#rg-x):not(#cd-map-x) { border-radius: 0 !important; color: var(--cab-ink) !important; }
+  & .maplibregl-ctrl-group > button:not(#rg-x):not(#cd-map-x) + button { border-top: 1px solid var(--cab-edge) !important; }
+  & .maplibregl-ctrl-group > button:not(#rg-x):not(#cd-map-x):is(:hover, :focus-visible) { background-color: var(--cab-hover) !important; color: var(--cab-accent-text) !important; }
+  & .maplibregl-ctrl-group > button:not(#rg-x):not(#cd-map-x):focus-visible { outline: 2px solid var(--cab-accent-text) !important; outline-offset: -3px !important; }
+  & .maplibregl-ctrl-scale:not(#rg-x) {
+    background: color-mix(in srgb, var(--cab-surface) 88%, transparent) !important; color: var(--cab-ink) !important;
+    border: 1px solid var(--cab-muted) !important; border-top: 0 !important; border-radius: 0 !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#rg-x) {
+    background: color-mix(in srgb, var(--cab-surface) 92%, transparent) !important; color: var(--cab-muted) !important;
+    border: 1px solid var(--cab-edge) !important; border-radius: 0 !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#rg-x) a { color: var(--cab-ink) !important; }
+  /* MapLibre's "i" is a black picture; this one is drawn in the text colour. */
+  & .maplibregl-ctrl-attrib-button:not(#rg-x) {
+    background: none !important; border-radius: 0 !important; color: var(--cab-muted) !important;
+  }
+  & .maplibregl-ctrl-attrib-button:not(#rg-x)::after {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 1h14v14H1z' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M7 4h2v2H7zm0 3h2v5H7z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 1h14v14H1z' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M7 4h2v2H7zm0 3h2v5H7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  & .maplibregl-ctrl-attrib-button:not(#rg-x):is(:hover, :focus-visible) { color: var(--cab-accent-text) !important; background-color: var(--cab-hover) !important; }
 }

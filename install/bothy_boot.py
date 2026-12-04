@@ -1,15 +1,57 @@
-"""Configure the Bothy Plymouth splash independently of the desktop."""
+"""Configure the Bothy Plymouth splash independently of the desktop.
+
+The splash follows the device's design (services/common/bothy_look.py): Classic shows the Bothy wordmark with
+Plymouth's own spinner, Rugged the hexagon mark with a turning hexagon (tools/release/make-boot-screens.py), red
+on black under the Red light theme. The pictures go into the boot image (initramfs), so a change of design
+rebuilds it: `bothy_boot.py look`, which bothy-boot-look.service runs whenever /var/lib/bothy/look.js changes,
+does that, and nothing when the splash already matches.
+
+Debian's Plymouth hook copies its own logo over the watermark.png of every two-step theme it puts in the boot
+image; Bothy's hook (boot-screen/initramfs-hook, run after it) puts Bothy's back, and install() checks the
+picture in the finished image before it uses it.
+"""
 import configparser
 from pathlib import Path
+import fcntl
 import os
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 
 THEMES = Path("/usr/share/plymouth/themes")
 FIRMWARE = Path("/boot/firmware")
 CONF = Path("/etc/plymouth/plymouthd.conf")
-ART = Path(__file__).with_name("boot-screen") / "watermark.png"
+ART = Path(__file__).with_name("boot-screen")
+HOOK = Path("/etc/initramfs-tools/hooks/bothy-splash")
+LOCK = Path("/run/bothy-boot.lock")
+KEEP_BACKUPS = 3
+
+# variant: (pictures folder in boot-screen/, background colour); the same colours as web/boot/.
+VARIANTS = {
+    "classic": ("", "0x151816"),
+    "rugged": ("rugged", "0x0D0F0B"),
+    "rugged-red": ("rugged-red", "0x000000"),
+}
+
+
+def variant(design, theme):
+    """Which splash a look gets (as web/boot/ and bothy-kiosk pick it)."""
+    if design != "rugged":
+        return "classic"
+    return "rugged-red" if theme == "redlight" else "rugged"
+
+
+def device_variant():
+    here = Path(__file__).resolve().parent
+    for folder in (here.parent / "services/common", Path("/usr/local/lib/bothy")):
+        if (folder / "bothy_look.py").is_file():
+            sys.path.insert(0, str(folder))
+            break
+    import bothy_look
+    look = bothy_look.setting()
+    return variant(look["design"], look["theme"])
 
 
 def splash_cmdline(text):
@@ -20,7 +62,8 @@ def splash_cmdline(text):
     return " ".join(words) + "\n"
 
 
-def theme_config():
+def theme_config(name="classic"):
+    background = VARIANTS[name][1]
     config = configparser.ConfigParser(interpolation=None)
     config.optionxform = str
     config.read(THEMES / "spinner/spinner.plymouth")
@@ -30,18 +73,29 @@ def theme_config():
     config["two-step"].update({
         "ImageDir": str(THEMES / "bothy"),
         "WatermarkHorizontalAlignment": ".5", "WatermarkVerticalAlignment": ".46",
-        "VerticalAlignment": ".66", "BackgroundStartColor": "0x151816",
-        "BackgroundEndColor": "0x151816", "ProgressBarForegroundColor": "0x7899DC",
+        "VerticalAlignment": ".66", "BackgroundStartColor": background,
+        "BackgroundEndColor": background, "ProgressBarForegroundColor": "0x7899DC",
     })
     return config
 
 
-def install(run):
+def hook_text():
+    return (ART / "initramfs-hook").read_text()
+
+
+def prune_backups():
+    """Keep the newest few backups of earlier boot screens; each holds two boot images."""
+    backups = sorted(Path("/var/backups").glob("bothy-boot-*"), key=lambda p: p.stat().st_mtime)
+    for old in backups[:-KEEP_BACKUPS]:
+        shutil.rmtree(old, ignore_errors=True)
+
+
+def install(run, name=None):
     cmdline = FIRMWARE / "cmdline.txt"
     config_path = FIRMWARE / "config.txt"
     if not FIRMWARE.is_mount() or not cmdline.is_file() or not config_path.is_file():
         return "No standard Raspberry Pi firmware partition; skipped boot screen."
-    if not all(shutil.which(cmd) for cmd in ("plymouth-set-default-theme", "mkinitramfs", "lsinitramfs")):
+    if not all(shutil.which(cmd) for cmd in ("plymouth-set-default-theme", "mkinitramfs", "lsinitramfs", "unmkinitramfs")):
         return "Plymouth or initramfs tools unavailable; skipped boot screen."
     if not (THEMES / "spinner/spinner.plymouth").exists():
         return "Plymouth spinner theme unavailable; skipped boot screen."
@@ -52,6 +106,8 @@ def install(run):
     match = re.search(r"-rpi-(2712|v8)$", kernel)
     if not match:
         return "Unsupported Raspberry Pi kernel; skipped boot screen."
+    name = name or device_variant()
+    folder = ART / VARIANTS[name][0]
     # Firmware loads the newest installed kernel of its flavour, which may
     # already have been upgraded by apt during this installation.
     versions = [p.name for p in Path("/lib/modules").glob("*-rpi-" + match[1])]
@@ -61,8 +117,9 @@ def install(run):
     boot = FIRMWARE / ("initramfs_2712" if match[1] == "2712" else "initramfs8")
     image = Path("/boot/initrd.img-" + kernel)
     theme = THEMES / "bothy"
+    prune_backups()
     backup = Path(tempfile.mkdtemp(prefix="bothy-boot-", dir="/var/backups"))
-    paths = [CONF, cmdline, config_path, image, boot]
+    paths = [CONF, cmdline, config_path, image, boot, HOOK]
     saved = {}
     for i, path in enumerate(paths):
         if path.exists():
@@ -74,9 +131,9 @@ def install(run):
     print("  Previous boot screen saved in", backup, flush=True)
 
     def replace(source, target):
-        fd, name = tempfile.mkstemp(prefix=".bothy-boot-", dir=target.parent)
+        fd, tmp_name = tempfile.mkstemp(prefix=".bothy-boot-", dir=target.parent)
         os.close(fd)
-        tmp = Path(name)
+        tmp = Path(tmp_name)
         try:
             shutil.copyfile(source, tmp)
             if target.exists() and target.parent != FIRMWARE:
@@ -92,21 +149,35 @@ def install(run):
         theme.mkdir(exist_ok=True)
         for png in (THEMES / "spinner").glob("*.png"):
             shutil.copyfile(png, theme / png.name)
-        shutil.copyfile(ART, theme / "watermark.png")
+        # The variant's own pictures: the mark, and for Rugged its spinner (throbber-*.png).
+        for png in folder.glob("*.png"):
+            if png.name != "spinner.png":
+                shutil.copyfile(png, theme / png.name)
+        (theme / "variant").write_text(name + "\n")
         with (theme / "bothy.plymouth").open("w") as out:
-            theme_config().write(out, space_around_delimiters=False)
+            theme_config(name).write(out, space_around_delimiters=False)
+        HOOK.parent.mkdir(parents=True, exist_ok=True)
+        changed.append(HOOK)
+        HOOK.write_text(hook_text())
+        HOOK.chmod(0o755)
         changed.append(CONF)
         run("plymouth-set-default-theme", "bothy")
-        with tempfile.TemporaryDirectory(prefix="bothy-initramfs-", dir="/var/tmp") as folder:
-            staged = Path(folder) / "initrd"
+        with tempfile.TemporaryDirectory(prefix="bothy-initramfs-", dir="/var/tmp") as work:
+            staged = Path(work) / "initrd"
             run("/usr/sbin/mkinitramfs", "-o", str(staged), kernel)
             listing = run("lsinitramfs", str(staged), capture_output=True).stdout.splitlines()
-            for name in ("init", "etc/plymouth/plymouthd.conf",
-                         "usr/share/plymouth/themes/bothy/bothy.plymouth",
-                         "usr/share/plymouth/themes/bothy/watermark.png",
-                         "usr/share/plymouth/themes/bothy/throbber-0001.png"):
-                if name not in listing:
-                    raise OSError("Boot image missing " + name)
+            for wanted in ("init", "etc/plymouth/plymouthd.conf",
+                           "usr/share/plymouth/themes/bothy/bothy.plymouth",
+                           "usr/share/plymouth/themes/bothy/watermark.png",
+                           "usr/share/plymouth/themes/bothy/throbber-0001.png"):
+                if wanted not in listing:
+                    raise OSError("Boot image missing " + wanted)
+            # The picture in the image must be Bothy's, not the one Debian's hook puts there.
+            unpacked = Path(work) / "unpacked"
+            run("unmkinitramfs", str(staged), str(unpacked))
+            pictures = list(unpacked.glob("**/usr/share/plymouth/themes/bothy/watermark.png"))
+            if not pictures or any(p.read_bytes() != (theme / "watermark.png").read_bytes() for p in pictures):
+                raise OSError("Boot image has another picture than Bothy's watermark.png")
             for dst in (image, boot):
                 changed.append(dst)
                 replace(staged, dst)
@@ -115,7 +186,7 @@ def install(run):
                                 else config.rstrip() + "\n\n[all]\nauto_initramfs=1\n")):
                 if dst.read_text() == value:
                     continue
-                staged = Path(folder) / dst.name
+                staged = Path(work) / dst.name
                 staged.write_text(value)
                 changed.append(dst)
                 replace(staged, dst)
@@ -129,8 +200,61 @@ def install(run):
                 dst.unlink(missing_ok=True)
         if (backup / "theme").exists():
             shutil.copytree(backup / "theme", theme, dirs_exist_ok=True)
+            if not (backup / "theme" / "variant").exists():
+                (theme / "variant").unlink(missing_ok=True)
         else:
             shutil.rmtree(theme)
         raise
-    print("  Bothy boot screen installed and verified.")
+    print(f"  Bothy boot screen ({name}) installed and verified.")
     return None
+
+
+def installed_variant():
+    try:
+        return (THEMES / "bothy" / "variant").read_text().strip() or "classic"
+    except FileNotFoundError:
+        return "classic"
+
+
+def set_up():
+    """Whether the installer has made Bothy's splash the device's (it skips devices it can't do it on)."""
+    try:
+        return (THEMES / "bothy/bothy.plymouth").is_file() and \
+            re.search(r"(?m)^\s*Theme\s*=\s*bothy\s*$", CONF.read_text()) is not None
+    except OSError:
+        return False
+
+
+def run_command(*args, input=None, capture_output=False):
+    return subprocess.run(args, input=input, capture_output=capture_output, text=True, check=True)
+
+
+def look():
+    """Bring the splash in line with the device's design; nothing when it already is (or isn't set up)."""
+    if not set_up():
+        print("The Bothy boot screen isn't set up on this device; nothing to change.")
+        return 0
+    wanted = device_variant()
+    if installed_variant() == wanted:
+        print(f"The boot screen already shows the {wanted} splash.")
+        return 0
+    print(f"Changing the boot screen to the {wanted} splash.", flush=True)
+    note = install(run_command, wanted)
+    if note:
+        print(note)
+    return 0
+
+
+def locked(action):
+    """One boot image build at a time (the installer and bothy-boot-look.service can both start one)."""
+    with open(LOCK, "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        return action()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["look"]:
+        sys.exit("usage: bothy_boot.py look")
+    if os.geteuid() != 0:
+        sys.exit("Run as root.")
+    sys.exit(locked(look))
