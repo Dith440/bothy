@@ -49,7 +49,7 @@ You can also help by trying Bothy on your own hardware, reporting bugs or sendin
 | **Medical** | 98 emergency protocols step by step (xABCDE, CPR, bleeding, anaphylaxis, stroke, childbirth, procedures and emergency drugs), a library of 201 medications, a body map, and your reference documents. |
 | **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
 | **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
-| **Maps** | Offline vector maps with places and search, from free Protomaps data. |
+| **Maps** | Offline vector maps with places and search, from free Protomaps data; with a GPS receiver, the device's own position. |
 | **Ask AI** | Questions answered from your Library by a small local model (Ollama). |
 | **Mesh** | Text messages over Meshtastic radios, without phone network or internet. |
 | **Translate** | Offline translation (Argos models). |
@@ -155,6 +155,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy profile` | Device profiles; `sudo bothy profile NAME` applies one |
 | `bothy mesh scan` | Meshtastic radios in Bluetooth range |
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
+| `bothy gps` | The GPS receiver's fix and satellites; `sudo bothy gps on` sets one up on the GPIO serial port |
 | `bothy version` | The installed release |
 | `sudo bothy rollback` | Switches back to the previous release |
 | `sudo bothy uninstall` | Removes Bothy and keeps your content and settings ([details](docs/install.md#removing)) |
@@ -166,7 +167,7 @@ Settings → Backup saves your settings, notes, app data and the Vault to a USB 
 
 ## Hardware
 
-Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
+Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. A GPS receiver (such as a GT-U7 on the GPIO serial port, `sudo bothy gps on`) puts the device's position on the map and in Tools and sets the clock without a network. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
 
 On battery power, the kiosk can turn the display off after a while without input: set `BOTHY_BATTERY_IDLE_SECONDS=600` in `/etc/bothy/bothy.conf` for ten minutes (0 turns it off) and restart the kiosk session. Any input wakes the display. Maps, Media and Games keep it awake, and so does a missing or stale battery reading.
 
@@ -179,7 +180,7 @@ Everything specific to one device lives in `/etc/bothy/bothy.conf`, as plain `KE
 | `BOTHY_CONTENT` | `/data` | Folder holding ZIMs, maps, media, games, PDFs and backups |
 | `BOTHY_USER` | the installing user | Desktop user the kiosk session runs as |
 | `BOTHY_HOME` | that user's home | Only needed if the home folder is somewhere unusual |
-| `BOTHY_POWER`, `BOTHY_MESH`, `BOTHY_DISPLAY_SCALE`, `BOTHY_BUTTONS` | `auto` / empty | Hardware; see [docs/hardware.md](docs/hardware.md) |
+| `BOTHY_POWER`, `BOTHY_MESH`, `BOTHY_DISPLAY_SCALE`, `BOTHY_BUTTONS`, `BOTHY_GPS` | `auto` / empty / `off` | Hardware; see [docs/hardware.md](docs/hardware.md) |
 | `BOTHY_APPS_OFF` | empty | Apps that are switched off |
 | `BOTHY_DESIGN`, `BOTHY_THEME` | `classic`, empty | The look a browser starts with until it picks its own; set them with `bothy look` |
 | `BOTHY_KNOWLEDGE_CATALOGUE` | the community collection | Where to find guide packs to install (a `catalogue.json` address) |

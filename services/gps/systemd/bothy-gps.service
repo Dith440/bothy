@@ -1,0 +1,23 @@
+# Passes on what gpsd hears from the GPS receiver (BOTHY_GPS): a summary for the status line, the position for
+# the map and Tools through the Settings gateway (services/gps/bothy-gps-api.py). Runs also with GPS off (it then
+# says so), so the pages need no second way to find out.
+[Unit]
+Description=Bothy GPS position and status
+After=network.target gpsd.socket
+
+[Service]
+User=bothy
+Group=bothy
+EnvironmentFile=/etc/bothy-api-gateway/gps.env
+Environment=PYTHONPATH=/usr/local/lib/bothy
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy/bothy-gps-api.py
+Restart=on-failure
+RestartSec=2
+MemoryMax=64M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

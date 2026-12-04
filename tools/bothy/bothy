@@ -11,6 +11,7 @@
     bothy profile     device profiles (profiles/); sudo bothy profile NAME applies one
     bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
     bothy buttons     GPIO buttons (BOTHY_BUTTONS); sudo bothy buttons apply writes them into config.txt
+    bothy gps         the GPS receiver (BOTHY_GPS) and its fix; sudo bothy gps on|off|apply sets it up
     bothy rollback    switches back to the previous release (needs sudo)
     bothy uninstall   removes Bothy; content and settings stay (needs sudo, asks first)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
@@ -30,6 +31,7 @@ sys.path.insert(1, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..
 sys.path.insert(2, os.path.dirname(os.path.realpath(__file__)))  # bothy_content.py, next to this file
 import bothy_apps  # noqa: E402  (apps that can be switched off)
 import bothy_buttons  # noqa: E402  (GPIO buttons)
+import bothy_gps  # noqa: E402  (GPS receiver)
 import bothy_look  # noqa: E402  (the device's design and theme)
 import bothy_cli  # noqa: E402
 import bothy_profiles  # noqa: E402  (device profiles)
@@ -164,6 +166,15 @@ def cmd_hw(_):
         print(f"  {action:<7} GPIO {pin}")
     if not buttons["buttons"]:
         print("  none    (gamepads work without a setting)")
+
+    gps = bothy_gps.status()
+    print(f"\nGPS       BOTHY_GPS={gps['setting']['value'] or 'off'}")
+    for problem in gps["setting"]["problems"]:
+        print(f"  problem {problem}")
+    if gps["device"]:
+        print(f"  {'found' if gps['port'] else 'missing':<7} {gps['device']}")
+    else:
+        print("  none")
     return 0
 
 
@@ -289,6 +300,7 @@ class Doctor:
         if "mesh" not in apps_off:
             self.mesh_radio(mesh, radios)
         self.buttons()
+        self.gps()
         if "ask" not in apps_off and not shutil.which("ollama"):
             self.report(WARN, "Ollama isn't installed, so Ask AI can search but not answer (add it: sudo bothy content ai)")
         return self.summary()
@@ -339,6 +351,51 @@ class Doctor:
         if pages != [a for a in bothy_buttons.ACTIONS if a in wanted]:
             self.report(WARN, f"{bothy_buttons.PAGE_DATA} doesn't match BOTHY_BUTTONS, so the arrow keys may not "
                               "move between buttons. Run: sudo bothy buttons apply")
+
+    def gps(self):
+        gps = bothy_gps.status()
+        current = gps["setting"]
+        for problem in current["problems"]:
+            self.report(WARN, f"BOTHY_GPS: {problem} (docs/hardware.md, GPS receiver)")
+        if current["mode"] == "off" or current["problems"]:
+            if gps["written"]:
+                self.report(WARN, f"GPS is off, but {bothy_gps.BOOT_CONFIG} still has its serial port. "
+                                  "Run: sudo bothy gps apply")
+            return
+        if gps["written"] != gps["wanted"]:
+            self.report(WARN, f"The GPS serial port isn't in {bothy_gps.BOOT_CONFIG} yet. "
+                              "Run: sudo bothy gps apply (then restart)")
+            return
+        if gps["gpsd"] != gps["device"]:
+            self.report(WARN, f"gpsd isn't set to read {gps['device']}. Run: sudo bothy gps apply")
+            return
+        if not gps["port"]:
+            self.report(WARN, f"GPS port {gps['device']} isn't there"
+                              + (" yet: restart the device" if gps["wanted"] else ": is the receiver plugged in?"))
+            return
+        if unit_state("gpsd.service")[0] != "active":
+            self.report(WARN, "gpsd isn't running, so the GPS receiver isn't read (sudo systemctl restart gpsd)")
+            return
+        try:
+            import urllib.request
+            with urllib.request.urlopen("http://127.0.0.1:8110/api/status", timeout=3) as response:
+                info = json.load(response)
+        except (OSError, ValueError):
+            self.report(WARN, "The Bothy GPS service doesn't answer (sudo systemctl restart bothy-gps)")
+            return
+        state = info.get("state")
+        sats = (info.get("satellites") or {}).get("used")
+        if state == "fix":
+            self.report(OK, f"GPS on {gps['device']}: {str(info.get('fix') or '').upper()} fix"
+                            + (f", {sats} satellites" if sats is not None else ""))
+        elif state == "searching":
+            heard = (info.get("satellites") or {}).get("seen")
+            self.report(OK, f"GPS on {gps['device']}: searching for satellites"
+                        + (" (outdoors with a view of the sky takes a minute or two)" if heard
+                           else "; none heard yet: is the antenna plugged in, with a view of the sky?"))
+        else:
+            self.report(WARN, f"GPS on {gps['device']}: no data from the receiver. Check its wiring: its TX to pin 10 "
+                              "(GPIO 15), its RX to pin 8 (GPIO 14), power and ground")
 
     def shared_content(self, content):
         """Library, Maps and Kiwix run as the bothy user: they must be able to read (and the first two write) these."""
@@ -602,6 +659,65 @@ def cmd_buttons(args):
     return 0
 
 
+def cmd_gps(args):
+    """bothy gps [on|off|apply]: the GPS receiver and its fix, or set it up (needs sudo)."""
+    if not args:
+        gps = bothy_gps.status()
+        current = gps["setting"]
+        print(f"BOTHY_GPS={current['value'] or 'off'}")
+        for problem in current["problems"]:
+            print(f"  problem {problem}")
+        if current["mode"] == "off":
+            print("  no GPS receiver. For a board on the GPIO serial port (pins 8 and 10): sudo bothy gps on")
+        else:
+            print(f"  port    {gps['device']} ({'there' if gps['port'] else 'not there'})")
+            try:
+                import urllib.request
+                with urllib.request.urlopen("http://127.0.0.1:8110/api/status", timeout=3) as response:
+                    info = json.load(response)
+                sats = info.get("satellites") or {}
+                words = {"fix": f"{str(info.get('fix') or '').upper()} fix", "searching": "searching for satellites",
+                         "no-receiver": "no data from the receiver", "no-gpsd": "gpsd isn't running"}
+                print(f"  state   {words.get(info.get('state'), info.get('state'))}")
+                if sats.get("seen") is not None:
+                    print(f"  sats    {sats.get('used') or 0} used of {sats['seen']} heard"
+                          + ("  (no signal yet: is the antenna plugged in, with a view of the sky?)" if not sats["seen"] else ""))
+                clock = info.get("clock") or {}
+                print("  clock   " + {"gps": "set from GPS", "network": "set from the network",
+                                      "none": "not synchronised"}.get(clock.get("source"), "unknown"))
+            except (OSError, ValueError):
+                print("  state   the Bothy GPS service doesn't answer (sudo systemctl restart bothy-gps)")
+            if gps["written"] != gps["wanted"]:
+                print(f"\n{bothy_gps.BOOT_CONFIG} doesn't have the serial port yet. Write it with: sudo bothy gps apply")
+        return 1 if current["problems"] else 0
+    if len(args) != 1 or args[0] not in ("on", "off", "apply"):
+        print("Use: bothy gps   or   sudo bothy gps on|off|apply", file=sys.stderr)
+        return 2
+    if os.geteuid() != 0:
+        print(f"Run with sudo: sudo bothy gps {args[0]}", file=sys.stderr)
+        return 1
+    if args[0] in ("on", "off"):
+        bothy_gps.save(args[0])
+    try:
+        report = bothy_gps.apply()
+    except bothy_gps.GpsError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    for line in report["lines"]:
+        print(f"  {line}")
+    if report["backup"]:
+        print(f"  backup: {report['backup']}")
+    if report["console"]:
+        print("  the serial console is off now, so the receiver isn't sent boot messages")
+    if report["mode"] == "off":
+        print("GPS is off." + (" Restart the device to free GPIO 14 and 15." if report["reboot"] else ""))
+    elif report["reboot"]:
+        print(f"GPS set up on {report['device']}. Restart the device to open the serial port.")
+    else:
+        print(f"GPS set up on {report['device']}" + ("." if report["changed"] else "; nothing changed."))
+    return 0
+
+
 def cmd_profile(args):
     """bothy profile [NAME]: list the device profiles, or apply one (needs sudo)."""
     rel = release_dir() or os.path.join(os.path.dirname(os.path.realpath(__file__)), "../..")
@@ -849,7 +965,7 @@ def cmd_menu(args):
 def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps, "look": cmd_look,
-                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "uninstall": cmd_uninstall,
+                "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "gps": cmd_gps, "uninstall": cmd_uninstall,
                 "crypt": cmd_crypt}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())

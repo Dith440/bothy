@@ -44,6 +44,7 @@ services/common/bothy_apps.py	/usr/local/lib/bothy/bothy_apps.py	644	root:root	-
 services/common/bothy_look.py	/usr/local/lib/bothy/bothy_look.py	644	root:root	-
 services/common/bothy_profiles.py	/usr/local/lib/bothy/bothy_profiles.py	644	root:root	-
 services/common/bothy_buttons.py	/usr/local/lib/bothy/bothy_buttons.py	644	root:root	-
+services/common/bothy_gps.py	/usr/local/lib/bothy/bothy_gps.py	644	root:root	-
 services/common/bothy_hardware.py	/usr/local/lib/bothy/bothy_hardware.py	644	root:root	-
 services/common/bothy_cli.py	/usr/local/lib/bothy/bothy_cli.py	644	root:root	-
 services/common/bothy_tls.py	/usr/local/lib/bothy/bothy_tls.py	644	root:root	-
@@ -79,6 +80,8 @@ services/knowledge-editor/systemd/bothy-knowledge-downloader-install.path	/etc/s
 services/knowledge-editor/systemd/bothy-knowledge-downloader-install.service	/etc/systemd/system/bothy-knowledge-downloader-install.service	644	root:root	-
 services/maps/bothy_maps.py	/usr/local/lib/bothy/bothy_maps.py	644	root:root	-
 services/maps/systemd/bothy-maps.service	/etc/systemd/system/bothy-maps.service	644	root:root	-
+services/gps/bothy-gps-api.py	/usr/local/lib/bothy/bothy-gps-api.py	644	root:root	-
+services/gps/systemd/bothy-gps.service	/etc/systemd/system/bothy-gps.service	644	root:root	-
 services/knowledge-media/bin/bothy-youtube-cookies	/usr/local/bin/bothy-youtube-cookies	755	root:root	/usr/local/bin/cyberdeck-youtube-cookies
 services/knowledge-media/config/bothy-knowledge-media	/etc/default/bothy-knowledge-media	644	root:root	/etc/default/cyberdeck-knowledge-media
 services/knowledge-media/install-downloader.sh	/usr/local/lib/bothy-knowledge-media/install-downloader.sh	755	root:root	/usr/local/lib/cyberdeck-knowledge-media/install-downloader.sh
@@ -229,6 +232,7 @@ web/assets/bothy-core/first-paint-bootstrap-v1.js	/var/www/html/assets/bothy-cor
 web/assets/bothy-core/header-template-v3.html	/var/www/html/assets/bothy-core/header-template-v3.html	644	root:root	/var/www/html/assets/cyberdeck-core/header-template-v3.html
 web/assets/bothy-core/maintainability-link-v1.js	/var/www/html/assets/bothy-core/maintainability-link-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/maintainability-link-v1.js
 web/assets/bothy-core/protected-api-v1.js	/var/www/html/assets/bothy-core/protected-api-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/protected-api-v1.js
+web/assets/bothy-core/gps-v1.js	/var/www/html/assets/bothy-core/gps-v1.js	644	root:root	-
 web/assets/bothy-core/sha256-v1.js	/var/www/html/assets/bothy-core/sha256-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/sha256-v1.js
 web/assets/bothy-core/static-i18n-v1.js	/var/www/html/assets/bothy-core/static-i18n-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/static-i18n-v1.js
 web/assets/bothy-core/topbar-stability-v1.css	/var/www/html/assets/bothy-core/topbar-stability-v1.css	644	root:root	/var/www/html/assets/cyberdeck-core/topbar-stability-v1.css
@@ -351,6 +355,7 @@ web/maps/assets/maps-field-v1.css	/var/www/html/maps/assets/maps-field-v1.css	64
 web/maps/assets/maps-library-v1.css	/var/www/html/maps/assets/maps-library-v1.css	644	root:root	-
 web/maps/assets/maps-library-v1.js	/var/www/html/maps/assets/maps-library-v1.js	644	root:root	-
 web/maps/assets/maps-field-v1.js	/var/www/html/maps/assets/maps-field-v1.js	644	root:root	/var/www/html/maps/assets/maps-field-v1.js
+web/maps/assets/maps-position-v1.js	/var/www/html/maps/assets/maps-position-v1.js	644	root:root	-
 web/maps/assets/maps-popup-close-fix-v1.css	/var/www/html/maps/assets/maps-popup-close-fix-v1.css	644	root:root	/var/www/html/maps/assets/maps-popup-close-fix-v1.css
 web/maps/assets/maps-viewer-v2.css	/var/www/html/maps/assets/maps-viewer-v2.css	644	root:root	/var/www/html/maps/assets/maps-viewer-v2.css
 web/maps/assets/maps-viewer-v2.js	/var/www/html/maps/assets/maps-viewer-v2.js	644	root:root	/var/www/html/maps/assets/maps-viewer-v2.js
@@ -1430,6 +1435,7 @@ web/settings/assets/settings-control-v2.css	/var/www/html/settings/assets/settin
 web/settings/assets/settings-feedback-v2.css	/var/www/html/settings/assets/settings-feedback-v2.css	644	root:root	/var/www/html/settings/assets/settings-feedback-v2.css
 web/settings/assets/settings-input-v1.css	/var/www/html/settings/assets/settings-input-v1.css	644	root:root	/var/www/html/settings/assets/settings-input-v1.css
 web/settings/assets/settings-input-v1.js	/var/www/html/settings/assets/settings-input-v1.js	644	root:root	/var/www/html/settings/assets/settings-input-v1.js
+web/settings/assets/settings-gps-v1.js	/var/www/html/settings/assets/settings-gps-v1.js	644	root:root	-
 web/settings/assets/settings-no-badges-v1.css	/var/www/html/settings/assets/settings-no-badges-v1.css	644	root:root	/var/www/html/settings/assets/settings-no-badges-v1.css
 web/settings/assets/settings-operations-v7.css	/var/www/html/settings/assets/settings-operations-v7.css	644	root:root	/var/www/html/settings/assets/settings-operations-v7.css
 web/settings/assets/settings-pills-v1.js	/var/www/html/settings/assets/settings-pills-v1.js	644	root:root	-

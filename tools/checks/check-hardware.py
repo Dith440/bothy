@@ -431,6 +431,75 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(bothy_buttons.bothy_lines(open(boot_path).read())) == 4
 print("PASS buttons: the setting is checked, lines replace only Bothy's own, clashing pins are refused, profiles write them")
 
+# GPS receiver (BOTHY_GPS, bothy gps apply, bothy-gps.service).
+import bothy_gps  # noqa: E402
+assert bothy_gps.parse("on")[:2] == ("gpio", "") and bothy_gps.parse("")[:2] == ("off", "")
+assert bothy_gps.parse("/dev/ttyUSB0")[:2] == ("usb", "/dev/ttyUSB0")
+for bad in ("maybe", "/dev/../etc/passwd", "ttyUSB0"):
+    assert bothy_gps.parse(bad)[2], f"{bad!r} should be refused"
+assert bothy_gps.cmdline_without_console("console=serial0,115200 console=tty1 root=x quiet\n") == "console=tty1 root=x quiet\n"
+with_gps = bothy_gps.config_with(deck_boot, ["dtoverlay=uart0-pi5"])
+assert with_gps.startswith(deck_boot) and "\n[all]\ndtoverlay=uart0-pi5\n" in with_gps, with_gps
+assert bothy_gps.config_with(with_gps, ["dtoverlay=uart0-pi5"]) == with_gps
+assert bothy_gps.block(with_gps) == ["dtoverlay=uart0-pi5"] and bothy_gps.config_with(with_gps, []) == deck_boot
+assert bothy_gps.pin_conflicts("dtoverlay=foo,gpio=15\n") == [(15, "the foo overlay")]
+with tempfile.TemporaryDirectory() as tmp:
+    for d in ("etc/bothy", "boot/firmware", "proc/device-tree", "etc/chrony/conf.d"):
+        os.makedirs(os.path.join(tmp, d))
+    conf_path, boot_path = os.path.join(tmp, "etc/bothy/bothy.conf"), os.path.join(tmp, "boot/firmware/config.txt")
+    cmdline_path, model_path = os.path.join(tmp, "boot/firmware/cmdline.txt"), os.path.join(tmp, "proc/device-tree/model")
+    open(model_path, "w").write("Raspberry Pi 4 Model B Rev 1.5\0")
+    open(boot_path, "w").write(deck_boot)
+    open(cmdline_path, "w").write("console=serial0,115200 console=tty1 root=x\n")
+    open(conf_path, "w").write("BOTHY_BUTTONS=\n")
+    assert bothy_gps.services(tmp)["device"] == "" and 'DEVICES=""' in open(os.path.join(tmp, "etc/default/gpsd")).read()
+    bothy_gps.save("on", conf_path)
+    report = bothy_gps.apply(tmp)
+    assert report["reboot"] and report["console"] and report["device"] == "/dev/serial0", report
+    assert bothy_gps.block(open(boot_path).read()) == ["enable_uart=1"]
+    assert open(cmdline_path).read() == "console=tty1 root=x\n"
+    gpsd = open(os.path.join(tmp, "etc/default/gpsd")).read()
+    assert 'DEVICES="/dev/serial0"' in gpsd and 'USBAUTO="false"' in gpsd and '"-n"' in gpsd, gpsd
+    assert "refid GPS" in open(os.path.join(tmp, "etc/chrony/conf.d/bothy-gps.conf")).read()
+    assert not bothy_gps.apply(tmp)["changed"]
+    open(boot_path, "a").write("dtoverlay=foo,gpio=14\n")  # a pin clash: refused, nothing written
+    try:
+        bothy_gps.apply(tmp)
+    except bothy_gps.GpsError as exc:
+        assert "GPIO 14" in str(exc), exc
+    else:
+        raise AssertionError("GPS on a pin another overlay uses should be refused")
+    open(boot_path, "w").write(deck_boot)
+    open(model_path, "w").write("Raspberry Pi 5 Model B Rev 1.1\0")
+    assert bothy_gps.apply(tmp)["device"] == "/dev/ttyAMA0" and bothy_gps.block(open(boot_path).read()) == ["dtoverlay=uart0-pi5"]
+    bothy_gps.save("off", conf_path)
+    report = bothy_gps.apply(tmp)
+    assert report["reboot"] and open(boot_path).read() == deck_boot, report
+    assert not os.path.exists(os.path.join(tmp, "etc/chrony/conf.d/bothy-gps.conf"))
+    assert open(conf_path).read().count("BOTHY_GPS=") == 1 and "BOTHY_GPS=off" in open(conf_path).read()
+from importlib.machinery import SourceFileLoader  # noqa: E402
+gps_api = importlib.util.module_from_spec(importlib.util.spec_from_loader(
+    "gps_api", SourceFileLoader("gps_api", str(REPO / "services/gps/bothy-gps-api.py"))))
+gps_api.__spec__.loader.exec_module(gps_api)
+gps_api.bothy_gps.setting = lambda path=None: {"value": "on", "mode": "gpio", "device": "", "problems": []}
+gps_api.clock = lambda: {"source": "gps", "synced": True}
+gps_api.STATE.gpsd = True
+assert gps_api.summary()["state"] == "no-receiver"
+gps_api.STATE.report({"class": "SKY", "nSat": 4, "satellites": [{"PRN": 13, "ss": 0}, {"PRN": 14, "ss": 0}]})
+assert gps_api.summary()["satellites"] == {"used": 0, "seen": 0}  # searched for, not heard
+gps_api.STATE.report({"class": "SKY", "satellites": [{"used": True, "ss": 31}, {"used": False, "ss": 18}, {"used": True, "ss": 27}, {"ss": 0}]})
+gps_api.STATE.report({"class": "SKY", "hdop": 1.2})  # a report without the list keeps the counts
+gps_api.STATE.report({"class": "TPV", "mode": 1})
+assert gps_api.summary()["state"] == "searching" and gps_api.position()["fix"] is None
+gps_api.STATE.report({"class": "TPV", "mode": 3, "lat": 47.37691234567, "lon": 8.5417, "altMSL": 408.26, "epx": 3, "epy": 5})
+summary = gps_api.summary()
+assert summary["state"] == "fix" and summary["fix"] == "3d" and summary["satellites"] == {"used": 2, "seen": 3}, summary
+assert "lat" not in json.dumps(summary)  # the public summary never carries the position
+where = gps_api.position()
+assert where["lat"] == 47.3769123 and where["accuracy"] == 5 and where["alt"] == 408.3 and not where["stale"], where
+print("PASS gps: the setting is checked, config.txt/cmdline/gpsd/chrony follow it per board, pin clashes are refused, "
+      "the service's summary has no position")
+
 # The trackpad driver: the IQS550's touches go on as a touchpad's, with the finger count the chip doesn't send.
 from importlib.machinery import SourceFileLoader  # noqa: E402
 driver = importlib.util.module_from_spec(importlib.util.spec_from_loader(

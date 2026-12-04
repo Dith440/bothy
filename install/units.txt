@@ -6,6 +6,7 @@
 bothy-api-gateway.service
 bothy-ask.service
 bothy-gaming.service
+bothy-gps.service
 bothy-kiwix.service
 bothy-knowledge-editor.service
 bothy-maps.service

@@ -38,6 +38,10 @@ rfkill
 i2c-tools
 raspi-utils
 
+# GPS receiver (BOTHY_GPS) and the clock it sets; chrony takes over from systemd-timesyncd
+gpsd
+chrony
+
 # Boot screen (Desktop and Lite)
 plymouth
 plymouth-themes

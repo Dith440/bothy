@@ -314,6 +314,8 @@ ROUTES: dict[str, Route] = {
     "/api/translator/packs/status": Route("POST", "http://127.0.0.1:8098/api/packs/status", require_object, "translator", 8, 60),
     "/api/translator/worker/stop": Route("POST", "http://127.0.0.1:8098/api/worker/stop", empty_body, "translator", 20, 8),
     "/api/translator/cache/clear": Route("POST", "http://127.0.0.1:8098/api/cache/clear", empty_body, "translator", 30, 4),
+    # The device's position (BOTHY_GPS): the map and Tools ask every few seconds while they show it.
+    "/api/gps/position": Route("GET", "http://127.0.0.1:8110/api/position", empty_body, "gps", 5, 240),
 }
 
 

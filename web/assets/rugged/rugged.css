@@ -249,6 +249,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & #rg-strip .rg-services[data-level="bad"]:not(#rg-x) { color: var(--cab-danger); }
   & #rg-strip .rg-services[data-level="unknown"]:not(#rg-x) { color: var(--cab-muted); }
   & #rg-strip .rg-time:not(#rg-x) { margin-left: auto; color: var(--cab-ink); font-weight: 600; }
+  & #rg-strip .rg-gps[data-level="wait"] b:not(#rg-x) { color: var(--cab-muted); }
+  & #rg-strip .rg-gps[data-level="bad"] b:not(#rg-x) { color: var(--cab-warn); }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) {
     position: fixed !important; z-index: 1001 !important; top: 0 !important; right: 22px !important;
     height: var(--rg-strip-h) !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box !important;
@@ -446,7 +448,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     }
     & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) { left: 0; gap: 14px; padding: 0 var(--rg-strip-end, 200px) 0 52px; }
     & body:not([data-cd-native-header-shell]):has(#cf-header > .cf-update) #rg-strip:not(#rg-x) { padding-left: 96px; }
-    & #rg-strip :is(.rg-storage, .rg-uptime):not(#rg-x) { display: none; }
+    & #rg-strip :is(.rg-storage, .rg-uptime, .rg-gps):not(#rg-x) { display: none; }
     & #rg-strip .rg-time:not(#rg-x) { display: none; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) { right: 12px !important; }
     & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) { min-height: 120px !important; padding: 14px !important; }

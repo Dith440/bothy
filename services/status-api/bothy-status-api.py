@@ -620,6 +620,34 @@ def _check_update() -> None:
         _UPDATE["running"] = False
 
 
+GPS_TTL = float(os.environ.get("BOTHY_STATUS_GPS_TTL", "5"))
+
+
+def _gps_uncached() -> dict[str, Any]:
+    """The GPS receiver's summary from bothy-gps.service: on or off, the fix and the satellites. Never the position:
+    the map and Tools get that through the Settings gateway."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8110/api/status", timeout=1.5) as response:
+            data = json.loads(response.read(4096))
+    except (OSError, ValueError):
+        return {"enabled": None, "state": "unknown"}
+    sats = data.get("satellites") if isinstance(data.get("satellites"), dict) else {}
+    clock = data.get("clock") if isinstance(data.get("clock"), dict) else {}
+    return {
+        "enabled": bool(data.get("enabled")),
+        "state": str(data.get("state") or "unknown"),
+        "fix": data.get("fix") if data.get("fix") in ("2d", "3d") else None,
+        "satellites": {"used": sats.get("used") if isinstance(sats.get("used"), int) else None,
+                       "seen": sats.get("seen") if isinstance(sats.get("seen"), int) else None},
+        "clock": str(clock.get("source") or "unknown"),
+    }
+
+
+def gps_status(force: bool = False) -> dict[str, Any]:
+    return CACHE.get("gps", GPS_TTL, _gps_uncached, force=force)
+
+
 def update_notice() -> dict[str, Any]:
     """Whether a newer release is out, from the last check. The check runs in the background, so the status never
     waits for GitHub; an update installed since then hides the notice straight away."""
@@ -776,6 +804,7 @@ def payload(force: bool = False, include_self_test: bool = False) -> dict[str, A
         "web_manifest": manifest,
         "health": health,
         "update": update_notice(),
+        "gps": gps_status(force=force),
     }
     if include_self_test:
         result["self_test"] = {

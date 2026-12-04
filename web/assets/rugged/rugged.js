@@ -4,7 +4,8 @@
    top bar has been read in, before the browser draws, so the first frame already has the status line and
    nothing jumps. It adds, in every design (rugged.css shows them only in Rugged, so Settings › Appearance can
    switch designs without a reload):
-     - #rg-strip after the top bar: the services, storage, uptime and the device's time. The values come
+     - #rg-strip after the top bar: the services, storage, uptime, the GPS fix (when the device has a GPS
+       receiver; never the position) and the device's time. The values come
        from the top bar's own /api/status refresh (classic-runtime-v2.js sends them as "bothyStatus"); no
        request of its own. The last ones are kept for this tab, so the next page starts with them.
      - copies of the Mesh and Library links at the top of the Apps menu, which the phone's bottom bar
@@ -20,9 +21,11 @@
   var MORE = { mesh: 'mesh', kiwix: 'library' };  // page: its icon in the menu
   var WORDS = {
     en: { label: 'Device status', up: 'All services up', down: function (n) { return n + (n === 1 ? ' service down' : ' services down'); },
-          wait: 'Services …', storage: 'Storage', uptime: 'Uptime' },
+          wait: 'Services …', storage: 'Storage', uptime: 'Uptime',
+          gps: { fix: function (f, n) { return f + (n != null ? ' · ' + n + ' sat' : ''); }, searching: 'searching', none: 'no signal' } },
     de: { label: 'Gerätestatus', up: 'Alle Dienste laufen', down: function (n) { return n + (n === 1 ? ' Dienst gestört' : ' Dienste gestört'); },
-          wait: 'Dienste …', storage: 'Speicher', uptime: 'Laufzeit' }
+          wait: 'Dienste …', storage: 'Speicher', uptime: 'Laufzeit',
+          gps: { fix: function (f, n) { return f + (n != null ? ' · ' + n + ' Sat' : ''); }, searching: 'sucht', none: 'kein Signal' } }
   };
   // The older style layers name "Bothy UI" (and "Segoe UI") as their font, which cabin.css points at Figtree.
   // In Rugged they point at Chakra Petch instead: faces added from a script come after cabin.css's, so they
@@ -77,7 +80,11 @@
       failed: failed,
       storage: d.data_disk && d.data_disk.percent ? String(d.data_disk.percent) : '',
       uptime: d.uptime && d.uptime.display ? String(d.uptime.display) : '',
-      time: d.local_time ? String(d.local_time) : ''
+      time: d.local_time ? String(d.local_time) : '',
+      gps: d.gps && d.gps.enabled ? {
+        state: String(d.gps.state || ''), fix: d.gps.fix ? String(d.gps.fix).toUpperCase() : '',
+        used: d.gps.satellites && typeof d.gps.satellites.used === 'number' ? d.gps.satellites.used : null
+      } : null
     };
   }
 
@@ -101,7 +108,15 @@
     var time = document.createElement('span');
     time.className = 'rg-time';
     time.textContent = s.time || '';
-    strip.replaceChildren(services, part('rg-storage', w.storage, s.storage), part('rg-uptime', w.uptime, s.uptime), time);
+    var parts = [services, part('rg-storage', w.storage, s.storage), part('rg-uptime', w.uptime, s.uptime)];
+    if (s.gps) {
+      var gps = part('rg-gps', 'GPS', s.gps.state === 'fix' ? w.gps.fix(s.gps.fix, s.gps.used)
+        : s.gps.state === 'searching' ? w.gps.searching : w.gps.none);
+      gps.setAttribute('data-level', s.gps.state === 'fix' ? 'ok' : s.gps.state === 'searching' ? 'wait' : 'bad');
+      parts.push(gps);
+    }
+    parts.push(time);
+    strip.replaceChildren.apply(strip, parts);
     strip.setAttribute('aria-label', w.label);
   }
 

@@ -29,6 +29,7 @@ checks only: it should work, but nobody has tried it on the real thing yet. Repo
 | Mouse, keyboard, touch screen | Should work | Ordinary input; the pages are made for touch. The kiosk turns off labwc's mouse emulation for touch screens, so they scroll and tap like a phone. The IQS550 trackpad keeps it, as a fallback while `bothy-trackpad-driver` isn't running (the original settings file is kept as `~/.config/labwc/rc.xml.before-bothy-touch`). |
 | Gamepad | Stand-in | USB or Bluetooth, nothing to set up; see below. |
 | GPIO buttons | Stand-in | `BOTHY_BUTTONS`; see below. |
+| GPS receiver on GPIO (GT-U7) | Partly tested | `BOTHY_GPS=on` on a Pi 5: the serial port, gpsd, the status and the privacy of the position work; a fix hasn't been confirmed yet (the test receiver's antenna heard too little). See below. Other u-blox NEO-6M/7M boards and USB receivers should work the same way. |
 
 ## Battery
 
@@ -133,6 +134,53 @@ another overlay in config.txt names, such as the trackpad's reset pin. Once butt
 keys move between buttons and links on every page (from a keyboard too), and Escape goes back when no
 dialog is open. Leave out the buttons you don't need. `bothy doctor` warns when config.txt and the
 setting differ. A profile can set `BOTHY_BUTTONS` as well.
+
+## GPS receiver
+
+A GPS receiver gives the map the device's own position, sets the clock from the satellites (also
+without a network), and shows its fix in the status line. A board such as the **GT-U7** (or another
+u-blox NEO-6M/7M board) goes on the GPIO serial port:
+
+| Receiver | Pi |
+| -------- | -- |
+| VCC      | 3.3 V (pin 1) or 5 V (pin 2 or 4), as the board says |
+| GND      | ground (pin 6) |
+| TX       | pin 10 (GPIO 15, RXD) |
+| RX       | pin 8 (GPIO 14, TXD) |
+
+```bash
+sudo bothy gps on     # set BOTHY_GPS=on and write it where it's used, then restart
+bothy gps             # the receiver's state: fix, satellites, where the clock takes its time from
+sudo bothy gps off    # frees GPIO 14 and 15 again (after a restart)
+```
+
+`BOTHY_GPS` in `/etc/bothy/bothy.conf` is `off` (the default), `on` (the GPIO serial port), or the port
+of a USB receiver, such as `/dev/ttyUSB0` (`sudo bothy gps apply` after editing the file). `on` and
+`apply` write:
+
+- `/boot/firmware/config.txt` (backed up first): the serial port on GPIO 14/15, `dtoverlay=uart0-pi5` on a
+  Pi 5 (`/dev/ttyAMA0`), `enable_uart=1` on older boards (`/dev/serial0`), whose `cmdline.txt` then also
+  loses the serial console so the receiver isn't sent the boot messages. It needs a restart; GPIO
+  buttons can't use these two pins.
+- `/etc/default/gpsd`: gpsd reads that port and nothing else. Its own USB detection stays off, so it
+  never takes the Meshtastic radio's port. The installer writes this file on every install.
+- `/etc/chrony/conf.d/bothy-gps.conf`: chrony takes the time from gpsd. Without a network the GPS time
+  sets the clock; with one, chrony weighs it against the time servers. (Bothy installs chrony in place
+  of systemd-timesyncd.)
+
+The **position** is only given to the device's own screen and to browsers unlocked with the Settings
+PIN (through the Settings gateway, like the other protected actions); the public `/api/status` has the
+fix and the number of satellites but never where the device is. With a position, the map gets a
+button under the zoom buttons that moves to it and follows it, a dot with a ring for its accuracy, and
+"Add my position" among the waypoints; Tools › Coordinates & grids and Waypoint log get "Use my
+position"; Settings › Power + radios shows the receiver. A receiver indoors may take long or never
+find enough satellites; by a window or outdoors the first fix takes a minute or two. `bothy doctor`
+checks the setting, config.txt, gpsd and whether the receiver sends anything.
+
+If the receiver hears satellites but never gets a fix (`bothy gps` shows them heard, but none used), too
+little signal reaches it: it needs about 30 dB-Hz on four satellites, which open sky gives. Keep the
+antenna, ceramic side up, away from the Pi and its USB 3 drives and screen cables, which give off
+interference, and check that its small connector clicks on. A small active antenna helps most.
 
 ## Apps
 

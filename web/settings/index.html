@@ -42,7 +42,7 @@
 </style>
 <script src="/bothy/look.js"></script>
 <script src="/assets/cabin/look-v1.js?v=abb95ba431" data-cab-look="v1"></script>
-<script src="/assets/rugged/rugged.js?v=b2135c0e9b" data-rugged="v1"></script>
+<script src="/assets/rugged/rugged.js?v=be6db10511" data-rugged="v1"></script>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" data-cd-early-appearance="1"></script>
 <!-- BOTHY_RELEASE8A_RECOVERY_KIT_V1 -->
 <!-- BOTHY_GLOBAL_FIRST_PAINT_V1 -->
@@ -289,7 +289,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=040dd7e873" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=3098bede97" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=31d50fc590" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=4049800535" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=65554fec00" data-rugged-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=f8e2d5069e" defer></script>
@@ -429,6 +429,11 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
 <div class="settings-row settings-radio-row-v7c"><span>Bluetooth</span><strong id="btDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="bluetooth-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openBluetoothManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
 <p class="settings-muted warn">Changing Wi-Fi can disconnect this browser. Use Ethernet or the device’s screen when switching networks.</p>
+</section>
+<section class="cf-panel settings-card" id="gpsSettingsCard">
+<div class="settings-head"><div><p class="cf-kicker" data-gps-i18n="kicker">Location</p><h2 data-gps-i18n="title">GPS receiver</h2></div><span class="settings-pill muted" id="gpsState">--</span></div>
+<div class="settings-facts"><div><span data-gps-i18n="fix">Fix</span><strong id="gpsFix">--</strong></div><div><span data-gps-i18n="satellites">Satellites</span><strong id="gpsSatellites">--</strong></div><div><span data-gps-i18n="clock">Clock</span><strong id="gpsClock">--</strong></div><div><span data-gps-i18n="position">Position</span><strong id="gpsPosition">--</strong></div></div>
+<p class="settings-capability-note" id="gpsNote" data-gps-i18n="note">Switch the receiver on or off on the device: sudo bothy gps on (or off), then restart.</p>
 </section></div>
 </section>
 
@@ -800,5 +805,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <script src="/assets/case-ui/shell.js?v=a534b735d1" defer></script>
 <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1" defer></script>
 <script src="/assets/cabin/appearance-v1.js?v=75afb08c9d" defer data-cab-appearance="v1"></script>
+<script src="/assets/bothy-core/gps-v1.js?v=e55a70587c" defer></script>
+<script src="/settings/assets/settings-gps-v1.js?v=4b0a917dae" defer></script>
 </body>
 </html>

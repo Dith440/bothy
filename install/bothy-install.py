@@ -66,7 +66,7 @@ SHARED_CONTENT = ("kiwix", "maps/pmtiles", "media/movies", "media/series", "medi
 # Services behind the Settings gateway: token name in upstreams.json, and the .env file the service reads it from.
 UPSTREAM_TOKENS = (("media", "media"), ("mesh_bridge", "mesh-bridge"), ("mesh_settings", "mesh-settings"),
                    ("translator", "translator"), ("knowledge_editor", "knowledge-editor"), ("knowledge_media", "knowledge-media"), ("maps", "maps"), ("library", "library"),
-                   ("gaming", "gaming"))
+                   ("gaming", "gaming"), ("gps", "gps"))
 SYSTEM_GROUPS = ("bothy-gaming",)  # lets the Games service talk to its root helper's socket
 PIN_RULE = re.compile(r"^[0-9]{4,16}$")  # the same rule as the Settings page's PIN fields
 DESKTOP_GROUPS = ("dialout", "i2c", "gpio", "input", "video", "render", "audio", "plugdev", "netdev", "bluetooth",
@@ -1085,6 +1085,21 @@ class Installer:
             self.notes.append("BOTHY_BUTTONS can't be used: " + "; ".join(buttons["problems"]) + ".")
         bothy_buttons.write_page_data({} if buttons["problems"] else buttons["buttons"],
                                       self.path(bothy_buttons.PAGE_DATA))
+        # GPS receiver (BOTHY_GPS): gpsd's and chrony's files follow the setting on every install, so gpsd never
+        # runs with its own defaults (which take every USB serial port, the Meshtastic radio's too). config.txt
+        # itself only changes through bothy gps apply.
+        import bothy_gps
+        gps = bothy_gps.setting(self.path("/etc/bothy/bothy.conf"))
+        if gps["problems"]:
+            self.notes.append("BOTHY_GPS can't be used: " + "; ".join(gps["problems"]) + ".")
+        gps_done = bothy_gps.services(self.root, self.path("/etc/bothy/bothy.conf"))
+        if not self.test:
+            bothy_gps.restart(gps_done["changed"], gps_done["device"])
+        if gps["mode"] == "gpio" and not self.test:
+            status = bothy_gps.status()
+            if status["written"] != status["wanted"]:
+                self.notes.append("BOTHY_GPS=on: the serial port isn't in config.txt yet. Run: sudo bothy gps apply, "
+                                  "then restart.")
         # The Library page reads a catalogue of the ZIM files; on a fresh install that's an empty one.
         if not os.path.exists(self.path("/var/www/html/kiwix/assets/library-live.json")):
             self.run("/usr/local/bin/bothy-refresh-kiwix-index", "--allow-empty", "--no-restart", check=False)

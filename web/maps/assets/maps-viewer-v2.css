@@ -235,3 +235,32 @@
     .map-app{height:calc(100vh - var(--cf-header-h));min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);}
     .map-stage{min-height:0;position:relative;}
     #map{position:absolute;inset:0;}
+
+/* BOTHY_MAP_POSITION_V1: the device's position from its GPS receiver (maps-position-v1.js). */
+#map .bothy-gps-ctrl { position: relative; }
+#map .bothy-gps-ctrl[hidden] { display: none !important; }
+#map .bothy-gps-button { display: grid; place-items: center; color: var(--cab-ink, #222); }
+#map .bothy-gps-button[data-state="searching"], #map .bothy-gps-button[data-state="locked"],
+#map .bothy-gps-button[data-state="unavailable"] { color: var(--cab-muted, #777); }
+#map .bothy-gps-button[data-state="stale"] { color: var(--cab-warn, #b07a00); }
+#map .bothy-gps-button.following { color: var(--cab-accent, #2f7de1); }
+#map .bothy-gps-note {
+  position: absolute; right: calc(100% + 8px); top: 0; width: max-content; max-width: min(280px, 60vw);
+  padding: 8px 10px; font-size: 13px; line-height: 1.35; white-space: normal;
+  background: var(--cab-surface, #fff); color: var(--cab-ink, #222); border: 1px solid var(--cab-edge, rgb(0 0 0 / .2));
+}
+#map .bothy-gps-note[hidden] { display: none; }
+#map .bothy-gps-dot {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--cab-accent, #2f7de1);
+  border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .35), 0 1px 4px rgb(0 0 0 / .35); box-sizing: border-box; cursor: pointer;
+}
+#map .bothy-gps-dot.stale { background: var(--cab-muted, #888); }
+#map .bothy-gps-dot > span {
+  position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--cab-accent, #2f7de1); opacity: 0;
+  animation: bothy-gps-pulse 2.4s ease-out infinite;
+}
+#map .bothy-gps-dot.stale > span { display: none; }
+@keyframes bothy-gps-pulse { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #map .bothy-gps-dot > span { animation: none; } }
+#map .maplibregl-popup .bothy-gps-save { display: block; margin: 8px 0 4px; }
+:root[data-bothy-design="rugged"][data-bothy-theme="redlight"] #map .bothy-gps-dot { border-color: #000; }
