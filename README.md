@@ -92,6 +92,15 @@ theme. The installer asks for it (`--design rugged` skips the question); change 
 default** in Settings › Appearance (from another device it asks for the Settings PIN) or with
 `sudo bothy look design rugged`.
 
+The design goes beyond the pages:
+
+- **Boot splash and loading screen.** Classic shows the Bothy wordmark; Rugged an amber hexagon with the Bothy mark
+  and a turning hexagon on Field kit's dark background, red on black under Red light. They follow the look the
+  device's own screen shows: apply a design on the kiosk and the splash is redrawn in the background (about half a
+  minute) for the next start; a kiosk that hasn't picked its own look follows the device's.
+- **Maps.** Rugged adds a **Rugged** map theme, coloured from the current theme and accent, and makes it the map's
+  default; under Red light the whole map, place icons included, turns a dim red. Classic keeps its own map choice.
+
 ## Installing
 
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
@@ -104,7 +113,7 @@ sudo ./install.sh
 
 The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN, an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), a design (**Classic** or **Rugged**) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
-The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`. The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
+The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`, in place of the Debian logo Raspberry Pi OS shows there (it checks the picture in the finished boot image). The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`; the newest three are kept. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
 
 Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
 
@@ -142,7 +151,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy hw` | The hardware Bothy found and what it uses |
 | `bothy status` | Every Bothy service and timer |
 | `bothy apps` | Which apps are on; `sudo bothy apps off ask translate` switches some off |
-| `bothy look` | The device's design and theme; `sudo bothy look design rugged` (or `classic`) and `sudo bothy look theme signal` change them |
+| `bothy look` | The device's design and theme, and the screen's own look if it has one; `sudo bothy look design rugged` (or `classic`) and `sudo bothy look theme signal` change the device's |
 | `bothy profile` | Device profiles; `sudo bothy profile NAME` applies one |
 | `bothy mesh scan` | Meshtastic radios in Bluetooth range |
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
