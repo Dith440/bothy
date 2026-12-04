@@ -9,29 +9,33 @@ set -u
 # once; it is made again only when it would come out different. SPLASH is "scale screen" for the loading
 # page: the boot splash's scale on this screen (Plymouth doubles everything on large high-resolution screens)
 # and the screen's size in pixels (Chromium's own idea of it changes with the kiosk's zoom); then the splash's
-# background colour (Classic's or Rugged's, from the device's design as the boot splash and the page pick it).
+# background colour.
+# The device's design picks the splash, as for the boot splash and the page (install/bothy_boot.py's
+# variant(), web/boot/'s splashFor()), with that splash's background. Each splash keeps its own picture, so
+# the first start after a change of design shows the new background alone, never the old design's mark.
+DEVICE_LOOK="$(cat /var/lib/bothy/look.js 2>/dev/null)"
+SPLASH_VARIANT=classic SPLASH_BG="#151816"
+if [[ "$DEVICE_LOOK" =~ \"design\":\ *\"rugged\" ]]; then
+  SPLASH_VARIANT=rugged SPLASH_BG="#0D0F0B"
+  [[ "$DEVICE_LOOK" =~ \"theme\":\ *\"redlight\" ]] && { SPLASH_VARIANT=rugged-red SPLASH_BG="#000000"; }
+fi
 SPLASH_INFO="$(cat "$HOME/.cache/bothy-kiosk/splash-info" 2>/dev/null)"
-SPLASH_BG="#151816"
-[[ "$SPLASH_INFO" =~ \ (#[0-9A-Fa-f]{6})$ ]] && SPLASH_BG="${BASH_REMATCH[1]}"
 if [ "${BOTHY_KIOSK_SESSION:-}" = 1 ] && command -v swaybg >/dev/null 2>&1 &&
    ! pgrep -u "$(id -u)" -x swaybg >/dev/null 2>&1; then
-  SPLASH="$HOME/.cache/bothy-kiosk/splash.png"
+  SPLASH="$HOME/.cache/bothy-kiosk/splash-$SPLASH_VARIANT.png"
+  rm -f "$HOME/.cache/bothy-kiosk/splash.png"  # the one picture for every design, before 0.1.7
   splash_pid=""
   if [ -s "$SPLASH" ]; then
     swaybg -o '*' -m center -c "$SPLASH_BG" -i "$SPLASH" >/dev/null 2>&1 &
-    splash_pid=$!
+  else
+    swaybg -o '*' -m solid_color -c "$SPLASH_BG" >/dev/null 2>&1 &
   fi
+  splash_pid=$!
   mkdir -p "$(dirname "$SPLASH")"
-  if SPLASH_INFO="$(python3 - /var/www/html/boot/index.html "$SPLASH.new" 2>/dev/null <<'PY'
+  if SPLASH_INFO="$(python3 - /var/www/html/boot/index.html "$SPLASH.new" "$SPLASH_VARIANT" 2>/dev/null <<'PY'
 import base64, configparser, io, json, re, subprocess, sys
 from PIL import Image
-page, out = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
-# The splash of the device's design (install/bothy_boot.py's variant(), web/boot/'s splashFor()).
-try:
-    look = json.loads(re.search(r"BOTHY_DEVICE_LOOK = (\{.*?\});", open("/var/lib/bothy/look.js", encoding="utf-8").read())[1])
-except (OSError, TypeError, ValueError):
-    look = {}
-variant = "classic" if look.get("design") != "rugged" else ("rugged-red" if look.get("theme") == "redlight" else "rugged")
+page, out, variant = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2], sys.argv[3]
 block = page if variant == "classic" else re.search(r':root\[data-splash="' + variant + r'"\]\s*\{([^}]*)\}', page)[1]
 def picture(name):
     data = re.search(r'--bothy-' + name + r':\s*url\("data:image/png;base64,([A-Za-z0-9+/=]+)"\)', block)[1]
