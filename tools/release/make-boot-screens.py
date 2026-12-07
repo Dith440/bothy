@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draw the Rugged, Ranger and Signal boot splash pictures in install/boot-screen/ (run it again after changing them).
+"""Draw the Rugged, Ranger, Signal and Hearth boot splash pictures in install/boot-screen/ (run it again after changing them).
 
 The boot splash (install/bothy_boot.py, Plymouth's two-step) shows a mark (watermark.png, 261 x 76) and a
 spinner (throbber-0001.png ... throbber-0030.png, 32 x 32, played at 30 frames a second). Classic's are the
-Bothy wordmark and Plymouth's own spinner; Rugged and Ranger get their own here, in two colourings each, and Signal
-in three:
+Bothy wordmark and Plymouth's own spinner; Rugged, Ranger and Hearth get their own here, in two colourings each,
+and Signal in three:
 
     rugged/       Field kit: the hexagon in the hazard accent, the name in Field kit's text colour
     rugged-red/   Red light: everything red on black, for eyes used to the dark
@@ -13,6 +13,8 @@ in three:
     signal/       Amber: amber on black
     signal-green/ Green: green on black
     signal-red/   Red: red on black
+    hearth/       Lamplight: the round badge in the lamp accent, the name in Lamplight's text colour
+    hearth-red/   Ember: everything red on black
 
 The mark is the hexagon of the Rugged side rail with the house and book of Bothy's mark inside, and BOTHY in
 Chakra Petch. The spinner is a hexagon turning once a second: spinner.png is its first frame, which the kiosk's
@@ -20,12 +22,14 @@ loading page (web/boot/) turns with CSS at the same speed, so nothing jumps from
 mark is a round badge (a compass ring) with the same house and book, and BOTHY in Barlow Condensed; its
 spinner a ring with a third of it lit. Signal's mark is the house and book drawn in lines in a square frame, and
 BOTHY in JetBrains Mono over a row of meter segments; its spinner a dial of twelve ticks with three of them lit.
+Hearth's mark is a wool badge with the house and book, and Bothy in Fraunces over a strip of its blanket; its spinner
+a ring of eight dots that fade, like embers.
 
-Needs rsvg-convert (librsvg2-bin) and Chakra Petch, Barlow Condensed and JetBrains Mono where fontconfig finds them, so it runs in Debian:
+Needs rsvg-convert (librsvg2-bin) and Chakra Petch, Barlow Condensed, JetBrains Mono and Fraunces where fontconfig finds them, so it runs in Debian:
     tar -cf - tools/release/make-boot-screens.py web/assets/fonts | docker run --rm -i -v "$PWD/install/boot-screen:/out" \\
       debian:trixie sh -c 'apt-get -qq update && apt-get -qq install -y librsvg2-bin python3 >/dev/null &&
       mkdir /r && tar -xf - -C /r && mkdir -p /usr/local/share/fonts && cp /r/web/assets/fonts/ChakraPetch-Bold.ttf
-      /r/web/assets/fonts/BarlowCondensed-Bold.ttf /r/web/assets/fonts/JetBrainsMono.ttf /usr/local/share/fonts/ && fc-cache && python3 /r/tools/release/make-boot-screens.py /out'
+      /r/web/assets/fonts/BarlowCondensed-Bold.ttf /r/web/assets/fonts/JetBrainsMono.ttf /r/web/assets/fonts/Fraunces.ttf /usr/local/share/fonts/ && fc-cache && python3 /r/tools/release/make-boot-screens.py /out'
 """
 import math
 import os
@@ -51,6 +55,8 @@ COLOURINGS = {
     "signal": ("#FFB000", "#000000", "#FFB000", "#3A2900"),
     "signal-green": ("#5BFF7A", "#000000", "#5BFF7A", "#163A1C"),
     "signal-red": ("#FF5A47", "#000000", "#FF5A47", "#3A0F0B"),
+    "hearth": ("#F2A65A", "#1F1712", "#F3E6D3", "#4A3628"),
+    "hearth-red": ("#FF7A6B", "#000000", "#FF7A6B", "#4A1510"),
 }
 FRAMES = 30
 
@@ -126,7 +132,30 @@ def signal_spinner(accent, dim, turn):
             f'<g transform="rotate({turn:.3f} 16 16)" stroke-width="3" stroke-linecap="butt">{ticks}</g></svg>')
 
 
-DRAWINGS = {"rugged": (mark, spinner), "ranger": (ranger_mark, ranger_spinner), "signal": (signal_mark, signal_spinner)}
+def hearth_mark(accent, on_accent, name):
+    # The badge: a disc 66 across, its middle at (33, 38), with a ring of stitching inside and the mark at 32 x 32;
+    # the name over a strip of the blanket, in shades of the accent.
+    weave = "".join(f'<rect x="{82 + x}" y="64" width="{w}" height="5" fill="{accent}" fill-opacity="{o}"/>'
+                    for k in range(3) for x, w, o in ((k * 40, 18, 1), (k * 40 + 18, 6, .35), (k * 40 + 24, 16, .6)))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="261" height="76" viewBox="0 0 261 76">'
+            f'<circle cx="33" cy="38" r="33" fill="{accent}"/>'
+            f'<circle cx="33" cy="38" r="28" fill="none" stroke="{on_accent}" stroke-opacity=".55" stroke-width="1.6"/>'
+            f'<g transform="translate(17 21.5)">{GLYPH.format(c=on_accent)}</g>'
+            f'<text x="80" y="52" font-family="Fraunces" font-weight="600" font-size="50" fill="{name}">Bothy</text>{weave}'
+            f'</svg>')
+
+
+def hearth_spinner(accent, dim, turn):
+    # Eight dots on a ring, each a little fainter than the one before it, turned by `turn` degrees.
+    dots = "".join(f'<circle cx="16" cy="4.5" r="2.6" fill="{accent}" fill-opacity="{1 - i * .125:.3f}" transform="rotate({-i * 45} 16 16)"/>'
+                   for i in range(8))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'
+            f'<circle cx="16" cy="16" r="11.5" fill="none" stroke="{dim}" stroke-width="1"/>'
+            f'<g transform="rotate({turn:.3f} 16 16)">{dots}</g></svg>')
+
+
+DRAWINGS = {"rugged": (mark, spinner), "ranger": (ranger_mark, ranger_spinner), "signal": (signal_mark, signal_spinner),
+            "hearth": (hearth_mark, hearth_spinner)}
 
 
 def render(svg, path):

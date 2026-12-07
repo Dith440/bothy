@@ -31,6 +31,9 @@ splash_variant() {
     SPLASH_VARIANT=signal SPLASH_BG="#000000"
     [[ "$look" =~ \"theme\":\ *\"green\" ]] && { SPLASH_VARIANT=signal-green SPLASH_BG="#000000"; }
     [[ "$look" =~ \"theme\":\ *\"red\" ]] && { SPLASH_VARIANT=signal-red SPLASH_BG="#000000"; }
+  elif [[ "$look" =~ \"design\":\ *\"hearth\" ]]; then
+    SPLASH_VARIANT=hearth SPLASH_BG="#1F1712"
+    [[ "$look" =~ \"theme\":\ *\"ember\" ]] && { SPLASH_VARIANT=hearth-red SPLASH_BG="#000000"; }
   fi
 }
 # The picture of $SPLASH_VARIANT for this screen into $1; prints its SPLASH_INFO (scale, screen, background).

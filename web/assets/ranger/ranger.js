@@ -2,7 +2,7 @@
 
    Runs in <head>, right after rugged.js. On Home, in every design (ranger.css shows them only in Ranger, so
    Settings › Appearance can switch designs without a reload), it adds two parts to the page (Signal shows the
-   first too, as a tuning dial: signal.css):
+   first too, as a tuning dial: signal.css; Hearth says it in words under its greeting: hearth.js, from light()):
      - #rn-day across the top: today from midnight to midnight with the hours of daylight, a marker for now, the
        sunrise and sunset and how much light is left (or when the sun comes up again);
      - #rn-sky on the left: "Where am I", a compass ring with the sun's direction, or by night the Pole Star (the
@@ -53,9 +53,10 @@
   };
   var RAD = Math.PI / 180;
 
+  var light = null;             // today's light in times only (see drawDay), for hearth.js
   var day = null, sky = null, gps = null, place = null, locked = false, watcher = null, ticker = 0;
 
-  function ranger() { return /^(ranger|signal)$/.test(ROOT.getAttribute('data-bothy-design') || ''); }
+  function ranger() { return /^(ranger|signal|hearth)$/.test(ROOT.getAttribute('data-bothy-design') || ''); }
   function home() { return document.body && document.body.getAttribute('data-page') === 'home'; }
   function words() { return /^de\b/i.test(ROOT.lang || '') ? WORDS.de : WORDS.en; }
 
@@ -112,10 +113,17 @@
     return node;
   }
 
+  /** Keep whether the sun is up and when it next sets or rises, and say so ("bothyLight"); never the position. */
+  function tell(next) {
+    if (!light && !next) return;
+    light = next;
+    try { window.dispatchEvent(new CustomEvent('bothyLight', { detail: next })); } catch (_) {}
+  }
+
   function drawDay(now) {
     if (!day) return;
     var w = words();
-    if (!place) { day.hidden = true; return; }
+    if (!place) { day.hidden = true; tell(null); return; }
     var today = sunTimes(midnightOf(now), place.lat, place.lon);
     var track = el('div', 'rn-track'), times = el('div', 'rn-times');
     var hours = el('div', 'rn-hours');
@@ -152,6 +160,7 @@
     if (!today.rise && !today.set) note = today.up ? w.up : w.down;
     else if (up) note = next('set') ? w.left(span(next('set') - now)) : w.up;
     else note = next('rise') ? w.until(span(next('rise') - now)) : w.down;
+    tell({ up: up, never: !today.rise && !today.set, next: !today.rise && !today.set ? null : next(up ? 'set' : 'rise') || null });
     times.appendChild(el('span', 'rn-left', w.now + ' ' + clockTime(now) + ' · ' + note));
     day.setAttribute('aria-label', w.day);
     day.replaceChildren(hours, track, times);
@@ -255,7 +264,7 @@
     draw();
   }
 
-  /** Watch the position only while it can be shown: Ranger or Signal, Home, a GPS receiver switched on. */
+  /** Watch the position only while it can be shown: Ranger, Signal or Hearth, Home, a GPS receiver switched on. */
   function sync() {
     var want = ranger() && home() && gps && gps.enabled && window.BothyGPS;
     if (want && !watcher) watcher = window.BothyGPS.watch(onPosition, EVERY);
@@ -287,5 +296,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
   else add();
 
-  window.BothyRanger = { sunAt: sunAt, sunTimes: sunTimes };
+  window.BothyRanger = { sunAt: sunAt, sunTimes: sunTimes, light: function () { return light; } };
 })();

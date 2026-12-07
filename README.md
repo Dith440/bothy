@@ -62,7 +62,7 @@ You can also help by trying Bothy on your own hardware, reporting bugs or sendin
 | **Web Browser**, **Terminal** | For when there is a network, and for the device itself. |
 | **Settings**, **System** | Design and themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
 
-Apps you don't need can be switched off. The interface comes in three designs, each with its own themes (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
+Apps you don't need can be switched off. The interface comes in five designs, each with its own themes (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ Apps you don't need can be switched off. The interface comes in three designs, e
 
 ## Designs
 
-Bothy comes in four designs. **Classic** is calm and rounded, with the apps in a bar along the top. **Rugged** is
+Bothy comes in five designs. **Classic** is calm and rounded, with the apps in a bar along the top. **Rugged** is
 angular and high-contrast, for outdoors: the apps on a rail at the side (a bar at the bottom on phones), a status line
 with the services, storage, battery and temperature, stencil headings and cut corners. **Ranger** looks like a trail
 map: forest greens, contour lines, condensed headings and a blaze orange, with the apps as pills along the top. With a
@@ -79,7 +79,10 @@ GPS receiver, its Home also shows the day's light (sunrise, sunset and how much 
 sun's direction, or by night the Pole Star; they are worked out on the device and the position isn't shown or kept.
 **Signal** looks like a radio's front panel: one colour on black (amber, green or red), all in a monospaced type, with
 the apps as numbered channels. Its Home opens with a big clock and segment meters for the battery, storage, CPU heat
-and GPS, the essentials as numbered presets and the rest as a channel list.
+and GPS, the essentials as numbered presets and the rest as a channel list. **Hearth** is a warm hut by lamplight:
+round shapes, wool colours and soft serif headings under a woven stripe, with the apps in a sidebar (only their icons on
+narrow screens, a bar at the bottom on phones). Its Home greets you, says when the light goes (with a GPS receiver) and
+shows how the device is doing: battery, GPS, space left and warmth.
 
 <p align="center">
   <img src="docs/screenshots/home-rugged.png" alt="The Bothy home screen in the Rugged design, Field kit theme" width="49%">
@@ -93,6 +96,7 @@ and GPS, the essentials as numbered presets and the rest as a channel list.
 | Rugged | Field kit (dark, olive), Night signal (dark, cool), Whiteout (sunlight, most contrast), Red light (red, for the dark) |
 | Ranger | Forest (dark, green), Daylight (light, paper), Starlight (red, for the dark) |
 | Signal | Amber, Green (terminal green), Red (for the dark); each is one colour on black |
+| Hearth | Lamplight (dark, warm), Birch (light, cream), Ember (red, for the dark) |
 
 Every browser keeps its own look: pick the design, theme, accent colour, text size and spacing in **Settings ›
 Appearance**. A browser that hasn't picked one, like the kiosk on a new install, starts with the device's design and
@@ -105,13 +109,14 @@ The design goes beyond the pages:
 - **Boot splash and loading screen.** Classic shows the Bothy wordmark; Rugged an amber hexagon with the Bothy mark
   and a turning hexagon on Field kit's dark background, red on black under Red light; Ranger an orange badge and a
   turning ring on Forest's green, red on black under Starlight; Signal a square frame with the Bothy mark and a ring
-  of ticks on black, in the theme's colour. They follow the look the
+  of ticks on black, in the theme's colour; Hearth a round badge and a ring of glowing dots on Lamplight's brown, red on
+  black under Ember. They follow the look the
   device's own screen shows: apply a design on the kiosk and the splash is redrawn in the background (about half a
   minute) for the next start; a kiosk that hasn't picked its own look follows the device's.
 - **Maps.** Rugged adds a **Rugged** map theme, coloured from the current theme and accent, and makes it the map's
   default; under Red light the whole map, place icons included, turns a dim red. Ranger does the same with a
-  **Ranger** map (bluer water, greener woods; red under Starlight), and Signal with a **Signal** map drawn in the
-  theme's one colour with a soft glow. Classic keeps its own map choice.
+  **Ranger** map (bluer water, greener woods; red under Starlight), Signal with a **Signal** map drawn in the
+  theme's one colour with a soft glow, and Hearth with a **Hearth** map in its warm browns or creams (red under Ember). Classic keeps its own map choice.
 
 ## Installing
 
@@ -163,7 +168,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy hw` | The hardware Bothy found and what it uses |
 | `bothy status` | Every Bothy service and timer |
 | `bothy apps` | Which apps are on; `sudo bothy apps off ask translate` switches some off |
-| `bothy look` | The device's design and theme, and the screen's own look if it has one; `sudo bothy look design rugged` (or `classic`, `ranger`, `signal`) and `sudo bothy look theme signal` change the device's |
+| `bothy look` | The device's design and theme, and the screen's own look if it has one; `sudo bothy look design rugged` (or `classic`, `ranger`, `signal`, `hearth`) and `sudo bothy look theme signal` change the device's |
 | `bothy profile` | Device profiles; `sudo bothy profile NAME` applies one |
 | `bothy mesh scan` | Meshtastic radios in Bluetooth range |
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |

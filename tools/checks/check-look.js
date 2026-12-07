@@ -95,11 +95,15 @@ p.look.preview({ design: 'ranger', theme: 'daylight' });
 check('Daylight keeps Classic Stone underneath', p.attrs['data-cab-theme'] === 'stone', p.attrs);
 p.look.preview({ design: 'signal', theme: 'red' });
 check('Signal Red keeps Classic Night underneath', same(pair(p), ['signal', 'red']) && p.attrs['data-cab-theme'] === 'night', p.attrs);
+p.look.preview({ design: 'hearth', theme: 'ember' });
+check('Ember keeps Classic Night underneath', same(pair(p), ['hearth', 'ember']) && p.attrs['data-cab-theme'] === 'night', p.attrs);
+p.look.preview({ design: 'hearth', theme: 'birch' });
+check('Birch keeps Classic Stone underneath', p.attrs['data-cab-theme'] === 'stone', p.attrs);
 p.look.revert();
 check('revert goes back to the saved look', same(pair(p), ['classic', 'peat']), pair(p));
 
 // ---- the lists Settings shows, and the colours ------------------------------------------------------------
-check('four designs, Classic first', same(p.look.designs(), ['classic', 'rugged', 'ranger', 'signal']), p.look.designs());
+check('five designs, Classic first', same(p.look.designs(), ['classic', 'rugged', 'ranger', 'signal', 'hearth']), p.look.designs());
 for (const design of p.look.designs()) {
   const themes = p.look.themes(design), accents = Object.keys(p.look.accents(design));
   check(`${design} has three or four themes`, themes.length === 3 || themes.length === 4, themes);

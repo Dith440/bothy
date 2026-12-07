@@ -36,6 +36,8 @@ check("Starlight is a Ranger theme", bothy_look.clean("ranger", "starlight") == 
 check("Signal starts with Amber", bothy_look.clean("signal", "") == ("signal", "amber"))
 check("Red is a Signal theme", bothy_look.clean("signal", "red") == ("signal", "red"))
 check("Rugged's Signal theme stays Rugged's", bothy_look.clean("signal", "signal") == ("signal", "amber"))
+check("Hearth starts with Lamplight", bothy_look.clean("hearth", "") == ("hearth", "lamplight"))
+check("Ember is a Hearth theme", bothy_look.clean("hearth", "ember") == ("hearth", "ember"))
 
 with tempfile.TemporaryDirectory() as tmp:
     conf, page = os.path.join(tmp, "bothy.conf"), os.path.join(tmp, "lib/look.js")
@@ -221,6 +223,39 @@ check("signal.js never stores or sends anything",
       not re.search(r"localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon", signal_js))
 check("CREDITS.md says Signal uses JetBrains Mono", re.search(r"JetBrains Mono[^|]*Signal", credits))
 
+# ---- Hearth (web/assets/hearth) ---------------------------------------------------------------------------
+hearth_css = (REPO / "web/assets/hearth/hearth.css").read_text(encoding="utf-8")
+hearth_js = (REPO / "web/assets/hearth/hearth.js").read_text(encoding="utf-8")
+blocks = dict(re.findall(r'\[data-bothy-design="hearth"\]\[data-bothy-theme="(\w+)"\] \{(.*?)\}', hearth_css, re.S))
+for theme in bothy_look.DESIGNS["hearth"][2]:
+    palette = dict(re.findall(r"--(?:cab|hh)-([\w-]+):\s*(#[0-9A-Fa-f]{6})", blocks.get(theme, "")))
+    check(f"hearth.css has the palette for {theme}", palette)
+    if not palette:
+        continue
+    low = sorted((round(ratio(palette[fg], palette[bg]), 2), fg, bg)
+                 for fg in ("ink", "muted0", "sub", "ok", "warn", "danger")
+                 for bg in ("bg", "surface", "sunken", "bar", "hover", "card"))
+    check(f"{theme}: every text colour reads at 4.5:1 on every background", low[0][0] >= 4.5, low[0])
+    check(f"{theme}: what needs attention reads at 4.5:1 on its ground", ratio(palette["warn"], palette["warn-bg"]) >= 4.5,
+          round(ratio(palette["warn"], palette["warn-bg"]), 2))
+    wool = min((round(ratio(palette["wool-ink"], palette[f"wool-{n}"]), 2), n) for n in (1, 2, 3, 4))
+    check(f"{theme}: the icons on the wool badges read at 4.5:1", wool[0] >= 4.5, wool)
+    js_surface = re.search(rf"^\s*{theme}:\s*\{{ surface: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
+    check(f"{theme}: look-v1.js checks the accent against hearth.css's surface",
+          js_surface and js_surface.group(1).upper() == palette["surface"].upper(), js_surface and js_surface.group(1))
+for name in ("hearth/hearth.css", "hearth/hearth.js", "fonts/Fraunces.ttf", "fonts/Nunito.ttf",
+             "fonts/LICENSE-Fraunces.txt", "fonts/LICENSE-Nunito.txt"):
+    check(f"web/assets/{name} is there and installed", (REPO / "web/assets" / name).is_file()
+          and f"web/assets/{name}	/var/www/html/assets/{name}	" in files_tsv)
+for font in ("Fraunces", "Nunito"):
+    check(f"hearth.css loads {font} and CREDITS.md lists it",
+          re.search(rf'url\("/assets/fonts/{font}\.ttf\?v=\w+"\)', hearth_css) and font in credits)
+check("hearth.js never stores or sends anything, and never reads the position",
+      not re.search(r"localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|BothyGPS|\.lat\b|\.lon\b", hearth_js))
+check("ranger.js tells Hearth the light's times, not the position",
+      all(not re.search(r"lat|lon|place", call) for call in re.findall(r"\btell\((\{.*?\})\);", ranger_js))
+      and re.search(r"\btell\(\{", ranger_js))
+
 # ---- the boot splash: each design's own pictures, picked the same way everywhere -------------------------
 sys.path.insert(0, str(REPO / "install"))
 import bothy_boot  # noqa: E402
@@ -243,6 +278,8 @@ check("Starlight and Red light get the red splashes",
       bothy_boot.variant("ranger", "starlight") == "ranger-red" and bothy_boot.variant("rugged", "redlight") == "rugged-red")
 check("Signal's three themes get their own splashes",
       [bothy_boot.variant("signal", t) for t in ("amber", "green", "red")] == ["signal", "signal-green", "signal-red"])
+check("Hearth gets its own splash, red under Ember",
+      [bothy_boot.variant("hearth", t) for t in ("lamplight", "birch", "ember")] == ["hearth", "hearth", "hearth-red"])
 
 # ---- Settings › Appearance (web/assets/cabin/appearance-v1.js) ------------------------------------------
 panel = (REPO / "web/assets/cabin/appearance-v1.js").read_text(encoding="utf-8")
@@ -271,10 +308,12 @@ check("Settings loads the PIN helper before the Appearance panel",
 for page in pages:
     text = page.read_text(encoding="utf-8", errors="replace")
     look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js[^>]*></script>'
-                     r'\s*<script src="/assets/ranger/ranger\.js[^>]*></script>\s*<script src="/assets/signal/signal\.js', text)
+                     r'\s*<script src="/assets/ranger/ranger\.js[^>]*></script>\s*<script src="/assets/signal/signal\.js[^>]*></script>'
+                     r'\s*<script src="/assets/hearth/hearth\.js', text)
     styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css[^>]*>'
-                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css[^>]*>\s*<link[^>]*href="/assets/signal/signal\.css', text)
-    check(f"{page.relative_to(REPO)} runs rugged.js, ranger.js and signal.js right after the look script and loads their styles "
+                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css[^>]*>\s*<link[^>]*href="/assets/signal/signal\.css[^>]*>'
+                       r'\s*<link[^>]*href="/assets/hearth/hearth\.css', text)
+    check(f"{page.relative_to(REPO)} runs rugged.js, ranger.js, signal.js and hearth.js right after the look script and loads their styles "
           "after cabin.css", look and styles)
 
 print(f"\n{len(failures)} failure(s)")

@@ -17,12 +17,14 @@ APPEARANCE_VALUES = {
     'shadows': ['soft','off'], 'header': ['glass','solid'], 'contrast': ['standard','high'],
 }
 CABIN_VALUES = {  # keep in step with DESIGNS, THEMES and ACCENTS in web/assets/cabin/look-v1.js
-    'design': ['classic', 'rugged', 'ranger', 'signal'],
+    'design': ['classic', 'rugged', 'ranger', 'signal', 'hearth'],
     'theme': ['stone', 'peat', 'night', 'snow', 'field', 'signal', 'whiteout', 'redlight',
-              'forest', 'daylight', 'starlight', 'amber', 'green', 'red'],
+              'forest', 'daylight', 'starlight', 'amber', 'green', 'red',
+              'lamplight', 'birch', 'ember'],
     'accent': ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate',
                'hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember',
-               'blaze', 'sun', 'lake', 'fern', 'birch', 'berry', 'glow', 'custom'],
+               'blaze', 'sun', 'lake', 'fern', 'birch', 'berry', 'glow',
+               'lamp', 'madder', 'ochre', 'sage', 'heather', 'loch', 'custom'],
     'text': ['90', '95', '100', '105', '110', '115', '120', '125', '130'],
     'density': ['comfortable', 'compact'], 'corners': ['rounded', 'small', 'square'],
     'background': ['plain', 'grid', 'lines'], 'dark': ['peat', 'black'],
