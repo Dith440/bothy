@@ -4,35 +4,38 @@ A release is a tag such as `v0.1.0` on `main`. Pushing the tag starts the **Rele
 (`.github/workflows/release.yml`). It:
 
 1. runs the usual checks (the same as on every push),
-2. makes sure the tag, the `VERSION` file and `main` agree,
+2. makes sure the tag, the `VERSION` file and `main` agree, and that the release notes are there,
 3. builds `bothy-0.1.0.tar.gz`, with everything in one top folder `bothy-0.1.0/`,
 4. unpacks it with the code Settings → Updates uses on a deck, and test-installs it (`tools/release/check-release.py`),
-5. puts it on a **draft** release, with a `.sha256` file next to it.
+5. **publishes** it on the Releases page, with a `.sha256` file next to it and the notes from
+   `docs/release-notes/0.1.0.md`.
 
-Nothing reaches anyone until you publish the draft. Drafts can't be seen by decks or downloaded with the
-README's install link.
+Pushing the tag is the moment of release: nobody has to press anything on GitHub afterwards, and decks are
+offered the new version a few minutes later. If any step fails, nothing is published.
 
 ## Steps
 
 1. Check that the last run on the Actions tab passed.
-2. Set the version and push it:
+2. Write the notes in `docs/release-notes/0.1.0.md`; the previous version's file is a good start. They appear on
+   the release page exactly as written, so read them through now. They need the download link for this version
+   (the workflow checks that).
+3. Set the version, and the version in the README and `docs/install.md`, and push it:
 
    ```bash
    echo 0.1.0 > VERSION
-   git commit -am "Bothy 0.1.0"
+   git add -A
+   git commit -m "Bothy 0.1.0"
    git push origin main
    ```
 
-3. Tag that commit and push the tag:
+4. Once the checks on that commit have passed, tag it and push the tag. This releases it:
 
    ```bash
    git tag -a v0.1.0 -m "Bothy 0.1.0"
    git push origin v0.1.0
    ```
 
-4. Wait for **Release** on the Actions tab (about two minutes). Its summary shows the SHA-256.
-5. On the Releases page, open the draft, write or edit the notes (GitHub fills in a list of changes), and
-   **Publish release**.
+5. Wait for **Release** on the Actions tab (a few minutes). Its summary links the release and shows the SHA-256.
 6. Move `main` on to the next version, so builds from `main` don't claim to be the release:
 
    ```bash
@@ -53,7 +56,7 @@ releases while the repository is public. The same goes for the download link in 
 
 ## When something goes wrong
 
-- **The workflow stops before the draft:** the error on the Actions tab says why (for example
+- **The workflow stops before publishing:** the error on the Actions tab says why (for example
   "VERSION says 0.1.0-dev but the tag is v0.1.0"). Delete the tag, fix it, and tag again:
 
   ```bash
@@ -61,8 +64,9 @@ releases while the repository is public. The same goes for the download link in 
   git tag -d v0.1.0
   ```
 
-- **The draft is wrong:** delete the draft on the Releases page, delete the tag the same way, fix, and tag
-  again. Running the workflow again while the release is still a draft only replaces its files.
+  If it stopped in its last job, a draft may be left on the Releases page. Nobody else can see it. Run the failed
+  job again (it replaces the draft's files and publishes it), or delete the draft along with the tag.
+- **Only the notes are wrong:** edit them on the release page, and in `docs/release-notes/` too.
 - **A published release is wrong:** leave it and its tag alone, because decks may already have installed it.
   Fix it on `main` and release the next version (`v0.1.1`). The workflow refuses to change the files of a
   published release.

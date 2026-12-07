@@ -1,8 +1,8 @@
 name: Release
 
-# Pushing a tag such as v0.1.0 builds bothy-0.1.0.tar.gz and puts it on a draft GitHub release.
-# Nothing reaches anyone until the draft is published by hand: drafts are invisible to decks (Settings → Updates)
-# and to the download link in the README. docs/releasing.md has the steps.
+# Pushing a tag such as v0.1.0 builds bothy-0.1.0.tar.gz and publishes it as a GitHub release, with the notes
+# from docs/release-notes/0.1.0.md. Decks offer it in Settings → Updates from then on. If any check fails,
+# nothing is published. docs/releasing.md has the steps.
 
 on:
   push:
@@ -51,6 +51,21 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The release notes are written
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          notes="docs/release-notes/$VERSION.md"
+          if [ ! -s "$notes" ]; then
+            echo "::error::$notes is missing or empty. Write the notes, commit, and tag that commit."
+            exit 1
+          fi
+          if ! grep -qF "/releases/download/v$VERSION/bothy-$VERSION.tar.gz" "$notes"; then
+            echo "::error::$notes has no download link for $VERSION. Were they copied from another version?"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$notes" dist/notes.md
       - name: Build bothy-${{ steps.version.outputs.version }}.tar.gz
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -66,8 +81,8 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  draft:
-    name: Draft GitHub release
+  publish:
+    name: Publish the GitHub release
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -77,27 +92,29 @@ jobs:
         with:
           name: release
           path: dist
-      - name: Create or update the draft
+      - name: Draft it with its files, then publish
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
+          # A draft first, so decks never see a release whose files are still uploading.
           files="dist/bothy-$VERSION.tar.gz dist/bothy-$VERSION.tar.gz.sha256"
           if gh release view "$TAG" > /dev/null 2>&1; then
             if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
-              echo "::error::$TAG is already published; its files are left as they are."
+              echo "::error::$TAG is already published; it is left as it is."
               exit 1
             fi
             gh release upload "$TAG" $files --clobber
           else
-            pre=""
-            case "$VERSION" in *-*) pre="--prerelease" ;; esac
-            gh release create "$TAG" $files --draft $pre --verify-tag --title "Bothy $VERSION" --generate-notes
+            gh release create "$TAG" $files --draft --verify-tag --title "Bothy $VERSION" --notes-file dist/notes.md
           fi
+          kind="--latest"
+          case "$VERSION" in *-*) kind="--prerelease" ;; esac
+          gh release edit "$TAG" --draft=false $kind --verify-tag --title "Bothy $VERSION" --notes-file dist/notes.md
           {
-            echo "Draft release **Bothy $VERSION** is ready: check the notes on the Releases page, then publish it."
+            echo "**Bothy $VERSION** is published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
             echo
             echo '```'
             cat "dist/bothy-$VERSION.tar.gz.sha256"
