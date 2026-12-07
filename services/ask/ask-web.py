@@ -113,9 +113,10 @@ PAGE_TEMPLATE = r'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <script src="/bothy/look.js"></script>
-  <script src="/assets/cabin/look-v1.js?v=9d936a93a6" data-cab-look="v1"></script>
+  <script src="/assets/cabin/look-v1.js?v=8d5135d833" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=be6db10511" data-rugged="v1"></script>
-<script src="/assets/ranger/ranger.js?v=731494559b" data-ranger="v1"></script>
+<script src="/assets/ranger/ranger.js?v=1d6e5f2bde" data-ranger="v1"></script>
+<script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png">
@@ -4155,9 +4156,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/bothy-icons.js?v=3098bede97" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=dc7d80b815" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=ca45d89d3c" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=65554fec00" data-rugged-styles="v1">
-<link rel="stylesheet" href="/assets/ranger/ranger.css?v=8bd2a586f4" data-ranger-styles="v1">
+<link rel="stylesheet" href="/assets/ranger/ranger.css?v=62c6f9c02d" data-ranger-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=c98fb8458d" data-signal-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=8417242a3e" data-cd-topbar-first-frame="v1"></script>

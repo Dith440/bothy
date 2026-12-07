@@ -1,0 +1,315 @@
+/* BOTHY_SIGNAL_V1 — the Signal design.
+
+   A layer over Cabin (cabin.css), switched on by look-v1.js with data-bothy-design="signal" on <html>; the other
+   designs never match anything here. Signal keeps Classic's layout (the top bar stays a bar) and redraws it like
+   the front panel of a radio:
+     1. three themes (Amber, Green, Red), each one colour on black: the theme's colour is the text, the lines and
+        the accent all at once (look-v1.js ignores the saved accent); Red keeps your night vision;
+     2. JetBrains Mono for everything, headings in capitals with air between the letters, square corners, no
+        shadows; the top bar's links are numbered like a radio's channels;
+     3. Home: a big clock with meters for the battery, storage, temperature and GPS (signal.js), the day's light as
+        a tuning dial when the device has a GPS position (ranger.js), the Essentials as numbered presets and the
+        other apps as a channel list.
+   Text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded right after
+   ranger.css. */
+
+/* JetBrains Mono (SIL OFL 1.1, /assets/fonts/LICENSE-JetBrainsMono.txt); rugged.css names it too. */
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.ttf?v=48715a42ec") format("truetype"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* What signal.js adds to Home exists in every design, but only Signal shows it. */
+#sg-radio { display: none; }
+
+/* ---- 1. Themes ------------------------------------------------------------------------------------
+   Cabin's palette names (see rugged.css), and Signal's own: the top bar, the unlit meter segments and the glow
+   around big figures. Every text colour reads at 4.5:1 or better on bg, surface, sunken, bar and hover
+   (tools/checks/check-look.py checks it). */
+html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="amber"] {
+  --cab-sunken: #000000; --cab-bg: #030201; --cab-bar: #000000; --cab-surface: #0B0904; --cab-well: #1F1706; --cab-hover: #161105;
+  --cab-ink: #FFB000; --cab-muted0: #B07A00; --cab-faint: #6E4C00; --cab-rule: #3A2900; --cab-edge0: #5A3F00;
+  --cab-warn: #FFD98A; --cab-danger: #FF8A5C; --cab-ok: #FFB000; --cab-scrim: rgb(0 0 0 / .78); --cab-on-danger: #000000;
+  --sg-bar: #000000; --sg-sub: #FFB000; --sg-off: #2A1E00; --sg-glow: rgb(255 176 0 / .45);
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="green"] {
+  --cab-sunken: #000000; --cab-bg: #020302; --cab-bar: #000000; --cab-surface: #050B06; --cab-well: #0E2412; --cab-hover: #0A170C;
+  --cab-ink: #5BFF7A; --cab-muted0: #3DAA52; --cab-faint: #2A7238; --cab-rule: #163A1C; --cab-edge0: #22592B;
+  --cab-warn: #E6FF8A; --cab-danger: #FF9A7A; --cab-ok: #5BFF7A; --cab-scrim: rgb(0 0 0 / .78); --cab-on-danger: #000000;
+  --sg-bar: #000000; --sg-sub: #5BFF7A; --sg-off: #0F2A14; --sg-glow: rgb(91 255 122 / .4);
+  color-scheme: dark;
+}
+/* Red keeps everything red, for eyes used to the dark. */
+html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="red"] {
+  --cab-sunken: #000000; --cab-bg: #030000; --cab-bar: #000000; --cab-surface: #0D0403; --cab-well: #2A0B08; --cab-hover: #180605;
+  --cab-ink: #FF5A47; --cab-muted0: #D9503F; --cab-faint: #8A3328; --cab-rule: #3A0F0B; --cab-edge0: #5A1810;
+  --cab-warn: #FF9C8E; --cab-danger: #FFB8AE; --cab-ok: #FF5A47; --cab-scrim: rgb(0 0 0 / .8); --cab-on-danger: #000000;
+  --sg-bar: #000000; --sg-sub: #FF5A47; --sg-off: #2A0B08; --sg-glow: rgb(255 90 71 / .4);
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="signal"] {
+  --cab-font: "JetBrains Mono", "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --cab-mono: "JetBrains Mono", "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --cab-close-r: 0;
+}
+/* Square, like a panel; Rounded and Small keep a hint of a curve. */
+html[data-cab-theme][data-bothy-design="signal"][data-cab-corners="rounded"] { --cab-r-card: 4px; --cab-r-ctl: 3px; --cab-r-pill: 3px; }
+html[data-cab-theme][data-bothy-design="signal"][data-cab-corners="small"]   { --cab-r-card: 2px; --cab-r-ctl: 1px; --cab-r-pill: 1px; }
+html[data-cab-theme][data-bothy-design="signal"][data-cab-corners="square"]  { --cab-r-card: 0;   --cab-r-ctl: 0;   --cab-r-pill: 0; }
+
+/* ---- 2. Everything else, behind one prefix that outranks Cabin's ------------------------------------ */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] {
+  /* The page: black; Lines are a radio screen's scan lines, Grid a faint dial grid. */
+  & body:not(#sg-x) { background: var(--cab-bg) !important; font-family: var(--cab-font) !important; }
+  &[data-cab-bg="lines"] body:not(#sg-x) {
+    background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--cab-ink) 5%, transparent) 0 1px, transparent 1px 3px) !important;
+    background-attachment: fixed !important;
+  }
+  &[data-cab-bg="grid"] body:not(#sg-x) {
+    background-image: linear-gradient(var(--cab-rule) 1px, transparent 1px), linear-gradient(90deg, var(--cab-rule) 1px, transparent 1px) !important;
+    background-size: 120px 120px !important; background-attachment: fixed !important;
+  }
+  & body :is(input, select, textarea, button):not(#sg-x) { font-family: var(--cab-font) !important; }
+  & body :is(code, kbd, pre, samp, time, .mono, [class*="-mono"], [class*="mono-"]):not(#sg-x) { font-family: var(--cab-mono) !important; }
+
+  /* Headings: capitals with air between the letters; page titles glow a little. */
+  & body :is(h1, h2, h3, legend):not(#sg-x) { font-family: var(--cab-font) !important; letter-spacing: .06em !important; }
+  & body h1:not(#sg-x):not(#sg-y):not(#sg-z) {
+    font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; text-shadow: 0 0 14px var(--sg-glow);
+  }
+  & body :is(h2, h3):not(#sg-x):not(#sg-y):not(#sg-z) { font-weight: 700 !important; }
+  & body :is(.cf-kicker, [class*="kicker"], [class*="eyebrow"]):not(#sg-x) {
+    font-family: var(--cab-mono) !important; font-size: 11px !important; font-weight: 500 !important;
+    letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+
+  /* Buttons: capitals, square, a thin line; the main one filled. */
+  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#sg-x):not(#sg-y):not(#sg-z) {
+    font-family: var(--cab-font) !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: .06em !important;
+    text-transform: uppercase !important; border-radius: var(--cab-r-ctl) !important; box-shadow: none !important;
+    /* The mono capitals run wider than the type these buttons were sized for: where one still doesn't fit, its words
+       go onto a second line instead of past the edge. */
+    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important; min-width: 0 !important;
+  }
+  /* The sidebars' width is fixed: a size smaller, so the wider letters still fit. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):not(#sg-x):not(#sg-y):not(#sg-z) {
+    font-size: 13px !important;
+  }
+
+  /* No shadows anywhere: a panel is a line. Status dots glow like a lamp. */
+  & body :is(.cf-card, .cf-system, .cf-apps-menu, dialog, [role="dialog"]):not(#sg-x):not(#sg-y):not(#sg-z) { box-shadow: none !important; }
+  & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#sg-x):not(#sg-y):not(#sg-z) { box-shadow: 0 0 6px currentColor !important; }
+
+  /* Where you are in a sidebar: filled with the theme's colour. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; box-shadow: none !important; border-radius: var(--cab-r-ctl) !important;
+    & > :is(svg, [data-cds-leading], .media-side-glyph, .gaming-nav-icon, :first-child):not(#sg-a) { color: inherit !important; }
+    &:not([data-cd-icon]):not(#sg-a)::before { display: none !important; }
+    &[data-cd-icon]:not(#sg-a)::before { background-color: currentColor !important; }
+  }
+  /* While the marker slides to a newly chosen item (bothy-icons.js slideTab), the text keeps the page's colour. */
+  & body [data-cd-tab-handover]:not(#sg-a):not(#sg-b):not(#sg-c) { color: var(--cab-ink) !important; }
+  & body > .cd-tab-ghost:not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: color-mix(in srgb, var(--cab-accent) 22%, transparent) !important;
+    box-shadow: inset 0 0 0 1px var(--cab-accent) !important; border-radius: var(--cab-r-ctl) !important;
+  }
+
+  /* ---- 3. The top bar --------------------------------------------------------------------------------
+     Black, with a line under it. The app links are numbered like channels (01 HOME, 02 ASK AI …); the one you
+     are on is filled with the theme's colour. */
+  & body #cf-header:not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: var(--sg-bar) !important; border-bottom: 1px solid var(--cab-rule) !important; box-shadow: none !important;
+  }
+  & body #cf-header .cf-brand:not(#sg-x):not(#sg-y):not(#sg-z) {
+    font-family: var(--cab-font) !important; font-weight: 700 !important; letter-spacing: .3em !important; text-transform: uppercase !important;
+  }
+  & body #cf-header .cf-nav:not(#sg-x) { counter-reset: sg-channel; }
+  & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#sg-x):not(#sg-y):not(#sg-z) {
+    font-family: var(--cab-font) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: .06em !important;
+    text-transform: uppercase !important; border-radius: var(--cab-r-ctl) !important; color: var(--sg-sub) !important;
+  }
+  & body #cf-header .cf-nav > a:not(#sg-x):not(#sg-y):not(#sg-z)::before {
+    counter-increment: sg-channel; content: counter(sg-channel, decimal-leading-zero); margin-right: .6em; opacity: .7;
+  }
+  & body #cf-header .cf-apps > summary [data-cd-apps-label]:not(#sg-x):not(#sg-y):not(#sg-z) {
+    font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important;
+  }
+  & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#sg-x):not(#sg-y):not(#sg-z):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+  & body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary):not(#sg-x):not(#sg-y):not(#sg-z)::after { content: none !important; display: none !important; }
+  /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. */
+  & body:is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: transparent !important; color: var(--sg-sub) !important;
+  }
+  & body #cf-header .cf-gear:not(#sg-x):not(#sg-y):not(#sg-z) { border-radius: var(--cab-r-ctl) !important; }
+  & body[data-page="settings"] #cf-header .cf-gear:not(#sg-x):not(#sg-y):not(#sg-z) {
+    background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body #cf-header .cf-apps-menu:not(#sg-x):not(#sg-y):not(#sg-z) {
+    border-radius: var(--cab-r-card) !important; border: 1px solid var(--cab-edge) !important; background: var(--cab-bar) !important;
+  }
+  & body #cf-header .cf-status:not(#sg-x):not(#sg-y):not(#sg-z) { font-family: var(--cab-mono) !important; border-radius: var(--cab-r-ctl) !important; }
+
+  /* ---- 4. Home -------------------------------------------------------------------------------------- */
+  & body main.case-home:not(#sg-x):not(#sg-y):not(#sg-z) { counter-reset: sg-preset; }
+  & body .case-home .cf-lead:not(#sg-x):not(#sg-y):not(#sg-z) { display: none !important; }
+  & body #case-home-title:not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 1.6rem !important; line-height: 1 !important; flex: 1 0 100% !important; margin: 0 !important; }
+  /* The title on a line of its own, the panel under it, the device's status beside the panel. */
+  & body .case-home-hero:not(#sg-x):not(#sg-y):not(#sg-z) { flex-wrap: wrap !important; align-items: flex-start !important; column-gap: 28px !important; }
+
+  /* The hero: the radio panel (signal.js) next to the device's own status. */
+  & body .case-home .cf-system:not(#sg-x):not(#sg-y):not(#sg-z) {
+    border: 1px solid var(--cab-rule) !important; border-radius: var(--cab-r-card) !important; background: var(--cab-surface) !important;
+  }
+  & body .case-home .cf-system .cf-status-grid :is(span, strong):not(#sg-x) { font-family: var(--cab-mono) !important; }
+  & body .case-home .cf-system .cf-status-grid span:not(#sg-x) { text-transform: uppercase !important; letter-spacing: .1em !important; font-size: 11px; color: var(--cab-muted) !important; }
+
+  & body #sg-radio:not(#sg-x) { display: flex; flex-direction: column; gap: 14px; flex: 1 1 420px; min-width: 0; margin: 10px 0 18px; }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-clock { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 22px; }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-time {
+    font: 400 clamp(64px, 9vw, 128px)/1 var(--cab-mono); letter-spacing: .02em !important; color: var(--cab-ink);
+    text-shadow: 0 0 18px var(--sg-glow); font-variant-numeric: tabular-nums;
+  }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-date { font: 500 15px/1.3 var(--cab-mono); letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--cab-muted); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meters { display: grid; gap: 10px; max-width: 560px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--cab-rule); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter { display: grid; grid-template-columns: 9em minmax(0, 1fr) 8.5em; align-items: center; gap: 14px; font: 500 13px/1.2 var(--cab-mono); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter dt { color: var(--cab-muted); letter-spacing: .12em !important; text-transform: uppercase !important; }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter dd { margin: 0; text-align: right; color: var(--cab-ink); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-segs { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 14px; }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-segs > i { background: var(--sg-off); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-segs > i.on { background: var(--cab-ink); box-shadow: 0 0 6px var(--sg-glow); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter[data-level="warn"] .sg-segs > i.on { background: var(--cab-warn); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter[data-level="warn"] dd { color: var(--cab-warn); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-services { margin: 0; font: 500 12px/1.3 var(--cab-mono); letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--cab-ok); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-services[data-level="bad"] { color: var(--cab-danger); }
+  & body #sg-radio:not(#sg-x):not(#sg-y) .sg-services[data-level="unknown"] { color: var(--cab-muted); }
+
+  /* The day's light (ranger.js) as a tuning dial: tick marks for the hours, the daylight as a band, a needle for
+     now. */
+  & body #rn-day:not([hidden]) { display: block; grid-column: 1 / -1; margin: 0 0 20px; padding: 12px 16px 10px; border: 1px solid var(--cab-rule); border-radius: var(--cab-r-card); }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-hours { display: flex; justify-content: space-between; font: 500 11px/1 var(--cab-mono); color: var(--cab-muted); margin: 0 0 4px; }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-track {
+    position: relative; height: 22px; overflow: visible; border: 0; border-radius: 0;
+    background: repeating-linear-gradient(90deg, var(--cab-muted) 0 1px, transparent 1px calc(100% / 48)) top / 100% 9px no-repeat;
+  }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-light { position: absolute; top: 13px; height: 6px; background: var(--cab-edge); }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-gone { position: absolute; top: 13px; height: 6px; background: var(--cab-rule); }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-now { position: absolute; top: -6px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--cab-ink); box-shadow: 0 0 10px var(--sg-glow); }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-times { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 8px 0 0; font: 500 12px/1.3 var(--cab-mono); letter-spacing: .06em !important; text-transform: uppercase !important; color: var(--cab-muted); }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-times > * { text-transform: uppercase !important; }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-times b { color: var(--cab-ink); font-weight: 500; }
+  & body #rn-day:not(#sg-x):not(#sg-y) .rn-left { margin-left: auto; color: var(--cab-ink); font-weight: 700; }
+  & body #rn-sky:not(#sg-x) { display: none !important; }
+
+  /* Section names: small capitals with a line to the edge. */
+  & body .case-home .case-section-heading:not(#sg-x):not(#sg-y):not(#sg-z) { display: flex !important; align-items: center !important; gap: 12px; margin: 0 0 10px !important; }
+  & body .case-home .case-section-heading:not(#sg-x):not(#sg-y):not(#sg-z)::after { content: ""; flex: 1; height: 1px; background: var(--cab-rule); }
+  & body .case-home .case-section-heading:not(#sg-x):not(#sg-y):not(#sg-z) > p { display: none !important; }
+  & body .case-home .case-section-heading:not(#sg-x):not(#sg-y):not(#sg-z) h2 {
+    font: 500 12px/1.2 var(--cab-mono) !important; letter-spacing: .22em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+
+  /* Every app: a numbered button with a thin line; the number counts on across the sections. */
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) {
+    counter-increment: sg-preset; border-radius: var(--cab-r-card) !important; border: 1px solid var(--cab-rule) !important;
+    box-shadow: none !important; background: transparent !important;
+  }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z):is(:hover, :focus-visible) { border-color: var(--cab-ink) !important; background: var(--cab-hover) !important; }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z)::after { content: none !important; display: none !important; }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-badge { display: none !important; }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta {
+    font: 500 12px/1.2 var(--cab-mono) !important; letter-spacing: .08em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta > :not(.cf-dot) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+  & body .case-home .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta .cf-dot { display: none !important; }
+  & body .case-home .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { color: var(--cab-warn) !important; }
+  & body .case-home .cf-card[data-home-state="failed"]:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { color: var(--cab-danger) !important; }
+
+  /* Essentials: presets, the number big on the left, the name in capitals. */
+  & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) {
+    display: grid !important; min-height: 96px !important; padding: 14px 18px 14px 12px !important; box-sizing: border-box;
+    grid-template-columns: 3.2rem minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr !important;
+    grid-template-areas: "num title" "num desc" "num meta" !important; column-gap: 14px !important; row-gap: 4px !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z)::before {
+    content: counter(sg-preset, decimal-leading-zero) !important; grid-area: num; align-self: center; display: block !important; position: static !important;
+    width: auto !important; height: auto !important; background: none !important; -webkit-mask: none !important; mask: none !important;
+    font: 400 2.1rem/1 var(--cab-mono) !important; color: var(--cab-muted) !important; text-align: center; opacity: 1 !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) h2 {
+    grid-area: title; font-size: 1.35rem !important; line-height: 1.1 !important; letter-spacing: .08em !important; text-transform: uppercase !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) p { grid-area: desc; color: var(--cab-muted) !important; font-size: 14px !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { grid-area: meta; align-self: end; }
+
+  /* Everyday and Media & system: a channel list, the number and the name; the description is left out. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) {
+    display: grid !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important; gap: 6px !important;
+    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
+    overflow: visible !important; /* Cabin clips its list; here every app is its own box, and a lifted one kept its top line. */
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) {
+    display: grid !important; min-height: 52px !important; padding: 6px 12px 6px 8px !important; box-sizing: border-box;
+    grid-template-columns: 2.4rem minmax(0, 1fr) !important; grid-template-areas: "num title" "num meta" !important;
+    column-gap: 10px !important; row-gap: 0 !important; align-content: center !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z)::before {
+    content: counter(sg-preset, decimal-leading-zero) !important; grid-area: num; align-self: center; display: block !important; position: static !important;
+    width: auto !important; height: auto !important; background: none !important; -webkit-mask: none !important; mask: none !important;
+    font: 500 1rem/1 var(--cab-mono) !important; color: var(--cab-muted) !important; text-align: center; opacity: 1 !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) p { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) h2 {
+    grid-area: title; font: 700 .95rem/1.15 var(--cab-font) !important; letter-spacing: .06em !important; text-transform: uppercase !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { grid-area: meta; font-size: 11px !important; }
+}
+
+/* ---- The top bar up to 1439px: from 1280px on (the Pi's own screen) it shows all seven links, and numbered mono
+   capitals at full size ran into the temperature, in German by more. Tighter, they fit in both languages. */
+@media (max-width: 1439px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] {
+    & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 13px !important; letter-spacing: .02em !important; padding-inline: 8px !important; }
+    & body #cf-header .cf-nav > a:not(#sg-x):not(#sg-y):not(#sg-z)::before { margin-right: .4em; }
+  }
+}
+
+/* ---- 5. Smaller screens: the presets and the list get narrower. */
+@media (max-width: 700px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-meter { grid-template-columns: 7em minmax(0, 1fr) 7em; gap: 10px; }
+}
+@media (max-width: 480px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-meter { grid-template-columns: minmax(0, 1fr) auto; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-segs { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ---- 6. Map ---------------------------------------------------------------------------------------------
+   The map's own colours come from maps-viewer-v2.js (its Signal map theme, in the theme's one colour). The place
+   icons turn the theme's colour too, through the map page's colour filter (#bothy-glow). */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #map :is(.maplibregl-canvas, .poi-sprite-marker):not(#sg-x) {
+  filter: url(#bothy-glow);
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #map {
+  & .maplibregl-ctrl-group:not(#sg-x) {
+    background: var(--cab-bar) !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-ctl) !important; box-shadow: none !important; overflow: hidden;
+  }
+  & .maplibregl-ctrl-group > button:not(#sg-x):not(#cd-map-x) { color: var(--cab-ink) !important; }
+  & .maplibregl-ctrl-group > button:not(#sg-x):not(#cd-map-x) + button { border-top: 1px solid var(--cab-edge) !important; }
+  & .maplibregl-ctrl-group > button:not(#sg-x):not(#cd-map-x):is(:hover, :focus-visible) { background-color: var(--cab-hover) !important; }
+  & .maplibregl-ctrl-scale:not(#sg-x) {
+    background: color-mix(in srgb, var(--cab-bar) 88%, transparent) !important; color: var(--cab-ink) !important;
+    border: 1px solid var(--cab-ink) !important; border-top: 0 !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#sg-x) {
+    background: color-mix(in srgb, var(--cab-bar) 92%, transparent) !important; color: var(--cab-muted) !important;
+    border-radius: 0 !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#sg-x) a { color: var(--cab-ink) !important; }
+}

@@ -7,9 +7,9 @@ const VERSION = 'bothy-ui-v3-map';
     const explicitFile = new URLSearchParams(location.search).get('file');
     let file = explicitFile || DEFAULT_FILE;
     let lang = interfaceLang();
-    // Rugged and Ranger each have a map theme of their own ("rugged", "ranger": coloured from the page's theme)
-    // and keep their choice apart from Classic's, so switching designs brings back each one's map.
-    const OWN_MAPS = { rugged: 'Rugged', ranger: 'Ranger' };
+    // Rugged, Ranger and Signal each have a map theme of their own ("rugged", "ranger", "signal": coloured from the
+    // page's theme) and keep their choice apart from Classic's, so switching designs brings back each one's map.
+    const OWN_MAPS = { rugged: 'Rugged', ranger: 'Ranger', signal: 'Signal' };
     const ownMap = () => {
       const design = document.documentElement.getAttribute('data-bothy-design');
       return Object.prototype.hasOwnProperty.call(OWN_MAPS, design) ? design : '';
@@ -91,7 +91,8 @@ const VERSION = 'bothy-ui-v3-map';
     // theme (Field kit, Night signal, Whiteout, Red light; Forest, Daylight, Starlight) and the accent. Land is the page's surface, water a cool shade of
     // it, green areas a touch of the "ok" colour, roads lines of the text colour, the big roads in the accent;
     // labels in the text colours with a halo of the page's ground. Red light and Starlight stay red: water and green
-    // areas are shades of red too. Ranger's is a trail map: bluer water and greener woods.
+    // areas are shades of red too. Ranger's is a trail map: bluer water and greener woods. Signal's is all in its
+    // theme's one colour, like Red light's red.
     function cssColour(name, fallback){
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       const probe = document.createElement('canvas').getContext('2d');
@@ -104,7 +105,8 @@ const VERSION = 'bothy-ui-v3-map';
     }
     function ownFlavor(){
       const themeName = document.documentElement.getAttribute('data-bothy-theme');
-      const red = themeName === 'redlight' || themeName === 'starlight', light = themeName === 'whiteout' || themeName === 'daylight';
+      const red = themeName === 'redlight' || themeName === 'starlight' || theme === 'signal';
+      const light = themeName === 'whiteout' || themeName === 'daylight';
       const trail = theme === 'ranger' ? 1.6 : 1;
       const bg = cssColour('--cab-bg', '#0D0F0B'), land = cssColour('--cab-surface', '#151912');
       const ink = cssColour('--cab-ink', '#E6E8DC'), muted = cssColour('--cab-muted0', '#A3A996');
@@ -141,7 +143,24 @@ const VERSION = 'bothy-ui-v3-map';
     // Under Red light and Starlight, rugged.css and ranger.css pass the map and its markers through this filter:
     // every colour becomes the red of the same brightness (the themes' own red, #FF7A6B, stays as it is), so
     // coloured place icons turn red without lighting up the rest of the map.
+    // Signal does the same in its theme's colour (#bothy-glow, made again when the theme changes).
+    function glowFilter(){
+      const hex = cssColour('--cab-ink', '#FFB000'), c = Array.isArray(hex) ? hex.map(v => v / 255) : [1, .69, 0];
+      const w = [.2126, .7152, .0722], k = 1 / Math.max(.05, w.reduce((sum, v, i) => sum + v * c[i], 0));
+      const row = (ci) => w.map(v => (v * k * ci).toFixed(3)).join(' ') + ' 0 0';
+      let svg = document.getElementById('bothy-glow-svg');
+      if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = 'bothy-glow-svg';
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        document.body.appendChild(svg);
+      }
+      svg.innerHTML = '<filter id="bothy-glow" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
+        row(c[0]) + '  ' + row(c[1]) + '  ' + row(c[2]) + '  0 0 0 1 0"/></filter>';
+    }
     function addRedLightFilter(){
+      glowFilter();
       if (document.getElementById('bothy-redlight')) return;
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('aria-hidden', 'true');
@@ -481,7 +500,8 @@ const VERSION = 'bothy-ui-v3-map';
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
     els.lang.addEventListener('change', () => setLabelLanguage(els.lang.value));
     els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem(themeKey(), theme); rebuildStyle(); });
-    // Another design brings back that design's map theme; another Rugged or Ranger theme or accent recolours its map.
+    // Another design brings back that design's map theme; another Rugged, Ranger or Signal theme or accent recolours
+    // its map (and Signal's colour filter).
     let lookSeen = '';
     function lookNow(){ const root = document.documentElement; return [root.getAttribute('data-bothy-design'), root.getAttribute('data-bothy-theme'), getComputedStyle(root).getPropertyValue('--cab-accent').trim()].join('|'); }
     window.addEventListener('bothyLookChanged', () => {
@@ -489,6 +509,7 @@ const VERSION = 'bothy-ui-v3-map';
       if (now === lookSeen) return;
       const before = theme;
       lookSeen = now;
+      if (document.getElementById('bothy-glow-svg')) glowFilter();
       theme = savedTheme();
       themeOptions();
       applyMapCopy();

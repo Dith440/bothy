@@ -1,7 +1,8 @@
 /* BOTHY_RANGER_V1 — the Ranger design's Home extras: the day's light and a compass (ranger.css draws them).
 
    Runs in <head>, right after rugged.js. On Home, in every design (ranger.css shows them only in Ranger, so
-   Settings › Appearance can switch designs without a reload), it adds two parts to the page:
+   Settings › Appearance can switch designs without a reload), it adds two parts to the page (Signal shows the
+   first too, as a tuning dial: signal.css):
      - #rn-day across the top: today from midnight to midnight with the hours of daylight, a marker for now, the
        sunrise and sunset and how much light is left (or when the sun comes up again);
      - #rn-sky on the left: "Where am I", a compass ring with the sun's direction, or by night the Pole Star (the
@@ -54,7 +55,7 @@
 
   var day = null, sky = null, gps = null, place = null, locked = false, watcher = null, ticker = 0;
 
-  function ranger() { return ROOT.getAttribute('data-bothy-design') === 'ranger'; }
+  function ranger() { return /^(ranger|signal)$/.test(ROOT.getAttribute('data-bothy-design') || ''); }
   function home() { return document.body && document.body.getAttribute('data-page') === 'home'; }
   function words() { return /^de\b/i.test(ROOT.lang || '') ? WORDS.de : WORDS.en; }
 
@@ -254,7 +255,7 @@
     draw();
   }
 
-  /** Watch the position only while it can be shown: Ranger, Home, a GPS receiver switched on. */
+  /** Watch the position only while it can be shown: Ranger or Signal, Home, a GPS receiver switched on. */
   function sync() {
     var want = ranger() && home() && gps && gps.enabled && window.BothyGPS;
     if (want && !watcher) watcher = window.BothyGPS.watch(onPosition, EVERY);

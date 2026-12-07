@@ -5,7 +5,7 @@
    the defaults (Apply then saves them). Export and Import move a look between devices as a
    small JSON file. Replaces the panel of customization-v2.js.
 
-   The design (Classic, Rugged or Ranger) comes first: picking one draws the panel again with that design's themes
+   The design (Classic, Rugged, Ranger or Signal) comes first: picking one draws the panel again with that design's themes
    and accents. "Use as this device's default" sends the design and theme to the settings API (look-default,
    behind the Settings PIN), which writes /bothy/look.js: the look browsers start with until they pick their own.
    On the device's own screen Apply also tells the device the look it shows, for the boot splash (screen-look). */
@@ -27,7 +27,9 @@
       export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The preview shows colour, size, spacing and corners. A new design shows on the whole page at once.',
       design: 'Interface design', designHint: 'Layout, shapes and type. The theme below sets the colours.',
       designs: { classic: ['Classic', 'Calm and rounded, with a bar along the top'], rugged: ['Rugged', 'Angular and high-contrast, with a side rail'],
-                 ranger: ['Ranger', 'Trail-map look, with the day’s light and a compass on Home'] },
+                 ranger: ['Ranger', 'Trail-map look, with the day’s light and a compass on Home'],
+                 signal: ['Signal', 'A radio’s front panel: one colour on black, a big clock and meters on Home'] },
+      oneColour: 'Signal draws everything in its theme’s one colour: pick Amber, Green or Red above.',
       cut: { rounded: 'Cut', small: 'Small cut', square: 'Square' },
       device: 'Device default', deviceNow: 'This device starts every browser with {look}.',
       makeDefault: "Use as this device's default", isDefault: "This is the device's default",
@@ -39,10 +41,11 @@
       themes: { stone: ['Stone', 'Light, warm'], peat: ['Peat', 'Dark, warm'], night: ['Night', 'Red, for the dark'], snow: ['Snow', 'Sunlight, most contrast'],
                 field: ['Field kit', 'Dark, olive'], signal: ['Night signal', 'Dark, cool'], whiteout: ['Whiteout', 'Sunlight, most contrast'],
                 redlight: ['Red light', 'Red, for the dark'], forest: ['Forest', 'Dark, green'], daylight: ['Daylight', 'Light, paper'],
-                starlight: ['Starlight', 'Red, for the dark'] },
+                starlight: ['Starlight', 'Red, for the dark'], amber: ['Amber', 'Warm, on black'], green: ['Green', 'Terminal green, on black'],
+                red: ['Red', 'Red, for the dark'] },
       accents: { blue: 'Blue', teal: 'Teal', moss: 'Moss', amber: 'Amber', rust: 'Rust', plum: 'Plum', slate: 'Slate',
                  hazard: 'Hazard', cyan: 'Cyan', lime: 'Lime', magenta: 'Magenta', bone: 'Bone', ember: 'Ember',
-                 blaze: 'Blaze', sun: 'Sun', lake: 'Lake', fern: 'Fern', birch: 'Birch', berry: 'Berry' },
+                 blaze: 'Blaze', sun: 'Sun', lake: 'Lake', fern: 'Fern', birch: 'Birch', berry: 'Berry', glow: 'Theme colour' },
       options: { comfortable: 'Comfortable', compact: 'Compact', rounded: 'Rounded', small: 'Small', square: 'Square',
                  plain: 'Plain', grid: 'Grid', lines: 'Lines', peat: 'Peat', black: 'Black (saves power)', full: 'Full', reduced: 'Reduced', off: 'Off' },
       sample: { home: 'Home', medical: 'Medical', medicalDesc: 'First aid and protocols', ready: 'Ready', maps: 'Maps', mapsDesc: 'Offline maps',
@@ -59,7 +62,9 @@
       export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Vorschau zeigt Farbe, Größe, Abstände und Ecken. Ein neues Design ist sofort auf der ganzen Seite zu sehen.',
       design: 'Oberflächendesign', designHint: 'Aufbau, Formen und Schrift. Die Farben kommen vom Farbschema darunter.',
       designs: { classic: ['Klassisch', 'Ruhig und abgerundet, mit Leiste oben'], rugged: ['Rugged', 'Kantig und kontrastreich, mit Seitenleiste'],
-                 ranger: ['Ranger', 'Wie eine Wanderkarte, mit Tageslicht und Kompass auf der Startseite'] },
+                 ranger: ['Ranger', 'Wie eine Wanderkarte, mit Tageslicht und Kompass auf der Startseite'],
+                 signal: ['Signal', 'Wie die Front eines Funkgeräts: eine Farbe auf Schwarz, große Uhr und Anzeigen auf der Startseite'] },
+      oneColour: 'Signal zeichnet alles in der einen Farbe seines Farbschemas: Bernstein, Grün oder Rot oben.',
       cut: { rounded: 'Abgeschrägt', small: 'Leicht abgeschrägt', square: 'Eckig' },
       device: 'Gerätestandard', deviceNow: 'Dieses Gerät startet jeden Browser mit {look}.',
       makeDefault: 'Als Standard für dieses Gerät', isDefault: 'Das ist der Gerätestandard',
@@ -71,10 +76,11 @@
       themes: { stone: ['Stein', 'Hell, warm'], peat: ['Torf', 'Dunkel, warm'], night: ['Nacht', 'Rot, für die Dunkelheit'], snow: ['Schnee', 'Sonnenlicht, höchster Kontrast'],
                 field: ['Feldausrüstung', 'Dunkel, oliv'], signal: ['Nachtsignal', 'Dunkel, kühl'], whiteout: ['Whiteout', 'Sonnenlicht, höchster Kontrast'],
                 redlight: ['Rotlicht', 'Rot, für die Dunkelheit'], forest: ['Wald', 'Dunkel, grün'], daylight: ['Tageslicht', 'Hell, wie Papier'],
-                starlight: ['Sternenlicht', 'Rot, für die Dunkelheit'] },
+                starlight: ['Sternenlicht', 'Rot, für die Dunkelheit'], amber: ['Bernstein', 'Warm, auf Schwarz'], green: ['Grün', 'Terminalgrün, auf Schwarz'],
+                red: ['Rot', 'Rot, für die Dunkelheit'] },
       accents: { blue: 'Blau', teal: 'Petrol', moss: 'Moos', amber: 'Bernstein', rust: 'Rost', plum: 'Pflaume', slate: 'Schiefer',
                  hazard: 'Warngelb', cyan: 'Cyan', lime: 'Limette', magenta: 'Magenta', bone: 'Elfenbein', ember: 'Glut',
-                 blaze: 'Signalorange', sun: 'Sonne', lake: 'See', fern: 'Farn', birch: 'Birke', berry: 'Beere' },
+                 blaze: 'Signalorange', sun: 'Sonne', lake: 'See', fern: 'Farn', birch: 'Birke', berry: 'Beere', glow: 'Farbe des Schemas' },
       options: { comfortable: 'Großzügig', compact: 'Kompakt', rounded: 'Rund', small: 'Leicht', square: 'Eckig',
                  plain: 'Schlicht', grid: 'Raster', lines: 'Linien', peat: 'Torf', black: 'Schwarz (spart Strom)', full: 'Voll', reduced: 'Reduziert', off: 'Aus' },
       sample: { home: 'Start', medical: 'Medizin', medicalDesc: 'Erste Hilfe und Protokolle', ready: 'Bereit', maps: 'Karten', mapsDesc: 'Offline-Karten',
@@ -90,7 +96,10 @@
     whiteout: { bg: '#ECEBE4', ink: '#141510', edge: '#A3A092' }, redlight: { bg: '#000000', ink: '#FF7A6B', edge: '#4A1510' },
     // Ranger's themes (web/assets/ranger/ranger.css).
     forest: { bg: '#142019', ink: '#ECE7D6', edge: '#3B5646' }, daylight: { bg: '#EEE8D6', ink: '#1C2A22', edge: '#A89F84' },
-    starlight: { bg: '#050202', ink: '#FF7A6B', edge: '#4A1510' }
+    starlight: { bg: '#050202', ink: '#FF7A6B', edge: '#4A1510' },
+    // Signal's themes (web/assets/signal/signal.css).
+    amber: { bg: '#030201', ink: '#FFB000', edge: '#5A3F00' }, green: { bg: '#020302', ink: '#5BFF7A', edge: '#22592B' },
+    red: { bg: '#030000', ink: '#FF5A47', edge: '#5A1810' }
   };
   var SEGMENTS = {
     density: ['comfortable', 'compact'], corners: ['rounded', 'small', 'square'],
@@ -107,12 +116,13 @@
   var lookName = function (design, theme) { var t = de() ? T.de : T.en; return t.designs[design][0] + ' · ' + t.themes[theme][0]; };
 
   // A small drawing of each design: Classic's bar along the top and round tiles, Rugged's side rail, status
-  // line and cut tiles, Ranger's pill bar, compass and blazed tiles. Fixed colours (Peat, Field kit and Forest),
-  // so they read the same whatever is shown now.
+  // line and cut tiles, Ranger's pill bar, compass and blazed tiles, Signal's big clock and meter. Fixed colours
+  // (Peat, Field kit, Forest and Amber), so they read the same whatever is shown now.
   var DESIGN_SKETCH = {
     classic: '<span class="cab-ap-dz cab-ap-dz-classic" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
     rugged: '<span class="cab-ap-dz cab-ap-dz-rugged" aria-hidden="true"><i class="cab-ap-dz-rail"></i><i class="cab-ap-dz-strip"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
-    ranger: '<span class="cab-ap-dz cab-ap-dz-ranger" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-dial"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>'
+    ranger: '<span class="cab-ap-dz cab-ap-dz-ranger" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-dial"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
+    signal: '<span class="cab-ap-dz cab-ap-dz-signal" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-clock">12:00</i><i class="cab-ap-dz-meter"></i></span>'
   };
 
   function markup() {
@@ -151,7 +161,9 @@
               '<b>' + esc(t.themes[id][0]) + '</b><span>' + esc(t.themes[id][1]) + '</span></button>';
           }).join('') + '</div></section>' +
         '<section class="cab-ap-card"><div class="cab-ap-head"><h3>' + esc(t.accent) + '</h3><span>' + esc(t.accentHint) + '</span></div>' +
-          '<div class="cab-ap-row cab-ap-accents" role="radiogroup" aria-label="' + esc(t.accent) + '">' +
+          // Signal has no accent of its own: its theme's colour is the accent.
+          '<p class="cab-ap-note" data-only="signal">' + esc(t.oneColour) + '</p>' +
+          '<div class="cab-ap-row cab-ap-accents" data-not="signal" role="radiogroup" aria-label="' + esc(t.accent) + '">' +
             Object.keys(accents).map(function (id) {
               return '<button type="button" class="cab-ap-btn cab-ap-dot" role="radio" data-set="accent" data-value="' + id + '" aria-label="' + esc(t.accents[id]) + '" title="' + esc(t.accents[id]) + '"><span style="background:' + accents[id] + '"></span></button>';
             }).join('') +
@@ -159,7 +171,7 @@
             '<label class="cab-ap-own" id="cabApOwn"><input type="color" id="cabApColor" aria-label="' + esc(t.own) + '">' + esc(t.own) + '</label>' +
             '<label class="cab-ap-hex">' + esc(t.hex) + ' <input type="text" id="cabApHex" maxlength="7" spellcheck="false" autocomplete="off"></label>' +
           '</div>' +
-          '<div class="cab-ap-checks"><div class="cab-ap-check"><span class="cab-ap-sample-btn">' + esc(t.button) + '</span><span id="cabApCheckBtn"></span></div>' +
+          '<div class="cab-ap-checks" data-not="signal"><div class="cab-ap-check"><span class="cab-ap-sample-btn">' + esc(t.button) + '</span><span id="cabApCheckBtn"></span></div>' +
           '<div class="cab-ap-check cab-ap-check-surface"><span class="cab-ap-sample-link">' + esc(t.linkText) + '</span><span id="cabApCheckText"></span></div></div>' +
           '<p class="cab-ap-note" id="cabApNight" hidden>' + esc(t.night) + '</p>' +
         '</section>' +
@@ -255,6 +267,7 @@
     var t = de() ? T.de : T.en;
     var accent = Look.accentFor(draft);
     root.querySelectorAll('[data-only]').forEach(function (el) { el.hidden = el.getAttribute('data-only') !== draft.design; });
+    root.querySelectorAll('[data-not]').forEach(function (el) { el.hidden = el.getAttribute('data-not') === draft.design; });
     updateDevice(t);
     root.querySelectorAll('[data-set]').forEach(function (el) {
       var on = draft[el.getAttribute('data-set')] === el.getAttribute('data-value');
@@ -272,7 +285,7 @@
     if (document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
     root.querySelector('#cabApCheckBtn').textContent = (accent.on === '#FFFFFF' ? t.white : t.darkText) + ' · ' + accent.buttonRatio.toFixed(1) + ':1 · ' + (accent.buttonRatio >= 4.5 ? t.easy : t.large);
     root.querySelector('#cabApCheckText').textContent = accent.textRatio.toFixed(1) + ':1 · ' + (accent.adjusted ? t.darkened : t.easy);
-    root.querySelector('#cabApNight').hidden = draft.theme !== 'night' && draft.theme !== 'redlight' && draft.theme !== 'starlight';
+    root.querySelector('#cabApNight').hidden = !/^(night|redlight|starlight)$/.test(draft.theme);
     var range = root.querySelector('#cabApText');
     range.value = draft.text;
     root.querySelector('#cabApTextOut').textContent = draft.text + ' %';

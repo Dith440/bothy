@@ -4,10 +4,11 @@
    the accent colour's shades for the chosen theme so text in that colour always stays readable
    (4.5:1 against the page), and sets them on <html> for cabin.css:
 
-     data-bothy-design   classic | rugged | ranger   (rugged.css and ranger.css draw theirs on top of cabin.css)
+     data-bothy-design   classic | rugged | ranger | signal   (rugged.css, ranger.css and signal.css draw theirs on
+                         top of cabin.css)
      data-bothy-theme    the design's theme: stone | peat | night | snow, field | signal | whiteout | redlight,
-                         or forest | daylight | starlight
-     data-cab-theme      stone | peat | night | snow   (a Rugged or Ranger theme sets the Classic theme closest to it,
+                         forest | daylight | starlight, or amber | green | red
+     data-cab-theme      stone | peat | night | snow   (another design's theme sets the Classic theme closest to it,
                                                        so cabin.css still gives every page a matching base)
      data-cab-dark       peat | black          (how dark Peat is)
      data-cab-bg         plain | grid | lines
@@ -35,7 +36,8 @@
   // Per theme: the surface the accent is checked against and the ink it is darkened towards (cabin.css,
   // rugged.css and ranger.css hold the full palettes), the Classic theme cabin.css draws underneath, whether a
   // dark theme lightens the accent (Peat does; Rugged and Ranger keep it at full strength), whether everything
-  // stays red (night vision) and the accent a design switch starts with.
+  // stays red (night vision) and the accent a design switch starts with. Signal's themes are one colour each
+  // (glow): it is the accent too, whatever accent is saved.
   var THEMES = {
     stone:    { surface: '#FBFBF9', ink: '#1E2220', dark: false, base: 'stone', accent: 'blue' },
     peat:     { surface: '#1F2321', ink: '#E8E7E2', dark: true, lift: true, base: 'peat', accent: 'blue' },
@@ -47,7 +49,10 @@
     redlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'hazard' },
     forest:    { surface: '#1A2A21', ink: '#ECE7D6', dark: true, base: 'peat', baseDark: 'peat', accent: 'blaze' },
     daylight:  { surface: '#FAF7EE', ink: '#1C2A22', dark: false, base: 'stone', accent: 'blaze' },
-    starlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'blaze' }
+    starlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'blaze' },
+    amber:     { surface: '#0B0904', ink: '#FFB000', dark: true, base: 'peat', baseDark: 'black', accent: 'glow', glow: '#FFB000' },
+    green:     { surface: '#050B06', ink: '#5BFF7A', dark: true, base: 'peat', baseDark: 'black', accent: 'glow', glow: '#5BFF7A' },
+    red:       { surface: '#0D0403', ink: '#FF5A47', dark: true, red: true, base: 'night', accent: 'glow', glow: '#FF5A47' }
   };
   // Each design: its themes (in the order Settings shows them), the theme it starts with and its accents.
   // Keep in step with DESIGNS in services/common/bothy_look.py.
@@ -57,13 +62,15 @@
     rugged:  { themes: ['field', 'signal', 'whiteout', 'redlight'], theme: 'field',
                accents: ['hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember'] },
     ranger:  { themes: ['forest', 'daylight', 'starlight'], theme: 'forest',
-               accents: ['blaze', 'sun', 'lake', 'fern', 'birch', 'berry'] }
+               accents: ['blaze', 'sun', 'lake', 'fern', 'birch', 'berry'] },
+    signal:  { themes: ['amber', 'green', 'red'], theme: 'amber', accents: ['glow'] }
   };
   var ACCENTS = {
     blue: '#2F62C9', teal: '#127A74', moss: '#2F5D43', amber: '#B7791F',
     rust: '#B4462A', plum: '#7A3E8E', slate: '#475467',
     hazard: '#F5A524', cyan: '#36E3F5', lime: '#8BD450', magenta: '#FF6FBF', bone: '#E6E8DC', ember: '#C2410C',
-    blaze: '#FF7A2F', sun: '#F2D16B', lake: '#7FB6E0', fern: '#9BD17A', birch: '#ECE7D6', berry: '#E8504A'
+    blaze: '#FF7A2F', sun: '#F2D16B', lake: '#7FB6E0', fern: '#9BD17A', birch: '#ECE7D6', berry: '#E8504A',
+    glow: '#FFB000'
   };
   var NIGHT_ACCENT = '#FF7A6B';  // night and red light keep everything red, whatever the accent
   var DEFAULTS = {
@@ -90,7 +97,7 @@
   /** The accent's shades for one look: fill (buttons), on (text on it), text (links, icons), soft (tints). */
   function accentFor(look) {
     var theme = THEMES[look.theme] || THEMES.peat;
-    var base = theme.red ? NIGHT_ACCENT : (look.accent === 'custom' && isHex(look.custom) ? look.custom : ACCENTS[look.accent] || ACCENTS[theme.accent]);
+    var base = theme.glow ? theme.glow : theme.red ? NIGHT_ACCENT : (look.accent === 'custom' && isHex(look.custom) ? look.custom : ACCENTS[look.accent] || ACCENTS[theme.accent]);
     var fill = theme.lift ? mix(base, '#FFFFFF', 0.35) : base;
     var on = ratio(fill, '#FFFFFF') >= ratio(fill, '#111111') ? '#FFFFFF' : '#111111';
     var text = fill, adjusted = false;
@@ -209,7 +216,7 @@
     if (meta) meta.setAttribute('content', {
       stone: '#F6F5F2', peat: clean.dark === 'black' ? '#000000' : '#1A1D1B', night: '#000000', snow: '#FFFFFF',
       field: '#0D0F0B', signal: '#07080C', whiteout: '#F4F3EE', redlight: '#000000',
-      forest: '#142019', daylight: '#EEE8D6', starlight: '#000000'
+      forest: '#142019', daylight: '#EEE8D6', starlight: '#000000', amber: '#000000', green: '#000000', red: '#000000'
     }[clean.theme]);
     try { window.dispatchEvent(new CustomEvent('bothyLookChanged', { detail: { look: clean, accent: accent } })); } catch (_) {}
     return clean;

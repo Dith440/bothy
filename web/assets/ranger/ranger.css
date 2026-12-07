@@ -200,6 +200,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#rn-x):not(#rn-y) {
     display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 8px !important;
     background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
+    overflow: visible !important; /* Cabin clips its list; a lifted box here kept its top line. */
   }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) {
     display: grid !important; min-height: 54px !important; padding: 6px 12px !important; box-sizing: border-box;
@@ -208,6 +209,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     background: color-mix(in srgb, var(--cab-sunken) 85%, transparent) !important;
   }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y)::after { display: none !important; }
+  /* Cabin shades a hovered row with a layer that covers its top line and slides down over the bottom one; these are
+     boxes with a line all round, so the box itself takes the shade. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y)::before { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y):is(:hover, :active, :focus-visible) {
+    background: var(--cab-hover) !important;
+  }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) p { display: none !important; }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) h2 {
     grid-area: title; font: 600 1rem/1.15 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important;

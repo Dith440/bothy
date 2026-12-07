@@ -309,6 +309,8 @@ web/assets/rugged/rugged.css	/var/www/html/assets/rugged/rugged.css	644	root:roo
 web/assets/rugged/rugged.js	/var/www/html/assets/rugged/rugged.js	644	root:root	-
 web/assets/ranger/ranger.css	/var/www/html/assets/ranger/ranger.css	644	root:root	-
 web/assets/ranger/ranger.js	/var/www/html/assets/ranger/ranger.js	644	root:root	-
+web/assets/signal/signal.css	/var/www/html/assets/signal/signal.css	644	root:root	-
+web/assets/signal/signal.js	/var/www/html/assets/signal/signal.js	644	root:root	-
 web/boot/index.html	/var/www/html/boot/index.html	644	root:root	-
 web/gaming/assets/gaming-menu-polish-v1.css	/var/www/html/gaming/assets/gaming-menu-polish-v1.css	644	root:root	/var/www/html/gaming/assets/gaming-menu-polish-v1.css
 web/gaming/assets/gaming-nav-v1.js	/var/www/html/gaming/assets/gaming-nav-v1.js	644	root:root	/var/www/html/gaming/assets/gaming-nav-v1.js

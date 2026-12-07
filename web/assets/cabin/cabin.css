@@ -245,7 +245,7 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch {
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch-bar { display: block; height: 8px; width: 60%; border-radius: 4px; }
 html#case-root#case-root#case-root body #cabAppearance [hidden] { display: none !important; }
 
-/* Designs: three cards, each with a small drawing in fixed colours (Peat, Field kit, Forest; red in the night themes),
+/* Designs: four cards, each with a small drawing in fixed colours (Peat, Field kit, Forest, Amber; red in the night themes),
    then the device default. */
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-design:not(#cab-a):not(#cab-b):not(#cab-c) { padding: 8px 8px 10px !important; }
@@ -284,8 +284,26 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger .cab-ap
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-tile {
   border-radius: 7px !important; background: #1A2A21; border: 1px solid #3B5646; box-shadow: inset 4px 0 0 #FF7A2F;
 }
-/* Night, Red light and Starlight keep everything red for night vision, the drawings too. */
-html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged, .cab-ap-dz-ranger) { background: #000000; border-color: #4A1510; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-signal {
+  grid-template: 8px 1fr 8px / 1fr; gap: 5px; background: #000000; border-color: #5A3F00; border-radius: 2px !important;
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-bar {
+  border-radius: 0 !important; background: linear-gradient(90deg, #FFB000 0 18px, transparent 18px 22px, #3A2900 22px 40px, transparent 40px 44px, #3A2900 44px 62px, transparent 62px);
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-clock {
+  align-self: center; font: 700 19px/1 "JetBrains Mono", ui-monospace, monospace; font-style: normal; letter-spacing: .04em; color: #FFB000;
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-meter {
+  border-radius: 0 !important; background: repeating-linear-gradient(90deg, #FFB000 0 5px, transparent 5px 7px) left / 64% 100% no-repeat,
+    repeating-linear-gradient(90deg, #2A1E00 0 5px, transparent 5px 7px);
+}
+/* Night, Red light, Starlight and Signal's Red keep everything red for night vision, the drawings too. */
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged, .cab-ap-dz-ranger, .cab-ap-dz-signal) { background: #000000; border-color: #4A1510; }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-clock { color: #FF7A6B; }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 18px, transparent 18px 22px, #4A1510 22px 40px, transparent 40px 44px, #4A1510 44px 62px, transparent 62px); }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-meter {
+  background: repeating-linear-gradient(90deg, #FF7A6B 0 5px, transparent 5px 7px) left / 64% 100% no-repeat, repeating-linear-gradient(90deg, #2A0B08 0 5px, transparent 5px 7px);
+}
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz :is(.cab-ap-dz-tile, .cab-ap-dz-strip) { background: #1E0B09; border-color: #4A1510; }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-classic .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 22px, #1E0B09 22px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-rugged .cab-ap-dz-rail { background: linear-gradient(#FF7A6B 0 12px, #130707 12px); }

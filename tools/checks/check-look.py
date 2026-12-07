@@ -33,6 +33,9 @@ check("an unknown design is Classic", bothy_look.clean("neon", "signal") == ("cl
 check("case and spaces don't matter", bothy_look.clean(" Rugged ", "SIGNAL") == ("rugged", "signal"))
 check("Ranger starts with Forest", bothy_look.clean("ranger", "") == ("ranger", "forest"))
 check("Starlight is a Ranger theme", bothy_look.clean("ranger", "starlight") == ("ranger", "starlight"))
+check("Signal starts with Amber", bothy_look.clean("signal", "") == ("signal", "amber"))
+check("Red is a Signal theme", bothy_look.clean("signal", "red") == ("signal", "red"))
+check("Rugged's Signal theme stays Rugged's", bothy_look.clean("signal", "signal") == ("signal", "amber"))
 
 with tempfile.TemporaryDirectory() as tmp:
     conf, page = os.path.join(tmp, "bothy.conf"), os.path.join(tmp, "lib/look.js")
@@ -191,6 +194,33 @@ check("Home loads the GPS helper Ranger's compass uses",
 check("ranger.js never stores or sends the position",
       not re.search(r"localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon", ranger_js))
 
+# ---- Signal (web/assets/signal) ---------------------------------------------------------------------------
+signal_css = (REPO / "web/assets/signal/signal.css").read_text(encoding="utf-8")
+signal_js = (REPO / "web/assets/signal/signal.js").read_text(encoding="utf-8")
+blocks = dict(re.findall(r'\[data-bothy-design="signal"\]\[data-bothy-theme="(\w+)"\] \{(.*?)\}', signal_css, re.S))
+for theme in bothy_look.DESIGNS["signal"][2]:
+    palette = dict(re.findall(r"--(?:cab|sg)-([\w-]+):\s*(#[0-9A-Fa-f]{6})", blocks.get(theme, "")))
+    check(f"signal.css has the palette for {theme}", palette)
+    if not palette:
+        continue
+    low = sorted((round(ratio(palette[fg], palette[bg]), 2), fg, bg)
+                 for fg in ("ink", "muted0", "sub", "ok", "warn", "danger")
+                 for bg in ("bg", "surface", "sunken", "bar", "hover"))
+    check(f"{theme}: every text colour reads at 4.5:1 on every background", low[0][0] >= 4.5, low[0])
+    js_surface = re.search(rf"^\s*{theme}:\s*\{{ surface: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
+    check(f"{theme}: look-v1.js checks the accent against signal.css's surface",
+          js_surface and js_surface.group(1).upper() == palette["surface"].upper(), js_surface and js_surface.group(1))
+    js_glow = re.search(rf"^\s*{theme}:.*glow: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
+    check(f"{theme}: the glow accent is the theme's own ink",
+          js_glow and js_glow.group(1).upper() == palette["ink"].upper(), js_glow and js_glow.group(1))
+check("signal.css uses the JetBrains Mono Rugged ships", re.search(r'url\("/assets/fonts/JetBrainsMono\.ttf\?v=\w+"\)', signal_css))
+for name in ("signal/signal.css", "signal/signal.js"):
+    check(f"web/assets/{name} is there and installed", (REPO / "web/assets" / name).is_file()
+          and f"web/assets/{name}	/var/www/html/assets/{name}	" in files_tsv)
+check("signal.js never stores or sends anything",
+      not re.search(r"localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon", signal_js))
+check("CREDITS.md says Signal uses JetBrains Mono", re.search(r"JetBrains Mono[^|]*Signal", credits))
+
 # ---- the boot splash: each design's own pictures, picked the same way everywhere -------------------------
 sys.path.insert(0, str(REPO / "install"))
 import bothy_boot  # noqa: E402
@@ -211,6 +241,8 @@ for design, (_, _, themes) in bothy_look.DESIGNS.items():
         check(f"{design} {theme} gets a splash", bothy_boot.variant(design, theme) in bothy_boot.VARIANTS)
 check("Starlight and Red light get the red splashes",
       bothy_boot.variant("ranger", "starlight") == "ranger-red" and bothy_boot.variant("rugged", "redlight") == "rugged-red")
+check("Signal's three themes get their own splashes",
+      [bothy_boot.variant("signal", t) for t in ("amber", "green", "red")] == ["signal", "signal-green", "signal-red"])
 
 # ---- Settings › Appearance (web/assets/cabin/appearance-v1.js) ------------------------------------------
 panel = (REPO / "web/assets/cabin/appearance-v1.js").read_text(encoding="utf-8")
@@ -239,10 +271,10 @@ check("Settings loads the PIN helper before the Appearance panel",
 for page in pages:
     text = page.read_text(encoding="utf-8", errors="replace")
     look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js[^>]*></script>'
-                     r'\s*<script src="/assets/ranger/ranger\.js', text)
+                     r'\s*<script src="/assets/ranger/ranger\.js[^>]*></script>\s*<script src="/assets/signal/signal\.js', text)
     styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css[^>]*>'
-                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css', text)
-    check(f"{page.relative_to(REPO)} runs rugged.js and ranger.js right after the look script and loads their styles "
+                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css[^>]*>\s*<link[^>]*href="/assets/signal/signal\.css', text)
+    check(f"{page.relative_to(REPO)} runs rugged.js, ranger.js and signal.js right after the look script and loads their styles "
           "after cabin.css", look and styles)
 
 print(f"\n{len(failures)} failure(s)")
