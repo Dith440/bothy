@@ -27,7 +27,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Everything runs on th
   <br><sub>Home in the light and dark themes (Stone and Peat). Night and Snow are the other two.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.8 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/wCFtBQZxW2). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Bothy is in beta; 0.1.9 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/wCFtBQZxW2). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
 
 ## A community project
 
@@ -123,8 +123,8 @@ The design goes beyond the pages:
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.8/bothy-0.1.8.tar.gz
-tar -xzf bothy-0.1.8.tar.gz && cd bothy-0.1.8
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.9/bothy-0.1.9.tar.gz
+tar -xzf bothy-0.1.9.tar.gz && cd bothy-0.1.9
 sudo ./install.sh
 ```
 
