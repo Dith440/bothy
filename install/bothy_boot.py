@@ -40,6 +40,8 @@ VARIANTS = {
     "signal": ("signal", "0x000000"),
     "signal-green": ("signal-green", "0x000000"),
     "signal-red": ("signal-red", "0x000000"),
+    "hearth": ("hearth", "0x1F1712"),
+    "hearth-red": ("hearth-red", "0x000000"),
 }
 
 
@@ -51,6 +53,8 @@ def variant(design, theme):
         return "ranger-red" if theme == "starlight" else "ranger"
     if design == "signal":
         return {"green": "signal-green", "red": "signal-red"}.get(theme, "signal")
+    if design == "hearth":
+        return "hearth-red" if theme == "ember" else "hearth"
     return "classic"
 
 
@@ -160,7 +164,7 @@ def install(run, name=None):
         theme.mkdir(exist_ok=True)
         for png in (THEMES / "spinner").glob("*.png"):
             shutil.copyfile(png, theme / png.name)
-        # The variant's own pictures: the mark, and for Rugged, Ranger and Signal its spinner (throbber-*.png).
+        # The variant's own pictures: the mark, and for the other designs its spinner (throbber-*.png).
         for png in folder.glob("*.png"):
             if png.name != "spinner.png":
                 shutil.copyfile(png, theme / png.name)

@@ -21,6 +21,8 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 | Chakra Petch (Rugged's headings) | `web/assets/fonts/ChakraPetch-*.ttf` | SIL OFL 1.1 (`LICENSE-ChakraPetch.txt`) |
 | Barlow Condensed (Ranger's headings) | `web/assets/fonts/BarlowCondensed-*.ttf` | SIL OFL 1.1 (`LICENSE-BarlowCondensed.txt`) |
 | JetBrains Mono (Rugged's codes and figures, and all of Signal) | `web/assets/fonts/JetBrainsMono.ttf` | SIL OFL 1.1 (`LICENSE-JetBrainsMono.txt`) |
+| Fraunces (Hearth's headings) | `web/assets/fonts/Fraunces.ttf` | SIL OFL 1.1 (`LICENSE-Fraunces.txt`) |
+| Nunito (Hearth's text) | `web/assets/fonts/Nunito.ttf` | SIL OFL 1.1 (`LICENSE-Nunito.txt`) |
 | Icon shapes | `design/bothy-icons.*`, built by `design/build-icons.py` | Drawn after Lucide, ISC License |
 | IQS550 trackpad overlay, compiled from the Raspberry Pi kernel's `iqs550-overlay.dts` | `install/hardware/iqs550.dtbo` | GPL-2.0-or-later (source: `install/hardware/README.md`) |
 

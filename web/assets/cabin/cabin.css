@@ -245,7 +245,7 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch {
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch-bar { display: block; height: 8px; width: 60%; border-radius: 4px; }
 html#case-root#case-root#case-root body #cabAppearance [hidden] { display: none !important; }
 
-/* Designs: four cards, each with a small drawing in fixed colours (Peat, Field kit, Forest, Amber; red in the night themes),
+/* Designs: five cards, each with a small drawing in fixed colours (Peat, Field kit, Forest, Amber, Lamplight; red in the night themes),
    then the device default. */
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-design:not(#cab-a):not(#cab-b):not(#cab-c) { padding: 8px 8px 10px !important; }
@@ -297,8 +297,19 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-signal .cab-ap
   border-radius: 0 !important; background: repeating-linear-gradient(90deg, #FFB000 0 5px, transparent 5px 7px) left / 64% 100% no-repeat,
     repeating-linear-gradient(90deg, #2A1E00 0 5px, transparent 5px 7px);
 }
-/* Night, Red light, Starlight and Signal's Red keep everything red for night vision, the drawings too. */
-html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged, .cab-ap-dz-ranger, .cab-ap-dz-signal) { background: #000000; border-color: #4A1510; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-hearth {
+  grid-template: 4px 1fr 1fr / 30px 1fr; overflow: hidden; background: #1F1712; border-color: #5A4433; border-radius: 14px !important;
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-strip {
+  grid-column: 1 / -1; margin: -6px -6px 0; background: repeating-linear-gradient(90deg, #8E3B2A 0 16px, #D9A441 16px 21px, #3E5A4A 21px 37px, #F3E6D3 37px 40px);
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-rail { grid-row: 2 / -1; border-radius: 7px !important; background: linear-gradient(#F2A65A 0 11px, #3A2B20 11px); }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-tile {
+  border-radius: 10px !important; border: 1px solid #4A3628; background: radial-gradient(circle at 14px 50%, #9A3B2C 0 7px, transparent 7.5px), #33261D;
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-tile:last-child { background: radial-gradient(circle at 14px 50%, #3E6B57 0 7px, transparent 7.5px), #33261D; }
+/* Night, Red light, Starlight, Signal's Red and Ember keep everything red for night vision, the drawings too. */
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged, .cab-ap-dz-ranger, .cab-ap-dz-signal, .cab-ap-dz-hearth) { background: #000000; border-color: #4A1510; }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-clock { color: #FF7A6B; }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 18px, transparent 18px 22px, #4A1510 22px 40px, transparent 40px 44px, #4A1510 44px 62px, transparent 62px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-signal .cab-ap-dz-meter {
@@ -311,6 +322,9 @@ html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 26px, #1E0B09 26px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-dial { border-color: #FF7A6B; background: radial-gradient(circle, #FF7A6B 0 3px, transparent 3.5px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-tile { box-shadow: inset 4px 0 0 #FF7A6B; }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-strip { background: repeating-linear-gradient(90deg, #7A2A22 0 16px, #FF7A6B 16px 21px, #4A1510 21px 37px, #C9483C 37px 40px); }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-rail { background: linear-gradient(#FF7A6B 0 11px, #1E0B09 11px); }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-hearth .cab-ap-dz-tile { background: radial-gradient(circle at 14px 50%, #C9483C 0 7px, transparent 7.5px), #1E0B09; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device > div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device > div > span { font-size: 13px; color: var(--cab-muted); }

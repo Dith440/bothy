@@ -164,6 +164,8 @@ with tempfile.TemporaryDirectory() as root:
     expect("--design ranger starts with Forest", ("ranger", "forest", "ranger", "forest", "ranger"))
     install(root, "--design", "signal")
     expect("--design signal starts with Amber", ("signal", "amber", "signal", "amber", "signal"))
+    install(root, "--design", "hearth")
+    expect("--design hearth starts with Lamplight", ("hearth", "lamplight", "hearth", "lamplight", "hearth"))
     install(root, "--design", "classic")
     expect("--design classic switches back", ("classic", "peat", "classic", "peat", "classic"))
     conf = open(conf_path, encoding="utf-8").read()

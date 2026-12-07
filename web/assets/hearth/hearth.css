@@ -1,0 +1,468 @@
+/* BOTHY_HEARTH_V1 — the Hearth design.
+
+   A layer over Cabin (cabin.css), switched on by look-v1.js with data-bothy-design="hearth" on <html>; the other
+   designs never match anything here. Hearth is a warm hut by lamplight:
+     1. its own themes (Lamplight, Birch, Ember) fill Cabin's palette (--cab-*), so everything Cabin colours
+        follows; a woven blanket stripe runs along the top of every page;
+     2. Fraunces for headings, Nunito for the rest; round corners and pills;
+     3. the top bar becomes a sidebar with an icon and a name for each app (only the icons on narrower screens, a bar
+        at the bottom on phones), with Settings, the battery and the temperature at its foot;
+     4. Home: a greeting, the date and the day's light, tiles for the state of "the hut" (hearth.js), the Essentials
+        on a shelf with wool-coloured badges, the other apps as dashed pills.
+   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded
+   right after signal.css. */
+
+/* Fraunces and Nunito (SIL OFL 1.1, /assets/fonts/LICENSE-Fraunces.txt and LICENSE-Nunito.txt). */
+@font-face { font-family: "Fraunces"; src: url("/assets/fonts/Fraunces.ttf?v=177ff6c0f1") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf?v=bb55a5ca5c") format("truetype"); font-weight: 200 1000; font-style: normal; font-display: swap; }
+
+/* What hearth.js adds to Home exists in every design, but only Hearth shows it. */
+#hh-hut { display: none; }
+
+/* ---- 1. Themes ------------------------------------------------------------------------------------
+   Cabin's palette names (see rugged.css), and Hearth's own: the sidebar, a secondary text tone, the shelf's cards,
+   the ground of something that needs attention, the four wools of Home's Essentials (Medical, Maps, Knowledge,
+   Library) with the colour drawn on them, and the blanket stripe. Every text colour reads at 4.5:1 or better on bg,
+   surface, sunken, bar, hover and card (tools/checks/check-look.py checks it). */
+html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="lamplight"] {
+  --cab-sunken: #1A130E; --cab-bg: #1F1712; --cab-bar: #271C15; --cab-surface: #2A1F18; --cab-well: #3E2E23; --cab-hover: #3A2B20;
+  --cab-ink: #F3E6D3; --cab-muted0: #C2AC92; --cab-faint: #8A745D; --cab-rule: #3E2E23; --cab-edge0: #5A4433;
+  --cab-warn: #F7C48E; --cab-danger: #FF9A80; --cab-ok: #A9D18E; --cab-scrim: rgb(12 8 5 / .7); --cab-on-danger: #1F0C06;
+  --hh-sub: #E3D3BE; --hh-card: #33261D; --hh-warn-bg: #4A2A18; --hh-glow: rgb(242 166 90 / .10);
+  --hh-wool-1: #9A3B2C; --hh-wool-2: #3E6B57; --hh-wool-3: #8A6216; --hh-wool-4: #3F5878; --hh-wool-ink: #FFF8EE;
+  --hh-blanket: repeating-linear-gradient(90deg, #8E3B2A 0 40px, #D9A441 40px 52px, #3E5A4A 52px 92px, #F3E6D3 92px 98px);
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="birch"] {
+  --cab-sunken: #ECE3D3; --cab-bg: #F4EDE1; --cab-bar: #EAE0CE; --cab-surface: #FBF7EF; --cab-well: #E2D5BF; --cab-hover: #E9DEC9;
+  --cab-ink: #2E2119; --cab-muted0: #67543F; --cab-faint: #94816B; --cab-rule: #DCCFB9; --cab-edge0: #B8A78D;
+  --cab-warn: #8A4300; --cab-danger: #A12A17; --cab-ok: #37641F; --cab-scrim: rgb(46 33 25 / .45); --cab-on-danger: #FFFFFF;
+  --hh-sub: #463427; --hh-card: #FFFBF4; --hh-warn-bg: #F6DFC0; --hh-glow: rgb(242 166 90 / .22);
+  --hh-wool-1: #9A3B2C; --hh-wool-2: #3E6B57; --hh-wool-3: #8A6216; --hh-wool-4: #3F5878; --hh-wool-ink: #FFF8EE;
+  --hh-blanket: repeating-linear-gradient(90deg, #8E3B2A 0 40px, #D9A441 40px 52px, #3E5A4A 52px 92px, #FFFBF4 92px 98px);
+  color-scheme: light;
+}
+/* Ember keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
+html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="ember"] {
+  --cab-sunken: #0B0303; --cab-bg: #070202; --cab-bar: #0E0404; --cab-surface: #160807; --cab-well: #2C100E; --cab-hover: #1E0A08;
+  --cab-ink: #FF7A6B; --cab-muted0: #DE5C4E; --cab-faint: #9A3A30; --cab-rule: #32100C; --cab-edge0: #501812;
+  --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
+  --hh-sub: #F06A5B; --hh-card: #190908; --hh-warn-bg: #32100C; --hh-glow: rgb(255 122 107 / .05);
+  --hh-wool-1: #5C1C15; --hh-wool-2: #4A1510; --hh-wool-3: #3E120E; --hh-wool-4: #320F0B; --hh-wool-ink: #FF9C8E;
+  --hh-blanket: repeating-linear-gradient(90deg, #5C1C15 0 40px, #C9483C 40px 52px, #32100C 52px 92px, #DE5C4E 92px 98px);
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="hearth"] {
+  --cab-font: "Nunito", "Figtree", "Bothy UI", system-ui, sans-serif;
+  --hh-head: "Fraunces", Georgia, "Times New Roman", serif;
+  --cab-close-r: 999px;   /* close buttons are circles, like the other pills */
+  --hh-side-w: 220px; --hh-stripe: 10px; --hh-bar-h: 62px;
+  --hh-i-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6'/%3E%3C/svg%3E");
+  --hh-i-ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4'/%3E%3C/svg%3E");
+  --hh-i-medical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7ZM3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'/%3E%3C/svg%3E");
+  --hh-i-maps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9L8.1 3.45a2 2 0 0 1 1.8 0zM15 5.76v15M9 3.24v15'/%3E%3C/svg%3E");
+  --hh-i-knowledge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E");
+  --hh-i-mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+  --hh-i-library: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='18' x='3' y='3' rx='1'/%3E%3Cpath d='M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z'/%3E%3C/svg%3E");
+  --hh-i-apps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3zM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14z'/%3E%3C/svg%3E");
+}
+html[data-cab-theme][data-bothy-design="hearth"][data-cab-corners="rounded"] { --cab-r-card: 22px; --cab-r-ctl: 14px; --cab-r-pill: 999px; }
+html[data-cab-theme][data-bothy-design="hearth"][data-cab-corners="small"]   { --cab-r-card: 12px; --cab-r-ctl: 9px;  --cab-r-pill: 12px; --cab-close-r: 9px; }
+html[data-cab-theme][data-bothy-design="hearth"][data-cab-corners="square"]  { --cab-r-card: 2px;  --cab-r-ctl: 2px;  --cab-r-pill: 2px;  --cab-close-r: 2px; }
+
+/* ---- 2. Everything else, behind one prefix that outranks Cabin's ------------------------------------ */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
+  /* Pages size themselves under the top bar with these; in Hearth only the blanket stripe is above them. */
+  --cf-header-h: var(--hh-stripe) !important; --cd-header-h: var(--hh-stripe) !important;
+  --case-header: var(--hh-stripe) !important; --ui-mobile-header-h: var(--hh-stripe) !important;
+
+  & body:not(#hh-x) {
+    --cf-header-h: var(--hh-stripe) !important; --cd-header-h: var(--hh-stripe) !important;
+    --case-header: var(--hh-stripe) !important; --ui-mobile-header-h: var(--hh-stripe) !important;
+    font-family: var(--cab-font) !important; background-color: var(--cab-bg) !important;
+    /* Lamplight from the top right corner. */
+    background-image: radial-gradient(900px 620px at 88% 0, var(--hh-glow), transparent 70%) !important;
+    background-repeat: no-repeat !important; background-attachment: fixed !important;
+  }
+  &[data-cab-bg="lines"] body:not(#hh-x) {
+    background-image: linear-gradient(color-mix(in srgb, var(--cab-rule) 60%, transparent) 1px, transparent 1px) !important; background-size: 100% 6px !important; background-repeat: repeat !important;
+  }
+  &[data-cab-bg="grid"] body:not(#hh-x) {
+    background-image: linear-gradient(var(--cab-rule) 1px, transparent 1px), linear-gradient(90deg, var(--cab-rule) 1px, transparent 1px) !important;
+    background-size: 48px 48px !important; background-repeat: repeat !important;
+  }
+  & body :is(input, select, textarea, button):not(#hh-x) { font-family: var(--cab-font) !important; }
+
+  /* Headings: Fraunces with its soft edges. */
+  & body :is(h1, h2, h3, legend):not(#hh-x):not(#hh-y):not(#hh-z) {
+    font-family: var(--hh-head) !important; font-weight: 600 !important; font-variation-settings: "SOFT" 100; letter-spacing: 0 !important;
+  }
+
+  /* Buttons: pills in Nunito's bold; where the text doesn't fit, its words go onto a second line. */
+  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#hh-x):not(#hh-y):not(#hh-z) {
+    font-family: var(--cab-font) !important; font-weight: 700 !important; border-radius: var(--cab-r-pill) !important; box-shadow: none !important;
+    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important; min-width: 0 !important;
+  }
+  & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#hh-x):not(#hh-y):not(#hh-z) { box-shadow: none !important; }
+
+  /* Where you are in a page's own sidebar: a pill in the accent; its icon takes the pill's text colour, and the
+     accent bar older sidebars draw at its edge (::before) goes unless it is the icon. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#hh-x):not(#hh-y):not(#hh-z) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; box-shadow: none !important; border-radius: var(--cab-r-pill) !important;
+    & > :is(svg, [data-cds-leading], .media-side-glyph, .gaming-nav-icon, :first-child):not(#hh-a) { color: inherit !important; }
+    &:not([data-cd-icon]):not(#hh-a)::before { display: none !important; }
+    &[data-cd-icon]:not(#hh-a)::before { background-color: currentColor !important; }
+  }
+  /* While the marker slides to a newly chosen item (bothy-icons.js slideTab), the text keeps the page's colour. */
+  & body [data-cd-tab-handover]:not(#hh-a):not(#hh-b):not(#hh-c) { color: var(--cab-ink) !important; }
+  & body > .cd-tab-ghost:not(#hh-x):not(#hh-y):not(#hh-z) {
+    background: color-mix(in srgb, var(--cab-accent) 22%, transparent) !important;
+    box-shadow: inset 0 0 0 2px var(--cab-accent) !important; border-radius: var(--cab-r-pill) !important;
+  }
+
+  /* Every popup's X (popup-frame-v1.js) is the same circle with a thin edge as the battery panel's (cabin.css). */
+  & body .bothy-popup-x:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w):not(#hh-v) {
+    box-sizing: border-box !important; border: 1px solid var(--cab-edge0) !important; border-radius: var(--cab-close-r) !important; background: transparent !important; color: var(--cab-ink) !important;
+  }
+  & body .bothy-popup-x:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w):not(#hh-v):is(:hover, :focus-visible) { background: var(--cab-hover) !important; border-color: var(--cab-muted) !important; }
+
+  /* ---- 3. The sidebar --------------------------------------------------------------------------------
+     The top bar's own links, in the same order (the rotary and the keyboard go through them as before): the mark
+     and the name, the apps as an icon and a name, and at the foot Settings, the battery and the temperature. The
+     native browser's header strip (webbrowser/header.html) stays a top bar: it is a band above the web page. */
+  & body:not([data-cd-native-header-shell]):not(#hh-x) { padding-left: var(--hh-side-w) !important; padding-top: var(--hh-stripe) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-x):not(#hh-y):not(#hh-z) {
+    position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1000 !important; box-sizing: border-box !important;
+    width: var(--hh-side-w) !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+    display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto !important;
+    align-items: center !important; justify-items: stretch !important; gap: 4px 6px !important;
+    margin: 0 !important; padding: calc(var(--hh-stripe) + 18px) 14px 14px !important; overflow: visible !important;
+    background: var(--cab-bar) !important; border: 0 !important; border-right: 1px solid var(--cab-rule) !important; box-shadow: none !important;
+    font-family: var(--cab-font) !important;
+  }
+  /* The woven blanket stripe along the top of the whole page. */
+  & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-x):not(#hh-y):not(#hh-z)::after {
+    content: "" !important; display: block !important; position: fixed !important; inset: 0 0 auto 0 !important; width: auto !important; height: var(--hh-stripe) !important;
+    margin: 0 !important; transform: none !important; opacity: 1 !important; background: var(--hh-blanket) !important; pointer-events: none; z-index: 1001;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) {
+    grid-column: 1 / -1; grid-row: 1; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important;
+    height: 36px !important; min-height: 0 !important; max-height: none !important; width: auto !important; min-width: 0 !important; margin: 0 0 14px !important; padding: 0 8px !important;
+    background: none !important; border: 0 !important; text-decoration: none !important; color: var(--cab-ink) !important;
+    font: 600 26px/1 var(--hh-head) !important; font-variation-settings: "SOFT" 100 !important; letter-spacing: 0 !important;
+  }
+  & body #cf-header .case-brand-mark:not(#hh-x):not(#hh-y):not(#hh-z),
+  & body #cf-header .case-brand-mark:not(#hh-x):not(#hh-y):not(#hh-z)::before { --hh-mark: var(--cab-accent-text); color: var(--hh-mark) !important; }
+  & body #cf-header .case-brand-mark:not(#hh-x):not(#hh-y):not(#hh-z)::before { background-color: var(--hh-mark) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-brand > span:not(.case-brand-mark):not(#hh-x):not(#hh-y):not(#hh-z) { font: inherit !important; line-height: 1.3 !important; color: inherit !important; letter-spacing: 0 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) {
+    grid-column: 1 / -1; grid-row: 2; display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 4px !important;
+    position: static !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+    overflow: visible !important; background: none !important; border: 0 !important; transform: none !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) {
+    display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important;
+    box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 14px !important;
+    background: transparent !important; border: 0 !important; border-radius: var(--cab-r-pill) !important; box-shadow: none !important;
+    color: var(--hh-sub) !important; font: 700 16px/1.2 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important;
+    white-space: nowrap !important; overflow: hidden !important; text-decoration: none !important; list-style: none !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#hh-x):not(#hh-y):not(#hh-z)::before {
+    content: "" !important; display: block !important; position: static !important; flex: 0 0 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important;
+    background: currentColor !important; -webkit-mask: var(--hh-icon, var(--hh-i-apps)) center / contain no-repeat !important; mask: var(--hh-icon, var(--hh-i-apps)) center / contain no-repeat !important;
+    transform: none !important; opacity: 1 !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#hh-x):not(#hh-y):not(#hh-z)::after { content: none !important; display: none !important; }
+  & body #cf-header .cf-nav > a[data-page="home"] { --hh-icon: var(--hh-i-home); }
+  & body #cf-header .cf-nav > a[data-page="ask"] { --hh-icon: var(--hh-i-ask); }
+  & body #cf-header .cf-nav > a[data-page="medical"] { --hh-icon: var(--hh-i-medical); }
+  & body #cf-header .cf-nav > a[data-page="maps"] { --hh-icon: var(--hh-i-maps); }
+  & body #cf-header .cf-nav > a[data-page="knowledge"] { --hh-icon: var(--hh-i-knowledge); }
+  & body #cf-header .cf-nav > a[data-page="mesh"] { --hh-icon: var(--hh-i-mesh); }
+  & body #cf-header .cf-nav > a[data-page="kiwix"] { --hh-icon: var(--hh-i-library); }
+
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#hh-x):not(#hh-y):not(#hh-z) { position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary::-webkit-details-marker { display: none; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary :is(.cf-apps-caret, svg, img):not(#hh-x):not(#hh-y) { display: none !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary [data-cd-apps-label]:not(#hh-x):not(#hh-y):not(#hh-z) { font: inherit !important; letter-spacing: 0 !important; color: inherit !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#hh-x):not(#hh-y):not(#hh-z) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+  /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. */
+  & body:not([data-cd-native-header-shell]):is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#hh-x):not(#hh-y):not(#hh-z) {
+    background: transparent !important; color: var(--hh-sub) !important;
+  }
+  /* The focus ring is drawn inside, where the sidebar's edge can't hide it. */
+  & body:not([data-cd-native-header-shell]) #cf-header :is(a, summary, button):not(#hh-x):not(#hh-y):not(#hh-z):focus-visible { outline: 2px solid var(--cab-ink) !important; outline-offset: -3px !important; }
+
+  /* The Apps menu opens beside the sidebar. refinement.js places it below the top bar and hides it when there's no
+     room there, which a full-height sidebar never leaves, so Hearth places it itself: level with its button where
+     there is room below, higher up on shorter screens. */
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-apps-menu:not(#hh-x):not(#hh-y):not(#hh-z) {
+    --hh-menu-top: max(calc(var(--hh-stripe) + 12px), min(calc(var(--hh-stripe) + 404px), calc(100vh - 360px)));
+    position: fixed !important; inset: var(--hh-menu-top) auto auto calc(var(--hh-side-w) + 10px) !important;
+    transform: none !important; translate: none !important; opacity: 1 !important; box-sizing: border-box !important;
+    width: min(432px, calc(100vw - var(--hh-side-w) - 22px)) !important; min-width: 0 !important; max-height: calc(100vh - var(--hh-menu-top) - 14px) !important; overflow: auto !important;
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-card) !important;
+    box-shadow: 0 18px 50px rgb(0 0 0 / .35) !important; z-index: 1002 !important;
+  }
+
+  /* The foot: Settings with its name, then the battery and the temperature side by side; an update notice above. */
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-spacer:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1 / -1; grid-row: 3; display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header > .cf-update:not(#hh-x):not(#hh-y):not(#hh-z) {
+    grid-column: 1 / -1; grid-row: 4; box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 14px !important;
+    justify-content: flex-start !important; gap: 12px !important; border-radius: var(--cab-r-pill) !important; overflow: hidden !important; white-space: nowrap !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1 / -1; grid-row: 5; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) svg { flex: 0 0 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Settings" !important; display: block !important; position: static !important; width: auto !important; height: auto !important; background: none !important; font: inherit !important; color: inherit !important; }
+  &:lang(de) body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Einstellungen" !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) {
+    grid-column: 1; grid-row: 6; width: auto !important; min-width: 0 !important; max-width: none !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) {
+    width: auto !important; min-width: 0 !important; max-width: none !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px 0 14px !important;
+    background: transparent !important; border: 0 !important; border-radius: var(--cab-r-pill) !important; box-shadow: none !important;
+    font: 700 14px/1 var(--cab-font) !important; letter-spacing: 0 !important; color: var(--hh-sub) !important;
+  }
+  & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) {
+    grid-column: 2; grid-row: 6; justify-self: start !important; display: flex !important; align-items: center !important; gap: 8px !important; box-sizing: border-box !important;
+    width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 8px !important;
+    background: none !important; border: 0 !important; box-shadow: none !important; font: 700 14px/1 var(--cab-font) !important; letter-spacing: 0 !important; color: var(--hh-sub) !important; white-space: nowrap !important;
+  }
+  /* Whatever else a page adds to the top bar (the phone menu button) has no place in the sidebar. */
+  & body:not([data-cd-native-header-shell]) #cf-header > :is(button:not(#cd-ups-v3-button), .cf-lang, [class*="menu-toggle"], [class*="nav-toggle"]):not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+
+  /* The battery panel opens beside the sidebar's foot, where its button is. */
+  & body:not([data-cd-native-header-shell]) > #cd-ups-v3-panel:not(#hh-x):not(#hh-y):not(#hh-z) {
+    inset: auto auto 14px calc(var(--hh-side-w) + 10px) !important; transform-origin: bottom left !important; border-radius: var(--cab-r-card) !important;
+    max-height: calc(100vh - var(--hh-stripe) - 28px) !important; overflow: auto !important;
+  }
+  & #cd-ups-v3-panel .ups-v3-head:not(#hh-x) { align-items: center !important; }
+
+  /* ---- 4. Home -------------------------------------------------------------------------------------- */
+  /* The hero: the greeting on the left (hearth.js) with the device's state on its right, the tiles under both. The
+     page's own title stays for screen readers. */
+  & body .case-home .case-home-hero:not(#hh-x):not(#hh-y):not(#hh-z) { position: relative !important; display: block !important; margin: 0 0 22px !important; }
+  & body .case-home-hero .cf-hero-main:not(#hh-x):not(#hh-y):not(#hh-z) { display: block !important; position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; }
+  & body .case-home-hero > .cf-system:not(#hh-x):not(#hh-y):not(#hh-z) { position: absolute !important; z-index: 2; top: 10px !important; right: 0 !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+  & body .case-home-hero .cf-system > summary:not(#hh-x):not(#hh-y):not(#hh-z) {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important; box-sizing: border-box !important; width: auto !important; height: 44px !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 18px !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-pill) !important; background: var(--cab-surface) !important; box-shadow: none !important;
+    font-size: 0 !important; color: var(--cab-ink) !important; white-space: nowrap !important; list-style: none;
+  }
+  & body .case-home-hero .cf-system > summary:not(#hh-x):not(#hh-y):not(#hh-z)::before,
+  & body .case-home-hero .cf-system > summary:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: none !important; display: none !important; }
+  & body .case-home-hero .cf-system > summary:not(#hh-x):not(#hh-y):not(#hh-z):is(:hover, :focus-visible) { background: var(--cab-hover) !important; }
+  & body .case-home-hero .cf-system > summary:has([data-level="warn"], [data-level="bad"]):not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--hh-warn-bg) !important; border-color: transparent !important; color: var(--cab-warn) !important; }
+  & body .case-home-hero .cf-system > summary .cd-st:not(#hh-x):not(#hh-y):not(#hh-z) { display: inline-flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; font: 700 16px/1 var(--cab-font) !important; letter-spacing: 0 !important; color: inherit !important; }
+  & body .case-home-hero .cf-system > summary .cd-st > span:not(#hh-x):not(#hh-y):not(#hh-z) { font: inherit !important; letter-spacing: 0 !important; color: inherit !important; }
+
+  & body #hh-hut:not(#hh-x) { display: block; margin: 0; padding: 0; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-hello {
+    margin: 0 !important; padding-right: 220px; font: 600 clamp(34px, 4.4vw, 56px)/1.08 var(--hh-head) !important; font-variation-settings: "SOFT" 100 !important; letter-spacing: 0 !important; color: var(--cab-ink) !important;
+  }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-date { margin: 8px 0 0 !important; font: 400 18px/1.4 var(--cab-font) !important; color: var(--cab-muted) !important; max-width: none !important; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-date b { font-weight: 700 !important; color: var(--cab-ink) !important; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0 0; padding: 0; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; box-sizing: border-box; margin: 0; padding: 14px 18px; border: 1px solid var(--cab-rule); border-radius: var(--cab-r-card); background: var(--cab-surface); }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tile > * { margin: 0 !important; min-width: 0; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tile dt { font: 700 13px/1.3 var(--cab-font) !important; color: var(--cab-muted) !important; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-value { font: 600 30px/1.15 var(--hh-head) !important; font-variation-settings: "SOFT" 100 !important; letter-spacing: 0 !important; color: var(--cab-ink) !important; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-note { font: 400 14px/1.35 var(--cab-font) !important; color: var(--cab-muted) !important; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tile[data-level="warn"] { background: var(--hh-warn-bg); border-color: transparent; }
+  & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tile[data-level="warn"] > * { color: var(--cab-warn) !important; }
+
+  & body .case-home .case-section-heading:not(#hh-x):not(#hh-y):not(#hh-z) { display: block !important; margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; }
+  & body .case-home .case-section-heading:not(#hh-x):not(#hh-y):not(#hh-z) > p { display: none !important; }
+  & body .case-home .case-section-heading:not(#hh-x):not(#hh-y):not(#hh-z) h2 { margin: 0 !important; font: 600 20px/1.2 var(--hh-head) !important; font-variation-settings: "SOFT" 100 !important; color: var(--cab-ink) !important; }
+  /* The Essentials' heading reads "On the shelf" here. */
+  & body .case-home #case-essentials-title:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { font-size: 0 !important; line-height: 0 !important; }
+  & body .case-home #case-essentials-title:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w)::before { content: "On the shelf"; font-size: 24px; line-height: 1.2; }
+  &:lang(de) body .case-home #case-essentials-title:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w)::before { content: "Auf dem Regal"; }
+
+  /* Every app: its own box. Cabin's hover layer (::before) slides over the border, so the box takes the shade, and
+     the lists don't clip, so a lifted box keeps its edge. */
+  & body .case-home .case-section .cf-grid:not(#hh-x):not(#hh-y):not(#hh-z) { overflow: visible !important; background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) { box-shadow: none !important; box-sizing: border-box !important; text-decoration: none !important; }
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z)::before,
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: none !important; display: none !important; }
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta .cf-dot { display: none !important; }
+  /* The icon in the exact middle of its badge: the badge's hidden text would otherwise take a row of its own. */
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge { display: block !important; position: relative !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 0 !important; line-height: 0 !important; }
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge::before {
+    content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; margin: auto !important; transform: none !important;
+    background: currentColor !important; -webkit-mask: var(--cd-icon-mask) center / contain no-repeat !important; mask: var(--cd-icon-mask) center / contain no-repeat !important;
+  }
+
+  /* On the shelf: big cards with a round badge in wool. */
+  & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#hh-x):not(#hh-y):not(#hh-z) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) {
+    display: grid !important; grid-template-columns: 64px minmax(0, 1fr) auto !important; grid-template-rows: 1fr auto auto 1fr !important; grid-template-areas: "icon . meta" "icon title meta" "icon desc meta" "icon . meta" !important;
+    align-content: center !important; align-items: center !important; column-gap: 18px !important; row-gap: 3px !important; min-height: 108px !important; padding: 14px 22px !important;
+    border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-card) !important; background: var(--hh-card) !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z):is(:hover, :active, :focus-visible) { background: var(--cab-hover) !important; border-color: var(--cab-accent-text) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge {
+    grid-area: icon; align-self: center; width: 64px !important; height: 64px !important; border-radius: 50% !important; color: var(--hh-wool-ink) !important; background: var(--hh-wool, var(--hh-wool-1)) !important;
+    box-shadow: inset 0 0 0 5px var(--hh-wool, var(--hh-wool-1)), inset 0 0 0 7px color-mix(in srgb, var(--hh-wool-ink) 55%, transparent) !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge::before { width: 28px !important; height: 28px !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) h2 { grid-area: title; align-self: end; margin: 0 !important; font-size: 28px !important; line-height: 1.3 !important; color: var(--cab-ink) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) p { grid-area: desc; align-self: start; margin: 0 !important; font-size: 15px !important; line-height: 1.3 !important; color: var(--cab-muted) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { grid-area: meta !important; align-self: center !important; max-width: 9em; margin: 0 !important; text-align: right; font: 700 13px/1.25 var(--cab-font) !important; color: var(--cab-ok) !important; }
+  & body .case-home .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta > :not(.cf-dot) { font: inherit !important; letter-spacing: 0 !important; color: inherit !important; white-space: normal !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { color: var(--cab-warn) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card[data-home-state="failed"]:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { color: var(--cab-danger) !important; }
+  & body .case-home .cf-card[data-home-id="medical"] { --hh-wool: var(--hh-wool-1); }
+  & body .case-home .cf-card[data-home-id="maps"] { --hh-wool: var(--hh-wool-2); }
+  & body .case-home .cf-card[data-home-id="knowledge"] { --hh-wool: var(--hh-wool-3); }
+  & body .case-home .cf-card[data-home-id="library"] { --hh-wool: var(--hh-wool-4); }
+
+  /* Everyday and Media & system: dashed pills with the app's icon; only what needs attention says so. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) {
+    display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; width: auto !important; min-width: 0 !important; height: auto !important; min-height: 44px !important; padding: 6px 18px 6px 14px !important;
+    border: 1.5px dashed var(--cab-edge) !important; border-radius: var(--cab-r-pill) !important; background: transparent !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z):is(:hover, :active, :focus-visible) { background: var(--cab-hover) !important; border-color: var(--cab-accent-text) !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge { align-self: center !important; flex: 0 0 20px !important; width: 20px !important; height: 20px !important; background: none !important; box-shadow: none !important; color: var(--cab-accent-text) !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge::before { width: 20px !important; height: 20px !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) h2 { align-self: center !important; margin: 0 !important; padding: 0 !important; font: 600 15px/1.2 var(--cab-font) !important; letter-spacing: 0 !important; color: var(--cab-ink) !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) p { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="failed"]):not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { display: inline-flex !important; margin: 0 !important; font: 700 12px/1.2 var(--cab-font) !important; color: var(--cab-warn) !important; }
+
+  /* Where the sidebar leaves a page less room than its own columns need: as many as fit, instead of a fixed number. */
+  & body .med20-cabcde .med20-cabcde-step:not(#hh-x):not(#hh-y):not(#hh-z) { padding-inline: 10px !important; column-gap: 8px !important; }
+  & body .med20-cabcde .med20-cabcde-step strong:not(#hh-x):not(#hh-y):not(#hh-z) { font-size: 13px !important; }
+  @media (min-width: 1180px) { & body .med20-cabcde:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1270px) { & body .med20-cabcde:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(172px, 1fr) repeat(5, minmax(0, 1fr)) !important; } }
+  & body #cabAppearance .cab-ap-themes:not(#hh-x) { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+  & body .tr-phrase-grid:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
+}
+
+/* ---- 5. Smaller screens ------------------------------------------------------------------------------
+   Below 1180 px the sidebar shows only the icons; a short screen gets smaller entries; a phone, or a narrow screen
+   held upright, gets a bar at the bottom: Home, Ask AI, Medical, Maps, Knowledge and Apps (with Mesh and Library
+   added at its top by rugged.js). Settings, the battery and the temperature move to the top right corner. */
+@media (max-height: 700px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    &:not(#hh-x):not(#hh-y):not(#hh-z) { padding: calc(var(--hh-stripe) + 8px) 14px 6px !important; row-gap: 2px !important; }
+    & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { margin-bottom: 6px !important; }
+    & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { gap: 2px !important; }
+    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 40px !important; }
+  }
+}
+@media (max-height: 540px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 38px !important; }
+    & :is(.cd-ups-v3-slot, #cd-ups-v3-button, .cf-status):not(#hh-x):not(#hh-y):not(#hh-z) { height: 28px !important; }
+  }
+}
+@media (max-width: 1179px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
+    --hh-side-w: 76px;
+    & body:not([data-cd-native-header-shell]) #cf-header {
+      &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto !important; padding-inline: 10px !important; }
+      & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; padding: 0 !important; font-size: 0 !important; gap: 0 !important; }
+      & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; gap: 0 !important; padding: 0 !important; font-size: 0 !important; }
+      & .cf-update > span:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+      & .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: none !important; display: none !important; }
+      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 6; justify-self: center !important; height: 24px !important; }
+      & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: 24px !important; padding: 0 !important; gap: 4px !important; font-size: 12px !important; }
+      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 7; justify-self: center !important; height: 24px !important; padding: 0 !important; font-size: 12px !important; }
+      & .cf-status .cf-dot:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+    }
+  }
+}
+@media (max-width: 900px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
+    & body .tr-pack-strip:not(#hh-x):not(#hh-y):not(#hh-z) { flex-wrap: wrap !important; }
+    & body .tr-pack-strip > div:first-child:not(#hh-x):not(#hh-y):not(#hh-z) { flex: 1 1 100% !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) {
+      grid-template-columns: 52px minmax(0, 1fr) !important; grid-template-rows: 1fr auto auto auto 1fr !important; grid-template-areas: "icon ." "icon title" "icon desc" "icon meta" "icon ." !important; column-gap: 14px !important; padding: 14px 16px !important;
+    }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge { width: 52px !important; height: 52px !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-badge::before { width: 24px !important; height: 24px !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) h2 { font-size: 23px !important; }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { text-align: left; max-width: none; }
+    & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    & body #hh-hut:not(#hh-x):not(#hh-y) .hh-value { font-size: 25px !important; }
+  }
+}
+@media (max-width: 640px), (max-width: 819px) and (orientation: portrait) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
+    --hh-stripe: 6px; --hh-top: 50px;
+    --cf-header-h: var(--hh-top) !important; --cd-header-h: var(--hh-top) !important; --case-header: var(--hh-top) !important; --ui-mobile-header-h: var(--hh-top) !important;
+    & body:not([data-cd-native-header-shell]):not(#hh-x):not(#hh-y) {
+      --cf-header-h: var(--hh-top) !important; --cd-header-h: var(--hh-top) !important; --case-header: var(--hh-top) !important; --ui-mobile-header-h: var(--hh-top) !important;
+      padding-left: 0 !important; padding-top: var(--hh-top) !important; padding-bottom: calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    & body:not([data-cd-native-header-shell]) #cf-header {
+      &:not(#hh-x):not(#hh-y):not(#hh-z) {
+        inset: auto 0 0 0 !important; width: auto !important; height: calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px)) !important;
+        display: flex !important; flex-direction: row !important; align-items: center !important; padding: 0 4px env(safe-area-inset-bottom, 0px) !important; border-right: 0 !important; border-top: 1px solid var(--cab-rule) !important;
+      }
+      /* The stripe, and under it a band in the sidebar's colour for Settings, the battery and the temperature. */
+      &:not(#hh-x):not(#hh-y):not(#hh-z)::after {
+        height: var(--hh-top) !important; box-sizing: border-box !important; border-bottom: 1px solid var(--cab-rule) !important; z-index: 0;
+        background: var(--hh-blanket) top / 100% var(--hh-stripe) no-repeat, var(--cab-bar) !important;
+      }
+      & :is(.cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"])):not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+      & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; left: 12px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; margin: 0 !important; font-size: 20px !important; gap: 8px !important; }
+      & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { flex-direction: row !important; flex: 1 1 auto !important; align-items: center !important; justify-content: space-around !important; gap: 2px !important; height: 100% !important; min-width: 0 !important; }
+      & :is(.cf-nav > a, .cf-apps > summary):not(#hh-x):not(#hh-y):not(#hh-z) {
+        flex: 1 1 0 !important; flex-direction: column !important; width: auto !important; max-width: 84px !important; height: 52px !important; gap: 4px !important; padding: 0 2px !important; justify-content: center !important;
+        border-radius: min(var(--cab-r-ctl), 14px) !important; font-size: 11px !important; line-height: 1.1 !important;
+      }
+      & .cf-apps:not(#hh-x):not(#hh-y):not(#hh-z) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; min-width: 0 !important; max-width: 84px !important; }
+      & .cf-apps-menu:not(#hh-x):not(#hh-y):not(#hh-z) { inset: auto 8px calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px) + 8px) 8px !important; width: auto !important; max-width: none !important; max-height: 70vh !important; }
+      & .rg-more-link:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; }
+      & .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { position: fixed !important; z-index: 2; top: calc(var(--hh-stripe) + 2px) !important; right: 6px !important; width: 44px !important; height: 40px !important; }
+      & .cf-update:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: calc(var(--hh-stripe) + 4px) !important; left: 112px !important; width: 40px !important; height: 36px !important; }
+      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 56px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
+      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 116px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; }
+      & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
+    }
+    /* Here Mesh and Library live in the Apps menu, so Apps is where you are on them. */
+    & body:not([data-cd-native-header-shell]):has(#cf-header .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) #cf-header .cf-apps:not(#hh-a) > summary:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+    & body:not([data-cd-native-header-shell]) > #cd-ups-v3-panel:not(#hh-x):not(#hh-y):not(#hh-z) { inset: calc(var(--hh-top) + 8px) 12px auto auto !important; transform-origin: top right !important; max-height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - 24px) !important; }
+    /* The map fills the screen and doesn't scroll, so it ends above the bar (its scale and credits sit at its foot). */
+    & body.map-page:not([data-cd-native-header-shell]) .map-app:not(#hh-x):not(#hh-y) { height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - env(safe-area-inset-bottom, 0px)) !important; }
+
+    & body .case-home-hero > .cf-system:not(#hh-x):not(#hh-y):not(#hh-z) { position: static !important; display: block !important; margin: 0 0 12px !important; }
+    & body #hh-hut:not(#hh-x):not(#hh-y) .hh-hello { padding-right: 0; }
+    & body #hh-hut:not(#hh-x):not(#hh-y) .hh-date { font-size: 16px !important; }
+    & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+  }
+}
+
+/* ---- 6. Map ---------------------------------------------------------------------------------------------
+   The map's own colours come from maps-viewer-v2.js (its Hearth map theme, from this file's palette). Under Ember
+   the place icons turn red too, through the map page's colour filter (#bothy-redlight). */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="ember"] body #map :is(.maplibregl-canvas, .poi-sprite-marker):not(#hh-x) {
+  filter: url(#bothy-redlight);
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body #map {
+  & .maplibregl-ctrl-group:not(#hh-x) {
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; border-radius: min(var(--cab-r-card), 20px) !important; box-shadow: none !important; overflow: hidden;
+  }
+  & .maplibregl-ctrl-group > button:not(#hh-x):not(#cd-map-x) { color: var(--cab-ink) !important; }
+  & .maplibregl-ctrl-group > button:not(#hh-x):not(#cd-map-x) + button { border-top: 1px solid var(--cab-edge) !important; }
+  & .maplibregl-ctrl-group > button:not(#hh-x):not(#cd-map-x):is(:hover, :focus-visible) { background-color: var(--cab-hover) !important; color: var(--cab-accent-text) !important; }
+  & .maplibregl-ctrl-scale:not(#hh-x) {
+    background: color-mix(in srgb, var(--cab-surface) 88%, transparent) !important; color: var(--cab-ink) !important;
+    border: 1.5px solid var(--cab-ink) !important; border-top: 0 !important; font-family: var(--cab-font) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#hh-x) {
+    background: color-mix(in srgb, var(--cab-surface) 92%, transparent) !important; color: var(--cab-muted) !important;
+    border-radius: 12px !important; font-family: var(--cab-font) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#hh-x) a { color: var(--cab-ink) !important; }
+}

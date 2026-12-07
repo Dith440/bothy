@@ -7,9 +7,9 @@ const VERSION = 'bothy-ui-v3-map';
     const explicitFile = new URLSearchParams(location.search).get('file');
     let file = explicitFile || DEFAULT_FILE;
     let lang = interfaceLang();
-    // Rugged, Ranger and Signal each have a map theme of their own ("rugged", "ranger", "signal": coloured from the
+    // Rugged, Ranger, Signal and Hearth each have a map theme of their own ("rugged", "ranger" …: coloured from the
     // page's theme) and keep their choice apart from Classic's, so switching designs brings back each one's map.
-    const OWN_MAPS = { rugged: 'Rugged', ranger: 'Ranger', signal: 'Signal' };
+    const OWN_MAPS = { rugged: 'Rugged', ranger: 'Ranger', signal: 'Signal', hearth: 'Hearth' };
     const ownMap = () => {
       const design = document.documentElement.getAttribute('data-bothy-design');
       return Object.prototype.hasOwnProperty.call(OWN_MAPS, design) ? design : '';
@@ -92,7 +92,7 @@ const VERSION = 'bothy-ui-v3-map';
     // it, green areas a touch of the "ok" colour, roads lines of the text colour, the big roads in the accent;
     // labels in the text colours with a halo of the page's ground. Red light and Starlight stay red: water and green
     // areas are shades of red too. Ranger's is a trail map: bluer water and greener woods. Signal's is all in its
-    // theme's one colour, like Red light's red.
+    // theme's one colour, like Red light's red. Hearth's is in its wools: a loch blue, mossy woods; red under Ember.
     function cssColour(name, fallback){
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       const probe = document.createElement('canvas').getContext('2d');
@@ -105,14 +105,14 @@ const VERSION = 'bothy-ui-v3-map';
     }
     function ownFlavor(){
       const themeName = document.documentElement.getAttribute('data-bothy-theme');
-      const red = themeName === 'redlight' || themeName === 'starlight' || theme === 'signal';
-      const light = themeName === 'whiteout' || themeName === 'daylight';
-      const trail = theme === 'ranger' ? 1.6 : 1;
+      const red = themeName === 'redlight' || themeName === 'starlight' || themeName === 'ember' || theme === 'signal';
+      const light = themeName === 'whiteout' || themeName === 'daylight' || themeName === 'birch';
+      const trail = theme === 'ranger' ? 1.6 : theme === 'hearth' ? 1.3 : 1;
       const bg = cssColour('--cab-bg', '#0D0F0B'), land = cssColour('--cab-surface', '#151912');
       const ink = cssColour('--cab-ink', '#E6E8DC'), muted = cssColour('--cab-muted0', '#A3A996');
       const faint = cssColour('--cab-faint', '#6F7763'), edge = cssColour('--cab-edge0', '#3A4431');
       const accent = cssColour('--cab-accent', '#F5A524'), ok = cssColour('--cab-ok', '#8BD450');
-      const blue = red ? ink : theme === 'ranger' ? (light ? [70, 130, 180] : [127, 182, 224]) : (light ? [74, 128, 150] : [62, 120, 140]);
+      const blue = red ? ink : theme === 'ranger' ? (light ? [70, 130, 180] : [127, 182, 224]) : theme === 'hearth' ? (light ? [84, 130, 158] : [104, 148, 182]) : (light ? [74, 128, 150] : [62, 120, 140]);
       const green = red ? ink : ok;
       const at = (colour, t) => mix(land, colour, t);
       const water = at(blue, red ? .12 : light ? .32 : .26), park = at(green, (light ? .16 : .1) * trail), wood = at(green, (light ? .22 : .14) * trail);
@@ -500,7 +500,7 @@ const VERSION = 'bothy-ui-v3-map';
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
     els.lang.addEventListener('change', () => setLabelLanguage(els.lang.value));
     els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem(themeKey(), theme); rebuildStyle(); });
-    // Another design brings back that design's map theme; another Rugged, Ranger or Signal theme or accent recolours
+    // Another design brings back that design's map theme; another Rugged, Ranger, Signal or Hearth theme or accent recolours
     // its map (and Signal's colour filter).
     let lookSeen = '';
     function lookNow(){ const root = document.documentElement; return [root.getAttribute('data-bothy-design'), root.getAttribute('data-bothy-theme'), getComputedStyle(root).getPropertyValue('--cab-accent').trim()].join('|'); }
