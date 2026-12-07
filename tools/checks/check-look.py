@@ -31,6 +31,8 @@ check("Rugged starts with Field kit", bothy_look.clean("rugged", "") == ("rugged
 check("a theme of the other design falls back", bothy_look.clean("rugged", "stone") == ("rugged", "field"))
 check("an unknown design is Classic", bothy_look.clean("neon", "signal") == ("classic", "peat"))
 check("case and spaces don't matter", bothy_look.clean(" Rugged ", "SIGNAL") == ("rugged", "signal"))
+check("Ranger starts with Forest", bothy_look.clean("ranger", "") == ("ranger", "forest"))
+check("Starlight is a Ranger theme", bothy_look.clean("ranger", "starlight") == ("ranger", "starlight"))
 
 with tempfile.TemporaryDirectory() as tmp:
     conf, page = os.path.join(tmp, "bothy.conf"), os.path.join(tmp, "lib/look.js")
@@ -160,6 +162,56 @@ for name in ("rugged/rugged.css", "rugged/rugged.js", "fonts/ChakraPetch-Medium.
           and f"web/assets/{name}\t/var/www/html/assets/{name}\t" in files_tsv)
 check("CREDITS.md lists both Rugged fonts", "LICENSE-ChakraPetch.txt" in credits and "LICENSE-JetBrainsMono.txt" in credits)
 
+# ---- Ranger (web/assets/ranger) ---------------------------------------------------------------------------
+ranger_css = (REPO / "web/assets/ranger/ranger.css").read_text(encoding="utf-8")
+ranger_js = (REPO / "web/assets/ranger/ranger.js").read_text(encoding="utf-8")
+blocks = dict(re.findall(r'\[data-bothy-design="ranger"\]\[data-bothy-theme="(\w+)"\] \{(.*?)\}', ranger_css, re.S))
+for theme in bothy_look.DESIGNS["ranger"][2]:
+    palette = dict(re.findall(r"--(?:cab|rn)-([\w-]+):\s*(#[0-9A-Fa-f]{6})", blocks.get(theme, "")))
+    check(f"ranger.css has the palette for {theme}", palette)
+    if not palette:
+        continue
+    low = sorted((round(ratio(palette[fg], palette[bg]), 2), fg, bg)
+                 for fg in ("ink", "muted0", "sub", "ok", "warn", "danger")
+                 for bg in ("bg", "surface", "sunken", "bar", "hover"))
+    check(f"{theme}: every text colour reads at 4.5:1 on every background", low[0][0] >= 4.5, low[0])
+    check(f"{theme}: the warning chip reads at 4.5:1", ratio(palette["warn"], palette["warn-bg"]) >= 4.5)
+    js_surface = re.search(rf"^\s*{theme}:\s*\{{ surface: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
+    check(f"{theme}: look-v1.js checks the accent against ranger.css's surface",
+          js_surface and js_surface.group(1).upper() == palette["surface"].upper(), js_surface and js_surface.group(1))
+check("ranger.css loads Barlow Condensed", len(re.findall(r'url\("/assets/fonts/BarlowCondensed-\w+\.ttf\?v=\w+"\)', ranger_css)) == 3)
+for name in ("ranger/ranger.css", "ranger/ranger.js", "fonts/BarlowCondensed-Medium.ttf", "fonts/BarlowCondensed-SemiBold.ttf",
+             "fonts/BarlowCondensed-Bold.ttf", "fonts/LICENSE-BarlowCondensed.txt"):
+    check(f"web/assets/{name} is there and installed", (REPO / "web/assets" / name).is_file()
+          and f"web/assets/{name}	/var/www/html/assets/{name}	" in files_tsv)
+check("CREDITS.md lists Barlow Condensed", "LICENSE-BarlowCondensed.txt" in credits)
+home = (REPO / "web/index.html").read_text(encoding="utf-8")
+check("Home loads the GPS helper Ranger's compass uses",
+      re.search(r'protected-api-v1\.js[^>]*></script>\s*<script src="/assets/bothy-core/gps-v1\.js', home))
+check("ranger.js never stores or sends the position",
+      not re.search(r"localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon", ranger_js))
+
+# ---- the boot splash: each design's own pictures, picked the same way everywhere -------------------------
+sys.path.insert(0, str(REPO / "install"))
+import bothy_boot  # noqa: E402
+boot_page = (REPO / "web/boot/index.html").read_text(encoding="utf-8")
+kiosk = (REPO / "kiosk/bin/bothy-kiosk").read_text(encoding="utf-8")
+for name, (folder, colour) in bothy_boot.VARIANTS.items():
+    if not folder:
+        continue
+    pictures = REPO / "install/boot-screen" / folder
+    check(f"the {name} splash has its pictures", (pictures / "watermark.png").is_file() and (pictures / "spinner.png").is_file()
+          and len(list(pictures.glob("throbber-*.png"))) == 30)
+    block = re.search(r':root\[data-splash="' + re.escape(name) + r'"\] \{([^}]*)\}', boot_page)
+    check(f"the loading page has the {name} splash on its background",
+          block and f"--bothy-bg: #{colour[2:]};".lower() in block.group(1).lower())
+    check(f"bothy-kiosk knows the {name} splash", f"SPLASH_VARIANT={name} SPLASH_BG=\"#{colour[2:]}\"".lower() in kiosk.lower())
+for design, (_, _, themes) in bothy_look.DESIGNS.items():
+    for theme in themes:
+        check(f"{design} {theme} gets a splash", bothy_boot.variant(design, theme) in bothy_boot.VARIANTS)
+check("Starlight and Red light get the red splashes",
+      bothy_boot.variant("ranger", "starlight") == "ranger-red" and bothy_boot.variant("rugged", "redlight") == "rugged-red")
+
 # ---- Settings › Appearance (web/assets/cabin/appearance-v1.js) ------------------------------------------
 panel = (REPO / "web/assets/cabin/appearance-v1.js").read_text(encoding="utf-8")
 swatches = re.search(r"var THEME_SWATCH = \{(.*?)\n  \};", panel, re.S)
@@ -186,10 +238,12 @@ check("Settings loads the PIN helper before the Appearance panel",
 
 for page in pages:
     text = page.read_text(encoding="utf-8", errors="replace")
-    look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js', text)
-    styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css', text)
-    check(f"{page.relative_to(REPO)} runs rugged.js right after the look script and loads rugged.css after cabin.css",
-          look and styles)
+    look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js[^>]*></script>'
+                     r'\s*<script src="/assets/ranger/ranger\.js', text)
+    styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css[^>]*>'
+                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css', text)
+    check(f"{page.relative_to(REPO)} runs rugged.js and ranger.js right after the look script and loads their styles "
+          "after cabin.css", look and styles)
 
 print(f"\n{len(failures)} failure(s)")
 sys.exit(1 if failures else 0)

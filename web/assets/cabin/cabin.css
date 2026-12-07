@@ -245,9 +245,9 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch {
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-swatch-bar { display: block; height: 8px; width: 60%; border-radius: 4px; }
 html#case-root#case-root#case-root body #cabAppearance [hidden] { display: none !important; }
 
-/* Designs: two cards, each with a small drawing in fixed colours (Peat, Field kit; red in the night themes),
+/* Designs: three cards, each with a small drawing in fixed colours (Peat, Field kit, Forest; red in the night themes),
    then the device default. */
-html#case-root#case-root#case-root body #cabAppearance .cab-ap-designs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-designs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-design:not(#cab-a):not(#cab-b):not(#cab-c) { padding: 8px 8px 10px !important; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-design[aria-checked="true"]:not(#cab-a):not(#cab-b):not(#cab-c) { padding: 7px 7px 9px !important; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-design:not(#cab-a):not(#cab-b):not(#cab-c) { white-space: normal !important; min-width: 0; }
@@ -271,12 +271,28 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-rugged .cab-ap
   background: #151912; box-shadow: inset 0 2px 0 #F5A524;
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
-/* Night and Red light keep everything red for night vision, the drawings too. */
-html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged) { background: #000000; border-color: #4A1510; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger {
+  grid-template: 14px 1fr / 26px 1fr 1fr; background: #142019; border-color: #3B5646; border-radius: 12px !important;
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-bar {
+  grid-column: 1 / -1; border-radius: 999px !important; background: linear-gradient(90deg, #FF7A2F 0 26px, #0E1611 26px);
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-dial {
+  align-self: start; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50% !important; border: 2px solid #ECE7D6;
+  background: radial-gradient(circle, #FF7A2F 0 3px, transparent 3.5px);
+}
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-tile {
+  border-radius: 7px !important; background: #1A2A21; border: 1px solid #3B5646; box-shadow: inset 4px 0 0 #FF7A2F;
+}
+/* Night, Red light and Starlight keep everything red for night vision, the drawings too. */
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz:is(.cab-ap-dz-classic, .cab-ap-dz-rugged, .cab-ap-dz-ranger) { background: #000000; border-color: #4A1510; }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz :is(.cab-ap-dz-tile, .cab-ap-dz-strip) { background: #1E0B09; border-color: #4A1510; }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-classic .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 22px, #1E0B09 22px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-rugged .cab-ap-dz-rail { background: linear-gradient(#FF7A6B 0 12px, #130707 12px); }
 html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-rugged .cab-ap-dz-tile { box-shadow: inset 0 2px 0 #FF7A6B; }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-bar { background: linear-gradient(90deg, #FF7A6B 0 26px, #1E0B09 26px); }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-dial { border-color: #FF7A6B; background: radial-gradient(circle, #FF7A6B 0 3px, transparent 3.5px); }
+html#case-root#case-root#case-root[data-cab-theme="night"] body #cabAppearance .cab-ap-dz-ranger .cab-ap-dz-tile { box-shadow: inset 4px 0 0 #FF7A6B; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device > div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-device > div > span { font-size: 13px; color: var(--cab-muted); }
@@ -1363,3 +1379,26 @@ html#case-root#case-root#case-root body #cf-header > .cf-update > svg { width: 1
   html#case-root#case-root#case-root body #cf-header > .cf-update:not(#cab-x):not(#cab-y) { padding: 0 10px !important; }
   html#case-root#case-root#case-root body #cf-header > .cf-update > span { display: none; }
 }
+
+/* Close buttons: every icon-only × (dialogs, popups, panels, the UPS panel, the phone menu) is the same
+   button in every design: 44 px, a thin edge, the cross exactly in the middle. The icon system draws the cross
+   as ::before and hides the text; a gap left from a button with text pushed it off the middle. A design rounds
+   it with --cab-close-r (Ranger: a circle). Search fields' clear buttons keep their own small size. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon="close"][data-cd-icon-only]:not([class*="search-clear"]):not([class*="maplibregl"]):not(#cab-x):not(#cab-y):not(#cab-z) {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important;
+  box-sizing: border-box !important; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  max-width: 44px !important; max-height: 44px !important; flex: 0 0 44px !important; padding: 0 !important;
+  border: 1px solid var(--cab-edge0) !important; border-radius: var(--cab-close-r, var(--cab-r-ctl)) !important;
+  background: transparent !important; box-shadow: none !important; color: var(--cab-ink) !important;
+  font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important; text-indent: 0 !important; --cd-icon-size: 18px;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon="close"][data-cd-icon-only]:not([class*="search-clear"]):not([class*="maplibregl"]):not(#cab-x):not(#cab-y):not(#cab-z):is(:hover, :focus-visible) {
+  background: var(--cab-hover) !important; border-color: var(--cab-muted) !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon="close"][data-cd-icon-only]:not([class*="search-clear"]):not([class*="maplibregl"]):not(#cab-x):not(#cab-y):not(#cab-z)::before {
+  width: 18px !important; height: 18px !important; flex: 0 0 18px !important; margin: 0 !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon="close"][data-cd-icon-only]:not([class*="search-clear"]):not([class*="maplibregl"]):not(#cab-x):not(#cab-y):not(#cab-z) > * { display: none !important; }
+/* Any icon-only button (search fields' clear buttons too): its text is hidden, so a gap only pushed the icon
+   off the middle. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon-only]:not(#cab-x):not(#cab-y) { gap: 0 !important; }

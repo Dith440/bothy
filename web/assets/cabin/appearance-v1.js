@@ -5,7 +5,7 @@
    the defaults (Apply then saves them). Export and Import move a look between devices as a
    small JSON file. Replaces the panel of customization-v2.js.
 
-   The design (Classic or Rugged) comes first: picking one draws the panel again with that design's themes
+   The design (Classic, Rugged or Ranger) comes first: picking one draws the panel again with that design's themes
    and accents. "Use as this device's default" sends the design and theme to the settings API (look-default,
    behind the Settings PIN), which writes /bothy/look.js: the look browsers start with until they pick their own.
    On the device's own screen Apply also tells the device the look it shows, for the boot splash (screen-look). */
@@ -26,7 +26,8 @@
       motion: 'Motion', contrast: 'Contrast', stronger: 'Stronger text and edges', standard: 'Back to the standard look',
       export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The preview shows colour, size, spacing and corners. A new design shows on the whole page at once.',
       design: 'Interface design', designHint: 'Layout, shapes and type. The theme below sets the colours.',
-      designs: { classic: ['Classic', 'Calm and rounded, with a bar along the top'], rugged: ['Rugged', 'Angular and high-contrast, with a side rail'] },
+      designs: { classic: ['Classic', 'Calm and rounded, with a bar along the top'], rugged: ['Rugged', 'Angular and high-contrast, with a side rail'],
+                 ranger: ['Ranger', 'Trail-map look, with the day’s light and a compass on Home'] },
       cut: { rounded: 'Cut', small: 'Small cut', square: 'Square' },
       device: 'Device default', deviceNow: 'This device starts every browser with {look}.',
       makeDefault: "Use as this device's default", isDefault: "This is the device's default",
@@ -37,9 +38,11 @@
       imported: 'Look imported. Apply keeps it.', badFile: 'This file is not a Bothy look.',
       themes: { stone: ['Stone', 'Light, warm'], peat: ['Peat', 'Dark, warm'], night: ['Night', 'Red, for the dark'], snow: ['Snow', 'Sunlight, most contrast'],
                 field: ['Field kit', 'Dark, olive'], signal: ['Night signal', 'Dark, cool'], whiteout: ['Whiteout', 'Sunlight, most contrast'],
-                redlight: ['Red light', 'Red, for the dark'] },
+                redlight: ['Red light', 'Red, for the dark'], forest: ['Forest', 'Dark, green'], daylight: ['Daylight', 'Light, paper'],
+                starlight: ['Starlight', 'Red, for the dark'] },
       accents: { blue: 'Blue', teal: 'Teal', moss: 'Moss', amber: 'Amber', rust: 'Rust', plum: 'Plum', slate: 'Slate',
-                 hazard: 'Hazard', cyan: 'Cyan', lime: 'Lime', magenta: 'Magenta', bone: 'Bone', ember: 'Ember' },
+                 hazard: 'Hazard', cyan: 'Cyan', lime: 'Lime', magenta: 'Magenta', bone: 'Bone', ember: 'Ember',
+                 blaze: 'Blaze', sun: 'Sun', lake: 'Lake', fern: 'Fern', birch: 'Birch', berry: 'Berry' },
       options: { comfortable: 'Comfortable', compact: 'Compact', rounded: 'Rounded', small: 'Small', square: 'Square',
                  plain: 'Plain', grid: 'Grid', lines: 'Lines', peat: 'Peat', black: 'Black (saves power)', full: 'Full', reduced: 'Reduced', off: 'Off' },
       sample: { home: 'Home', medical: 'Medical', medicalDesc: 'First aid and protocols', ready: 'Ready', maps: 'Maps', mapsDesc: 'Offline maps',
@@ -55,7 +58,8 @@
       motion: 'Bewegung', contrast: 'Kontrast', stronger: 'Kräftigere Schrift und Linien', standard: 'Zurück zum Standard',
       export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Vorschau zeigt Farbe, Größe, Abstände und Ecken. Ein neues Design ist sofort auf der ganzen Seite zu sehen.',
       design: 'Oberflächendesign', designHint: 'Aufbau, Formen und Schrift. Die Farben kommen vom Farbschema darunter.',
-      designs: { classic: ['Klassisch', 'Ruhig und abgerundet, mit Leiste oben'], rugged: ['Rugged', 'Kantig und kontrastreich, mit Seitenleiste'] },
+      designs: { classic: ['Klassisch', 'Ruhig und abgerundet, mit Leiste oben'], rugged: ['Rugged', 'Kantig und kontrastreich, mit Seitenleiste'],
+                 ranger: ['Ranger', 'Wie eine Wanderkarte, mit Tageslicht und Kompass auf der Startseite'] },
       cut: { rounded: 'Abgeschrägt', small: 'Leicht abgeschrägt', square: 'Eckig' },
       device: 'Gerätestandard', deviceNow: 'Dieses Gerät startet jeden Browser mit {look}.',
       makeDefault: 'Als Standard für dieses Gerät', isDefault: 'Das ist der Gerätestandard',
@@ -66,9 +70,11 @@
       imported: 'Aussehen importiert. Übernehmen speichert es.', badFile: 'Diese Datei ist kein Bothy-Aussehen.',
       themes: { stone: ['Stein', 'Hell, warm'], peat: ['Torf', 'Dunkel, warm'], night: ['Nacht', 'Rot, für die Dunkelheit'], snow: ['Schnee', 'Sonnenlicht, höchster Kontrast'],
                 field: ['Feldausrüstung', 'Dunkel, oliv'], signal: ['Nachtsignal', 'Dunkel, kühl'], whiteout: ['Whiteout', 'Sonnenlicht, höchster Kontrast'],
-                redlight: ['Rotlicht', 'Rot, für die Dunkelheit'] },
+                redlight: ['Rotlicht', 'Rot, für die Dunkelheit'], forest: ['Wald', 'Dunkel, grün'], daylight: ['Tageslicht', 'Hell, wie Papier'],
+                starlight: ['Sternenlicht', 'Rot, für die Dunkelheit'] },
       accents: { blue: 'Blau', teal: 'Petrol', moss: 'Moos', amber: 'Bernstein', rust: 'Rost', plum: 'Pflaume', slate: 'Schiefer',
-                 hazard: 'Warngelb', cyan: 'Cyan', lime: 'Limette', magenta: 'Magenta', bone: 'Elfenbein', ember: 'Glut' },
+                 hazard: 'Warngelb', cyan: 'Cyan', lime: 'Limette', magenta: 'Magenta', bone: 'Elfenbein', ember: 'Glut',
+                 blaze: 'Signalorange', sun: 'Sonne', lake: 'See', fern: 'Farn', birch: 'Birke', berry: 'Beere' },
       options: { comfortable: 'Großzügig', compact: 'Kompakt', rounded: 'Rund', small: 'Leicht', square: 'Eckig',
                  plain: 'Schlicht', grid: 'Raster', lines: 'Linien', peat: 'Torf', black: 'Schwarz (spart Strom)', full: 'Voll', reduced: 'Reduziert', off: 'Aus' },
       sample: { home: 'Start', medical: 'Medizin', medicalDesc: 'Erste Hilfe und Protokolle', ready: 'Bereit', maps: 'Karten', mapsDesc: 'Offline-Karten',
@@ -81,7 +87,10 @@
     night: { bg: '#000000', ink: '#FF7A6B', edge: '#3A120E' }, snow: { bg: '#FFFFFF', ink: '#000000', edge: '#000000' },
     // Rugged's themes (web/assets/rugged/rugged.css): the page, its text and its panel edges.
     field: { bg: '#0D0F0B', ink: '#E6E8DC', edge: '#3A4431' }, signal: { bg: '#07080C', ink: '#DDE6F2', edge: '#24405A' },
-    whiteout: { bg: '#ECEBE4', ink: '#141510', edge: '#A3A092' }, redlight: { bg: '#000000', ink: '#FF7A6B', edge: '#4A1510' }
+    whiteout: { bg: '#ECEBE4', ink: '#141510', edge: '#A3A092' }, redlight: { bg: '#000000', ink: '#FF7A6B', edge: '#4A1510' },
+    // Ranger's themes (web/assets/ranger/ranger.css).
+    forest: { bg: '#142019', ink: '#ECE7D6', edge: '#3B5646' }, daylight: { bg: '#EEE8D6', ink: '#1C2A22', edge: '#A89F84' },
+    starlight: { bg: '#050202', ink: '#FF7A6B', edge: '#4A1510' }
   };
   var SEGMENTS = {
     density: ['comfortable', 'compact'], corners: ['rounded', 'small', 'square'],
@@ -98,10 +107,12 @@
   var lookName = function (design, theme) { var t = de() ? T.de : T.en; return t.designs[design][0] + ' · ' + t.themes[theme][0]; };
 
   // A small drawing of each design: Classic's bar along the top and round tiles, Rugged's side rail, status
-  // line and cut tiles. Fixed colours (Peat and Field kit), so both read the same whatever is shown now.
+  // line and cut tiles, Ranger's pill bar, compass and blazed tiles. Fixed colours (Peat, Field kit and Forest),
+  // so they read the same whatever is shown now.
   var DESIGN_SKETCH = {
     classic: '<span class="cab-ap-dz cab-ap-dz-classic" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
-    rugged: '<span class="cab-ap-dz cab-ap-dz-rugged" aria-hidden="true"><i class="cab-ap-dz-rail"></i><i class="cab-ap-dz-strip"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>'
+    rugged: '<span class="cab-ap-dz cab-ap-dz-rugged" aria-hidden="true"><i class="cab-ap-dz-rail"></i><i class="cab-ap-dz-strip"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>',
+    ranger: '<span class="cab-ap-dz cab-ap-dz-ranger" aria-hidden="true"><i class="cab-ap-dz-bar"></i><i class="cab-ap-dz-dial"></i><i class="cab-ap-dz-tile"></i><i class="cab-ap-dz-tile"></i></span>'
   };
 
   function markup() {
@@ -261,7 +272,7 @@
     if (document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
     root.querySelector('#cabApCheckBtn').textContent = (accent.on === '#FFFFFF' ? t.white : t.darkText) + ' · ' + accent.buttonRatio.toFixed(1) + ':1 · ' + (accent.buttonRatio >= 4.5 ? t.easy : t.large);
     root.querySelector('#cabApCheckText').textContent = accent.textRatio.toFixed(1) + ':1 · ' + (accent.adjusted ? t.darkened : t.easy);
-    root.querySelector('#cabApNight').hidden = draft.theme !== 'night' && draft.theme !== 'redlight';
+    root.querySelector('#cabApNight').hidden = draft.theme !== 'night' && draft.theme !== 'redlight' && draft.theme !== 'starlight';
     var range = root.querySelector('#cabApText');
     range.value = draft.text;
     root.querySelector('#cabApTextOut').textContent = draft.text + ' %';

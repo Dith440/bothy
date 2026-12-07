@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""Draw the Rugged boot splash pictures in install/boot-screen/ (run it again after changing them).
+"""Draw the Rugged and Ranger boot splash pictures in install/boot-screen/ (run it again after changing them).
 
 The boot splash (install/bothy_boot.py, Plymouth's two-step) shows a mark (watermark.png, 261 x 76) and a
 spinner (throbber-0001.png ... throbber-0030.png, 32 x 32, played at 30 frames a second). Classic's are the
-Bothy wordmark and Plymouth's own spinner; Rugged gets its own here, in two colourings:
+Bothy wordmark and Plymouth's own spinner; Rugged and Ranger get their own here, in two colourings each:
 
     rugged/       Field kit: the hexagon in the hazard accent, the name in Field kit's text colour
     rugged-red/   Red light: everything red on black, for eyes used to the dark
+    ranger/       Forest: the round badge in the blaze accent, the name in Forest's text colour
+    ranger-red/   Starlight: everything red on black
 
 The mark is the hexagon of the Rugged side rail with the house and book of Bothy's mark inside, and BOTHY in
 Chakra Petch. The spinner is a hexagon turning once a second: spinner.png is its first frame, which the kiosk's
-loading page (web/boot/) turns with CSS at the same speed, so nothing jumps from one to the other.
+loading page (web/boot/) turns with CSS at the same speed, so nothing jumps from one to the other. Ranger's
+mark is a round badge (a compass ring) with the same house and book, and BOTHY in Barlow Condensed; its
+spinner a ring with a third of it lit.
 
-Needs rsvg-convert (librsvg2-bin) and Chakra Petch where fontconfig finds it, so it runs in Debian:
+Needs rsvg-convert (librsvg2-bin) and Chakra Petch and Barlow Condensed where fontconfig finds them, so it runs in Debian:
     tar -cf - tools/release/make-boot-screens.py web/assets/fonts | docker run --rm -i -v "$PWD/install/boot-screen:/out" \\
       debian:trixie sh -c 'apt-get -qq update && apt-get -qq install -y librsvg2-bin python3 >/dev/null &&
       mkdir /r && tar -xf - -C /r && mkdir -p /usr/local/share/fonts && cp /r/web/assets/fonts/ChakraPetch-Bold.ttf
-      /usr/local/share/fonts/ && fc-cache && python3 /r/tools/release/make-boot-screens.py /out'
+      /r/web/assets/fonts/BarlowCondensed-Bold.ttf /usr/local/share/fonts/ && fc-cache && python3 /r/tools/release/make-boot-screens.py /out'
 """
 import math
 import os
@@ -37,6 +41,8 @@ COLOURINGS = {
     # accent (hexagon), on accent (the house and book), name, dim (the spinner's track)
     "rugged": ("#F5A524", "#0D0F0B", "#E6E8DC", "#3A4431"),
     "rugged-red": ("#FF7A6B", "#000000", "#FF7A6B", "#4A1510"),
+    "ranger": ("#FF7A2F", "#142019", "#ECE7D6", "#2D4436"),
+    "ranger-red": ("#FF7A6B", "#000000", "#FF7A6B", "#4A1510"),
 }
 FRAMES = 30
 
@@ -70,6 +76,27 @@ def spinner(accent, dim, turn):
             f'stroke-linecap="square"/></g></svg>')
 
 
+def ranger_mark(accent, on_accent, name):
+    # The badge: a disc 66 across, its middle at (33, 38), inside a thin ring; the mark inside at 36 x 36.
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="261" height="76" viewBox="0 0 261 76">'
+            f'<circle cx="33" cy="38" r="31.5" fill="none" stroke="{accent}" stroke-width="3"/>'
+            f'<circle cx="33" cy="38" r="26" fill="{accent}"/>'
+            f'<g transform="translate(17.5 22) scale(.97)">{GLYPH.format(c=on_accent)}</g>'
+            f'<text x="80" y="56" font-family="Barlow Condensed" font-weight="700" font-size="50" letter-spacing="7" '
+            f'fill="{name}">BOTHY</text>'
+            f'<rect x="81" y="63" width="30" height="4" rx="2" fill="{accent}"/>'
+            f'</svg>')
+
+
+def ranger_spinner(accent, dim, turn):
+    # A ring with a third of it lit (round ends), turned by `turn` degrees.
+    r, c = 12, 2 * math.pi * 12
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'
+            f'<circle cx="16" cy="16" r="{r}" fill="none" stroke="{dim}" stroke-width="3"/>'
+            f'<g transform="rotate({turn - 90:.3f} 16 16)"><circle cx="16" cy="16" r="{r}" fill="none" stroke="{accent}" '
+            f'stroke-width="3" stroke-linecap="round" stroke-dasharray="{c / 3:.3f} {c:.3f}"/></g></svg>')
+
+
 def render(svg, path):
     with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as fh:
         fh.write(svg)
@@ -80,13 +107,17 @@ def render(svg, path):
 
 
 def main(out):
+    only = sys.argv[2:]   # folder names to draw; all of them without
     for folder, (accent, on_accent, name, dim) in COLOURINGS.items():
+        if only and folder not in only:
+            continue
+        draw_mark, draw_spinner = (ranger_mark, ranger_spinner) if folder.startswith("ranger") else (mark, spinner)
         target = os.path.join(out, folder)
         os.makedirs(target, exist_ok=True)
-        render(mark(accent, on_accent, name), os.path.join(target, "watermark.png"))
+        render(draw_mark(accent, on_accent, name), os.path.join(target, "watermark.png"))
         for i in range(FRAMES):
-            render(spinner(accent, dim, 360 * i / FRAMES), os.path.join(target, f"throbber-{i + 1:04d}.png"))
-        render(spinner(accent, dim, 0), os.path.join(target, "spinner.png"))
+            render(draw_spinner(accent, dim, 360 * i / FRAMES), os.path.join(target, f"throbber-{i + 1:04d}.png"))
+        render(draw_spinner(accent, dim, 0), os.path.join(target, "spinner.png"))
         print("drew", target)
 
 

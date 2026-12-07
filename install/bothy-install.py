@@ -485,7 +485,7 @@ class Installer:
         print(f"  {self.style('OK', bothy_cli.BLUE) + '  ' if self.pretty else ''}{self.edition.title()} edition")
 
     def choose_design(self):
-        """BOTHY_INSTALL_DESIGN_V1: how Bothy looks on the screen, Classic or Rugged, kept in bothy.conf (BOTHY_DESIGN).
+        """BOTHY_INSTALL_DESIGN_V1: how Bothy looks on the screen, Classic, Rugged or Ranger, kept in bothy.conf (BOTHY_DESIGN).
         Every browser starts with it until it picks its own look; Enable services writes the pages' copy. A reinstall
         or update keeps the device's design, and its theme with it. sudo bothy look design NAME changes it later."""
         import bothy_look
@@ -500,6 +500,8 @@ class Installer:
             print(f"  {num('1')}  {self.style('Classic', '1')}   calm and rounded, the look Bothy has today")
             print(f"  {num('2')}  {self.style('Rugged', '1')}    angular panels, stencil type and a live status strip;")
             print(self.style("               high contrast, easier to read outdoors", "2"))
+            print(f"  {num('3')}  {self.style('Ranger', '1')}    like a trail map: forest greens and a blaze orange;")
+            print(self.style("               the day's light and a compass on Home when a GPS receiver is fitted", "2"))
             print(self.style("  Switch any time in Settings > Appearance, or: sudo bothy look design rugged", "2"))
             while not self.design:
                 answer = input(f"\n  Design {self.style(f'[{default}]', '2')} > ").strip().lower() or default
@@ -687,7 +689,7 @@ class Installer:
                  # the boot splash, so a later change of design can redraw it (bothy-boot-look.service)
                  "install/bothy_boot.py",
                  *sorted(os.path.join("install/boot-screen", d, f)
-                         for d in ("", "rugged", "rugged-red")
+                         for d in ("", "rugged", "rugged-red", "ranger", "ranger-red")
                          for f in os.listdir(os.path.join(REPO, "install/boot-screen", d))
                          if os.path.isfile(os.path.join(REPO, "install/boot-screen", d, f))),
                  *sorted(os.path.join("profiles", f) for f in os.listdir(os.path.join(REPO, "profiles"))),
@@ -1257,8 +1259,8 @@ def main():
     parser.add_argument("--edition", choices=("light", "full"),
                         help="light: the Bothy apps; full: also game emulators and all Translate languages "
                              "(default: ask, or the last choice, or light)")
-    parser.add_argument("--design", choices=("classic", "rugged"),
-                        help="how Bothy looks: classic, or rugged (angular, high contrast); "
+    parser.add_argument("--design", choices=("classic", "rugged", "ranger"),
+                        help="how Bothy looks: classic, rugged (angular, high contrast) or ranger (trail map); "
                              "default: ask, or the device's design, or classic")
     ai = parser.add_mutually_exclusive_group()
     ai.add_argument("--ask-ai", dest="ask_ai", action="store_true", default=None,

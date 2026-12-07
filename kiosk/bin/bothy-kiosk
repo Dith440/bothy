@@ -24,6 +24,9 @@ splash_variant() {
   if [[ "$look" =~ \"design\":\ *\"rugged\" ]]; then
     SPLASH_VARIANT=rugged SPLASH_BG="#0D0F0B"
     [[ "$look" =~ \"theme\":\ *\"redlight\" ]] && { SPLASH_VARIANT=rugged-red SPLASH_BG="#000000"; }
+  elif [[ "$look" =~ \"design\":\ *\"ranger\" ]]; then
+    SPLASH_VARIANT=ranger SPLASH_BG="#142019"
+    [[ "$look" =~ \"theme\":\ *\"starlight\" ]] && { SPLASH_VARIANT=ranger-red SPLASH_BG="#000000"; }
   fi
 }
 # The picture of $SPLASH_VARIANT for this screen into $1; prints its SPLASH_INFO (scale, screen, background).

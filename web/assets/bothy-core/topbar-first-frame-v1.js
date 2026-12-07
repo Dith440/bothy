@@ -42,7 +42,7 @@
     var places = note.places || {};
     var mark = place(places.mark), spin = place(places.spin);
     var on = 'html[data-cd-page-boot="loading"]';
-    // The splash's background: Classic's or Rugged's (web/boot/ picks it from the device's design).
+    // The splash's background: Classic's, Rugged's or Ranger's (web/boot/ picks it from the device's design).
     var bg = typeof note.bg === 'string' && /^#[0-9a-fA-F]{6}$/.test(note.bg) ? note.bg : '#151816';
     var css = on + '{overflow:hidden!important;scrollbar-width:none!important;background:' + bg + '!important}' +
       on + '::-webkit-scrollbar{display:none!important}' +

@@ -89,14 +89,18 @@ check('a custom accent survives a design switch', next.accent === 'custom' && ne
 p.look.preview({ design: 'rugged', theme: 'redlight' });
 check('preview sets the design and theme on <html>', same(pair(p), ['rugged', 'redlight']), pair(p));
 check('the red light theme keeps Classic Night underneath', p.attrs['data-cab-theme'] === 'night', p.attrs);
+p.look.preview({ design: 'ranger', theme: 'starlight' });
+check('Starlight keeps Classic Night underneath', same(pair(p), ['ranger', 'starlight']) && p.attrs['data-cab-theme'] === 'night', p.attrs);
+p.look.preview({ design: 'ranger', theme: 'daylight' });
+check('Daylight keeps Classic Stone underneath', p.attrs['data-cab-theme'] === 'stone', p.attrs);
 p.look.revert();
 check('revert goes back to the saved look', same(pair(p), ['classic', 'peat']), pair(p));
 
 // ---- the lists Settings shows, and the colours ------------------------------------------------------------
-check('two designs, Classic first', same(p.look.designs(), ['classic', 'rugged']), p.look.designs());
+check('three designs, Classic first', same(p.look.designs(), ['classic', 'rugged', 'ranger']), p.look.designs());
 for (const design of p.look.designs()) {
   const themes = p.look.themes(design), accents = Object.keys(p.look.accents(design));
-  check(`${design} has four themes`, themes.length === 4, themes);
+  check(`${design} has three or four themes`, themes.length === 3 || themes.length === 4, themes);
   for (const theme of themes) {
     const bad = [];
     for (const accent of accents) {
