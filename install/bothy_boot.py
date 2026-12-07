@@ -35,14 +35,23 @@ VARIANTS = {
     "classic": ("", "0x151816"),
     "rugged": ("rugged", "0x0D0F0B"),
     "rugged-red": ("rugged-red", "0x000000"),
+    "ranger": ("ranger", "0x142019"),
+    "ranger-red": ("ranger-red", "0x000000"),
+    "signal": ("signal", "0x000000"),
+    "signal-green": ("signal-green", "0x000000"),
+    "signal-red": ("signal-red", "0x000000"),
 }
 
 
 def variant(design, theme):
     """Which splash a look gets (as web/boot/ and bothy-kiosk pick it)."""
-    if design != "rugged":
-        return "classic"
-    return "rugged-red" if theme == "redlight" else "rugged"
+    if design == "rugged":
+        return "rugged-red" if theme == "redlight" else "rugged"
+    if design == "ranger":
+        return "ranger-red" if theme == "starlight" else "ranger"
+    if design == "signal":
+        return {"green": "signal-green", "red": "signal-red"}.get(theme, "signal")
+    return "classic"
 
 
 def device_variant():
@@ -151,7 +160,7 @@ def install(run, name=None):
         theme.mkdir(exist_ok=True)
         for png in (THEMES / "spinner").glob("*.png"):
             shutil.copyfile(png, theme / png.name)
-        # The variant's own pictures: the mark, and for Rugged its spinner (throbber-*.png).
+        # The variant's own pictures: the mark, and for Rugged, Ranger and Signal its spinner (throbber-*.png).
         for png in folder.glob("*.png"):
             if png.name != "spinner.png":
                 shutil.copyfile(png, theme / png.name)

@@ -7,14 +7,18 @@ const VERSION = 'bothy-ui-v3-map';
     const explicitFile = new URLSearchParams(location.search).get('file');
     let file = explicitFile || DEFAULT_FILE;
     let lang = interfaceLang();
-    // Rugged has a map theme of its own ("rugged", coloured from the page's Rugged theme) and keeps its choice
-    // apart from Classic's, so switching designs brings back each one's map.
-    const rugged = () => document.documentElement.getAttribute('data-bothy-design') === 'rugged';
-    const themeKey = () => rugged() ? 'bothy.map.theme.rugged' : 'bothy.map.theme';
+    // Rugged, Ranger and Signal each have a map theme of their own ("rugged", "ranger", "signal": coloured from the
+    // page's theme) and keep their choice apart from Classic's, so switching designs brings back each one's map.
+    const OWN_MAPS = { rugged: 'Rugged', ranger: 'Ranger', signal: 'Signal' };
+    const ownMap = () => {
+      const design = document.documentElement.getAttribute('data-bothy-design');
+      return Object.prototype.hasOwnProperty.call(OWN_MAPS, design) ? design : '';
+    };
+    const themeKey = () => ownMap() ? 'bothy.map.theme.' + ownMap() : 'bothy.map.theme';
     const savedTheme = () => {
       const saved = localStorage.getItem(themeKey());
-      const known = ['dark', 'light'].concat(rugged() ? ['rugged'] : []);
-      return known.includes(saved) ? saved : (rugged() ? 'rugged' : 'dark');
+      const known = ['dark', 'light'].concat(ownMap() ? [ownMap()] : []);
+      return known.includes(saved) ? saved : (ownMap() || 'dark');
     };
     let theme = savedTheme();
     let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'max';
@@ -30,13 +34,15 @@ const VERSION = 'bothy-ui-v3-map';
       fit: document.getElementById('fitBtn')
     };
     function themeOptions(){
-      let option = els.theme.querySelector('option[value="rugged"]');
-      if (rugged() && !option) {
-        option = document.createElement('option');
-        option.value = 'rugged';
-        option.textContent = 'Rugged';
-        els.theme.prepend(option);
-      } else if (!rugged() && option) option.remove();
+      for (const id of Object.keys(OWN_MAPS)) {
+        let option = els.theme.querySelector('option[value="' + id + '"]');
+        if (ownMap() === id && !option) {
+          option = document.createElement('option');
+          option.value = id;
+          option.textContent = OWN_MAPS[id];
+          els.theme.prepend(option);
+        } else if (ownMap() !== id && option) option.remove();
+      }
       els.theme.value = theme;
     }
     themeOptions();
@@ -81,11 +87,12 @@ const VERSION = 'bothy-ui-v3-map';
       if (!window.maplibregl || !window.pmtiles || !window.basemaps) throw new Error('MapLibre, PMTiles, or Protomaps basemaps asset missing.');
     }
 
-    // The Rugged map: drawn from the page's own Rugged colours (rugged.css), so it follows the theme (Field
-    // kit, Night signal, Whiteout, Red light) and the accent. Land is the page's surface, water a cool shade of
+    // The Rugged and Ranger maps: drawn from the page's own colours (rugged.css, ranger.css), so they follow the
+    // theme (Field kit, Night signal, Whiteout, Red light; Forest, Daylight, Starlight) and the accent. Land is the page's surface, water a cool shade of
     // it, green areas a touch of the "ok" colour, roads lines of the text colour, the big roads in the accent;
-    // labels in the text colours with a halo of the page's ground. Red light stays red: water and green areas
-    // are shades of red too.
+    // labels in the text colours with a halo of the page's ground. Red light and Starlight stay red: water and green
+    // areas are shades of red too. Ranger's is a trail map: bluer water and greener woods. Signal's is all in its
+    // theme's one colour, like Red light's red.
     function cssColour(name, fallback){
       const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       const probe = document.createElement('canvas').getContext('2d');
@@ -96,17 +103,19 @@ const VERSION = 'bothy-ui-v3-map';
     function mix(a, b, t){
       return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
     }
-    function ruggedFlavor(){
+    function ownFlavor(){
       const themeName = document.documentElement.getAttribute('data-bothy-theme');
-      const red = themeName === 'redlight', light = themeName === 'whiteout';
+      const red = themeName === 'redlight' || themeName === 'starlight' || theme === 'signal';
+      const light = themeName === 'whiteout' || themeName === 'daylight';
+      const trail = theme === 'ranger' ? 1.6 : 1;
       const bg = cssColour('--cab-bg', '#0D0F0B'), land = cssColour('--cab-surface', '#151912');
       const ink = cssColour('--cab-ink', '#E6E8DC'), muted = cssColour('--cab-muted0', '#A3A996');
       const faint = cssColour('--cab-faint', '#6F7763'), edge = cssColour('--cab-edge0', '#3A4431');
       const accent = cssColour('--cab-accent', '#F5A524'), ok = cssColour('--cab-ok', '#8BD450');
-      const blue = red ? ink : (light ? [74, 128, 150] : [62, 120, 140]);
+      const blue = red ? ink : theme === 'ranger' ? (light ? [70, 130, 180] : [127, 182, 224]) : (light ? [74, 128, 150] : [62, 120, 140]);
       const green = red ? ink : ok;
       const at = (colour, t) => mix(land, colour, t);
-      const water = at(blue, red ? .12 : light ? .32 : .26), park = at(green, light ? .16 : .1), wood = at(green, light ? .22 : .14);
+      const water = at(blue, red ? .12 : light ? .32 : .26), park = at(green, (light ? .16 : .1) * trail), wood = at(green, (light ? .22 : .14) * trail);
       const minor = at(ink, light ? .22 : .16), major = at(ink, light ? .34 : .26), highway = at(accent, light ? .7 : .55);
       const casing = mix(bg, ink, light ? .12 : 0), tunnel = at(ink, .1), halo = mix(bg, land, .5);
       const flavor = Object.assign({}, basemaps.namedFlavor(light ? 'light' : 'dark'), {
@@ -131,10 +140,27 @@ const VERSION = 'bothy-ui-v3-map';
       if (red) flavor.pois = Object.fromEntries(Object.keys(flavor.pois || {}).map(key => [key, mix(land, ink, .9)]));
       return flavor;
     }
-    // Under Red light rugged.css passes the map and its markers through this filter: every colour becomes the red
-    // of the same brightness (Red light's own red, #FF7A6B, stays as it is), so coloured place icons turn red
-    // without lighting up the rest of the map.
+    // Under Red light and Starlight, rugged.css and ranger.css pass the map and its markers through this filter:
+    // every colour becomes the red of the same brightness (the themes' own red, #FF7A6B, stays as it is), so
+    // coloured place icons turn red without lighting up the rest of the map.
+    // Signal does the same in its theme's colour (#bothy-glow, made again when the theme changes).
+    function glowFilter(){
+      const hex = cssColour('--cab-ink', '#FFB000'), c = Array.isArray(hex) ? hex.map(v => v / 255) : [1, .69, 0];
+      const w = [.2126, .7152, .0722], k = 1 / Math.max(.05, w.reduce((sum, v, i) => sum + v * c[i], 0));
+      const row = (ci) => w.map(v => (v * k * ci).toFixed(3)).join(' ') + ' 0 0';
+      let svg = document.getElementById('bothy-glow-svg');
+      if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = 'bothy-glow-svg';
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+        document.body.appendChild(svg);
+      }
+      svg.innerHTML = '<filter id="bothy-glow" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' +
+        row(c[0]) + '  ' + row(c[1]) + '  ' + row(c[2]) + '  0 0 0 1 0"/></filter>';
+    }
     function addRedLightFilter(){
+      glowFilter();
       if (document.getElementById('bothy-redlight')) return;
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('aria-hidden', 'true');
@@ -143,7 +169,7 @@ const VERSION = 'bothy-ui-v3-map';
         '.363 1.22 .123 0 0  .173 .583 .059 0 0  .152 .512 .052 0 0  0 0 0 1 0"/></filter>';
       document.body.appendChild(svg);
     }
-    function spriteName(){ return theme === 'rugged' ? (document.documentElement.getAttribute('data-bothy-theme') === 'whiteout' ? 'light' : 'dark') : theme; }
+    function spriteName(){ return OWN_MAPS[theme] ? (/^(whiteout|daylight)$/.test(document.documentElement.getAttribute('data-bothy-theme')) ? 'light' : 'dark') : theme; }
 
     function makeStyle(){
       const options = lang === 'local' ? {} : { lang };
@@ -158,7 +184,7 @@ const VERSION = 'bothy-ui-v3-map';
             attribution: 'Protomaps © OpenStreetMap'
           }
         },
-        layers: basemaps.layers('protomaps', theme === 'rugged' ? ruggedFlavor() : basemaps.namedFlavor(theme), options)
+        layers: basemaps.layers('protomaps', OWN_MAPS[theme] ? ownFlavor() : basemaps.namedFlavor(theme), options)
       };
     }
 
@@ -474,7 +500,8 @@ const VERSION = 'bothy-ui-v3-map';
     els.search.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
     els.lang.addEventListener('change', () => setLabelLanguage(els.lang.value));
     els.theme.addEventListener('change', () => { theme = els.theme.value; localStorage.setItem(themeKey(), theme); rebuildStyle(); });
-    // Another design brings back that design's map theme; another Rugged theme or accent recolours the Rugged map.
+    // Another design brings back that design's map theme; another Rugged, Ranger or Signal theme or accent recolours
+    // its map (and Signal's colour filter).
     let lookSeen = '';
     function lookNow(){ const root = document.documentElement; return [root.getAttribute('data-bothy-design'), root.getAttribute('data-bothy-theme'), getComputedStyle(root).getPropertyValue('--cab-accent').trim()].join('|'); }
     window.addEventListener('bothyLookChanged', () => {
@@ -482,10 +509,11 @@ const VERSION = 'bothy-ui-v3-map';
       if (now === lookSeen) return;
       const before = theme;
       lookSeen = now;
+      if (document.getElementById('bothy-glow-svg')) glowFilter();
       theme = savedTheme();
       themeOptions();
       applyMapCopy();
-      if (theme === 'rugged' || theme !== before) rebuildStyle();
+      if (OWN_MAPS[theme] || theme !== before) rebuildStyle();
     });
     lookSeen = lookNow();
     els.icons.addEventListener('change', () => { iconMode = els.icons.value; localStorage.setItem('bothy.map.icons', iconMode); rebuildStyle(); });

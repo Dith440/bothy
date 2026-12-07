@@ -1,6 +1,6 @@
 """The device's design and theme: the look every browser starts with until it picks its own.
 
-BOTHY_DESIGN in /etc/bothy/bothy.conf is classic (the default) or rugged; BOTHY_THEME is one of that design's
+BOTHY_DESIGN in /etc/bothy/bothy.conf is classic (the default), rugged, ranger or signal; BOTHY_THEME is one of that design's
 themes, or empty for the design's first one. A browser that has applied a look of its own in Settings ›
 Appearance keeps it; every other browser (the kiosk before its first Apply, a new phone) starts with this one.
 
@@ -34,6 +34,12 @@ DESIGNS = {
     "rugged": ("Rugged", "Rugged", {
         "field": ("Field kit", "Feldausrüstung"), "signal": ("Night signal", "Nachtsignal"),
         "whiteout": ("Whiteout", "Whiteout"), "redlight": ("Red light", "Rotlicht"),
+    }),
+    "ranger": ("Ranger", "Ranger", {
+        "forest": ("Forest", "Wald"), "daylight": ("Daylight", "Tageslicht"), "starlight": ("Starlight", "Sternenlicht"),
+    }),
+    "signal": ("Signal", "Signal", {
+        "amber": ("Amber", "Bernstein"), "green": ("Green", "Grün"), "red": ("Red", "Rot"),
     }),
 }
 DEFAULT_DESIGN = "classic"
@@ -91,8 +97,8 @@ def conf_text_with(text, design, theme):
             text = re.sub(rf"^{key}=.*$", line, text, count=1, flags=re.M)
             continue
         tail = "" if text.endswith("\n") or not text else "\n"
-        note = ("# Design every browser starts with until it picks its own look in Settings > Appearance: classic or\n"
-                "# rugged. Change it with `sudo bothy look design rugged`; `bothy look` lists the themes.\n"
+        note = ("# Design every browser starts with until it picks its own look in Settings > Appearance: classic,\n"
+                "# rugged, ranger or signal. Change it with `sudo bothy look design rugged`; `bothy look` lists the themes.\n"
                 if key == DESIGN_KEY else "# One of the design's themes; empty is the design's first one.\n")
         text = f"{text}{tail}{note}{line}\n"
     return text

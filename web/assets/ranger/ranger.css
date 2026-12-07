@@ -1,0 +1,340 @@
+/* BOTHY_RANGER_V1 — the Ranger design.
+
+   A layer over Cabin (cabin.css), switched on by look-v1.js with data-bothy-design="ranger" on <html>; Classic
+   and Rugged never match anything here. Ranger keeps Classic's layout (the top bar stays a bar) and redraws it
+   like a trail map:
+     1. its own themes (Forest, Daylight, Starlight) fill Cabin's palette (--cab-*), so everything Cabin colours
+        follows; the page has a map grid and contour lines under it;
+     2. Barlow Condensed for headings, the top bar and buttons, JetBrains Mono for figures, Figtree for the rest;
+        the top bar's links and the buttons are pills;
+     3. Home: Essentials as cards with a trail blaze in their colour, the other apps as a map legend, and above
+        them the day's light and a compass (ranger.js draws them when the device has a GPS position).
+   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded
+   right after rugged.css. */
+
+/* Barlow Condensed (SIL OFL 1.1, /assets/fonts/LICENSE-BarlowCondensed.txt). */
+@font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-Medium.ttf?v=262bd14329") format("truetype"); font-weight: 100 549; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-SemiBold.ttf?v=7b619d14bc") format("truetype"); font-weight: 550 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-Bold.ttf?v=e476562ec9") format("truetype"); font-weight: 650 1000; font-style: normal; font-display: swap; }
+
+/* What ranger.js adds to Home exists in every design, but only Ranger shows it. */
+:is(#rn-day, #rn-sky) { display: none; }
+
+/* ---- 1. Themes ------------------------------------------------------------------------------------
+   Cabin's palette names (see rugged.css), and Ranger's own: the top bar, a secondary text tone, the warning
+   chip's ground, the map grid and contour lines, and the four trail blazes of Home's Essentials (Medical, Maps,
+   Knowledge, Library). Every text colour reads at 4.5:1 or better on bg, surface, sunken, bar and hover
+   (tools/checks/check-look.py checks it). */
+html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="forest"] {
+  --cab-sunken: #111C16; --cab-bg: #142019; --cab-bar: #0E1611; --cab-surface: #1A2A21; --cab-well: #22382C; --cab-hover: #1F3127;
+  --cab-ink: #ECE7D6; --cab-muted0: #A9B3A2; --cab-faint: #6F7D6C; --cab-rule: #2D4436; --cab-edge0: #3B5646;
+  --cab-warn: #F2B33D; --cab-danger: #FF8A70; --cab-ok: #9BD17A; --cab-scrim: rgb(0 0 0 / .66); --cab-on-danger: #160806;
+  --rn-bar: #0E1611; --rn-sub: #C9CFBF; --rn-warn-bg: #3A2516; --rn-grid: #1A2820; --rn-day: #55623A; --rn-night: #0D1510;
+  --rn-blaze-1: #E8504A; --rn-blaze-2: #FF7A2F; --rn-blaze-3: #F2D16B; --rn-blaze-4: #7FB6E0;
+  --rn-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' viewBox='0 0 640 480' fill='none' stroke='%2321362A' stroke-width='1.3'%3E%3Cpath d='M380 210c50-36 130-28 144 22s-46 84-118 76-74-60-26-98z'/%3E%3Cpath d='M356 196c66-52 178-42 200 30s-64 118-164 108-104-90-36-138z'/%3E%3Cpath d='M328 178c84-68 230-56 262 38s-84 154-214 142-138-120-48-180z'/%3E%3Cpath d='M298 158c102-84 282-70 324 46s-104 190-264 176-172-148-60-222z'/%3E%3Cpath d='M-20 420c90-30 160-80 240-70s130 60 220 40 140-60 220-50'/%3E%3Cpath d='M-20 460c100-20 180-60 260-50s130 50 220 30 150-50 200-40'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="daylight"] {
+  --cab-sunken: #E9E3D1; --cab-bg: #EEE8D6; --cab-bar: #E6DFCA; --cab-surface: #FAF7EE; --cab-well: #DDD4BC; --cab-hover: #E4DCC6;
+  --cab-ink: #1C2A22; --cab-muted0: #4A564B; --cab-faint: #7D8676; --cab-rule: #CFC6AC; --cab-edge0: #A89F84;
+  --cab-warn: #8A4B00; --cab-danger: #A3260F; --cab-ok: #2D6A1F; --cab-scrim: rgb(28 42 34 / .45); --cab-on-danger: #FFFFFF;
+  --rn-bar: #E6DFCA; --rn-sub: #33413A; --rn-warn-bg: #F3E0C4; --rn-grid: #E2DAC3; --rn-day: #D8C98F; --rn-night: #D3CCB6;
+  --rn-blaze-1: #C83C33; --rn-blaze-2: #D9601C; --rn-blaze-3: #C9A227; --rn-blaze-4: #3F7FB0;
+  --rn-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' viewBox='0 0 640 480' fill='none' stroke='%23DCD2B6' stroke-width='1.3'%3E%3Cpath d='M380 210c50-36 130-28 144 22s-46 84-118 76-74-60-26-98z'/%3E%3Cpath d='M356 196c66-52 178-42 200 30s-64 118-164 108-104-90-36-138z'/%3E%3Cpath d='M328 178c84-68 230-56 262 38s-84 154-214 142-138-120-48-180z'/%3E%3Cpath d='M298 158c102-84 282-70 324 46s-104 190-264 176-172-148-60-222z'/%3E%3Cpath d='M-20 420c90-30 160-80 240-70s130 60 220 40 140-60 220-50'/%3E%3Cpath d='M-20 460c100-20 180-60 260-50s130 50 220 30 150-50 200-40'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+/* Starlight keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
+html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="starlight"] {
+  --cab-sunken: #0A0303; --cab-bg: #050202; --cab-bar: #050101; --cab-surface: #130707; --cab-well: #2A100E; --cab-hover: #1A0807;
+  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #9A3A30; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
+  --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
+  --rn-bar: #050101; --rn-sub: #F06A5B; --rn-warn-bg: #2E0E0B; --rn-grid: #120606; --rn-day: #3A1210; --rn-night: #070303;
+  --rn-blaze-1: #FF7A6B; --rn-blaze-2: #E8574A; --rn-blaze-3: #C9483C; --rn-blaze-4: #8A3A32;
+  --rn-contour: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' viewBox='0 0 640 480' fill='none' stroke='%231E0C0B' stroke-width='1.3'%3E%3Cpath d='M380 210c50-36 130-28 144 22s-46 84-118 76-74-60-26-98z'/%3E%3Cpath d='M356 196c66-52 178-42 200 30s-64 118-164 108-104-90-36-138z'/%3E%3Cpath d='M328 178c84-68 230-56 262 38s-84 154-214 142-138-120-48-180z'/%3E%3Cpath d='M298 158c102-84 282-70 324 46s-104 190-264 176-172-148-60-222z'/%3E%3Cpath d='M-20 420c90-30 160-80 240-70s130 60 220 40 140-60 220-50'/%3E%3Cpath d='M-20 460c100-20 180-60 260-50s130 50 220 30 150-50 200-40'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+html[data-cab-theme][data-bothy-design="ranger"] {
+  --cab-close-r: 999px;   /* close buttons are circles, like the other pills */
+  --rn-head: "Barlow Condensed", "Figtree", "Bothy UI", system-ui, sans-serif;
+  --cab-mono: "JetBrains Mono", "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+html[data-cab-theme][data-bothy-design="ranger"][data-cab-corners="rounded"] { --cab-r-card: 14px; --cab-r-ctl: 12px; --cab-r-pill: 999px; }
+
+/* ---- 2. Everything else, behind one prefix that outranks Cabin's ------------------------------------ */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] {
+  & body:not(#rn-x) {
+    background-color: var(--cab-bg) !important;
+    background-image: var(--rn-contour), linear-gradient(var(--rn-grid) 1px, transparent 1px), linear-gradient(90deg, var(--rn-grid) 1px, transparent 1px) !important;
+    background-size: 640px 480px, 160px 160px, 160px 160px !important; background-position: right -120px top 40px, 0 0, 0 0 !important;
+    background-repeat: no-repeat, repeat, repeat !important; background-attachment: fixed !important;
+  }
+  &[data-cab-bg="plain"] body:not(#rn-x) { background-image: var(--rn-contour) !important; background-size: 640px 480px !important; }
+  &[data-cab-bg="lines"] body:not(#rn-x) {
+    background-image: var(--rn-contour), linear-gradient(var(--cab-rule) 1px, transparent 1px) !important;
+    background-size: 640px 480px, 100% 4px !important; background-repeat: no-repeat, repeat !important;
+  }
+  & body :is(code, kbd, pre, samp, time, .mono, [class*="-mono"], [class*="mono-"]):not(#rn-x) { font-family: var(--cab-mono) !important; }
+
+  /* Headings: Barlow Condensed; page titles in capitals with air between the letters. */
+  & body :is(h1, h2, h3, legend):not(#rn-x) { font-family: var(--rn-head) !important; letter-spacing: .03em; }
+  & body h1:not(#rn-x):not(#rn-y) { font-weight: 700 !important; letter-spacing: .08em !important; text-transform: uppercase; }
+  & body :is(h2, h3):not(#rn-x):not(#rn-y) { font-weight: 700 !important; }
+  & body :is(.cf-kicker, [class*="kicker"], [class*="eyebrow"]):not(#rn-x) {
+    font-family: var(--cab-mono) !important; font-size: 11px !important; font-weight: 600 !important;
+    letter-spacing: .18em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+
+  /* Buttons: pills in Barlow Condensed capitals. */
+  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#rn-x):not(#rn-y) {
+    font-family: var(--rn-head) !important; font-size: 16px !important; font-weight: 700 !important; letter-spacing: .08em !important;
+    text-transform: uppercase; border-radius: var(--cab-r-pill) !important;
+  }
+
+  /* Status dots stay round; the "on" glow goes. */
+  & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#rn-x):not(#rn-y) { box-shadow: none !important; }
+
+  /* Where you are in a sidebar: the accent's soft shade, a pill. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#rn-x):not(#rn-y) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; box-shadow: none !important; border-radius: var(--cab-r-pill) !important;
+  }
+  /* Its icon takes the pill's text colour: drawn in the accent (bothy-ui.css), it vanished into the pill. The
+     pill marks the item, so the accent bar older sidebars draw at its edge (::before) goes; an item whose icon
+     is its ::before (the icon system's) keeps it, in the text colour. */
+  & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):is(.active, .is-active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]):not(#rn-x):not(#rn-y) {
+    & > :is(svg, [data-cds-leading], .media-side-glyph, .gaming-nav-icon, :first-child):not(#rn-a) { color: inherit !important; }
+    &:not([data-cd-icon]):not(#rn-a)::before { display: none !important; }
+    &[data-cd-icon]:not(#rn-a)::before { background-color: currentColor !important; }
+  }
+  /* While the marker slides to a newly chosen item (bothy-icons.js slideTab), both items lose their fill; the
+     text keeps the page's ink, or the new item's dark text vanished on the dark sidebar until the pill landed. */
+  & body [data-cd-tab-handover]:not(#rn-a):not(#rn-b):not(#rn-c) { color: var(--cab-ink) !important; }
+  /* The marker is the pill's outline with a faint fill, so the items it passes over stay readable. */
+  & body > .cd-tab-ghost:not(#rn-x):not(#rn-y) {
+    background: color-mix(in srgb, var(--cab-accent) 22%, transparent) !important;
+    box-shadow: inset 0 0 0 2px var(--cab-accent) !important; border-radius: var(--cab-r-pill) !important;
+  }
+
+  /* ---- 3. The top bar --------------------------------------------------------------------------------
+     Classic's bar, in the bar colour: the app links as pills in Barlow Condensed capitals, the one you are on
+     filled with the accent. */
+  & body #cf-header:not(#rn-x):not(#rn-y) {
+    background: var(--rn-bar) !important; border-bottom: 1px solid var(--cab-rule) !important; box-shadow: none !important;
+  }
+  & body #cf-header .cf-brand:not(#rn-x):not(#rn-y) {
+    font-family: var(--rn-head) !important; font-weight: 700 !important; letter-spacing: .22em !important; text-transform: uppercase;
+  }
+  & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rn-x):not(#rn-y) {
+    font-family: var(--rn-head) !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: .07em !important;
+    text-transform: uppercase; border-radius: var(--cab-r-pill) !important; color: var(--rn-sub) !important;
+  }
+  /* The Apps label is a span of its own, which would keep the page font: it takes the link's. */
+  & body #cf-header .cf-apps > summary [data-cd-apps-label]:not(#rn-x):not(#rn-y) {
+    font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important;
+  }
+  & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rn-x):not(#rn-y):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+  & body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#rn-x):not(#rn-y) {
+    background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary):not(#rn-x):not(#rn-y)::after { content: none !important; display: none !important; }
+  /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. */
+  & body:is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#rn-x):not(#rn-y) {
+    background: transparent !important; color: var(--rn-sub) !important;
+  }
+  & body #cf-header .cf-gear:not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-pill) !important; }
+  & body[data-page="settings"] #cf-header .cf-gear:not(#rn-x):not(#rn-y) {
+    background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
+  }
+  & body #cf-header .cf-apps-menu:not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-card) !important; border-top: 3px solid var(--cab-accent) !important; }
+  & body #cf-header .cf-status:not(#rn-x):not(#rn-y) { font-family: var(--cab-mono) !important; border-radius: var(--cab-r-pill) !important; }
+
+  /* ---- 4. Home -------------------------------------------------------------------------------------- */
+  & body #case-home-title:not(#rn-x):not(#rn-y) { font-size: 2.6rem !important; line-height: 1 !important; }
+  & body .case-home .case-hero-actions .cf-btn:not(#rn-x):not(#rn-y) { min-height: 46px !important; padding-inline: 22px !important; }
+
+  /* Section names in small capitals with a line to the edge, like a map's legend. */
+  & body .case-home .case-section-heading:not(#rn-x):not(#rn-y) { display: flex !important; align-items: center !important; gap: 12px; margin: 0 0 10px !important; }
+  & body .case-home .case-section-heading:not(#rn-x):not(#rn-y)::after { content: ""; flex: 1; height: 1px; background: var(--cab-rule); }
+  & body .case-home .case-section-heading:not(#rn-x):not(#rn-y) > p { display: none !important; }
+  & body .case-home .case-section-heading:not(#rn-x):not(#rn-y) h2 {
+    font: 600 15px/1.2 var(--rn-head) !important; letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
+  }
+
+  /* Every card: rounded, on the surface, with the edge line. */
+  & body .case-home .cf-card:not(#rn-x):not(#rn-y) {
+    border-radius: var(--cab-r-card) !important; border: 1px solid var(--cab-rule) !important; box-shadow: none !important;
+    background: color-mix(in srgb, var(--cab-surface) 92%, transparent) !important;
+  }
+  & body .case-home .cf-card:not(#rn-x):not(#rn-y):hover { border-color: var(--cab-edge) !important; background: var(--cab-hover) !important; }
+  & body .case-home .cf-card:not(#rn-x):not(#rn-y) .cf-meta {
+    font: 500 12px/1.2 var(--cab-mono) !important; letter-spacing: .06em !important; text-transform: uppercase !important; color: var(--cab-ok) !important;
+  }
+  & body .case-home .cf-card:not(#rn-x):not(#rn-y) .cf-meta > :not(.cf-dot) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+  & body .case-home .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rn-x):not(#rn-y) .cf-meta { color: var(--cab-warn) !important; }
+  & body .case-home .cf-card[data-home-state="failed"]:not(#rn-x):not(#rn-y) .cf-meta { color: var(--cab-danger) !important; }
+
+  /* Essentials: a trail blaze in each one's colour where the icon was, the name in big capitals. */
+  & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#rn-x):not(#rn-y) { gap: 14px !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) {
+    display: grid !important; min-height: 118px !important; padding: 16px 18px !important; box-sizing: border-box;
+    grid-template-columns: 12px minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr !important;
+    grid-template-areas: "blaze title" "blaze desc" "blaze meta" !important; column-gap: 16px !important; row-gap: 4px !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y)::before {
+    content: "" !important; grid-area: blaze; display: block !important; position: static !important; width: 12px !important; height: 40px !important;
+    margin-top: 4px; border-radius: 2px !important; background: var(--rn-blaze, var(--rn-blaze-2)) !important; -webkit-mask: none !important; mask: none !important;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y)::after { content: none !important; display: none !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) .cf-badge { display: none !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) h2 {
+    grid-area: title; font-size: 1.9rem !important; line-height: 1 !important; letter-spacing: .04em !important; text-transform: uppercase;
+  }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) p { grid-area: desc; color: var(--cab-muted) !important; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) .cf-meta { grid-area: meta; align-self: end; }
+  & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) .cf-meta .cf-dot { display: none !important; }
+  & body .case-home .cf-card[data-home-id="medical"] { --rn-blaze: var(--rn-blaze-1); }
+  & body .case-home .cf-card[data-home-id="maps"] { --rn-blaze: var(--rn-blaze-2); }
+  & body .case-home .cf-card[data-home-id="knowledge"] { --rn-blaze: var(--rn-blaze-3); }
+  & body .case-home .cf-card[data-home-id="library"] { --rn-blaze: var(--rn-blaze-4); }
+
+  /* Everyday and Media & system: a map legend, a symbol and the name; the description is left out. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#rn-x):not(#rn-y) {
+    display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 8px !important;
+    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important;
+    overflow: visible !important; /* Cabin clips its list; a lifted box here kept its top line. */
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) {
+    display: grid !important; min-height: 54px !important; padding: 6px 12px !important; box-sizing: border-box;
+    grid-template-columns: 32px minmax(0, 1fr) !important; grid-template-areas: "icon title" "icon meta" !important;
+    column-gap: 12px !important; row-gap: 0 !important; align-content: center !important;
+    background: color-mix(in srgb, var(--cab-sunken) 85%, transparent) !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y)::after { display: none !important; }
+  /* Cabin shades a hovered row with a layer that covers its top line and slides down over the bottom one; these are
+     boxes with a line all round, so the box itself takes the shade. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y)::before { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y):is(:hover, :active, :focus-visible) {
+    background: var(--cab-hover) !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) p { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) h2 {
+    grid-area: title; font: 600 1rem/1.15 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-meta {
+    grid-area: meta; font-size: 11px !important; color: var(--cab-muted) !important; text-transform: none !important; letter-spacing: 0 !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-meta .cf-dot { display: none !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rn-x):not(#rn-y) .cf-meta { color: var(--cab-warn) !important; }
+  /* Each app's icon (the one Classic shows, from the icon set) in a ring, like a map legend's symbol. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-badge {
+    grid-area: icon; align-self: center; justify-self: center; width: 34px !important; height: 34px !important; min-width: 0 !important; padding: 0 !important;
+    display: block !important; position: relative !important; border: 1.5px solid var(--cab-edge) !important; border-radius: 50% !important;
+    background: none !important; font-size: 0 !important; line-height: 0 !important; color: var(--cab-accent-text) !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-badge::before {
+    /* In the exact middle: the badge's hidden text would otherwise take a row of its own and push the icon up. */
+    content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; margin: auto !important;
+    width: 18px !important; height: 18px !important;
+    background: currentColor !important; -webkit-mask: var(--cd-icon-mask) center / contain no-repeat !important;
+    mask: var(--cd-icon-mask) center / contain no-repeat !important;
+  }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y):is(:hover, :focus-visible) .cf-badge {
+    background: var(--cab-accent-soft) !important; border-color: var(--cab-accent-text) !important;
+  }
+
+  /* The layout: everything in one column; with the compass (ranger.js, when there is a position) it takes a
+     column of its own on the left and the day's light runs across the top. */
+  & body main.case-home:not(#rn-x):not(#rn-y) { grid-template-columns: minmax(0, 1fr) !important; column-gap: 22px !important; }
+  & body main.case-home > *:not(#rn-x):not(#rn-y) { grid-column: 1 / -1 !important; }
+  & body main.case-home:has(> #rn-sky:not([hidden])):not(#rn-x):not(#rn-y) { grid-template-columns: 330px minmax(0, 1fr) !important; }
+  & body main.case-home:has(> #rn-sky:not([hidden])) > *:not(#rn-day, #rn-sky):not(#rn-x):not(#rn-y) { grid-column: 2 !important; }
+  & body main.case-home:has(> #rn-sky:not([hidden])) > #rn-sky:not(#rn-x):not(#rn-y) { grid-column: 1 !important; grid-row: 2 / span 4 !important; align-self: start; }
+  & body main.case-home:has(> #rn-sky:not([hidden])) .case-section:has(#case-essentials-title) .cf-grid:not(#rn-x):not(#rn-y) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* ---- 5. The day's light and the compass (ranger.js) -------------------------------------------------- */
+  & body #rn-day:not([hidden]) { display: block; margin: 0 0 18px; }
+  & #rn-day .rn-hours { display: flex; justify-content: space-between; font: 500 11px/1 var(--cab-mono); color: var(--cab-muted); margin: 0 0 5px; }
+  & #rn-day .rn-track { position: relative; height: 24px; border-radius: 12px; background: var(--rn-night); border: 1px solid var(--cab-rule); overflow: hidden; }
+  & #rn-day .rn-light { position: absolute; top: 0; bottom: 0; background: var(--rn-day); }
+  & #rn-day .rn-gone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cab-ink) 9%, transparent) 0 6px, transparent 6px 12px); }
+  & #rn-day .rn-now { position: absolute; top: -1px; bottom: -1px; width: 3px; margin-left: -1px; background: var(--cab-accent-text); }
+  & #rn-day .rn-times { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 7px 0 0; font: 500 12px/1.3 var(--cab-mono); color: var(--cab-muted); }
+  & #rn-day .rn-times b { color: var(--cab-ink); font-weight: 600; }
+  & #rn-day .rn-left { margin-left: auto; color: var(--cab-accent-text); font-weight: 700; }
+
+  & body #rn-sky:not([hidden]) {
+    display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 18px;
+    border: 1px solid var(--cab-rule); border-radius: var(--cab-r-card); background: color-mix(in srgb, var(--cab-surface) 92%, transparent);
+  }
+  & #rn-sky .rn-sky-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  & #rn-sky h2 { margin: 0; font: 700 22px/1 var(--rn-head) !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--cab-ink); }
+  & #rn-sky .rn-fix { font: 500 12px/1 var(--cab-mono); color: var(--cab-ok); white-space: nowrap; }
+  & #rn-sky .rn-fix[data-level="wait"] { color: var(--cab-warn); }
+  & #rn-sky svg { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; overflow: visible; }
+  & #rn-sky .rn-ring { fill: none; stroke: var(--cab-rule); stroke-width: 12; }
+  & #rn-sky .rn-ticks { fill: none; stroke: var(--cab-faint); stroke-width: 10; stroke-dasharray: 1.4 9.07; }
+  & #rn-sky .rn-inner { fill: none; stroke: var(--cab-rule); stroke-width: 1; }
+  & #rn-sky .rn-cardinal { stroke: var(--cab-ink); stroke-width: 3; }
+  & #rn-sky .rn-letter { fill: var(--cab-ink); font: 600 18px var(--rn-head); text-anchor: middle; }
+  & #rn-sky .rn-letter.rn-north { fill: var(--cab-accent-text); font-weight: 700; }
+  & #rn-sky .rn-ray { stroke: var(--cab-accent-text); stroke-width: 2; stroke-dasharray: 5 5; }
+  & #rn-sky .rn-body { fill: var(--cab-accent-text); }
+  & #rn-sky .rn-stars { fill: var(--cab-muted); }
+  & #rn-sky .rn-centre { fill: var(--cab-ink); }
+  & #rn-sky .rn-what { margin: 0; font: 700 26px/1.1 var(--rn-head); letter-spacing: .03em; color: var(--cab-ink); }
+  & #rn-sky .rn-tip { margin: 0; font-size: 14px; line-height: 1.4; color: var(--cab-muted); }
+  & #rn-sky dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--cab-rule); font: 500 12px/1.3 var(--cab-mono); }
+  & #rn-sky dt { color: var(--cab-muted); text-transform: uppercase; letter-spacing: .08em; }
+  & #rn-sky dd { margin: 0; color: var(--cab-ink); font-weight: 600; }
+  & #rn-sky .rn-map {
+    display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: var(--cab-r-pill);
+    width: 100%; background: transparent; cursor: pointer;
+    border: 2px solid var(--cab-accent-text); color: var(--cab-accent-text) !important; text-decoration: none;
+    font: 700 17px/1 var(--rn-head); letter-spacing: .1em; text-transform: uppercase;
+  }
+  & #rn-sky .rn-map:is(:hover, :focus-visible) { background: var(--cab-accent-soft); }
+}
+
+/* ---- 6. Smaller screens: the compass goes under the title and the essentials, the legend gets two columns. */
+@media (max-width: 900px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] body main.case-home:has(> #rn-sky:not([hidden])):not(#rn-x):not(#rn-y) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    & > *:not(#rn-x):not(#rn-y) { grid-column: 1 !important; grid-row: auto !important; }
+    & > #rn-sky:not(#rn-x):not(#rn-y) { grid-row: auto !important; order: 1; margin-bottom: 18px; }
+    & > .case-section:not(:has(#case-essentials-title)):not(#rn-x):not(#rn-y) { order: 2; }
+  }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#rn-x):not(#rn-y) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#rn-x):not(#rn-y) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) h2 { font-size: 1.4rem !important; }
+}
+
+/* ---- 7. Map ---------------------------------------------------------------------------------------------
+   The map's own colours come from maps-viewer-v2.js (its Ranger map theme, from this file's palette). Under
+   Starlight the place icons turn red too, through the map page's colour filter (#bothy-redlight). */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="starlight"] body #map :is(.maplibregl-canvas, .poi-sprite-marker):not(#rn-x) {
+  filter: url(#bothy-redlight);
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] body #map {
+  & .maplibregl-ctrl-group:not(#rn-x) {
+    background: var(--cab-surface) !important; border: 1px solid var(--cab-edge) !important; border-radius: 24px !important; box-shadow: none !important; overflow: hidden;
+  }
+  & .maplibregl-ctrl-group > button:not(#rn-x):not(#cd-map-x) { color: var(--cab-ink) !important; }
+  & .maplibregl-ctrl-group > button:not(#rn-x):not(#cd-map-x) + button { border-top: 1px solid var(--cab-edge) !important; }
+  & .maplibregl-ctrl-group > button:not(#rn-x):not(#cd-map-x):is(:hover, :focus-visible) { background-color: var(--cab-hover) !important; color: var(--cab-accent-text) !important; }
+  & .maplibregl-ctrl-scale:not(#rn-x) {
+    background: color-mix(in srgb, var(--cab-surface) 88%, transparent) !important; color: var(--cab-ink) !important;
+    border: 1.5px solid var(--cab-ink) !important; border-top: 0 !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#rn-x) {
+    background: color-mix(in srgb, var(--cab-surface) 92%, transparent) !important; color: var(--cab-muted) !important;
+    border-radius: 12px !important; font-family: var(--cab-mono) !important;
+  }
+  & .maplibregl-ctrl-attrib:not(#rn-x) a { color: var(--cab-ink) !important; }
+}

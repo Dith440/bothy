@@ -65,10 +65,14 @@ Run it as the user who will use the Pi (not as root), with `sudo` in front. The 
    - **Classic** (the default): calm and rounded, the look Bothy has always had.
    - **Rugged**: angular panels, stencil type and a live status strip; high contrast, easier to
      read outdoors.
+   - **Ranger**: like a trail map, forest greens and a blaze orange; with a GPS receiver, Home also
+     shows the day's light and a compass.
+   - **Signal**: like a radio's front panel, one colour on black (amber, green or red); Home opens
+     with a big clock and meters for the battery, storage, CPU heat and GPS.
 
    Every browser starts with it until it picks its own look in Settings › Appearance. Change it
    later in Settings › Appearance with **Use as this device's default** (it asks for the Settings
-   PIN), or with `sudo bothy look design rugged` (or `classic`); `bothy look` lists the themes. A
+   PIN), or with `sudo bothy look design rugged` (or `classic`, `ranger`, `signal`); `bothy look` lists the themes. A
    reinstall or update keeps the device's design.
 6. Asks whether to install **Ask AI**'s model server: Ollama and the small model tinyllama, about
    2 GB, downloaded at the very end. Say yes if you want Ask AI to answer questions; without it,
@@ -107,7 +111,7 @@ the Bothy's own screen stays on `http://127.0.0.1/`.
 | Option | Does |
 | ------ | ---- |
 | `--edition light`, `--edition full` | Chooses the edition without asking. Without it, a reinstall or update keeps the last choice. |
-| `--design classic`, `--design rugged` | Chooses the design without asking. Without it, a reinstall or update keeps the device's design. |
+| `--design classic`, `--design rugged`, `--design ranger`, `--design signal` | Chooses the design without asking. Without it, a reinstall or update keeps the device's design. |
 | `--ask-ai`, `--no-ask-ai` | Installs Ask AI's model server (Ollama and a small model) at the end, or doesn't, without asking. |
 | `--content DIR` | Where your content goes (default `/data`). Use a folder on an SSD, such as `--content /mnt/ssd/bothy`. |
 | `--user NAME` | The desktop user the kiosk runs as (default: the user who ran `sudo`). |
