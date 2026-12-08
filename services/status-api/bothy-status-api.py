@@ -235,6 +235,11 @@ def power_status(force: bool = False) -> dict[str, Any]:
     return CACHE.get("power", POWER_TTL, _power_uncached, force=force)
 
 
+# What systemctl is-enabled says about a unit that doesn't start at boot. "linked" is the usual one: Bothy's unit
+# files are links, and switching a service off leaves the file there (bothy_apps.unboot).
+SWITCHED_OFF = {"disabled", "linked", "masked"}
+
+
 def _service_details_uncached() -> dict[str, dict[str, Any]]:
     active_output = run_output(["systemctl", "is-active", *SERVICE_UNITS], timeout=5.0)
     enabled_output = run_output(["systemctl", "is-enabled", *SERVICE_UNITS], timeout=5.0)
@@ -255,7 +260,7 @@ def _service_details_uncached() -> dict[str, dict[str, Any]]:
         if isinstance(power_item, dict):
             power_enabled = str(power_item.get("enabled") or "")
             power_active = str(power_item.get("active") or "")
-            if power_enabled in {"disabled", "masked"} and power_active != "active":
+            if power_enabled in SWITCHED_OFF and power_active != "active":
                 intended = "disabled"
             elif power_enabled in {"enabled", "static", "indirect"}:
                 intended = "enabled"
@@ -266,7 +271,7 @@ def _service_details_uncached() -> dict[str, dict[str, Any]]:
             classification = "failed"
         elif enabled == "masked":
             classification = "disabled"
-        elif active in {"inactive", "deactivating"} and (intended == "disabled" or enabled == "disabled"):
+        elif active in {"inactive", "deactivating"} and (intended == "disabled" or enabled in SWITCHED_OFF):
             classification = "disabled"
         elif active in {"inactive", "deactivating"}:
             classification = "inactive"

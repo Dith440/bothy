@@ -148,14 +148,17 @@ def unboot(unit, root="/"):
     return removed
 
 
-def apply(ids, enabled_units):
+def apply(ids, enabled_units, only=None):
     """Stop and disable the services of apps that are off; enable and start those of apps that are on.
 
     enabled_units: the units a normal install enables (units.txt), so switching an app on only starts what
     the installer would have started; on-demand units (sockets started by others) are left alone.
+    only: the apps being switched. The others stay as they are, such as Ask AI when a power profile stopped it.
     Returns (unit, action, ok, message) rows."""
     rows = []
     for app, (_, _, units) in APPS.items():
+        if only is not None and app not in only:
+            continue
         for unit in units:
             if not installed(unit):
                 continue

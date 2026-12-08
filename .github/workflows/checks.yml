@@ -52,6 +52,8 @@ jobs:
         run: python3 tools/checks/check-tls.py && python3 tools/checks/check-settings-https.py
       - name: USB drives are found whatever the desktop user is called
         run: python3 tools/checks/check-usb-folders.py
+      - name: Power profiles on a Pi 4 and a Pi 5, and with apps switched off
+        run: python3 tools/checks/check-power.py
       - name: A website opened on the Bothy can't pass for the Bothy
         run: python3 tools/checks/check-own-name.py
       - name: What an "Everything" backup holds, and restoring it onto another Bothy

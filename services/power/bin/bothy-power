@@ -19,6 +19,9 @@ import time
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_apps  # noqa: E402  (apps that are switched off; keeping a unit from starting at boot)
+
 VERSION = "2.0.0"
 STATE_DIR = Path("/var/lib/bothy-power")
 STATE_PATH = STATE_DIR / "state.json"
@@ -61,21 +64,21 @@ PROFILE_PLAN: dict[str, dict[str, Any]] = {
         "off": ("ai",),
         "governor": "powersave",
         "max_mhz": 1000,
-        "description": "AI off; field services on; CPU capped near 1 GHz",
+        "description": "AI off; field services on; CPU slowed down",
     },
     "mesh": {
         "on": ("foundation", "mesh"),
         "off": ("library", "media", "translator", "ai"),
         "governor": "powersave",
         "max_mhz": 800,
-        "description": "mesh and control plane only; CPU capped near 800 MHz",
+        "description": "mesh and control plane only; CPU slowed down",
     },
     "maps": {
         "on": ("foundation",),
         "off": ("library", "mesh", "media", "translator", "ai"),
         "governor": "powersave",
         "max_mhz": 1000,
-        "description": "dashboard and maps only; optional services off; CPU capped near 1 GHz",
+        "description": "dashboard and maps only; optional services off; CPU slowed down",
     },
 }
 
@@ -176,6 +179,19 @@ def desired_units(groups: tuple[str, ...]) -> list[str]:
     return list(dict.fromkeys(unit for group in groups for unit in GROUPS[group]))
 
 
+def app_off_units() -> set[str]:
+    """The services of apps that are switched off (bothy apps): no profile starts them."""
+    return {unit for app in bothy_apps.off() for unit in bothy_apps.APPS[app][2]}
+
+
+def profile_units(profile: str) -> tuple[list[str], list[str]]:
+    """The units a profile wants on, and those it wants off."""
+    plan, app_off = PROFILE_PLAN[profile], app_off_units()
+    wanted = desired_units(plan["on"])
+    return ([unit for unit in wanted if unit not in app_off],
+            desired_units(plan["off"]) + [unit for unit in wanted if unit in app_off])
+
+
 def set_unit(unit: str, active: bool, warnings: list[str]) -> None:
     if not unit_present(unit):
         warnings.append(f"{unit}: not installed")
@@ -189,12 +205,15 @@ def set_unit(unit: str, active: bool, warnings: list[str]) -> None:
                 raise PowerError(f"Could not start {unit}: {err2 or out2 or err or out}")
             warnings.append(f"{unit}: started but could not be enabled ({err or out})")
     else:
-        rc, out, err = run(["systemctl", "disable", "--now", unit], 90)
+        # Not `systemctl disable`: Bothy's unit files are links, and it would delete them (see bothy_apps.unboot).
+        try:
+            if bothy_apps.unboot(unit):
+                run(["systemctl", "daemon-reload"], 60)
+        except OSError as exc:
+            warnings.append(f"{unit}: still starts at boot ({exc})")
+        rc, out, err = run(["systemctl", "stop", unit], 90)
         if rc != 0:
-            rc2, out2, err2 = run(["systemctl", "stop", unit], 60)
-            if rc2 != 0:
-                raise PowerError(f"Could not stop {unit}: {err2 or out2 or err or out}")
-            warnings.append(f"{unit}: stopped but could not be disabled ({err or out})")
+            raise PowerError(f"Could not stop {unit}: {err or out}")
 
 
 def cpufreq_dirs() -> list[Path]:
@@ -211,11 +230,13 @@ def read_int(path: Path) -> int | None:
 def cpu_status() -> dict[str, Any]:
     directories = cpufreq_dirs()
     if not directories:
-        return {"available": False, "governor": "", "current_mhz": None, "max_mhz": None, "hardware_max_mhz": None}
+        return {"available": False, "governor": "", "current_mhz": None, "max_mhz": None, "hardware_max_mhz": None,
+                "hardware_min_mhz": None}
     directory = directories[0]
     current = read_int(directory / "scaling_cur_freq")
     maximum = read_int(directory / "scaling_max_freq")
     hardware_max = read_int(directory / "cpuinfo_max_freq")
+    hardware_min = read_int(directory / "cpuinfo_min_freq")
     try:
         governor = (directory / "scaling_governor").read_text().strip()
         governors = (directory / "scaling_available_governors").read_text().split()
@@ -228,7 +249,17 @@ def cpu_status() -> dict[str, Any]:
         "current_mhz": round(current / 1000) if current else None,
         "max_mhz": round(maximum / 1000) if maximum else None,
         "hardware_max_mhz": round(hardware_max / 1000) if hardware_max else None,
+        "hardware_min_mhz": round(hardware_min / 1000) if hardware_min else None,
     }
+
+
+def profile_max_mhz(profile: str, cpu: dict[str, Any]) -> int | None:
+    """The CPU limit a profile ends up with here: a Raspberry Pi 5 doesn't go below 1500 MHz."""
+    highest = cpu.get("hardware_max_mhz")
+    wanted = PROFILE_PLAN[profile]["max_mhz"] or highest
+    if not wanted:
+        return None
+    return max(cpu.get("hardware_min_mhz") or 0, min(wanted, highest or wanted))
 
 
 def choose_governor(wanted: str, available: list[str]) -> str | None:
@@ -272,8 +303,7 @@ def apply_cpu(governor: str | None, max_mhz: int | None, warnings: list[str]) ->
 def plan_errors(profile: str, actual: dict[str, dict[str, Any]], cpu: dict[str, Any]) -> list[str]:
     """Compare a captured runtime state with one whole-system profile."""
     plan = PROFILE_PLAN[profile]
-    expected_on = set(desired_units(plan["on"]))
-    expected_off = set(desired_units(plan["off"]))
+    expected_on, expected_off = profile_units(profile)
     errors: list[str] = []
     for unit in sorted(expected_on):
         state = actual.get(unit, {"present": False, "active": "not-found"})
@@ -284,7 +314,7 @@ def plan_errors(profile: str, actual: dict[str, dict[str, Any]], cpu: dict[str, 
         if state.get("present") and state.get("active") not in {"inactive", "failed"}:
             errors.append(f"{unit} expected inactive, got {state.get('active')}")
     if cpu.get("available"):
-        expected_max = plan["max_mhz"] or cpu.get("hardware_max_mhz")
+        expected_max = profile_max_mhz(profile, cpu)
         if expected_max and cpu.get("max_mhz") and abs(int(cpu["max_mhz"]) - int(expected_max)) > 50:
             errors.append(f"CPU maximum expected about {expected_max} MHz, got {cpu['max_mhz']} MHz")
         if plan["governor"] == "powersave" and cpu.get("governor") not in {"powersave", "conservative"}:
@@ -308,15 +338,17 @@ def infer_profile(services: dict[str, dict[str, Any]], cpu: dict[str, Any]) -> s
         state = services.get(unit, {})
         return not state.get("present", False) or state.get("active") in {"inactive", "failed", "not-found"}
 
+    def matches(profile: str) -> bool:
+        on, off = profile_units(profile)
+        return all(active(unit) for unit in on) and all(inactive(unit) for unit in off)
+
     for profile in ("full", "mesh", "maps"):
-        plan = PROFILE_PLAN[profile]
-        if all(active(unit) for unit in desired_units(plan["on"])) and all(inactive(unit) for unit in desired_units(plan["off"])):
+        if matches(profile):
             return profile
-    balanced_plan = PROFILE_PLAN["balanced"]
-    if all(active(unit) for unit in desired_units(balanced_plan["on"])) and all(inactive(unit) for unit in desired_units(balanced_plan["off"])):
+    if matches("balanced"):
         max_mhz = cpu.get("max_mhz") or 0
         governor = cpu.get("governor") or ""
-        if max_mhz and int(max_mhz) <= 1050 and governor in {"powersave", "conservative"}:
+        if max_mhz and int(max_mhz) <= (profile_max_mhz("cool", cpu) or 0) + 50 and governor in {"powersave", "conservative"}:
             return "cool"
         return "balanced"
     return "manual"
@@ -326,10 +358,11 @@ def status_payload() -> dict[str, Any]:
     services = {unit: unit_state(unit) for unit in ALL_UNITS}
     cpu = cpu_status()
     state = read_state()
-    inferred = infer_profile(services, cpu)
     selected = str(state.get("selected_profile", "manual"))
     drift_reasons = plan_errors(selected, services, cpu) if selected in WHOLE_PROFILES else []
     drift = bool(drift_reasons)
+    # With apps switched off, two profiles can look the same: then it's the selected one.
+    inferred = selected if selected in WHOLE_PROFILES and not drift else infer_profile(services, cpu)
     return {
         "ok": True,
         "version": VERSION,
@@ -340,6 +373,7 @@ def status_payload() -> dict[str, Any]:
         "drift_reasons": drift_reasons,
         "last_ai_action": state.get("last_ai_action"),
         "services": services,
+        "switchable": [unit for unit in ALL_UNITS if unit not in GROUPS["foundation"]],
         "cpu": cpu,
         "updated_utc": state.get("updated_utc"),
     }
@@ -349,9 +383,10 @@ def apply_profile(profile: str) -> dict[str, Any]:
     require_root()
     plan = PROFILE_PLAN[profile]
     warnings: list[str] = []
-    for unit in desired_units(plan["on"]):
+    on, off = profile_units(profile)
+    for unit in on:
         set_unit(unit, True, warnings)
-    for unit in desired_units(plan["off"]):
+    for unit in off:
         set_unit(unit, False, warnings)
     apply_cpu(plan["governor"], plan["max_mhz"], warnings)
     verified, errors, after = verify_plan(profile)
@@ -390,6 +425,8 @@ def restore_selected_profile() -> dict[str, Any]:
 
 def apply_ai(enable: bool) -> dict[str, Any]:
     require_root()
+    if enable and "ask" in bothy_apps.off():
+        raise PowerError("Ask AI is switched off. Switch it on under Settings > Services > Apps first (or: sudo bothy apps on ask)")
     warnings: list[str] = []
     for unit in GROUPS["ai"]:
         set_unit(unit, enable, warnings)

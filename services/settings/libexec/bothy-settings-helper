@@ -228,7 +228,7 @@ def set_app(app: str, enable: bool) -> dict[str, Any]:
                 enabled_units.add(parts[0])
     except OSError:
         pass
-    rows = bothy_apps.apply(wanted, enabled_units)
+    rows = bothy_apps.apply(wanted, enabled_units, {app})
     failed = [f"{unit}: {message or action}" for unit, action, ok, message in rows if not ok]
     name = bothy_apps.APPS[app][0]
     if failed:

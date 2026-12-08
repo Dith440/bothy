@@ -86,6 +86,15 @@ def unit_state(name):
     return (out + ["?", "?", ""])[:3]
 
 
+def power_units():
+    """The units a power profile can switch off."""
+    try:
+        out = subprocess.run(["/usr/local/bin/bothy-power", "status", "--json"], capture_output=True, text=True, timeout=60)
+        return set(json.loads(out.stdout)["switchable"])
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):
+        return set()
+
+
 def cmd_version(_):
     edition = state().get("edition")
     print(f"Bothy {version() or 'is not installed'}" + (f" ({edition.title()} edition)" if version() and edition else ""))
@@ -253,12 +262,16 @@ class Doctor:
             overlays = open("/boot/firmware/config.txt").read()
         except OSError:
             pass
+        by_profile = power_units()
         for name, hardware in units():
             if hardware == "iqs550" and "dtoverlay=iqs550" not in overlays:
                 continue
             if name in off_units:  # its app is switched off, so it's meant to be stopped
                 continue
             active, enabled, condition = unit_state(name)
+            if name in by_profile and enabled == "linked" and active == "inactive":
+                self.report(OK, f"{name} is switched off by the power profile (Settings)")
+                continue
             if enabled != "enabled":
                 self.report(WARN, f"{name} isn't enabled ({enabled})")
             if condition == "no" and active not in ("active", "activating"):
@@ -523,7 +536,7 @@ def cmd_apps(args):
     bothy_apps.write_page_data(wanted)
     enabled = {name for name, _ in units()}
     failed = 0
-    for unit, action, ok, message in bothy_apps.apply(wanted, enabled):
+    for unit, action, ok, message in bothy_apps.apply(wanted, enabled, names):
         if not ok:
             failed += 1
             print(f"  {unit}: couldn't be {action}: {message}", file=sys.stderr)
