@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import os
+import pwd
 import re
 import shutil
 import socket
@@ -30,12 +31,15 @@ from pathlib import Path
 from typing import Any, Iterable
 
 sys.path.insert(0, "/usr/local/lib/bothy")
+import bothy_apps  # noqa: E402  (which apps are switched off)
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import bothy_look  # noqa: E402  (the device's design and theme)
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 os.umask(0o077)
 
 BACKUP_TOOL = Path(os.environ.get("BOTHY_BACKUP_TOOL", "/usr/local/bin/bothy-backup"))
+BOTHY_TOOL = os.environ.get("BOTHY_TOOL", "/usr/local/bin/bothy")
 OPERATIONS_TOOL = Path(os.environ.get("BOTHY_OPERATIONS_TOOL", "/usr/local/bin/bothy-operations"))
 STATE_ROOT = Path(os.environ.get("BOTHY_BACKUP_CENTER_STATE", "/var/lib/bothy-backup-center"))
 ROLLBACK_ROOT = Path(os.environ.get("BOTHY_BACKUP_CENTER_ROLLBACK", "/var/backups/bothy-backup-center"))
@@ -67,6 +71,8 @@ SERVICE_UNITS = (
     "bothy-media-api.service",
     "bothy-translator-api.service",
     "bothy-transfer.service",
+    "bothy-knowledge-editor.service",
+    "bothy-knowledge-build.path",
     "bothy-vault.socket",
     "bothy-vault.service",
 )
@@ -83,6 +89,9 @@ EXCLUDED_RESTORE_EXACT = {
     # Preserve the current USB destination and retention policy. An older
     # archive may refer to a drive that is not connected to this machine.
     "/etc/bothy-backup.json",
+    # Names this device's user, content folder and hardware. restore_preferences() takes over only what
+    # people choose: the apps that are off, the look and the update check.
+    "/etc/bothy/bothy.conf",
 }
 HARDWARE_RESTORE_EXCLUSIONS = {
     "/etc/fstab",
@@ -123,7 +132,13 @@ ALLOWED_EXACT = {
     "/usr/local/sbin/bothy-usb-automount",
     "/etc/systemd/system/bothy-backup-restore.service",
 }
+# Folders in the content folder that backups hold (STATE_PATHS in bothy-backup). They go into this device's content
+# folder, wherever the backed-up device had its own, and belong to this device's desktop user.
+CONTENT_FOLDERS = ("knowledge/packs", "knowledge/images", "knowledge/pdfs", "bothy-transfer/inbox")
+KNOWLEDGE_HISTORY = "/var/lib/bothy-knowledge/history"
 ALLOWED_PREFIXES = (
+    *(bothy_conf.content(folder) for folder in CONTENT_FOLDERS),
+    KNOWLEDGE_HISTORY,
     "/var/www/html",
     "/etc/nginx",
     "/etc/systemd/system",
@@ -557,7 +572,7 @@ def inspect_archive(destination: str, name: str) -> dict[str, Any]:
     preserved_hardware = [item for item in included_paths if item in HARDWARE_RESTORE_EXCLUSIONS]
     unexpected_paths = [
         item for item in included_paths
-        if not excluded_restore_path(item) and not allowed_restore_path(item)
+        if not excluded_restore_path(item) and not allowed_restore_path(local_restore_path(item, overview))
     ]
     return {
         "ok": True,
@@ -570,6 +585,7 @@ def inspect_archive(destination: str, name: str) -> dict[str, Any]:
             "backup_tool_version": overview.get("backup_tool_version"),
             "included_paths": included_paths,
             "missing_paths": overview.get("missing_paths") or [],
+            "left_out_files": overview.get("left_out_files") or [],
             "privacy_note": overview.get("privacy_note") or "",
             "preserved_hardware_paths": preserved_hardware,
             "preserved_current_paths": preserved_current,
@@ -906,6 +922,15 @@ def validate_extracted(stage: Path) -> dict[str, int]:
     return {"files_checked": checked, "hashes_checked": hashed}
 
 
+def local_restore_path(raw: str, overview: dict[str, Any]) -> str:
+    """Where a path of the backup belongs on this device: the same place, except for the folders in the content folder."""
+    there = str(overview.get("content_folder") or bothy_conf.CONTENT).rstrip("/")
+    for folder in CONTENT_FOLDERS:
+        if raw == f"{there}/{folder}":
+            return bothy_conf.content(folder)
+    return raw
+
+
 def excluded_restore_path(raw: str) -> bool:
     path = str(Path(raw))
     if path in EXCLUDED_RESTORE_EXACT:
@@ -915,7 +940,7 @@ def excluded_restore_path(raw: str) -> bool:
 
 def allowed_restore_path(raw: str) -> bool:
     path = str(Path(raw))
-    if not path.startswith("/"):
+    if not path.startswith("/") or ".." in Path(raw).parts:
         return False
     if path in ALLOWED_EXACT:
         return True
@@ -926,6 +951,79 @@ def target_path(path: Path) -> Path:
     if TARGET_ROOT == Path("/"):
         return path
     return TARGET_ROOT.joinpath(*path.parts[1:])
+
+
+def give_to_user(source: Path, destination: Path) -> None:
+    """Knowledge and Files belong to the desktop user, whose number can differ from the backed-up device's."""
+    try:
+        account = pwd.getpwnam(bothy_conf.USER)
+    except KeyError:
+        return
+    paths = [source, *source.rglob("*")]
+    for parent in destination.parents:  # folders this device doesn't have yet
+        if parent.exists():
+            break
+        paths.append(parent)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    for path in paths:
+        if path in destination.parents:
+            os.chmod(path, 0o755)
+        try:
+            os.chown(path, account.pw_uid, account.pw_gid, follow_symlinks=False)
+        except OSError:
+            pass
+
+
+def set_conf_value(key: str, value: str) -> None:
+    path = Path(bothy_conf.CONF_FILE)
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    line = f"{key}={value}"
+    if re.search(rf"^{key}=.*$", text, flags=re.M):
+        text = re.sub(rf"^{key}=.*$", line, text, count=1, flags=re.M)
+    else:
+        text += ("" if not text or text.endswith("\n") else "\n") + line + "\n"
+    temporary = path.with_name(f"{path.name}.tmp-{os.getpid()}")
+    temporary.write_text(text, encoding="utf-8")
+    os.chmod(temporary, 0o644)
+    os.replace(temporary, path)
+
+
+def restore_preferences(stage: Path) -> dict[str, Any]:
+    """Take over what people chose in the backup's bothy.conf: the apps that are off, the look and the update check.
+    The rest of that file describes the backed-up device and stays there. A problem here is reported, never a reason
+    to undo a restore. Backups made before 0.1.10 don't hold the file."""
+    saved_file = stage / "etc/bothy/bothy.conf"
+    result: dict[str, Any] = {"changed": [], "problems": []}
+    if not saved_file.is_file():
+        return result
+    saved = bothy_conf._read_file(str(saved_file))
+    commands: list[tuple[str, list[str]]] = []
+    if bothy_apps.KEY in saved:
+        wanted, current = set(bothy_apps.parse(saved[bothy_apps.KEY])[0]), set(bothy_apps.off())
+        for verb, apps in (("off", wanted - current), ("on", current - wanted)):
+            if apps:
+                commands.append((f"apps {verb}", ["apps", verb, *(app for app in bothy_apps.APPS if app in apps)]))
+    if saved.get(bothy_look.DESIGN_KEY):
+        look = bothy_look.clean(saved[bothy_look.DESIGN_KEY], saved.get(bothy_look.THEME_KEY, ""))
+        now = bothy_look.setting()
+        if look != (now["design"], now["theme"]):
+            commands.append(("look", ["look", "design", *look]))
+    for name, arguments in commands:
+        rc, out, err = run([BOTHY_TOOL, *arguments], 600)
+        if rc == 0:
+            result["changed"].append(name)
+        else:
+            result["problems"].append(f"bothy {' '.join(arguments)}: {err or out or f'exit {rc}'}")
+    check = saved.get("BOTHY_UPDATE_CHECK", "").lower()
+    if check in {"on", "off"} and check != bothy_conf._read_file(bothy_conf.CONF_FILE).get("BOTHY_UPDATE_CHECK", "on").lower():
+        try:
+            set_conf_value("BOTHY_UPDATE_CHECK", check)
+            result["changed"].append("update check")
+        except OSError as exc:
+            result["problems"].append(f"update check: {exc}")
+    for problem in result["problems"]:
+        append_log(f"setting not restored: {problem}")
+    return result
 
 
 def apply_stage(stage: Path) -> dict[str, Any]:
@@ -941,7 +1039,7 @@ def apply_stage(stage: Path) -> dict[str, Any]:
     preserved_current = [item for item in included if excluded_restore_path(item)]
     preserved_hardware = [item for item in included if item in HARDWARE_RESTORE_EXCLUSIONS]
     restore_paths = [item for item in included if not excluded_restore_path(item)]
-    rejected = [item for item in restore_paths if not allowed_restore_path(item)]
+    rejected = [item for item in restore_paths if ".." in Path(item).parts or not allowed_restore_path(local_restore_path(item, overview))]
     if rejected:
         raise BackupCenterError(f"Backup contains a path outside the dashboard restore allowlist: {rejected[0]}")
 
@@ -950,10 +1048,13 @@ def apply_stage(stage: Path) -> dict[str, Any]:
     for raw in restore_paths:
         absolute = Path(raw)
         source = stage.joinpath(*absolute.parts[1:])
-        destination = target_path(absolute)
+        local = local_restore_path(raw, overview)
+        destination = target_path(Path(local))
         if not source.exists() and not source.is_symlink():
             missing.append(raw)
             continue
+        if local == KNOWLEDGE_HISTORY or local in {bothy_conf.content(folder) for folder in CONTENT_FOLDERS}:
+            give_to_user(source, destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
         if shutil.which("rsync"):
             if source.is_dir() and not source.is_symlink():
@@ -1139,6 +1240,9 @@ def perform_restore(request_path: Path) -> dict[str, Any]:
             run([SYSTEMCTL, "daemon-reload"], 60)
         checks = post_restore_checks()
         start_units(units)
+        # Last, so that services of apps the backup has off don't come back with start_units.
+        selected_result["preferences"] = restore_preferences(selected_stage)
+        unrestored = len(selected_result["preferences"]["problems"])
         result = {
             "ok": True,
             "state": "completed",
@@ -1149,7 +1253,8 @@ def perform_restore(request_path: Path) -> dict[str, Any]:
             "checks": checks,
             "rollback_applied": False,
             "reboot_scheduled": not NO_REBOOT,
-            "message": "Backup restored successfully. A reboot was scheduled.",
+            "message": "Backup restored successfully. A reboot was scheduled."
+                       + (f" {unrestored} setting(s) could not be restored; the restore log says which." if unrestored else ""),
         }
         atomic_json(STATUS_PATH, result, 0o600)
         request["state"] = "completed"

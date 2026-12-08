@@ -34,11 +34,11 @@
     forgetDrive: ['Forget this USB drive', 'Dieses USB-Laufwerk vergessen'],
     whatLabel: ['What to save', 'Was gesichert wird'],
     kindAllTitle: ['Everything', 'Alles'],
-    kindAllText: ['Settings, notes, app data and the Vault. Recommended.', 'Einstellungen, Notizen, App-Daten und der Tresor. Empfohlen.'],
+    kindAllText: ['Settings, notes, Knowledge, the files in File exchange, app data and the Vault. Recommended.', 'Einstellungen, Notizen, Wissen, die Dateien im Dateiaustausch, App-Daten und der Tresor. Empfohlen.'],
     kindCoreTitle: ['Settings and system only', 'Nur Einstellungen und System'],
-    kindCoreText: ['Smaller. Leaves out notes and app data.', 'Kleiner. Ohne Notizen und App-Daten.'],
-    notIncluded: ['Not included: maps, Library files, media and games. They are too big; copy them separately if you need them.',
-      'Nicht enthalten: Karten, Bibliotheksdateien, Medien und Spiele. Sie sind zu groß; kopiere sie bei Bedarf separat.'],
+    kindCoreText: ['Smaller. Leaves out notes, Knowledge, files and app data.', 'Kleiner. Ohne Notizen, Wissen, Dateien und App-Daten.'],
+    notIncluded: ['Not included: maps, Library files, media, games, videos in Knowledge, and files over 100 MB in File exchange. They are too big; copy them separately if you need them.',
+      'Nicht enthalten: Karten, Bibliotheksdateien, Medien, Spiele, Videos im Wissen und Dateien über 100 MB im Dateiaustausch. Sie sind zu groß; kopiere sie bei Bedarf separat.'],
     backUpNow: ['Back up now', 'Jetzt sichern'],
     backUpUsb: ['Back up to the USB drive', 'Auf das USB-Laufwerk sichern'],
     backUpHere: ['Back up to this Bothy', 'Auf diesem Bothy sichern'],
@@ -565,6 +565,8 @@
         progress.textContent += say(` To make room, ${freed} older backup${freed === 1 ? ' was' : 's were'} deleted.`,
           ` Um Platz zu schaffen, ${freed === 1 ? 'wurde 1 ältere Sicherung' : `wurden ${freed} ältere Sicherungen`} gelöscht.`);
       }
+      const leftOut = (result?.details?.left_out_files || []).map(file => file.name).join(', ');
+      if (leftOut && progress) progress.textContent += say(` Not included, over 100 MB: ${leftOut}.`, ` Nicht enthalten, über 100 MB: ${leftOut}.`);
     } catch (_) { /* shown */ }
   }
 

@@ -180,7 +180,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 ## Backups
 
-Settings → Backup saves your settings, notes, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content such as ZIM files, maps and media isn't included. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
+Settings → Backup saves your settings, notes, Knowledge, the files in File exchange, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
 ## Hardware
 

@@ -607,14 +607,14 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
     <fieldset class="bk-choice-group">
       <legend data-bk-t="whatLabel">What to save</legend>
       <div class="bk-choices bk-choices-two" id="bkKinds">
-        <label class="bk-choice"><input type="radio" name="bkKind" value="state" checked/><span class="bk-choice-body"><strong data-bk-t="kindAllTitle">Everything</strong><small data-bk-t="kindAllText">Settings, notes, app data and the Vault. Recommended.</small></span></label>
-        <label class="bk-choice"><input type="radio" name="bkKind" value="core"/><span class="bk-choice-body"><strong data-bk-t="kindCoreTitle">Settings and system only</strong><small data-bk-t="kindCoreText">Smaller. Leaves out notes and app data.</small></span></label>
+        <label class="bk-choice"><input type="radio" name="bkKind" value="state" checked/><span class="bk-choice-body"><strong data-bk-t="kindAllTitle">Everything</strong><small data-bk-t="kindAllText">Settings, notes, Knowledge, the files in File exchange, app data and the Vault. Recommended.</small></span></label>
+        <label class="bk-choice"><input type="radio" name="bkKind" value="core"/><span class="bk-choice-body"><strong data-bk-t="kindCoreTitle">Settings and system only</strong><small data-bk-t="kindCoreText">Smaller. Leaves out notes, Knowledge, files and app data.</small></span></label>
       </div>
     </fieldset>
     <button class="cf-btn primary bk-go" data-cd-icon="backup" id="bkCreate" type="button" data-bk-t="backUpNow">Back up now</button>
     <div class="bk-bar" id="bkBar" hidden role="progressbar" aria-labelledby="bkCreateState" aria-valuemin="0" aria-valuemax="100"><span id="bkBarFill"></span></div>
     <p class="bk-progress" id="bkCreateState" aria-live="polite" hidden></p>
-    <p class="bk-note" data-bk-t="notIncluded">Not included: maps, Library files, media and games. They are too big; copy them separately if you need them.</p>
+    <p class="bk-note" data-bk-t="notIncluded">Not included: maps, Library files, media, games, videos in Knowledge, and files over 100 MB in File exchange. They are too big; copy them separately if you need them.</p>
     <p class="bk-note bk-note-private" data-bk-t="private">Backups are not encrypted. Keep the drive somewhere safe.</p>
   </section>
 
@@ -780,7 +780,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Bildschirm des Bothy wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
 <script src="/settings/assets/settings.js?v=ccc6865f97" defer></script>
 <script src="/settings/assets/settings-pills-v1.js?v=99ab2f3f67" defer></script>
-<script src="/settings/assets/settings-backup-v1.js?v=0a75972d81" defer></script>
+<script src="/settings/assets/settings-backup-v1.js?v=e36cd420fd" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=727e3c8389" defer></script>
 <script src="/settings/assets/settings-audio-output-v1.js?v=40a1313615" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=a1c8f94f49" defer></script>
