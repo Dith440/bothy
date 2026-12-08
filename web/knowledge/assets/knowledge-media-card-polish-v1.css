@@ -107,7 +107,7 @@ html[data-cd-ui="v2"] body.bothy-final .kh-media-card-title-row>button:first-chi
   border:0!important;
   background:transparent!important;
   box-shadow:none!important;
-  color:var(--kh-accent)!important;
+  color:var(--cab-accent-text,var(--kh-accent))!important;
   transform:none!important;
 }
 .kh-media-card-byline{

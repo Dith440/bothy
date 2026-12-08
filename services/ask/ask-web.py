@@ -115,7 +115,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
   <script src="/bothy/look.js"></script>
   <script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=be6db10511" data-rugged="v1"></script>
-<script src="/assets/ranger/ranger.js?v=3779c7d9a6" data-ranger="v1"></script>
+<script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
 <script src="/assets/hearth/hearth.js?v=c440672eba" data-hearth="v1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=986c5b0dbc" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=d170fd7f80" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
@@ -4152,16 +4152,16 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=c1f12c91a9" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=040dd7e873" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=3098bede97" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=347bf17b21" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=1b93646ff1" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=a207a23e6c" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=9c914de985" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=f096082bbb" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=65554fec00" data-rugged-styles="v1">
-<link rel="stylesheet" href="/assets/ranger/ranger.css?v=62c6f9c02d" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=c98fb8458d" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=ecd84c9ad3" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=75bc4910f0" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=4eb614fb30" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/ranger/ranger.css?v=856563b747" data-ranger-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=9a6fda8469" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=defdba9d8d" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=8417242a3e" data-cd-topbar-first-frame="v1"></script>
@@ -4244,7 +4244,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
     </div>
     <aside class="cf-panel"><div class="cf-card-title" data-polish-ui-en="Use with care" data-polish-ui-de="Antworten prüfen" data-polish-ui-source="Use with care">Use with care</div><p class="cf-lead" style="font-size:1rem" data-polish-ui-en="AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting." data-polish-ui-de="Die KI kann sich irren. Prüfe wichtige Angaben in den verlinkten Originalquellen, bevor du danach handelst." data-polish-ui-source="AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting.">AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting.</p><p class="ask-trust-note" data-polish-ui-en="Questions and answers are not stored by this service. Copy anything you need before leaving the page." data-polish-ui-de="Fragen und Antworten werden nicht gespeichert. Kopiere wichtige Antworten vor dem Verlassen der Seite." data-polish-ui-source="Questions and answers are not stored by this service. Copy anything you need before leaving the page.">Questions and answers are not stored by this service. Copy anything you need before leaving the page.</p></aside>
   </section>
-  <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty">Sources will appear here after a search.</div></div></section>
+  <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty" data-polish-ui-en="Sources will appear here after a search." data-polish-ui-de="Gefundene Quellen erscheinen hier nach deiner Frage." data-polish-ui-source="Sources will appear here after a search.">Sources will appear here after a search.</div></div></section>
 </main>
 <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
 
@@ -4934,7 +4934,7 @@ JS = r'''// BOTHY_CLASSIC_ASK_APP_V1
   }
   function renderSources(sources){
     if(!sourceList)return;sourceList.textContent='';const list=Array.isArray(sources)?sources:[];set('sourceStatus',list.length?`${list.length} linked`:'none');
-    if(!list.length){const empty=document.createElement('div');empty.className='ask-source-empty';empty.textContent='No local source was retrieved. Treat the answer as unsupported.';sourceList.appendChild(empty);return;}
+    if(!list.length){const empty=document.createElement('div');empty.className='ask-source-empty';empty.textContent='No local source was retrieved. Treat the answer as unsupported.';empty.dataset.polishUiEn=empty.textContent;empty.dataset.polishUiDe='Keine lokale Quelle gefunden. Die Antwort ist nicht belegt.';sourceList.appendChild(empty);return;}
     list.forEach((source,index)=>sourceList.appendChild(publicSource(source,index)));
   }
   function appendAnswer(text){answerText+=String(text||'');if(out){out.textContent=answerText;out.scrollTop=out.scrollHeight;}if(copyBtn)copyBtn.disabled=!answerText.trim();}

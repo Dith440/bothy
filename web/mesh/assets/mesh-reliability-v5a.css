@@ -6,7 +6,7 @@
 .mesh-bubble .from{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mesh-delivery{display:inline-flex;align-items:center;border:1px solid var(--cf-line);border-radius:999px;padding:2px 7px;font-size:.68rem;font-weight:1000;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .mesh-delivery.pending{color:#ffd166;border-color:rgba(255,209,102,.52);background:rgba(255,209,102,.08)}
-.mesh-delivery.sent{color:var(--cf-accent);border-color:rgba(104,229,197,.48);background:rgba(104,229,197,.08)}
+.mesh-delivery.sent{color:var(--cab-accent-text,var(--cf-accent));border-color:rgba(104,229,197,.48);background:rgba(104,229,197,.08)}
 .mesh-delivery.failed{color:#ff7d86;border-color:rgba(255,125,134,.55);background:rgba(255,125,134,.08)}
 .mesh-bubble.delivery-pending{border-style:dashed}
 .mesh-bubble.delivery-failed{border-color:rgba(255,125,134,.58)}

@@ -138,6 +138,18 @@ def ratio(a, b):
     return (max(x, y) + .05) / (min(x, y) + .05)
 
 
+# ---- every design's faint text (counts, hints, placeholders) ---------------------------------------------
+for design in bothy_look.DESIGNS:
+    sheet = "cabin" if design == "classic" else design
+    css = (REPO / f"web/assets/{sheet}/{sheet}.css").read_text(encoding="utf-8")
+    blocks = re.findall(r"\{[^{}]*--cab-faint: #[^{}]*\}", css)
+    check(f"{design}: one faint text colour per theme", len(blocks) == len(bothy_look.DESIGNS[design][2]), len(blocks))
+    for block in blocks:
+        colours = dict(re.findall(r"--cab-([\w-]+): (#[0-9A-Fa-f]{6})", block))
+        low = min((ratio(colours["faint"], colours[bg]), bg) for bg in ("bg", "surface", "sunken"))
+        check(f"{design}: faint text {colours['faint']} reads at 4.5:1", low[0] >= 4.5, low)
+
+
 rugged_css = (REPO / "web/assets/rugged/rugged.css").read_text(encoding="utf-8")
 rugged_js = (REPO / "web/assets/rugged/rugged.js").read_text(encoding="utf-8")
 blocks = dict(re.findall(r'\[data-bothy-theme="(\w+)"\] \{(.*?)\}', rugged_css, re.S))

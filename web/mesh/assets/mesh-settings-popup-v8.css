@@ -76,7 +76,7 @@ html#case-root #meshSettingsModalV8 .mesh-settings-card-v8 {
 .mesh-settings-status-v8 span { display: block; color: var(--rf-muted, var(--ui-text-muted)); font-size: .8rem; }
 .mesh-settings-status-v8 .mesh-settings-status-message-v8 { grid-column: 1 / -1; padding: 0; border: 0; }
 .mesh-settings-status-message-v8 .cf-btn { margin-top: 8px; }
-.mesh-settings-ok-v8 { color: var(--rf-accent, var(--ui-accent)); }
+.mesh-settings-ok-v8 { color: var(--cab-accent-text,var(--rf-accent, var(--ui-accent))); }
 .mesh-settings-warn-v8 { color: var(--rf-warn, var(--ui-text)); }
 .mesh-settings-card-v8 .mesh-settings-note-v8 {
   padding: 4px 0 4px 10px;

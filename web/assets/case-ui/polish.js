@@ -80,7 +80,7 @@
       [/^(\d+) local ZIM files? indexed from the live library\.$/,/^(\d+) lokale Bücher verfügbar\.$/,n=>`${n} local ZIM file${n==='1'?'':'s'} indexed from the live library.`,n=>`${n} lokale Bücher verfügbar.`],
       [/^(\d+) installed models? available · one request at a time$/,/^(\d+) lokale Modelle · eine Anfrage gleichzeitig$/,n=>`${n} installed model${n==='1'?'':'s'} available · one request at a time`,n=>`${n} lokale Modelle · eine Anfrage gleichzeitig`],
       [/^(\d+) linked$/,/^(\d+) verknüpft$/,n=>`${n} linked`,n=>`${n} verknüpft`],
-      [/^(\d+) user messages · (\d+) system packets hidden$/,/^(\d+) Nachrichten · (\d+) Systempakete ausgeblendet$/,(n,m)=>`${n} user messages · ${m} system packets hidden`,(n,m)=>`${n} Nachrichten · ${m} Systempakete ausgeblendet`]
+      [/^(\d+) user messages? · (\d+) system packets hidden$/,/^(\d+) Nachricht(?:en)? · (\d+) Systempakete ausgeblendet$/,(n,m)=>`${n} user message${n==='1'?'':'s'} · ${m} system packets hidden`,(n,m)=>`${n} Nachricht${n==='1'?'':'en'} · ${m} Systempakete ausgeblendet`]
     ];
     for(const [enPattern,dePattern,en,de] of patterns){const match=text.match(enPattern)||text.match(dePattern);if(match)return[en(...match.slice(1)),de(...match.slice(1))];}
     return null;

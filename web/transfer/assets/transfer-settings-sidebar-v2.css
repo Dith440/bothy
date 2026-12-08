@@ -45,7 +45,7 @@ html[data-cd-ui="v2"] body.bothy-final.transfer-page
 html[data-cd-ui="v2"] body.bothy-final.transfer-page
 .transfer-settings-sidebar-v2 .settings-sidebar-kicker-v3{
   margin:0 0 5px!important;
-  color:var(--fes2-accent)!important;
+  color:var(--cab-accent-text,var(--fes2-accent))!important;
   font-size:10px!important;
   font-weight:950!important;
   line-height:1.15!important;
@@ -139,7 +139,7 @@ html[data-cd-ui="v2"] body.bothy-final.transfer-page
   height:17px!important;
   padding:0!important;
   justify-self:center!important;
-  color:var(--fes2-accent)!important;
+  color:var(--cab-accent-text,var(--fes2-accent))!important;
   fill:none!important;
   stroke:currentColor!important;
   stroke-width:1.7!important;

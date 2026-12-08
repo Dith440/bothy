@@ -174,7 +174,7 @@
     var w = words(), svg = '<svg viewBox="0 0 260 240" role="img" aria-label="' + w.ring(label).replace(/"/g, '') + '">' +
       '<circle class="rn-ring" cx="130" cy="120" r="100"/><circle class="rn-ticks" cx="130" cy="120" r="100"/>' +
       '<circle class="rn-inner" cx="130" cy="120" r="70"/>' +
-      '<path class="rn-cardinal" d="M130 20v16M230 120h-16M130 220v-16M30 120h16"/>';
+      '<path class="rn-cardinal" d="M130 20v8M230 120h-8M130 220v-8M30 120h8"/>';
     [[0, 46], [90, 126], [180, 206], [270, 126]].forEach(function (p, i) {
       var x = [130, 210, 130, 50][i];
       svg += '<text class="rn-letter' + (i === 0 ? ' rn-north' : '') + '" x="' + x + '" y="' + p[1] + '">' + w.letters[i] + '</text>';

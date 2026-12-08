@@ -151,7 +151,7 @@
       line-height: 1.45;
     }
     .message h2 { margin: 0 0 8px; color: var(--warn); }
-    .message pre { white-space: pre-wrap; overflow: auto; background: rgba(0,0,0,.36); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--text); }
+    .message pre { white-space: pre-wrap; overflow: auto; background: var(--cab-sunken, rgba(0,0,0,.36)); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--text); }
     .search-results {
       position: absolute;
       top: 14px;
@@ -264,3 +264,11 @@
 @media (prefers-reduced-motion: reduce) { #map .bothy-gps-dot > span { animation: none; } }
 #map .maplibregl-popup .bothy-gps-save { display: block; margin: 8px 0 4px; }
 :root[data-bothy-design="rugged"][data-bothy-theme="redlight"] #map .bothy-gps-dot { border-color: #000; }
+
+/* Classic: the map's scale and credit in the theme's colours, as the other designs have them (the credit was a
+   white pill in every theme), and in Night the map and its place icons in red. */
+html[data-bothy-design="classic"] #map .maplibregl-ctrl-scale { background: var(--cab-surface) !important; border-color: var(--cab-muted) !important; color: var(--cab-ink) !important; }
+html[data-bothy-design="classic"] #map .maplibregl-ctrl-attrib { background: var(--cab-surface) !important; color: var(--cab-muted) !important; }
+html[data-bothy-design="classic"] #map .maplibregl-ctrl-attrib a { color: var(--cab-ink) !important; }
+html[data-bothy-design="classic"]:is([data-bothy-theme="peat"], [data-bothy-theme="night"]) #map .maplibregl-ctrl-attrib-button { filter: invert(1) brightness(.7); background-color: transparent !important; }
+html[data-bothy-design="classic"][data-bothy-theme="night"] #map :is(.maplibregl-canvas, .poi-sprite-marker) { filter: url(#bothy-redlight); }

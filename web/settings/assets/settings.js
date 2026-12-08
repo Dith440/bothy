@@ -72,13 +72,28 @@
     if (element) element.textContent = value ?? '--';
   }
 
+  /* The line under the PIN field. "authentication required" only says that the page is locked, which the dialog
+     shows already: no red line before anyone typed a PIN. */
+  const AUTH_DE = {
+    'Invalid Settings administrator PIN': 'Die PIN ist falsch.',
+    'Settings session expired.': 'Die Sitzung ist abgelaufen.',
+    'Settings controls were locked. Enter the administrator PIN to continue.': 'Die Einstellungen wurden gesperrt. Gib die PIN ein, um fortzufahren.',
+    'Sign in over https:// so the PIN travels encrypted.': 'Öffne die Seite über https://, damit die PIN verschlüsselt übertragen wird.',
+  };
+  function setAuthError(message) {
+    const text = String(message || '');
+    const de = document.documentElement.lang.toLowerCase().startsWith('de');
+    setText('settingsAuthError', text === 'authentication required' ? '' : (de && AUTH_DE[text]) || text);
+  }
+
   function showAuth(message='Enter the Bothy Settings administrator PIN.') {
     authenticated = false;
     csrfToken = '';
     document.body.classList.add('settings-locked');
+    delete document.body.dataset.settingsUnlocked;
     const overlay = $('settingsAuthOverlay');
     if (overlay) overlay.hidden = false;
-    setText('settingsAuthError', message);
+    setAuthError(message);
     setText('authState', 'Controls locked');
     setText('authDetail', 'Remote PIN required');
     setText('authSidebarState', 'Controls locked');
@@ -89,6 +104,7 @@
     authenticated = true;
     csrfToken = String(auth.csrf_token || '');
     document.body.classList.remove('settings-locked');
+    document.body.dataset.settingsUnlocked = '1'; // the status beside the title (bothy-icons.js)
     const overlay = $('settingsAuthOverlay');
     if (overlay) overlay.hidden = true;
     const local = Boolean(auth.local_client);
@@ -167,7 +183,7 @@
       markButtonResult(button, 'active', 'Settings controls unlocked.');
       await refresh(false);
     } catch (error) {
-      setText('settingsAuthError', error.message);
+      setAuthError(error.message);
       markButtonResult(button, 'failed', error.message);
       $('settingsPin')?.select();
     }

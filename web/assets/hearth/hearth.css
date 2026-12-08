@@ -26,7 +26,7 @@
    surface, sunken, bar, hover and card (tools/checks/check-look.py checks it). */
 html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="lamplight"] {
   --cab-sunken: #1A130E; --cab-bg: #1F1712; --cab-bar: #271C15; --cab-surface: #2A1F18; --cab-well: #3E2E23; --cab-hover: #3A2B20;
-  --cab-ink: #F3E6D3; --cab-muted0: #C2AC92; --cab-faint: #8A745D; --cab-rule: #3E2E23; --cab-edge0: #5A4433;
+  --cab-ink: #F3E6D3; --cab-muted0: #C2AC92; --cab-faint: #9B856D; --cab-rule: #3E2E23; --cab-edge0: #5A4433;
   --cab-warn: #F7C48E; --cab-danger: #FF9A80; --cab-ok: #A9D18E; --cab-scrim: rgb(12 8 5 / .7); --cab-on-danger: #1F0C06;
   --hh-sub: #E3D3BE; --hh-card: #33261D; --hh-warn-bg: #4A2A18; --hh-glow: rgb(242 166 90 / .10);
   --hh-wool-1: #9A3B2C; --hh-wool-2: #3E6B57; --hh-wool-3: #8A6216; --hh-wool-4: #3F5878; --hh-wool-ink: #FFF8EE;
@@ -35,7 +35,7 @@ html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="lamplight"] {
 }
 html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="birch"] {
   --cab-sunken: #ECE3D3; --cab-bg: #F4EDE1; --cab-bar: #EAE0CE; --cab-surface: #FBF7EF; --cab-well: #E2D5BF; --cab-hover: #E9DEC9;
-  --cab-ink: #2E2119; --cab-muted0: #67543F; --cab-faint: #94816B; --cab-rule: #DCCFB9; --cab-edge0: #B8A78D;
+  --cab-ink: #2E2119; --cab-muted0: #67543F; --cab-faint: #75624D; --cab-rule: #DCCFB9; --cab-edge0: #B8A78D;
   --cab-warn: #8A4300; --cab-danger: #A12A17; --cab-ok: #37641F; --cab-scrim: rgb(46 33 25 / .45); --cab-on-danger: #FFFFFF;
   --hh-sub: #463427; --hh-card: #FFFBF4; --hh-warn-bg: #F6DFC0; --hh-glow: rgb(242 166 90 / .22);
   --hh-wool-1: #9A3B2C; --hh-wool-2: #3E6B57; --hh-wool-3: #8A6216; --hh-wool-4: #3F5878; --hh-wool-ink: #FFF8EE;
@@ -45,7 +45,7 @@ html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="birch"] {
 /* Ember keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
 html[data-cab-theme][data-bothy-design="hearth"][data-bothy-theme="ember"] {
   --cab-sunken: #0B0303; --cab-bg: #070202; --cab-bar: #0E0404; --cab-surface: #160807; --cab-well: #2C100E; --cab-hover: #1E0A08;
-  --cab-ink: #FF7A6B; --cab-muted0: #DE5C4E; --cab-faint: #9A3A30; --cab-rule: #32100C; --cab-edge0: #501812;
+  --cab-ink: #FF7A6B; --cab-muted0: #DE5C4E; --cab-faint: #CC5346; --cab-rule: #32100C; --cab-edge0: #501812;
   --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
   --hh-sub: #F06A5B; --hh-card: #190908; --hh-warn-bg: #32100C; --hh-glow: rgb(255 122 107 / .05);
   --hh-wool-1: #5C1C15; --hh-wool-2: #4A1510; --hh-wool-3: #3E120E; --hh-wool-4: #320F0B; --hh-wool-ink: #FF9C8E;

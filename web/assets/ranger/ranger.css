@@ -27,7 +27,7 @@
    (tools/checks/check-look.py checks it). */
 html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="forest"] {
   --cab-sunken: #111C16; --cab-bg: #142019; --cab-bar: #0E1611; --cab-surface: #1A2A21; --cab-well: #22382C; --cab-hover: #1F3127;
-  --cab-ink: #ECE7D6; --cab-muted0: #A9B3A2; --cab-faint: #6F7D6C; --cab-rule: #2D4436; --cab-edge0: #3B5646;
+  --cab-ink: #ECE7D6; --cab-muted0: #A9B3A2; --cab-faint: #849180; --cab-rule: #2D4436; --cab-edge0: #3B5646;
   --cab-warn: #F2B33D; --cab-danger: #FF8A70; --cab-ok: #9BD17A; --cab-scrim: rgb(0 0 0 / .66); --cab-on-danger: #160806;
   --rn-bar: #0E1611; --rn-sub: #C9CFBF; --rn-warn-bg: #3A2516; --rn-grid: #1A2820; --rn-day: #55623A; --rn-night: #0D1510;
   --rn-blaze-1: #E8504A; --rn-blaze-2: #FF7A2F; --rn-blaze-3: #F2D16B; --rn-blaze-4: #7FB6E0;
@@ -36,7 +36,7 @@ html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="forest"] {
 }
 html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="daylight"] {
   --cab-sunken: #E9E3D1; --cab-bg: #EEE8D6; --cab-bar: #E6DFCA; --cab-surface: #FAF7EE; --cab-well: #DDD4BC; --cab-hover: #E4DCC6;
-  --cab-ink: #1C2A22; --cab-muted0: #4A564B; --cab-faint: #7D8676; --cab-rule: #CFC6AC; --cab-edge0: #A89F84;
+  --cab-ink: #1C2A22; --cab-muted0: #4A564B; --cab-faint: #5D685B; --cab-rule: #CFC6AC; --cab-edge0: #A89F84;
   --cab-warn: #8A4B00; --cab-danger: #A3260F; --cab-ok: #2D6A1F; --cab-scrim: rgb(28 42 34 / .45); --cab-on-danger: #FFFFFF;
   --rn-bar: #E6DFCA; --rn-sub: #33413A; --rn-warn-bg: #F3E0C4; --rn-grid: #E2DAC3; --rn-day: #D8C98F; --rn-night: #D3CCB6;
   --rn-blaze-1: #C83C33; --rn-blaze-2: #D9601C; --rn-blaze-3: #C9A227; --rn-blaze-4: #3F7FB0;
@@ -46,7 +46,7 @@ html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="daylight"] {
 /* Starlight keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
 html[data-cab-theme][data-bothy-design="ranger"][data-bothy-theme="starlight"] {
   --cab-sunken: #0A0303; --cab-bg: #050202; --cab-bar: #050101; --cab-surface: #130707; --cab-well: #2A100E; --cab-hover: #1A0807;
-  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #9A3A30; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
+  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #CA5245; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
   --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
   --rn-bar: #050101; --rn-sub: #F06A5B; --rn-warn-bg: #2E0E0B; --rn-grid: #120606; --rn-day: #3A1210; --rn-night: #070303;
   --rn-blaze-1: #FF7A6B; --rn-blaze-2: #E8574A; --rn-blaze-3: #C9483C; --rn-blaze-4: #8A3A32;
@@ -175,12 +175,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   /* Essentials: a trail blaze in each one's colour where the icon was, the name in big capitals. */
   & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#rn-x):not(#rn-y) { gap: 14px !important; }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y) {
-    display: grid !important; min-height: 118px !important; padding: 16px 18px !important; box-sizing: border-box;
+    display: grid !important; min-height: 92px !important; padding: 16px 18px !important; box-sizing: border-box;
     grid-template-columns: 12px minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr !important;
     grid-template-areas: "blaze title" "blaze desc" "blaze meta" !important; column-gap: 16px !important; row-gap: 4px !important;
   }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y)::before {
-    content: "" !important; grid-area: blaze; display: block !important; position: static !important; width: 12px !important; height: 40px !important;
+    content: "" !important; grid-area: blaze; align-self: start !important; display: block !important; position: static !important; width: 12px !important; height: 40px !important;
     margin-top: 4px; border-radius: 2px !important; background: var(--rn-blaze, var(--rn-blaze-2)) !important; -webkit-mask: none !important; mask: none !important;
   }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rn-x):not(#rn-y)::after { content: none !important; display: none !important; }
@@ -220,9 +220,11 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     grid-area: title; font: 600 1rem/1.15 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important;
   }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-meta {
-    grid-area: meta; font-size: 11px !important; color: var(--cab-muted) !important; text-transform: none !important; letter-spacing: 0 !important;
+    grid-area: meta; justify-self: start !important; font-size: 11px !important; color: var(--cab-muted) !important; text-transform: none !important; letter-spacing: 0 !important;
   }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-meta .cf-dot { display: none !important; }
+  /* An app that shows no state: the name level with its symbol. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:has(> .cf-meta > [data-cd-state="ok"]), [data-home-kind="static"]:not([data-home-id="tools"], [data-home-id="gaming"])):not(#rn-x):not(#rn-y) h2 { grid-row: 1 / 3 !important; align-self: center !important; }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rn-x):not(#rn-y) .cf-meta { color: var(--cab-warn) !important; }
   /* Each app's icon (the one Classic shows, from the icon set) in a ring, like a map legend's symbol. */
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rn-x):not(#rn-y) .cf-badge {

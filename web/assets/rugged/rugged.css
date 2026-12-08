@@ -29,21 +29,21 @@ html#case-root#case-root#case-root#case-root body .rg-more-link:not(#rg-x):not(#
    reads at 4.5:1 or better on bg, surface and sunken (tools/checks/check-look.py checks it). */
 html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="field"] {
   --cab-sunken: #11140E; --cab-bg: #0D0F0B; --cab-bar: #0F120D; --cab-surface: #151912; --cab-well: #1F2516; --cab-hover: #1C2117;
-  --cab-ink: #E6E8DC; --cab-muted0: #A3A996; --cab-faint: #6F7763; --cab-rule: #2E3627; --cab-edge0: #3A4431;
+  --cab-ink: #E6E8DC; --cab-muted0: #A3A996; --cab-faint: #7C8470; --cab-rule: #2E3627; --cab-edge0: #3A4431;
   --cab-warn: #F5A524; --cab-danger: #FF7B5C; --cab-ok: #8BD450; --cab-scrim: rgb(0 0 0 / .66); --cab-on-danger: #160806;
   --rg-rail: #0F120D; --rg-strip: #11140E; --rg-grid: rgb(230 232 220 / .028); --rg-sub: #B7BCA9; --rg-warn-bg: #2A2410;
   color-scheme: dark;
 }
 html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="signal"] {
   --cab-sunken: #0B0E14; --cab-bg: #07080C; --cab-bar: #0A0D13; --cab-surface: #0E1118; --cab-well: #131A26; --cab-hover: #131823;
-  --cab-ink: #DDE6F2; --cab-muted0: #95A2B7; --cab-faint: #5E6A7E; --cab-rule: #1F2A3A; --cab-edge0: #24405A;
+  --cab-ink: #DDE6F2; --cab-muted0: #95A2B7; --cab-faint: #717D91; --cab-rule: #1F2A3A; --cab-edge0: #24405A;
   --cab-warn: #FF6FBF; --cab-danger: #FF6B7D; --cab-ok: #4BE3A0; --cab-scrim: rgb(0 0 0 / .7); --cab-on-danger: #160806;
   --rg-rail: #0A0D13; --rg-strip: #0B0E14; --rg-grid: rgb(54 227 245 / .035); --rg-sub: #A9B5C7; --rg-warn-bg: #2B0B1E;
   color-scheme: dark;
 }
 html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="whiteout"] {
   --cab-sunken: #E9E8E1; --cab-bg: #ECEBE4; --cab-bar: #E4E3DB; --cab-surface: #F4F3EE; --cab-well: #DCDAD0; --cab-hover: #E3E2D9;
-  --cab-ink: #141510; --cab-muted0: #4A4C40; --cab-faint: #77796B; --cab-rule: #CFCDC2; --cab-edge0: #A3A092;
+  --cab-ink: #141510; --cab-muted0: #4A4C40; --cab-faint: #67695C; --cab-rule: #CFCDC2; --cab-edge0: #A3A092;
   --cab-warn: #8A4B00; --cab-danger: #A3260F; --cab-ok: #2D6A1F; --cab-scrim: rgb(20 21 16 / .45); --cab-on-danger: #FFFFFF;
   --rg-rail: #E4E3DB; --rg-strip: #E9E8E1; --rg-grid: rgb(20 21 16 / .05); --rg-sub: #33352B; --rg-warn-bg: #F3E3C4;
   color-scheme: light;
@@ -51,7 +51,7 @@ html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="whiteout"] {
 /* Red light keeps everything red, for eyes used to the dark (look-v1.js makes the accent red too). */
 html[data-cab-theme][data-bothy-design="rugged"][data-bothy-theme="redlight"] {
   --cab-sunken: #0A0303; --cab-bg: #000000; --cab-bar: #050101; --cab-surface: #130707; --cab-well: #1F0A09; --cab-hover: #1A0807;
-  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #9A3A30; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
+  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #CA5245; --cab-rule: #2E0E0B; --cab-edge0: #4A1510;
   --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .75); --cab-on-danger: #160806;
   --rg-rail: #050101; --rg-strip: #0A0303; --rg-grid: rgb(255 122 107 / .04); --rg-sub: #F06A5B; --rg-warn-bg: #2E0E0B;
   color-scheme: dark;
@@ -249,6 +249,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & #rg-strip .rg-services[data-level="bad"]:not(#rg-x) { color: var(--cab-danger); }
   & #rg-strip .rg-services[data-level="unknown"]:not(#rg-x) { color: var(--cab-muted); }
   & #rg-strip .rg-time:not(#rg-x) { margin-left: auto; color: var(--cab-ink); font-weight: 600; }
+  /* Where the line gets tight, the GPS text gives way first instead of running under the battery. */
+  & #rg-strip .rg-gps:not(#rg-x) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   & #rg-strip .rg-gps[data-level="wait"] b:not(#rg-x) { color: var(--cab-muted); }
   & #rg-strip .rg-gps[data-level="bad"] b:not(#rg-x) { color: var(--cab-warn); }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) {
@@ -391,6 +393,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) .cf-badge::before { content: var(--rg-code, "APP") !important; letter-spacing: .08em !important; }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) h2 { font-size: 1rem !important; font-weight: 600 !important; letter-spacing: .03em !important; }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#rg-x):not(#rg-y) .cf-meta { color: var(--rg-sub) !important; text-transform: none !important; letter-spacing: 0 !important; }
+  /* A page without a service has no state to show (as in the other designs); Notes' long one squeezed its name. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card[data-home-kind="static"]:not([data-home-id="tools"], [data-home-id="gaming"]):not(#rg-x):not(#rg-y) > .cf-meta { display: none !important; }
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-warn) !important; }
 }
 
@@ -413,6 +417,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 40px !important; font-size: 0 !important; gap: 0 !important; }
   }
 }
+@media (max-width: 999px) { html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] #rg-strip .rg-uptime:not(#rg-x) { display: none; } }
+@media (max-width: 759px) { html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] #rg-strip .rg-storage:not(#rg-x) { display: none; } }
 @media (max-width: 640px), (max-width: 819px) and (orientation: portrait) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
     --rg-cut: 8px;

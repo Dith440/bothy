@@ -117,7 +117,7 @@ html body.field-tools-v3-page .ft4-status-grid span{
 html body.field-tools-v3-page .ft4-status-grid strong{
   min-width:0;
   overflow-wrap:anywhere;
-  color:var(--ft4-accent);
+  color:var(--cab-accent-text,var(--ft4-accent));
   font-size:.76rem;
 }
 html body.field-tools-v3-page .ft4-status-grid strong.ft4-warn{color:var(--ft4-warn);}
@@ -176,7 +176,7 @@ html body.field-tools-v3-page .ft4-preview-grid > div{
   background:rgba(3,15,18,.62);
 }
 html body.field-tools-v3-page .ft4-preview-grid span{color:var(--ft4-muted);font-size:.55rem;line-height:1.2;}
-html body.field-tools-v3-page .ft4-preview-grid b{color:var(--ft4-accent);font:900 .86rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;}
+html body.field-tools-v3-page .ft4-preview-grid b{color:var(--cab-accent-text,var(--ft4-accent));font:900 .86rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;}
 html body.field-tools-v3-page .ft4-import-preview > p{margin:0;color:var(--ft4-muted);font-size:.64rem;line-height:1.4;}
 html body.field-tools-v3-page .ft4-test-output{
   min-height:46px;
@@ -190,7 +190,7 @@ html body.field-tools-v3-page .ft4-test-output{
   color:var(--ft4-muted);
   font-size:.65rem;
 }
-html body.field-tools-v3-page .ft4-test-output strong{color:var(--ft4-accent);font-size:.75rem;}
+html body.field-tools-v3-page .ft4-test-output strong{color:var(--cab-accent-text,var(--ft4-accent));font-size:.75rem;}
 html body.field-tools-v3-page .ft4-test-output.has-failures{border-color:color-mix(in srgb,var(--ft4-danger) 60%,var(--ft4-line));}
 html body.field-tools-v3-page .ft4-test-output.has-failures strong{color:var(--ft4-danger);}
 html body.field-tools-v3-page .ft4-test-output ul{margin:2px 0 0;padding-left:18px;columns:2;}
@@ -208,7 +208,7 @@ html body.field-tools-v3-page .ft4-method-card > summary{
   align-items:center;
   gap:8px;
   padding:0 12px;
-  color:var(--ft4-accent);
+  color:var(--cab-accent-text,var(--ft4-accent));
   font:850 .7rem/1.2 system-ui;
   cursor:pointer;
   list-style:none;
@@ -235,7 +235,7 @@ html body.field-tools-v3-page .ft4-method-grid b,
 html body.field-tools-v3-page .ft4-method-limit b{
   display:block;
   margin-bottom:4px;
-  color:var(--ft4-accent);
+  color:var(--cab-accent-text,var(--ft4-accent));
   font-size:.61rem;
   text-transform:uppercase;
   letter-spacing:.07em;

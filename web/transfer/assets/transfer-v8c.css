@@ -153,7 +153,7 @@
 .transfer-access-copy code {
   min-width: 0;
   overflow: hidden;
-  color: var(--ui-accent);
+  color: var(--cab-accent-text,var(--ui-accent));
   font-family: var(--ui-font-mono);
   font-size: .8rem;
   text-overflow: ellipsis;
@@ -224,7 +224,7 @@
   box-shadow: inset 3px 0 0 var(--ui-accent) !important;
 }
 .transfer-tab.active::before,
-.transfer-tab[aria-selected="true"]::before { color: var(--ui-accent); opacity: 1; }
+.transfer-tab[aria-selected="true"]::before { color: var(--cab-accent-text,var(--ui-accent)); opacity: 1; }
 
 .transfer-rail-note {
   margin-top: auto;
@@ -324,7 +324,7 @@
   place-items: center;
   border: 1px solid var(--ui-border-strong);
   border-radius: 50%;
-  color: var(--ui-accent);
+  color: var(--cab-accent-text,var(--ui-accent));
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -386,7 +386,7 @@
   border-color: var(--ui-accent) !important;
   box-shadow: var(--ui-focus) !important;
 }
-.transfer-search-icon { color: var(--ui-accent); font-size: 1.05rem; }
+.transfer-search-icon { color: var(--cab-accent-text,var(--ui-accent)); font-size: 1.05rem; }
 .transfer-search #inboxFilter,
 .transfer-search #inboxFilter:is(:hover,:focus,:focus-visible,:active) {
   width: 100%;

@@ -71,6 +71,8 @@
   function messageText(message){ return String(message.text||message.message||message.payload||message.type||message.app||''); }
   function deliveryState(message){ const state=String(message.delivery||'').toLowerCase();return ['pending','sent','failed'].includes(state)?state:''; }
   function deliveryLabel(message){ const state=deliveryState(message);if(state==='pending')return lang()==='de'?'Warteschlange':'queued';if(state==='sent')return lang()==='de'?'Funk akzeptiert':'radio accepted';if(state==='failed')return lang()==='de'?'Fehlgeschlagen':'failed';return''; }
+  // The service sends "--" for an unknown value; as two hyphens it broke over two lines.
+  const dash=value=>value==null||value===''||value==='--'?'–':value;
   function messageMeta(message){ const bits=[isOutgoing(message)?'out':'in'];if(message.time)bits.push(message.time);const to=receiver(message);if(to&&isOutgoing(message))bits.push('to '+to);if(message.snr!==undefined&&message.snr!==null&&message.snr!=='--')bits.push('SNR '+message.snr);if(message.rssi!==undefined&&message.rssi!==null&&message.rssi!=='--')bits.push('RSSI '+message.rssi);return bits.join(' · '); }
 
   function connectionText(status){
@@ -94,14 +96,14 @@
     const dest=$('dest'),selected=dest.value||preferences.destination||'all';nodeMap=new Map(nodes.map(node=>[String(node.id||''),node]).filter(([id])=>id));
     dest.innerHTML=`<option value="all">${esc(t('broadcast'))}</option>`+nodes.map(node=>`<option value="${esc(node.id||'')}">${esc(nodeOptionLabel(node))}</option>`).join('');
     if([...dest.options].some(option=>option.value===selected))dest.value=selected;else dest.value='all';
-    $('nodes').innerHTML=nodes.length?nodes.map(node=>{const id=String(node.id||'');const alias=preferences.aliases[id];return `<div class="mesh-node" data-node-id="${esc(id)}"><div class="name">${esc(alias||node.longName||node.shortName||id)}${alias?` <span class="mesh-node-original">${esc(node.longName||node.shortName||id)}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(node.lastHeard||'--')} · SNR ${esc(node.snr??'--')}</div></div>`;}).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
+    $('nodes').innerHTML=nodes.length?nodes.map(node=>{const id=String(node.id||'');const alias=preferences.aliases[id];return `<div class="mesh-node" data-node-id="${esc(id)}"><div class="name">${esc(alias||node.longName||node.shortName||id)}${alias?` <span class="mesh-node-original">${esc(node.longName||node.shortName||id)}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))} · SNR ${esc(dash(node.snr))}</div></div>`;}).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
     document.querySelectorAll('.mesh-node[data-node-id]').forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.nodeId;if(id){dest.value=id;preferences.destination=id;savePreferences();toast('Destination: '+nodeLabel(id));}}));
   }
   async function loadNodes(){ const data=await getJSON('/nodes');lastNodes=data.nodes||[];renderNodes(lastNodes); }
 
   function renderMessages(){
     const showSystem=$('showSystemPackets').checked;const all=lastMessages.slice().reverse();const visible=showSystem?all:all.filter(message=>!isSystemPacket(message));const hidden=all.length-visible.length;
-    $('messageSubline').textContent=hidden?`${visible.length} user messages · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
+    $('messageSubline').textContent=hidden?`${visible.length} user message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
     $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"><div class="from">${esc(sender(message))}${badge}</div><div class="text">${esc(messageText(message))}</div><div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
     scheduleRefresh();
   }

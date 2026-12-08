@@ -18,7 +18,9 @@ const VERSION = 'bothy-ui-v3-map';
     const savedTheme = () => {
       const saved = localStorage.getItem(themeKey());
       const known = ['dark', 'light'].concat(ownMap() ? [ownMap()] : []);
-      return known.includes(saved) ? saved : (ownMap() || 'dark');
+      if (known.includes(saved)) return saved;
+      // Nothing picked yet: Classic's light themes (Stone, Snow) start with the light map.
+      return ownMap() || (/^(stone|snow)$/.test(document.documentElement.getAttribute('data-bothy-theme') || '') ? 'light' : 'dark');
     };
     let theme = savedTheme();
     let iconMode = localStorage.getItem('bothy.map.icons') || new URLSearchParams(location.search).get('icons') || 'max';
@@ -169,7 +171,7 @@ const VERSION = 'bothy-ui-v3-map';
         '.363 1.22 .123 0 0  .173 .583 .059 0 0  .152 .512 .052 0 0  0 0 0 1 0"/></filter>';
       document.body.appendChild(svg);
     }
-    function spriteName(){ return OWN_MAPS[theme] ? (/^(whiteout|daylight)$/.test(document.documentElement.getAttribute('data-bothy-theme')) ? 'light' : 'dark') : theme; }
+    function spriteName(){ return OWN_MAPS[theme] ? (/^(whiteout|daylight|birch)$/.test(document.documentElement.getAttribute('data-bothy-theme')) ? 'light' : 'dark') : theme; }
 
     function makeStyle(){
       const options = lang === 'local' ? {} : { lang };
@@ -461,7 +463,7 @@ const VERSION = 'bothy-ui-v3-map';
     }
 
     async function boot(){
-      show('<h2>Loading map</h2><p>Loading local PMTiles map viewer…</p>');
+      show(interfaceLang() === 'de' ? '<h2>Karte wird geladen</h2><p>Die Offline-Karte wird geöffnet…</p>' : '<h2>Loading map</h2><p>Opening the offline map…</p>');
       try {
         if (!explicitFile && window.BothyMapLibrary) {
           file = await window.BothyMapLibrary.initialFile();
@@ -492,7 +494,14 @@ const VERSION = 'bothy-ui-v3-map';
         map.on('error', e => console.warn('MapLibre error', e?.error || e));
       } catch (err) {
         if (/HTTP (403|404)/.test(String(err && err.message))) { showNoMap(); return; }
-        show('<h2>Map setup incomplete</h2><p>' + esc(err.message || err) + '</p><pre>Check:\nls -lh /data/maps/pmtiles/basemap.pmtiles\ncurl -I http://localhost/maps/assets/vendor/maplibre-gl.js\ncurl -I http://localhost/maps/assets/vendor/basemaps.js\ncurl -I http://localhost/maps/files/pmtiles/basemap.pmtiles</pre>');
+        const de = interfaceLang() === 'de', detail = String((err && err.message) || err);
+        /* MapLibre's own error for a browser without WebGL is a block of JSON. */
+        if (/webgl/i.test(detail)) {
+          show(de ? '<h2>Karte kann nicht gezeichnet werden</h2><p>Dieser Browser unterstützt kein WebGL, oder es ist ausgeschaltet. Öffne die Karte in einem anderen Browser oder schalte die Hardwarebeschleunigung ein.</p>'
+            : '<h2>The map can’t be drawn</h2><p>This browser has no WebGL, or it is turned off. Open the map in another browser, or turn on hardware acceleration.</p>');
+          return;
+        }
+        show((de ? '<h2>Karte konnte nicht geladen werden</h2><p>' : '<h2>The map didn’t load</h2><p>') + esc(detail) + '</p><pre>' + (de ? 'Prüfen:' : 'Check:') + '\nls -lh /data/maps/pmtiles/basemap.pmtiles\ncurl -I http://localhost/maps/assets/vendor/maplibre-gl.js\ncurl -I http://localhost/maps/assets/vendor/basemaps.js\ncurl -I http://localhost/maps/files/pmtiles/basemap.pmtiles</pre>');
       }
     }
 

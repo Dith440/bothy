@@ -97,7 +97,7 @@
   place-items:center;
   border:1px solid var(--ui-accent,var(--vault-accent));
   border-radius:50%;
-  color:var(--ui-accent,var(--vault-accent));
+  color:var(--cab-accent-text,var(--ui-accent,var(--vault-accent)));
   font:900 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 .vault-recovery-step-head div{

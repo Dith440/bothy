@@ -24,13 +24,13 @@
 html[data-cab-theme="stone"] {
   color-scheme: light;
   --cab-sunken: #F3F2EE; --cab-bg: #EEEDE9; --cab-bar: #F6F5F2; --cab-surface: #FBFBF9; --cab-well: #E4E2DC; --cab-hover: #EAE8E3;
-  --cab-ink: #1E2220; --cab-muted0: #565D58; --cab-faint: #8A908A; --cab-rule: #E0DED8; --cab-edge0: #D6D3CB;
+  --cab-ink: #1E2220; --cab-muted0: #565D58; --cab-faint: #676D68; --cab-rule: #E0DED8; --cab-edge0: #D6D3CB;
   --cab-warn: #8A5A12; --cab-danger: #A33A26; --cab-ok: #2E6B45; --cab-scrim: rgb(30 34 32 / .4);
 }
 html[data-cab-theme="peat"] {
   color-scheme: dark;
   --cab-sunken: #1A1E1C; --cab-bg: #151816; --cab-bar: #1A1D1B; --cab-surface: #1F2321; --cab-well: #2A2F2C; --cab-hover: #262A28;
-  --cab-ink: #E8E7E2; --cab-muted0: #A4A9A2; --cab-faint: #737972; --cab-rule: #2C312E; --cab-edge0: #343A36;
+  --cab-ink: #E8E7E2; --cab-muted0: #A4A9A2; --cab-faint: #858B84; --cab-rule: #2C312E; --cab-edge0: #343A36;
   --cab-warn: #E2B76A; --cab-danger: #F09A84; --cab-ok: #8CC59E; --cab-scrim: rgb(0 0 0 / .6);
 }
 html[data-cab-theme="peat"][data-cab-dark="black"] {
@@ -40,7 +40,7 @@ html[data-cab-theme="peat"][data-cab-dark="black"] {
 html[data-cab-theme="night"] {
   color-scheme: dark;
   --cab-sunken: #0A0303; --cab-bg: #000000; --cab-bar: #050101; --cab-surface: #130707; --cab-well: #1F0A09; --cab-hover: #1A0807;
-  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #9A3A30; --cab-rule: #2E0E0B; --cab-edge0: #3A120E;
+  --cab-ink: #FF7A6B; --cab-muted0: #DB5A4C; --cab-faint: #CA5245; --cab-rule: #2E0E0B; --cab-edge0: #3A120E;
   --cab-warn: #FFB0A5; --cab-danger: #FFB0A5; --cab-ok: #FF7A6B; --cab-scrim: rgb(0 0 0 / .72);
 }
 html[data-cab-theme="snow"] {
@@ -640,7 +640,7 @@ html#case-root#case-root#case-root[data-cab-theme] body #bookGrid .kfv-book-card
 }
 html#case-root#case-root#case-root[data-cab-theme] body #bookGrid .kfv-book-actions:not(#cab-x) {
   margin: 0 12px !important;
-  padding: 2px 0 4px !important;
+  padding: 6px 0 !important;
   border-top: 1px solid var(--cab-rule);
 }
 html#case-root#case-root#case-root[data-cab-theme] body #bookGrid .kfv-book-actions .cf-btn.kfv-remove:not(#cab-x):not(#cab-y) {
@@ -744,6 +744,8 @@ html#case-root#case-root#case-root[data-cab-theme] body :is(.kh-category-visual,
   background: transparent !important; border-color: transparent !important; box-shadow: none !important;
   color: var(--cab-accent-text) !important;
 }
+/* These two are masks: the background is the drawing. */
+html#case-root#case-root#case-root[data-cab-theme] body #vaultRoot :is(.vault-stat-icon, .vault-principle-icon):not(#cab-x):not(#cab-y) { background: currentColor !important; }
 html#case-root#case-root#case-root[data-cab-theme] body .browser-site-mark:not(#cab-x):not(#cab-y) {
   background: var(--cab-well) !important; border-color: transparent !important; color: var(--cab-muted) !important; box-shadow: none !important;
 }
@@ -1433,4 +1435,4 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)
 html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon="close"][data-cd-icon-only]:not([class*="search-clear"]):not([class*="maplibregl"]):not(#cab-x):not(#cab-y):not(#cab-z) > * { display: none !important; }
 /* Any icon-only button (search fields' clear buttons too): its text is hidden, so a gap only pushed the icon
    off the middle. */
-html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon-only]:not(#cab-x):not(#cab-y) { gap: 0 !important; }
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon-only]:not([data-cd-labelled]):not(#cab-x):not(#cab-y) { gap: 0 !important; }

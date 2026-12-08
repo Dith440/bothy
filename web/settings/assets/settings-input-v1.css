@@ -4,7 +4,7 @@
 .settings-input-control-v1:first-of-type{margin-top:.4rem}
 .settings-input-control-head-v1{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .settings-input-control-head-v1 label{font-weight:900;color:var(--cf-text,#e8fffb)}
-.settings-input-control-head-v1 output{min-width:4.8rem;text-align:right;color:var(--cf-accent,#68e5c5);font-variant-numeric:tabular-nums;font-weight:900}
+.settings-input-control-head-v1 output{min-width:4.8rem;text-align:right;color:var(--cab-accent-text,var(--cf-accent,#68e5c5));font-variant-numeric:tabular-nums;font-weight:900}
 .settings-input-control-v1 input[type="range"]{width:100%;accent-color:var(--cf-accent,#68e5c5)}
 .settings-input-scale-v1{display:flex;justify-content:space-between;gap:1rem;color:var(--cf-muted,#91aaa6);font-size:.78rem;font-weight:800}
 .settings-input-toggle-v1{display:flex;align-items:center;gap:.85rem;margin:1rem 0;padding:1rem;border:1px solid var(--cf-line,rgba(104,229,197,.18));border-radius:14px;background:rgba(3,18,21,.34);cursor:pointer}

@@ -103,7 +103,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-b
 .kh-visual-guide-meta small:first-child{
   border-color:rgba(var(--kh-accent-rgb),.35);
   background:rgba(var(--kh-accent-rgb),.07);
-  color:var(--kh-accent);
+  color:var(--cab-accent-text,var(--kh-accent));
 }
 .kh-visual-guide-body > strong{
   display:block;
@@ -128,7 +128,7 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-visual-guide-card[data-cd-ui-b
   gap:8px;
   margin-top:auto;
   padding-top:12px;
-  color:var(--kh-accent);
+  color:var(--cab-accent-text,var(--kh-accent));
   font:800 .61rem/1.2 var(--kh-mono);
   font-style:normal;
 }

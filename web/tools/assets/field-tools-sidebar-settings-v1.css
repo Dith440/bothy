@@ -37,7 +37,7 @@ html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-sidebar[data-field-tools-sid
 
 html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-sidebar[data-field-tools-sidebar-settings="1"] .ft3-kicker{
   margin:0 0 5px!important;
-  color:var(--fts1-accent)!important;
+  color:var(--cab-accent-text,var(--fts1-accent))!important;
   font-size:10px!important;
   font-weight:950!important;
   line-height:1.15!important;
@@ -228,7 +228,7 @@ html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-sidebar[data-field-tools-sid
 
 html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-sidebar[data-field-tools-sidebar-settings="1"] .ft3-category-button.active .ft3-count{
   border-color:rgba(var(--fts1-accent-rgb),.55)!important;
-  color:var(--fts1-accent)!important;
+  color:var(--cab-accent-text,var(--fts1-accent))!important;
 }
 
 html[data-cd-ui="v2"] body.field-tools-v3-page .ft3-sidebar[data-field-tools-sidebar-settings="1"] .ft3-category-button:active{

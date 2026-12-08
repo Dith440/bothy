@@ -448,12 +448,12 @@
     playing: ['Playing', 'Läuft'], readonly: ['Read only', 'Nur lesen'], checking: ['Checking', 'Prüfe']
   };
   const FIG = {
-    books: ['books', 'Bücher'], sources: ['sources', 'Quellen'], categories: ['categories', 'Kategorien'], games: ['games', 'Spiele'], free: ['free', 'frei']
+    books: ['books', 'Bücher', 'book', 'Buch'], sources: ['sources', 'Quellen', 'source', 'Quelle'], categories: ['categories', 'Kategorien', 'category', 'Kategorie'], games: ['games', 'Spiele', 'game', 'Spiel'], free: ['free', 'frei']
   };
   const $ = (s) => document.querySelector(s);
   const txt = (s) => (($(s) || {}).textContent || '').trim();
   const num = (s) => (txt(s).match(/\d+/) || [''])[0];
-  const fig = (n, key) => (n ? `${n} ${FIG[key][isDe() ? 1 : 0]}` : '');
+  const fig = (n, key) => (n ? `${n} ${FIG[key][(isDe() ? 1 : 0) + (n === '1' ? 2 : 0)]}` : '');
   function isDe() { return (document.documentElement.lang || '').toLowerCase().startsWith('de'); }
   const STATUS = [
     { path: '/', exact: true, row: '.case-home-hero', status: ':scope > details.case-disclosure',
@@ -489,7 +489,7 @@
     { path: '/gaming/', row: '.gaming-hero', into: ['.gaming-hero-stats'],
       state: () => { const s = ($('#heroSessionState') || {}).dataset?.state || 'idle'; return [s === 'idle' ? 'idle' : 'playing', s === 'idle' ? 'off' : 'ok', fig(num('#heroGameCount'), 'games')]; } },
     { path: '/settings/', row: 'main.settings-shell > .cd-page-header', into: ['#settingsAuthStrip'],
-      state: () => (/unlock|entsperrt/i.test(txt('#authState')) ? ['unlocked', 'ok'] : ['locked', 'off']) },
+      state: () => (document.body.dataset.settingsUnlocked ? ['unlocked', 'ok'] : ['locked', 'off']) },
     { path: '/system/', row: 'main.cd-platform-shell > .cd-page-header', into: ['#platformLocalBadge'],
       state: () => (/read|lan|lesen/i.test(txt('#platformLocalBadge')) ? ['readonly', 'off'] : ['ready', 'ok']) },
     { path: '/webbrowser/', row: '#browserApp > .browser-start', into: ['#bwPillInfo'],

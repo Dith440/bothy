@@ -39,7 +39,7 @@
   overflow-wrap:anywhere;
 }
 .media-scan-summary:empty{display:none}
-.media-scan-summary.is-active{color:var(--cf-accent,#69e6cf)}
+.media-scan-summary.is-active{color:var(--cab-accent-text,var(--cf-accent,#69e6cf))}
 .media-scan-summary.is-error{color:#ffb45f}
 #scanLibrary.is-cancel{
   border-color:rgba(255,107,120,.55);

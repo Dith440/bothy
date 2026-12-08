@@ -25,14 +25,14 @@
    (tools/checks/check-look.py checks it). */
 html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="amber"] {
   --cab-sunken: #000000; --cab-bg: #030201; --cab-bar: #000000; --cab-surface: #0B0904; --cab-well: #1F1706; --cab-hover: #161105;
-  --cab-ink: #FFB000; --cab-muted0: #B07A00; --cab-faint: #6E4C00; --cab-rule: #3A2900; --cab-edge0: #5A3F00;
+  --cab-ink: #FFB000; --cab-muted0: #B07A00; --cab-faint: #A16F00; --cab-rule: #3A2900; --cab-edge0: #5A3F00;
   --cab-warn: #FFD98A; --cab-danger: #FF8A5C; --cab-ok: #FFB000; --cab-scrim: rgb(0 0 0 / .78); --cab-on-danger: #000000;
   --sg-bar: #000000; --sg-sub: #FFB000; --sg-off: #2A1E00; --sg-glow: rgb(255 176 0 / .45);
   color-scheme: dark;
 }
 html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="green"] {
   --cab-sunken: #000000; --cab-bg: #020302; --cab-bar: #000000; --cab-surface: #050B06; --cab-well: #0E2412; --cab-hover: #0A170C;
-  --cab-ink: #5BFF7A; --cab-muted0: #3DAA52; --cab-faint: #2A7238; --cab-rule: #163A1C; --cab-edge0: #22592B;
+  --cab-ink: #5BFF7A; --cab-muted0: #3DAA52; --cab-faint: #328943; --cab-rule: #163A1C; --cab-edge0: #22592B;
   --cab-warn: #E6FF8A; --cab-danger: #FF9A7A; --cab-ok: #5BFF7A; --cab-scrim: rgb(0 0 0 / .78); --cab-on-danger: #000000;
   --sg-bar: #000000; --sg-sub: #5BFF7A; --sg-off: #0F2A14; --sg-glow: rgb(91 255 122 / .4);
   color-scheme: dark;
@@ -40,7 +40,7 @@ html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="green"] {
 /* Red keeps everything red, for eyes used to the dark. */
 html[data-cab-theme][data-bothy-design="signal"][data-bothy-theme="red"] {
   --cab-sunken: #000000; --cab-bg: #030000; --cab-bar: #000000; --cab-surface: #0D0403; --cab-well: #2A0B08; --cab-hover: #180605;
-  --cab-ink: #FF5A47; --cab-muted0: #D9503F; --cab-faint: #8A3328; --cab-rule: #3A0F0B; --cab-edge0: #5A1810;
+  --cab-ink: #FF5A47; --cab-muted0: #D9503F; --cab-faint: #CD4C3C; --cab-rule: #3A0F0B; --cab-edge0: #5A1810;
   --cab-warn: #FF9C8E; --cab-danger: #FFB8AE; --cab-ok: #FF5A47; --cab-scrim: rgb(0 0 0 / .8); --cab-on-danger: #000000;
   --sg-bar: #000000; --sg-sub: #FF5A47; --sg-off: #2A0B08; --sg-glow: rgb(255 90 71 / .4);
   color-scheme: dark;
@@ -153,18 +153,18 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   /* ---- 4. Home -------------------------------------------------------------------------------------- */
   & body main.case-home:not(#sg-x):not(#sg-y):not(#sg-z) { counter-reset: sg-preset; }
   & body .case-home .cf-lead:not(#sg-x):not(#sg-y):not(#sg-z) { display: none !important; }
-  & body #case-home-title:not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 1.6rem !important; line-height: 1 !important; flex: 1 0 100% !important; margin: 0 !important; }
-  /* The title on a line of its own, the panel under it, the device's status beside the panel. */
+  & body #case-home-title:not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 1.6rem !important; line-height: 1 !important; margin: 0 !important; }
+  /* The title with the device's status beside it, as in the other designs; the radio panel on its own line under them. */
   & body .case-home-hero:not(#sg-x):not(#sg-y):not(#sg-z) { flex-wrap: wrap !important; align-items: flex-start !important; column-gap: 28px !important; }
 
-  /* The hero: the radio panel (signal.js) next to the device's own status. */
+  /* The hero: the device's own status, and the radio panel (signal.js). */
   & body .case-home .cf-system:not(#sg-x):not(#sg-y):not(#sg-z) {
     border: 1px solid var(--cab-rule) !important; border-radius: var(--cab-r-card) !important; background: var(--cab-surface) !important;
   }
   & body .case-home .cf-system .cf-status-grid :is(span, strong):not(#sg-x) { font-family: var(--cab-mono) !important; }
   & body .case-home .cf-system .cf-status-grid span:not(#sg-x) { text-transform: uppercase !important; letter-spacing: .1em !important; font-size: 11px; color: var(--cab-muted) !important; }
 
-  & body #sg-radio:not(#sg-x) { display: flex; flex-direction: column; gap: 14px; flex: 1 1 420px; min-width: 0; margin: 10px 0 18px; }
+  & body #sg-radio:not(#sg-x) { display: flex; flex-direction: column; gap: 14px; flex: 1 0 100% !important; order: 9 !important; min-width: 0; margin: 10px 0 18px; }
   & body #sg-radio:not(#sg-x):not(#sg-y) .sg-clock { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 22px; }
   & body #sg-radio:not(#sg-x):not(#sg-y) .sg-time {
     font: 400 clamp(64px, 9vw, 128px)/1 var(--cab-mono); letter-spacing: .02em !important; color: var(--cab-ink);
@@ -228,7 +228,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   /* Essentials: presets, the number big on the left, the name in capitals. */
   & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) {
-    display: grid !important; min-height: 96px !important; padding: 14px 18px 14px 12px !important; box-sizing: border-box;
+    display: grid !important; min-height: 84px !important; padding: 14px 18px 14px 12px !important; box-sizing: border-box;
     grid-template-columns: 3.2rem minmax(0, 1fr) !important; grid-template-rows: auto auto 1fr !important;
     grid-template-areas: "num title" "num desc" "num meta" !important; column-gap: 14px !important; row-gap: 4px !important;
   }
@@ -263,7 +263,9 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) h2 {
     grid-area: title; font: 700 .95rem/1.15 var(--cab-font) !important; letter-spacing: .06em !important; text-transform: uppercase !important;
   }
-  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { grid-area: meta; font-size: 11px !important; }
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:not(#sg-x):not(#sg-y):not(#sg-z) .cf-meta { grid-area: meta; justify-self: start !important; font-size: 11px !important; }
+  /* An app that shows no state: the name level with its number. */
+  & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:has(> .cf-meta > [data-cd-state="ok"]), [data-home-kind="static"]:not([data-home-id="tools"], [data-home-id="gaming"])):not(#sg-x):not(#sg-y):not(#sg-z) h2 { grid-row: 1 / 3 !important; align-self: center !important; }
 }
 
 /* ---- The top bar up to 1439px: from 1280px on (the Pi's own screen) it shows all seven links, and numbered mono
@@ -280,14 +282,16 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-meter { grid-template-columns: 7em minmax(0, 1fr) 7em; gap: 10px; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter { grid-template-columns: 7em minmax(0, 1fr) 7em; gap: 10px; }
 }
 @media (max-width: 480px) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid:not(#sg-x):not(#sg-y):not(#sg-z) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-meter { grid-template-columns: minmax(0, 1fr) auto; }
-  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] #sg-radio .sg-segs { grid-column: 1 / -1; grid-row: 2; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #sg-radio:not(#sg-x):not(#sg-y) .sg-meter { grid-template-columns: minmax(0, 1fr) auto; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #sg-radio:not(#sg-x):not(#sg-y) .sg-segs { grid-column: 1 / -1; grid-row: 2; }
+  /* Mono text is wider: at the usual gap the menu button stuck out over the edge. */
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] body #cf-header.cf-header:not(#sg-x) { gap: 4px !important; padding-inline: 10px !important; }
 }
 
 /* ---- 6. Map ---------------------------------------------------------------------------------------------
