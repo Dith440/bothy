@@ -22,8 +22,8 @@
 Bothy turns a Raspberry Pi into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
 <p align="center">
-  <a href="#designs"><img src="docs/screenshots/designs/hero.webp" alt="The Bothy home screen in its five designs: Signal, Rugged, Ranger in front, Hearth and Classic" width="100%"></a>
-  <br><sub>One Bothy, <a href="#designs">five designs</a>: Signal, Rugged, Ranger, Hearth and Classic.</sub>
+  <a href="#designs"><img src="docs/screenshots/designs/hero.webp" alt="The Bothy home screen in its five designs: Classic in front, with Signal, Ranger, Hearth and Rugged behind it" width="100%"></a>
+  <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
 > **Bothy is in beta; 0.1.12 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
