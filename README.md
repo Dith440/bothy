@@ -22,9 +22,8 @@
 Bothy turns a Raspberry Pi into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="The Bothy home screen in the light Stone theme" width="49%">
-  <img src="docs/screenshots/home-dark.png" alt="The Bothy home screen in the dark Peat theme" width="49%">
-  <br><sub>Home in the light and dark themes (Stone and Peat). Night and Snow are the other two.</sub>
+  <a href="#designs"><img src="docs/screenshots/designs/hero.webp" alt="The Bothy home screen in its five designs: Signal, Rugged, Ranger in front, Hearth and Classic" width="100%"></a>
+  <br><sub>One Bothy, <a href="#designs">five designs</a>: Signal, Rugged, Ranger, Hearth and Classic.</sub>
 </p>
 
 > **Bothy is in beta; 0.1.12 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
@@ -71,32 +70,118 @@ Apps you don't need can be switched off. The interface comes in five designs, ea
 
 ## Designs
 
-Bothy comes in five designs. **Classic** is calm and rounded, with the apps in a bar along the top. **Rugged** is
-angular and high-contrast, for outdoors: the apps on a rail at the side (a bar at the bottom on phones), a status line
-with the services, storage, battery and temperature, stencil headings and cut corners. **Ranger** looks like a trail
-map: forest greens, contour lines, condensed headings and a blaze orange, with the apps as pills along the top. With a
-GPS receiver, its Home also shows the day's light (sunrise, sunset and how much light is left) and a compass with the
-sun's direction, or by night the Pole Star; they are worked out on the device and the position isn't shown or kept.
-**Signal** looks like a radio's front panel: one colour on black (amber, green or red), all in a monospaced type, with
-the apps as numbered channels. Its Home opens with a big clock and segment meters for the battery, storage, CPU heat
-and GPS, the essentials as numbered presets and the rest as a channel list. **Hearth** is a warm hut by lamplight:
-round shapes, wool colours and soft serif headings under a woven stripe, with the apps in a sidebar (only their icons on
-narrow screens, a bar at the bottom on phones). Its Home greets you, says when the light goes (with a GPS receiver) and
-shows how the device is doing: battery, GPS, space left and warmth.
+Bothy comes in five designs with 17 themes between them. They change more than the colours: each has its own type,
+shapes, navigation and home screen, and all but Classic draw their own map. Switch any time in
+**Settings › Appearance**.
+
+### Classic
+
+Calm and rounded, with the apps in a bar along the top.
 
 <p align="center">
-  <img src="docs/screenshots/home-rugged.png" alt="The Bothy home screen in the Rugged design, Field kit theme" width="49%">
-  <img src="docs/screenshots/medical-rugged.png" alt="Medical in the Rugged design, Night signal theme" width="49%">
-  <br><sub>Rugged: Home in Field kit, Medical in Night signal.</sub>
+  <img src="docs/screenshots/designs/classic-home.webp" alt="Home in the Classic design, light Stone theme" width="49%">
+  <img src="docs/screenshots/designs/classic-app.webp" alt="The body map in Medical in the Classic design, dark Peat theme" width="49%">
+  <br><sub>Home in Stone · the body map in Peat</sub>
 </p>
 
-| Design | Themes |
-|---|---|
-| Classic | Stone (light), Peat (dark), Night (red, for the dark), Snow (sunlight, most contrast) |
-| Rugged | Field kit (dark, olive), Night signal (dark, cool), Whiteout (sunlight, most contrast), Red light (red, for the dark) |
-| Ranger | Forest (dark, green), Daylight (light, paper), Starlight (red, for the dark) |
-| Signal | Amber, Green (terminal green), Red (for the dark); each is one colour on black |
-| Hearth | Lamplight (dark, warm), Birch (light, cream), Ember (red, for the dark) |
+### Rugged
+
+Angular and high-contrast, for outdoors: the apps on a rail at the side, a status line with the services, storage,
+battery and temperature, stencil headings and cut corners.
+
+<p align="center">
+  <img src="docs/screenshots/designs/rugged-home.webp" alt="Home in the Rugged design, dark olive Field kit theme" width="49%">
+  <img src="docs/screenshots/designs/rugged-app.webp" alt="Medical in the Rugged design, dark cool Night signal theme" width="49%">
+  <br><sub>Home in Field kit · Medical in Night signal</sub>
+</p>
+
+### Ranger
+
+Looks like a trail map: forest greens, contour lines, condensed headings and a blaze orange. With a GPS receiver, Home
+also shows the day's light (sunrise, sunset and how much is left) and a compass with the sun's direction, or by night
+the Pole Star. They are worked out on the device, and the position isn't shown or kept.
+
+<p align="center">
+  <img src="docs/screenshots/designs/ranger-home.webp" alt="Home in the Ranger design, dark green Forest theme, with the day’s light and a compass" width="49%">
+  <img src="docs/screenshots/designs/ranger-app.webp" alt="An offline map of the Swiss Alps in the Ranger design, light Daylight theme" width="49%">
+  <br><sub>Home in Forest · the Ranger map in Daylight</sub>
+</p>
+
+### Signal
+
+Looks like a radio's front panel: one colour on black, all in a monospaced type, with the apps as numbered channels.
+Home opens with a big clock and segment meters for the battery, storage, CPU heat and GPS.
+
+<p align="center">
+  <img src="docs/screenshots/designs/signal-home.webp" alt="Home in the Signal design, Amber theme, with a big clock and segment meters" width="49%">
+  <img src="docs/screenshots/designs/signal-app.webp" alt="An offline map of Bern in the Signal design, drawn in green on black" width="49%">
+  <br><sub>Home in Amber · the Signal map in Green</sub>
+</p>
+
+### Hearth
+
+A warm hut by lamplight: round shapes, wool colours and soft serif headings under a woven stripe, with the apps in a
+sidebar. Home greets you, says when the light goes (with a GPS receiver) and shows how the device is doing.
+
+<p align="center">
+  <img src="docs/screenshots/designs/hearth-home.webp" alt="Home in the Hearth design, dark warm Lamplight theme, with a greeting" width="49%">
+  <img src="docs/screenshots/designs/hearth-app.webp" alt="Knowledge in the Hearth design, light cream Birch theme" width="49%">
+  <br><sub>Home in Lamplight · Knowledge in Birch</sub>
+</p>
+
+### On a phone
+
+Open Bothy from a phone on the same network, and every design fits the small screen.
+
+<p align="center">
+  <img src="docs/screenshots/designs/phones.webp" alt="The home screen on a phone in Classic, Rugged, Ranger, Signal and Hearth" width="100%">
+</p>
+
+<details>
+<summary><b>See all 17 themes</b></summary>
+<br>
+<table>
+  <tr>
+    <th>Classic</th>
+    <td align="center"><img src="docs/screenshots/designs/theme-classic-peat.webp" alt="Classic in the Peat theme" width="200"><br><b>Peat</b><br><sub>dark</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-classic-stone.webp" alt="Classic in the Stone theme" width="200"><br><b>Stone</b><br><sub>light</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-classic-night.webp" alt="Classic in the Night theme" width="200"><br><b>Night</b><br><sub>red, for the dark</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-classic-snow.webp" alt="Classic in the Snow theme" width="200"><br><b>Snow</b><br><sub>sunlight, most contrast</sub></td>
+  </tr>
+  <tr>
+    <th>Rugged</th>
+    <td align="center"><img src="docs/screenshots/designs/theme-rugged-field.webp" alt="Rugged in the Field kit theme" width="200"><br><b>Field kit</b><br><sub>dark, olive</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-rugged-signal.webp" alt="Rugged in the Night signal theme" width="200"><br><b>Night signal</b><br><sub>dark, cool</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-rugged-whiteout.webp" alt="Rugged in the Whiteout theme" width="200"><br><b>Whiteout</b><br><sub>sunlight, most contrast</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-rugged-redlight.webp" alt="Rugged in the Red light theme" width="200"><br><b>Red light</b><br><sub>red, for the dark</sub></td>
+  </tr>
+  <tr>
+    <th>Ranger</th>
+    <td align="center"><img src="docs/screenshots/designs/theme-ranger-forest.webp" alt="Ranger in the Forest theme" width="200"><br><b>Forest</b><br><sub>dark, green</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-ranger-daylight.webp" alt="Ranger in the Daylight theme" width="200"><br><b>Daylight</b><br><sub>light, paper</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-ranger-starlight.webp" alt="Ranger in the Starlight theme" width="200"><br><b>Starlight</b><br><sub>red, for the dark</sub></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th>Signal</th>
+    <td align="center"><img src="docs/screenshots/designs/theme-signal-amber.webp" alt="Signal in the Amber theme" width="200"><br><b>Amber</b><br><sub>amber on black</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-signal-green.webp" alt="Signal in the Green theme" width="200"><br><b>Green</b><br><sub>terminal green</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-signal-red.webp" alt="Signal in the Red theme" width="200"><br><b>Red</b><br><sub>for the dark</sub></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th>Hearth</th>
+    <td align="center"><img src="docs/screenshots/designs/theme-hearth-lamplight.webp" alt="Hearth in the Lamplight theme" width="200"><br><b>Lamplight</b><br><sub>dark, warm</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-hearth-birch.webp" alt="Hearth in the Birch theme" width="200"><br><b>Birch</b><br><sub>light, cream</sub></td>
+    <td align="center"><img src="docs/screenshots/designs/theme-hearth-ember.webp" alt="Hearth in the Ember theme" width="200"><br><b>Ember</b><br><sub>red, for the dark</sub></td>
+    <td></td>
+  </tr>
+</table>
+</details>
+
+<sub>The pictures show Bothy's own pages with sample values (battery, storage, GPS, number of books and time, among others). Map data © OpenStreetMap contributors, via Protomaps.</sub>
+
+### Choosing a design
 
 Every browser keeps its own look: pick the design, theme, accent colour, text size and spacing in **Settings ›
 Appearance**. A browser that hasn't picked one, like the kiosk on a new install, starts with the device's design and
@@ -128,7 +213,7 @@ tar -xzf bothy-0.1.12.tar.gz && cd bothy-0.1.12
 sudo ./install.sh
 ```
 
-The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN, an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), a design (**Classic** or **Rugged**) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
+The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN, an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), one of the five [designs](#designs) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
 The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`, in place of the Debian logo Raspberry Pi OS shows there (it checks the picture in the finished boot image). The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`; the newest three are kept. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
 
