@@ -3,7 +3,7 @@
 """Safely auto-mount non-root USB filesystems for Bothy File Exchange.
 
 The system SSD is explicitly excluded even when it is itself connected over USB.
-Mounted media is exposed under /media/user so the existing transfer API can list it.
+Mounted media is exposed under /media/<desktop user> so the existing transfer API can list it.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
 VERSION = "1.0.0"
-DEFAULT_BASE = Path(os.environ.get("BOTHY_USB_MOUNT_BASE", "/media/user"))
+DEFAULT_BASE = Path(os.environ.get("BOTHY_USB_MOUNT_BASE", f"/media/{bothy_conf.USER}"))
 DEFAULT_USER = os.environ.get("BOTHY_USB_USER", bothy_conf.USER)
 STATE_FILE = Path(os.environ.get("BOTHY_USB_STATE_FILE", "/run/bothy-usb-automount/state.json"))
 PREFIX = "BOTHY-USB-"

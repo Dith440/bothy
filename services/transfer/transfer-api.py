@@ -47,7 +47,8 @@ MAX_ITEMS = 500
 MOUNT_ROOTS = tuple(
     Path(value).resolve()
     for value in os.environ.get(
-        "BOTHY_TRANSFER_MOUNT_ROOTS", "/media/user:/run/media/user:/mnt"
+        # where bothy-usb-automount and the desktop mount the desktop user's USB drives
+        "BOTHY_TRANSFER_MOUNT_ROOTS", f"/media/{bothy_conf.USER}:/run/media/{bothy_conf.USER}:/mnt"
     ).split(":")
     if value.strip()
 )
