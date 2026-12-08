@@ -155,6 +155,17 @@ check("a clip that isn't a media file is refused",
 check("a place off the globe is refused", refused4({"places": [{"title": p("P"), "items": [{"name": p("x"), "note": p(""), "lat": 91, "lon": 0}]}]}))
 check("a question with ** is refused", refused4({"qas": [{"title": p("Q"), "items": [{"q": p("a**b"), "a": p("c")}]}]}))
 
+# An album: a pictures module with a look of its own. Its pictures are part of the entry's one list.
+PICS = [f"/packs/x/images/{n}.webp" for n in ("a", "b", "c")]
+ALBUM = {"id": "tour", "sectionId": "edible", "title": p("A tour", "Eine Tour"),
+         "figures": [{"src": src, "alt": p(f"Picture {n}", f"Bild {n}")} for n, src in enumerate(PICS)],
+         "layout": [{"module": "figures", "wide": False, "count": 1},
+                    {"module": "figures", "wide": True, "count": 2, "look": "album", "title": p("The way up", "Der Aufstieg")}]}
+s5, t5 = bp.guide_to_files(ALBUM, lambda src: src.rsplit("/", 1)[1])
+back5 = bp.files_to_guide(s5, t5, lambda meta: "/packs/x/" + meta["file"])
+check("an album reads back unchanged", back5 == ALBUM)
+check("an album alone needs no newer Bothy", not bp.uses_entry_parts(ALBUM) and not bp.uses_entry_parts(s5))
+
 check("an entry with parts needs a newer Bothy", bp.uses_entry_parts(ENTRY) and bp.uses_entry_parts(structure))
 check("release 2 parts need it too", bp.uses_entry_parts({"id": "x", "fieldOrder": ["places"]}))
 check("a how-to without a kind doesn't", not bp.uses_entry_parts(old) and not bp.uses_entry_parts(s2))

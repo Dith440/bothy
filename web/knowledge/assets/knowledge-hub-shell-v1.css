@@ -1187,6 +1187,47 @@ html.kem-on .kh-rt>.kh-note-items{display:none}
 .kh-lookalike{display:grid;align-content:start;gap:8px;padding:12px;border:1px solid rgba(var(--tone,217,164,65),.35);border-radius:var(--cab-r-card,12px);background:rgba(var(--tone,217,164,65),.05)}
 .kh-lookalike-pic{aspect-ratio:4/3;border-radius:var(--cab-r-ctl,8px);overflow:hidden;background:var(--cab-sunken,rgba(0,0,0,.1))}
 .kh-lookalike h4{margin:0;font-size:.95rem;color:var(--cab-ink,var(--kh-text))}
+/* Album: one row of pictures to slide through, so a big album is no taller than a small one; a tap opens them large. (The designs give every button
+   their own size and frame; a picture fills its button instead.) */
+.kh-album-count{margin-left:auto;color:var(--cab-muted,var(--kh-muted));font-size:.8rem;white-space:nowrap}
+.kh-album-row{position:relative;min-width:0;container-type:inline-size}
+.kh-album-row>*{--kh-album-w:min(230px,76cqw)}
+.kh-album-strip{display:flex;gap:12px;margin:-3px;padding:3px 3px 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:3px}
+.kh-album-row>.kh-album-control{position:absolute!important;top:calc(var(--kh-album-w)*.375 - 24px);z-index:1}
+:is(html#case-root#case-root#case-root,html) body .kh-album-row>.kh-album-control[hidden]:not(#kh-a):not(#kh-b):not(#kh-c){display:none!important}
+.kh-album-row>[data-album-back]{left:6px}
+.kh-album-row>[data-album-back] .kh-icon{transform:rotate(180deg)}
+.kh-album-row>[data-album-on]{right:6px}
+.kh-album-item{flex:none;width:var(--kh-album-w);scroll-snap-align:start;display:grid;align-content:start;gap:6px;margin:0;min-width:0;position:relative}
+:is(html#case-root#case-root#case-root,html) body .kh-album-open:not(#kh-a):not(#kh-b):not(#kh-c){display:block!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:4/3;padding:0!important;border:1px solid var(--cab-line,var(--kh-line))!important;border-radius:var(--cab-r-ctl,8px)!important;overflow:hidden;background:var(--cab-sunken,rgba(0,0,0,.1))!important;cursor:zoom-in}
+.kh-album-open img{display:block;width:100%;height:100%;object-fit:cover}
+.kh-album-open:hover img{opacity:.88}
+.kh-album-open:focus-visible{outline:2px solid var(--cab-accent,rgb(var(--kh-accent-rgb)));outline-offset:2px}
+.kh-album-item figcaption{color:var(--cab-muted,var(--kh-muted));font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+html:not(.kem-on) .kh-album-item figcaption{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html:not(.kem-on) .kh-album-item figcaption:empty{display:none}
+:is(html#case-root#case-root#case-root,html) body .kh-album-dialog:not(#kh-a):not(#kh-b):not(#kh-c){box-sizing:border-box!important;position:fixed!important;inset:0!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:var(--kh-album-back,#0b0f10)!important;color:var(--kh-album-ink,#f2f5f4)!important;box-shadow:none!important;overflow:hidden!important}
+:is(html#case-root#case-root#case-root,html) body .kh-album-dialog[open]:not(#kh-a):not(#kh-b):not(#kh-c){display:grid!important;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)!important;gap:10px!important}
+.kh-album-dialog::backdrop{background:var(--kh-album-back,#0b0f10)}
+:is(html#case-root#case-root#case-root,html) body .kh-album-dialog>header:not(#kh-a):not(#kh-b):not(#kh-c){position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.kh-album-place{padding-left:6px;font-size:.95rem;font-variant-numeric:tabular-nums}
+.kh-album-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0;touch-action:pan-y pinch-zoom;user-select:none}
+.kh-album-stage>img{display:block;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;border-radius:6px;-webkit-user-drag:none;pointer-events:none}
+:is(html#case-root#case-root#case-root,html) body .kh-album-control:not(#kh-a):not(#kh-b):not(#kh-c){display:inline-grid!important;place-items:center;flex:none;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;border:1px solid var(--kh-album-line,rgba(255,255,255,.28))!important;border-radius:50%!important;background:rgba(11,15,16,.72)!important;color:var(--kh-album-ink,#f2f5f4)!important;cursor:pointer}
+:is(html#case-root#case-root#case-root,html) body .kh-album-control:not(#kh-a):not(#kh-b):not(#kh-c):hover{background:var(--kh-album-hover,rgba(60,70,72,.9))!important}
+html body .kh-album-control:focus-visible{outline:2px solid var(--kh-album-ink,#f2f5f4);outline-offset:2px}
+.kh-album-control .kh-icon{width:22px;height:22px}
+.kh-album-stage>.kh-album-control{position:absolute!important;top:calc(50% - 24px);z-index:1}
+.kh-album-stage>[data-album-previous]{left:4px}
+.kh-album-stage>[data-album-previous] .kh-icon{transform:rotate(180deg)}
+.kh-album-stage>[data-album-next]{right:4px}
+.kh-album-text{max-height:26dvh;overflow:auto;width:min(100%,900px);justify-self:center;text-align:center}
+:is(html#case-root#case-root#case-root,html) body .kh-album-dialog :is(p,.kh-album-place):not(#kh-a):not(#kh-b):not(#kh-c){color:var(--kh-album-ink,#f2f5f4)!important}
+.kh-album-text p{margin:0;font-size:1rem;line-height:1.45}
+.kh-album-text .kh-figure-legend{margin-top:8px;text-align:left}
+.kh-album-text .kh-figure-legend[hidden]{display:none}
+/* In the night themes the frame, the text and the buttons are red. */
+html[data-cab-theme="night"]{--kh-album-ink:#ff7a6b;--kh-album-line:#7a2a22;--kh-album-hover:#4a1510;--kh-album-back:#000}
 .kh-season-wrap{overflow-x:auto}
 /* The themes style every table (frames, stripes, a header fill); the calendar is a grid of month cells instead. */
 html#case-root#case-root#case-root body .kh-season:not(#kh-a){width:100%;border:0!important;border-collapse:separate!important;border-spacing:3px!important;background:transparent!important;box-shadow:none!important;font-size:.8rem;table-layout:fixed}

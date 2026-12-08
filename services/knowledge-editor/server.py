@@ -1152,7 +1152,8 @@ def save_guide(body):
         layout = guide["layout"]
         if not isinstance(layout, list) or len(layout) > 200 or not all(
                 isinstance(m, dict) and m.get("module") in GUIDE_MODULES and isinstance(m.get("wide"), bool)
-                and not set(m) - {"module", "wide", "count", "title"}
+                and not set(m) - {"module", "wide", "count", "title", "look"}
+                and ("look" not in m or (m["module"] == "figures" and m["look"] == "album"))  # pictures shown as an album
                 and ("count" not in m or (type(m["count"]) is int and 0 <= m["count"] <= 1000))  # a copy's share of its list
                 and ("title" not in m or (isinstance(m["title"], dict) and not set(m["title"]) - set(bothy_packs.LANGS)
                                           and all(isinstance(v, str) and len(v) <= 200 for v in m["title"].values())))

@@ -42,6 +42,8 @@ li.kem-text, .kh-step-card { position: relative; }
 .kem-drag { outline: 3px solid var(--kem-accent) !important; background: var(--ui-accent-soft, rgba(79,191,180,.16)) !important; }
 .kem-figure-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
 .kem-figure-tools .cf-btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.kh-album-item .kem-figure-tools { align-items: center; padding: 0; }
+.kem-album-slot { min-height: 76px; margin-top: 12px; padding: 12px; }
 figcaption.kem-text, .kh-figure-legend li { position: relative; }
 
 /* While a change is being saved, nothing else can be changed (the page reloads when it's in). */

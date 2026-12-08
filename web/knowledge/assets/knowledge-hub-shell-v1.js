@@ -139,7 +139,7 @@
       lexiconFood:'Food illustrated guides',lexiconGardening:'Gardening illustrated guides',lexiconKnots:'Knot lexicon',lexiconPlants:'Plant & herb lexicon',lexiconMushrooms:'Mushroom lexicon',lexiconTracks:'Track atlas',lexiconMeasures:'Measurement reference',
       viewStructure:'Open structure',guideCount:'entries',sourceCount:'sources',referenceCount:'references',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'First reviewed category',pilotLiveCopy:'Animal Tracking now combines method guides with a practical DACH starter atlas.',startHere:'Start here',openGuide:'Open entry',
-      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_reference:'Reference card',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',qaTitle:'Questions',quoteTitle:'From a source',featuresTitle:'Features',lookalikesTitle:'Look-alikes: how to tell them apart',seasonTitle:'Season calendar',comparisonTitle:'Comparison',optionWhat:'What it is',optionGood:'Good for',optionBad:'Downsides',optionWhen:'Choose it when',mediaTitle:'Video and audio',clipMissing:'This clip isn’t in this shelf’s media folder on this Bothy.',clipElsewhere:'Plays on a Bothy that has this clip in the shelf’s media folder.',placesTitle:'Places',openInMaps:'Open in Maps',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'January,February,March,April,May,June,July,August,September,October,November,December',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
+      draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_reference:'Reference card',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',albumTitle:'Album',pictureSingular:'picture',picturePlural:'pictures',enlarge:'Enlarge',morePicturesLeft:'Pictures before',morePicturesRight:'More pictures',previousPicture:'Previous picture',nextPicture:'Next picture',closeAlbum:'Close',qaTitle:'Questions',quoteTitle:'From a source',featuresTitle:'Features',lookalikesTitle:'Look-alikes: how to tell them apart',seasonTitle:'Season calendar',comparisonTitle:'Comparison',optionWhat:'What it is',optionGood:'Good for',optionBad:'Downsides',optionWhen:'Choose it when',mediaTitle:'Video and audio',clipMissing:'This clip isn’t in this shelf’s media folder on this Bothy.',clipElsewhere:'Plays on a Bothy that has this clip in the shelf’s media folder.',placesTitle:'Places',openInMaps:'Open in Maps',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'January,February,March,April,May,June,July,August,September,October,November,December',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
       backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested entry was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
       localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Entry',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
       editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
@@ -186,7 +186,7 @@
       lexiconFood:'Bebilderte Lebensmittel-Anleitungen',lexiconKnots:'Knotenlexikon',lexiconPlants:'Pflanzen- & Kräuterlexikon',lexiconMushrooms:'Pilzlexikon',lexiconTracks:'Spurenatlas',lexiconMeasures:'Messwertreferenz',
       viewStructure:'Struktur öffnen',guideCount:'Einträge',sourceCount:'Quellen',referenceCount:'Referenzen',rootFolder:'/data/knowledge/pdfs/inbox/',
       pilotLive:'Erste geprüfte Kategorie',pilotLiveCopy:'Tierspuren verbindet jetzt Methodenanleitungen mit einem praktischen DACH-Startatlas.',startHere:'Hier beginnen',openGuide:'Eintrag öffnen',
-      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_reference:'Nachschlagen',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',qaTitle:'Fragen',quoteTitle:'Aus einer Quelle',featuresTitle:'Merkmale',lookalikesTitle:'Verwechslungen: so unterscheidest du sie',seasonTitle:'Jahreskalender',comparisonTitle:'Vergleich',optionWhat:'Was es ist',optionGood:'Gut für',optionBad:'Nachteile',optionWhen:'Wählen, wenn',mediaTitle:'Video und Audio',clipMissing:'Dieser Clip liegt auf diesem Bothy nicht im Medienordner des Regals.',clipElsewhere:'Läuft auf einem Bothy, das diesen Clip im Medienordner des Regals hat.',placesTitle:'Orte',openInMaps:'In Karten öffnen',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
+      draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_reference:'Nachschlagen',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',albumTitle:'Album',pictureSingular:'Bild',picturePlural:'Bilder',enlarge:'Vergrößern',morePicturesLeft:'Bilder davor',morePicturesRight:'Weitere Bilder',previousPicture:'Vorheriges Bild',nextPicture:'Nächstes Bild',closeAlbum:'Schließen',qaTitle:'Fragen',quoteTitle:'Aus einer Quelle',featuresTitle:'Merkmale',lookalikesTitle:'Verwechslungen: so unterscheidest du sie',seasonTitle:'Jahreskalender',comparisonTitle:'Vergleich',optionWhat:'Was es ist',optionGood:'Gut für',optionBad:'Nachteile',optionWhen:'Wählen, wenn',mediaTitle:'Video und Audio',clipMissing:'Dieser Clip liegt auf diesem Bothy nicht im Medienordner des Regals.',clipElsewhere:'Läuft auf einem Bothy, das diesen Clip im Medienordner des Regals hat.',placesTitle:'Orte',openInMaps:'In Karten öffnen',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
       backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Der gesuchte Eintrag wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
       localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Eintrag',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
       editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
@@ -994,8 +994,10 @@
     const sliceField=(m,extra)=>`data-field="${m.module}" data-from="${m.from}" class="${extra}${m.count?'':' kh-field-empty'}"`;
     const readSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:m.show})));
     const editSpans=moduleSpans(modules.map(m=>({wide:m.wide,show:true})));
+    // An album is a pictures module with the look "album": one row of small pictures to slide through, however many there are; each opens large.
+    const album=m=>`<section ${sliceField(m,'kh-guide-section kh-album')}><header><span class="kh-icon-wrap">${icon('album')}</span><h3>${heading(m,tr('albumTitle'))}</h3><span class="kh-album-count">${m.count} ${escapeHtml(tr(m.count===1?'pictureSingular':'picturePlural'))}</span></header><div class="kh-album-row"><div class="kh-album-strip">${part(m).map((figure,i)=>`<figure class="kh-album-item"><button class="kh-album-open" type="button" data-album-picture="${m.from+i}" data-cd-ui-ignore="true" aria-label="${escapeHtml(`${tr('enlarge')}: ${label(figure.alt)||i+1}`)}"><img src="${escapeHtml(figure.src)}" alt="" loading="lazy"/></button><figcaption>${escapeHtml(label(figure.alt))}</figcaption></figure>`).join('')}</div>${albumControl('back','morePicturesLeft','chevron')}${albumControl('on','morePicturesRight','chevron')}</div></section>`;
     const inner={
-      figures:m=>`<section ${sliceField(m,`kh-guide-figures${m.count>1?' two':''}${part(m).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}`)}>${figureList(part(m))}</section>`,
+      figures:m=>m.look==='album'?album(m):`<section ${sliceField(m,`kh-guide-figures${m.count>1?' two':''}${part(m).some(figure=>figure.kind==='source-crop')?' kh-source-figures':''}`)}>${figureList(part(m))}</section>`,
       technical:()=>`<div class="kh-guide-technical">${technical}</div>`,
       tools:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('backpack')}</span><h3>${heading(m,tr('whatYouNeed'))}</h3></header><ul class="kh-simple-list">${itemList(part(m))}</ul></section>`,
       warning:()=>`<section ${field('warning','kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('alert')}</span><h3>${escapeHtml(label(guide.warning?.title)||tr('caution'))}</h3></header><p>${escapeHtml(label(guide.warning?.text))}</p></section>`,
@@ -1079,8 +1081,9 @@
       },
       sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
     };
-    const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):m.module==='callout'?CALLOUT_TONE[itemOf(m).type]||'blue':MODULE_TONE[m.module];
-    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${escapeHtml(tone(m))}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in INDEXED_MODULES?` data-index="${m.index}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
+    const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):m.module==='callout'?CALLOUT_TONE[itemOf(m).type]||'blue':m.look==='album'?'violet':MODULE_TONE[m.module];
+    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${escapeHtml(tone(m))}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in INDEXED_MODULES?` data-index="${m.index}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.look?` data-look="${m.look}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
+    const albumPlaces=albumGuide===guideKey(guide)?[...content.querySelectorAll('.kh-album-strip')].map(strip=>strip.scrollLeft):[];
     content.innerHTML=`
       <div class="kh-guide-article">
         <button class="kh-back-button" type="button" data-route="#/section/${escapeHtml(guide.categoryId)}/${escapeHtml(guide.sectionId)}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
@@ -1089,6 +1092,8 @@
           ${moduleMarkup}
         </div>
       </div>`;
+    albumGuide=guideKey(guide);
+    mountAlbums(albumPlaces);
     mountClips(guide.categoryId);
   }
   // The modules a guide page can have, in the classic order, and whether each spans the whole width by default.
@@ -1116,7 +1121,7 @@
       if(!present[module]||(placed.has(module)&&!(again&&module in MODULE_SLICES)))return;
       placed.add(module);
       const title=entry.title&&typeof entry.title==='object'?entry.title:null;
-      out.push({module,wide,count:Number.isInteger(entry.count)?entry.count:null,title});
+      out.push({module,wide,count:Number.isInteger(entry.count)?entry.count:null,title,look:module==='figures'&&entry.look==='album'?'album':null});
     };
     for(const m of Array.isArray(layout)?layout:[]) if(m&&Object.prototype.hasOwnProperty.call(MODULE_WIDE,m.module)) take(m.module,typeof m.wide==='boolean'?m.wide:MODULE_WIDE[m.module],m,true);
     for(const [module,wide] of GUIDE_MODULES){if(module in INDEXED_MODULES)while((next[module]||0)<(indexed[module]||0))take(module,wide);else take(module,wide);}
@@ -1360,7 +1365,105 @@
     dialog.showModal();
   }
 
+  // An album's row: its arrows show while there is more to that side. A page drawn again (edit mode does that after
+  // each change) keeps every row where it was.
+  let albumGuide='';
+  const guideKey=guide=>`${guide.categoryId}/${guide.id}`;
+  const albumControl=(name,key,iconName)=>`<button type="button" class="kh-album-control" data-album-${name} data-cd-ui-ignore="true" aria-label="${escapeHtml(tr(key))}" title="${escapeHtml(tr(key))}">${icon(iconName)}</button>`;
+  function albumArrows(strip){
+    const back=strip.parentElement.querySelector('[data-album-back]'),on=strip.parentElement.querySelector('[data-album-on]');
+    const focused=document.activeElement;
+    back.hidden=strip.scrollLeft<=2;
+    on.hidden=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+    if(focused===back&&back.hidden&&!on.hidden)on.focus({preventScroll:true});
+    if(focused===on&&on.hidden&&!back.hidden)back.focus({preventScroll:true});
+  }
+  const albumSizes=new ResizeObserver(entries=>entries.forEach(entry=>albumArrows(entry.target)));
+  function mountAlbums(places){
+    albumSizes.disconnect();
+    content.querySelectorAll('.kh-album-strip').forEach((strip,i)=>{
+      strip.scrollLeft=places[i]||0;
+      strip.addEventListener('scroll',()=>albumArrows(strip),{passive:true});
+      albumArrows(strip);
+      albumSizes.observe(strip);
+    });
+  }
+  function slideAlbum(button){
+    const strip=button.parentElement.querySelector('.kh-album-strip');
+    const still=document.documentElement.dataset.cdMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollBy({left:strip.clientWidth*.85*(button.hasAttribute('data-album-back')?-1:1),behavior:still?'auto':'smooth'});
+  }
+
+  // An album's pictures, large: arrows, arrow keys or a swipe go to the next one; after the last comes the first.
+  function openAlbum(opener){
+    const items=[...opener.closest('.kh-album-strip').querySelectorAll('.kh-album-item')].map(item=>{
+      const button=item.querySelector('[data-album-picture]');
+      return {button,src:button.querySelector('img').src,text:item.querySelector('figcaption')?.textContent.trim()||'',
+        legend:currentGuidePictures[Number(button.dataset.albumPicture)]?.legend||[]};
+    });
+    let at=Math.max(0,items.findIndex(item=>item.button===opener));
+    document.querySelector('.kh-album-dialog')?.close();
+    const dialog=document.createElement('dialog');
+    dialog.className='kh-album-dialog';
+    dialog.innerHTML=`<header><span class="kh-album-place" aria-live="polite"></span>${albumControl('close','closeAlbum','close')}</header><div class="kh-album-stage">${items.length>1?albumControl('previous','previousPicture','chevron'):''}<img alt=""/>${items.length>1?albumControl('next','nextPicture','chevron'):''}</div><div class="kh-album-text"><p></p><ol class="kh-figure-legend"></ol></div>`;
+    const picture=dialog.querySelector('img'),legend=dialog.querySelector('ol');
+    const show=index=>{
+      at=(index+items.length)%items.length;
+      const item=items[at];
+      picture.src=item.src;
+      picture.alt=item.text;
+      dialog.setAttribute('aria-label',item.text||tr('albumTitle'));
+      dialog.querySelector('.kh-album-place').textContent=`${at+1} / ${items.length}`;
+      dialog.querySelector('.kh-album-text p').textContent=item.text;
+      legend.innerHTML=item.legend.map((text,i)=>`<li><span>${i+1}</span><p>${escapeHtml(label(text))}</p></li>`).join('');
+      legend.hidden=!item.legend.length;
+    };
+    let startX=null,startY=0,swiped=false;
+    const stage=dialog.querySelector('.kh-album-stage');
+    stage.addEventListener('pointerdown',event=>{startX=event.clientX;startY=event.clientY;swiped=false;});
+    stage.addEventListener('pointerup',event=>{
+      if(startX===null)return;
+      const x=event.clientX-startX,y=event.clientY-startY;
+      startX=null;
+      if(items.length>1&&Math.abs(x)>50&&Math.abs(x)>Math.abs(y)*1.5){swiped=true;show(at+(x<0?1:-1));}
+    });
+    stage.addEventListener('pointercancel',()=>{startX=null;});
+    dialog.addEventListener('click',event=>{
+      event.stopPropagation();
+      if(swiped){swiped=false;return;}
+      if(event.target.closest('[data-album-previous]'))show(at-1);
+      else if(event.target.closest('[data-album-next]'))show(at+1);
+      else if(event.target.closest('[data-album-close]')||event.target===dialog||event.target===stage)dialog.close();
+    });
+    dialog.addEventListener('keydown',event=>{
+      if(event.key==='Escape')event.stopPropagation();
+      if(items.length<2||(event.key!=='ArrowLeft'&&event.key!=='ArrowRight'))return;
+      event.preventDefault();event.stopPropagation();
+      show(at+(event.key==='ArrowLeft'?-1:1));
+    });
+    const leave=()=>dialog.close();
+    window.addEventListener('hashchange',leave);
+    window.addEventListener('bothyLanguageChanged',leave);
+    dialog.addEventListener('close',()=>{
+      window.removeEventListener('hashchange',leave);
+      window.removeEventListener('bothyLanguageChanged',leave);
+      dialog.remove();
+      const button=items[at].button;
+      if(!button.isConnected)return;
+      button.focus({preventScroll:true});
+      if(button!==opener)button.scrollIntoView({block:'nearest',inline:'center'});  // the row follows to the picture seen last
+    },{once:true});
+    show(at);
+    document.body.append(dialog);
+    dialog.showModal();
+    (dialog.querySelector('[data-album-next]')||dialog.querySelector('[data-album-close]')).focus();
+  }
+
   document.addEventListener('click',event=>{
+    const albumPicture=event.target.closest?.('[data-album-picture]');
+    if(albumPicture){event.preventDefault();openAlbum(albumPicture);return;}
+    const albumArrow=event.target.closest?.('[data-album-back],[data-album-on]');
+    if(albumArrow){event.preventDefault();slideAlbum(albumArrow);return;}
     const chip=event.target.closest?.('[data-kind-filter]');
     if(chip){
       const kind=chip.dataset.kindFilter,box=chip.parentElement,grid=box.nextElementSibling;

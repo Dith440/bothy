@@ -35,7 +35,7 @@
       addModule: 'Add a module', modulesTitle: 'Modules', inTitleCard: 'In the title card',
       modulesHint: 'Drag a module to where it should go on the page, or tap it to add it at the end.',
       dragModule: 'Drag to move', makeWide: 'Full width', makeNarrow: 'Half width', removeModule: 'Remove',
-      modules: {figures: ['Pictures', 'Photos and drawings'], technical: ['Controls', 'Parameters and commands'],
+      modules: {figures: ['Pictures', 'Photos and drawings'], album: ['Album', 'Several pictures to look through'], technical: ['Controls', 'Parameters and commands'],
         tools: ['You need', 'What to have at hand'], warning: ['Warning', 'What to watch out for'],
         steps: ['Steps', 'Numbered steps'], note: ['Own section', 'A heading and a text'],
         checks: ['Check', 'How to tell it worked'], mistakes: ['Common mistakes', 'What often goes wrong'],
@@ -91,6 +91,9 @@
       stepBody: 'What to do', check: 'Check', mistake: 'Common mistake', alt: 'What the picture shows', legend: 'Label',
       empty: '(empty)', missing: 'Not written in English yet', otherLang: 'English',
       language: 'Writing in English', otherHint: 'In German it says:',
+      moveLeft: 'Move left', moveRight: 'Move right', addPictures: 'Add pictures', picturesTitle: 'Add pictures', dropPictures: 'Drop pictures here or tap; you can choose several at once',
+      picturesHint: 'These details go with every picture you add now. Write what each one shows under it on the page.',
+      uploadingOf: 'Adding picture {n} of {total}…', addedSome: '{n} of {total} pictures added. {error}',
       pictureTitle: 'Add a picture', replaceTitle: 'Replace the picture', pictureFile: 'Picture (JPG, PNG, WebP or SVG)',
       dropHere: 'Drop a picture here or tap', author: 'Made by', origin: 'Where it comes from', licence: 'Licence',
       otherLicence: 'Other (can’t be shared)', licenceName: 'Licence name', pictureNeeds: 'Fill in who made the picture, where it comes from and its licence.',
@@ -189,7 +192,7 @@
       addModule: 'Modul hinzufügen', modulesTitle: 'Module', inTitleCard: 'Im Titelbereich',
       modulesHint: 'Zieh ein Modul an die Stelle der Seite, wo es hin soll, oder tippe es an, um es unten anzufügen.',
       dragModule: 'Ziehen zum Verschieben', makeWide: 'Ganze Breite', makeNarrow: 'Halbe Breite', removeModule: 'Entfernen',
-      modules: {figures: ['Bilder', 'Fotos und Zeichnungen'], technical: ['Bedienung', 'Parameter und Befehle'],
+      modules: {figures: ['Bilder', 'Fotos und Zeichnungen'], album: ['Album', 'Mehrere Bilder zum Durchblättern'], technical: ['Bedienung', 'Parameter und Befehle'],
         tools: ['Du brauchst', 'Was man bereithalten muss'], warning: ['Warnung', 'Worauf man achten muss'],
         steps: ['Schritte', 'Nummerierte Schritte'], note: ['Eigener Abschnitt', 'Überschrift und Text'],
         checks: ['Ergebnis prüfen', 'Woran man den Erfolg erkennt'], mistakes: ['Häufige Fehler', 'Was oft schiefgeht'],
@@ -245,6 +248,9 @@
       stepBody: 'Was zu tun ist', check: 'Prüfpunkt', mistake: 'Häufiger Fehler', alt: 'Was das Bild zeigt', legend: 'Beschriftung',
       empty: '(leer)', missing: 'Noch nicht auf Englisch geschrieben', otherLang: 'Deutsch',
       language: 'Du schreibst Deutsch', otherHint: 'Auf Deutsch steht da:',
+      moveLeft: 'Nach links', moveRight: 'Nach rechts', addPictures: 'Bilder hinzufügen', picturesTitle: 'Bilder hinzufügen', dropPictures: 'Bilder hierher ziehen oder tippen; mehrere auf einmal gehen auch',
+      picturesHint: 'Diese Angaben gelten für alle Bilder, die du jetzt hinzufügst. Was jedes zeigt, schreibst du auf der Seite darunter.',
+      uploadingOf: 'Bild {n} von {total} wird hinzugefügt …', addedSome: '{n} von {total} Bildern hinzugefügt. {error}',
       pictureTitle: 'Bild hinzufügen', replaceTitle: 'Bild ersetzen', pictureFile: 'Bild (JPG, PNG, WebP oder SVG)',
       dropHere: 'Bild hierher ziehen oder tippen', author: 'Erstellt von', origin: 'Herkunft', licence: 'Lizenz',
       otherLicence: 'Andere (nicht teilbar)', licenceName: 'Name der Lizenz', pictureNeeds: 'Gib an, wer das Bild gemacht hat, woher es stammt und die Lizenz.',
@@ -539,9 +545,11 @@
     try {
       await post('/guide/save', guidePayload(guide));
       await reloadKeepingPlace(focus);
+      return true;
     } catch (error) {
       document.documentElement.classList.remove('kem-saving');
       toast(t('failed', {error: error.message}), true);
+      return false;
     }
   }
 
@@ -618,12 +626,13 @@
     const target = content.querySelector(`[data-focus-key="${CSS.escape(key)}"]`);
     if (target) { target.focus(); target.scrollIntoView({block: 'center'}); }
   }
-  function itemTools(list, index, onChange) {
+  // sideways: the items are in a row (an album), so they move left and right.
+  function itemTools(list, index, onChange, sideways = false) {
     const tool = (text, title, disabled, fn) => h('button', {type: 'button', class: 'kem-tool', title, 'aria-label': title,
       disabled: disabled || null, onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); }}, text);
     return h('span', {class: 'kem-tools'},
-      tool('↑', t('up'), index === 0, () => onChange((arr) => { [arr[index - 1], arr[index]] = [arr[index], arr[index - 1]]; })),
-      tool('↓', t('down'), index === list.length - 1, () => onChange((arr) => { [arr[index + 1], arr[index]] = [arr[index], arr[index + 1]]; })),
+      tool(sideways ? '←' : '↑', t(sideways ? 'moveLeft' : 'up'), index === 0, () => onChange((arr) => { [arr[index - 1], arr[index]] = [arr[index], arr[index - 1]]; })),
+      tool(sideways ? '→' : '↓', t(sideways ? 'moveRight' : 'down'), index === list.length - 1, () => onChange((arr) => { [arr[index + 1], arr[index]] = [arr[index], arr[index + 1]]; })),
       tool('✕', t('remove'), false, () => onChange((arr) => { arr.splice(index, 1); })));
   }
 
@@ -705,7 +714,7 @@
         list(m.el.querySelector('.kh-simple-list'), m.module, name, m, k);
       }
       if (m.module === 'steps') decorateSteps(m, k);
-      if (m.module === 'figures') decorateFigures(m, k);
+      if (m.module === 'figures') (m.look === 'album' ? decorateAlbum : decorateFigures)(m, k);
     }
     const warn = content.querySelector('[data-field="warning"]');
     if (warn && has('warning')) {
@@ -1041,6 +1050,8 @@
   // a module of one's own that looks like it (a guide has one of each built-in kind).
   const MODULES = [
     {module: 'figures', key: 'figures', icon: 'image', tone: 'blue', make: () => []},
+    // An album is a pictures module with a look of its own: its pictures are part of the same list.
+    {module: 'figures', look: 'album', key: 'figures', icon: 'album', tone: 'violet', make: () => []},
     // BOTHY_KNOWLEDGE_ENTRIES_V1: modules beyond how-tos. "text" is an own section in the Text form; the others are
     // indexed like own sections (the n-th module of a kind shows the n-th item of its list).
     {module: 'text', key: 'notes', icon: 'list', tone: 'teal', text: true},
@@ -1082,20 +1093,21 @@
   const svgIcon = (name, cls = 'kem-tile-icon') => { const box = h('span', {class: cls, 'aria-hidden': 'true'});
     box.innerHTML = `<svg class="kh-icon"><use></use></svg>`; box.querySelector('use').setAttribute('href', `#kh-icon-${name}`); return box; };
   const noteFilled = (note) => filled({title: note?.title, text: note?.text});
-  const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true,
+  const WIDE = {figures: false, album: true, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true,
     factsheet: false, table: true, callout: false, links: true,
     features: false, lookalike: true, season: true, comparison: true, qa: true, quote: false, media: true, place: false};
   const INDEXED = {factsheet: 'factSheets', table: 'tables', callout: 'callouts', links: 'links',
     qa: 'qas', quote: 'quotes', features: 'features', lookalike: 'lookalikes', season: 'seasons', comparison: 'comparisons',
     media: 'media', place: 'places'};
   const newOption = () => ({name: pair(), what: pair(), good: pair(), bad: pair(), when: pair()});
+  const nameOf = (m) => m.look || m.module;  // the name an album has in the texts and WIDE, for a palette entry or a placed module
   const moduleText = (module, part) => ((T[lang()] || T.en).modules[module] || [module, ''])[part];
   const moduleGrid = () => content.querySelector('.kh-guide-modules');
   const SLICED = {figures: 'figures', tools: 'tools', steps: 'steps', checks: 'checks', mistakes: 'mistakes'};  // module: its list
   const placed = () => [...(moduleGrid()?.querySelectorAll(':scope > .kh-module') || [])].map((el) => {
     let title = null;
     try { title = el.dataset.title ? JSON.parse(el.dataset.title) : null; } catch (_) { /* none */ }
-    return {module: el.dataset.module, wide: el.dataset.wide === '1', note: el.dataset.note === undefined ? null : Number(el.dataset.note),
+    return {module: el.dataset.module, look: el.dataset.look || null, wide: el.dataset.wide === '1', note: el.dataset.note === undefined ? null : Number(el.dataset.note),
       index: el.dataset.index === undefined ? null : Number(el.dataset.index),
       from: Number(el.dataset.from || 0), count: Number(el.dataset.count || 0), title, el};
   });
@@ -1104,6 +1116,7 @@
   const layoutOf = (items) => items.map((m) => {
     const entry = {module: m.module, wide: Boolean(m.wide)};
     if (SLICED[m.module] && items.filter((x) => x.module === m.module).length > 1) entry.count = m.fresh ? m.fresh.length : m.count;
+    if (m.look) entry.look = m.look;
     if (m.title && Object.values(m.title).some((v) => String(v).trim())) entry.title = m.title;
     return entry;
   });
@@ -1113,7 +1126,7 @@
     const part = partOf(items[k]);
     fn(part);
     items[k].fresh = part;
-    saveGuide((g) => withLayout(g, items), focus);
+    return saveGuide((g) => withLayout(g, items), focus);
   }
   const hasModule = (def) => def.module === 'sources' ? has('sourceRefs') || has('externalRefs') : has(def.key);
   // Save the modules in this order; own sections (notes) are kept in the order they appear on the page.
@@ -1153,7 +1166,7 @@
     }
     const sliced = Boolean(SLICED[def.module]);
     const asNote = def.module === 'note' || (!sliced && hasModule(def));
-    const item = {module: asNote ? 'note' : def.module, wide: WIDE[def.module]};
+    const item = {module: asNote ? 'note' : def.module, look: def.look || null, wide: WIDE[nameOf(def)]};
     if (asNote) item.fresh = note || {title: {...pair(), en: (T.en.modules[def.module] || [def.module, ''])[0]}, text: pair(), ...def.preset};
     else if (sliced) item.fresh = def.make();
     items.splice(at, 0, item);
@@ -1221,7 +1234,7 @@
       : INDEXED[item.module] ? (g[INDEXED[item.module]] || [])[item.index]
       : item.module === 'sources' ? [...(g.sourceRefs || []), ...(g.externalRefs || [])] : g[def.key];
     const shownValue = SLICED[item.module] ? partOf(item) : value;
-    if (filled(shownValue) && !(await ask(t('removeFieldTitle', {name: moduleText(item.module, 0)}), t('removeFieldText'), t('remove')))) return;
+    if (filled(shownValue) && !(await ask(t('removeFieldTitle', {name: moduleText(nameOf(item), 0)}), t('removeFieldText'), t('remove')))) return;
     items.splice(index, 1);
     saveGuide((x) => {
       if (item.module === 'sources') { delete x.sourceRefs; delete x.externalRefs; }
@@ -1235,7 +1248,7 @@
     if (!grid) return;
     const items = placed();
     items.forEach((m, i) => {
-      const name = moduleText(m.module === 'note' ? 'custom' : m.module, 0);
+      const name = moduleText(m.module === 'note' ? 'custom' : nameOf(m), 0);
       const tool = (text, title, fn, extra = '') => h('button', {type: 'button', class: 'kem-mod-tool' + extra, title, 'aria-label': `${title}: ${name}`,
         onclick: (e) => { e.preventDefault(); e.stopPropagation(); fn(); }}, text);
       const handle = h('button', {type: 'button', class: 'kem-mod-tool kem-mod-handle', title: t('dragModule'), 'aria-label': `${t('dragModule')}: ${name}`}, '⠿');
@@ -1264,14 +1277,15 @@
   function openPalette() {
     if (!current || current.located.readOnly) return;
     const tiles = MODULES.filter((d) => !(d.bothyOnly && onCommunitySite())).map((d) => {
-      const present = d.module !== 'note' && !d.indexed && !d.text && hasModule(d);
+      const present = d.module === 'figures' ? placed().some((m) => nameOf(m) === nameOf(d))
+        : d.module !== 'note' && !d.indexed && !d.text && hasModule(d);
       const single = present && d.module === 'sources';  // sources: already here, add to that one
-      const name = moduleText(d.custom ? 'custom' : d.module, 0);
+      const name = moduleText(d.custom ? 'custom' : nameOf(d), 0);
       const tile = h('button', {type: 'button', class: 'kem-palette-tile' + (single ? ' kem-tile-here' : '') + (d.custom ? ' kem-tile-custom' : ''),
-        'data-module': d.module},
+        'data-module': nameOf(d)},
         h('span', {class: 'kem-tile-tone', 'data-tone': d.tone}, svgIcon(d.icon)),
         h('span', {class: 'kem-tile-text'}, h('strong', {text: name}),
-          h('span', {text: single ? t('onPage') : moduleText(d.custom ? 'custom' : d.module, 1)}),
+          h('span', {text: single ? t('onPage') : moduleText(d.custom ? 'custom' : nameOf(d), 1)}),
           present && !single ? h('em', {class: 'kem-tile-more', text: t('another')}) : null));
       const add = (to) => {
         closePalette();
@@ -1483,30 +1497,53 @@
           `figures-${i}-legend-${(all[i].legend || []).length}`)),
         figs.length > 1 ? itemTools(figs, at, (fn) => editPart(k, fn)) : null,
         button(t('remove'), async () => { if (await ask(t('removePicture'), '', t('remove'))) editPart(k, (arr) => { arr.splice(at, 1); }); })));
-      dropTarget(fig, (file) => pictureDialog(i, file));
+      dropTarget(fig, ([file]) => pictureDialog(i, file));
     });
     const slot = h('div', {role: 'button', tabindex: '0', class: 'kem-picture-slot', onclick: () => pictureDialog(null, null, k),
       onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pictureDialog(null, null, k); } }},
       h('strong', {text: '+ ' + t('addPicture')}), h('span', {text: t('dropHere')}));
-    dropTarget(slot, (file) => pictureDialog(null, file, k));
+    dropTarget(slot, ([file]) => pictureDialog(null, file, k));
     box.append(slot);
   }
-  function dropTarget(el, onFile) {
+  function decorateAlbum(m, k) {
+    const strip = m.el.querySelector('.kh-album-strip');
+    if (!strip) return;
+    copyHeading(m.el.querySelector('header h3'), m, k, moduleText('album', 0));
+    const all = current.guide.figures || [];
+    const figs = partOf(m);
+    [...strip.querySelectorAll(':scope > figure')].forEach((fig, at) => {
+      const i = m.from + at;  // the picture's place in the guide's list
+      if (!all[i]) return;
+      inline(fig.querySelector('figcaption'), all[i].alt, (v) => quickSave((x) => setLang(x.figures[i], 'alt', v)), {name: t('alt'), focusKey: `figures-${i}-alt`});
+      fig.append(h('div', {class: 'kem-figure-tools'}, button(t('replace'), () => pictureDialog(i)), itemTools(figs, at, (fn) => editPart(k, fn), true)));
+      dropTarget(fig, ([file]) => pictureDialog(i, file));
+    });
+    const slot = h('div', {role: 'button', tabindex: '0', class: 'kem-picture-slot kem-album-slot', onclick: () => pictureDialog(null, null, k),
+      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pictureDialog(null, null, k); } }},
+      h('strong', {text: '+ ' + t('addPictures')}), h('span', {text: t('dropPictures')}));
+    dropTarget(slot, (files) => pictureDialog(null, files, k));
+    strip.parentElement.after(slot);  // under the row, so it stays in reach however long the album is
+  }
+  // onFiles gets the dropped files (at least one).
+  function dropTarget(el, onFiles) {
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('kem-drag'); });
     el.addEventListener('dragleave', () => el.classList.remove('kem-drag'));
     el.addEventListener('drop', (e) => {
       e.preventDefault();
       el.classList.remove('kem-drag');
-      const file = e.dataTransfer?.files?.[0];
-      if (file) onFile(file);
+      const files = [...(e.dataTransfer?.files || [])];
+      if (files.length) onFiles(files);
     });
   }
   // index: the picture to replace; otherwise the new one goes at the end of the pictures module `copy` (its place on the page).
-  function pictureDialog(index, droppedFile, copy = null) {
+  // An album takes several at once: dropped is one file or a list of them.
+  function pictureDialog(index, dropped, copy = null) {
     const replacing = index !== null && index !== undefined;
+    const many = !replacing && copy !== null && placed()[copy]?.look === 'album';
+    const droppedFiles = dropped ? [dropped].flat() : null;
     let remembered = {};
     try { remembered = JSON.parse(localStorage.getItem(PICTURE_KEY) || '{}'); } catch (_) { /* none */ }
-    const file = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp,image/svg+xml'});
+    const file = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp,image/svg+xml', multiple: many || null, onchange: () => drawAlt()});
     const author = h('input', {value: remembered.author || ''});
     const origin = h('input', {value: remembered.source || ''});
     const otherName = h('input', {placeholder: t('licenceName'), hidden: remembered.licence && !OPEN_LICENCES.includes(remembered.licence) ? null : true,
@@ -1515,45 +1552,66 @@
       OPEN_LICENCES.map((l) => h('option', {value: l, selected: l === (remembered.licence || 'CC BY-SA 4.0')}, l)),
       h('option', {value: 'other', selected: remembered.licence && !OPEN_LICENCES.includes(remembered.licence)}, t('otherLicence')));
     const alt = h('input', {value: replacing ? (current.guide.figures[index].alt?.[WRITE] || '') : ''});
+    // What a picture shows is asked here for one picture; several get it on the page, each under its picture.
+    const altField = h('label', {class: 'kem-field'}, h('span', {text: t('alt')}), alt);
+    const manyHint = h('p', {class: 'kem-note', text: t('picturesHint')});
+    const chosen = () => droppedFiles || [...file.files];
+    const drawAlt = () => { altField.hidden = chosen().length > 1; manyHint.hidden = !altField.hidden; };
+    drawAlt();
     const error = h('p', {class: 'kem-error', hidden: true});
     const go = button(t('save'), async () => {
-      const picked = droppedFile || file.files[0];
+      const picked = chosen();
       const lic = licence.value === 'other' ? otherName.value.trim() : licence.value;
       const show = (text) => { error.textContent = text; error.hidden = false; };
-      if (!picked || !author.value.trim() || !origin.value.trim() || !lic) return show(t('pictureNeeds'));
-      if (picked.size > MAX_PICTURE) return show(t('tooBig'));
+      if (!picked.length || !author.value.trim() || !origin.value.trim() || !lic) return show(t('pictureNeeds'));
+      const big = picked.find((one) => one.size > MAX_PICTURE);
+      if (big) return show(picked.length > 1 ? `${big.name}: ${t('tooBig')}` : t('tooBig'));
       go.disabled = true;
-      toast(t('uploading'));
       try {
         localStorage.setItem(PICTURE_KEY, JSON.stringify({author: author.value.trim(), source: origin.value.trim(), licence: lic}));
       } catch (_) { /* fine */ }
+      const added = [];
+      let failed = null;
+      for (const [n, one] of picked.entries()) {  // one after another; what is in stays in when a later one fails
+        toast(picked.length > 1 ? t('uploadingOf', {n: n + 1, total: picked.length}) : t('uploading'));
+        try {
+          const data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(',', 2)[1] || '');
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(one);
+          });
+          const up = await post('/image/upload', {pack: current.located.pack, category: current.located.category,
+            guide: current.located.id, name: one.name, data, author: author.value, source: origin.value, licence: lic});
+          added.push({src: up.url, alt: {...pair(), en: picked.length > 1 ? '' : alt.value.trim()}, kind: 'original-diagram', file: up.file});
+        } catch (err) { failed = picked.length > 1 ? `${one.name}: ${err.message}` : err.message; break; }
+      }
+      if (!added.length) { show(failed); go.disabled = false; return; }
       try {
-        const data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(',', 2)[1] || '');
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(picked);
-        });
-        const up = await post('/image/upload', {pack: current.located.pack, category: current.located.category,
-          guide: current.located.id, name: picked.name, data, author: author.value, source: origin.value, licence: lic});
         closeDialog();
-        const added = {src: up.url, alt: {...pair(), en: alt.value.trim()}, kind: 'original-diagram', file: up.file};
-        if (!replacing && copy !== null && placed()[copy]) { await editPart(copy, (arr) => arr.push(added)); return; }
+        if (!replacing && copy !== null && placed()[copy]) {
+          const saved = await editPart(copy, (arr) => arr.push(...added));
+          const strip = saved && placed()[copy]?.el.querySelector('.kh-album-strip');
+          if (strip) strip.scrollLeft = strip.scrollWidth;  // the new pictures are at the end of the row
+          if (saved && failed) toast(t('addedSome', {n: added.length, total: picked.length, error: failed}), true);
+          return;
+        }
         await saveGuide((x) => {
           x.figures = x.figures || [];
           if (replacing) {
-            x.figures[index].file = up.file;
-            x.figures[index].src = up.url;
+            x.figures[index].file = added[0].file;
+            x.figures[index].src = added[0].src;
             setLang(x.figures[index], 'alt', alt.value.trim());
           } else {
-            x.figures.push(added);
+            x.figures.push(...added);
           }
         });
       } catch (err) { show(err.message); go.disabled = false; }
     }, true);
-    dialog(h('h2', {text: replacing ? t('replaceTitle') : t('pictureTitle')}),
-      droppedFile ? h('p', {class: 'kem-note', text: droppedFile.name}) : h('label', {class: 'kem-field'}, h('span', {text: t('pictureFile')}), file),
-      h('label', {class: 'kem-field'}, h('span', {text: t('alt')}), alt),
+    dialog(h('h2', {text: replacing ? t('replaceTitle') : many ? t('picturesTitle') : t('pictureTitle')}),
+      droppedFiles ? h('p', {class: 'kem-note', text: droppedFiles.map((one) => one.name).join(', ')})
+        : h('label', {class: 'kem-field'}, h('span', {text: t('pictureFile')}), file),
+      altField, manyHint,
       h('label', {class: 'kem-field'}, h('span', {text: t('author')}), author),
       h('label', {class: 'kem-field'}, h('span', {text: t('origin')}), origin),
       h('label', {class: 'kem-field'}, h('span', {text: t('licence')}), licence), otherName,
@@ -1873,7 +1931,7 @@
         catch (err) { toast(err.message, true); }
       }}, t('deletePage')));
     panel.append(adds);
-    dropTarget(panel, (file) => pagePictureDialog(categoryId, savePage, file));
+    dropTarget(panel, ([file]) => pagePictureDialog(categoryId, savePage, file));
   }
 
   function pagePictureDialog(categoryId, savePage, droppedFile) {
