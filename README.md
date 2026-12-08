@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="#installing">Install</a> ·
-  <a href="https://discord.gg/wCFtBQZxW2">Discord</a> ·
+  <a href="https://discord.gg/xkT68rwrYE">Discord</a> ·
   <a href="#a-community-project">Join the community</a> ·
   <a href="docs/install.md">Documentation</a>
 </p>
@@ -27,7 +27,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Everything runs on th
   <br><sub>Home in the light and dark themes (Stone and Peat). Night and Snow are the other two.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.9 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/wCFtBQZxW2). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Bothy is in beta; 0.1.9 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
 
 ## A community project
 
@@ -35,7 +35,7 @@ Bothy is built in the open, and its field guides are written by the people who u
 
 **How to start writing:**
 
-1. **[Join the Bothy Community on Discord](https://discord.gg/wCFtBQZxW2)** and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
+1. **[Join the Bothy Community on Discord](https://discord.gg/xkT68rwrYE)** and accept the rules. You get the **Member** role shortly after (Discord accounts need to be at least a day old).
 2. **Ask for the Content Creator role.** In `#get-access`, open a private ticket and tell us what you'd like to write about. We look at it and give you the role.
 3. **Write.** Once you're approved, you get the link to the community site. Sign in there with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them from the **Community** button in Knowledge.
