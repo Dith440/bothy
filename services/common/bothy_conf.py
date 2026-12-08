@@ -7,6 +7,7 @@ then the defaults below. The defaults match the original deck, so a missing file
     import bothy_conf
     media = bothy_conf.content("media")      # /data/media
 """
+import ipaddress
 import os
 import pwd
 
@@ -55,6 +56,20 @@ HOME = get("BOTHY_HOME") or _home_of(USER)
 def content(*parts):
     """A path under the content folder, e.g. content("gaming", "roms")."""
     return os.path.join(CONTENT, *parts)
+
+
+def own_name(host):
+    """Whether a request's Host can be this Bothy rather than a website: an IP address, a name without a dot
+    (localhost, bothy), .local or .localhost. The device's own screen needs no PIN, and a website opened on it can
+    make its own name lead to 127.0.0.1; it can't have one of these. nginx has the same rule (bothy-main.conf)."""
+    host = (host or "").strip().lower()
+    name = host[1:].partition("]")[0] if host.startswith("[") else host.partition(":")[0]
+    name = name.removesuffix(".")
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return bool(name) and ("." not in name or name.endswith((".local", ".localhost")))
 
 
 def home(*parts):

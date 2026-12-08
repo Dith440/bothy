@@ -82,6 +82,17 @@ def main():
         status, res, cookie = login("127.0.0.1", "http")
         check("the Bothy's own screen over http://: signed in", status == 200 and res.get("local_client"), (status, res))
         check("its cookie works on http:// (not Secure)", cookie and "Secure" not in cookie, cookie)
+
+        def status_for(host, client="127.0.0.1"):
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/api/auth/status", headers={
+                "Host": host, "X-Bothy-Proxy": "bothy-settings-v2", "X-Bothy-Client-IP": client, "X-Forwarded-Proto": "http"})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    return r.status, r.headers.get("Set-Cookie", "")
+            except urllib.error.HTTPError as e:
+                return e.code, e.headers.get("Set-Cookie", "")
+        check("the Bothy's own screen needs no PIN", status_for("127.0.0.1")[0] == 200, status_for("127.0.0.1"))
+        check("a website opened on it, whose name leads to 127.0.0.1, does", status_for("example.com") == (401, ""), status_for("example.com"))
     finally:
         proc.terminate()
         proc.wait(timeout=10)

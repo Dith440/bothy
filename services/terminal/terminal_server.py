@@ -505,14 +505,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return True
         try:
             parsed = urllib.parse.urlsplit(origin)
-            origin_host = parsed.hostname or ""
-            request_host = (self.headers.get("Host") or "").split(":", 1)[0]
-            return parsed.scheme in {"http", "https"} and origin_host.lower() == request_host.lower()
+            # With the port: another service on this device is another site.
+            return parsed.scheme in {"http", "https"} and parsed.netloc.lower() == (self.headers.get("Host") or "").lower()
         except ValueError:
             return False
 
     def is_physical_pi_client(self) -> bool:
-        return is_local_client(self.client_ip())
+        # A website opened on the device, whose name leads here, isn't the device's own page.
+        return bothy_conf.own_name(self.headers.get("Host")) and is_local_client(self.client_ip())
 
     def access_ok(self) -> bool:
         return self.server.config.allow_remote or self.is_physical_pi_client()

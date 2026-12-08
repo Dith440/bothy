@@ -50,6 +50,12 @@ jobs:
         run: python3 tools/checks/check-knowledge-media-access.py
       - name: The https:// certificate, and the Settings PIN only over https:// from other devices
         run: python3 tools/checks/check-tls.py && python3 tools/checks/check-settings-https.py
+      - name: USB drives are found whatever the desktop user is called
+        run: python3 tools/checks/check-usb-folders.py
+      - name: A website opened on the Bothy can't pass for the Bothy
+        run: python3 tools/checks/check-own-name.py
+      - name: What an "Everything" backup holds, and restoring it onto another Bothy
+        run: python3 tools/checks/check-backup.py
       - name: The device's design and theme (bothy look), and every page starting with it
         run: python3 tools/checks/check-look.py && node tools/checks/check-look.js
       - name: Version tags on the pages' scripts and styles match the files

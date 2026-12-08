@@ -925,6 +925,8 @@ class Handler(BaseHTTPRequestHandler):
         return value or self.client_address[0]
 
     def is_local_client(self) -> bool:
+        if not bothy_conf.own_name(self.headers.get("Host")):
+            return False  # a website opened on the device, whose name leads here
         try:
             return socket.inet_pton(socket.AF_INET, self.client_ip()) is not None and self.client_ip().startswith("127.")
         except OSError:
