@@ -874,6 +874,32 @@ def pack_files(pack_dir):
     return out
 
 
+# Values that name something (an id, a kind, a colour, a file) rather than being text to read: never markup.
+NAME_KEYS = {"id", "severity", "status", "category", "doc", "module", "style", "color", "kind", "type", "icon", "statusIcon",
+             "image", "thumb", "src", "file", "picture", "protocol", "groups", "formKinds", "reviewState"}
+MARKUP = re.compile(r'[<>"`\x00-\x1f]')
+SCRIPT_URL = re.compile(r"^(?:javascript|vbscript|data):", re.I)
+
+
+def check_values(value, key=""):
+    """Raise PackError when a pack holds markup where only a name belongs, or an address that would run a script.
+    Packs come from other people. The pages escape what they show too; this stops such a pack at the import, and a
+    build leaves one out that was copied in by hand."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if key in ("categories", "sections") and MARKUP.search(str(k)):
+                raise PackError(f"{key}: {str(k)[:60]!r} isn't a valid id")
+            check_values(v, k)
+    elif isinstance(value, list):
+        for item in value:
+            check_values(item, key)
+    elif isinstance(value, str):
+        if (key in NAME_KEYS or key.endswith(("Id", "Ids"))) and MARKUP.search(value):
+            raise PackError(f"{key}: {value[:60]!r} isn't allowed there")
+        if key in ("url", "href", "to") and SCRIPT_URL.match(re.sub(r"[\x00-\x20]", "", value)):
+            raise PackError(f"{key}: {value[:60]!r} isn't a web address")
+
+
 def read_pack(pack_dir, src_mode="original", url_base=""):
     """The content object stored in one pack. src_mode 'original' gives figures their original URLs (for the
     round-trip check); 'pack' gives URLs under url_base, where the pack's images are served."""
@@ -918,7 +944,9 @@ def read_pack(pack_dir, src_mode="original", url_base=""):
     if src_mode == "pack":  # sources point at the pack's own documents where it has them
         sources = _replace_urls(sources, {url: f"{url_base}/{PACK_FILES}/{name}" for url, name in pack_files(pack_dir).items()})
     values = dict(meta["content"], categories=categories, **sources)
-    return {k: values[k] for k in meta["contentOrder"]}
+    content = {k: values[k] for k in meta["contentOrder"]}
+    check_values(content)
+    return content
 
 
 def _blank(value):
@@ -1180,6 +1208,7 @@ def read_medical_pack(pack_dir):
     content = {"docs": _read_json(os.path.join(pack_dir, "docs.json")),
                "visuals": _read_json(os.path.join(pack_dir, "visuals.json")), "protocols": protocols}
     content.update(read_medications(pack_dir))
+    check_values(content)
     return content
 
 

@@ -213,6 +213,11 @@
     return String(value??'');
   }
   function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));}
+  // Packs come from other people: an address in one may be a page of this Bothy or a website, never a script.
+  function pageUrl(value){
+    const url=String(value??''),scheme=url.replace(/[\x00-\x20]/g,'').match(/^([^/?#]*?):/);
+    return scheme&&!/^https?$/i.test(scheme[1])?'#':url;
+  }
   function icon(name,className=''){return `<svg class="kh-icon ${className}" aria-hidden="true"><use href="#kh-icon-${escapeHtml(name)}"></use></svg>`;}
   function readJson(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}catch(_){return fallback;}}
   function writeJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(_){}}
@@ -286,7 +291,7 @@
         const ready=guidesFor(category.id).length>0;
         const count=ready?guidesFor(category.id).length:category.sections.length;
         const title=ready?`${count} ${tr('guideCount')}`:`${category.sections.length} ${tr('sections')}`;
-        return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}${ready?' is-populated':''}" type="button" data-route="#/category/${category.id}/overview" title="${escapeHtml(title)}"${active?' aria-current="page"':''}>${icon(category.icon)}<span>${escapeHtml(label(category.title))}</span><small>${count}</small></button>`;
+        return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}${ready?' is-populated':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/overview" title="${escapeHtml(title)}"${active?' aria-current="page"':''}>${icon(category.icon)}<span>${escapeHtml(label(category.title))}</span><small>${count}</small></button>`;
       }).join('');
       return `<details class="kh-nav-group" data-group="${escapeHtml(group.id)}"${isOpen?' open':''}><summary><span class="kh-nav-group-title"><strong>${escapeHtml(label(group.title))}</strong></span>${icon('chevron','kh-chevron')}</summary><div class="kh-nav-group-list">${categoryMarkup}</div></details>`;
     }).join('');
@@ -342,7 +347,7 @@
     const ready=guideCount>0;
     const meta=ready?`${countOf(guideCount,'guides')} · ${countOf(category.sections.length,'sections')}`:countOf(category.sections.length,'sections');
     const status=ready?tr('populated'):tr('planned');
-    return `<button class="kh-category-card${ready?' is-populated':''}" type="button" data-route="#/category/${category.id}/overview"><span class="kh-category-head"><span class="kh-category-visual" data-rf-art="1" aria-hidden="true">${icon(category.icon, 'cd-kh-icon')}</span><span class="kh-category-heading"><span class="kh-category-group">${escapeHtml(label(group.title))}</span><h3 class="kh-card-title">${escapeHtml(label(category.title))}</h3></span></span><span class="kh-card-copy">${escapeHtml(label(category.description))}</span><span class="kh-category-footer"><span class="kh-card-meta"><span class="kh-category-availability" role="img" aria-label="${escapeHtml(status)}" title="${escapeHtml(status)}"></span>${escapeHtml(meta)}</span>${icon('arrow','kh-arrow')}</span></button>`;
+    return `<button class="kh-category-card${ready?' is-populated':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/overview"><span class="kh-category-head"><span class="kh-category-visual" data-rf-art="1" aria-hidden="true">${icon(category.icon, 'cd-kh-icon')}</span><span class="kh-category-heading"><span class="kh-category-group">${escapeHtml(label(group.title))}</span><h3 class="kh-card-title">${escapeHtml(label(category.title))}</h3></span></span><span class="kh-card-copy">${escapeHtml(label(category.description))}</span><span class="kh-category-footer"><span class="kh-card-meta"><span class="kh-category-availability" role="img" aria-label="${escapeHtml(status)}" title="${escapeHtml(status)}"></span>${escapeHtml(meta)}</span>${icon('arrow','kh-arrow')}</span></button>`;
   }
 
   function renderDashboard(){
@@ -352,7 +357,7 @@
     const shortcuts=shortcutIds.map(id=>categories.get(id)).filter(Boolean);
     const quick=shortcuts.map(category=>{
       const count=guidesFor(category.id).length;
-      return `<button class="kh-quick-link" type="button" data-route="#/category/${category.id}/overview">${icon(category.icon)}<span>${escapeHtml(label(category.title))}${count?` <small>· ${count}</small>`:''}</span>${icon('arrow','kh-arrow')}</button>`;
+      return `<button class="kh-quick-link" type="button" data-route="#/category/${escapeHtml(category.id)}/overview">${icon(category.icon)}<span>${escapeHtml(label(category.title))}${count?` <small>· ${count}</small>`:''}</span>${icon('arrow','kh-arrow')}</button>`;
     }).join('');
     const cards=data.categories.map(categoryCard).join('');
     content.innerHTML=`
@@ -399,8 +404,8 @@
     const lexiconIcon=hasVisualGuides?'guides':'lexicon';
     const lexiconKey=hasVisualGuides?'categoryVisualGuides':category.id==='tracking'&&speciesFor(category.id).length?'trackAtlas':category.id==='knots'&&knotsFor(category.id).length?'knotAtlas':'categoryLexicon';
     const items=[['overview','dashboard','categoryOverview'],['guides','guides','categoryGuides'],['lexicon',lexiconIcon,lexiconKey],['reference','table','categoryReference'],['media','media','categoryMedia'],['sources','sources','categorySources']];
-    const pages=(entry?.pages||[]).map(page=>`<button class="kh-tab kh-page-tab${active==='page-'+page.id?' active':''}" type="button" data-route="#/category/${category.id}/page-${escapeHtml(page.id)}"${active==='page-'+page.id?' aria-current="page"':''}>${icon('folder')}<span>${escapeHtml(label(page.title))}</span></button>`).join('');
-    return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${category.id}/${id}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}${pages}</nav>`;
+    const pages=(entry?.pages||[]).map(page=>`<button class="kh-tab kh-page-tab${active==='page-'+page.id?' active':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/page-${escapeHtml(page.id)}"${active==='page-'+page.id?' aria-current="page"':''}>${icon('folder')}<span>${escapeHtml(label(page.title))}</span></button>`).join('');
+    return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/${escapeHtml(id)}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}${pages}</nav>`;
   }
   function categoryHero(category){
     const group=categoryGroup(category);
@@ -457,11 +462,11 @@
       const route=isAtlas?`#/category/${category.id}/lexicon`:`#/section/${category.id}/${section.id}`;
       const countLabel=isAtlas?`${speciesCount} ${tr('atlasEntries')} · ${countOf(guideCount,'guides')}`:countOf(guideCount,'guides');
       const description=label(sec?.description);
-      return `<button class="kh-section-card${guideCount||isAtlas?' is-populated':''}" type="button" data-route="${route}"><div><h3>${escapeHtml(label(section.title))}</h3>${description?`<p class="kh-section-copy">${escapeHtml(description)}</p>`:''}</div><footer><span class="kh-section-count">${escapeHtml(countLabel)}</span>${icon('arrow','kh-arrow')}</footer></button>`;
+      return `<button class="kh-section-card${guideCount||isAtlas?' is-populated':''}" type="button" data-route="${escapeHtml(route)}"><div><h3>${escapeHtml(label(section.title))}</h3>${description?`<p class="kh-section-copy">${escapeHtml(description)}</p>`:''}</div><footer><span class="kh-section-count">${escapeHtml(countLabel)}</span>${icon('arrow','kh-arrow')}</footer></button>`;
     }).join('');
     return `
       <section class="kh-page-panel">
-        ${entry&&(label(entry.bannerTitle)||label(entry.bannerCopy)||start)?`<div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||label(category.title))}</h3><p>${escapeHtml(label(entry.bannerCopy)||'')}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${category.id}/${start.id}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>`:''}
+        ${entry&&(label(entry.bannerTitle)||label(entry.bannerCopy)||start)?`<div class="kh-pilot-banner"><div class="kh-pilot-copy"><span class="kh-icon-wrap">${icon(entry.statusIcon||category.icon||'guides')}</span><div><h3>${escapeHtml(label(entry.bannerTitle)||label(category.title))}</h3><p>${escapeHtml(label(entry.bannerCopy)||'')}</p></div></div>${start?`<button class="kh-guide-open" type="button" data-route="#/guide/${escapeHtml(category.id)}/${escapeHtml(start.id)}">${icon('guides')}<span>${escapeHtml(tr('startHere'))}</span>${icon('arrow')}</button>`:''}</div>`:''}
         <header class="kh-section-heading"${entry?' style="margin-top:15px"':''}><div><h3>${escapeHtml(tr('categoryOverview'))}</h3><p>${escapeHtml(tr('sectionReadyCopy'))}</p></div><span class="kh-count">${escapeHtml(countOf(category.sections.length,'sections'))}</span></header>
         <div class="kh-subsection-grid">${sectionCards}</div>
         ${label(entry?.editorialNote)?`<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>`:''}
@@ -536,7 +541,7 @@
   function guideCard(guide){
     const category=categories.get(guide.categoryId);
     const section=sectionOf(guide.categoryId,guide.sectionId);
-    return `<button class="kh-guide-card" type="button" data-kind="${entryKind(guide)}" data-route="#/guide/${guide.categoryId}/${guide.id}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time)||kindLabel(guide))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta">${entryKind(guide)!=='howto'&&label(guide.time)?`<span class="kh-kind-label">${escapeHtml(kindLabel(guide))}</span><span>·</span>`:''}<span>${escapeHtml(label(section?.title))}</span>${label(guide.level)?`<span>·</span><span>${escapeHtml(label(guide.level))}</span>`:''}</span>${icon('arrow','kh-arrow')}</div></button>`;
+    return `<button class="kh-guide-card" type="button" data-kind="${entryKind(guide)}" data-route="#/guide/${escapeHtml(guide.categoryId)}/${escapeHtml(guide.id)}"><div class="kh-guide-card-head"><span class="kh-icon-wrap">${icon(category?.icon||'guides')}</span><span class="kh-status-badge available">${escapeHtml(label(guide.time)||kindLabel(guide))}</span></div><h3>${escapeHtml(label(guide.title))}${draftBadge(guide)}</h3><p>${escapeHtml(label(guide.summary))}</p><div class="kh-guide-card-foot"><span class="kh-guide-card-meta">${entryKind(guide)!=='howto'&&label(guide.time)?`<span class="kh-kind-label">${escapeHtml(kindLabel(guide))}</span><span>·</span>`:''}<span>${escapeHtml(label(section?.title))}</span>${label(guide.level)?`<span>·</span><span>${escapeHtml(label(guide.level))}</span>`:''}</span>${icon('arrow','kh-arrow')}</div></button>`;
   }
 
   function renderCategoryGuides(category){
@@ -554,13 +559,13 @@
   function trackDrawingNote(){return trackText('Schematic · not to scale · travel direction ↑','Schema · nicht maßstabsgetreu · Laufrichtung ↑');}
   function trackLegend(){return `<div class="kh-track-legend"><span><i class="kh-track-ink"></i>${trackText('Pad / hoof','Ballen / Schale')}</span><span><i class="kh-track-claw"></i>${trackText('Claw mark','Krallenabdruck')}</span><span><i class="kh-track-optional"></i>${trackText('Variable impression','Variabler Abdruck')}</span></div>`;}
   function speciesCard(species){
-    return `<button class="kh-species-card" type="button" data-route="#/species/${species.categoryId}/${species.id}">
+    return `<button class="kh-species-card" type="button" data-route="#/species/${escapeHtml(species.categoryId)}/${escapeHtml(species.id)}">
       <span class="kh-species-card-visual"><img src="${escapeHtml(trackImage(species))}" alt="${escapeHtml(label(species.title)+': '+label(species.quickId))}" width="400" height="400" loading="lazy"/><span class="kh-track-view-label">${escapeHtml(trackViewLabel(species))}</span></span>
       <span class="kh-species-card-body"><span class="kh-species-card-head"><span><strong>${escapeHtml(label(species.title))}</strong><em>${escapeHtml(species.scientific)}</em></span>${icon('arrow','kh-arrow')}</span><span class="kh-species-card-copy">${escapeHtml(label(species.quickId))}</span><span class="kh-species-card-facts"><small>${escapeHtml(label(species.size))}</small><small>${escapeHtml(label(species.toes))}</small></span></span>
     </button>`;
   }
   function knotCard(knot){
-    return `<button class="kh-knot-card" type="button" data-route="#/guide/${knot.categoryId}/${knot.guideId}">
+    return `<button class="kh-knot-card" type="button" data-route="#/guide/${escapeHtml(knot.categoryId)}/${escapeHtml(knot.guideId)}">
       <span class="kh-knot-card-visual"><img src="${escapeHtml(knot.image)}" alt="${escapeHtml(label(knot.title))}" loading="lazy"/></span>
       <span class="kh-knot-card-body"><span class="kh-knot-card-head"><span><strong>${escapeHtml(label(knot.title))}</strong><em>${escapeHtml(label(knot.family))}</em></span>${icon('arrow','kh-arrow')}</span><span class="kh-knot-card-copy">${escapeHtml(label(knot.purpose))}</span><span class="kh-knot-card-facts"><small>${escapeHtml(label(knot.difficulty))}</small><small>${escapeHtml(tr('openKnot'))}</small></span></span>
     </button>`;
@@ -569,7 +574,7 @@
   function visualGuideCard(item){
     const guide=guideMap.get(`${item.categoryId}/${item.guideId}`);
     const route=guide?`#/guide/${item.categoryId}/${item.guideId}`:`#/category/${item.categoryId}/guides`;
-    return `<button class="kh-visual-guide-card" type="button" data-route="${route}" data-cd-ui-ignore="true">
+    return `<button class="kh-visual-guide-card" type="button" data-route="${escapeHtml(route)}" data-cd-ui-ignore="true">
       <span class="kh-visual-guide-image"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(label(item.title))}" loading="lazy"/></span>
       <span class="kh-visual-guide-body">
         <span class="kh-visual-guide-meta"><small>${escapeHtml(label(item.badge)||tr('categoryVisualGuides'))}</small><small>${escapeHtml(tr('pdfPage'))} ${escapeHtml(String(item.page||'—'))}</small></span>
@@ -805,7 +810,7 @@
     return out.join(' ');
   }
   function renderGuideTechnicalDetails(guide){
-    const actions=(guide.actions||[]).map(action=>`<a class="kh-guide-action" href="${escapeHtml(action.href)}"${action.external?' target="_blank" rel="noopener noreferrer"':''}>${icon(action.external?'external':'arrow')}<span>${escapeHtml(label(action.label))}</span></a>`).join('');
+    const actions=(guide.actions||[]).map(action=>`<a class="kh-guide-action" href="${escapeHtml(pageUrl(action.href))}"${action.external?' target="_blank" rel="noopener noreferrer"':''}>${icon(action.external?'external':'arrow')}<span>${escapeHtml(label(action.label))}</span></a>`).join('');
     const parameters=(guide.parameters||[]).map(item=>`<tr><th>${escapeHtml(label(item.name))}</th><td><strong>${escapeHtml(label(item.value))}</strong></td><td>${escapeHtml(label(item.meaning))}</td></tr>`).join('');
     const commands=(guide.commands||[]).map((item,index)=>`<article class="kh-command-card"><div><small>${escapeHtml(label(item.title))}</small><code>${escapeHtml(item.code)}</code><p>${escapeHtml(label(item.note))}</p></div><button type="button" class="kh-code-copy" data-copy-code="${escapeHtml(item.code)}" aria-label="${escapeHtml(localText('Copy command','Befehl kopieren'))}">${icon('copy')}</button></article>`).join('');
     return `${actions?`<nav class="kh-guide-actions" aria-label="${escapeHtml(localText('Related Bothy actions','Zugehörige Bothy-Aktionen'))}">${actions}</nav>`:''}${parameters?`<section class="kh-guide-section kh-parameter-section"><header><span class="kh-icon-wrap">${icon('table')}</span><h3>${escapeHtml(localText('Controls and parameters','Bedienelemente und Parameter'))}</h3></header><div class="kh-parameter-table-wrap"><table class="kh-parameter-table"><thead><tr><th>${escapeHtml(localText('Name','Name'))}</th><th>${escapeHtml(localText('Value / function','Wert / Funktion'))}</th><th>${escapeHtml(localText('Meaning','Bedeutung'))}</th></tr></thead><tbody>${parameters}</tbody></table></div></section>`:''}${commands?`<section class="kh-guide-section kh-command-section"><header><span class="kh-icon-wrap">${icon('terminal')}</span><h3>${escapeHtml(localText('Commands','Befehle'))}</h3></header><div class="kh-command-stack">${commands}</div></section>`:''}`;
@@ -856,7 +861,7 @@
     return `<article class="kh-source-card"><span class="kh-icon-wrap">${icon('sources')}</span><div><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${byline(source.author,source.year,source.pages?`${source.pages} ${tr('pages').toLowerCase()}`:'')}</p>${label(source.scope)?`<p>${escapeHtml(label(source.scope))}</p>`:''}${label(source.limits)?`<p>${escapeHtml(label(source.limits))}</p>`:''}${label(source.region)||source.expectedSha256?`<div class="kh-source-facts">${label(source.region)?`<span>${escapeHtml(tr('region'))}: ${escapeHtml(label(source.region))}</span>`:''}${source.expectedSha256?`<span>SHA-256: ${escapeHtml(source.expectedSha256.slice(0,12))}…</span>`:''}</div>`:''}${source.dataPath?`<code class="kh-source-path">${escapeHtml(source.dataPath)}</code>`:''}${ranges?`<div class="kh-source-range-list">${ranges}</div>`:''}</div>${source.localPath?`<div class="kh-source-side"><span class="kh-status-badge" data-source-status data-source-path="${escapeHtml(source.localPath)}">${escapeHtml(tr('sourceChecking'))}</span><a class="kh-source-button" href="${sourceViewerHref(source,0)}">${icon('external')}<span>${escapeHtml(tr('openSource'))}</span></a></div>`:''}</article>`;
   }
   function verificationSourceCard(source,note='',ref=''){
-    return `<article class="kh-verification-card"${ref?` data-ref="${escapeHtml(ref)}"`:''}><span class="kh-icon-wrap">${icon('security')}</span><div><p class="kh-kicker">${escapeHtml(tr('onlineSource'))}</p><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${byline(source.organization,source.year)}</p><p>${escapeHtml(label(note)||label(source.scope))}</p><small>${escapeHtml(tr('reviewedOn'))}: ${escapeHtml(source.reviewed||'')}</small></div><a class="kh-source-button" href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${icon('external')}<span>${escapeHtml(tr('openOnline'))}</span></a></article>`;
+    return `<article class="kh-verification-card"${ref?` data-ref="${escapeHtml(ref)}"`:''}><span class="kh-icon-wrap">${icon('security')}</span><div><p class="kh-kicker">${escapeHtml(tr('onlineSource'))}</p><h3>${escapeHtml(label(source.title))}</h3><p class="kh-source-byline">${byline(source.organization,source.year)}</p><p>${escapeHtml(label(note)||label(source.scope))}</p><small>${escapeHtml(tr('reviewedOn'))}: ${escapeHtml(source.reviewed||'')}</small></div><a class="kh-source-button" href="${escapeHtml(pageUrl(source.url))}" target="_blank" rel="noopener noreferrer">${icon('external')}<span>${escapeHtml(tr('openOnline'))}</span></a></article>`;
   }
 
   function renderCategoryMedia(category){
@@ -903,7 +908,7 @@
       const entry=contentFor(category.id);
       const n=(entry?.visualGuides||[]).length+termsFor(category.id).length+speciesFor(category.id).length+knotsFor(category.id).length;
       if(!n)return'';
-      return `<article class="kh-lexicon-card" data-route="#/category/${category.id}/lexicon" tabindex="0" role="link"><span class="kh-icon-wrap">${icon(category.icon||'lexicon')}</span><div><h3>${escapeHtml(label(category.title))}</h3><p>${escapeHtml(label(entry?.lexiconLead)||tr('lexiconCardCopy'))}</p><small>${escapeHtml(countOf(n,'entries'))}</small></div></article>`;
+      return `<article class="kh-lexicon-card" data-route="#/category/${escapeHtml(category.id)}/lexicon" tabindex="0" role="link"><span class="kh-icon-wrap">${icon(category.icon||'lexicon')}</span><div><h3>${escapeHtml(label(category.title))}</h3><p>${escapeHtml(label(entry?.lexiconLead)||tr('lexiconCardCopy'))}</p><small>${escapeHtml(countOf(n,'entries'))}</small></div></article>`;
     }).join('');
     content.innerHTML=`${globalHead('lexicon',tr('lexiconPageTitle'),tr('lexiconPageLead'))}<section class="kh-page-panel">${cards?`<div class="kh-lexicon-grid">${cards}</div>`:emptyState('lexicon',tr('noLexiconTitle'),tr('noLexiconCopy'))}</section>`;
   }
@@ -916,7 +921,7 @@
   }
 
   function sectionBackButton(category){
-    return `<div class="kh-section-back-row" style="display:flex;align-items:center;margin:0 0 8px"><button class="kh-back-button" type="button" data-route="#/category/${category.id}/overview" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToTopic'))} ${escapeHtml(label(category.title))}</span></button></div>`;
+    return `<div class="kh-section-back-row" style="display:flex;align-items:center;margin:0 0 8px"><button class="kh-back-button" type="button" data-route="#/category/${escapeHtml(category.id)}/overview" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToTopic'))} ${escapeHtml(label(category.title))}</span></button></div>`;
   }
 
   function renderSection(){
@@ -1001,7 +1006,7 @@
         const note=notes[index],style=note.style||'text';
         const lines=label(note.text).split('\n').filter(line=>line.trim());
         const items=style==='text'?`<div class="kh-note-items kh-rich-text">${richText(label(note.text))}</div>`:`<${style==='list'?'ul':'ol'} class="kh-note-items ${style==='list'?'kh-simple-list':'kh-note-numbered'}">${lines.map(line=>`<li>${richInline(line)}</li>`).join('')}</${style==='list'?'ul':'ol'}>`;
-        return `<section data-field="notes" data-note="${index}" data-style="${style}" class="kh-guide-section kh-guide-note${noteFilled(note)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon(note.icon||'info')}</span><h3>${escapeHtml(label(note.title))}</h3></header><p class="kh-note-text">${escapeHtml(label(note.text))}</p>${items}</section>`;
+        return `<section data-field="notes" data-note="${index}" data-style="${escapeHtml(style)}" class="kh-guide-section kh-guide-note${noteFilled(note)?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon(note.icon||'info')}</span><h3>${escapeHtml(label(note.title))}</h3></header><p class="kh-note-text">${escapeHtml(label(note.text))}</p>${items}</section>`;
       },
       checks:m=>`<section ${sliceField(m,'kh-guide-section')}><header><span class="kh-icon-wrap">${icon('check')}</span><h3>${heading(m,tr('resultCheck'))}</h3></header><ul class="kh-simple-list kh-check-list">${itemList(part(m))}</ul></section>`,
       mistakes:m=>`<section ${sliceField(m,'kh-guide-section kh-warning-panel')}><header><span class="kh-icon-wrap">${icon('xcircle')}</span><h3>${heading(m,tr('commonMistakes'))}</h3></header><ul class="kh-simple-list kh-mistake-list">${itemList(part(m))}</ul></section>`,
@@ -1075,10 +1080,10 @@
       sources:()=>`<section data-field="sources" class="kh-guide-source-panel kh-guide-section${sourceTotal?'':' kh-field-empty'}"><header><span class="kh-icon-wrap">${icon('book')}</span><h3>${escapeHtml(tr('sourcesAndPages'))}</h3></header><div class="kh-source-ref-list">${refs}${externalRefs}</div></section>`
     };
     const tone=m=>m.module==='note'?(notes[m.note].color||'teal'):m.module==='callout'?CALLOUT_TONE[itemOf(m).type]||'blue':MODULE_TONE[m.module];
-    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${tone(m)}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in INDEXED_MODULES?` data-index="${m.index}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
+    const moduleMarkup=modules.map((m,i)=>`<div class="kh-module${m.show?'':' kh-module-empty'}" data-module="${m.module}" data-tone="${escapeHtml(tone(m))}" data-wide="${m.wide?1:0}"${m.module==='note'?` data-note="${m.note}"`:''}${m.module in INDEXED_MODULES?` data-index="${m.index}"`:''}${m.module in MODULE_SLICES?` data-from="${m.from}" data-count="${m.count}"`:''}${m.title?` data-title="${escapeHtml(JSON.stringify(m.title))}"`:''} style="--rs:${readSpans[i]||12};--es:${editSpans[i]}">${inner[m.module](m)}</div>`).join('');
     content.innerHTML=`
       <div class="kh-guide-article">
-        <button class="kh-back-button" type="button" data-route="#/section/${guide.categoryId}/${guide.sectionId}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
+        <button class="kh-back-button" type="button" data-route="#/section/${escapeHtml(guide.categoryId)}/${escapeHtml(guide.sectionId)}" style="justify-self:start">${icon('arrow')}<span>${escapeHtml(tr('backToSection'))}</span></button>
         <div class="kh-guide-modules">
           <section class="kh-guide-intro" style="--rs:7;--es:7"><p class="kh-guide-kicker"><span class="kh-kind-label">${escapeHtml(kindLabel(guide))}</span> · ${escapeHtml(label(section.title))}${draftBadge(guide)}</p><h2>${escapeHtml(label(guide.title))}</h2><p ${field('summary','kh-guide-summary')}>${escapeHtml(label(guide.summary))}</p><p ${field('outcome','kh-guide-outcome')}><strong>${escapeHtml(tr('outcome'))}:</strong> ${escapeHtml(label(guide.outcome))}</p><div class="kh-guide-meta-row"><span class="kh-guide-meta-pill kh-kind-pill" data-kind="${entryKind(guide)}"><strong>${escapeHtml(kindLabel(guide))}</strong></span><span ${field('time','kh-guide-meta-pill')}><span>${escapeHtml(tr('duration'))}</span><strong>${escapeHtml(label(guide.time))}</strong></span><span ${field('level','kh-guide-meta-pill')}><span>${escapeHtml(tr('level'))}</span><strong>${escapeHtml(label(guide.level))}</strong></span><span class="kh-guide-meta-pill${sourceTotal?'':' kh-field-empty'}"><span>${escapeHtml(tr('sourceSingular'))}</span><strong>${sourceTotal}</strong></span>${(guide.facts||[]).map((fact,i)=>`<span data-field="facts" data-fact="${i}" class="kh-guide-meta-pill kh-fact-pill${filled(fact.value)?'':' kh-field-empty'}"><span>${escapeHtml(label(fact.label))}</span><strong>${escapeHtml(label(fact.value))}</strong></span>`).join('')}</div></section>
           ${moduleMarkup}
@@ -1162,12 +1167,12 @@
     const comparisons=(species.confusions||[]).map(item=>{
       const match=speciesMap.get(`${species.categoryId}/${item.id}`);
       if(!match)return'';
-      return `<button class="kh-compare-card" type="button" data-route="#/species/${species.categoryId}/${match.id}"><span class="kh-compare-thumb"><img src="${escapeHtml(trackImage(match))}" alt="" loading="lazy"/></span><span><small>${escapeHtml(tr('compareWith'))}</small><strong>${escapeHtml(label(match.title))}</strong><p>${escapeHtml(label(item.note))}</p></span>${icon('arrow','kh-arrow')}</button>`;
+      return `<button class="kh-compare-card" type="button" data-route="#/species/${escapeHtml(species.categoryId)}/${escapeHtml(match.id)}"><span class="kh-compare-thumb"><img src="${escapeHtml(trackImage(match))}" alt="" loading="lazy"/></span><span><small>${escapeHtml(tr('compareWith'))}</small><strong>${escapeHtml(label(match.title))}</strong><p>${escapeHtml(label(item.note))}</p></span>${icon('arrow','kh-arrow')}</button>`;
     }).join('');
     const atlas=entry?.recommendedAtlas;
     content.innerHTML=`
       <div class="kh-species-page">
-        <button class="kh-back-button" type="button" data-route="#/category/${category.id}/lexicon">${icon('arrow')}<span>${escapeHtml(tr('backToAtlas'))}</span></button>
+        <button class="kh-back-button" type="button" data-route="#/category/${escapeHtml(category.id)}/lexicon">${icon('arrow')}<span>${escapeHtml(tr('backToAtlas'))}</span></button>
         <section class="kh-species-hero">
           <div class="kh-species-art"><img src="${escapeHtml(trackImage(species))}" alt="${escapeHtml(label(species.quickId))}" width="400" height="400"/><button class="kh-track-enlarge" type="button" data-track-enlarge="${escapeHtml(species.id)}" aria-label="${escapeHtml(trackText('Enlarge illustration: ','Abbildung vergrößern: ')+label(species.title))}"><span>${escapeHtml(trackText('Enlarge illustration','Abbildung vergrößern'))} ↗</span></button><p class="kh-track-caption">${escapeHtml(trackViewLabel(species))}<br/>${escapeHtml(trackDrawingNote())}</p>${trackLegend()}</div>
           <div class="kh-species-intro"><p class="kh-kicker">${escapeHtml(tr('atlasStarter'))} · ${escapeHtml(label(species.family))}</p><h2>${escapeHtml(label(species.title))}</h2><p class="kh-scientific-name">${escapeHtml(species.scientific)}</p><p class="kh-species-quick">${escapeHtml(label(species.quickId))}</p><div class="kh-species-region">${icon('pin')}<span>${escapeHtml(label(species.region))}</span></div></div>
@@ -1271,15 +1276,15 @@
     navigation.hidden=true;searchResults.hidden=false;
     if(!matches.length){searchResults.innerHTML=`<div class="kh-search-empty">${escapeHtml(tr('searchNoResults'))}</div>`;return;}
     searchResults.innerHTML=matches.slice(0,20).map(match=>{
-      if(match.kind==='species')return `<button class="kh-search-result" type="button" data-route="#/species/${match.species.categoryId}/${match.species.id}">${icon('tracking')}<span><strong>${escapeHtml(label(match.species.title))}</strong><small>${escapeHtml(tr('trackAtlas'))} · ${escapeHtml(match.species.scientific)}</small></span>${icon('arrow','kh-arrow')}</button>`;
-      if(match.kind==='knot')return `<button class="kh-search-result" type="button" data-route="#/guide/${match.knot.categoryId}/${match.knot.guideId}">${icon('knot')}<span><strong>${escapeHtml(label(match.knot.title))}</strong><small>${escapeHtml(tr('knotAtlas'))} · ${escapeHtml(label(match.knot.purpose))}</small></span>${icon('arrow','kh-arrow')}</button>`;
-      if(match.kind==='guide')return `<button class="kh-search-result" type="button" data-route="#/guide/${match.guide.categoryId}/${match.guide.id}">${icon(match.category.icon)}<span><strong>${escapeHtml(label(match.guide.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(label(match.section.title))}</small></span>${icon('arrow','kh-arrow')}</button>`;
-      if(match.kind==='term')return `<button class="kh-search-result" type="button" data-route="#/category/${match.term.categoryId}/lexicon">${icon(match.category.icon)}<span><strong>${escapeHtml(label(match.term.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(tr('categoryLexicon'))}</small></span>${icon('arrow','kh-arrow')}</button>`;
-      if(match.kind==='reference')return `<button class="kh-search-result" type="button" data-route="#/category/${match.reference.categoryId}/reference">${icon('table')}<span><strong>${escapeHtml(label(match.reference.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(tr('categoryReference'))}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      if(match.kind==='species')return `<button class="kh-search-result" type="button" data-route="#/species/${escapeHtml(match.species.categoryId)}/${escapeHtml(match.species.id)}">${icon('tracking')}<span><strong>${escapeHtml(label(match.species.title))}</strong><small>${escapeHtml(tr('trackAtlas'))} · ${escapeHtml(match.species.scientific)}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      if(match.kind==='knot')return `<button class="kh-search-result" type="button" data-route="#/guide/${escapeHtml(match.knot.categoryId)}/${escapeHtml(match.knot.guideId)}">${icon('knot')}<span><strong>${escapeHtml(label(match.knot.title))}</strong><small>${escapeHtml(tr('knotAtlas'))} · ${escapeHtml(label(match.knot.purpose))}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      if(match.kind==='guide')return `<button class="kh-search-result" type="button" data-route="#/guide/${escapeHtml(match.guide.categoryId)}/${escapeHtml(match.guide.id)}">${icon(match.category.icon)}<span><strong>${escapeHtml(label(match.guide.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(label(match.section.title))}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      if(match.kind==='term')return `<button class="kh-search-result" type="button" data-route="#/category/${escapeHtml(match.term.categoryId)}/lexicon">${icon(match.category.icon)}<span><strong>${escapeHtml(label(match.term.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(tr('categoryLexicon'))}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      if(match.kind==='reference')return `<button class="kh-search-result" type="button" data-route="#/category/${escapeHtml(match.reference.categoryId)}/reference">${icon('table')}<span><strong>${escapeHtml(label(match.reference.title))}</strong><small>${escapeHtml(label(match.category.title))} · ${escapeHtml(tr('categoryReference'))}</small></span>${icon('arrow','kh-arrow')}</button>`;
       const title=match.kind==='category'?label(match.category.title):label(match.section.title);
       const sub=match.kind==='category'?`${label(match.group.title)} · ${tr('categoryShell')}`:`${label(match.category.title)} · ${tr('subsection')}`;
       const route=match.kind==='category'?`#/category/${match.category.id}/overview`:`#/section/${match.category.id}/${match.section.id}`;
-      return `<button class="kh-search-result" type="button" data-route="${route}">${icon(match.category.icon)}<span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(sub)}</small></span>${icon('arrow','kh-arrow')}</button>`;
+      return `<button class="kh-search-result" type="button" data-route="${escapeHtml(route)}">${icon(match.category.icon)}<span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(sub)}</small></span>${icon('arrow','kh-arrow')}</button>`;
     }).join('');
   }
   function searchResultTitle(match){

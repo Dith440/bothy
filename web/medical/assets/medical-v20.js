@@ -182,15 +182,21 @@
   function visual(id){ return VISUALS.find(item => item.id === id); }
   function protocol(id){ return PROTOCOLS.find(item => item.id === id); }
   function region(id){ return REGIONS.find(item => item.id === id); }
-  function docUrl(id, page){ const d = doc(id); return d && hasFile(d) ? `${d.url || `docs/${d.file}`}${page ? `#page=${page}` : ''}` : '#'; }
+  // Packs come from other people: an address in one may be a page of this Bothy or a website, never a script.
+  function pageUrl(value){
+    const url = String(value || '');
+    const scheme = url.replace(/[\x00-\x20]/g, '').match(/^([^/?#]*?):/);
+    return scheme && !/^https?$/i.test(scheme[1]) ? '#' : url;
+  }
+  function docUrl(id, page){ const d = doc(id); return d && hasFile(d) ? pageUrl(`${d.url || `docs/${d.file}`}${page ? `#page=${page}` : ''}`) : '#'; }
   // A document the device has no copy of (a pack may cite one without carrying it): cited, but not a link.
   function hasFile(d){ return !!(d && (d.url || d.file)); }
   function docOpen(d, page, cls){
-    return hasFile(d) ? `<a class="${cls}" data-rf-no-icons href="${docUrl(d.id,page)}" data-pdf-title="${safe(l(d.title))}" target="_blank" rel="noreferrer">`
+    return hasFile(d) ? `<a class="${cls}" data-rf-no-icons href="${safe(docUrl(d.id,page))}" data-pdf-title="${safe(l(d.title))}" target="_blank" rel="noreferrer">`
       : `<div class="${cls} med20-no-file" data-rf-no-icons>`;
   }
   const docClose = d => hasFile(d) ? '</a>' : '</div>';
-  function statusLabel(status){ return ui(`status${status.charAt(0).toUpperCase()}${status.slice(1)}`); }
+  function statusLabel(value){ const status = String(value || ''); return ui(`status${status.charAt(0).toUpperCase()}${status.slice(1)}`); }
   function protocolStatus(p){
     if(p.professional) return ui('professional');
     if(p.severity === 'critical') return ui('emergency');
@@ -223,7 +229,7 @@
 
   function protocolCard(p){
     return `
-      <button type="button" class="med20-protocol-card" data-open-protocol="${p.id}" data-severity="${p.severity}">
+      <button type="button" class="med20-protocol-card" data-open-protocol="${safe(p.id)}" data-severity="${safe(p.severity)}">
         <span class="med20-card-top">
           <span class="med20-card-icon">${safe(p.icon)}</span>
           <span class="med20-card-status">${safe(protocolStatus(p))}</span>
@@ -268,11 +274,11 @@
     if(!VISUALS.length){ qs('#visualGrid').innerHTML = emptyNote('noVisualsYet'); return; }
     qs('#visualGrid').innerHTML = VISUALS.map(v => {
       const d = doc(v.doc);
-      return `${canDeleteUpload(v, 'image') ? '<article class="med20-uploaded-file">' : ''}<button type="button" class="med20-visual-card" data-open-visual="${v.id}">
-        <span class="med20-visual-thumb" data-missing="${safe(ui('figureMissing'))}"><img src="${v.thumb}" loading="lazy" decoding="async" alt="${safe(l(v.title))}" onerror="this.parentNode.classList.add('is-missing');this.remove()"></span>
+      return `${canDeleteUpload(v, 'image') ? '<article class="med20-uploaded-file">' : ''}<button type="button" class="med20-visual-card" data-open-visual="${safe(v.id)}">
+        <span class="med20-visual-thumb" data-missing="${safe(ui('figureMissing'))}"><img src="${safe(v.thumb)}" loading="lazy" decoding="async" alt="${safe(l(v.title))}" onerror="this.parentNode.classList.add('is-missing');this.remove()"></span>
         <h3>${safe(l(v.title))}</h3>
         <p>${safe(l(v.desc))}</p>
-        <span class="med20-card-footer"><span>${v.local ? safe(ui('statusUnreviewed')) : safe(d?.code || '') + ' · ' + safe(ui('page')) + ' ' + v.page}</span><span>${safe(ui('view'))} →</span></span>
+        <span class="med20-card-footer"><span>${v.local ? safe(ui('statusUnreviewed')) : safe(d?.code || '') + ' · ' + safe(ui('page')) + ' ' + safe(v.page)}</span><span>${safe(ui('view'))} →</span></span>
       </button>${uploadDeleteAction(v, 'image')}`;
     }).join('');
   }
@@ -297,7 +303,7 @@
     qs('#libraryGrid').innerHTML = DOCS.map(d => `
       ${canDeleteUpload(d, 'pdf') ? '<article class="med20-uploaded-file">' : ''}
       ${docOpen(d, 0, 'med20-doc-card')}
-        <span class="med20-doc-top"><span class="med20-doc-code">${safe(d.code)}</span><span class="med20-doc-status ${d.status}">${safe(statusLabel(d.status))}</span></span>
+        <span class="med20-doc-top"><span class="med20-doc-code">${safe(d.code)}</span><span class="med20-doc-status ${safe(d.status)}">${safe(statusLabel(d.status))}</span></span>
         <h3>${safe(l(d.title))}</h3>
         <p>${safe(l(d.summary))}</p>
         <span class="med20-doc-meta"><span>${safe(d.year)}</span><span>${safe(d.level)}</span>${Number(d.pages) > 0 ? `<span>${safe(d.pages)} ${safe(ui('pages'))}</span>` : ''}<span>${safe(ui('languageOriginal'))}</span></span>
@@ -363,7 +369,7 @@
       </div>
       <p class="med20-kicker" style="margin-top:15px">${safe(ui('relatedTopics'))}</p>
       <div class="med20-region-links">
-        ${links.length ? links.map(p => `<button type="button" class="med20-region-link" data-open-protocol="${p.id}">
+        ${links.length ? links.map(p => `<button type="button" class="med20-region-link" data-open-protocol="${safe(p.id)}">
           <span class="med20-card-icon">${safe(p.icon)}</span><span><strong>${safe(l(p.title))}</strong><small>${safe(l(p.summary))}</small></span><span>→</span>
         </button>`).join('') : `<div class="med20-mini-note">${safe(ui('regionNoTopics'))}</div>`}
       </div>`;
@@ -382,15 +388,15 @@
       const d = doc(docId);
       if(!d) return '';
       return `${docOpen(d, page, 'med20-source-link')}
-        <span>${safe(d.code)}</span><span><strong>${safe(l(d.title))}</strong><small>${safe(ui('page'))} ${page} · ${safe(statusLabel(d.status))}</small></span><span>${hasFile(d) ? '↗' : ''}</span>
+        <span>${safe(d.code)}</span><span><strong>${safe(l(d.title))}</strong><small>${safe(ui('page'))} ${safe(page)} · ${safe(statusLabel(d.status))}</small></span><span>${hasFile(d) ? '↗' : ''}</span>
       ${docClose(d)}`;
     }).join('');
   }
 
   function relatedVisuals(p){
     return p.visuals.map(id => visual(id)).filter(Boolean).map(v => `
-      <button type="button" class="med20-related-visual" data-open-visual="${v.id}">
-        <span>IMG</span><span><strong>${safe(l(v.title))}</strong><small>${safe(doc(v.doc)?.code || '')} · ${safe(ui('page'))} ${v.page}</small></span><span>→</span>
+      <button type="button" class="med20-related-visual" data-open-visual="${safe(v.id)}">
+        <span>IMG</span><span><strong>${safe(l(v.title))}</strong><small>${safe(doc(v.doc)?.code || '')} · ${safe(ui('page'))} ${safe(v.page)}</small></span><span>→</span>
       </button>`).join('');
   }
 
@@ -572,7 +578,7 @@
     const ps = PROTOCOLS.map(p => [rank(p), p]).filter(([r]) => r < 9).sort((x, y) => x[0] - y[0]).slice(0, 10).map(([, p]) => p);
     const ds = DOCS.filter(d => docText(d).includes(query)).slice(0,5);
     const rows = [
-      ...ps.map(p => `<button type="button" class="med20-search-result" data-rf-no-icons data-open-protocol="${p.id}"><span class="med20-search-result-icon">${safe(p.icon)}</span><span><strong>${safe(l(p.title))}</strong><small>${safe(l(p.summary))}</small></span><span class="med20-search-result-kind">${safe(ui('searchProtocol'))}</span></button>`),
+      ...ps.map(p => `<button type="button" class="med20-search-result" data-rf-no-icons data-open-protocol="${safe(p.id)}"><span class="med20-search-result-icon">${safe(p.icon)}</span><span><strong>${safe(l(p.title))}</strong><small>${safe(l(p.summary))}</small></span><span class="med20-search-result-kind">${safe(ui('searchProtocol'))}</span></button>`),
       ...medSearchRows(query),
       ...ds.map(d => `${docOpen(d, 0, 'med20-search-result')}<span class="med20-search-result-icon">${safe(d.code)}</span><span><strong>${safe(l(d.title))}</strong><small>${safe(l(d.summary))}</small></span><span class="med20-search-result-kind">${safe(ui('searchDocument'))}</span>${docClose(d)}`)
     ];

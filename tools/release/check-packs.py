@@ -168,6 +168,36 @@ with tempfile.TemporaryDirectory() as tmp:
     for name, path in harmful.items():
         result = bothy_pack_files.inspect(path, root, stage)
         check(f"harmful pack file refused ({name})", not result["ok"], result)
+    # Values the pages put into their markup: a pack can't bring code in them (each case changes one value of good content).
+    def refused(content):
+        try:
+            bothy_packs.check_values(content)
+            return False
+        except bothy_packs.PackError:
+            return True
+    bad = 'x"><img src=x onerror=alert(1)>'
+    protocol, guide = MEDICAL["protocols"][0], GUIDE_FULL
+    for name, content in {
+        "a protocol's severity": {"protocols": [dict(protocol, severity=bad)]},
+        "a protocol's id": {"protocols": [dict(protocol, id=bad)]},
+        "a document's status": {"docs": [dict(MEDICAL["docs"][0], status=bad)]},
+        "a guide's section": {"categories": {"water": {"guides": [dict(guide, sectionId=bad)]}}},
+        "a category's id": {"categories": {bad: {"guides": []}}},
+        "an own section's colour": {"guides": [dict(guide, notes=[dict(guide["notes"][2], color=bad)])]},
+        "a document's address": {"docs": [dict(MEDICAL["docs"][0], url="java\tscript:alert(1)")]},
+        "an action's address": {"guides": [dict(guide, actions=[{"label": L("x", "x"), "href": "JavaScript:alert(1)"}])]},
+    }.items():
+        check(f"code in {name} is refused", refused(content))
+    check("ordinary content, with < and quotes in its texts, is accepted", not refused(
+        {**CONTENT, "extra": {"title": L('Water < 5 °C: "cold"', "Wasser < 5 °C")}}) and not refused(MEDICAL))
+    evil = os.path.join(tmp, "evil-medical")
+    bothy_packs.medical_pack_from_content({**MEDICAL, "protocols": [dict(protocol, severity=bad)]}, evil,
+                                          {"id": "evil-medical", "title": L("x", "x"), "version": "1"}, copy, lambda s: {})
+    try:
+        bothy_pack_files._validate(evil)
+        check("the import refuses a medical pack with code in it", False)
+    except bothy_packs.PackError:
+        check("the import refuses a medical pack with code in it", True)
     check("a clean minimal pack file is accepted", bothy_pack_files.inspect(bad_zip("h", good), root, stage)["ok"])
     dups = []
     merged = bothy_packs.compile_packs([os.path.join(root, n) for n in sorted(os.listdir(root))], duplicates=dups)

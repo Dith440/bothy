@@ -1080,7 +1080,7 @@
     'planning', 'sanitation', 'care', 'security', 'lexicon', 'table', 'folder', 'media', 'pin'];
   const NOTE_COLORS = ['teal', 'green', 'blue', 'violet', 'amber', 'red', 'grey'];
   const svgIcon = (name, cls = 'kem-tile-icon') => { const box = h('span', {class: cls, 'aria-hidden': 'true'});
-    box.innerHTML = `<svg class="kh-icon"><use href="#kh-icon-${name}"></use></svg>`; return box; };
+    box.innerHTML = `<svg class="kh-icon"><use></use></svg>`; box.querySelector('use').setAttribute('href', `#kh-icon-${name}`); return box; };
   const noteFilled = (note) => filled({title: note?.title, text: note?.text});
   const WIDE = {figures: false, technical: true, tools: false, warning: false, steps: true, note: true, checks: false, mistakes: false, sources: true,
     factsheet: false, table: true, callout: false, links: true,
