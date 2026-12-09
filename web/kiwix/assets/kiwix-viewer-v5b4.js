@@ -70,6 +70,35 @@
   const source = safeNative(params.get('u') || params.get('url') || nativeBase + '/');
   let title = source ? fallbackTitle(source) : copy[lang()].article;
 
+  // Some books (the zimgit ones, for example) open their PDFs in a new window. That window has no Bothy bar,
+  // and on the device's own screen no way back, so links to anything in the library stay in this viewer.
+  const pdfTitles = new Map();
+
+  function pdfPath(href) {
+    const url = new URL(href, location.origin);
+    return /\.pdf$/i.test(url.pathname) ? url.pathname : '';
+  }
+
+  function linkTitle(link) {
+    const nearby = link.closest('li, tr, article')?.querySelector('h1, h2, h3, h4, .title');
+    const text = [link, nearby].map(node => (node?.textContent || '').replace(/\s+/g, ' ').trim()).find(Boolean);
+    return (text || decodeURIComponent(pdfPath(link.href).split('/').pop())).slice(0, 180);
+  }
+
+  function keepInViewer(event) {
+    const link = event.target?.closest?.('a[href]');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (link.origin !== location.origin || !link.pathname?.startsWith(nativeBase + '/') || link.hasAttribute('download')) return;
+    const pdf = pdfPath(link.href);
+    // A browser that can't show a PDF in a page (some phones) opens it its own way.
+    if (pdf && navigator.pdfViewerEnabled === false) return;
+    if (pdf) {
+      try { pdfTitles.set(pdf, linkTitle(link)); } catch (_error) { /* the file name is shown instead */ }
+    }
+    const target = link.target || link.ownerDocument.querySelector('base[target]')?.target || '';
+    if (/^_(blank|new|top|parent)$/i.test(target)) link.target = '_self';
+  }
+
   function renderStatus(state = 'ready') {
     shell.setStatus({
       title,
@@ -98,8 +127,11 @@
   });
   shell.frame.addEventListener('load', () => {
     try {
-      const documentTitle = shell.frame.contentDocument?.title?.trim();
-      if (documentTitle) title = documentTitle.slice(0, 180);
+      const page = shell.frame.contentDocument;
+      page.addEventListener('click', keepInViewer, true);
+      const pdf = pdfPath(page.URL);
+      const pageTitle = pdf ? pdfTitles.get(pdf) || decodeURIComponent(pdf.split('/').pop()) : page.title?.trim();
+      if (pageTitle) title = pageTitle.slice(0, 180);
     } catch (_error) {
       // The route should be same-origin, but a readable title is optional.
     }
