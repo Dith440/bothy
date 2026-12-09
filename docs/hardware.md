@@ -154,6 +154,9 @@ bothy gps             # the receiver's state: fix, satellites, where the clock t
 sudo bothy gps off    # frees GPIO 14 and 15 again (after a restart)
 ```
 
+The `bothy-deck` profile sets `BOTHY_GPS=on`, so a deck installed fresh with that profile has its
+receiver on after the restart the installer asks for.
+
 `BOTHY_GPS` in `/etc/bothy/bothy.conf` is `off` (the default), `on` (the GPIO serial port), or the port
 of a USB receiver, such as `/dev/ttyUSB0` (`sudo bothy gps apply` after editing the file). `on` and
 `apply` write:

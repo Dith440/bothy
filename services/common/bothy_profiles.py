@@ -12,7 +12,8 @@ KEY=value lines are written into /etc/bothy/bothy.conf (only the BOTHY_ settings
 "boot:" lines are added to the board's /boot/firmware/config.txt if they aren't there yet; a
 dtoverlay line only when its overlay file is installed. Both files are backed up first. Nothing else
 in them changes, so a profile can be applied again, or another one applied later. BOTHY_BUTTONS also
-writes its gpio-key lines (bothy_buttons.py), replacing the ones an earlier setting wrote.
+writes its gpio-key lines (bothy_buttons.py), replacing the ones an earlier setting wrote, and BOTHY_GPS
+sets up the GPS receiver as sudo bothy gps apply does (bothy_gps.py), so a fresh install has it on.
 
     install.sh --profile bothy-deck          on install
     sudo bothy profile bothy-deck            later (bothy profile lists them)
@@ -24,8 +25,9 @@ import time
 
 import bothy_apps
 import bothy_buttons
+import bothy_gps
 
-ALLOWED = ("BOTHY_POWER", "BOTHY_MESH", "BOTHY_DISPLAY_SCALE", "BOTHY_APPS_OFF", "BOTHY_BUTTONS")
+ALLOWED = ("BOTHY_POWER", "BOTHY_MESH", "BOTHY_DISPLAY_SCALE", "BOTHY_APPS_OFF", "BOTHY_BUTTONS", "BOTHY_GPS")
 BOOT_CONFIG = "/boot/firmware/config.txt"
 HARDWARE = "install/hardware"  # overlay files for Bothy's own hardware (see bring_overlays)
 SLUG_OVERLAY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
@@ -88,6 +90,9 @@ def read(release, name):
     problems = bothy_buttons.parse(settings.get("BOTHY_BUTTONS", ""))[1]
     if problems:
         raise ProfileError(f"{name}.conf BOTHY_BUTTONS: {'; '.join(problems)}")
+    problems = bothy_gps.parse(settings.get("BOTHY_GPS", ""))[2]
+    if problems:
+        raise ProfileError(f"{name}.conf BOTHY_GPS: {'; '.join(problems)}")
     return {"name": name, "about": about, "settings": settings, "boot": boot}
 
 
@@ -193,5 +198,15 @@ def apply(release, name, root="/"):
             if buttons["changed"]:
                 report["boot_added"] += buttons["lines"] or ["(the earlier GPIO button lines removed)"]
                 report["backups"].append(buttons["backup"])
+                report["reboot"] = True
+    if "BOTHY_GPS" in profile["settings"]:
+        try:
+            gps = bothy_gps.apply(root, conf)
+        except bothy_gps.GpsError as exc:
+            report["boot_skipped"].append(("BOTHY_GPS=" + profile["settings"]["BOTHY_GPS"], str(exc)))
+        else:
+            if gps["reboot"]:
+                report["boot_added"] += gps["lines"] or ["(the GPS serial port lines removed)"]
+                report["backups"] += [gps["backup"]] if gps["backup"] else []
                 report["reboot"] = True
     return report
