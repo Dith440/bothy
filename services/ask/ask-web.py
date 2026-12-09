@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=d170fd7f80" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=20d3a9a4a2" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
@@ -4164,7 +4164,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=defdba9d8d" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=8417242a3e" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=0e5514e31b" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">

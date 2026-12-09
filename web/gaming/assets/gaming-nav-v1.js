@@ -73,7 +73,8 @@
 
     const details=root.closest('.cf-apps');
     if(details){
-      const anyAppActive=!!root.querySelector('a.active,a[aria-current="page"]');
+      // Not Settings (it has the gear) and not the copies of Mesh and Library for phones, as in case-ui/shell.js.
+      const anyAppActive=!!root.querySelector(':is(a.active,a[aria-current="page"]):not(.rg-more-link,[data-page="settings"])');
       details.classList.toggle('active',anyAppActive);
       if(anyAppActive)details.dataset.appActive='1';else delete details.dataset.appActive;
       const summary=details.querySelector('summary');

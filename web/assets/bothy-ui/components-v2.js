@@ -23,7 +23,7 @@
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=24eefb5350';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=7eaacd81a5';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -517,7 +517,7 @@ const SELECTORS={
   const load=()=>{
     if(document.querySelector('script[data-bothy-gaming-nav="v1"]'))return;
     const script=document.createElement('script');
-    script.src='/gaming/assets/gaming-nav-v1.js?v=4fb67c891f';
+    script.src='/gaming/assets/gaming-nav-v1.js?v=6e32f0715b';
     script.dataset.bothyGamingNav='v1';
     script.defer=true;
     (document.head||document.documentElement).append(script);

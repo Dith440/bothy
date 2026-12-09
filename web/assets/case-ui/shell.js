@@ -42,7 +42,9 @@
       if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     });
     const apps=header.querySelector('.cf-apps');
-    if(apps)apps.classList.toggle('active',!!apps.querySelector('a.active'));
+    // Apps is where you are only for the apps in its menu: not for Settings, which has the gear, nor for the
+    // menu's copies of Mesh and Library for phones (rugged.js), which have their own link in the bar.
+    if(apps)apps.classList.toggle('active',!!apps.querySelector('a.active:not(.rg-more-link,[data-page="settings"])'));
   }
   labels();
   window.addEventListener('bothyLanguageChanged',labels);

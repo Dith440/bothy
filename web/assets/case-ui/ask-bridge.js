@@ -36,7 +36,7 @@
     }
     if(!document.querySelector('script[src^="/assets/case-ui/shell.js"]')){
       const script=document.createElement('script');
-      script.src='/assets/case-ui/shell.js?v=a534b735d1';
+      script.src='/assets/case-ui/shell.js?v=521623fe72';
       document.head.append(script);
     }
   }

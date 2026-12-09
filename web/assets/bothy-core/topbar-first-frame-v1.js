@@ -170,7 +170,7 @@
     return true;
   }
 
-  // Apps: highlighted on the pages it lists (apps-active-v14.js) and on Settings.
+  // Apps: highlighted on the pages it lists (apps-active-v14.js).
   var APP_PAGES = { ops: 1, translate: 1, media: 1, gaming: 1, vault: 1, tools: 1, transfer: 1, terminal: 1 };
   var APP_PATH = /^\/(?:ops|translate|media|gaming|vault|tools|transfer|terminal)(?:\/|$)/;
   function syncApps(header) {
@@ -183,8 +183,6 @@
       apps.setAttribute('data-app-active', '1');
       var summary = apps.querySelector('summary');
       if (summary) summary.setAttribute('aria-current', 'page');
-    } else if (page === 'settings') {
-      apps.classList.add('active');
     }
     return true;
   }
