@@ -4157,7 +4157,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/bothy-icons.js?v=9c914de985" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=75bc4910f0" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=77f40be1b2" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=4eb614fb30" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=0beb07e328" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=70016e538b" data-signal-styles="v1">

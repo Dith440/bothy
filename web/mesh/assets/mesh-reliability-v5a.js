@@ -111,7 +111,9 @@
     $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"><div class="from">${esc(sender(message))}${badge}</div><div class="text">${esc(messageText(message))}</div><div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
     scheduleRefresh();
   }
-  async function loadMessages(){ const data=await getJSON('/messages');lastMessages=data.messages||[];renderMessages(); }
+  // BOTHY_MESH_BADGE_V1: messages shown here are read: the top bar's count on the Mesh link starts after the newest.
+  function markSeen(){ if(document.hidden)return;const newest=Math.max(0,...lastMessages.filter(message=>String(message.direction||'')==='in'&&!message.system).map(message=>Number(message.ts)||0));const seen=Number(localStorage.getItem('bothy.mesh.seen.v1'))||0;if(newest>seen){try{localStorage.setItem('bothy.mesh.seen.v1',String(newest));}catch(_){}window.dispatchEvent(new Event('bothyMeshSeen'));} }
+  async function loadMessages(){ const data=await getJSON('/messages');lastMessages=data.messages||[];renderMessages();markSeen(); }
   async function refreshAll(){ await Promise.allSettled([loadStatus(),loadNodes(),loadMessages()]); }
   function hasPending(){ return lastMessages.some(message=>deliveryState(message)==='pending'); }
   function scheduleRefresh(){ clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(!document.hidden)refreshAll().catch(()=>{});},hasPending()?2000:8000); }

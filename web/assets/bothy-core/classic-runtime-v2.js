@@ -157,6 +157,35 @@
     if(link.title!==title){link.title=title;link.setAttribute('aria-label',title);}
   }
 
+  // BOTHY_MESH_BADGE_V1: the number of text messages from other radios that came in since this browser last showed
+  // the Mesh page, on the Mesh links (the bar's, and those in the menus) and as a dot on the menu button that holds
+  // Mesh where the bar has no room for it (Apps on tablets, More or the phone menu on phones). The times come
+  // with the status; the Mesh page keeps the last one it showed (bothy.mesh.seen.v1).
+  const MESH_SEEN='bothy.mesh.seen.v1';let meshTexts=[];
+  function meshBadge(){
+    const seen=Number(localStorage.getItem(MESH_SEEN))||0,onMesh=location.pathname.startsWith('/mesh/');
+    const n=onMesh?0:meshTexts.filter(ts=>ts>seen).length,de=document.documentElement.lang==='de';
+    const text=n>99?'99+':String(n),title=de?`${n} neue Mesh-Nachricht${n===1?'':'en'}`:`${n} new Mesh message${n===1?'':'s'}`;
+    document.querySelectorAll('#cf-header a[data-page="mesh"],.cd-mobile-nav-list a[data-page="mesh"]').forEach(link=>{
+      let badge=link.querySelector(':scope>.cf-mesh-badge');
+      if(!n){if(badge)badge.remove();return;}
+      if(!badge){badge=document.createElement('span');badge.className='cf-mesh-badge';link.append(badge);}
+      if(badge.textContent!==text)badge.textContent=text;
+      if(badge.title!==title)badge.title=title;
+    });
+    const bar=document.querySelector('#cf-header .cf-nav>a[data-page="mesh"]'),inBar=!!bar&&bar.getClientRects().length>0;
+    const buttons=[...document.querySelectorAll('#cf-header details')].filter(menu=>menu.querySelector('a[data-page="mesh"]'))
+      .map(menu=>menu.querySelector(':scope>summary')).concat([...document.querySelectorAll('.cd-mobile-menu-toggle')]).filter(Boolean);
+    const dotted=new Set(n>0&&!inBar?buttons.filter(button=>button.getClientRects().length>0):[]);
+    document.querySelectorAll('.cf-mesh-dot').forEach(dot=>{if(!dotted.has(dot.parentElement))dot.remove();});
+    dotted.forEach(button=>{if(!button.querySelector(':scope>.cf-mesh-dot')){const dot=document.createElement('span');dot.className='cf-mesh-dot';dot.setAttribute('aria-hidden','true');button.append(dot);}});
+  }
+  window.addEventListener('storage',event=>{if(event.key===MESH_SEEN)meshBadge();});
+  window.addEventListener('bothyMeshSeen',meshBadge);
+  window.addEventListener('resize',()=>{if(meshTexts.length)meshBadge();});
+  // The phone menu and Rugged's More are filled in after the page loads: count again when one opens.
+  document.addEventListener('click',event=>{if(meshTexts.length&&event.target.closest?.('.cd-mobile-menu-toggle,#cf-header summary'))setTimeout(meshBadge,0);});
+
   async function status(){
     if(document.hidden)return;
     try{
@@ -172,6 +201,7 @@
       write('[data-cf-ai]',d.services?.['bothy-ask']||'--');
       write('[data-cf-disk]',d.data_disk?.percent||'--');
       updateNotice(d.update);
+      meshTexts=Array.isArray(d.mesh?.texts)?d.mesh.texts.filter(Number.isFinite):[];meshBadge();
       window.dispatchEvent(new CustomEvent('bothyStatus',{detail:d}));
     }catch(_){}
   }

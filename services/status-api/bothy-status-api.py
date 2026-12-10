@@ -653,6 +653,24 @@ def gps_status(force: bool = False) -> dict[str, Any]:
     return CACHE.get("gps", GPS_TTL, _gps_uncached, force=force)
 
 
+def _mesh_uncached() -> dict[str, Any]:
+    """BOTHY_MESH_BADGE_V1: when the last text messages from other radios came in (bothy-meshtastic-demo), so the top
+    bar can count the new ones on the Mesh link. Only times, never who sent what."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8093/api/inbox", timeout=1.5) as response:
+            data = json.loads(response.read(16384))
+    except (OSError, ValueError):
+        return {"enabled": None, "texts": []}
+    texts = [float(ts) for ts in (data.get("texts") or [])[-99:]
+             if isinstance(ts, (int, float)) and not isinstance(ts, bool)]
+    return {"enabled": data.get("mode") != "none", "connected": bool(data.get("connected")), "texts": texts}
+
+
+def mesh_status(force: bool = False) -> dict[str, Any]:
+    return CACHE.get("mesh", GPS_TTL, _mesh_uncached, force=force)
+
+
 def update_notice() -> dict[str, Any]:
     """Whether a newer release is out, from the last check. The check runs in the background, so the status never
     waits for GitHub; an update installed since then hides the notice straight away."""
@@ -810,6 +828,7 @@ def payload(force: bool = False, include_self_test: bool = False) -> dict[str, A
         "health": health,
         "update": update_notice(),
         "gps": gps_status(force=force),
+        "mesh": mesh_status(force=force),
     }
     if include_self_test:
         result["self_test"] = {

@@ -611,6 +611,15 @@ def start() -> None:
     threading.Thread(target=send_worker, daemon=True, name="mesh-send").start()
 
 
+def inbox() -> Dict[str, Any]:
+    """BOTHY_MESH_BADGE_V1: when the last text messages from other radios came in (newest last, at most 99), for the
+    new message count on the Mesh link in the top bar. Each browser counts the ones newer than the last it showed on
+    the Mesh page. Only times: the messages themselves are on /api/messages. The demo's messages never count."""
+    with LOCK:
+        texts = [item["ts"] for item in MESSAGES if RADIO and item.get("direction") == "in" and not item.get("system")]
+        return {"mode": MODE, "connected": bool(STATE.get("connected")), "texts": texts[-99:]}
+
+
 def status() -> Dict[str, Any]:
     with LOCK:
         payload = dict(STATE)
@@ -676,6 +685,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/messages":
             with LOCK:
                 self.reply({"messages": list(MESSAGES)})
+        elif path == "/api/inbox":
+            self.reply(inbox())
         elif path == "/api/positions":
             # Where the radios are: only for the Settings gateway (nginx passes GET /api/mesh/ on without its token).
             if not self.gateway_ok():

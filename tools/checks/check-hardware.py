@@ -299,6 +299,30 @@ assert "web/maps/assets/maps-mesh-v1.js\t" in (REPO / "install/files.tsv").read_
 print("PASS Mesh map: radios' positions are read (precision, age, own radio), only the gateway gets them, the public "
       "node list only says a radio has one, and the map loads the layer")
 
+# BOTHY_MESH_BADGE_V1: the times of the text messages from other radios, for the new message count in the top bar.
+with tcp.LOCK:
+    tcp.MESSAGES.clear()
+tcp.add_message("in", "Hello from the hut", "!a1b2c3d4")
+tcp.add_message("system", "TELEMETRY_APP", "!a1b2c3d4", app="TELEMETRY_APP", system=True)
+tcp.add_message("out", "On my way", "you", to="!a1b2c3d4")
+tcp.add_message("in", "Weather turns at four", "!b5c6d7e8")
+texts = tcp.inbox()["texts"]
+assert len(texts) == 2 and texts == [m["ts"] for m in tcp.MESSAGES if m["direction"] == "in"], tcp.MESSAGES
+demo = bridge("demo")
+demo.start()
+assert demo.MESSAGES and not demo.inbox()["texts"], "the demo's messages must never count as new"
+demo.STOP_EVENT.set()
+status_api = (REPO / "services/status-api/bothy-status-api.py").read_text(encoding="utf-8")
+assert '"mesh": mesh_status(force=force),' in status_api and "127.0.0.1:8093/api/inbox" in status_api
+assert "round(" not in status_api.split("def _mesh_uncached", 1)[1].split("def mesh_status", 1)[0],     "the times must pass through exactly, or the newest message never counts as read"
+runtime = (REPO / "web/assets/bothy-core/classic-runtime-v2.js").read_text(encoding="utf-8")
+mesh_page = (REPO / "web/mesh/assets/mesh-reliability-v5a.js").read_text(encoding="utf-8")
+assert "const MESH_SEEN='bothy.mesh.seen.v1'" in runtime and "meshBadge();" in runtime
+assert "localStorage.setItem('bothy.mesh.seen.v1'" in mesh_page and "renderMessages();markSeen();" in mesh_page
+assert ".cf-mesh-badge" in (REPO / "web/assets/cabin/cabin.css").read_text(encoding="utf-8")
+print("PASS Mesh badge: only text messages from other radios count (not the demo's, system packets or your own), "
+      "the status passes their times on, the top bar counts them and the Mesh page marks them read")
+
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
 ble.start()
 for _ in range(250):

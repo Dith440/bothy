@@ -1436,3 +1436,20 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)
 /* Any icon-only button (search fields' clear buttons too): its text is hidden, so a gap only pushed the icon
    off the middle. */
 html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(button, a)[data-cd-icon-only]:not([data-cd-labelled]):not(#cab-x):not(#cab-y) { gap: 0 !important; }
+
+/* BOTHY_MESH_BADGE_V1: new Mesh messages on the Mesh link (classic-runtime-v2.js), and a dot on the menu that holds
+   Mesh where the bar has no room for it (Apps on tablets, More in Rugged on phones). */
+html#case-root body :is(#cf-header, .cd-mobile-nav-list) .cf-mesh-badge {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px;
+  box-sizing: border-box; border-radius: 9px; vertical-align: middle; flex: 0 0 auto;
+  background: var(--cab-accent, #2f7de1); color: var(--cab-on-accent, #fff);
+  font: 800 11px/1 var(--cab-font, system-ui, sans-serif); letter-spacing: 0; text-transform: none;
+}
+html#case-root body .cf-mesh-dot {
+  display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; vertical-align: middle;
+  flex: 0 0 auto; pointer-events: none; background: var(--cab-accent, #2f7de1);
+}
+html#case-root body .cd-mobile-menu-toggle:has(> .cf-mesh-dot) { position: relative; }
+html#case-root body .cd-mobile-menu-toggle > .cf-mesh-dot {
+  position: absolute; top: 5px; right: 5px; margin: 0; box-shadow: 0 0 0 2px var(--cab-surface, #fff);
+}

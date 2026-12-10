@@ -96,6 +96,13 @@ button under the GPS button shows or hides them; on the Mesh page, **Show on map
 Where the radios are is protected like the device's own position: the Bothy's own screen sees them, another
 browser after the Settings PIN. The public node list only says whether a radio has a position.
 
+### New messages
+
+Text messages from other radios that came in since a browser last showed the Mesh page are counted on the
+Mesh link in the top bar; where Mesh is in a menu (Apps on tablets, More or the menu button on phones), the
+menu's button gets a dot. Each browser and the Bothy's own screen count for themselves. The demo's messages,
+system packets and your own messages don't count.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):
