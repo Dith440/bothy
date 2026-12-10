@@ -265,6 +265,30 @@
 #map .maplibregl-popup .bothy-gps-save { display: block; margin: 8px 0 4px; }
 :root[data-bothy-design="rugged"][data-bothy-theme="redlight"] #map .bothy-gps-dot { border-color: #000; }
 
+/* BOTHY_MESH_MAP_V1: the Mesh radios that share their position (maps-mesh-v1.js): a tag with the radio's short
+   name, pointing at its position; faded when it hasn't been heard for a while, in the accent colour for the
+   Bothy's own radio. */
+#map .bothy-mesh-ctrl { position: relative; }
+#map .bothy-mesh-ctrl[hidden] { display: none !important; }
+#map .bothy-mesh-button { display: grid; place-items: center; color: var(--cab-muted, #777); }
+#map .bothy-mesh-button.shown { color: var(--cab-accent, #2f7de1); }
+#map .bothy-mesh-pin { width: max-content; padding-bottom: 7px; cursor: pointer; }
+#map .bothy-mesh-pin > b {
+  display: block; min-width: 30px; padding: 3px 6px; box-sizing: border-box; text-align: center;
+  font: 800 11px/1.15 system-ui, sans-serif; letter-spacing: .03em; white-space: nowrap;
+  background: var(--cab-surface, #fff); color: var(--cab-ink, #222); border: 2px solid var(--cab-ink, #222); border-radius: 6px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .35);
+}
+#map .bothy-mesh-pin::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  border: 6px solid transparent; border-bottom: 0; border-top: 7px solid var(--cab-ink, #222);
+}
+#map .bothy-mesh-pin.self > b { border-color: var(--cab-accent, #2f7de1); }
+#map .bothy-mesh-pin.self::after { border-top-color: var(--cab-accent, #2f7de1); }
+#map .bothy-mesh-pin.old { opacity: .6; }
+#map .bothy-mesh-pin.old > b { border-style: dashed; }
+#map .maplibregl-popup .bothy-mesh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0 4px; }
+
 /* Classic: the map's scale and credit in the theme's colours, as the other designs have them (the credit was a
    white pill in every theme), and in Night the map and its place icons in red. */
 html[data-bothy-design="classic"] #map .maplibregl-ctrl-scale { background: var(--cab-surface) !important; border-color: var(--cab-muted) !important; color: var(--cab-ink) !important; }

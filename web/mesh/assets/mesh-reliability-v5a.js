@@ -14,12 +14,12 @@
     en: {
       eyebrow:'Offline mesh console', title:'Mesh',
       subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
-      noNodes:'No nodes yet.', lastHeard:'last',
+      noNodes:'No nodes yet.', lastHeard:'last', showOnMap:'Show on map',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
       messages:'Messages', userOnly:'Text messages only. TELEMETRY_APP, ROUTING_APP and POSITION_APP are hidden.', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
     },
     de: {
-      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt',
+      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', showOnMap:'Auf der Karte zeigen',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
       subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
@@ -33,6 +33,8 @@
   let lastStatus = {};
   let preferences = loadPreferences();
   let refreshTimer = 0;
+  // /mesh/?to=!a1b2c3d4 (a radio's "Send a message" on the map): that radio is the destination once it's listed.
+  let wantedDestination = (() => { const to = new URLSearchParams(location.search).get('to') || ''; return /^[A-Za-z0-9_!^.-]{1,64}$/.test(to) ? to : ''; })();
 
   function lang(){ return localStorage.getItem('bothy.lang') || 'en'; }
   function t(key){ return (i18n[lang()] && i18n[lang()][key]) || i18n.en[key] || key; }
@@ -96,8 +98,10 @@
     const dest=$('dest'),selected=dest.value||preferences.destination||'all';nodeMap=new Map(nodes.map(node=>[String(node.id||''),node]).filter(([id])=>id));
     dest.innerHTML=`<option value="all">${esc(t('broadcast'))}</option>`+nodes.map(node=>`<option value="${esc(node.id||'')}">${esc(nodeOptionLabel(node))}</option>`).join('');
     if([...dest.options].some(option=>option.value===selected))dest.value=selected;else dest.value='all';
-    $('nodes').innerHTML=nodes.length?nodes.map(node=>{const id=String(node.id||'');const alias=preferences.aliases[id];return `<div class="mesh-node" data-node-id="${esc(id)}"><div class="name">${esc(alias||node.longName||node.shortName||id)}${alias?` <span class="mesh-node-original">${esc(node.longName||node.shortName||id)}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))} · SNR ${esc(dash(node.snr))}</div></div>`;}).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
-    document.querySelectorAll('.mesh-node[data-node-id]').forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.nodeId;if(id){dest.value=id;preferences.destination=id;savePreferences();toast('Destination: '+nodeLabel(id));}}));
+    if(wantedDestination&&[...dest.options].some(option=>option.value===wantedDestination)){dest.value=wantedDestination;preferences.destination=wantedDestination;savePreferences();wantedDestination='';setTimeout(()=>$('messageText')?.focus(),0);}
+    // BOTHY_MESH_MAP_V1: a radio that shared its position opens on the map (where it is needs the Settings PIN there).
+    $('nodes').innerHTML=nodes.length?nodes.map(node=>{const id=String(node.id||'');const alias=preferences.aliases[id];return `<div class="mesh-node" data-node-id="${esc(id)}"><div class="name">${esc(alias||node.longName||node.shortName||id)}${alias?` <span class="mesh-node-original">${esc(node.longName||node.shortName||id)}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))} · SNR ${esc(dash(node.snr))}</div>${node.hasPosition?`<a class="mesh-node-map" href="/maps/viewer.html?mesh=${encodeURIComponent(id)}">${esc(t('showOnMap'))}</a>`:''}</div>`;}).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
+    document.querySelectorAll('.mesh-node[data-node-id]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('a'))return;const id=el.dataset.nodeId;if(id){dest.value=id;preferences.destination=id;savePreferences();toast('Destination: '+nodeLabel(id));}}));
   }
   async function loadNodes(){ const data=await getJSON('/nodes');lastNodes=data.nodes||[];renderNodes(lastNodes); }
 

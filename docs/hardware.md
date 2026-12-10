@@ -86,6 +86,16 @@ Bluetooth is off.
 
 `tcp` and `ble` have been tested against a stand-in radio, not a real one yet.
 
+### Radios on the map
+
+Radios that share their position (with their own GPS, or a fixed position set in the Meshtastic app) show
+on the map as a tag with their short name, faded when they haven't been heard for two hours. A radio's
+popup says when it was heard, how exact its position is (a channel can share positions less exactly on
+purpose; the map then shows the area it's in), and offers **Save as waypoint** and **Send a message**. The
+button under the GPS button shows or hides them; on the Mesh page, **Show on map** opens a radio there.
+Where the radios are is protected like the device's own position: the Bothy's own screen sees them, another
+browser after the Settings PIN. The public node list only says whether a radio has a position.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):

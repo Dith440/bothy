@@ -242,6 +242,63 @@ assert StandInRadio.sent == ["hello"] and tcp.MESSAGES[-1]["delivery"] == "sent"
 tcp.STOP_EVENT.set()
 print("PASS the bridge opens a network radio at the right host and port, reports it connected and sends through it")
 
+# BOTHY_MESH_MAP_V1: radios that share their position, on the map; where they are only through the gateway.
+now = time.time()
+hill = {"user": {"longName": "Hill hut", "shortName": "HUT"}, "lastHeard": now - 120, "snr": 6.25, "hopsAway": 0,
+        "deviceMetrics": {"batteryLevel": 101},
+        "position": {"latitude": 46.5012345, "longitude": 7.7134567, "altitude": 1820, "time": now - 600, "precisionBits": 13}}
+spot = tcp.node_position("!a1b2c3d4", hill, me="!0000beef")
+assert spot["lat"] == 46.5012345 and spot["lon"] == 7.7134567 and spot["alt"] == 1820 and not spot["self"], spot
+assert 2900 < spot["accuracy"] < 2930 and 110 < spot["heard"] < 130 and 590 < spot["positionAge"] < 610, spot
+assert spot["battery"] == 101 and spot["hops"] == 0 and spot["snr"] == 6.25 and spot["shortName"] == "HUT", spot
+assert tcp.node_position("!x", {"position": {"latitudeI": 465000000, "longitudeI": 77000000}})["lat"] == 46.5
+for nowhere in ({}, {"position": {}}, {"position": {"latitude": 0, "longitude": 0}},
+                {"position": {"latitude": 91, "longitude": 7}}, {"position": {"latitude": "x", "longitude": 7}}, None):
+    assert tcp.node_position("!x", nowhere) is None, nowhere
+assert tcp.node_position("!x", {"position": {"latitude": 1, "longitude": 2, "precisionBits": 32}})["accuracy"] is None
+
+
+class MapRadio:
+    myInfo = types.SimpleNamespace(my_node_num=0xbeef)
+    nodes = {"!a1b2c3d4": hill, "!0000beef": {"user": {"shortName": "ME"}, "position": {"latitude": 46.49, "longitude": 7.71}},
+             "!c9d0e1f2": {"user": {"longName": "No GPS", "shortName": "NOGP"}}}
+
+
+tcp.INTERFACE = MapRadio()
+tcp.update_nodes()
+tcp.INTERFACE = None
+assert set(tcp.POSITIONS) == {"!a1b2c3d4", "!0000beef"} and tcp.POSITIONS["!0000beef"]["self"], tcp.POSITIONS
+assert tcp.NODES["!a1b2c3d4"]["hasPosition"] and not tcp.NODES["!c9d0e1f2"]["hasPosition"]
+assert not any(key in card for card in tcp.NODES.values() for key in ("lat", "lon", "position")), tcp.NODES
+import http.client, http.server, re, threading  # noqa: E402,E401
+tcp.GATEWAY_MARKER = "gateway-test-token"
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), tcp.Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
+def ask(path, headers=None):
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    connection.request("GET", path, headers=headers or {})
+    answer = connection.getresponse()
+    return answer.status, json.loads(answer.read())
+
+
+assert ask("/api/positions")[0] == 403  # nginx passes GET /api/mesh/ on, but never with the gateway's token
+assert ask("/api/positions", {"X-Bothy-Gateway": "wrong"})[0] == 403
+status_code, body = ask("/api/positions", {"X-Bothy-Gateway": "gateway-test-token"})
+assert status_code == 200 and body["enabled"] and {n["id"] for n in body["nodes"]} == {"!a1b2c3d4", "!0000beef"}, body
+public = json.dumps(ask("/api/nodes")[1])
+assert "46.50" not in public and "7.713" not in public and '"hasPosition": true' in public, public
+server.shutdown()
+gateway_text = (REPO / "services/api-gateway/bothy-api-gateway.py").read_text(encoding="utf-8")
+assert '"/api/mesh/positions": Route("GET", "http://127.0.0.1:8093/api/positions", empty_body, "mesh_bridge"' in gateway_text
+viewer = (REPO / "web/maps/viewer.html").read_text(encoding="utf-8")
+assert re.search(r'maps-position-v1\.js[^>]*></script>\s*<script src="/maps/assets/maps-mesh-v1\.js', viewer)
+assert "window.BothyMapMesh.attach(map)" in (REPO / "web/maps/assets/maps-viewer-v2.js").read_text(encoding="utf-8")
+assert "web/maps/assets/maps-mesh-v1.js\t" in (REPO / "install/files.tsv").read_text(encoding="utf-8")
+print("PASS Mesh map: radios' positions are read (precision, age, own radio), only the gateway gets them, the public "
+      "node list only says a radio has one, and the map loads the layer")
+
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
 ble.start()
 for _ in range(250):

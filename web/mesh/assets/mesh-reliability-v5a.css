@@ -11,6 +11,7 @@
 .mesh-bubble.delivery-pending{border-style:dashed}
 .mesh-bubble.delivery-failed{border-color:rgba(255,125,134,.58)}
 .mesh-delivery-error{margin-top:7px;color:#ff9ba2;font-size:.75rem;overflow-wrap:anywhere}
+.mesh-node-map{display:inline-block;margin-top:6px;font-size:.78rem;font-weight:850;color:var(--cab-accent-text,var(--cf-accent));text-decoration:underline;text-underline-offset:2px}
 .mesh-node-original{color:var(--cf-muted);font-size:.75rem;font-weight:700;margin-left:6px}
 .mesh-pref-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(0,7,9,.82);backdrop-filter:blur(7px)}
 .mesh-pref-modal[hidden]{display:none!important}

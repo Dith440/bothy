@@ -485,6 +485,7 @@ const VERSION = 'bothy-ui-v3-map';
         if (window.BothyMapTools) window.BothyMapTools.attach(map);
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
         if (window.BothyMapPosition) window.BothyMapPosition.attach(map);
+        if (window.BothyMapMesh) window.BothyMapMesh.attach(map);
         map.addControl(new maplibregl.ScaleControl({maxWidth:140, unit:'metric'}), 'bottom-left');
         map.on('load', () => { hide(); fit(false); setTimeout(applyIconMode, 500); setTimeout(updatePoiSpriteMarkers, 900); });
         map.on('style.load', () => { setTimeout(applyIconMode, 500); setTimeout(updatePoiSpriteMarkers, 900); });

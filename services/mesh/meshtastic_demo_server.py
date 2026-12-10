@@ -4,6 +4,11 @@
 # BOTHY_RELEASE5A_MESH_RELIABILITY_V1
 """Local Meshtastic bridge with bounded, non-persistent message state.
 
+Radios that share their position are kept with it (RAM only). The position is never in the public node list
+(/api/nodes, which only says whether a radio has one); /api/positions gives it only to the Settings gateway, so
+only the device's own screen and browsers unlocked with the Settings PIN see where the radios are, as with the
+device's own GPS position (BOTHY_MESH_MAP_V1).
+
 Outgoing messages move through queued -> sent/failed states.  "sent" means the
 message was accepted by the local Meshtastic interface; it is not an end-to-end
 acknowledgement from another node.  Message bodies exist only in RAM and are
@@ -14,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hmac
 import json
+import math
 import os
 import queue
 import re
@@ -75,6 +81,7 @@ STATE: Dict[str, Any] = {
     "next_reconnect_at": None,
 }
 NODES: Dict[str, Dict[str, Any]] = {}
+POSITIONS: Dict[str, Dict[str, Any]] = {}  # BOTHY_MESH_MAP_V1: the radios that shared a position, by node id
 MESSAGES: List[Dict[str, Any]] = []
 
 
@@ -245,9 +252,85 @@ def remember_packet(packet: Dict[str, Any]) -> tuple[bool, str]:
     return True, ident
 
 
+def coordinates(info: Any) -> tuple[float, float] | None:
+    """(lat, lon) a radio last shared, or None. 0/0 is a radio without a position, not a place."""
+    position = info.get("position") if isinstance(info, dict) else None
+    if not isinstance(position, dict):
+        return None
+    lat, lon = position.get("latitude"), position.get("longitude")
+    if lat is None and isinstance(position.get("latitudeI"), int):
+        lat = position["latitudeI"] * 1e-7
+    if lon is None and isinstance(position.get("longitudeI"), int):
+        lon = position["longitudeI"] * 1e-7
+    try:
+        lat, lon = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    if abs(lat) < 1e-6 and abs(lon) < 1e-6:
+        return None
+    return round(lat, 7), round(lon, 7)
+
+
+def seconds_ago(value: Any) -> int | None:
+    """Seconds since a radio's timestamp (Unix time), or None when it has none or the clock was wrong."""
+    if not isinstance(value, (int, float)) or value < 1_000_000_000:
+        return None
+    return max(0, int(time.time() - float(value)))
+
+
+def number(value: Any) -> float | None:
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def node_position(node_id: str, info: Any, me: str = "") -> Dict[str, Any] | None:
+    """What the map shows for a radio with a position. A channel can share positions less exactly on purpose
+    (precision bits): accuracy is then the size of the area the radio is somewhere in."""
+    where = coordinates(info)
+    if where is None:
+        return None
+    card = node_card(node_id, info)
+    position = info["position"]
+    bits = position.get("precisionBits")
+    accuracy = None
+    if isinstance(bits, int) and 0 < bits < 32:
+        accuracy = round(23345 * 2 ** (10 - bits), 1)  # 10 bits: about 23 km; every bit halves it
+    metrics = info.get("deviceMetrics") if isinstance(info.get("deviceMetrics"), dict) else {}
+    battery = metrics.get("batteryLevel")
+    hops = info.get("hopsAway")
+    altitude = number(position.get("altitude"))
+    return {
+        "id": node_id,
+        "longName": card["longName"],
+        "shortName": card["shortName"],
+        "self": bool(me) and node_id == me,
+        "lat": where[0],
+        "lon": where[1],
+        "alt": altitude if altitude is not None and -1000 < altitude < 10000 else None,
+        "accuracy": accuracy,
+        "positionAge": seconds_ago(position.get("time")),
+        "heard": seconds_ago(info.get("lastHeard")),
+        "snr": number(info.get("snr")),
+        "battery": int(battery) if isinstance(battery, (int, float)) and 0 <= battery <= 101 else None,
+        "hops": int(hops) if isinstance(hops, int) and 0 <= hops <= 7 else None,
+    }
+
+
+def my_node_id(interface: Any) -> str:
+    """The id of the radio this Bothy is connected to ("!a1b2c3d4"), or ''."""
+    num = getattr(getattr(interface, "myInfo", None), "my_node_num", None)
+    return f"!{num:08x}" if isinstance(num, int) and num > 0 else ""
+
+
 def node_card(node_id: str, info: Any) -> Dict[str, Any]:
     if not isinstance(info, dict):
-        return {"id": node_id, "longName": node_id, "shortName": "NODE", "role": "node", "lastHeard": "--", "snr": "--"}
+        return {"id": node_id, "longName": node_id, "shortName": "NODE", "role": "node", "lastHeard": "--", "snr": "--",
+                "hasPosition": False}
     user = info.get("user") if isinstance(info.get("user"), dict) else {}
     last = info.get("lastHeard") or info.get("last_heard")
     if isinstance(last, (int, float)):
@@ -262,6 +345,7 @@ def node_card(node_id: str, info: Any) -> Dict[str, Any]:
         "role": user.get("role") or info.get("role") or "node",
         "lastHeard": last,
         "snr": info.get("snr") or "--",
+        "hasPosition": coordinates(info) is not None,
     }
 
 
@@ -271,10 +355,15 @@ def update_nodes(raise_errors: bool = False) -> None:
         return
     try:
         nodes = getattr(INTERFACE, "nodes", {}) or {}
+        me = my_node_id(INTERFACE)
         with LOCK:
             NODES.clear()
+            POSITIONS.clear()
             for key, value in nodes.items():
                 NODES[str(key)] = node_card(str(key), value)
+                position = node_position(str(key), value, me)
+                if position:
+                    POSITIONS[str(key)] = position
     except Exception as exc:
         with LOCK:
             STATE["error"] = str(exc)
@@ -587,6 +676,14 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/messages":
             with LOCK:
                 self.reply({"messages": list(MESSAGES)})
+        elif path == "/api/positions":
+            # Where the radios are: only for the Settings gateway (nginx passes GET /api/mesh/ on without its token).
+            if not self.gateway_ok():
+                self.reply({"ok": False, "error": "authenticated gateway required"}, 403)
+                return
+            with LOCK:
+                self.reply({"ok": True, "enabled": MODE != "none", "mode": MODE, "connected": bool(STATE.get("connected")),
+                            "nodes": list(POSITIONS.values())})
         else:
             self.reply({"error": "not found"}, 404)
 
