@@ -334,6 +334,153 @@ print("PASS Mesh send: Tools and Maps hand their text to the Mesh send box, whic
 print("PASS Mesh badge: only text messages from other radios count (not the demo's, system packets or your own), "
       "the status passes their times on, the top bar counts them and the Mesh page marks them read")
 
+# BOTHY_MESH_SHARE_V1: the Bothy's own position over Mesh. Off by default; only ever a fresh fix, rounded as chosen.
+import socket  # noqa: E402
+share = sys.modules["bothy_mesh_share"]
+assert tcp.SHARING.conf["enabled"] is False and share.DEFAULTS["enabled"] is False
+choice = {"enabled": True, "channel": 1, "precision": 16, "minutes": 15}
+assert share.clean(choice) == choice
+for wrong in ({}, [], {**choice, "enabled": "yes"}, {**choice, "channel": 8}, {**choice, "channel": True},
+              {**choice, "precision": 0}, {**choice, "minutes": 1}):
+    try:
+        share.clean(wrong)
+    except ValueError:
+        continue
+    raise AssertionError(wrong)
+for degrees in (46.5012345, -33.8567891, 7.7134567, -122.4194155):
+    assert share.rounded(degrees, 32) == round(degrees * 1e7)
+    for bits, half in ((16, 1 << 15), (14, 1 << 17)):  # within half a square, and rounding again changes nothing
+        near = share.rounded(degrees, bits)
+        assert abs(near - degrees * 1e7) <= half and share.rounded(near / 1e7, bits) == near, (degrees, bits)
+tpv = {"class": "TPV", "mode": 3, "lat": 46.5012345, "lon": 7.7134567, "altMSL": 1820.4, "time": "2026-12-11T10:00:00.000Z"}
+assert share.read_fix(tpv) == {"lat": 46.5012345, "lon": 7.7134567, "alt": 1820.4, "time": 1796983200}, share.read_fix(tpv)
+for no_fix in ({**tpv, "mode": 1}, {**tpv, "lat": None}, {**tpv, "lat": 91}, {**tpv, "lat": 0, "lon": 0}, {"class": "SKY"}, [], None):
+    assert share.read_fix(no_fix) is None, no_fix
+gpsd = socket.create_server(("127.0.0.1", 0))
+
+
+def stand_in_gpsd(*reports):
+    def answer():
+        with gpsd.accept()[0] as peer:
+            peer.recv(200)
+            for report in reports:
+                peer.sendall(json.dumps(report).encode() + b"\n")
+            time.sleep(0.6)
+    threading.Thread(target=answer, daemon=True).start()
+
+
+real_gpsd, share.GPSD = share.GPSD, gpsd.getsockname()
+stand_in_gpsd({"class": "VERSION"}, {"class": "TPV", "mode": 1}, tpv)
+assert share.gps_fix(3)["lat"] == 46.5012345
+stand_in_gpsd({"class": "TPV", "mode": 1})
+assert share.gps_fix(0.4) is None
+share.GPSD = real_gpsd
+
+
+def radio_channel(index, role, name, key, precision=None):
+    settings = types.SimpleNamespace(name=name, psk=key, module_settings=types.SimpleNamespace(position_precision=precision),
+                                     HasField=lambda field: precision is not None)
+    return types.SimpleNamespace(index=index, role=role, settings=settings)
+
+
+class SharingRadio:
+    sent = []
+    localNode = types.SimpleNamespace(channels=[radio_channel(0, 1, "", b"\x01", 13), radio_channel(1, 2, "Family", b"k" * 32, 32),
+                                                radio_channel(2, 2, "Quiet", b"k" * 32, 0), radio_channel(3, 0, "", b"")])
+
+    def sendData(self, packet, destination, **options):
+        self.sent.append((packet, destination, options))
+
+
+listed = share.channels(SharingRadio())
+assert [(c["index"], c["public"], c["precision"]) for c in listed] == [(0, True, 13), (1, False, 32), (2, False, 0)], listed
+assert "kkk" not in repr(listed), "a channel's key must never leave the service"
+assert [c["precision"] for c in share.channels(types.SimpleNamespace(localNode=types.SimpleNamespace(
+    channels=[radio_channel(0, 1, "", b"\x01"), radio_channel(1, 2, "x", b"k" * 32)])))] == [32, 0]
+protobuf = types.ModuleType("meshtastic.protobuf")
+protobuf.mesh_pb2 = types.SimpleNamespace(Position=types.SimpleNamespace)
+protobuf.portnums_pb2 = types.SimpleNamespace(PortNum=types.SimpleNamespace(POSITION_APP=3))
+sys.modules["meshtastic.protobuf"] = protobuf
+gps_mode, gps_answer = ["on"], [share.read_fix(tpv)]
+real_setting, real_fix = share.bothy_gps.setting, share.gps_fix
+share.bothy_gps = types.SimpleNamespace(setting=lambda: {"mode": gps_mode[0]})  # (this module's name only)
+share.gps_fix = lambda: gps_answer[0]
+with tempfile.TemporaryDirectory() as folder:
+    file = os.path.join(folder, "mesh", "position-sharing.json")
+    mine, online = SharingRadio(), [True]
+    own = share.Sharing(lambda: (mine, online[0]), True, file)
+    own.tick()
+    assert not mine.sent and own.status()["state"] == "off"  # off until it's switched on
+    own.set(choice)
+    own.tick()
+    packet, destination, options = mine.sent[0]
+    assert destination == "^all" and options["portNum"] == 3 and options["channelIndex"] == 1 and not options["wantAck"], options
+    assert packet.latitude_i == share.rounded(46.5012345, 16) != 465012345 and packet.precision_bits == 16 and packet.time == 1796983200
+    assert not hasattr(packet, "altitude"), "a rounded position must not carry the exact height"
+    assert own.status()["state"] == "sharing" and own.status()["lastSent"], own.status()
+    saved = Path(file).read_text()
+    assert oct(os.stat(file).st_mode)[-3:] == "600" and set(json.loads(saved)) == {*choice, "lastSent"}, saved  # never a position
+    own.tick()
+    assert len(mine.sent) == 1, "sent again before it was due"
+    again = share.Sharing(lambda: (mine, True), True, file)  # the service restarts: still on, and not due yet
+    again.tick()
+    assert again.conf == choice and len(mine.sent) == 1 and again.status()["state"] == "sharing"
+    own.sent_at -= 901
+    own.set({**choice, "precision": 32})
+    own.tick()
+    assert mine.sent[1][0].latitude_i == 465012345 and mine.sent[1][0].altitude == 1820 and len(mine.sent) == 2
+    for value, expected in (({"fix": None}, "no-fix"), ({"gps": "off"}, "gps-off"), ({"channel": 2}, "channel-closed"),
+                            ({"channel": 3}, "no-channel"), ({"online": False}, "disconnected")):
+        own.set({**choice, "precision": 32, "channel": value.get("channel", 1)})
+        own.sent_at -= 4000
+        own.next_try, gps_answer[0] = 0.0, None if "fix" in value else share.read_fix(tpv)
+        gps_mode[0], online[0] = value.get("gps", "on"), value.get("online", True)
+        own.tick()
+        assert own.status()["state"] == expected and len(mine.sent) == 2, (value, own.status())
+    gps_answer[0], gps_mode[0], online[0] = share.read_fix(tpv), "on", True
+    own.set({**choice, "precision": 32})
+    own.sent_at -= 4000
+    own.next_try = 0.0
+
+    def switched_off_meanwhile():
+        own.set({**choice, "enabled": False})
+        return share.read_fix(tpv)
+
+    share.gps_fix = switched_off_meanwhile
+    own.tick()
+    assert len(mine.sent) == 2 and own.status()["state"] == "off", "sent although it was switched off in the meantime"
+    share.gps_fix = lambda: gps_answer[0]
+    own.set(choice)
+    own.path = os.path.join(file, "not-a-folder", "x.json")
+    try:
+        own.set({**choice, "enabled": False})
+    except OSError:
+        pass
+    assert not own.conf["enabled"], "switching off must work even when it can't be saved"
+share.gps_fix = real_fix
+import bothy_gps as _gps  # noqa: E402
+share.bothy_gps = _gps
+assert _gps.setting is real_setting
+del sys.modules["meshtastic.protobuf"]
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), tcp.Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+assert ask("/api/position-sharing")[0] == 403
+status_code, body = ask("/api/position-sharing", {"X-Bothy-Gateway": "gateway-test-token"})
+assert status_code == 200 and body["enabled"] is False and "lat" not in body, body
+connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+connection.request("POST", "/api/position-sharing", json.dumps(choice))
+assert connection.getresponse().status == 403 and not tcp.SHARING.conf["enabled"], "only the gateway may switch it on"
+server.shutdown()
+assert '"/api/mesh/position-sharing": Route("GET", "http://127.0.0.1:8093/api/position-sharing", empty_body, "mesh_bridge"' in gateway_text
+assert 'Route("POST", "http://127.0.0.1:8093/api/position-sharing", mesh_share, "mesh_bridge"' in gateway_text
+assert "StateDirectory=bothy-mesh\n" in (REPO / "services/mesh/systemd/bothy-meshtastic-demo.service").read_text(encoding="utf-8")
+settings_page = (REPO / "web/settings/index.html").read_text(encoding="utf-8")
+assert 'id="meshShareCard"' in settings_page and "settings-mesh-position-v1.js?v=" in settings_page
+installed = (REPO / "install/files.tsv").read_text(encoding="utf-8")
+assert "services/mesh/bothy_mesh_share.py\t" in installed and "web/settings/assets/settings-mesh-position-v1.js\t" in installed
+print("PASS Mesh position: off by default, only the gateway switches it on; sends a fresh fix, rounded as chosen, when "
+      "it's due, and nothing once it's off, without a fix or on a channel that takes no positions")
+
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
 ble.start()
 for _ in range(250):

@@ -110,6 +110,22 @@ system packets and your own messages don't count.
 popup and the waypoint list). Nothing is sent until you choose who gets it and press Send. An encrypted message
 that comes in over Mesh has "Decrypt in Tools" under it.
 
+### Sharing your position
+
+Settings › Power + radios › Your position over Mesh sends the Bothy's own GPS position to the other radios every
+5, 15, 30 or 60 minutes, so that they see it on their maps. It is off until you switch it on there (from the
+device's screen or a browser unlocked with the Settings PIN), and it needs a [GPS receiver](#gps-receiver) with a
+fix: an old position is never sent. You choose the channel and how exact it is: exact, to about 350 m (the
+default) or to about 1.5 km; a rounded position goes out without the height.
+
+- **Who sees it.** Everyone on the channel. The channel a radio comes with is public: anyone in range can read it,
+  and some pass what they hear on to maps on the internet. Settings marks such channels and asks first. For your
+  group only, set up a channel with its own key on the radio.
+- **The radio has a say too.** Each channel has its own position precision in the radio's settings, which rounds
+  positions further or lets none through. Bothy shows it but never changes the radio's settings.
+- **Switching it off** stops Bothy at once, but a Meshtastic radio takes the position it was given as its own and
+  may go on repeating it by itself until it restarts: to be sure, switch the radio off and on.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):

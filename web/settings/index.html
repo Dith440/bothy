@@ -440,6 +440,17 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-head"><div><p class="cf-kicker" data-gps-i18n="kicker">Location</p><h2 data-gps-i18n="title">GPS receiver</h2></div><span class="settings-pill muted" id="gpsState">--</span></div>
 <div class="settings-facts"><div><span data-gps-i18n="fix">Fix</span><strong id="gpsFix">--</strong></div><div><span data-gps-i18n="satellites">Satellites</span><strong id="gpsSatellites">--</strong></div><div><span data-gps-i18n="clock">Clock</span><strong id="gpsClock">--</strong></div><div><span data-gps-i18n="position">Position</span><strong id="gpsPosition">--</strong></div></div>
 <p class="settings-capability-note" id="gpsNote" data-gps-i18n="note">Switch the receiver on or off on the device: sudo bothy gps on (or off), then restart.</p>
+</section>
+<section class="cf-panel settings-card" id="meshShareCard">
+<div class="settings-head"><div><p class="cf-kicker">Mesh</p><h2 data-mesh-share="title">Your position over Mesh</h2></div><span class="settings-pill muted" id="meshShareState">--</span></div>
+<p class="settings-muted" data-mesh-share="intro">Sends where this Bothy is to other Meshtastic radios now and then, so your group sees you on their maps.</p>
+<label for="meshShareChannel" data-mesh-share="channel">Channel</label><div class="split-row settings-select-only"><select class="cf-select" id="meshShareChannel"></select></div>
+<p class="settings-muted warn" id="meshSharePublic" data-mesh-share="publicNote" hidden></p>
+<label for="meshSharePrecision" data-mesh-share="precision">How exact</label><div class="split-row settings-select-only"><select class="cf-select" id="meshSharePrecision"></select></div>
+<p class="settings-muted" id="meshShareRounded" hidden></p>
+<label for="meshShareMinutes" data-mesh-share="minutes">How often</label><div class="split-row settings-select-only"><select class="cf-select" id="meshShareMinutes"></select></div>
+<div class="button-grid compact"><button type="button" class="cf-btn" id="meshShareToggle" data-cd-icon="power">Switch on</button></div>
+<p class="settings-capability-note" id="meshShareNote" role="status"></p>
 </section></div>
 </section>
 
@@ -813,5 +824,6 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <script src="/assets/cabin/appearance-v1.js?v=323644c37f" defer data-cab-appearance="v1"></script>
 <script src="/assets/bothy-core/gps-v1.js?v=e55a70587c" defer></script>
 <script src="/settings/assets/settings-gps-v1.js?v=4b0a917dae" defer></script>
+<script src="/settings/assets/settings-mesh-position-v1.js?v=2a811f50b2" defer></script>
 </body>
 </html>

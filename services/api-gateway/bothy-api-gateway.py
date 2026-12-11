@@ -169,6 +169,19 @@ def mesh_send(value: Any) -> dict[str, Any]:
     return {"text": text, "destination": destination, "channel": channel}
 
 
+def mesh_share(value: Any) -> dict[str, Any]:
+    """BOTHY_MESH_SHARE_V1: sending the Bothy's own position over Mesh (services/mesh/bothy_mesh_share.py)."""
+    body = require_object(value)
+    if not isinstance(body.get("enabled"), bool):
+        raise ValueError("enabled must be true or false")
+    clean: dict[str, Any] = {"enabled": body["enabled"]}
+    for key, allowed in (("channel", range(8)), ("precision", (32, 16, 14)), ("minutes", (5, 15, 30, 60))):
+        if type(body.get(key)) is not int or body[key] not in allowed:
+            raise ValueError(f"invalid {key}")
+        clean[key] = body[key]
+    return clean
+
+
 def mesh_owner(value: Any) -> dict[str, Any]:
     body = require_object(value)
     long_name = str(body.get("longName", "")).strip()
@@ -296,6 +309,9 @@ ROUTES: dict[str, Route] = {
     "/api/mesh/send": Route("POST", "http://127.0.0.1:8093/api/send", mesh_send, "mesh_bridge", 20, 10),
     # Where the Mesh radios are (BOTHY_MESH_MAP_V1): the map asks every few seconds while it shows them.
     "/api/mesh/positions": Route("GET", "http://127.0.0.1:8093/api/positions", empty_body, "mesh_bridge", 5, 240),
+    # Sending the Bothy's own position over Mesh: Settings reads the state every few seconds and sets it.
+    "/api/mesh/position-sharing": Route("GET", "http://127.0.0.1:8093/api/position-sharing", empty_body, "mesh_bridge", 5, 60),
+    "/api/mesh/position-sharing/set": Route("POST", "http://127.0.0.1:8093/api/position-sharing", mesh_share, "mesh_bridge", 8, 30),
     "/api/mesh/reconnect": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),
     "/api/mesh-settings/status": Route("GET", "http://127.0.0.1:8096/api/status", empty_body, "mesh_settings", 8, 60),
     "/api/mesh-settings/ports": Route("GET", "http://127.0.0.1:8096/api/ports", empty_body, "mesh_settings", 8, 60),

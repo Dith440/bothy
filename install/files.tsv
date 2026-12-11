@@ -114,6 +114,7 @@ services/mesh/bin/bothy-meshtastic-cli	/usr/local/bin/bothy-meshtastic-cli	755	r
 services/mesh/config/bothy-meshtastic-demo	/etc/default/bothy-meshtastic-demo	644	root:root	/etc/default/cyberdeck-meshtastic-demo
 services/mesh/mesh-settings-api.py	/opt/bothy-mesh-settings/mesh-settings-api.py	755	root:root	/opt/cyberdeck-mesh-settings/mesh-settings-api.py
 services/mesh/udev/99-bothy-serial-radios.rules	/usr/lib/udev/rules.d/99-bothy-serial-radios.rules	644	root:root	-
+services/mesh/bothy_mesh_share.py	/opt/bothy-meshtastic-demo/server/bothy_mesh_share.py	644	root:root	-
 services/mesh/meshtastic_demo_server.py	/opt/bothy-meshtastic-demo/server/meshtastic_demo_server.py	755	root:root	/opt/cyberdeck-meshtastic-demo/server/meshtastic_demo_server.py
 services/mesh/systemd/bothy-mesh-settings.service	/etc/systemd/system/bothy-mesh-settings.service	644	root:root	/etc/systemd/system/cyberdeck-mesh-settings.service
 services/mesh/systemd/bothy-meshtastic-demo.service	/etc/systemd/system/bothy-meshtastic-demo.service	644	root:root	/etc/systemd/system/cyberdeck-meshtastic-demo.service
@@ -1450,6 +1451,7 @@ web/settings/assets/settings-control-v2.css	/var/www/html/settings/assets/settin
 web/settings/assets/settings-feedback-v2.css	/var/www/html/settings/assets/settings-feedback-v2.css	644	root:root	/var/www/html/settings/assets/settings-feedback-v2.css
 web/settings/assets/settings-input-v1.css	/var/www/html/settings/assets/settings-input-v1.css	644	root:root	/var/www/html/settings/assets/settings-input-v1.css
 web/settings/assets/settings-input-v1.js	/var/www/html/settings/assets/settings-input-v1.js	644	root:root	/var/www/html/settings/assets/settings-input-v1.js
+web/settings/assets/settings-mesh-position-v1.js	/var/www/html/settings/assets/settings-mesh-position-v1.js	644	root:root	-
 web/settings/assets/settings-gps-v1.js	/var/www/html/settings/assets/settings-gps-v1.js	644	root:root	-
 web/settings/assets/settings-no-badges-v1.css	/var/www/html/settings/assets/settings-no-badges-v1.css	644	root:root	/var/www/html/settings/assets/settings-no-badges-v1.css
 web/settings/assets/settings-operations-v7.css	/var/www/html/settings/assets/settings-operations-v7.css	644	root:root	/var/www/html/settings/assets/settings-operations-v7.css

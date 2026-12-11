@@ -38,7 +38,9 @@ VERSION = "2.1.0"
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
+sys.path.insert(2, str(Path(__file__).resolve().parent))
 import bothy_hardware  # noqa: E402
+import bothy_mesh_share  # noqa: E402  (BOTHY_MESH_SHARE_V1: the Bothy's own position, when switched on)
 GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 MODE = os.environ.get("MESH_MODE", "demo").strip().lower()
 SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
@@ -597,6 +599,9 @@ def queue_text(text: str, channel: int = 0, destination: str = "all") -> Dict[st
     }
 
 
+SHARING = bothy_mesh_share.Sharing(lambda: (INTERFACE, bool(STATE.get("connected"))), RADIO)
+
+
 def start() -> None:
     if MESH["problem"]:
         add_message("system", MESH["problem"], "bothy", system=True)
@@ -609,6 +614,8 @@ def start() -> None:
     else:
         init_demo()
     threading.Thread(target=send_worker, daemon=True, name="mesh-send").start()
+    if RADIO:
+        threading.Thread(target=SHARING.run, args=(STOP_EVENT,), daemon=True, name="mesh-share").start()
 
 
 def inbox() -> Dict[str, Any]:
@@ -695,6 +702,11 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 self.reply({"ok": True, "enabled": MODE != "none", "mode": MODE, "connected": bool(STATE.get("connected")),
                             "nodes": list(POSITIONS.values())})
+        elif path == "/api/position-sharing":
+            if not self.gateway_ok():
+                self.reply({"ok": False, "error": "authenticated gateway required"}, 403)
+                return
+            self.reply(SHARING.status())
         else:
             self.reply({"error": "not found"}, 404)
 
@@ -727,6 +739,16 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({"ok": False, "error": str(exc)}, 400)
                 return
             self.reply(result, 202 if result.get("ok") else 503)
+        elif path == "/api/position-sharing":
+            try:
+                SHARING.set(payload)
+            except ValueError as exc:
+                self.reply({"ok": False, "error": str(exc)}, 400)
+                return
+            except OSError as exc:
+                self.reply({"ok": False, "error": f"the choice could not be saved: {exc.strerror or exc}"}, 500)
+                return
+            self.reply(SHARING.status())
         elif path == "/api/reconnect":
             self.reply({"ok": True, "note": "use the Mesh Settings bridge restart for a hard reconnect"})
         else:

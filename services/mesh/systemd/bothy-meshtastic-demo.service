@@ -22,6 +22,9 @@ Restart=on-failure
 RestartSec=4
 TimeoutStopSec=15
 NoNewPrivileges=true
+# Whether the Bothy sends its own position (bothy_mesh_share.py); only this service reads it.
+StateDirectory=bothy-mesh
+StateDirectoryMode=0700
 PrivateTmp=true
 
 [Install]
