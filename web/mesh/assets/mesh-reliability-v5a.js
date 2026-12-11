@@ -14,12 +14,12 @@
     en: {
       eyebrow:'Offline mesh console', title:'Mesh',
       subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
-      noNodes:'No nodes yet.', lastHeard:'last', showOnMap:'Show on map',
+      noNodes:'No nodes yet.', lastHeard:'last', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
       messages:'Messages', userOnly:'Text messages only. TELEMETRY_APP, ROUTING_APP and POSITION_APP are hidden.', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
     },
     de: {
-      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', showOnMap:'Auf der Karte zeigen',
+      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
       subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
@@ -108,9 +108,18 @@
   function renderMessages(){
     const showSystem=$('showSystemPackets').checked;const all=lastMessages.slice().reverse();const visible=showSystem?all:all.filter(message=>!isSystemPacket(message));const hidden=all.length-visible.length;
     $('messageSubline').textContent=hidden?`${visible.length} user message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
-    $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"><div class="from">${esc(sender(message))}${badge}</div><div class="text">${esc(messageText(message))}</div><div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
+    $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"><div class="from">${esc(sender(message))}${badge}</div><div class="text">${esc(messageText(message))}</div>${!out&&isSealed(messageText(message))?`<button type="button" class="mesh-open-tools" data-sealed="${esc(messageText(message))}">${esc(t('openInTools'))}</button>`:''}<div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
     scheduleRefresh();
   }
+  // BOTHY_MESH_SEND_V1: a message encrypted in Tools (BEGIN BOTHY MESSAGE text, or the one-line form "Send over
+  // Mesh" uses: the same bytes in Base64, which start with "BOTHYENC") opens there to decrypt, handed over like
+  // the text other apps send here.
+  function isSealed(text){ text=String(text||'').trim();return text.includes('-----BEGIN BOTHY MESSAGE-----')||/^Qk9USFlFTkM[A-Za-z0-9+/=_-]{20,}$/.test(text); }
+  function openInTools(text){ try{sessionStorage.setItem('bothy.tools.decrypt.v1',JSON.stringify({text,at:Date.now()}));}catch(_){return;}location.href='/tools/#encrypt-text'; }
+  function takeDraft(){ let draft=null;try{draft=JSON.parse(sessionStorage.getItem('bothy.mesh.draft.v1')||'null');sessionStorage.removeItem('bothy.mesh.draft.v1');}catch(_){}
+    if(!draft||typeof draft.text!=='string'||!(Date.now()-Number(draft.at)<10*60*1000))return;
+    const box=$('messageText');if(!box)return;box.value=draft.text.slice(0,240);box.dispatchEvent(new Event('input',{bubbles:true}));toast(t('draftIn'),'warn');setTimeout(()=>{box.focus();box.scrollIntoView({block:'center'});},0); }
+
   // BOTHY_MESH_BADGE_V1: messages shown here are read: the top bar's count on the Mesh link starts after the newest.
   function markSeen(){ if(document.hidden)return;const newest=Math.max(0,...lastMessages.filter(message=>String(message.direction||'')==='in'&&!message.system).map(message=>Number(message.ts)||0));const seen=Number(localStorage.getItem('bothy.mesh.seen.v1'))||0;if(newest>seen){try{localStorage.setItem('bothy.mesh.seen.v1',String(newest));}catch(_){}window.dispatchEvent(new Event('bothyMeshSeen'));} }
   async function loadMessages(){ const data=await getJSON('/messages');lastMessages=data.messages||[];renderMessages();markSeen(); }
@@ -173,5 +182,6 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll().catch(()=>{});else clearTimeout(refreshTimer);});
 
   function applyPreferences(){ $('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderNodes(lastNodes);renderMessages(); }
-  applyPreferences();applyText();refreshAll().catch(error=>log('refresh error: '+error.message));
+  $('messages')?.addEventListener('click',event=>{const button=event.target.closest('.mesh-open-tools');if(button)openInTools(button.dataset.sealed);});
+  applyPreferences();applyText();takeDraft();refreshAll().catch(error=>log('refresh error: '+error.message));
 })();

@@ -43,7 +43,9 @@ All numbers are big-endian.
   (uint32) | 1 for the last piece, else 0; associated data = the 40-byte header; the 16-byte tag follows each piece.
   So a piece that is changed, moved, missing or added makes the file fail to open, and so does a changed header.
 - **Messages** are the same bytes as Base64, in lines of 64 characters, between `-----BEGIN BOTHY MESSAGE-----` and
-  `-----END BOTHY MESSAGE-----`.
+  `-----END BOTHY MESSAGE-----`. For Mesh, "Send over Mesh" sends the Base64 alone on one line (it starts with
+  `Qk9USFlFTkM`, "BOTHYENC"): a Mesh text holds 220 characters, which leaves room for about 100 characters of
+  message. Tools and `bothy crypt` open both forms.
 
 `tools/checks/check-crypt.py` (run in CI) opens files the Tools page made in a browser and checks the rules above.
 

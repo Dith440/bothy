@@ -274,13 +274,23 @@
     dialogStatus.dataset.level = level || 'normal';
   }
 
+  // BOTHY_MESH_SEND_V1: a waypoint as a Mesh message (name, position, and the note if it still fits).
+  function waypointText(item){
+    const base = `${item.name}: ${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`;
+    const full = item.note ? `${base} (${item.note})` : base;
+    return window.BothyMeshSend && window.BothyMeshSend.fits(full) ? full : base;
+  }
+  function sendWaypoint(item){
+    if(!window.BothyMeshSend || !window.BothyMeshSend.open(waypointText(item))) setDialogStatus(document.documentElement.lang === 'de' ? 'Der Name ist zu lang für eine Mesh-Nachricht.' : 'The name is too long for a Mesh message.', 'error');
+  }
+
   function renderList(){
     if(!listNode) return;
     if(!waypoints.length){
       listNode.innerHTML = '<div class="map-waypoint-empty">No saved waypoints in this browser profile.</div>';
       return;
     }
-    listNode.innerHTML = waypoints.map(item => `<article class="map-waypoint-row" data-waypoint-id="${esc(item.id)}"><div><strong>${esc(item.name)}</strong><span>${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}</span>${item.note ? `<small>${esc(item.note)}</small>` : ''}</div><div class="map-waypoint-row-actions"><button type="button" data-action="go">Go</button><button type="button" data-action="edit">Edit</button><button type="button" data-action="delete">Delete</button></div></article>`).join('');
+    listNode.innerHTML = waypoints.map(item => `<article class="map-waypoint-row" data-waypoint-id="${esc(item.id)}"><div><strong>${esc(item.name)}</strong><span>${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}</span>${item.note ? `<small>${esc(item.note)}</small>` : ''}</div><div class="map-waypoint-row-actions"><button type="button" data-action="go">Go</button><button type="button" data-action="mesh">Mesh</button><button type="button" data-action="edit">Edit</button><button type="button" data-action="delete">Delete</button></div></article>`).join('');
     listNode.querySelectorAll('[data-waypoint-id]').forEach(row => {
       const item = waypoints.find(candidate => candidate.id === row.dataset.waypointId);
       if(!item) return;
@@ -289,6 +299,7 @@
         dialog?.close();
       });
       row.querySelector('[data-action="edit"]')?.addEventListener('click', () => editWaypoint(item));
+      row.querySelector('[data-action="mesh"]')?.addEventListener('click', () => sendWaypoint(item));
       row.querySelector('[data-action="delete"]')?.addEventListener('click', () => {
         if(confirm(`Delete “${item.name}”?`)){
           const next = waypoints.filter(candidate => candidate.id !== item.id);
@@ -467,10 +478,11 @@
       const item = waypoints.find(candidate => candidate.id === id);
       if(!item || typeof maplibregl === 'undefined') return;
       suppressPopupUntil = Date.now() + 300;
-      new maplibregl.Popup({maxWidth:'320px'})
+      const popup = new maplibregl.Popup({maxWidth:'320px'})
         .setLngLat([item.lon, item.lat])
-        .setHTML(`<div class="popup-title">${esc(item.name)}</div><div class="popup-sub">${esc(item.note || `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`)}</div><span class="popup-tag">Saved waypoint</span>`)
+        .setHTML(`<div class="popup-title">${esc(item.name)}</div><div class="popup-sub">${esc(item.note || `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`)}</div><div class="bothy-mesh-actions"><button type="button" class="bothy-mesh-message map-waypoint-mesh">${document.documentElement.lang === 'de' ? 'Über Mesh senden' : 'Send over Mesh'}</button></div><span class="popup-tag">Saved waypoint</span>`)
         .addTo(map);
+      popup.getElement()?.querySelector('.map-waypoint-mesh')?.addEventListener('click', () => sendWaypoint(item));
     });
     map.on('mouseenter', LAYER_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', LAYER_ID, () => { map.getCanvas().style.cursor = ''; });

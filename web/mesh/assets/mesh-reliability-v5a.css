@@ -35,3 +35,10 @@ html#case-root #meshPrefModal .mesh-pref-head {
 .mesh-pref-check{grid-template-columns:auto 1fr!important;align-items:center}.mesh-pref-check input{width:18px;height:18px}
 .mesh-pref-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mesh-alias-list{display:grid;gap:8px;max-height:280px;overflow:auto;padding-right:3px}.mesh-alias-row{border-bottom:1px solid rgba(104,229,197,.11);padding-bottom:8px}.mesh-alias-row span{font-size:.78rem;color:var(--cf-muted);overflow-wrap:anywhere}
 @media(max-width:680px){.mesh-pref-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* BOTHY_MESH_SEND_V1: "Decrypt in Tools" under an encrypted message. */
+.mesh-bubble .mesh-open-tools {
+  margin-top: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .85em;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.mesh-bubble .text { overflow-wrap: anywhere; }

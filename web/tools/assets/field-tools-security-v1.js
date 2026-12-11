@@ -18,6 +18,13 @@
   var te = new TextEncoder();
   var MAGIC = 'BOTHYENC', VERSION = 1, KDF_SCRYPT = 1, LOG_N = 16, R = 8, P = 1, PIECE = 1 << 20, HEADER = 40, TAG = 16;
   var ARMOR_BEGIN = '-----BEGIN BOTHY MESSAGE-----', ARMOR_END = '-----END BOTHY MESSAGE-----';
+  // BOTHY_MESH_SEND_V1: the one-line form for Mesh is the Base64 alone; it starts with "BOTHYENC" in Base64.
+  var ONE_LINE = /^Qk9USFlFTkM[A-Za-z0-9+/=_-]{20,}$/;
+  function oneLine(armored) {
+    var body = String(armored), a = body.indexOf(ARMOR_BEGIN), b = body.indexOf(ARMOR_END);
+    if (a >= 0 && b > a) body = body.slice(a + ARMOR_BEGIN.length, b);
+    return body.replace(/\s+/g, '');
+  }
   var MEMORY_LIMIT = 1024 * 1024 * 1024;  // without a save dialog, the result is held in memory: up to 1 GB
 
   function wrongPassphrase() {
@@ -243,7 +250,7 @@
         modeSwitch('fts-tx', 'encrypt') +
         `<label class="ft3-field"><span id="fts-tx-in-label">${t('Message', 'Nachricht')}</span><textarea class="ft3-textarea fts-text" id="fts-tx-in" spellcheck="false"></textarea></label>` +
         passFields('fts-tx', true) +
-        `<div class="ft3-actions">${api.actionButton('fts-tx-run', t('Encrypt', 'Verschlüsseln'), true)}${api.actionButton('fts-tx-copy', t('Copy result', 'Ergebnis kopieren'))}${api.actionButton('fts-tx-clear', t('Clear', 'Leeren'))}</div>` +
+        `<div class="ft3-actions">${api.actionButton('fts-tx-run', t('Encrypt', 'Verschlüsseln'), true)}${api.actionButton('fts-tx-copy', t('Copy result', 'Ergebnis kopieren'))}${api.actionButton('fts-tx-mesh', t('Send over Mesh', 'Über Mesh senden'))}${api.actionButton('fts-tx-clear', t('Clear', 'Leeren'))}</div>` +
         progress('fts-tx-progress') +
         `<label class="ft3-field"><span>${t('Result', 'Ergebnis')}</span><textarea class="ft3-textarea fts-text fts-result" id="fts-tx-out" readonly spellcheck="false"></textarea></label>` +
         note(t('AES-256-GCM with a key made from the passphrase by scrypt. A long passphrase matters most: the generator under Passwords makes good ones. Nothing is stored or sent.',
@@ -257,6 +264,7 @@
         $('fts-tx-enc').classList.toggle('is-active', m === 'encrypt'); $('fts-tx-enc').setAttribute('aria-selected', String(m === 'encrypt'));
         $('fts-tx-dec').classList.toggle('is-active', m === 'decrypt'); $('fts-tx-dec').setAttribute('aria-selected', String(m === 'decrypt'));
         $('fts-tx-pass2').closest('.ft3-field').hidden = m === 'decrypt';
+        $('fts-tx-mesh').hidden = m === 'decrypt';
         $('fts-tx-run').textContent = m === 'encrypt' ? t('Encrypt', 'Verschlüsseln') : t('Decrypt', 'Entschlüsseln');
         $('fts-tx-in-label').textContent = m === 'encrypt' ? t('Message', 'Nachricht') : t('Encrypted message (BEGIN BOTHY MESSAGE …)', 'Verschlüsselte Nachricht (BEGIN BOTHY MESSAGE …)');
         $('fts-tx-out').value = '';
@@ -264,7 +272,8 @@
       $('fts-tx-enc').onclick = function () { setMode('encrypt'); };
       $('fts-tx-dec').onclick = function () { setMode('decrypt'); };
       $('fts-tx-in').addEventListener('input', function () {
-        if (mode === 'encrypt' && $('fts-tx-in').value.trim().indexOf(ARMOR_BEGIN) === 0) setMode('decrypt');
+        var typed = $('fts-tx-in').value.trim();
+        if (mode === 'encrypt' && (typed.indexOf(ARMOR_BEGIN) === 0 || ONE_LINE.test(typed))) setMode('decrypt');
       });
       $('fts-tx-run').onclick = async function () {
         var button = $('fts-tx-run');
@@ -286,6 +295,24 @@
         }
       };
       $('fts-tx-copy').onclick = function () { if ($('fts-tx-out').value) api.copyText($('fts-tx-out').value); };
+      // BOTHY_MESH_SEND_V1: Mesh gets the same bytes on one line, without the BEGIN/END lines (decrypting here and
+      // bothy crypt take both): that leaves room for about 100 characters of message in one Mesh text.
+      $('fts-tx-mesh').onclick = function () {
+        var armored = $('fts-tx-out').value, send = window.BothyMeshSend;
+        if (!armored) { api.toast(t('Encrypt the message first.', 'Verschlüssle die Nachricht zuerst.'), 'error'); return; }
+        if (!send) { api.toast(t('Mesh is not available on this page.', 'Mesh ist auf dieser Seite nicht verfügbar.'), 'error'); return; }
+        var line = oneLine(armored), n = send.bytes(line);
+        if (n > send.limit) { api.toast(t('Too long for one Mesh message (' + n + ' of ' + send.limit + ' characters). Shorten the message to about 100 characters.', 'Zu lang für eine Mesh-Nachricht (' + n + ' von ' + send.limit + ' Zeichen). Kürze die Nachricht auf etwa 100 Zeichen.'), 'error'); return; }
+        send.open(line);
+      };
+      // A message from the Mesh page ("Decrypt in Tools") comes in to decrypt.
+      try {
+        var handed = JSON.parse(sessionStorage.getItem('bothy.tools.decrypt.v1') || 'null');
+        sessionStorage.removeItem('bothy.tools.decrypt.v1');
+        if (handed && typeof handed.text === 'string' && Date.now() - Number(handed.at) < 10 * 60 * 1000) {
+          setMode('decrypt'); $('fts-tx-in').value = handed.text; setTimeout(function () { $('fts-tx-pass').focus(); }, 0);
+        }
+      } catch (_) {}
       $('fts-tx-clear').onclick = function () { ['fts-tx-in', 'fts-tx-out', 'fts-tx-pass', 'fts-tx-pass2'].forEach(function (id) { $(id).value = ''; }); $('fts-tx-pass').oninput(); };
     };
 

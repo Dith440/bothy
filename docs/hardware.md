@@ -103,6 +103,13 @@ Mesh link in the top bar; where Mesh is in a menu (Apps on tablets, More or the 
 menu's button gets a dot. Each browser and the Bothy's own screen count for themselves. The demo's messages,
 system packets and your own messages don't count.
 
+### Sending from other apps
+
+"Send over Mesh" opens the Mesh page with the text already in its send box: in Tools under Encrypt a message
+(the encrypted text, about 100 characters of message fit) and Coordinates, and in Maps on a saved waypoint (its
+popup and the waypoint list). Nothing is sent until you choose who gets it and press Send. An encrypted message
+that comes in over Mesh has "Decrypt in Tools" under it.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):

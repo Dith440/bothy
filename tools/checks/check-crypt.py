@@ -76,5 +76,10 @@ check("swapped pieces are refused", refused(blob[:bc.HEADER] + blob[bc.HEADER + 
 check("a message round trip keeps Unicode", bc.decrypt_text(bc.encrypt_text("Grüße ✓ 🏔", PASS), PASS) == "Grüße ✓ 🏔")
 check("the passphrase is NFC-normalised", decrypt(encrypt(b"x", "Grüße"), "Grüße") == b"x")
 
+# BOTHY_MESH_SEND_V1: Mesh gets the Base64 alone on one line; about 100 characters of message fit in 220.
+one_line = "".join(bc.encrypt_text("x" * 100, PASS).split("\n")[1:-1])
+check("the one-line Mesh form opens, starts with BOTHYENC and fits a Mesh text",
+      bc.decrypt_text(one_line, PASS) == "x" * 100 and one_line.startswith("Qk9USFlFTkM") and len(one_line) <= 220)
+
 print(f"{failures} failure(s)")
 sys.exit(1 if failures else 0)

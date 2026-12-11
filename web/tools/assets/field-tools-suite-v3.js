@@ -268,7 +268,7 @@ RENDERERS.coordinates=()=>panel(
   txt('Convert a WGS84 position between decimal degrees, DMS, UTM, and Maidenhead. UTM is valid from 80°S to 84°N.','Eine WGS84-Position zwischen Dezimalgrad, DMS, UTM und Maidenhead umrechnen. UTM gilt von 80°S bis 84°N.'),
   `<p class="ft3-section-title">${txt('Position to grids','Position zu Rastern')}</p>
    <div class="ft3-form-grid">${field('ft3-coord-lat',txt('Latitude','Breitengrad'),'47.3769','number','step="any" min="-90" max="90"')}${field('ft3-coord-lon',txt('Longitude','Längengrad'),'8.5417','number','step="any" min="-180" max="180"')}</div>
-   <div class="ft3-actions">${actionButton('ft3-coord-convert',txt('Convert','Umrechnen'),true)}${gpsButton('ft3-coord-gps')}${actionButton('ft3-coord-copy',txt('Copy result','Ergebnis kopieren'))}</div>
+   <div class="ft3-actions">${actionButton('ft3-coord-convert',txt('Convert','Umrechnen'),true)}${gpsButton('ft3-coord-gps')}${actionButton('ft3-coord-copy',txt('Copy result','Ergebnis kopieren'))}${actionButton('ft3-coord-mesh',txt('Send over Mesh','Über Mesh senden'))}</div>
    <div class="ft3-result-grid">${resultBox('DMS','ft3-coord-dms')}${resultBox('UTM','ft3-coord-utm')}${resultBox('Maidenhead','ft3-coord-grid')}</div>
    <p class="ft3-section-title" style="margin-top:16px">${txt('UTM to position','UTM zu Position')}</p>
    <div class="ft3-form-grid four">${field('ft3-utm-zone',txt('Zone','Zone'),'32','number','min="1" max="60" step="1"')}${selectField('ft3-utm-hemi',txt('Hemisphere','Hemisphäre'),[['N','N'],['S','S']],'N')}${field('ft3-utm-e',txt('Easting (m)','Ostwert (m)'),'465915','number','step="any"')}${field('ft3-utm-n',txt('Northing (m)','Nordwert (m)'),'5247169','number','step="any"')}</div>
@@ -279,6 +279,8 @@ RENDERERS.coordinates=()=>panel(
 BINDERS.coordinates=()=>{
   const convert=()=>{try{const lat=getNum('ft3-coord-lat'),lon=getNum('ft3-coord-lon');if(!validLatLon(lat,lon))throw new Error();const utm=latLonToUtm(lat,lon);$('ft3-coord-dms').textContent=`${toDms(lat,true)}\n${toDms(lon,false)}`;$('ft3-coord-utm').textContent=`${utm.zone}${utm.hemisphere} ${utm.easting.toFixed(0)} E ${utm.northing.toFixed(0)} N`;$('ft3-coord-grid').textContent=maidenheadEncode(lat,lon,8);}catch(_){toast(txt('Enter valid coordinates.','Gültige Koordinaten eingeben.'),'error');}};
   $('ft3-coord-convert').onclick=convert;bindGps('ft3-coord-gps','ft3-coord-lat','ft3-coord-lon',convert);$('ft3-coord-copy').onclick=()=>copyText(`${$('ft3-coord-dms').textContent}\n${$('ft3-coord-utm').textContent}\n${$('ft3-coord-grid').textContent}`);
+  // BOTHY_MESH_SEND_V1: the position in decimal degrees and UTM, ready in Mesh's send box.
+  $('ft3-coord-mesh').onclick=()=>{const lat=getNum('ft3-coord-lat'),lon=getNum('ft3-coord-lon');if(!validLatLon(lat,lon))return toast(txt('Enter valid coordinates.','Gültige Koordinaten eingeben.'),'error');if(!window.BothyMeshSend)return toast(txt('Mesh is not available on this page.','Mesh ist auf dieser Seite nicht verfügbar.'),'error');convert();window.BothyMeshSend.open(`${lat.toFixed(5)}, ${lon.toFixed(5)} · UTM ${$('ft3-coord-utm').textContent}`);};
   $('ft3-utm-convert').onclick=()=>{try{const p=utmToLatLon(getNum('ft3-utm-zone'),getValue('ft3-utm-hemi'),getNum('ft3-utm-e'),getNum('ft3-utm-n'));$('ft3-utm-output').textContent=`${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}\n${toDms(p.lat,true)} · ${toDms(p.lon,false)}\n${maidenheadEncode(p.lat,p.lon,8)}`;}catch(_){toast(txt('Enter valid UTM values.','Gültige UTM-Werte eingeben.'),'error');}};convert();
 };
 

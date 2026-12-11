@@ -320,6 +320,17 @@ mesh_page = (REPO / "web/mesh/assets/mesh-reliability-v5a.js").read_text(encodin
 assert "const MESH_SEEN='bothy.mesh.seen.v1'" in runtime and "meshBadge();" in runtime
 assert "localStorage.setItem('bothy.mesh.seen.v1'" in mesh_page and "renderMessages();markSeen();" in mesh_page
 assert ".cf-mesh-badge" in (REPO / "web/assets/cabin/cabin.css").read_text(encoding="utf-8")
+# BOTHY_MESH_SEND_V1: "Send over Mesh" in Tools and Maps hands the text to the Mesh page's send box (never sends).
+tools_sec = (REPO / "web/tools/assets/field-tools-security-v1.js").read_text(encoding="utf-8")
+tools_suite = (REPO / "web/tools/assets/field-tools-suite-v3.js").read_text(encoding="utf-8")
+maps_field = (REPO / "web/maps/assets/maps-field-v1.js").read_text(encoding="utf-8")
+assert "window.BothyMeshSend={limit:220," in runtime and "sessionStorage.setItem('bothy.mesh.draft.v1'" in runtime
+assert "takeDraft();refreshAll()" in mesh_page and "sessionStorage.removeItem('bothy.mesh.draft.v1')" in mesh_page
+assert "sendMessage" not in mesh_page.split("function takeDraft", 1)[1].split("\n  // BOTHY_MESH_BADGE_V1", 1)[0]
+assert "fts-tx-mesh" in tools_sec and "send.open(line)" in tools_sec and "bothy.tools.decrypt.v1" in tools_sec
+assert "bothy.tools.decrypt.v1" in mesh_page and "ft3-coord-mesh" in tools_suite and "sendWaypoint(item)" in maps_field
+print("PASS Mesh send: Tools and Maps hand their text to the Mesh send box, which only fills it in; encrypted "
+      "messages open in Tools")
 print("PASS Mesh badge: only text messages from other radios count (not the demo's, system packets or your own), "
       "the status passes their times on, the top bar counts them and the Mesh page marks them read")
 

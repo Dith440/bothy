@@ -181,6 +181,18 @@
     dotted.forEach(button=>{if(!button.querySelector(':scope>.cf-mesh-dot')){const dot=document.createElement('span');dot.className='cf-mesh-dot';dot.setAttribute('aria-hidden','true');button.append(dot);}});
   }
   window.addEventListener('storage',event=>{if(event.key===MESH_SEEN)meshBadge();});
+
+  // BOTHY_MESH_SEND_V1: "Send over Mesh" in other apps (Tools, Maps). The text waits in this tab's sessionStorage
+  // (never in the address, so it stays out of logs and history) and the Mesh page puts it in its send box, where
+  // it is checked and sent by hand. 220 bytes is what the send box takes.
+  window.BothyMeshSend={limit:220,
+    bytes:text=>new TextEncoder().encode(String(text??'')).length,
+    fits(text){const n=this.bytes(String(text??'').trim());return n>0&&n<=this.limit;},
+    open(text,to){
+      text=String(text??'').trim();if(!this.fits(text))return false;
+      try{sessionStorage.setItem('bothy.mesh.draft.v1',JSON.stringify({text,at:Date.now()}));}catch(_){return false;}
+      location.href='/mesh/'+(to&&/^[A-Za-z0-9_!^.-]{1,64}$/.test(to)?'?to='+encodeURIComponent(to):'');return true;
+    }};
   window.addEventListener('bothyMeshSeen',meshBadge);
   window.addEventListener('resize',()=>{if(meshTexts.length)meshBadge();});
   // The phone menu and Rugged's More are filled in after the page loads: count again when one opens.
