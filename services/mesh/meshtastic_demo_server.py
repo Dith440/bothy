@@ -329,10 +329,11 @@ def my_node_id(interface: Any) -> str:
     return f"!{num:08x}" if isinstance(num, int) and num > 0 else ""
 
 
-def node_card(node_id: str, info: Any) -> Dict[str, Any]:
+def node_card(node_id: str, info: Any, me: str = "") -> Dict[str, Any]:
+    own = bool(me) and node_id == me
     if not isinstance(info, dict):
         return {"id": node_id, "longName": node_id, "shortName": "NODE", "role": "node", "lastHeard": "--", "snr": "--",
-                "hasPosition": False}
+                "hasPosition": False, "battery": None, "hops": None, "self": own}
     user = info.get("user") if isinstance(info.get("user"), dict) else {}
     last = info.get("lastHeard") or info.get("last_heard")
     if isinstance(last, (int, float)):
@@ -340,14 +341,22 @@ def node_card(node_id: str, info: Any) -> Dict[str, Any]:
         last = f"{int(age)}s" if age < 60 else f"{int(age / 60)}m" if age < 3600 else f"{int(age / 3600)}h"
     else:
         last = "--"
+    # BOTHY_MESH_LOOK_V1: what the Mesh page's meters show. battery: 1-100, 101 on external power (0: the radio
+    # doesn't know); hops: how many radios passed its packets on (the SNR is then the last one's).
+    snr, hops = info.get("snr"), info.get("hopsAway")
+    metrics = info.get("deviceMetrics") if isinstance(info.get("deviceMetrics"), dict) else {}
+    battery = metrics.get("batteryLevel")
     return {
         "id": node_id,
         "longName": user.get("longName") or user.get("long_name") or info.get("longName") or node_id,
         "shortName": user.get("shortName") or user.get("short_name") or "NODE",
         "role": user.get("role") or info.get("role") or "node",
         "lastHeard": last,
-        "snr": info.get("snr") or "--",
+        "snr": snr if type(snr) in (int, float) else "--",
         "hasPosition": coordinates(info) is not None,
+        "battery": battery if type(battery) is int and 1 <= battery <= 101 else None,
+        "hops": hops if type(hops) is int and hops >= 0 else None,
+        "self": own,
     }
 
 
@@ -362,7 +371,7 @@ def update_nodes(raise_errors: bool = False) -> None:
             NODES.clear()
             POSITIONS.clear()
             for key, value in nodes.items():
-                NODES[str(key)] = node_card(str(key), value)
+                NODES[str(key)] = node_card(str(key), value, me)
                 position = node_position(str(key), value, me)
                 if position:
                     POSITIONS[str(key)] = position

@@ -464,7 +464,7 @@
         return [state, state === 'ready' ? 'ok' : state === 'offline' ? 'bad' : 'off'];
       } },
     { path: '/mesh/', row: '.mesh-hero', lift: ['.mesh-actions'], status: 'details.mesh-system',
-      state: () => (/^connected/i.test(txt('#statusConnection')) && !/off/i.test(txt('#statusApi')) ? ['connected', 'ok'] : ['disconnected', 'bad']) },
+      state: () => (/^(connected|verbunden)/i.test(txt('#statusConnection')) && !/off/i.test(txt('#statusApi')) ? ['connected', 'ok'] : ['disconnected', 'bad']) },
     { path: '/translate/', row: '.tr-hero', lift: ['.tr-hero-actions'], status: 'details.tr-engine',
       state: () => { const p = $('#enginePill'); return p && p.classList.contains('is-online') ? ['ready', 'ok'] : /check|prüf/i.test(txt('#enginePillText')) ? ['checking', 'off'] : ['offline', 'bad']; } },
     { path: '/terminal/', row: 'main.terminal-shell > .terminal-intro', into: ['.terminal-summary'],

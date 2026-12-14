@@ -14,12 +14,12 @@
     en: {
       eyebrow:'Offline mesh console', title:'Mesh',
       subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
-      noNodes:'No nodes yet.', lastHeard:'last', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
+      noNodes:'No nodes yet.', lastHeard:'last', signal:'Signal', battery:'Battery', onPower:'plugged in', hop:'hop', hops:'hops', yours:'your radio', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
       messages:'Messages', userOnly:'Text messages only. TELEMETRY_APP, ROUTING_APP and POSITION_APP are hidden.', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
     },
     de: {
-      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
+      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', signal:'Signal', battery:'Akku', onPower:'am Strom', hop:'Hop', hops:'Hops', yours:'dein Funkgerät', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
       subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
@@ -94,13 +94,37 @@
     scheduleRefresh();
   }
 
+  // BOTHY_MESH_LOOK_V1: a radio's short name as a badge, a colour of its own, and its signal and battery as meters.
+  // mesh-look-v1.css draws them in each design's way; Classic leaves them out and has the figures in the line instead.
+  const number=value=>value===null||value===''||typeof value==='boolean'||!Number.isFinite(Number(value))?null:Number(value);
+  const tones=new Map();  // in the order the radios turn up, so that the first four never share a colour
+  const toneOf=id=>{id=String(id);if(!tones.has(id))tones.set(id,tones.size%4+1);return tones.get(id);};
+  const shortName=id=>String(nodeMap.get(String(id))?.shortName||String(id).slice(-4)).slice(0,4);
+  const segments=(on,of)=>Array.from({length:of},(_,i)=>i<on?'<i class="on"></i>':'<i></i>').join('');
+  // SNR from -20 dB (barely heard) to +10 dB; good from -7 dB, weak under -15 dB, as in Meshtastic's own apps.
+  const signalLevel=snr=>snr>=-7?'ok':snr>=-15?'fair':'warn';
+  const signalFill=(snr,of)=>Math.max(1,Math.min(of,Math.round((snr+20)/30*of)));
+  const meter=(kind,on,text,level)=>`<span class="mesh-meter" data-kind="${kind}" data-level="${level}"><span class="mesh-meter-name">${esc(t(kind))}</span><span class="mesh-segs" aria-hidden="true">${segments(on,10)}</span><span class="mesh-meter-value">${esc(text)}</span></span>`;
+  const batteryText=level=>level>100?t('onPower'):`${level}%`;
+  function nodeMeters(node){
+    const snr=number(node.snr),hops=number(node.hops),battery=number(node.battery);let html='';
+    // Heard through other radios: its SNR is the last one's, so the meter says how many instead.
+    if(!node.self)html+=hops>0?meter('signal',0,`${hops} ${t(hops===1?'hop':'hops')}`,'via'):snr===null?meter('signal',0,'–','none'):meter('signal',signalFill(snr,10),`${Math.round(snr*10)/10} dB`,signalLevel(snr));
+    if(battery!==null)html+=meter('battery',Math.max(1,Math.min(10,Math.round(battery/10))),batteryText(battery),battery<=20?'warn':'ok');
+    return html?`<div class="mesh-meters">${html}</div>`:'';
+  }
+  function nodeCard(node){
+    const id=String(node.id||''),alias=preferences.aliases[id],name=node.longName||node.shortName||id,battery=number(node.battery);
+    return `<div class="mesh-node" data-node-id="${esc(id)}" data-tone="${toneOf(id)}"><span class="mesh-node-code" aria-hidden="true">${esc(shortName(id))}</span><div class="mesh-node-info"><div class="name">${esc(alias||name)}${alias?` <span class="mesh-node-original">${esc(name)}</span>`:''}${node.self?` <span class="mesh-node-original">${esc(t('yours'))}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))}<span class="mesh-sub-figures"> · SNR ${esc(dash(node.snr))}${battery!==null?` · ${esc(t('battery'))} ${esc(batteryText(battery))}`:''}</span></div>${node.hasPosition?`<a class="mesh-node-map" href="/maps/viewer.html?mesh=${encodeURIComponent(id)}">${esc(t('showOnMap'))}</a>`:''}</div>${nodeMeters(node)}</div>`;
+  }
+
   function renderNodes(nodes){
     const dest=$('dest'),selected=dest.value||preferences.destination||'all';nodeMap=new Map(nodes.map(node=>[String(node.id||''),node]).filter(([id])=>id));
     dest.innerHTML=`<option value="all">${esc(t('broadcast'))}</option>`+nodes.map(node=>`<option value="${esc(node.id||'')}">${esc(nodeOptionLabel(node))}</option>`).join('');
     if([...dest.options].some(option=>option.value===selected))dest.value=selected;else dest.value='all';
     if(wantedDestination&&[...dest.options].some(option=>option.value===wantedDestination)){dest.value=wantedDestination;preferences.destination=wantedDestination;savePreferences();wantedDestination='';setTimeout(()=>$('messageText')?.focus(),0);}
     // BOTHY_MESH_MAP_V1: a radio that shared its position opens on the map (where it is needs the Settings PIN there).
-    $('nodes').innerHTML=nodes.length?nodes.map(node=>{const id=String(node.id||'');const alias=preferences.aliases[id];return `<div class="mesh-node" data-node-id="${esc(id)}"><div class="name">${esc(alias||node.longName||node.shortName||id)}${alias?` <span class="mesh-node-original">${esc(node.longName||node.shortName||id)}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))} · SNR ${esc(dash(node.snr))}</div>${node.hasPosition?`<a class="mesh-node-map" href="/maps/viewer.html?mesh=${encodeURIComponent(id)}">${esc(t('showOnMap'))}</a>`:''}</div>`;}).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
+    $('nodes').innerHTML=nodes.length?nodes.map(nodeCard).join(''):`<div class="mesh-empty">${esc(t('noNodes'))}</div>`;
     document.querySelectorAll('.mesh-node[data-node-id]').forEach(el=>el.addEventListener('click',event=>{if(event.target.closest('a'))return;const id=el.dataset.nodeId;if(id){dest.value=id;preferences.destination=id;savePreferences();toast('Destination: '+nodeLabel(id));}}));
   }
   async function loadNodes(){ const data=await getJSON('/nodes');lastNodes=data.nodes||[];renderNodes(lastNodes); }
@@ -108,7 +132,7 @@
   function renderMessages(){
     const showSystem=$('showSystemPackets').checked;const all=lastMessages.slice().reverse();const visible=showSystem?all:all.filter(message=>!isSystemPacket(message));const hidden=all.length-visible.length;
     $('messageSubline').textContent=hidden?`${visible.length} user message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
-    $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"><div class="from">${esc(sender(message))}${badge}</div><div class="text">${esc(messageText(message))}</div>${!out&&isSealed(messageText(message))?`<button type="button" class="mesh-open-tools" data-sealed="${esc(messageText(message))}">${esc(t('openInTools'))}</button>`:''}<div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
+    $('messages').innerHTML=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=String(message.delivery_detail||'');const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(deliveryLabel(message))}</span>`:'';const from=out?'':String(message.from||message.fromId||message.sender||''),snr=out?null:number(message.snr);const code=from?`<span class="mesh-from-code" aria-hidden="true">${esc(shortName(from))}</span>`:'';const heard=snr===null?'':`<span class="mesh-segs mesh-bubble-signal" data-level="${signalLevel(snr)}" aria-hidden="true">${segments(signalFill(snr,5),5)}</span>`;return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"${from?` data-tone="${toneOf(from)}"`:''}><div class="from">${code}<span class="mesh-from-name">${esc(sender(message))}</span>${badge}${heard}</div><div class="text">${esc(messageText(message))}</div>${!out&&isSealed(messageText(message))?`<button type="button" class="mesh-open-tools" data-sealed="${esc(messageText(message))}">${esc(t('openInTools'))}</button>`:''}<div class="mesh-meta">${esc(messageMeta(message))}</div>${delivery==='failed'&&detail?`<div class="mesh-delivery-error">${esc(detail)}</div>`:''}</div>`;}).join(''):'<div class="mesh-empty">No user text messages yet.</div>';
     scheduleRefresh();
   }
   // BOTHY_MESH_SEND_V1: a message encrypted in Tools (BEGIN BOTHY MESSAGE text, or the one-line form "Send over

@@ -481,6 +481,29 @@ assert "services/mesh/bothy_mesh_share.py\t" in installed and "web/settings/asse
 print("PASS Mesh position: off by default, only the gateway switches it on; sends a fresh fix, rounded as chosen, when "
       "it's due, and nothing once it's off, without a fix or on a channel that takes no positions")
 
+# BOTHY_MESH_LOOK_V1: the Mesh page in the chosen design, with the signal and battery of every radio.
+radio = {"user": {"longName": "Hut", "shortName": "HUT"}, "snr": 0.0, "hopsAway": 0, "deviceMetrics": {"batteryLevel": 76}}
+card = tcp.node_card("!a1", radio, "!b2")
+assert (card["snr"], card["hops"], card["battery"], card["self"]) == (0.0, 0, 76, False), card  # 0 dB and 0 hops are values
+assert tcp.node_card("!a1", radio, "!a1")["self"] and not tcp.node_card("", radio, "")["self"]
+assert tcp.node_card("!a1", {"deviceMetrics": {"batteryLevel": 101}})["battery"] == 101  # on external power
+for nothing in ({}, None, {"deviceMetrics": {"batteryLevel": 0}, "hopsAway": True, "snr": None}, {"deviceMetrics": []}):
+    card = tcp.node_card("!a1", nothing)
+    assert (card["snr"], card["hops"], card["battery"], card["self"]) == ("--", None, None, False), (nothing, card)
+look_css = (REPO / "web/mesh/assets/mesh-look-v1.css").read_text(encoding="utf-8")
+for design in ("signal", "ranger", "rugged", "hearth"):
+    assert f'[data-cab-theme][data-bothy-design="{design}"] {{' in look_css, design
+assert look_css.count("{") == look_css.count("}") and 'data-bothy-design="classic"' not in look_css
+mesh_page = (REPO / "web/mesh/index.html").read_text(encoding="utf-8")
+assert mesh_page.index("hearth.css?v=") < mesh_page.index("mesh-look-v1.css?v="), "the designs' palettes come first"
+assert "web/mesh/assets/mesh-look-v1.css\t" in installed
+mesh_script = (REPO / "web/mesh/assets/mesh-reliability-v5a.js").read_text(encoding="utf-8")
+for part in ("mesh-node-code", "mesh-meters", "mesh-from-code", "mesh-bubble-signal", "mesh-sub-figures"):
+    assert part in mesh_script and "." + part in look_css, part
+icons = (REPO / "web/assets/case-ui/bothy-icons.js").read_text(encoding="utf-8")
+assert "/^(connected|verbunden)/i.test(txt('#statusConnection'))" in icons, "the status chip must know German, too"
+print("PASS Mesh look: every radio's signal, hops and battery reach the page, and four designs draw them")
+
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
 ble.start()
 for _ in range(250):

@@ -1,0 +1,177 @@
+/* BOTHY_MESH_LOOK_V1 — the Mesh page in the chosen design.
+   mesh-reliability-v5a.js gives every radio a badge (.mesh-node-code), a colour of its own (data-tone, 1-4) and meters
+   for its signal and battery; every design draws them its own way, with its own palette (<design>.css). Classic shows
+   none of it. The selectors outrank cabin.css and bothy-ui.css like the designs' own files do: html#case-root four
+   times, and a :not() with two ids that don't exist. */
+
+.mesh-node-code, .mesh-meters, .mesh-from-code, .mesh-bubble-signal { display: none; }
+html#case-root#case-root#case-root#case-root body .mesh-node .sub > span:not(#ml-x#ml-y) { font-family: inherit !important; }
+.mesh-node-original { white-space: nowrap; }
+
+/* ---- 1. What Ranger, Signal, Rugged and Hearth share ------------------------------------------------- */
+html#case-root#case-root#case-root#case-root[data-cab-theme]:is([data-bothy-design="ranger"], [data-bothy-design="signal"], [data-bothy-design="rugged"], [data-bothy-design="hearth"]) {
+  --ml-on: var(--cab-ok); --ml-off: var(--cab-rule);
+
+  /* A radio: the badge, its name and details, the meters on a line of their own. */
+  & body .mesh-nodes:not(#ml-x#ml-y) { align-content: start; gap: 8px !important; }
+  & body .mesh-node:not(#ml-x#ml-y) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px !important; }
+  & body .mesh-node-info:not(#ml-x#ml-y) { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+  & body .mesh-node .sub:not(#ml-x#ml-y) { display: inline; margin: 0 !important; margin-right: 8px !important; font-size: 12px !important; line-height: 1.5 !important; color: var(--cab-muted) !important; overflow-wrap: normal; }
+  & body .mesh-node .mesh-sub-figures:not(#ml-x#ml-y) { display: none !important; }
+  & body .mesh-node .mesh-node-map:not(#ml-x#ml-y) { display: inline-block; margin: 0 !important; padding: 3px 0; font-size: 12px !important; white-space: nowrap; }
+  & body .mesh-node .mesh-node-original:not(#ml-x#ml-y) { color: var(--cab-muted) !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+
+  & body .mesh-meters:not(#ml-x#ml-y) { display: flex; flex-wrap: wrap; gap: 5px 18px; flex: 1 0 100%; min-width: 0; }
+  & body .mesh-meter:not(#ml-x#ml-y) { display: grid; flex: 1 1 140px; max-width: 240px; grid-template-columns: auto minmax(34px, 1fr) auto; align-items: center; gap: 8px; font-size: 12px !important; line-height: 1.2 !important; }
+  & body .mesh-meter-name:not(#ml-x#ml-y) { color: var(--cab-muted) !important; white-space: nowrap; }
+  & body .mesh-meter-value:not(#ml-x#ml-y) { color: var(--cab-ink) !important; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  & body .mesh-meter[data-level="warn"] .mesh-meter-value:not(#ml-x#ml-y) { color: var(--cab-warn) !important; }
+  & body .mesh-meter:is([data-level="none"], [data-level="via"]) .mesh-meter-value:not(#ml-x#ml-y) { color: var(--cab-muted) !important; }
+  & body .mesh-meter[data-level="via"] .mesh-segs:not(#ml-x#ml-y):not(#ml-z) { display: none; }
+  & body .mesh-meter[data-level="via"] .mesh-meter-value:not(#ml-x#ml-y) { grid-column: 2 / -1; text-align: left; }
+  & body .mesh-segs:not(#ml-x#ml-y) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 2px; height: 12px; }
+  & body .mesh-segs > i:not(#ml-x#ml-y) { display: block; height: 100%; background: var(--ml-off); }
+  & body .mesh-segs > i.on:not(#ml-x#ml-y) { background: var(--ml-on); }
+  & body [data-level="warn"]:is(.mesh-segs, .mesh-meter) { --ml-on: var(--cab-warn); }
+
+  /* A message's first line: who, then whether it was sent or how well it came in, at the right. */
+  & body .mesh-bubble .from:not(#ml-x#ml-y) { justify-content: flex-start !important; flex-wrap: wrap; gap: 4px 8px !important; }
+  & body .mesh-bubble .from > :is(.mesh-delivery, .mesh-bubble-signal):not(#ml-x#ml-y) { margin-left: auto; }
+  & body .mesh-bubble-signal:not(#ml-x#ml-y) { width: 38px; flex: none; }
+}
+
+/* ---- 2. Signal: a radio's log and channel list ------------------------------------------------------- */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] {
+  --ml-on: var(--cab-ink); --ml-off: var(--sg-off);
+
+  & body .mesh-panel h2:not(#ml-x#ml-y) { text-transform: uppercase !important; letter-spacing: .14em !important; }
+  & body :is(.mesh-switch, .mesh-count):not(#ml-x#ml-y) { border-radius: var(--cab-r-ctl) !important; }
+
+  /* Messages: lines over the whole width, marked RX and TX. */
+  & body .mesh-messages:not(#ml-x#ml-y) { gap: 0 !important; }
+  & body .mesh-bubble:not(#ml-x#ml-y) {
+    align-self: stretch !important; width: auto !important; max-width: none !important; padding: 9px 10px 10px 12px !important;
+    border: 0 solid var(--cab-rule) !important; border-width: 0 0 1px 3px !important; border-left-color: var(--cab-edge) !important; border-radius: 0 !important; background: none !important;
+  }
+  & body .mesh-bubble.self:not(#ml-x#ml-y) { border-left-color: var(--cab-ink) !important; }
+  & body .mesh-bubble.delivery-pending:not(#ml-x#ml-y) { border-left-style: dashed !important; border-left-color: var(--cab-warn) !important; }
+  & body .mesh-bubble.delivery-failed:not(#ml-x#ml-y) { border-left-color: var(--cab-danger) !important; }
+  & body .mesh-bubble .from:not(#ml-x#ml-y)::before {
+    content: "RX"; padding: 2px 5px; border: 1px solid var(--cab-edge); font: 700 11px/1 var(--cab-mono); letter-spacing: .1em; color: var(--cab-muted);
+  }
+  & body .mesh-bubble.self .from:not(#ml-x#ml-y)::before { content: "TX"; background: var(--cab-ink); border-color: var(--cab-ink); color: var(--cab-bg); }
+  & body .mesh-bubble .mesh-from-name:not(#ml-x#ml-y) { text-transform: uppercase !important; letter-spacing: .08em !important; }
+  & body .mesh-bubble .mesh-delivery:not(#ml-x#ml-y) { border-radius: 0 !important; text-transform: uppercase !important; letter-spacing: .08em !important; }
+  & body .mesh-bubble .mesh-meta:not(#ml-x#ml-y) { margin-top: 4px !important; text-align: left !important; }
+  & body .mesh-logbox:not(#ml-x#ml-y) { border-radius: var(--cab-r-ctl) !important; }
+  & body .mesh-bubble .mesh-open-tools:not(#ml-x#ml-y) { border-radius: var(--cab-r-ctl) !important; }
+
+  /* Radios: numbered like channels, the meters in segments. */
+  & body .mesh-nodes:not(#ml-x#ml-y) { counter-reset: ml-radio; gap: 6px !important; }
+  & body .mesh-node:not(#ml-x#ml-y) { counter-increment: ml-radio; border-radius: var(--cab-r-card) !important; background: none !important; }
+  & body .mesh-node:not(#ml-x#ml-y):hover { background: var(--cab-hover) !important; transform: none; }
+  & body .mesh-node:not(#ml-x#ml-y)::before { content: counter(ml-radio, decimal-leading-zero); flex: none; font: 500 1.15rem/1 var(--cab-mono); color: var(--cab-muted); }
+  & body .mesh-node .name:not(#ml-x#ml-y) { font-weight: 700 !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
+  & body .mesh-meter-name:not(#ml-x#ml-y) { text-transform: uppercase !important; }
+  & body .mesh-meter:not(#ml-x#ml-y) { font: 500 12px/1.2 var(--cab-mono) !important; }
+  & body .mesh-segs > i.on:not(#ml-x#ml-y) { box-shadow: 0 0 5px var(--sg-glow); }
+}
+
+/* ---- 3. Ranger: trail blazes and signal bars ---------------------------------------------------------- */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="ranger"] {
+  & body [data-tone="1"] { --ml-tone: var(--rn-blaze-1); }
+  & body [data-tone="2"] { --ml-tone: var(--rn-blaze-2); }
+  & body [data-tone="3"] { --ml-tone: var(--rn-blaze-3); }
+  & body [data-tone="4"] { --ml-tone: var(--rn-blaze-4); }
+
+  & body .mesh-panel h2:not(#ml-x#ml-y) { font-size: 16px !important; letter-spacing: .18em !important; text-transform: uppercase !important; color: var(--rn-sub) !important; }
+
+  /* Who wrote it: the radio's blaze down the side. */
+  & body .mesh-bubble:not(#ml-x#ml-y) { border-radius: var(--cab-r-card) !important; }
+  & body .mesh-bubble.remote:not(#ml-x#ml-y) { padding-left: 24px !important; position: relative; }
+  & body .mesh-bubble.remote:not(#ml-x#ml-y)::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 6px; border-radius: 2px !important; background: var(--ml-tone, var(--cab-edge)); }
+  & body .mesh-bubble .mesh-from-name:not(#ml-x#ml-y) { font: 700 17px/1.2 var(--rn-head) !important; letter-spacing: .06em !important; text-transform: uppercase !important; }
+  & body .mesh-bubble .mesh-meta:not(#ml-x#ml-y) { font-family: var(--cab-mono) !important; font-size: 12px !important; }
+
+  & body .mesh-node:not(#ml-x#ml-y) { border-radius: var(--cab-r-card) !important; }
+  & body .mesh-node-code:not(#ml-x#ml-y) { display: block; flex: none; width: 12px; height: 40px; border-radius: 2px !important; background: var(--ml-tone); font-size: 0 !important; overflow: hidden; }
+  & body .mesh-node .name:not(#ml-x#ml-y) { font: 700 20px/1.15 var(--rn-head) !important; letter-spacing: .04em !important; text-transform: uppercase !important; }
+  & body .mesh-node .sub:not(#ml-x#ml-y) { font-family: var(--cab-mono) !important; }
+
+  /* The signal as bars that rise, as on a phone; the battery as a filled bar. */
+  & body .mesh-meter[data-kind="signal"] .mesh-segs:not(#ml-x#ml-y), & body .mesh-bubble-signal:not(#ml-x#ml-y) { height: 18px; gap: 3px; width: 44px; }
+  & body .mesh-meter[data-kind="signal"]:not(#ml-x#ml-y) { grid-template-columns: auto 44px minmax(0, 1fr); }
+  & body .mesh-meter[data-kind="signal"] .mesh-meter-value:not(#ml-x#ml-y) { text-align: left; }
+  & body .mesh-meter[data-kind="signal"] .mesh-segs > i:nth-child(even):not(#ml-x#ml-y) { display: none; }
+  & body :is(.mesh-meter[data-kind="signal"] .mesh-segs > i, .mesh-bubble-signal > i):not(#ml-x#ml-y) { border-radius: 1px; }
+  & body :is(.mesh-meter .mesh-segs > i:nth-child(1), .mesh-bubble-signal > i:nth-child(1)):not(#ml-x#ml-y) { height: 28%; }
+  & body :is(.mesh-meter .mesh-segs > i:nth-child(3), .mesh-bubble-signal > i:nth-child(2)):not(#ml-x#ml-y) { height: 46%; }
+  & body :is(.mesh-meter .mesh-segs > i:nth-child(5), .mesh-bubble-signal > i:nth-child(3)):not(#ml-x#ml-y) { height: 64%; }
+  & body :is(.mesh-meter .mesh-segs > i:nth-child(7), .mesh-bubble-signal > i:nth-child(4)):not(#ml-x#ml-y) { height: 82%; }
+  & body .mesh-meter[data-kind="battery"] .mesh-segs:not(#ml-x#ml-y) { gap: 0; height: 10px; border-radius: 999px; overflow: hidden; }
+  & body .mesh-meter[data-kind="battery"] .mesh-segs > i:not(#ml-x#ml-y) { height: 100% !important; }
+  & body .mesh-bubble-signal:not(#ml-x#ml-y) { width: 30px; height: 16px; }
+}
+
+/* ---- 4. Rugged: code plates and slanted blocks -------------------------------------------------------- */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
+  & body .mesh-panel h2:not(#ml-x#ml-y) {
+    width: fit-content !important; padding: 6px 26px 5px 12px !important; clip-path: var(--rg-tab-shape); background: var(--cab-accent-soft) !important; color: var(--cab-accent-text) !important;
+    font: 600 12px/1.2 var(--cab-mono) !important; letter-spacing: .18em !important; text-transform: uppercase !important;
+  }
+  & body .mesh-panel h2:not(#ml-x#ml-y)::before { content: "// "; }
+  & body .mesh-chat-panel h2:not(#ml-x#ml-y) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+
+  & body .mesh-bubble.remote:not(#ml-x#ml-y) { border-left: 3px solid var(--cab-accent) !important; }
+  & body .mesh-bubble .mesh-from-code:not(#ml-x#ml-y) { display: inline-block; padding: 4px 8px; background: var(--cab-accent-soft); color: var(--cab-accent-text) !important; clip-path: var(--rg-cut-shape-s); font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
+  & body .mesh-bubble .mesh-meta:not(#ml-x#ml-y) { font-family: var(--cab-mono) !important; font-size: 12px !important; text-transform: uppercase !important; }
+  & body .mesh-bubble.delivery-failed:not(#ml-x#ml-y) {
+    padding-top: 18px !important;
+    background: repeating-linear-gradient(-45deg, var(--cab-danger) 0 8px, transparent 8px 16px) top / 100% 6px no-repeat, var(--cab-surface) !important;
+  }
+
+  & body .mesh-node:not(#ml-x#ml-y) { background: var(--cab-sunken) !important; }
+  & body .mesh-node-code:not(#ml-x#ml-y) {
+    display: block; flex: none; min-width: 52px; box-sizing: border-box; padding: 11px 6px; text-align: center; background: var(--cab-accent-soft); color: var(--cab-accent-text) !important; clip-path: var(--rg-cut-shape-s);
+    font: 600 13px/1 var(--cab-mono) !important; letter-spacing: .08em !important; text-transform: uppercase !important;
+  }
+  & body .mesh-node .sub:not(#ml-x#ml-y) { font-family: var(--cab-mono) !important; }
+  & body .mesh-meter:not(#ml-x#ml-y) :is(.mesh-meter-name, .mesh-meter-value) { font-family: var(--cab-mono) !important; font-size: 11px !important; }
+  & body .mesh-meter-name:not(#ml-x#ml-y) { text-transform: uppercase !important; }
+  & body .mesh-segs:not(#ml-x#ml-y) { transform: skewX(-18deg); }
+}
+
+/* ---- 5. Hearth: wool badges and beads ------------------------------------------------------------------ */
+html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
+  --ml-off: var(--cab-edge);
+  & body [data-tone="1"] { --ml-tone: var(--hh-wool-1); }
+  & body [data-tone="2"] { --ml-tone: var(--hh-wool-2); }
+  & body [data-tone="3"] { --ml-tone: var(--hh-wool-3); }
+  & body [data-tone="4"] { --ml-tone: var(--hh-wool-4); }
+
+  & body .mesh-panel h2:not(#ml-x#ml-y) { font-size: 21px !important; line-height: 1.25 !important; }
+
+  & body .mesh-bubble:not(#ml-x#ml-y) { border-radius: 22px !important; background: var(--hh-card) !important; }
+  & body .mesh-bubble.self:not(#ml-x#ml-y) { border-bottom-right-radius: 6px !important; background: color-mix(in srgb, var(--cab-accent) 14%, var(--cab-surface)) !important; }
+  & body .mesh-bubble.remote:not(#ml-x#ml-y) { border-bottom-left-radius: 6px !important; }
+  & body .mesh-bubble .mesh-from-code:not(#ml-x#ml-y) { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--ml-tone); box-shadow: inset 0 0 0 2px var(--ml-tone), inset 0 0 0 3px color-mix(in srgb, var(--hh-wool-ink) 55%, transparent); font-size: 0 !important; overflow: hidden; }
+
+  & body .mesh-node:not(#ml-x#ml-y) { border-radius: var(--cab-r-card) !important; background: var(--hh-card) !important; }
+  & body .mesh-node:not(#ml-x#ml-y):hover { background: var(--cab-hover) !important; }
+  & body .mesh-node-code:not(#ml-x#ml-y) {
+    display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ml-tone); color: var(--hh-wool-ink) !important; font: 800 11px/1 var(--cab-font) !important;
+    box-shadow: inset 0 0 0 3px var(--ml-tone), inset 0 0 0 4px color-mix(in srgb, var(--hh-wool-ink) 55%, transparent);
+  }
+  & body .mesh-node .name:not(#ml-x#ml-y) { font-weight: 700 !important; }
+  & body .mesh-node .sub:not(#ml-x#ml-y) { font-family: var(--cab-font) !important; font-size: 13px !important; }
+  & body .mesh-segs:not(#ml-x#ml-y) { gap: 3px; height: 8px; grid-auto-columns: 8px; justify-content: start; }
+  & body .mesh-segs > i:not(#ml-x#ml-y) { border-radius: 50%; }
+  & body .mesh-meter .mesh-segs > i:nth-child(even):not(#ml-x#ml-y) { display: none; } /* five beads */
+  & body .mesh-meter:not(#ml-x#ml-y) { grid-template-columns: 18px auto minmax(0, 1fr); font-size: 13px !important; }
+  & body .mesh-meter-value:not(#ml-x#ml-y) { text-align: left; }
+  /* The name as a picture; screen readers still get the word. */
+  & body .mesh-meter-name:not(#ml-x#ml-y) { width: 18px; height: 18px; overflow: hidden; text-indent: 40px; background: var(--cab-muted); -webkit-mask: var(--ml-icon) center / contain no-repeat; mask: var(--ml-icon) center / contain no-repeat; }
+  & body .mesh-meter[data-kind="signal"] { --ml-icon: var(--hh-i-mesh); }
+  & body .mesh-meter[data-kind="battery"] { --ml-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='17' height='10' rx='2'/%3E%3Cpath d='M22 11v2M6 11v2M10 11v2'/%3E%3C/svg%3E"); }
+  & body .mesh-bubble-signal:not(#ml-x#ml-y) { width: auto; }
+}
