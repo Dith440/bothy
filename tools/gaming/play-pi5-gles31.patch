@@ -1,0 +1,55 @@
+--- a/Source/ui_libretro/main_libretro.cpp
++++ b/Source/ui_libretro/main_libretro.cpp
+@@ -37,10 +37,11 @@ struct retro_hw_render_callback g_hw_render
+ int g_res_factor = 1;
+ CGSHandler::PRESENTATION_MODE g_presentation_mode = CGSHandler::PRESENTATION_MODE::PRESENTATION_MODE_FIT;
+ bool g_forceBilinearTextures = false;
++static const char g_cyberdeckProfile[] = "0.77 / CYBERDECK_PLAY_PI5_GLES31_FBO1X_V3";
+
+ static std::vector<struct retro_variable> m_vars =
+     {
+-        {"play_res_multi", "Resolution Multiplier; 1x|2x|4x|8x"},
++        {"play_res_multi", "Resolution Multiplier; 1x"},
+         {"play_presentation_mode", "Presentation Mode; Fit Screen|Fill Screen|Original Size"},
+         {"play_bilinear_filtering", "Force Bilinear Filtering; false|true"},
+         {NULL, NULL},
+@@ -164,7 +165,7 @@ void retro_get_system_info(struct retro_system_info* info)
+ {
+ 	*info = {};
+ 	info->library_name = "Play!";
+-	info->library_version = PLAY_VERSION;
++	info->library_version = g_cyberdeckProfile;
+ 	info->need_fullpath = true;
+ 	info->valid_extensions = "elf|iso|cso|isz|cue|chd";
+ }
+@@ -177,8 +178,8 @@ void retro_get_system_av_info(struct retro_system_av_info* info)
+ 	info->timing.sample_rate = 44100;
+ 	info->geometry.base_width = 640;
+ 	info->geometry.base_height = 448;
+-	info->geometry.max_width = 640 * 8;
+-	info->geometry.max_height = 448 * 8;
++	info->geometry.max_width = 640;
++	info->geometry.max_height = 448;
+ 	info->geometry.aspect_ratio = 4.0 / 3.0;
+ }
+
+@@ -334,9 +335,8 @@ void updateVars()
+ 			switch(i)
+ 			{
+ 			case 0:
+ 			{
+-				std::string val = var.value;
+-				auto res_factor = std::atoi(val.substr(0, -1).c_str());
++				auto res_factor = 1;
+ 				if(res_factor != g_res_factor)
+ 				{
+ 					g_res_factor = res_factor;
+@@ -486,7 +486,7 @@ bool retro_load_game(const retro_game_info* info)
+ #endif
+
+ 	g_hw_render.version_major = 3;
+-	g_hw_render.version_minor = 2;
++	g_hw_render.version_minor = 1;
+ 	g_hw_render.context_reset = retro_context_reset;
+ 	g_hw_render.context_destroy = retro_context_destroy;
+ 	g_hw_render.cache_context = false;

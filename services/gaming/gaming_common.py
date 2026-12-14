@@ -691,6 +691,8 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             "GFX.Hardware.VSync=False",
         ]
         return command, {
+            # Dolphin 2503 on Pi OS needs XWayland to create its rendering surface.
+            "QT_QPA_PLATFORM": "xcb;wayland",
             "HOME": str(config.config_root / "dolphin-home"),
             "XDG_CONFIG_HOME": str(config.config_root / "dolphin-xdg/config"),
             "XDG_DATA_HOME": str(config.config_root / "dolphin-xdg/data"),
