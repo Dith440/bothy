@@ -236,8 +236,7 @@ def packet_payload(packet: Dict[str, Any]) -> tuple[str, str, bool]:
         if decoded.get("text"):
             return str(decoded.get("text")), portnum, False
         if portnum:
-            system = portnum.upper() in {"TELEMETRY_APP", "ROUTING_APP", "POSITION_APP"}
-            return portnum, portnum, system
+            return portnum, portnum, True  # no text: telemetry, positions, names (NODEINFO_APP) and the like
     return "", "", False
 
 

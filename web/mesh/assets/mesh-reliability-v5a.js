@@ -16,14 +16,14 @@
       subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
       noNodes:'No nodes yet.', lastHeard:'last', signal:'Signal', battery:'Battery', onPower:'plugged in', hop:'hop', hops:'hops', yours:'your radio', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
-      messages:'Messages', userOnly:'Text messages only. TELEMETRY_APP, ROUTING_APP and POSITION_APP are hidden.', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
+      messages:'Messages', userOnly:'Text messages only. What radios send by themselves is hidden.', guide:'Guide', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences'
     },
     de: {
       noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', signal:'Signal', battery:'Akku', onPower:'am Strom', hop:'Hop', hops:'Hops', yours:'dein Funkgerät', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
       subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
-      messages:'Nachrichten', userOnly:'Nur Textnachrichten. TELEMETRY_APP, ROUTING_APP und POSITION_APP werden ausgeblendet.', systemPackets:'Systempakete', sendText:'Text senden', destination:'Ziel', channel:'Kanal', message:'Nachricht', send:'Senden', nodesTitle:'Knoten', packetLog:'Paket-Log', clear:'Lokales Log leeren', broadcast:'Alle Knoten / Broadcast', preferences:'Einstellungen'
+      messages:'Nachrichten', userOnly:'Nur Textnachrichten. Was Funkgeräte von selbst senden, ist ausgeblendet.', guide:'Anleitung', systemPackets:'Systempakete', sendText:'Text senden', destination:'Ziel', channel:'Kanal', message:'Nachricht', send:'Senden', nodesTitle:'Knoten', packetLog:'Paket-Log', clear:'Lokales Log leeren', broadcast:'Alle Knoten / Broadcast', preferences:'Einstellungen'
     }
   };
 
@@ -66,7 +66,8 @@
   }
   function nodeOptionLabel(node){ const id=String(node.id||'');const alias=preferences.aliases[id];const name=node.longName||node.shortName||id||'node';return alias?`${alias} (${name})`:name; }
   function packetKind(message){ return String(message.type||message.app||message.portnum||message.port||message.text||'').toUpperCase(); }
-  function isSystemPacket(message){ return Boolean(message.system)||/TELEMETRY_APP|ROUTING_APP|POSITION_APP/.test(packetKind(message)); }
+  // No text of its own, only the packet's kind (NODEINFO_APP, POSITION_APP ...): sent by the radio, not by a person.
+  function isSystemPacket(message){ return Boolean(message.system)||/^[A-Z_]+_APP$/.test(messageText(message))&&messageText(message)===String(message.app||message.portnum||messageText(message)); }
   function isOutgoing(message){ const direction=String(message.direction||'').toLowerCase(),sender=String(message.from||message.fromId||message.sender||'').toLowerCase();return ['out','tx','tx-demo'].includes(direction)||['you','me','self','you/demo'].includes(sender); }
   function sender(message){ return isOutgoing(message)?'you':nodeLabel(message.from||message.fromId||message.sender||message.source)||'unknown'; }
   function receiver(message){ return nodeLabel(message.to||message.toId||message.destination||'')||''; }

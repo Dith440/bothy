@@ -30,7 +30,7 @@
 <link href="/mesh/assets/mesh-settings-popup-v8.css?v=113fd56918" rel="stylesheet"/>
 <!-- BOTHY_MESH_BUTTON_HOVER_V1 -->
 <link href="/mesh/assets/mesh-button-hover-v1.css?v=e939f43836" rel="stylesheet"/>
-<link href="/mesh/assets/mesh-reliability-v5a.css?v=0cead86d81" rel="stylesheet"/>
+<link href="/mesh/assets/mesh-reliability-v5a.css?v=8feae3c7b7" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
 <!-- BOTHY_CUSTOMIZATION_V1_STYLE -->
@@ -131,6 +131,7 @@
 <p class="cf-lead" data-i18n="subtitle" id="subtitle">Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.</p>
 <div class="mesh-actions">
 <button class="cf-btn primary" data-cd-icon="refresh" data-i18n="refresh" id="refreshBtn" type="button">Refresh</button>
+<a class="cf-btn" data-cd-icon="book" data-i18n="guide" data-page="knowledge" id="meshHelpLink" href="/knowledge/#/section/communications/meshtastic">Guide</a>
 <button class="cf-btn" data-cd-icon="refresh" data-i18n="reconnect" id="reconnectBtn" type="button">Reconnect</button>
 <button class="cf-btn" data-cd-icon="settings" id="meshPrefsBtn" type="button">Preferences</button>
 <a class="cf-btn" data-i18n="home" href="/">Home</a>
@@ -158,7 +159,7 @@
 </div>
 <div class="mesh-panel-tools">
 <span class="mesh-count" id="messageCount">0</span>
-<label class="mesh-switch" title="Show TELEMETRY_APP / ROUTING_APP / POSITION_APP packets">
+<label class="mesh-switch" title="Show what radios send by themselves: telemetry, positions, names">
 <input id="showSystemPackets" type="checkbox"/>
 <span data-i18n="systemPackets">System packets</span>
 </label>
@@ -209,7 +210,7 @@
 </div></div>
 <div aria-live="polite" class="mesh-toast-area" id="toastArea"></div>
 <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1" defer></script>
-<script src="/mesh/assets/mesh-reliability-v5a.js?v=60aaf86f24" defer></script>
+<script src="/mesh/assets/mesh-reliability-v5a.js?v=45a81ecdde" defer></script>
 <!-- BOTHY_MESH_GRID_ALIGN_V5_INSTALLED -->
 <script defer="" src="/mesh/assets/mesh-settings-popup-v8.js?v=48f481bf27"></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->

@@ -42,3 +42,5 @@ html#case-root #meshPrefModal .mesh-pref-head {
   font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
 }
 .mesh-bubble .text { overflow-wrap: anywhere; }
+/* BOTHY_MESH_HELP_V1: the link to Knowledge's Meshtastic section sits right after Radio settings (bothy-ui.css). */
+html#case-root#case-root#case-root body .mesh-actions > #meshHelpLink { order: 4 !important; }

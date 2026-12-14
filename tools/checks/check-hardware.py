@@ -502,6 +502,15 @@ for part in ("mesh-node-code", "mesh-meters", "mesh-from-code", "mesh-bubble-sig
     assert part in mesh_script and "." + part in look_css, part
 icons = (REPO / "web/assets/case-ui/bothy-icons.js").read_text(encoding="utf-8")
 assert "/^(connected|verbunden)/i.test(txt('#statusConnection'))" in icons, "the status chip must know German, too"
+# What radios send by themselves (no text) is a system packet, whatever its kind: hidden, and never counted as new.
+for kind in ("NODEINFO_APP", "TELEMETRY_APP", "POSITION_APP", "TRACEROUTE_APP"):
+    assert tcp.packet_payload({"decoded": {"portnum": kind}}) == (kind, kind, True), kind
+assert tcp.packet_payload({"decoded": {"portnum": "TEXT_MESSAGE_APP", "text": "NODEINFO_APP?"}}) == ("NODEINFO_APP?", "TEXT_MESSAGE_APP", False)
+# BOTHY_MESH_HELP_V1: the guide link opens a section that Knowledge has; with Knowledge switched off it goes too.
+structure = (REPO / "web/knowledge/assets/knowledge-structure-v1.js").read_text(encoding="utf-8")
+structure = json.JSONDecoder().raw_decode(structure[structure.index("{"):])[0]
+category, section = re.search(r'data-page="knowledge" id="meshHelpLink" href="/knowledge/#/section/([a-z-]+)/([a-z-]+)"', mesh_page).groups()
+assert section in [s["id"] for c in structure["categories"] if c["id"] == category for s in c["sections"]], (category, section)
 print("PASS Mesh look: every radio's signal, hops and battery reach the page, and four designs draw them")
 
 ble = bridge("ble:AA:BB:CC:DD:EE:0F")
