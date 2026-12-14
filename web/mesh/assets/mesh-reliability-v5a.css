@@ -15,7 +15,7 @@
 .mesh-node-original{color:var(--cf-muted);font-size:.75rem;font-weight:700;margin-left:6px}
 .mesh-pref-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(0,7,9,.82);backdrop-filter:blur(7px)}
 .mesh-pref-modal[hidden]{display:none!important}
-body:has(#meshPrefModal:not([hidden])) > .cd-ui-skip-link{visibility:hidden}
+body > .cd-ui-skip-link:has(~ #meshPrefModal:not([hidden])){visibility:hidden}
 .mesh-pref-dialog{width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 36px);overflow:auto;border:1px solid var(--cf-line);border-radius:24px;background:linear-gradient(180deg,rgba(9,29,33,.98),rgba(3,13,16,.99));box-shadow:0 28px 90px rgba(0,0,0,.5);padding:20px}
 .mesh-pref-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mesh-pref-head h2{margin:0;align-self:center;min-width:0}

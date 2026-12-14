@@ -673,14 +673,14 @@
     setText('controlPlaneState', 'protected');
   }
 
-  async function refresh(showFeedback=false) {
+  async function refresh(showFeedback=false, operations=true) {
     if (!authenticated) return;
     const button = showFeedback ? $('refreshAll') : null;
     if (button) setButtonBusy(button, true, 'Refreshing…');
     try {
       const status = await request('/status');
       renderStatus(status);
-      await refreshOperations(false);
+      if (operations) await refreshOperations(false);
       if (showFeedback) {
         log('Status refreshed.', 'active');
         markButtonResult(button, 'active', 'Status refreshed.');
@@ -1038,7 +1038,9 @@
     wireEvents();
     const ok = await ensureAuth();
     if (ok) await refresh(false);
-    refreshTimer = setInterval(() => { if (!document.hidden && authenticated) refresh(false); }, 20000);
+    // The operations part (backups, recovery, health) changes rarely and takes two helper programs: once a minute.
+    let ticks = 0;
+    refreshTimer = setInterval(() => { if (!document.hidden && authenticated) refresh(false, ++ticks % 3 === 0); }, 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && authenticated) refresh(false); });
   }
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Power profiles: services are switched off without deleting their unit files, apps that are off stay off, and the
-profiles that slow the CPU down work on a Raspberry Pi 5, which doesn't go below 1500 MHz.
+profiles that slow the CPU down work on a Raspberry Pi 5, which doesn't go below 1500 MHz. Also: what an open page
+asks again every few seconds (the battery, the services in Settings) starts no needless programs.
 
 Bothy's units are links in /etc/systemd/system, and `systemctl disable` deletes such a link. This runs the profile
 code on a folder of such links, with a stand-in for systemctl that does the same.
@@ -18,6 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(REPO / "services/common"))
+sys.path.insert(0, str(REPO / "services/settings"))
 import bothy_apps  # noqa: E402
 
 loader = SourceFileLoader("bothy_power", str(REPO / "services/power/bin/bothy-power"))
@@ -78,6 +80,51 @@ def device(tmp, lowest, highest):
     return system
 
 
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, REPO / path)
+    module = sys.modules[name] = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_repeated_requests(report):
+    print("What an open page asks for again and again")
+    widget, started = load("ups_widget", "services/power/ups_widget_api.py"), []
+    estimator = widget.RuntimeEstimator(0.0, 5.0, "/usr/local/bin/bothy-ups", True)
+    estimator._cli_snapshot = lambda: started.append(1) or {}
+    channels = {"charge": {"current_a": 0.7, "power_w": 3.1}, "discharge": {"current_a": 0.7, "power_w": 3.1}}
+    for external, hours in ((True, None), (False, None), (False, 4.0)):
+        raw = {"charger_present": external, "channels": channels,
+               "battery": {"voltage_v": 4.0, "estimated_percent": 80.0, "net_current_a": 0.7, "net_power_w": 3.1,
+                           "estimated_runtime_hours": hours}}
+        _, runtime = estimator.process(raw, 4.0, 80.0, 1000.0 + len(started), external)
+        report(not started and runtime["monitor_minutes"] == (hours * 60 if hours else None),
+               f"battery {'charging' if external else 'in use'}, runtime {hours or 'unknown'}: no extra program")
+
+    settings, calls = load("settings_api", "services/settings/settings-api.py"), []
+    blocks = {"nginx.service": ("loaded", "active", "enabled"), "ollama.service": ("loaded", "inactive", "disabled"),
+              "bothy-vault.socket": ("not-found", "inactive", "")}
+
+    def systemctl(command, timeout=0):
+        calls.append(command)
+        units = [word for word in command if word.endswith((".service", ".timer", ".socket"))]
+        text = (zip(("LoadState", "ActiveState", "UnitFileState"), blocks.get(unit, ("loaded", "active", "static"))) for unit in units)
+        return 0, "\n\n".join("\n".join(f"{key}={value}" for key, value in block) for block in text), ""
+
+    settings.run = systemctl
+    settings.SERVICE_BY_KEY["ollama"]["needs"] = "/nonexistent/ollama"
+    state = {item["key"]: (item["present"], item["active"], item["enabled"])
+             for item in settings.service_statuses(settings.SERVICE_CATALOG)}
+    report(len(calls) == 1, f"all {len(state)} services in Settings: {len(calls)} systemctl call")
+    report(state["nginx"] == (True, "active", "enabled") and state["bothy-ask"] == (True, "active", "static")
+           and state["ollama"] == (False, "inactive", "disabled") and state["bothy-vault"] == (False, "inactive", "not-found"),
+           "on, off, missing and not installed yet are told apart")
+    settings.run = lambda command, timeout=0: (1, "", "no answer")
+    broken = settings.service_statuses(settings.SERVICE_CATALOG)
+    report(len(broken) == len(state) and not any(item["present"] for item in broken) and broken[0]["error"] == "no answer",
+           "systemctl doesn't answer: shown as an error, not as running")
+
+
 def main():
     failed = 0
 
@@ -116,6 +163,7 @@ def main():
             before = set(system.active)
             bothy_apps.apply([*apps_off.split(), "media"], set(power.ALL_UNITS), ["media"])
             report(system.active == before - {"bothy-media-api.service"}, "switching Media off leaves the other services alone")
+    check_repeated_requests(report)
     return failed
 
 

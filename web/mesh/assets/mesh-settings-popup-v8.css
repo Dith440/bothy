@@ -11,7 +11,7 @@
   background: rgb(3 9 13 / .76);
   backdrop-filter: blur(7px);
 }
-body:has(#meshSettingsModalV8:not([hidden])) > .cd-ui-skip-link { visibility: hidden; }
+body > .cd-ui-skip-link:has(~ #meshSettingsModalV8:not([hidden])) { visibility: hidden; }
 
 /* Keep the header and tabs in place as the content changes height. */
 html#case-root #meshSettingsModalV8 .mesh-settings-box-v8 {

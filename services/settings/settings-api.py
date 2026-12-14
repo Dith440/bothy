@@ -166,23 +166,33 @@ def write_state(**values: Any) -> None:
         pass
 
 
-def service_status(item: dict[str, Any]) -> dict[str, Any]:
-    unit = str(item["unit"])
-    rc, active, error = run(["systemctl", "is-active", unit], timeout=5)
-    rc_enabled, enabled, enabled_error = run(["systemctl", "is-enabled", unit], timeout=5)
-    rc_load, load, _ = run(["systemctl", "show", "-p", "LoadState", "--value", unit], timeout=5)
-    present = rc_load == 0 and load not in {"", "not-found"}
-    # A unit whose program comes later (Ollama) counts as not installed until the program is there.
-    if present and item.get("needs") and not os.path.exists(str(item["needs"])):
-        present = False
-    return {
-        **item,
-        "present": present,
-        "active": active or ("active" if rc == 0 else "inactive"),
-        "enabled": enabled or ("enabled" if rc_enabled == 0 else "disabled"),
-        "error": error if rc not in (0, 3) else "",
-        "enabled_error": enabled_error if rc_enabled not in (0, 1) else "",
-    }
+def service_statuses(items: tuple[dict[str, Any], ...]) -> list[dict[str, Any]]:
+    """Every service's state from one systemctl call: the Settings page asks again every 20 seconds."""
+    names = ("LoadState", "ActiveState", "UnitFileState")
+    # One block of NAME=value lines per unit, in the order asked for, with an empty line between them.
+    rc, out, error = run(["systemctl", "show", "-p", ",".join(names), *(str(item["unit"]) for item in items)], timeout=10)
+    blocks = [dict(line.split("=", 1) for line in block.splitlines() if "=" in line) for block in out.split("\n\n")]
+    if rc != 0 or len(blocks) != len(items):
+        error = error or "systemctl did not answer for every service"
+        blocks = [{} for _ in items]
+    else:
+        error = ""
+    result = []
+    for item, block in zip(items, blocks):
+        load, active, enabled = (block.get(name, "") for name in names)
+        present = load not in {"", "not-found"}
+        # A unit whose program comes later (Ollama) counts as not installed until the program is there.
+        if present and item.get("needs") and not os.path.exists(str(item["needs"])):
+            present = False
+        result.append({
+            **item,
+            "present": present,
+            "active": active or "inactive",
+            "enabled": enabled or ("not-found" if load == "not-found" else "disabled"),
+            "error": error,
+            "enabled_error": error,
+        })
+    return result
 
 
 def temp_c() -> float | None:
@@ -542,7 +552,7 @@ def backup_status() -> dict[str, Any]:
 
 def status_payload() -> dict[str, Any]:
     temperature = temp_c()
-    service_values = [service_status(item) for item in SERVICE_CATALOG]
+    service_values = service_statuses(SERVICE_CATALOG)
     services = {item["key"]: item for item in service_values}
     power = power_status()
     mode = str(power.get("inferred_profile") or power.get("selected_profile") or "manual")

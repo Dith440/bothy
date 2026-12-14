@@ -365,6 +365,11 @@ class RuntimeEstimator:
         minutes, source = runtime_from_mapping(raw)
         if minutes is not None:
             return minutes, f"monitor:{source}"
+        # Bothy's own monitor says "no estimate" with an empty value (on the charger, for example). Its command
+        # prints the same status file, so it can't know more: don't start it for every request of the top bar.
+        battery = raw.get("battery")
+        if isinstance(battery, Mapping) and "estimated_runtime_hours" in battery:
+            return None, None
         cli = self._cli_snapshot()
         minutes = finite(cli.get("runtime_minutes"))
         if minutes is not None and 0 <= minutes <= MAX_RUNTIME_MINUTES:

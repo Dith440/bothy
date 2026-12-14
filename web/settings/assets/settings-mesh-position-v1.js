@@ -112,8 +112,9 @@
     data = answer; problem = '';
     Object.entries(SELECTS).forEach(([key, id]) => { if ($(id).options.length) $(id).value = String(answer[key]); });
   }
+  // Asks only while the card is on screen: not from another tab of Settings.
   async function refresh() {
-    if (document.hidden || busy || !window.BothyProtectedAPI) return;
+    if (document.hidden || busy || !window.BothyProtectedAPI || !$('meshShareCard').getClientRects().length) return;
     try {
       const answer = await window.BothyProtectedAPI.request('/mesh/position-sharing', {method: 'GET', prompt: false, timeout: 6000});
       if (busy) return;
@@ -155,6 +156,7 @@
     Object.values(SELECTS).forEach(id => $(id).addEventListener('change', () => { if (data && data.enabled) save(true); else paint(); }));
     refresh();
     setInterval(refresh, 10000);
+    if (window.IntersectionObserver) new IntersectionObserver(seen => { if (seen.some(s => s.isIntersecting)) refresh(); }).observe($('meshShareCard'));
     document.addEventListener('visibilitychange', refresh);
     new MutationObserver(paint).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   }

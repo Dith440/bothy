@@ -56,8 +56,9 @@
       : state === 'no-receiver' ? t('noReceiverNote') : t('note');
   }
 
+  // Asks only while the card is on screen: not from another tab of Settings.
   async function refresh() {
-    if (document.hidden) return;
+    if (document.hidden || !$('gpsSettingsCard').getClientRects().length) return;
     try {
       const response = await fetch('/api/status', {cache: 'no-store', headers: {Accept: 'application/json'}});
       const data = await response.json();
@@ -73,6 +74,7 @@
     paint();
     refresh();
     setInterval(refresh, 5000);
+    if (window.IntersectionObserver) new IntersectionObserver(seen => { if (seen.some(s => s.isIntersecting)) refresh(); }).observe($('gpsSettingsCard'));
     new MutationObserver(paint).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});

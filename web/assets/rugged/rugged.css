@@ -193,7 +193,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   }
   /* Apps counts as "where you are" only for the apps in its menu: not when the page is on the rail itself (the
      menu's copies of Mesh and Library are for phones), and not on Settings, which has the gear. */
-  & body:not([data-cd-native-header-shell]):is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#rg-x):not(#rg-y) {
+  /* :has() sits on the top bar, not on body: on body, any change on the page makes the browser restyle all of it. */
+  & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-w):is(body[data-page="settings"] *, :has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#rg-x):not(#rg-y) {
     background: transparent !important; color: var(--rg-sub) !important;
   }
   & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#rg-x):not(#rg-y) {
@@ -438,7 +439,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; max-width: 76px !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary { --rg-code: "MORE"; }
     /* Here Mesh and Library live in More, so More is where you are on them. */
-    & body:not([data-cd-native-header-shell]):has(#cf-header .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) #cf-header .cf-apps > summary:not(#rg-x):not(#rg-y) {
+    & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) .cf-apps > summary:not(#rg-x):not(#rg-y) {
       background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
     }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps-menu:not(#rg-x):not(#rg-y) {
@@ -453,7 +454,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       position: fixed !important; z-index: 1001 !important; top: 3px !important; left: 46px !important; width: 40px !important; margin: 0 !important;
     }
     & body:not([data-cd-native-header-shell]) #rg-strip:not(#rg-x) { left: 0; gap: 14px; padding: 0 var(--rg-strip-end, 200px) 0 52px; }
-    & body:not([data-cd-native-header-shell]):has(#cf-header > .cf-update) #rg-strip:not(#rg-x) { padding-left: 96px; }
+    & body:not([data-cd-native-header-shell]) #cf-header:has(> .cf-update) ~ #rg-strip:not(#rg-x) { padding-left: 96px; }
     & #rg-strip :is(.rg-storage, .rg-uptime, .rg-gps):not(#rg-x) { display: none; }
     & #rg-strip .rg-time:not(#rg-x) { display: none; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#rg-x):not(#rg-y) { right: 12px !important; }

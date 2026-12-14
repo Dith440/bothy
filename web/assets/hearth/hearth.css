@@ -191,7 +191,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   }
   & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
   /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. */
-  & body:not([data-cd-native-header-shell]):is([data-page="settings"], :has(#cf-header .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#hh-x):not(#hh-y):not(#hh-z) {
+  /* :has() sits on the top bar, not on body: on body, any change on the page makes the browser restyle all of it. */
+  & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-w):is(body[data-page="settings"] *, :has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#hh-x):not(#hh-y):not(#hh-z) {
     background: transparent !important; color: var(--hh-sub) !important;
   }
   /* The focus ring is drawn inside, where the sidebar's edge can't hide it. */
@@ -430,7 +431,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
     }
     /* Here Mesh and Library live in the Apps menu, so Apps is where you are on them. */
-    & body:not([data-cd-native-header-shell]):has(#cf-header .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) #cf-header .cf-apps:not(#hh-a) > summary:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) .cf-apps:not(#hh-a) > summary:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
     & body:not([data-cd-native-header-shell]) > #cd-ups-v3-panel:not(#hh-x):not(#hh-y):not(#hh-z) { inset: calc(var(--hh-top) + 8px) 12px auto auto !important; transform-origin: top right !important; max-height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - 24px) !important; }
     /* The map fills the screen and doesn't scroll, so it ends above the bar (its scale and credits sit at its foot). */
     & body.map-page:not([data-cd-native-header-shell]) .map-app:not(#hh-x):not(#hh-y) { height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - env(safe-area-inset-bottom, 0px)) !important; }

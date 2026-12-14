@@ -1655,11 +1655,11 @@ html#case-root#case-root#case-root body .transfer-command-status > #refreshAll:n
 
   /* Mesh: messages over the packet log on the left; send text over nodes on
      the right. Both columns end at the bottom of the screen. */
-  html#case-root#case-root#case-root body main:has(> .mesh-grid):not(#cd-cmp-x) {
+  html#case-root#case-root#case-root body main.mesh-shell:not(#cd-cmp-x) {
     display: grid !important; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) 170px !important;
     column-gap: 20px !important; row-gap: 12px !important;
   }
-  html#case-root#case-root#case-root body main:has(> .mesh-grid) > :not(.mesh-grid, .mesh-lower) { grid-column: 1 / -1 !important; }
+  html#case-root#case-root#case-root body main.mesh-shell > :not(.mesh-grid, .mesh-lower) { grid-column: 1 / -1 !important; }
   html#case-root#case-root#case-root body main > :is(.mesh-grid, .mesh-lower) { display: contents !important; }
   html#case-root#case-root#case-root body .mesh-grid > .mesh-chat-panel {
     grid-column: 1 !important; grid-row: 2 / span 2 !important; margin: 0 !important; display: flex !important; flex-direction: column !important;
@@ -2216,10 +2216,10 @@ html#case-root#case-root#case-root body :is(.notes-dialog-card, .transfer-dialog
 html#case-root#case-root#case-root body .transfer-dialog-card > p:not(#cd-o-x) { margin: 0 0 12px !important; color: var(--rf-muted) !important; }
 /* Empty trash lists: quiet centred text, no dashed frame, no tall empty card. */
 html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows):not(#cd-o-x) { min-height: 0 !important; height: auto !important; }
-html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows) > :only-child:not(:has(button)):not(#cd-o-x) {
+html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows):not(:has(button)) > :only-child:not(#cd-o-x) {
   border: 0 !important; background: none !important; padding: 24px 0 !important; text-align: center !important; color: var(--rf-muted) !important; font-weight: 400 !important; min-height: 0 !important;
 }
-html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows) > :only-child:not(:has(button)) *:not(#cd-o-x) { font-weight: 400 !important; color: inherit !important; font-size: 14px !important; }
+html#case-root#case-root#case-root body :is(#notesTrashList, #trashRows):not(:has(button)) > :only-child *:not(#cd-o-x) { font-weight: 400 !important; color: inherit !important; font-size: 14px !important; }
 
 /* ── Release check 2 ────────────────────────────────────────────────────── */
 /* System reserves the scrollbar gutter like every other page, so the top bar and content edge line up.

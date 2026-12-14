@@ -138,7 +138,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary):not(#rn-x):not(#rn-y)::after { content: none !important; display: none !important; }
   /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. Between
      900 and 1279 px Ask, Mesh and Library have no link of their own in the bar (case-tablet-nav), so Apps is. */
-  & body:is([data-page="settings"], :has(#cf-header:not(.case-tablet-nav) .cf-nav > a:is(.active, [aria-current="page"]))) #cf-header .cf-apps.active:not([open]) > summary:not(#rn-x):not(#rn-y) {
+  /* :has() sits on the top bar, not on body: on body, any change on the page makes the browser restyle all of it. */
+  & body #cf-header:not(#rn-w):is(body[data-page="settings"] *, :not(.case-tablet-nav):has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#rn-x):not(#rn-y) {
     background: transparent !important; color: var(--rn-sub) !important;
   }
   & body #cf-header .cf-gear:not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-pill) !important; }
