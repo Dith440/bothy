@@ -12,7 +12,8 @@ Group=root
 Restart=no
 KillMode=mixed
 TimeoutStartSec=30s
-TimeoutStopSec=25s
+# The emulator gets 12 seconds to save and close; then the page comes back.
+TimeoutStopSec=35s
 PrivateTmp=yes
 UMask=0077
 

@@ -99,10 +99,8 @@
     button.addEventListener('click', openUpload);
     var scan = document.getElementById('scanLibraryBtn');
     actions.insertBefore(button, scan ? scan.nextSibling : null);
-    // The separate USB import tab is replaced by this dialog: its sidebar entry goes (the panel stays for the page
-    // script, which binds to it on start).
-    var tab = document.querySelector('[data-gaming-tab="import"]');
-    if (tab) { tab.hidden = true; tab.style.setProperty('display', 'none', 'important'); }
+    // The page's other ways in: the empty library and the BIOS card.
+    document.addEventListener('click', function (event) { if (event.target.closest('[data-add-games]')) openUpload(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton);

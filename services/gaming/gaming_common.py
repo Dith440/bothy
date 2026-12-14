@@ -90,6 +90,8 @@ SYSTEMS: dict[str, dict[str, Any]] = {
         "short": "MD",
         "extensions": (".md", ".gen", ".smd", ".32x", ".bin", ".zip"),
         "core_candidates": ("genesis_plus_gx_libretro.so", "picodrive_libretro.so", "blastem_libretro.so"),
+        # Only PicoDrive plays 32X games; the others take the file and show nothing.
+        "extension_cores": {".32x": ("picodrive_libretro.so",)},
         "accent": "red",
     },
     "psx": {
@@ -155,8 +157,9 @@ PSX_BIOS_NAMES = (
     "ps-30j.bin",
 )
 
-TITLE_CLEAN_RE = re.compile(r"[._]+")
 TAG_RE = re.compile(r"\s*[\[(].*?[\])]\s*")
+DISC_RE = re.compile(r"[\[(]\s*(?:disc|disk|cd)\s*([0-9]{1,2}|[a-d])\b[^\])]*[\])]", re.I)
+CUE_FILE_RE = re.compile(r'^\s*FILE\s+(?:"([^"]+)"|(\S+))', re.I | re.M)
 
 
 class GamingError(RuntimeError):
@@ -351,14 +354,49 @@ def utc_now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def clean_title(path: Path) -> str:
-    name = path.stem
-    if path.suffix.lower() == ".m3u":
-        name = path.stem
-    name = TAG_RE.sub(" ", name)
-    name = TITLE_CLEAN_RE.sub(" ", name)
-    name = re.sub(r"\s+", " ", name).strip()
-    return name or path.stem
+def clean_title(path: Path, disc: bool = True) -> str:
+    """The name a game is shown with: no region tags, but with its disc number, so the discs of a game differ."""
+    number = DISC_RE.search(path.stem) if disc else None
+    name = TAG_RE.sub(" ", path.stem).replace("_", " ")
+    if " " not in name.strip():  # "Super.Example.World"; with spaces a dot belongs to the name ("Dr. Example")
+        name = name.replace(".", " ")
+    name = re.sub(r"\s+", " ", name).strip() or path.stem
+    return f"{name} (Disc {number[1].upper()})" if number else name
+
+
+def sheet_files(path: Path) -> list[Path]:
+    """The files a .cue sheet or an .m3u disc list names, beside it, whether they exist or not."""
+    try:
+        with path.open("rb") as handle:
+            text = handle.read(256 * 1024).decode("utf-8-sig", "replace")
+    except OSError:
+        return []
+    if path.suffix.lower() == ".cue":
+        names = [quoted or plain for quoted, plain in CUE_FILE_RE.findall(text)]
+    elif path.suffix.lower() == ".m3u":
+        names = [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    else:
+        return []
+    found: dict[str, Path] = {}  # by path, in the sheet's order
+    beside: dict[str, Path] | None = None
+    for name in names[:200]:
+        name = name.replace("\\", "/")
+        if not name or "\0" in name:
+            continue
+        parts = [part for part in name.split("/") if part != "."]
+        item = path.parent.joinpath(*parts) if ".." not in parts and parts[0] and ":" not in parts[0] else None
+        name = parts[-1]
+        if item is None or not item.is_file():
+            item = path.parent / name
+        if not item.is_file():  # sheets made on Windows don't always match the files' upper and lower case
+            if beside is None:
+                try:
+                    beside = {entry.name.casefold(): entry for entry in path.parent.iterdir()}
+                except OSError:
+                    beside = {}
+            item = beside.get(name.casefold(), item)
+        found.setdefault(str(item), item)
+    return list(found.values())
 
 
 def stable_game_id(system: str, relpath: str) -> str:
@@ -395,8 +433,13 @@ def iter_rom_files(config: GamingConfig) -> Iterator[tuple[str, Path, str]]:
         root = config.rom_root / system
         if not root.is_dir():
             continue
-        for path in root.rglob("*"):
+        paths = list(root.rglob("*"))
+        # The discs an .m3u lists are one game: it stands for them in the library.
+        listed = {disc for path in paths if path.suffix.lower() == ".m3u" for disc in sheet_files(path)}
+        for path in paths:
             try:
+                if path in listed and path.suffix.lower() != ".m3u":
+                    continue
                 if path.is_symlink() or not path.is_file() or not supported_file(system, path):
                     continue
                 resolved = safe_resolve(root, path)
@@ -408,7 +451,7 @@ def iter_rom_files(config: GamingConfig) -> Iterator[tuple[str, Path, str]]:
 
 def find_artwork(config: GamingConfig, system: str, rom_path: Path) -> str | None:
     roots = (config.artwork_root / system, config.artwork_root)
-    names = [rom_path.stem, clean_title(rom_path)]
+    names = list(dict.fromkeys((rom_path.stem, clean_title(rom_path), clean_title(rom_path, disc=False))))
     for root in roots:
         for name in names:
             for ext in (".webp", ".png", ".jpg", ".jpeg"):
@@ -427,10 +470,11 @@ def scan_library(config: GamingConfig, progress: callable | None = None) -> dict
     now = utc_now()
     seen: set[str] = set()
     counts = {key: 0 for key in SYSTEMS if key != "all"}
-    files = list(iter_rom_files(config))
-    total = len(files)
+    # Files are listed inside the transaction: two scans at once would otherwise drop what the other one just found.
     conn.execute("BEGIN IMMEDIATE")
     try:
+        files = list(iter_rom_files(config))
+        total = len(files)
         conn.execute("UPDATE games SET missing=1, updated_at=?", (now,))
         for index, (system, path, relpath) in enumerate(files, 1):
             stat_result = path.stat()
@@ -607,6 +651,20 @@ def detect_engines(config: GamingConfig | None = None) -> dict[str, dict[str, An
     return result
 
 
+def game_engine(engines: dict[str, dict[str, Any]], system: str, extension: str) -> dict[str, Any]:
+    """The emulator for one game: its system's, unless only a certain core plays this file type."""
+    engine = engines.get(system) or {"available": False, "kind": "none", "name": "Not installed"}
+    only = SYSTEMS[system].get("extension_cores", {}).get(extension.lower())
+    if not only or Path(str(engine.get("core") or "")).name in only:
+        return engine
+    cores, retroarch = core_paths(), shutil.which("retroarch")
+    core = next((cores[name] for name in only if name in cores), None)
+    if retroarch and core:
+        return {**engine, "available": True, "kind": "retroarch", "command": retroarch, "core": str(core),
+                "name": f"RetroArch · {core.stem.replace('_libretro', '')}"}
+    return {**engine, "available": False, "kind": "none", "name": "Not installed", "command": None, "core": None}
+
+
 def resolve_game_path(config: GamingConfig, system: str, relpath: str) -> Path:
     if system not in SYSTEMS or system == "all":
         raise GamingError("Unknown game system")
@@ -629,6 +687,80 @@ def retroarch_config_path(config: GamingConfig) -> Path:
     return config.config_root / "retroarch.cfg"
 
 
+def retroarch_defaults(config: GamingConfig) -> dict[str, tuple[str, str]]:
+    """RetroArch's folders that belong in Bothy's content folder: setting -> (RetroArch's own folder, Bothy's)."""
+    return {
+        "savefile_directory": ("saves", str(config.saves_root)),
+        "savestate_directory": ("states", str(config.states_root)),
+        "screenshot_directory": ("screenshots", str(config.screenshots_root)),
+        "system_directory": ("system", str(config.bios_root)),
+    }
+
+
+def prepare_retroarch(config: GamingConfig) -> list[str]:
+    """Let RetroArch keep saves, save states, screenshots and BIOS files in Bothy's folders, and write in-game saves
+    every few seconds. Its own defaults are in the desktop user's home, where neither Bothy's backup nor its BIOS
+    import looks, and it writes in-game saves only when it closes. A folder someone chose stays; files already in
+    RetroArch's folders are copied over. Only while RetroArch is closed: it writes this file when it exits."""
+    path = retroarch_config_path(config)
+    try:
+        text = path.read_text(encoding="utf-8", errors="surrogateescape")
+    except FileNotFoundError:
+        text = ""
+    values = dict(re.findall(r'^\s*([a-z0-9_]+)\s*=\s*"?(.*?)"?\s*$', text, re.M))
+    home = Path(bothy_conf.home(".config/retroarch"))
+    changes: dict[str, str] = {}
+    for key, (name, target) in retroarch_defaults(config).items():
+        own = home / name
+        current = values.get(key, "")
+        if current not in ("", "default") and Path(current.replace("~", str(home.parent.parent), 1)
+                                                   if current.startswith("~/") else current) != own:
+            continue
+        if own.is_dir():
+            copy_missing(own, Path(target))
+        changes[key] = target
+    assets = Path("/usr/share/libretro/assets")
+    own_assets = home / "assets"
+    if values.get("assets_directory", "") in ("", "default", "~/.config/retroarch/assets", str(own_assets)) \
+            and assets.is_dir() and not (own_assets.is_dir() and any(own_assets.iterdir())):
+        changes["assets_directory"] = str(assets)
+    # Once: whoever switches it off in RetroArch afterwards keeps it off.
+    marker = config.config_root / ".bothy-autosave"
+    if not marker.exists() and values.get("autosave_interval", "0") in ("", "0"):
+        changes["autosave_interval"] = "10"
+    changes = {key: value for key, value in changes.items() if values.get(key) != value}
+    if changes:
+        for key, value in changes.items():
+            line = f'{key} = "{value}"'
+            text, found = re.subn(rf"^\s*{key}\s*=.*$", lambda _match: line, text, flags=re.M)
+            if not found:
+                text = text + ("" if not text or text.endswith("\n") else "\n") + line + "\n"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + f".new.{os.getpid()}")
+        temporary.write_text(text, encoding="utf-8", errors="surrogateescape")
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, path)
+    marker.touch()
+    return sorted(changes)
+
+
+def copy_missing(source: Path, target: Path) -> int:
+    """Copy the files under source that target doesn't have yet. Nothing is overwritten or removed."""
+    copied = 0
+    for item in sorted(source.rglob("*")):
+        if item.is_symlink() or not item.is_file():
+            continue
+        place = target / item.relative_to(source)
+        if place.exists():
+            continue
+        place.parent.mkdir(parents=True, exist_ok=True)
+        partial = place.with_name(f".{place.name}.partial")
+        shutil.copy2(item, partial)
+        os.replace(partial, place)
+        copied += 1
+    return copied
+
+
 def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str = "game") -> tuple[list[str], dict[str, str], dict[str, Any]]:
     engines = detect_engines(config)
     if mode == "menu":
@@ -637,8 +769,8 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             raise GamingError("RetroArch is not installed")
         command = [binary, "--config", str(retroarch_config_path(config)), "--menu", "--verbose"]
         return command, {}, {"kind": "retroarch", "name": "RetroArch menu", "system": "menu"}
-    engine = engines.get(system)
-    if not engine or not engine.get("available"):
+    engine = game_engine(engines, system, rom.suffix)
+    if not engine.get("available"):
         raise GamingError(f"No supported emulator is installed for {SYSTEMS[system]['short']}")
     kind = engine["kind"]
     if kind == "retroarch":
@@ -685,6 +817,9 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             "HLE",
             "-C",
             "Dolphin.Display.Fullscreen=True",
+            # Without its "are you sure?" window, which nobody can answer when the game is stopped from another device.
+            "-C",
+            "Dolphin.Interface.ConfirmStop=False",
             "-C",
             "GFX.Settings.InternalResolution=1",
             "-C",
@@ -838,4 +973,5 @@ def self_test() -> dict[str, Any]:
     assert supported_file("nes", Path("test.nes"))
     assert not supported_file("psx", Path("track.bin"))
     assert clean_title(Path("Example_Game_(USA)_[!].sfc")) == "Example Game"
+    assert clean_title(Path("Example Game (USA) (Disc 2).cue")) == "Example Game (Disc 2)"
     return {"ok": True, "version": VERSION, "systems": len(SYSTEMS) - 1}

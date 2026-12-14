@@ -24,12 +24,12 @@
   <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=20d3a9a4a2" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=d9f86de80b" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
-  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=fa2c262bf9">
+  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=c5f1800134">
 
 
 
@@ -42,7 +42,7 @@
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
   <link rel="stylesheet" href="/assets/bothy-core/apps-active-v14.css?v=740f835c34" data-cd-apps-active="v14">
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=1b93646ff1" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=f67557b78f" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ac6b056019" data-cd-ui-styles>
@@ -120,6 +120,7 @@
       <div class="gaming-hero-actions">
         <button class="gaming-btn primary" id="scanLibraryBtn" type="button" data-local-action data-i18n="scan">Scan library</button>
         <button class="gaming-btn" id="launchMenuBtn" type="button" data-local-action data-i18n="retroarchMenu">RetroArch menu</button>
+        <button class="gaming-btn danger" id="heroStopBtn" type="button" hidden data-i18n="stopGame">Stop game</button>
       </div>
     </section>
 
@@ -133,9 +134,6 @@
         <nav class="gaming-nav" role="tablist" aria-label="Gaming Hub sections" data-case-side-nav="1">
           <button class="gaming-nav-item active" type="button" role="tab" aria-selected="true" aria-controls="gamingPanelLibrary" data-gaming-tab="library" data-case-side-item="1">
             <span class="gaming-nav-icon" aria-hidden="true"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg></span><span data-i18n="library">Library</span><span class="gaming-nav-meta" id="navLibraryCount">0</span>
-          </button>
-          <button class="gaming-nav-item" type="button" role="tab" aria-selected="false" aria-controls="gamingPanelImport" data-gaming-tab="import" data-case-side-item="1">
-            <span class="gaming-nav-icon" aria-hidden="true"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></span><span data-i18n="import">USB import</span><span class="gaming-nav-meta" id="navUsbCount">0</span>
           </button>
           <button class="gaming-nav-item" type="button" role="tab" aria-selected="false" aria-controls="gamingPanelSetup" data-gaming-tab="setup" data-case-side-item="1">
             <span class="gaming-nav-icon" aria-hidden="true"><svg class="case-side-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></span><span data-i18n="setup">Setup</span><span class="gaming-nav-meta" id="navSetupState">--</span>
@@ -171,32 +169,11 @@
           <div class="gaming-game-grid" id="gameGrid" aria-live="polite"></div>
           <div class="gaming-empty" id="libraryEmpty" hidden>
             <span class="gaming-empty-icon" data-cd-icon="controller" aria-hidden="true"></span>
-            <h3 data-i18n="noGames">No games found</h3>
-            <p data-i18n="noGamesCopy">Import legally obtained game dumps from USB, then scan the library.</p>
-            <button class="gaming-btn" type="button" data-open-tab="import" data-i18n="openImport">Open USB import</button>
+            <h3>No games found</h3>
+            <p>Add your own game files from this device or a USB stick.</p>
+            <button class="gaming-btn" type="button" data-add-games data-cd-icon="upload" data-i18n="addGames">Add games</button>
           </div>
-        </section>
-
-        <section class="gaming-panel" id="gamingPanelImport" role="tabpanel" data-gaming-panel="import" hidden>
-          <header class="gaming-panel-head">
-            <div><span class="gaming-overline" data-i18n="localImport">Local import</span><h2 data-i18n="importFromUsb">Import from USB</h2><p data-i18n="importCopy">Files are copied into /data/gaming. Nothing on the USB drive is deleted.</p></div>
-            <button class="gaming-btn quiet" id="refreshUsbBtn" type="button" data-local-action data-i18n="scanDrives">Scan drives</button>
-          </header>
-          <div class="gaming-import-grid">
-            <section class="gaming-card">
-              <h3 data-i18n="sourceAndSystem">1. Source and system</h3>
-              <label class="gaming-field"><span data-i18n="usbDrive">USB drive</span><select id="usbMountSelect"></select></label>
-              <label class="gaming-field"><span data-i18n="destinationSystem">Destination system</span><select id="importSystemSelect"></select></label>
-              <button class="gaming-btn" id="loadUsbFilesBtn" type="button" data-local-action data-i18n="showFiles">Show matching files</button>
-              <p class="gaming-help" id="usbDriveHelp" data-i18n="usbHelp">Mounted USB drives appear automatically.</p>
-            </section>
-            <section class="gaming-card gaming-import-files-card">
-              <div class="gaming-card-head"><h3 data-i18n="selectFiles">2. Select files</h3><button class="gaming-btn quiet compact" id="selectAllUsbBtn" type="button" data-local-action data-i18n="selectAll">Select all</button></div>
-              <div class="gaming-file-list" id="usbFileList"></div>
-              <div class="gaming-empty compact" id="usbFilesEmpty"><p data-i18n="usbEmpty">Choose a drive and system, then show matching files.</p></div>
-              <div class="gaming-import-footer"><span id="importSelectionSummary">0 selected</span><button class="gaming-btn primary" id="startImportBtn" type="button" data-local-action disabled data-i18n="importSelected">Import selected</button></div>
-            </section>
-          </div>
+          <div class="gaming-more"><button class="gaming-btn" type="button" id="showMoreGames" hidden data-i18n="showMore">Show more</button></div>
         </section>
 
         <section class="gaming-panel" id="gamingPanelSetup" role="tabpanel" data-gaming-panel="setup" hidden>
@@ -208,7 +185,7 @@
               <div class="gaming-card-head"><h3 data-i18n="emulatorHealth">Emulator health</h3><span class="gaming-status-pill" id="engineSummary" data-state="attention">Checking</span></div>
               <div class="gaming-engine-list" id="engineList"></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-                <button type="button" class="gaming-btn" id="estimateEmulators" data-polish-ui-en="Check emulator download size" data-polish-ui-de="Emulator-Downloadgröße prüfen">Check emulator download size</button>
+                <button type="button" class="gaming-btn" id="estimateEmulators" data-polish-ui-en="Check download size" data-polish-ui-de="Downloadgröße prüfen">Check download size</button>
                 <button type="button" class="gaming-btn primary" id="installEmulators" hidden data-polish-ui-en="Download and install" data-polish-ui-de="Herunterladen und installieren">Download and install</button>
               </div>
               <p class="gaming-help" id="emulatorInstallStatus" role="status"></p>
@@ -221,8 +198,8 @@
             <section class="gaming-card">
               <div class="gaming-card-head"><h3 data-i18n="psxBios">PlayStation BIOS</h3><span class="gaming-status-pill" id="biosStatus" data-state="attention">Missing</span></div>
               <p data-i18n="biosCopy">A compatible BIOS improves PS1 compatibility. Import your own dump to the BIOS destination.</p>
-              <code class="gaming-path">/data/gaming/bios/</code>
-              <button class="gaming-btn quiet compact" type="button" data-open-tab="import" data-set-import-system="bios" data-i18n="importBios">Import BIOS</button>
+              <code class="gaming-path" id="biosPath">bios/</code>
+              <button class="gaming-btn quiet compact" type="button" data-add-games data-i18n="importBios">Import BIOS</button>
             </section>
             <section class="gaming-card">
               <h3 data-i18n="gamingMode">Gaming mode</h3>
@@ -240,7 +217,7 @@
           <header class="gaming-panel-head">
             <div><span class="gaming-overline" data-i18n="operations">Operations</span><h2 data-i18n="activityAndRecovery">Activity and recovery</h2></div>
             <div class="gaming-panel-actions">
-              <button class="gaming-btn danger" id="stopSessionBtn" type="button" data-local-action disabled data-i18n="stopGame">Stop game</button>
+              <button class="gaming-btn danger" id="stopSessionBtn" type="button" disabled data-i18n="stopGame">Stop game</button>
               <button class="gaming-btn" id="backupGamingBtn" type="button" data-local-action data-i18n="backupState">Back up gaming state</button>
             </div>
           </header>
@@ -279,16 +256,16 @@
 
   <div class="gaming-toast" id="gamingToast" role="status" aria-live="polite" hidden></div>
   <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-  <script src="/assets/bothy-core/classic-runtime-v2.js?v=ce144796e5" defer></script>
+  <script src="/assets/bothy-core/classic-runtime-v2.js?v=f5ab2b0aee" defer></script>
   <script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
   <script src="/gaming/assets/gaming-nav-v1.js?v=6e32f0715b" data-bothy-gaming-nav="v1"></script>
   <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
-  <script src="/gaming/assets/gaming-v1.js?v=027f7c45de"></script>
+  <script src="/gaming/assets/gaming-v1.js?v=e8d5e3f891"></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>
 <link rel="stylesheet" href="/assets/bothy-ui/upload-dialog-v1.css?v=fc86ddb5f2" data-bothy-upload-dialog="v1">
 <script src="/assets/bothy-ui/upload-dialog-v1.js?v=fc09699918" data-bothy-upload-dialog="v1" defer></script>
-<script src="/gaming/assets/gaming-upload-v1.js?v=ca15dba768" defer></script>
+<script src="/gaming/assets/gaming-upload-v1.js?v=b12af85005" defer></script>
 </body>
 </html>

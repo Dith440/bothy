@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=20d3a9a4a2" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=d9f86de80b" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
@@ -4152,7 +4152,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=1b93646ff1" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=f67557b78f" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ac6b056019" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=03c7c39162" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>

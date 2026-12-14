@@ -327,6 +327,7 @@ ROUTES: dict[str, Route] = {
     "/api/media/favorite": Route("POST", "http://127.0.0.1:8097/api/favorite", media_favorite, "media", 15, 60),
     "/api/media/delete": Route("POST", "http://127.0.0.1:8097/api/delete", media_delete, "media", 15, 60),
     "/api/gaming/import": Route("POST", "http://127.0.0.1:8104/api/import", gaming_import, "gaming", 30, 30),
+    "/api/gaming/stop": Route("POST", "http://127.0.0.1:8104/api/stop", empty_body, "gaming", 50, 12),
     "/api/translator/packs/estimate": Route("POST", "http://127.0.0.1:8098/api/packs/estimate", require_object, "translator", 8, 12),
     "/api/translator/packs/download": Route("POST", "http://127.0.0.1:8098/api/packs/download", require_object, "translator", 8, 12),
     "/api/translator/packs/status": Route("POST", "http://127.0.0.1:8098/api/packs/status", require_object, "translator", 8, 60),

@@ -10,7 +10,7 @@ state backup are restricted to the browser on the Bothy's own screen.
 from __future__ import annotations
 
 import argparse
-import base64
+import filecmp
 import hashlib
 import hmac
 import json
@@ -27,7 +27,6 @@ import time
 import traceback
 import urllib.parse
 import uuid
-from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
@@ -45,15 +44,16 @@ from gaming_common import (  # noqa: E402
     detect_engines,
     disk_status,
     ensure_layout,
+    game_engine,
     get_setting,
     human_size,
     load_config,
+    prepare_retroarch,
     resolve_game_path,
     scan_library,
     session_state,
     set_setting,
-    stable_game_id,
-    supported_file,
+    sheet_files,
     utc_now,
 )
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
@@ -219,19 +219,31 @@ def consume_session_result(config: GamingConfig) -> dict[str, Any] | None:
     try:
         game_id = str(result.get("game_id") or "")
         seconds = max(0, int(result.get("duration_seconds") or 0))
-        if game_id:
+        title = str(result.get("title") or "RetroArch")
+        rc = int(result.get("returncode") or 0)
+        stopped = bool(result.get("stopped"))
+        failed = not stopped and bool(rc or result.get("error"))
+        # An emulator that gave up within a minute never got as far as the game.
+        if game_id and not (failed and seconds < 60) and not (stopped and result.get("error")):
             conn.execute(
                 "UPDATE games SET play_count=play_count+1, play_seconds=play_seconds+?, last_played=?, updated_at=? WHERE id=?",
                 (seconds, result.get("ended_at") or utc_now(), utc_now(), game_id),
             )
-        title = str(result.get("title") or "RetroArch")
-        rc = int(result.get("returncode") or 0)
-        add_activity(
-            conn,
-            "session",
-            f"Finished {title} ({seconds // 60} min)." if rc == 0 else f"{title} exited with code {rc}.",
-            result,
-        )
+        if stopped:
+            message = f"Stopped {title} ({seconds // 60} min)."
+        elif failed and seconds < 60:
+            message = f"{title} didn't start."
+        elif failed:
+            message = f"{title} closed with an error."
+        else:
+            message = f"Finished {title} ({seconds // 60} min)."
+        add_activity(conn, "session", message, result)
+        set_setting(conn, "last_session", json.dumps({
+            "title": title, "game_id": game_id, "ended_at": str(result.get("ended_at") or utc_now()),
+            "duration_seconds": seconds, "engine_name": str(result.get("engine_name") or ""),
+            "result": "stopped" if stopped else "failed_start" if failed and seconds < 60 else "failed" if failed else "ok",
+            "error": str(result.get("error") or "")[:300],
+        }))
     finally:
         conn.close()
     return result
@@ -246,7 +258,7 @@ def library_counts(conn: sqlite3.Connection) -> dict[str, int]:
 
 def row_to_game(row: sqlite3.Row, config: GamingConfig, engines: dict[str, dict[str, Any]]) -> dict[str, Any]:
     system = str(row["system"])
-    engine = engines.get(system, {})
+    engine = game_engine(engines, system, str(row["extension"]))
     return {
         "id": row["id"],
         "system": system,
@@ -368,6 +380,7 @@ def usb_candidates(config: GamingConfig, mount_id: str, system: str) -> list[dic
     else:
         raise GamingError("Unknown import system")
     files: list[dict[str, Any]] = []
+    parts: set[str] = set()  # tracks and discs that a .cue or .m3u in the list brings along
     for path in root.rglob("*"):
         if len(files) >= 500:
             break
@@ -376,13 +389,27 @@ def usb_candidates(config: GamingConfig, mount_id: str, system: str) -> list[dic
                 continue
             resolved = path.resolve()
             rel = resolved.relative_to(root).as_posix()
-            st = resolved.stat()
-            files.append({"path": rel, "name": path.name, "size": st.st_size, "size_label": human_size(st.st_size),
+            size = resolved.stat().st_size
+            if system != "bios":
+                for item in with_parts(resolved)[1:]:
+                    if item.is_file():
+                        size += item.stat().st_size
+                        parts.add(item.resolve().relative_to(root).as_posix())
+            files.append({"path": rel, "name": path.name, "size": size, "size_label": human_size(size),
                           "system": system if system not in {"all", "bios"} else only_system(path.suffix.lower())})
         except (OSError, ValueError):
             continue
+    files = [item for item in files if item["path"] not in parts]
     files.sort(key=lambda item: item["path"].lower())
     return files
+
+
+def with_parts(path: Path) -> list[Path]:
+    """A game file, then every file it needs beside it: the tracks of a .cue, the discs of an .m3u and theirs."""
+    found = [path]
+    for item in sheet_files(path):
+        found += [part for part in (with_parts(item) if item.suffix.lower() == ".cue" else [item]) if part not in found]
+    return found
 
 
 def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, selected: list[str]) -> dict[str, Any]:
@@ -396,7 +423,8 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
     destination.mkdir(parents=True, exist_ok=True)
     total_bytes = 0
     resolved_files: list[tuple[Path, Path]] = []
-    seen_names: set[str] = set()
+    seen_names: dict[str, Path] = {}
+    grouped: set[Path] = set()  # files a sheet names: they must keep their names
     for rel in selected:
         if not isinstance(rel, str) or not rel or rel.startswith("/") or "\0" in rel:
             raise GamingError("Invalid USB path")
@@ -410,17 +438,31 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
         if system == "bios":
             if source.suffix.lower() not in {".bin", ".rom"}:
                 raise GamingError("Only BIOS BIN/ROM files can be imported here")
-        elif not supported_file(system, source):
+        elif not upload_allowed(system, source.name):
             raise GamingError(f"Unsupported file for {SYSTEMS[system]['short']}: {source.name}")
-        name = source.name
-        lower = name.casefold()
-        if lower in seen_names:
-            raise GamingError(f"Duplicate destination filename: {name}")
-        seen_names.add(lower)
-        total_bytes += source.stat().st_size
-        if total_bytes > 50 * 1024**3:
-            raise GamingError("Import exceeds the 50 GiB safety limit")
-        resolved_files.append((source, destination / name))
+        items = [source] if system == "bios" else with_parts(source)
+        for item in items:
+            # A sheet comes from the stick: what it names must be a game file on the stick too.
+            item = item.resolve()
+            if not item.is_relative_to(root) or not item.is_relative_to(source.parent):
+                raise GamingError(f"{source.name} names a file outside its folder")
+            if item != source and not upload_allowed(system, item.name) and item.suffix.lower() not in CUE_TRACKS | SOUND_TRACKS:
+                raise GamingError(f"{source.name} names a file Bothy can't use: {item.name}")
+            if not item.is_file():
+                raise GamingError(f"{item.name} is missing on the USB drive. {source.name} needs it.")
+            if len(items) > 1:
+                grouped.add(item)
+            name = item.relative_to(source.parent).as_posix()
+            before = seen_names.setdefault(name.casefold(), item)
+            if before != item:
+                raise GamingError(f"Duplicate destination filename: {name}")
+            target = destination / name
+            if any(known == item for known, _target in resolved_files):
+                continue
+            total_bytes += item.stat().st_size
+            if total_bytes > 50 * 1024**3:
+                raise GamingError("Import exceeds the 50 GiB safety limit")
+            resolved_files.append((item, target))
     free = shutil.disk_usage(config.data_root).free
     if total_bytes + 256 * 1024**2 > free:
         raise GamingError("Not enough free space for the selected import")
@@ -431,14 +473,19 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
             target.relative_to(destination.resolve())
         except ValueError as exc:
             raise GamingError("Import destination escaped the gaming directory") from exc
+        JOBS.update(job_id, progress=index - 1, total=len(resolved_files), current=source.name, message=f"Copying {source.name}")
         if target.exists():
+            if filecmp.cmp(source, target, shallow=False):
+                continue  # already here
+            if source in grouped:
+                raise GamingError(f"Bothy already has a different {source.name}. Rename the game's files on the USB drive first.")
             base, suffix = target.stem, target.suffix
             counter = 2
             while target.exists():
                 target = destination / f"{base} ({counter}){suffix}"
                 counter += 1
+        target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_suffix(target.suffix + ".partial")
-        JOBS.update(job_id, progress=index - 1, total=len(resolved_files), current=source.name, message=f"Copying {source.name}")
         with source.open("rb") as src, partial.open("wb") as dst:
             shutil.copyfileobj(src, dst, 1024 * 1024)
             dst.flush()
@@ -448,9 +495,9 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
         JOBS.update(job_id, progress=index, total=len(resolved_files), current=source.name)
     scan = scan_library(config) if system != "bios" else None
     conn = connect_db(config)
-    add_activity(conn, "import", f"Imported {len(resolved_files)} {system.upper()} file(s) from USB.", {"bytes": copied, "system": system})
+    add_activity(conn, "import", f"Imported {len(selected)} {system.upper()} file(s) from USB.", {"bytes": copied, "system": system})
     conn.close()
-    return {"ok": True, "files": len(resolved_files), "bytes": copied, "scan": scan}
+    return {"ok": True, "files": len(selected), "bytes": copied, "scan": scan}
 
 
 # BOTHY_GAMES_UPLOAD_V1: game and BIOS files sent from the Games page (through the Settings gateway, which checks
@@ -459,6 +506,7 @@ def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, s
 UPLOAD_NAME = re.compile(r"^[^/\\\x00-\x1f]{1,200}$")
 UPLOAD_SPARE = 512 * 1024**2  # always leave this much free space
 CUE_TRACKS = {".bin", ".img", ".sub"}  # the data tracks a .cue sheet names (indexed through the .cue)
+SOUND_TRACKS = {".wav", ".mp3", ".flac", ".ogg"}  # music tracks it can name too
 _scan_timer: threading.Timer | None = None
 _scan_lock = threading.Lock()
 
@@ -516,17 +564,38 @@ def receive_upload(stream: Any, target: Path, length: int) -> int:
 
 
 def scan_soon(config: GamingConfig, delay: float = 4.0) -> None:
-    """Scans the library `delay` seconds after the last call."""
+    """Scans the library `delay` seconds after the last call; after a scan that is already running, once more."""
     global _scan_timer
+
+    def scan() -> None:
+        try:
+            launch_job("scan", "Scan game library", lambda job_id: scan_library(config))
+        except GamingError:
+            scan_soon(config, delay)
+
     with _scan_lock:
         if _scan_timer is not None:
             _scan_timer.cancel()
-        _scan_timer = threading.Timer(delay, lambda: launch_job("scan", "Scan game library", lambda job_id: scan_library(config)))
+        _scan_timer = threading.Timer(delay, scan)
         _scan_timer.daemon = True
         _scan_timer.start()
 
 
+def ready_retroarch(config: GamingConfig) -> None:
+    """Point RetroArch at Bothy's folders before it starts. A problem here must not keep a game from starting."""
+    if session_state().get("active"):
+        return
+    try:
+        changed = prepare_retroarch(config)
+    except (OSError, ValueError, shutil.Error) as exc:
+        print(f"gaming-api could not set RetroArch's folders: {exc}", file=sys.stderr, flush=True)
+        return
+    if changed:
+        print(f"gaming-api set in RetroArch: {', '.join(changed)}", flush=True)
+
+
 def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
+    ready_retroarch(config)  # saves RetroArch still keeps in its own folder come along
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     output = config.backup_root / f"bothy-gaming-state-{stamp}.tar.gz"
     roots = [config.metadata_root, config.saves_root, config.states_root, config.config_root, config.screenshots_root]
@@ -761,6 +830,10 @@ class GamingHandler(BaseHTTPRequestHandler):
                 job = launch_job("import", "Add games from USB", lambda job_id: import_items(self.config, job_id, mount_id, items))
                 self.json_response(202, {"ok": True, "job": job})
                 return
+            if path == "/api/stop" and self.gateway_ok():
+                # The Bothy's own page is closed while a game runs, so this is how a game is stopped in practice.
+                self.json_response(200, helper_request("stop", timeout=45))
+                return
             if not self.require_local():
                 return
             if path == "/api/import" and isinstance(body.get("items"), list):
@@ -775,10 +848,11 @@ class GamingHandler(BaseHTTPRequestHandler):
             elif path == "/api/launch":
                 self.handle_launch(body)
             elif path == "/api/menu":
+                ready_retroarch(self.config)
                 response = helper_request("menu", {"delay_seconds": 1.4})
                 self.json_response(202, response)
             elif path == "/api/stop":
-                self.json_response(200, helper_request("stop"))
+                self.json_response(200, helper_request("stop", timeout=45))
             elif path == "/api/import":
                 mount_id = str(body.get("mount_id") or "")
                 system = str(body.get("system") or "")
@@ -810,6 +884,7 @@ class GamingHandler(BaseHTTPRequestHandler):
             counts = library_counts(conn)
             total = sum(counts.values())
             last_scan_raw = get_setting(conn, "last_scan", "")
+            last_session = json.loads(get_setting(conn, "last_session", "null"))
             try:
                 last_scan = json.loads(last_scan_raw) if last_scan_raw else None
             except json.JSONDecodeError:
@@ -833,6 +908,7 @@ class GamingHandler(BaseHTTPRequestHandler):
             "disk": disk_status(self.config),
             "session": session_state(),
             "last_scan": last_scan,
+            "last_session": last_session,
             "jobs": JOBS.list()[:8],
             "install_command": "sudo bothy-gaming-install-emulators",
             "backup_root": str(self.config.backup_root),
@@ -862,7 +938,8 @@ class GamingHandler(BaseHTTPRequestHandler):
             values.append(f"%{escaped}%")
         if favorite:
             where.append("favorite=1")
-        order = "last_played IS NULL, last_played DESC, title COLLATE NOCASE" if recent else "favorite DESC,title COLLATE NOCASE"
+        # The id at the end keeps the order the same from one page of the list to the next.
+        order = ("last_played IS NULL, last_played DESC, title COLLATE NOCASE" if recent else "favorite DESC,title COLLATE NOCASE") + ",id"
         conn = connect_db(self.config)
         try:
             total = int(conn.execute(f"SELECT COUNT(*) FROM games WHERE {' AND '.join(where)}", values).fetchone()[0])
@@ -942,6 +1019,7 @@ class GamingHandler(BaseHTTPRequestHandler):
         if not row:
             raise GamingError("Game was not found")
         resolve_game_path(self.config, str(row["system"]), str(row["relpath"]))
+        ready_retroarch(self.config)
         response = helper_request(
             "launch",
             {

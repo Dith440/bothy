@@ -32,16 +32,17 @@ Enabled = False
 
 ## RetroArch
 
-Open and close the RetroArch menu once to generate the configuration.
-Check these entries in `/data/gaming/config/retroarch.cfg`. If you already
-have saves in another directory, copy them before switching paths.
+Each time a game or the RetroArch menu starts, Bothy makes sure that RetroArch
+keeps saves, save states and screenshots in `/data/gaming` and looks for BIOS
+files in `/data/gaming/bios`. Files in RetroArch's own folders are copied over
+first, and a folder you chose yourself stays. Bothy also switches on
+RetroArch's SaveRAM autosave (every 10 seconds) once; you can switch it off
+again in RetroArch under Settings, Saving.
+
+To keep the play history in `/data/gaming` too, close RetroArch and set these
+entries in `/data/gaming/config/retroarch.cfg`:
 
 ```ini
-assets_directory = "/usr/share/libretro/assets"
-system_directory = "/data/gaming/bios"
-savefile_directory = "/data/gaming/saves"
-savestate_directory = "/data/gaming/states"
-screenshot_directory = "/data/gaming/screenshots"
 content_history_path = "/data/gaming/config/content_history.lpl"
 content_favorites_path = "/data/gaming/config/content_favorites.lpl"
 content_image_history_path = "/data/gaming/config/content_image_history.lpl"

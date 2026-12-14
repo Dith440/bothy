@@ -118,7 +118,7 @@ def handle(command: str, args: dict[str, Any]) -> dict[str, Any]:
     if command == "stop":
         if not unit_active():
             return {"ok": True, "active": False, "message": "No gaming session is active."}
-        code, output = run_systemctl("stop", SESSION_UNIT, timeout=35)
+        code, output = run_systemctl("stop", SESSION_UNIT, timeout=40)
         if code != 0:
             raise GamingError(output or "Could not stop the gaming session")
         return {"ok": True, "active": False, "message": "Gaming session stopped."}

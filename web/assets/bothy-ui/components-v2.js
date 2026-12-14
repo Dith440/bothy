@@ -19,7 +19,7 @@
     if(document.querySelector('link[data-case-design-styles]'))return;
     ROOT.id='case-root';ROOT.dataset.caseDesign='1';
     const style=document.createElement('link');
-    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=1b93646ff1';
+    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=f67557b78f';
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');

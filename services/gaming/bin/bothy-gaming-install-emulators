@@ -152,13 +152,15 @@ if machine is None:
 source = f"https://buildbot.libretro.com/nightly/linux/{arch}/latest/"
 destination = Path("/usr/local/lib/libretro")
 limit = 64 * 1024 * 1024
-targets = {"megadrive": "genesis_plus_gx", "psx": "pcsx_rearmed", "ps2": "play"}
+# The last one plays 32X games, which the other Mega Drive cores can't.
+targets = {"megadrive": "genesis_plus_gx", "psx": "pcsx_rearmed", "ps2": "play", ".32x": "picodrive"}
 installed = core_paths()
 total = count = 0
 failed = []
 
 for system, core in targets.items():
-    if any(name in installed for name in SYSTEMS[system]["core_candidates"]):
+    cores = SYSTEMS["megadrive"]["extension_cores"][system] if system.startswith(".") else SYSTEMS[system]["core_candidates"]
+    if any(name in installed for name in cores):
         continue
     filename = f"{core}_libretro.so"
     url = source + filename + ".zip"
@@ -287,9 +289,10 @@ core_result=0
 official_cores install || core_result=$?
 
 # Ensure the Gaming Hub user can access ordinary controllers and graphics devices.
+TARGET_USER="$(python3 -c 'import sys; sys.path.insert(0, "/usr/local/lib/bothy"); from gaming_common import load_config; print(load_config().user)' 2>/dev/null || echo user)"
 for group in input render video audio; do
   if getent group "$group" >/dev/null 2>&1; then
-    usermod -a -G "$group" user || true
+    usermod -a -G "$group" "$TARGET_USER" || true
   fi
 done
 

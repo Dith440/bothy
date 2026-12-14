@@ -295,17 +295,51 @@ def write_state(config, group_gid: int, **values: Any) -> None:
         "message": values.get("message", ""),
         "pid": values.get("pid"),
     }
+    # The helper makes this folder for root only; the Games service has to get in to see that a game is running.
+    folder = STATE_FILE.parent
+    folder.mkdir(parents=True, exist_ok=True)
+    os.chown(folder, 0, group_gid)
+    os.chmod(folder, 0o750)
     json_dump_atomic(STATE_FILE, state, mode=0o640, owner=(0, group_gid))
 
 
 def signal_handler(_signum: int, _frame: Any) -> None:
     global STOP_REQUESTED
-    STOP_REQUESTED = True
-    child = CHILD
-    if child and child.poll() is None:
+    STOP_REQUESTED = True  # the loop in main() does the rest
+
+
+def emulator_pids(leader: int) -> list[int]:
+    """The emulator's processes: everything in the session's process group except runuser, which leads it."""
+    found = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit() or int(entry.name) == leader:
+            continue
         try:
-            os.killpg(child.pid, signal.SIGTERM)
+            fields = (entry / "stat").read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        if int(fields[2]) == leader and fields[0] != "Z":
+            found.append(int(entry.name))
+    return found
+
+
+def ask_to_quit(leader: int) -> None:
+    """One SIGTERM to the emulator itself. Through runuser it would be killed two seconds later, and a second
+    signal makes Dolphin drop everything at once: either way a save in progress is lost."""
+    pids = emulator_pids(leader)
+    for pid in pids or [leader]:
+        try:
+            os.kill(pid, signal.SIGTERM)
         except ProcessLookupError:
+            pass
+
+
+def trim_logs(folder: Path, keep: int = 30) -> None:
+    """Keep the newest session logs: RetroArch writes a lot, and a log is only useful for a while."""
+    for old in sorted(folder.glob("session-*.log"))[:-keep]:
+        try:
+            old.unlink()
+        except OSError:
             pass
 
 
@@ -451,6 +485,7 @@ def main() -> int:
     engine_info: dict[str, Any] = {}
     log_path = config.log_root / f"session-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    trim_logs(log_path.parent)
 
     write_state(config, gaming_gid, active=True, phase="scheduled", title=title, system=system, game_id=game_id, started_at=started_at, message="Gaming Mode is starting")
     try:
@@ -471,6 +506,8 @@ def main() -> int:
         if config.close_kiosk:
             stop_kiosk(uid, profile)
 
+        if STOP_REQUESTED:
+            raise GamingError("Gaming session was cancelled before launch")
         env.update(extra_env)
         write_state(config, gaming_gid, active=True, phase="launching", title=title, system=system, game_id=game_id, started_at=started_at, message=engine_info.get("name", "Launching emulator"))
         log(f"Launching as {user}: {shlex.join(command)}")
@@ -486,11 +523,8 @@ def main() -> int:
             write_state(config, gaming_gid, active=True, phase="running", title=title, system=system, game_id=game_id, started_at=started_at, message=engine_info.get("name", "Running"), pid=CHILD.pid)
             while CHILD.poll() is None:
                 if STOP_REQUESTED:
-                    try:
-                        os.killpg(CHILD.pid, signal.SIGTERM)
-                    except ProcessLookupError:
-                        pass
-                    deadline = time.monotonic() + 8
+                    ask_to_quit(CHILD.pid)
+                    deadline = time.monotonic() + 12
                     while CHILD.poll() is None and time.monotonic() < deadline:
                         time.sleep(0.1)
                     if CHILD.poll() is None:

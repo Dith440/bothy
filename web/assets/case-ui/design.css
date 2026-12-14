@@ -1250,9 +1250,7 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.knowledge-hub-page .kh-nav-label {display:none!important}
 }
 @media (min-width:821px) and (max-width:1200px) {
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero {position:relative!important;min-height:92px!important;padding-bottom:14px!important;align-items:start!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero-copy h1 {font-size:1.5625rem!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero-actions {position:absolute!important;left:0!important;bottom:0!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero-actions .gaming-btn {min-height:46px!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero-stats {align-self:start!important}
 }
@@ -1297,7 +1295,6 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
   html#case-root#case-root#case-root#case-root body.bothy-final[data-page="media"] .media-sidebar > .media-side-panel:first-of-type:not(#cd-r2-x):not(#cd-r2-y) {padding:0!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="media"] .media-resume-rail {grid-template-columns:minmax(0,1fr)!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero {grid-template-columns:minmax(0,1fr) auto!important;padding-bottom:16px!important;gap:16px!important}
-  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-hero-actions {position:static!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="gaming"] .gaming-workbench {grid-template-columns:170px minmax(0,1fr)!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="transfer"] .transfer-workbench {grid-template-columns:170px minmax(0,1fr)!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="transfer"] .transfer-command {grid-template-columns:minmax(0,1fr) auto!important}

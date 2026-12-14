@@ -237,7 +237,7 @@
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=20d3a9a4a2';
+      script.src='/assets/bothy-ui/components-v2.js?v=d9f86de80b';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);
