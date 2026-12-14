@@ -4,7 +4,7 @@
  int g_res_factor = 1;
  CGSHandler::PRESENTATION_MODE g_presentation_mode = CGSHandler::PRESENTATION_MODE::PRESENTATION_MODE_FIT;
  bool g_forceBilinearTextures = false;
-+static const char g_cyberdeckProfile[] = "0.77 / CYBERDECK_PLAY_PI5_GLES31_FBO1X_V3";
++static const char g_bothyProfile[] = "0.77 / BOTHY_PLAY_PI5_GLES31_FBO1X_V3";
 
  static std::vector<struct retro_variable> m_vars =
      {
@@ -18,7 +18,7 @@
  	*info = {};
  	info->library_name = "Play!";
 -	info->library_version = PLAY_VERSION;
-+	info->library_version = g_cyberdeckProfile;
++	info->library_version = g_bothyProfile;
  	info->need_fullpath = true;
  	info->valid_extensions = "elf|iso|cso|isz|cue|chd";
  }
