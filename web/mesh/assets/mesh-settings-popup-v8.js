@@ -26,7 +26,7 @@
   async function api(path, opts={}) {
     if (!window.BothyProtectedAPI) throw new Error('Protected controls are unavailable. Reload the page.');
     const normalized = String(path || '').replace(/^\/api/, '');
-    const method = String(opts.method || (normalized === '/status' || normalized === '/ports' ? 'GET' : 'POST')).toUpperCase();
+    const method = String(opts.method || (['/status', '/ports', '/firmware'].includes(normalized) ? 'GET' : 'POST')).toUpperCase();
     return window.BothyProtectedAPI.request(`/mesh-settings${normalized}`, {...opts, method});
   }
 
@@ -92,6 +92,192 @@
     }
   }
 
+  // BOTHY_RADIO_FIRMWARE_V1: the radio's Meshtastic version, and updating it. The service does the work
+  // (services/mesh/bothy_radio_firmware.py) and goes on when this window is closed; the page only asks how far it is.
+  const FW_TEXT = {
+    en: {
+      title: 'Meshtastic firmware', loading: 'Reading the firmware version…', installed: 'Installed', latest: 'Newest stable version',
+      board: 'Radio', unknown: 'Unknown', notChecked: 'Not checked yet', checked: when => `Last checked ${when}`,
+      intro: 'Checking for a new version needs internet. Nothing is installed until you say so.',
+      check: 'Check for updates', checking: 'Checking…', upToDate: 'The radio has the newest stable version.',
+      newer: 'The radio runs a newer version than the newest stable one.', available: v => `Version ${v} is available.`,
+      notes: 'What\'s new', update: v => `Update to ${v}`, ask: v => `Update the radio to ${v}?`,
+      warning: 'It takes a few minutes, and Mesh can\'t send or receive until it is done. Keep the radio plugged in and the Bothy switched on. The radio\'s settings are backed up first; its name, channels and keys stay.',
+      start: 'Start update', cancel: 'Cancel', retry: 'Try again', flasher: 'Open Meshtastic\'s web flasher', unlock: 'Unlock Settings to see and update the firmware.', open: 'Unlock',
+      updating: v => `Updating the radio to ${v}`, keep: 'Keep the radio plugged in and the Bothy switched on. You can close this window.',
+      steps: {download: 'Downloading the firmware', backup: 'Backing up the radio\'s settings', prepare: 'Preparing the radio', write: 'Writing the firmware', restart: 'Waiting for the radio to start'},
+      done: v => `The radio now runs ${v}.`, details: 'Details', backupAt: 'Settings backup',
+      lost: 'No answer from the Bothy. Trying again…',
+      problems: {
+        connection: 'Firmware can only be updated over USB. This radio is connected by network or Bluetooth.',
+        no_radio: 'No radio is set up.', not_connected: 'No radio is connected. Plug it in by USB and wait until Mesh shows it.',
+        unknown_version: 'The radio didn\'t report its firmware version.',
+        board: 'Bothy can only update radios with an ESP32 chip. Use Meshtastic\'s web flasher on a computer for this one.',
+        unknown_board: 'Bothy can\'t tell exactly which firmware this radio needs. Use Meshtastic\'s web flasher on a computer.',
+        no_build: 'Meshtastic has no firmware of this version for this radio.',
+        manifest: 'Meshtastic\'s description of this firmware doesn\'t fit this radio. Nothing was changed.',
+        missing: 'The firmware file is no longer on Meshtastic\'s server. Check for updates again.',
+        offline: 'Meshtastic\'s server can\'t be reached. Check the Bothy\'s internet connection.',
+        download: 'The download failed. Try again later.', damaged: 'The downloaded file is damaged. Nothing was changed on the radio.',
+        backup: 'The radio\'s settings couldn\'t be backed up, so the update wasn\'t started.',
+        busy: 'The radio is busy. Try again in a moment.', no_update: 'There is nothing to update. Check for updates again.',
+        not_usb: 'The radio\'s USB port wasn\'t found. Unplug it, plug it in again and wait until Mesh shows it.',
+        tool: 'The program that writes firmware is missing. Run the Bothy installer again.',
+        wrong_chip: 'The radio has a different chip than this firmware is for. Nothing was changed. Unplug it and plug it in again.',
+        connect: 'The radio didn\'t switch to update mode. Nothing was changed. Unplug it, plug it in again and try once more.',
+        partitions: 'The radio\'s memory is laid out differently than this firmware expects. Nothing was changed. Use Meshtastic\'s web flasher on a computer.',
+        write: 'The firmware wasn\'t written completely, so the radio doesn\'t work at the moment. Unplug it, plug it into the same USB port and try again. This works without internet.',
+        unplugged: 'The radio wasn\'t found. Plug it into the same USB port as before.',
+        interrupted: 'The update was interrupted.',
+        interruptedRetry: 'The update was interrupted while the firmware was being written. Leave the radio in the same USB port and try again.',
+        same_version: 'The firmware was written, but the radio still reports its old version. Unplug it, plug it in again and check the version here.',
+        no_answer: 'The firmware was written and verified, but the radio hasn\'t answered yet. Unplug it, plug it in again and wait a minute.',
+        error: 'Something went wrong during the update.',
+      },
+    },
+    de: {
+      title: 'Meshtastic-Firmware', loading: 'Firmware-Version wird gelesen …', installed: 'Installiert', latest: 'Neueste stabile Version',
+      board: 'Funkgerät', unknown: 'Unbekannt', notChecked: 'Noch nicht geprüft', checked: when => `Zuletzt geprüft: ${when}`,
+      intro: 'Die Suche nach einer neuen Version braucht Internet. Installiert wird erst, wenn du es sagst.',
+      check: 'Nach Updates suchen', checking: 'Suche läuft …', upToDate: 'Das Funkgerät hat die neueste stabile Version.',
+      newer: 'Das Funkgerät hat eine neuere Version als die neueste stabile.', available: v => `Version ${v} ist verfügbar.`,
+      notes: 'Was ist neu', update: v => `Auf ${v} aktualisieren`, ask: v => `Funkgerät auf ${v} aktualisieren?`,
+      warning: 'Das dauert einige Minuten. Bis es fertig ist, kann Mesh nichts senden oder empfangen. Lass das Funkgerät eingesteckt und den Bothy eingeschaltet. Vorher werden die Einstellungen des Funkgeräts gesichert; Name, Kanäle und Schlüssel bleiben erhalten.',
+      start: 'Update starten', cancel: 'Abbrechen', retry: 'Erneut versuchen', flasher: 'Web-Flasher von Meshtastic öffnen', unlock: 'Entsperre die Einstellungen, um die Firmware zu sehen und zu aktualisieren.', open: 'Entsperren',
+      updating: v => `Funkgerät wird auf ${v} aktualisiert`, keep: 'Lass das Funkgerät eingesteckt und den Bothy eingeschaltet. Dieses Fenster kannst du schließen.',
+      steps: {download: 'Firmware wird heruntergeladen', backup: 'Einstellungen des Funkgeräts werden gesichert', prepare: 'Funkgerät wird vorbereitet', write: 'Firmware wird geschrieben', restart: 'Warten, bis das Funkgerät startet'},
+      done: v => `Das Funkgerät hat jetzt Version ${v}.`, details: 'Details', backupAt: 'Sicherung der Einstellungen',
+      lost: 'Keine Antwort vom Bothy. Neuer Versuch …',
+      problems: {
+        connection: 'Die Firmware lässt sich nur über USB aktualisieren. Dieses Funkgerät ist über Netzwerk oder Bluetooth verbunden.',
+        no_radio: 'Es ist kein Funkgerät eingerichtet.', not_connected: 'Kein Funkgerät verbunden. Stecke es per USB an und warte, bis Mesh es anzeigt.',
+        unknown_version: 'Das Funkgerät hat seine Firmware-Version nicht gemeldet.',
+        board: 'Bothy kann nur Funkgeräte mit ESP32-Chip aktualisieren. Nutze für dieses den Web-Flasher von Meshtastic an einem Computer.',
+        unknown_board: 'Bothy kann nicht genau erkennen, welche Firmware dieses Funkgerät braucht. Nutze den Web-Flasher von Meshtastic an einem Computer.',
+        no_build: 'Meshtastic hat von dieser Version keine Firmware für dieses Funkgerät.',
+        manifest: 'Die Beschreibung dieser Firmware passt nicht zu diesem Funkgerät. Es wurde nichts geändert.',
+        missing: 'Die Firmware-Datei liegt nicht mehr auf dem Server von Meshtastic. Suche erneut nach Updates.',
+        offline: 'Der Server von Meshtastic ist nicht erreichbar. Prüfe die Internetverbindung des Bothy.',
+        download: 'Der Download ist fehlgeschlagen. Versuche es später erneut.', damaged: 'Die heruntergeladene Datei ist beschädigt. Am Funkgerät wurde nichts geändert.',
+        backup: 'Die Einstellungen des Funkgeräts ließen sich nicht sichern, deshalb wurde das Update nicht gestartet.',
+        busy: 'Das Funkgerät ist beschäftigt. Versuche es gleich noch einmal.', no_update: 'Es gibt nichts zu aktualisieren. Suche erneut nach Updates.',
+        not_usb: 'Der USB-Anschluss des Funkgeräts wurde nicht gefunden. Zieh es ab, steck es wieder an und warte, bis Mesh es anzeigt.',
+        tool: 'Das Programm zum Schreiben der Firmware fehlt. Führe das Bothy-Installationsprogramm erneut aus.',
+        wrong_chip: 'Das Funkgerät hat einen anderen Chip, als diese Firmware braucht. Es wurde nichts geändert. Zieh es ab und steck es wieder an.',
+        connect: 'Das Funkgerät ist nicht in den Update-Modus gewechselt. Es wurde nichts geändert. Zieh es ab, steck es wieder an und versuche es noch einmal.',
+        partitions: 'Der Speicher des Funkgeräts ist anders aufgeteilt, als diese Firmware erwartet. Es wurde nichts geändert. Nutze den Web-Flasher von Meshtastic an einem Computer.',
+        write: 'Die Firmware wurde nicht vollständig geschrieben, deshalb funktioniert das Funkgerät gerade nicht. Zieh es ab, steck es am selben USB-Anschluss wieder an und versuche es erneut. Das geht auch ohne Internet.',
+        unplugged: 'Das Funkgerät wurde nicht gefunden. Steck es am selben USB-Anschluss wie vorher an.',
+        interrupted: 'Das Update wurde unterbrochen.',
+        interruptedRetry: 'Das Update wurde unterbrochen, während die Firmware geschrieben wurde. Lass das Funkgerät am selben USB-Anschluss und versuche es erneut.',
+        same_version: 'Die Firmware wurde geschrieben, aber das Funkgerät meldet noch die alte Version. Zieh es ab, steck es wieder an und prüfe die Version hier.',
+        no_answer: 'Die Firmware wurde geschrieben und geprüft, aber das Funkgerät hat sich noch nicht gemeldet. Zieh es ab, steck es wieder an und warte eine Minute.',
+        error: 'Beim Update ist etwas schiefgegangen.',
+      },
+    },
+  };
+  const FW_ICON = {check: 'search', ask: 'download', start: 'download', cancel: 'close', retry: 'refresh', reload: 'refresh', unlock: 'unlock'};
+  const firmware = {data: null, error: '', asking: false, busy: false, focus: '', locked: false, lost: false, timer: 0};
+  const fwText = () => FW_TEXT[document.documentElement.lang === 'de' ? 'de' : 'en'];
+  const shortVersion = v => String(v || '').split('.').slice(0, 3).join('.');
+  const firmwareVisible = () => !$('#meshSettingsModalV8')?.hidden && !$('[data-pane="firmware"]')?.hidden;
+
+  function renderFirmware() {
+    const card = $('#meshFirmwareV1');
+    if (!card) return;
+    const t = fwText(), d = firmware.data, job = d?.job || {};
+    const tab = $('[data-tab="firmware"]');
+    if (card.contains(document.activeElement)) firmware.focus = document.activeElement.dataset.fw || '';
+    else if (document.activeElement !== tab) firmware.focus = '';
+    const link = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    const button = (act, label, primary) => `<button type="button" class="cf-btn${primary ? ' primary' : ''}" data-fw="${act}" data-cd-icon="${FW_ICON[act]}"${firmware.busy ? ' disabled' : ''}>${esc(label)}</button>`;
+    const line = (text, cls = '') => `<p class="mesh-firmware-line-v1 ${cls}">${esc(text)}</p>`;
+    let html = `<h3>${esc(t.title)}</h3>`;
+    if (firmware.locked) html += `<p>${esc(t.unlock)}</p><div class="mesh-settings-actions-v8">${button('unlock', t.open, true)}</div>`;
+    else if (!d) html += firmware.error ? line(firmware.error, 'is-bad') + `<div class="mesh-settings-actions-v8">${button('reload', t.retry)}</div>` : `<p>${esc(t.loading)}</p>`;
+    else if (job.state === 'running') {
+      const known = Number.isFinite(job.percent);
+      const step = t.steps[job.step] || '';
+      html += `<p class="mesh-firmware-now-v1">${esc(t.updating(shortVersion(job.version)))}</p>
+        <div class="mesh-firmware-step-v1"><span>${esc(step)}</span><span>${known ? `${job.percent}%` : ''}</span></div>
+        <progress max="100"${known ? ` value="${job.percent}"` : ''} aria-label="${esc(step)}"></progress>
+        <p>${esc(firmware.lost ? t.lost : t.keep)}</p>`;
+    } else {
+      const problems = t.problems, say = code => problems[code] || problems.error;
+      const when = d.checked ? new Date(d.checked).toLocaleString(document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB', {dateStyle: 'medium', timeStyle: 'short'}) : '';
+      html += `<div class="mesh-settings-status-v8">${[
+        d.board || d.radio.model_name ? statusCell(t.board, d.board || d.radio.model_name.replaceAll('_', ' ')) : '',
+        statusCell(t.installed, shortVersion(d.radio.installed) || t.unknown),
+        statusCell(t.latest, shortVersion(d.latest) || t.notChecked),
+      ].join('')}</div>`;
+      if (job.state === 'done') html += line(t.done(shortVersion(job.version)), 'is-good');
+      if (job.state === 'failed') html += line(d.retry && job.code === 'interrupted' ? problems.interruptedRetry : say(job.code), 'is-bad');
+      if (firmware.error) html += line(firmware.error, 'is-bad');
+      if (d.retry) html += `<div class="mesh-settings-actions-v8">${button('retry', t.retry, true)}</div>`;
+      else if (d.reason) {
+        const elsewhere = ['connection', 'board', 'unknown_board', 'no_build', 'manifest'].includes(d.reason);
+        html += (job.state === 'failed' ? '' : line(say(d.reason))) + `<div class="mesh-settings-actions-v8">${['connection', 'no_radio'].includes(d.reason) ? '' : button(d.radio.connected ? 'check' : 'reload', d.radio.connected ? (firmware.busy ? t.checking : t.check) : t.retry)}</div>`
+          + (elsewhere ? `<p>${link(d.flasher, t.flasher)}</p>` : '');
+      } else if (d.update && firmware.asking) {
+        html += `<div class="mesh-firmware-ask-v1" role="group" aria-labelledby="meshFirmwareAskV1"><p class="mesh-firmware-now-v1" id="meshFirmwareAskV1">${esc(t.ask(shortVersion(d.latest)))}</p><p>${esc(t.warning)}</p>
+          <div class="mesh-settings-actions-v8">${button('start', t.start, true)}${button('cancel', t.cancel)}</div></div>`;
+      } else {
+        const unfit = job.state === 'failed' && ['partitions', 'wrong_chip'].includes(job.code);  // it would only fail again
+        if (d.update && !unfit) html += `<p class="mesh-firmware-line-v1">${esc(t.available(shortVersion(d.latest)))} ${link(d.notes, t.notes)}</p>`;
+        else if (d.latest && !unfit && job.state !== 'done') html += line(shortVersion(d.latest) === shortVersion(d.radio.installed) ? t.upToDate : t.newer);
+        html += `<div class="mesh-settings-actions-v8">${d.update && !unfit ? button('ask', t.update(shortVersion(d.latest)), true) : ''}${button('check', firmware.busy ? t.checking : t.check)}</div>`;
+        html += `<p>${esc(when ? t.checked(when) : t.intro)}</p>`;
+        if (unfit) html += `<p>${link(d.flasher, t.flasher)}</p>`;
+      }
+      if (job.state !== 'idle' && (job.detail || job.backup)) html += `<details class="mesh-firmware-details-v1"><summary>${esc(t.details)}</summary>${job.backup ? `<p>${esc(t.backupAt)}: <code>${esc(job.backup)}</code></p>` : ''}${job.detail ? `<pre class="mesh-settings-log-v8">${esc(job.detail)}</pre>` : ''}</details>`;
+    }
+    if (card.dataset.html === html) return;
+    const open = card.querySelector('details')?.open;
+    card.dataset.html = html;
+    card.innerHTML = html;
+    if (open && card.querySelector('details')) card.querySelector('details').open = true;
+    // Keep the keyboard in the window: on the tab while the buttons are off, then on the button that comes next.
+    if (firmware.focus) {
+      const next = ['ask', 'cancel'].includes(firmware.focus) ? '[data-fw="start"], [data-fw="ask"]' : `[data-fw="${firmware.focus}"]`;
+      const target = firmware.busy ? null : card.querySelector(next) || card.querySelector('[data-fw]');
+      (target || tab).focus({preventScroll: true});
+      if (target) firmware.focus = '';
+    }
+  }
+
+  async function firmwareCall(path, body, prompt = true) {
+    const wasRunning = firmware.data?.job?.state === 'running';
+    clearTimeout(firmware.timer);
+    try {
+      firmware.data = await api(`/api/firmware${path}`, body ? {body: JSON.stringify(body), prompt} : {prompt});
+      Object.assign(firmware, {error: '', locked: false, lost: false});
+      if (wasRunning && firmware.data.job.state !== 'running') refreshSettingsStatus();
+    } catch (e) {
+      const t = fwText();
+      if (e.authenticationRequired) firmware.locked = true;
+      else if (wasRunning && !path) firmware.lost = true;  // the update goes on without this page
+      else firmware.error = t.problems[e.data?.code] || e.message;
+    }
+    firmware.busy = false;
+    renderFirmware();
+    if (firmware.data?.job?.state === 'running' && !firmware.locked && firmwareVisible()) firmware.timer = setTimeout(loadFirmware, 2000);
+  }
+
+  function loadFirmware() { renderFirmware(); return firmwareCall('', null, false); }
+
+  function firmwareClick(event) {
+    const act = event.target.closest('[data-fw]')?.dataset.fw;
+    if (!act || firmware.busy) return;
+    if (act === 'ask' || act === 'cancel') { firmware.asking = act === 'ask'; renderFirmware(); return; }
+    const version = firmware.data?.latest;
+    Object.assign(firmware, {busy: true, asking: false, error: ''});
+    renderFirmware();
+    if (act === 'check') firmwareCall('/check', {});
+    else if (act === 'start') firmwareCall('/update', {confirmed: true, version});
+    else if (act === 'retry') firmwareCall('/update', {confirmed: true, retry: true});
+    else firmwareCall('', null, act === 'unlock');
+  }
+
   function makeModal() {
     if ($('#meshSettingsModalV8')) return;
     const wrap = document.createElement('div');
@@ -110,6 +296,7 @@
           <button class="cf-btn" type="button" data-tab="lora" aria-pressed="false">LoRa</button>
           <button class="cf-btn" type="button" data-tab="bluetooth" aria-pressed="false">Bluetooth</button>
           <button class="cf-btn" type="button" data-tab="maint" aria-pressed="false">Maintenance</button>
+          <button class="cf-btn" type="button" data-tab="firmware" aria-pressed="false">Firmware</button>
         </nav>
         <div class="mesh-settings-body-v8">
           <section class="mesh-settings-tab-v7" data-pane="overview">
@@ -146,6 +333,9 @@
               <div class="mesh-settings-card-v8"><h3>Configuration backup</h3><p>Save a copy of the radio configuration to <code>/data/backups/meshtastic-config</code>.</p><div class="mesh-settings-actions-v8"><button id="meshBackupConfigV8" class="cf-btn primary" type="button">Back up configuration</button></div></div>
               <div class="mesh-settings-card-v8"><h3>Serial bridge</h3><p>Read the radio information or restart the bridge if it stops responding.</p><div class="mesh-settings-actions-v8"><button id="meshRestartBridgeV8" class="cf-btn" type="button">Restart bridge</button><button id="meshReadInfoV8b" class="cf-btn" type="button">Read radio info</button></div></div>
             </div>
+          </section>
+          <section class="mesh-settings-tab-v7" data-pane="firmware" hidden>
+            <div class="mesh-settings-card-v8" id="meshFirmwareV1" data-no-i18n></div>
           </section>
           <details class="mesh-settings-activity-v8" id="meshSettingsActivityV8">
             <summary>Activity log</summary>
@@ -184,7 +374,12 @@
       const tab = btn.dataset.tab;
       $$('.mesh-settings-tab-v7', wrap).forEach(p => p.hidden = p.dataset.pane !== tab);
       $('.mesh-settings-body-v8', wrap).scrollTop = 0;
+      const row = btn.parentElement, side = btn.offsetLeft - row.offsetLeft;  // a phone shows only some of the tabs
+      row.scrollLeft = side - (row.clientWidth - btn.offsetWidth) / 2;
+      if (tab === 'firmware') loadFirmware();
     }));
+    $('#meshFirmwareV1').addEventListener('click', firmwareClick);
+    new MutationObserver(renderFirmware).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     $('#meshSettingsRefreshV8').addEventListener('click', e => refreshSettingsStatus());
     $('#meshApplyNameV8').addEventListener('click', e => doAction(e.currentTarget, 'Apply name', '/api/apply-owner', {longName: $('#meshLongNameV8').value, shortName: $('#meshShortNameV8').value}));
     $('#meshApplyBluetoothV8').addEventListener('click', e => doAction(e.currentTarget, 'Apply Bluetooth', '/api/apply-bluetooth', {enabled: $('#meshBluetoothV8').value === 'true'}));
@@ -213,6 +408,7 @@
       $('#meshSettingsModalV8').hidden = false;
       $('#meshSettingsCloseV8').focus({preventScroll: true});
       await refreshSettingsStatus();
+      if (firmwareVisible()) loadFirmware();
     });
     actions.appendChild(btn);
   }

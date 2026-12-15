@@ -200,6 +200,18 @@ def mesh_bluetooth(value: Any) -> dict[str, Any]:
     return {"enabled": body["enabled"]}
 
 
+def mesh_firmware(value: Any) -> dict[str, Any]:
+    body = require_object(value)
+    if body.get("confirmed") is not True:
+        raise ValueError("firmware update was not explicitly confirmed")
+    if body.get("retry") is True:
+        return {"confirmed": True, "retry": True}
+    version = str(body.get("version", ""))
+    if not re.fullmatch(r"\d{1,4}\.\d{1,4}\.\d{1,4}(\.[0-9A-Za-z]{1,40})?", version):
+        raise ValueError("invalid firmware version")
+    return {"confirmed": True, "version": version}
+
+
 def mesh_lora(value: Any) -> dict[str, Any]:
     body = require_object(value)
     if body.get("confirmed") is not True:
@@ -323,6 +335,9 @@ ROUTES: dict[str, Route] = {
     "/api/mesh/reconnect": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),
     "/api/mesh-settings/status": Route("GET", "http://127.0.0.1:8096/api/status", empty_body, "mesh_settings", 8, 60),
     "/api/mesh-settings/ports": Route("GET", "http://127.0.0.1:8096/api/ports", empty_body, "mesh_settings", 8, 60),
+    "/api/mesh-settings/firmware": Route("GET", "http://127.0.0.1:8096/api/firmware", empty_body, "mesh_settings", 8, 90),
+    "/api/mesh-settings/firmware/check": Route("POST", "http://127.0.0.1:8096/api/firmware/check", empty_body, "mesh_settings", 100, 8),
+    "/api/mesh-settings/firmware/update": Route("POST", "http://127.0.0.1:8096/api/firmware/update", mesh_firmware, "mesh_settings", 20, 6),
     "/api/mesh-settings/read-info": Route("POST", "http://127.0.0.1:8096/api/read-info", empty_body, "mesh_settings", 75, 8),
     "/api/mesh-settings/backup-config": Route("POST", "http://127.0.0.1:8096/api/backup-config", empty_body, "mesh_settings", 110, 4, True),
     "/api/mesh-settings/restart-bridge": Route("POST", "http://127.0.0.1:8096/api/restart-bridge", empty_body, "mesh_settings", 45, 6),

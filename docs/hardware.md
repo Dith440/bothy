@@ -126,6 +126,27 @@ default) or to about 1.5 km; a rounded position goes out without the height.
 - **Switching it off** stops Bothy at once, but a Meshtastic radio takes the position it was given as its own and
   may go on repeating it by itself until it restarts: to be sure, switch the radio off and on.
 
+### Firmware
+
+**Mesh → Radio settings → Firmware** shows the radio's Meshtastic version, looks for the newest stable one
+and installs it. Checking and downloading need internet; alpha versions and downgrades aren't offered.
+
+- Only radios with an ESP32 chip on USB can be updated (Heltec, LilyGO T-Beam, Station G2 and others). For
+  nRF52 and RP2040 boards (RAK4631, T-Echo), and for radios on the network or Bluetooth, use
+  [Meshtastic's web flasher](https://flasher.meshtastic.org) on a computer.
+- Bothy saves the radio's settings to `backups/meshtastic-config` in the content folder, then writes only the
+  application, as Meshtastic's own `device-update.sh` does. Name, channels and keys stay on the radio.
+- The file has to match Meshtastic's checksum and the board the radio reports, and the radio's own partition
+  table has to match the firmware. Otherwise nothing is written.
+- If writing is interrupted, the radio stays in its bootloader. Plug it into the same USB port and choose
+  **Try again**; the file is kept, so this works offline.
+- A radio's `/dev/serial/by-id` name can change with its firmware. If `BOTHY_MESH` or `MESH_PORT` names the port
+  and the radio doesn't come back, set the new name (`ls /dev/serial/by-id`) or use `auto`.
+
+Tested on one real radio, a Heltec V4 (2.7.15 to 2.7.26): the firmware was written and the radio kept its name, but it
+had to be unplugged once before it answered. The restart has been changed since; that is tested against a stand-in
+radio, not a real one yet.
+
 ## Screen
 
 `BOTHY_DISPLAY_SCALE` (restart the kiosk):

@@ -70,6 +70,7 @@ STATE: Dict[str, Any] = {
     "serial": MESH["label"] if MODE in ("tcp", "ble") else SERIAL_PORT or "auto",
     "connected": False,
     "device_name": "Bothy Demo Node",
+    "radio": {},
     "battery": "--",
     "channel": "0",
     "last_packet": None,
@@ -445,6 +446,21 @@ def plain_error(exc: Exception) -> str:
     return text
 
 
+def radio_facts(interface: Any) -> Dict[str, Any]:
+    """The radio's firmware version, the build it runs ("heltec-v4") and its hardware model, for Radio settings."""
+    metadata, info = getattr(interface, "metadata", None), getattr(interface, "myInfo", None)
+    model = int(getattr(metadata, "hw_model", 0) or 0)
+    name = ""
+    if model:
+        try:
+            from meshtastic.protobuf import mesh_pb2  # type: ignore
+            name = mesh_pb2.HardwareModel.Name(model)
+        except Exception:  # a model newer than the library
+            pass
+    return {"firmware": str(getattr(metadata, "firmware_version", "") or "")[:60],
+            "target": str(getattr(info, "pio_env", "") or "")[:64], "model": model, "model_name": name}
+
+
 def serial_worker() -> None:
     """Keeps the radio connected (serial, TCP or Bluetooth) and reconnects with a growing pause."""
     global INTERFACE
@@ -471,6 +487,7 @@ def serial_worker() -> None:
                 "mode": MODE,
                 "serial": selected,
                 "connected": False,
+                "radio": {},
                 # keep the last failure visible while trying again (a Bluetooth try takes ten seconds or more)
                 "error": "connecting" if first_attempt or not last or last.startswith("connecting")
                          else f"connecting again; last try: {last}",
@@ -481,9 +498,11 @@ def serial_worker() -> None:
         try:
             local_interface = open_radio(selected)
             INTERFACE = local_interface
+            facts = radio_facts(local_interface)
             with LOCK:
                 STATE.update({
                     "connected": True,
+                    "radio": facts,
                     "error": "",
                     "device_name": {"tcp": "Meshtastic network node", "ble": "Meshtastic Bluetooth node"}.get(
                         MODE, "Meshtastic serial node"),

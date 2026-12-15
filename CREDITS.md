@@ -26,6 +26,14 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 | Icon shapes | `design/bothy-icons.*`, built by `design/build-icons.py` | Drawn after Lucide, ISC License |
 | IQS550 trackpad overlay, compiled from the Raspberry Pi kernel's `iqs550-overlay.dts` | `install/hardware/iqs550.dtbo` | GPL-2.0-or-later (source: `install/hardware/README.md`) |
 
+## Programs the installer downloads
+
+| Part | Used for | Licence |
+|---|---|---|
+| esptool 5.7.0 (Espressif), from PyPI, unchanged and run as a program of its own | Writing firmware to ESP32 radios (Mesh) | GPL-2.0-or-later |
+
+Meshtastic's firmware (GPL-3.0) isn't part of Bothy. It is downloaded from Meshtastic when you update a radio.
+
 ## Pictures
 
 Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

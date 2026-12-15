@@ -25,6 +25,8 @@ sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 import bothy_hardware  # noqa: E402
+sys.path.insert(2, str(Path(__file__).resolve().parent))
+import bothy_radio_firmware  # noqa: E402
 
 API_HOST = os.environ.get("BOTHY_MESH_SETTINGS_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("BOTHY_MESH_SETTINGS_PORT", "8096"))
@@ -194,6 +196,66 @@ def run_mesh_cli(args: List[str], timeout: int = 45, exclusive: bool = True) -> 
         except Exception:
             pass
 
+def radio_command_running() -> bool:
+    try:
+        return time.time() - LOCK_FILE.stat().st_mtime < 120
+    except OSError:
+        return False
+
+
+def backup_config() -> Dict[str, Any]:
+    """Saves the radio's settings as a file in the content folder."""
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out_path = BACKUP_DIR / f"meshtastic-config-{stamp}.yaml"
+    res = run_mesh_cli(["--export-config"], timeout=90)
+    if res.get("ok"):
+        out_path.write_text(res.get("stdout", "") + "\n")
+        res["backup_path"] = str(out_path)
+        write_state({"last_backup": str(out_path)})
+    return res
+
+
+class FirmwareHooks:
+    """What the firmware update needs from this service."""
+
+    @staticmethod
+    def bridge_status() -> Dict[str, Any]:
+        return fetch_bridge_status()
+
+    @staticmethod
+    def stop_bridge() -> None:
+        stop_bridge()
+
+    @staticmethod
+    def start_bridge() -> None:
+        start_bridge()
+
+    @staticmethod
+    def busy() -> bool:
+        return radio_command_running()
+
+    @staticmethod
+    def backup() -> str:
+        res = backup_config()
+        if not res.get("ok"):
+            raise RuntimeError(res.get("stderr") or res.get("error") or res.get("stdout") or "no answer")
+        return res["backup_path"]
+
+
+FIRMWARE = bothy_radio_firmware.Updater(
+    STATE_FILE.parent / "firmware", FirmwareHooks, user="" if REAL_USER == "root" else str(REAL_USER),
+    connection=lambda: bothy_hardware.mesh_setting()["kind"])
+
+
+def firmware_reply(handler: BaseHTTPRequestHandler, action: Any, code: int = 200) -> None:
+    try:
+        json_reply(handler, action(), code)
+    except bothy_radio_firmware.Problem as exc:
+        json_reply(handler, {"ok": False, "error": str(exc), "code": exc.code, "detail": exc.detail[-600:]},
+                   423 if exc.code == "busy" else 409)
+
+
 def fetch_bridge_status() -> Dict[str, Any]:
     try:
         with urllib.request.urlopen("http://127.0.0.1:8093/api/status", timeout=2) as r:
@@ -289,6 +351,8 @@ class Handler(BaseHTTPRequestHandler):
             })
         elif path == "/api/ports":
             json_reply(self, {"ok": True, "ports": list_ports(), "serial": detect_serial()})
+        elif path == "/api/firmware":
+            firmware_reply(self, FIRMWARE.status)
         else:
             json_reply(self, {"ok": False, "error": "not found"}, 404)
 
@@ -302,19 +366,26 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             json_reply(self, {"ok": False, "error": str(exc)}, 400)
             return
+        if path == "/api/firmware/check":
+            firmware_reply(self, FIRMWARE.check)
+            return
+        if path == "/api/firmware/update":
+            if payload.get("confirmed") is not True:
+                json_reply(self, {"ok": False, "error": "the firmware update was not confirmed"}, 400)
+            elif payload.get("retry") is True:
+                firmware_reply(self, FIRMWARE.retry, 202)
+            else:
+                firmware_reply(self, lambda: FIRMWARE.start(str(payload.get("version") or "")), 202)
+            return
+        if FIRMWARE.running():
+            json_reply(self, {"ok": False, "error": "the radio's firmware is being updated; try again when it is done"}, 423)
+            return
         if path == "/api/read-info":
             res = run_mesh_cli(["--info"], timeout=60)
             json_reply(self, res, 200 if res.get("ok") else 500)
             return
         if path == "/api/backup-config":
-            BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            out_path = BACKUP_DIR / f"meshtastic-config-{stamp}.yaml"
-            res = run_mesh_cli(["--export-config"], timeout=90)
-            if res.get("ok"):
-                out_path.write_text(res.get("stdout", "") + "\n")
-                res["backup_path"] = str(out_path)
-                write_state({"last_backup": str(out_path)})
+            res = backup_config()
             json_reply(self, res, 200 if res.get("ok") else 500)
             return
         if path == "/api/restart-bridge":
@@ -374,6 +445,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    if FIRMWARE.interrupted:  # it had stopped the bridge
+        start_bridge()
     server = ThreadingHTTPServer((API_HOST, API_PORT), Handler)
     print(f"Bothy mesh settings API v8 release2a on {API_HOST}:{API_PORT}", flush=True)
     server.serve_forever()

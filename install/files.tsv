@@ -114,6 +114,7 @@ services/media/systemd/bothy-media-api.service	/etc/systemd/system/bothy-media-a
 services/mesh/bin/bothy-meshtastic-cli	/usr/local/bin/bothy-meshtastic-cli	755	root:root	/usr/local/bin/cyberdeck-meshtastic-cli
 services/mesh/config/bothy-meshtastic-demo	/etc/default/bothy-meshtastic-demo	644	root:root	/etc/default/cyberdeck-meshtastic-demo
 services/mesh/mesh-settings-api.py	/opt/bothy-mesh-settings/mesh-settings-api.py	755	root:root	/opt/cyberdeck-mesh-settings/mesh-settings-api.py
+services/mesh/bothy_radio_firmware.py	/opt/bothy-mesh-settings/bothy_radio_firmware.py	644	root:root	-
 services/mesh/udev/99-bothy-serial-radios.rules	/usr/lib/udev/rules.d/99-bothy-serial-radios.rules	644	root:root	-
 services/mesh/bothy_mesh_share.py	/opt/bothy-meshtastic-demo/server/bothy_mesh_share.py	644	root:root	-
 services/mesh/meshtastic_demo_server.py	/opt/bothy-meshtastic-demo/server/meshtastic_demo_server.py	755	root:root	/opt/cyberdeck-meshtastic-demo/server/meshtastic_demo_server.py
