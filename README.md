@@ -14,6 +14,7 @@
   <a href="#installing">Install</a> ·
   <a href="https://discord.gg/xkT68rwrYE">Discord</a> ·
   <a href="#a-community-project">Join the community</a> ·
+  <a href="https://ko-fi.com/bothy">Support Bothy</a> ·
   <a href="docs/install.md">Documentation</a>
 </p>
 
@@ -40,6 +41,8 @@ Bothy is built in the open, and its field guides are written by the people who u
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them from the **Community** button in Knowledge.
 
 You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests.
+
+If you’d like to help cover hosting and hardware testing costs, you can [support Bothy on Ko-fi](https://ko-fi.com/bothy).
 
 ## What's inside
 
