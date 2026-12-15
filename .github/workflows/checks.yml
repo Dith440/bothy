@@ -68,6 +68,8 @@ jobs:
         run: python3 tools/checks/check-backup.py
       - name: The device's design and theme (bothy look), and every page starting with it
         run: python3 tools/checks/check-look.py && node tools/checks/check-look.js
+      - name: Settings has German for every text
+        run: node tools/checks/check-settings-german.js
       - name: Version tags on the pages' scripts and styles match the files
         run: python3 tools/release/stamp-assets.py
 

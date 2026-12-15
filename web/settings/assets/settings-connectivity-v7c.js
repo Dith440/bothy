@@ -56,9 +56,9 @@
       manage: 'Verwalten', close: 'Schließen', wifi: 'WLAN', bluetooth: 'Bluetooth',
       title: 'WLAN + Bluetooth', subtitle: 'Bothy mit lokalen Netzwerken und Geräten verbinden.',
       ready: 'Bereit.', loading: 'Verbindungen werden geladen…', working: 'Wird ausgeführt…',
-      scanWifi: 'Netze suchen', scanBt: '10 Sekunden suchen', refresh: 'Geräte aktualisieren',
+      scanWifi: 'Netze suchen', scanBt: 'Geräte suchen', refresh: 'Aktualisieren',
       turnWifiOn: 'WLAN einschalten', turnBtOn: 'Bluetooth einschalten', disconnect: 'Trennen',
-      otherNetwork: 'Anderes / verstecktes Netz', connect: 'Verbinden', connected: 'Verbunden',
+      otherNetwork: 'Anderes Netz', connect: 'Verbinden', connected: 'Verbunden',
       connectSaved: 'Verbinden', forget: 'Vergessen', pair: 'Koppeln', pairConnect: 'Koppeln, vertrauen und verbinden',
       remove: 'Entfernen', cancel: 'Abbrechen', hiddenNetwork: 'Verstecktes Netzwerk',
       noNetworks: 'Keine WLAN-Netze gelistet. „Netze suchen“ drücken.',
@@ -79,7 +79,7 @@
       noIpv4: 'keine IPv4', serviceInactive: 'Bluetooth-Dienst/Controller nicht verfügbar', powered: 'eingeschaltet', discovering: 'Suche läuft', idle: 'bereit',
       paired: 'gekoppelt', trusted: 'vertraut', signal: 'Signal', channel: 'Kanal',
       networkMayHaveChanged: 'Der WLAN-Befehl wurde gesendet. Falls der Browser getrennt wurde, das Bothy unter seiner neuen Adresse erneut öffnen.',
-      hotspotConfigure: 'Starten / einrichten', hotspotStop: 'Hotspot stoppen', hotspotRestore: 'Vorheriges WLAN wiederherstellen', hotspotRefresh: 'Status aktualisieren', hotspotQr: 'Telefon-QR',
+      hotspotConfigure: 'Einrichten', hotspotStop: 'Hotspot stoppen', hotspotRestore: 'Vorheriges WLAN wiederherstellen', hotspotRefresh: 'Aktualisieren', hotspotQr: 'Telefon-QR',
       hotspotStart: 'Feld-Hotspot starten', hotspotGenerate: 'Erzeugen', hotspotActive: 'aktiv', hotspotStopped: 'gestoppt',
       hotspotNoClients: 'Noch keine Clients erkannt.', hotspotConfirmStart: 'Feld-Hotspot starten? Die aktuelle WLAN-Verbindung und diese Browsersitzung können getrennt werden.',
       hotspotConfirmStop: 'Feld-Hotspot stoppen? Verbundene Geräte werden getrennt. Das vorherige gespeicherte WLAN-Profil wird nach Möglichkeit wiederhergestellt.',
@@ -116,6 +116,8 @@
     return (COPY[language()] || COPY.en)[key] || COPY.en[key] || key;
   }
 
+  const say = text => window.BothySettingsGerman ? window.BothySettingsGerman.say(text) : text;  // settings-german-v1.js
+
   function setText(id, value) {
     const element = $(id);
     if (element) element.textContent = value ?? '--';
@@ -124,7 +126,7 @@
   function setMessage(message, type = '') {
     const element = $('connectivityMessage');
     if (!element) return;
-    element.textContent = message || t('ready');
+    element.textContent = say(message) || t('ready');
     element.classList.toggle('ok', type === 'ok');
     element.classList.toggle('error', type === 'error');
   }
@@ -256,7 +258,7 @@
     if (bluetooth) {
       const radio = bluetooth.radio || {};
       const controller = bluetooth.controller || {};
-      setText('btDetail', radio.present === false ? t('missing') : radio.blocked ? 'blocked' : controller.powered ? 'powered' : 'unblocked');
+      setText('btDetail', radio.present === false ? t('missing') : radio.blocked ? say('blocked') : controller.powered ? say('powered') : say('unblocked'));
     }
   }
 
@@ -317,7 +319,7 @@
           </div>
           <div class="settings-connectivity-item-actions-v7c">${action}</div>
         </article>`;
-      }).join('') : `<div class="settings-connectivity-empty-v7c">${escapeHtml(wifi.error || t('noNetworks'))}</div>`;
+      }).join('') : `<div class="settings-connectivity-empty-v7c">${escapeHtml(say(wifi.error) || t('noNetworks'))}</div>`;
     }
 
     const savedList = $('wifiSaved');
@@ -425,7 +427,7 @@
           <div class="settings-connectivity-item-copy-v7c"><strong title="${escapeHtml(device.alias || device.name || device.address)}">${escapeHtml(device.alias || device.name || device.address)}</strong><small>${escapeHtml(device.address || '')}${statuses ? ` · ${escapeHtml(statuses)}` : ''}</small></div>
           <div class="settings-connectivity-item-actions-v7c">${primary}${remove}</div>
         </article>`;
-      }).join('') : `<div class="settings-connectivity-empty-v7c">${escapeHtml(bluetooth.error || t('noDevices'))}</div>`;
+      }).join('') : `<div class="settings-connectivity-empty-v7c">${escapeHtml(say(bluetooth.error) || t('noDevices'))}</div>`;
     }
     syncPowerPaneLabels();
   }

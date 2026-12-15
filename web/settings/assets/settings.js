@@ -17,12 +17,14 @@
   let refreshTimer = null;
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
+  const say = text => window.BothySettingsGerman ? window.BothySettingsGerman.say(text) : text;  // settings-german-v1.js
+  const profileName = name => window.BothySettingsGerman ? window.BothySettingsGerman.profile(name) : name;
   const now = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
   function log(message, outcome='') {
     if (!logEl) return;
-    const prefix = outcome ? `[${outcome.toUpperCase()}] ` : '';
-    logEl.textContent = `${now()}  ${prefix}${message}\n` + (logEl.textContent || '');
+    const prefix = outcome ? `[${say(outcome).toUpperCase()}] ` : '';
+    logEl.textContent = `${now()}  ${prefix}${say(message)}\n` + (logEl.textContent || '');
   }
 
   function toast(message, outcome='active') {
@@ -33,7 +35,7 @@
       document.body.appendChild(box);
     }
     box.className = `settings-toast outcome-${outcome}`;
-    box.textContent = message;
+    box.textContent = say(message);
     requestAnimationFrame(() => box.classList.add('show'));
     clearTimeout(box._timer);
     box._timer = setTimeout(() => box.classList.remove('show'), outcome === 'failed' ? 4800 : 3200);
@@ -49,7 +51,7 @@
     button.classList.toggle('is-busy', busy);
     button.disabled = busy;
     button.setAttribute('aria-busy', busy ? 'true' : 'false');
-    button.textContent = busy ? label : DEFAULT_TEXT.get(button);
+    button.textContent = busy ? say(label) : DEFAULT_TEXT.get(button);
   }
 
   function markButtonResult(button, outcome='active', message='Done') {
@@ -59,7 +61,7 @@
     button.classList.add(failed ? 'is-error' : 'is-success');
     button.disabled = false;
     button.setAttribute('aria-busy', 'false');
-    button.textContent = failed ? (outcome === 'unsupported' ? 'Unsupported' : 'Failed') : outcome === 'scheduled' ? 'Scheduled' : outcome === 'verified' ? 'Verified' : 'Done';
+    button.textContent = say(failed ? (outcome === 'unsupported' ? 'Unsupported' : 'Failed') : outcome === 'scheduled' ? 'Scheduled' : outcome === 'verified' ? 'Verified' : 'Done');
     toast(message, outcome);
     setTimeout(() => {
       button.classList.remove('is-success', 'is-error');
@@ -69,21 +71,15 @@
 
   function setText(id, value) {
     const element = $(id);
-    if (element) element.textContent = value ?? '--';
+    // The badges keep the English word: settings-pills-v1.js reads it and writes its own German.
+    if (element) element.textContent = (element.classList.contains('settings-pill') ? value : say(value)) ?? '--';
   }
 
   /* The line under the PIN field. "authentication required" only says that the page is locked, which the dialog
      shows already: no red line before anyone typed a PIN. */
-  const AUTH_DE = {
-    'Invalid Settings administrator PIN': 'Die PIN ist falsch.',
-    'Settings session expired.': 'Die Sitzung ist abgelaufen.',
-    'Settings controls were locked. Enter the administrator PIN to continue.': 'Die Einstellungen wurden gesperrt. Gib die PIN ein, um fortzufahren.',
-    'Sign in over https:// so the PIN travels encrypted.': 'Öffne die Seite über https://, damit die PIN verschlüsselt übertragen wird.',
-  };
   function setAuthError(message) {
     const text = String(message || '');
-    const de = document.documentElement.lang.toLowerCase().startsWith('de');
-    setText('settingsAuthError', text === 'authentication required' ? '' : (de && AUTH_DE[text]) || text);
+    setText('settingsAuthError', text === 'authentication required' ? '' : text);
   }
 
   function showAuth(message='Enter the Bothy Settings administrator PIN.') {
@@ -210,7 +206,7 @@
     const result = $('settingsPinChangeState');
     const setResult = (message, state='') => {
       if (!result) return;
-      result.textContent = message;
+      result.textContent = say(message);
       result.classList.toggle('ok', state === 'ok');
       result.classList.toggle('error', state === 'error');
     };
@@ -288,7 +284,7 @@
     const container = $('serviceList');
     if (!container) return;
     if (!Array.isArray(catalog) || !catalog.length) {
-      container.innerHTML = '<p class="settings-muted">No service catalog was returned.</p>';
+      container.innerHTML = `<p class="settings-muted">${escapeHtml(say('No service catalog was returned.'))}</p>`;
       return;
     }
     container.innerHTML = catalog.map(service => {
@@ -299,9 +295,9 @@
       const enabled = present ? (service.enabled || 'unknown') : 'missing';
       const classes = [active ? 'service-active' : 'service-inactive', present ? '' : 'service-missing'].filter(Boolean).join(' ');
       const button = manageable
-        ? `<button class="cf-btn" data-cd-icon="${active ? 'stop' : 'play'}" data-service="${escapeHtml(service.key)}" data-enable="${active ? '0' : '1'}">${active ? 'Stop' : 'Start'}</button>`
-        : `<button class="cf-btn" disabled title="${escapeHtml(service.critical ? 'Protected critical service' : (!present && service.hint) || 'Not manageable')}">${service.critical ? 'Protected' : (present ? 'Unavailable' : 'Not installed')}</button>`;
-      return `<div class="service-item ${classes}"><div class="service-copy"><strong>${escapeHtml(service.label || service.key)}</strong><small>${escapeHtml(service.description || '')} · ${escapeHtml(service.unit || '')} · ${escapeHtml(enabled)}</small></div><span class="settings-pill ${active ? 'ok' : 'muted'}">${escapeHtml(state)}</span>${button}</div>`;
+        ? `<button class="cf-btn" data-cd-icon="${active ? 'stop' : 'play'}" data-service="${escapeHtml(service.key)}" data-enable="${active ? '0' : '1'}">${say(active ? 'Stop' : 'Start')}</button>`
+        : `<button class="cf-btn" disabled title="${escapeHtml(say(service.critical ? 'Protected critical service' : (!present && service.hint) || 'Not manageable'))}">${say(service.critical ? 'Protected' : (present ? 'Unavailable' : 'Not installed'))}</button>`;
+      return `<div class="service-item ${classes}"><div class="service-copy"><strong>${escapeHtml(say(service.label || service.key))}</strong><small>${escapeHtml(say(service.description || ''))} · ${escapeHtml(service.unit || '')} · ${escapeHtml(say(enabled))}</small></div><span class="settings-pill ${active ? 'ok' : 'muted'}">${escapeHtml(say(state))}</span>${button}</div>`;
     }).join('');
   }
 
@@ -341,7 +337,7 @@
   }
 
   function formatTarget(value) {
-    return ({home:'Home', ask:'Ask AI', medical:'Medical', maps:'Maps', kiwix:'Library', mesh:'Mesh', notes:'Notes', tools:'Field Tools', translate:'Translate', media:'Media', vault:'Vault', knowledge:'Knowledge', settings:'Settings'})[value] || value || '--';
+    return say(({home:'Home', ask:'Ask AI', medical:'Medical', maps:'Maps', kiwix:'Library', mesh:'Mesh', notes:'Notes', tools:'Field Tools', translate:'Translate', media:'Media', vault:'Vault', knowledge:'Knowledge', settings:'Settings'})[value]) || value || '--';
   }
 
   function renderKiosk(kiosk) {
@@ -350,7 +346,7 @@
     if ($('kioskZoom') && kiosk.zoom) $('kioskZoom').value = kiosk.zoom;
     const pending = Boolean(kiosk.restart_required);
     setText('kioskState', pending ? 'restart' : '');  // settings-pills-v1.js shows it as "Restart needed"
-    setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${kiosk.zoom === 'auto' ? 'automatic zoom' : `${Math.round(Number(kiosk.zoom || 0) * 100)}%`}`);
+    setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${kiosk.zoom === 'auto' ? say('automatic zoom') : `${Math.round(Number(kiosk.zoom || 0) * 100)}%`}`);
     const active = kiosk.active || {};
     setText('kioskActive', active.running ? `${Math.round(Number(active.zoom || 0) * 100)}% · PID ${active.pid || '--'}` : 'not running');
     setText('kioskRestartState', pending ? 'restart required' : active.running ? 'configured = active' : 'saved for next login');
@@ -546,13 +542,13 @@
     if (!list) return;
     const entries = Array.isArray(audit?.entries) ? audit.entries.slice().reverse().slice(0, 40) : [];
     if (!entries.length) {
-      list.innerHTML = `<p class="settings-muted">${valid ? 'No protected actions recorded yet.' : escapeHtml(audit?.error || 'Audit chain could not be verified.')}</p>`;
+      list.innerHTML = `<p class="settings-muted">${escapeHtml(say(valid ? 'No protected actions recorded yet.' : audit?.error || 'Audit chain could not be verified.'))}</p>`;
       return;
     }
     list.innerHTML = entries.map(entry => {
       const outcome = String(entry.outcome || 'completed');
       const pillClass = ['failed','unsupported'].includes(outcome) ? 'failed' : ['verified','active','completed'].includes(outcome) ? 'ok' : 'muted';
-      return `<div class="settings-audit-item-v7"><span>${escapeHtml(relativeTime(entry.time_utc))}</span><div><strong>${escapeHtml(entry.action || 'action')}</strong><small>${escapeHtml(entry.message || '')} · ${escapeHtml(entry.client || '')}</small></div><span class="settings-pill ${pillClass}">${escapeHtml(outcome)}</span></div>`;
+      return `<div class="settings-audit-item-v7"><span>${escapeHtml(say(relativeTime(entry.time_utc)))}</span><div><strong>${escapeHtml(entry.action || 'action')}</strong><small>${escapeHtml(say(entry.message || ''))} · ${escapeHtml(say(entry.client || ''))}</small></div><span class="settings-pill ${pillClass}">${escapeHtml(say(outcome))}</span></div>`;
     }).join('');
   }
 
@@ -589,12 +585,12 @@
     const diagnostics = operations.latest_diagnostics || {};
     setText('diagnosticsState', diagnostics.available ? 'ready' : 'none');
     $('diagnosticsState')?.classList.toggle('ok', Boolean(diagnostics.available));
-    setText('diagnosticsDetail', diagnostics.available ? `${diagnostics.filename} · ${Math.max(1, Math.round(Number(diagnostics.size_bytes || 0) / 1024))} KB · ${relativeTime(diagnostics.created_utc)}` : 'No diagnostics bundle has been created.');
+    setText('diagnosticsDetail', diagnostics.available ? `${diagnostics.filename} · ${Math.max(1, Math.round(Number(diagnostics.size_bytes || 0) / 1024))} KB · ${say(relativeTime(diagnostics.created_utc))}` : 'No diagnostics bundle has been created.');
     if ($('diagnosticsDownload')) $('diagnosticsDownload').disabled = !diagnostics.available;
 
     const previous = String(payload?.previous_profile || '');
-    setText('previousProfileName', previous || 'none recorded');
-    setText('previousProfileState', previous || 'none');
+    setText('previousProfileName', profileName(previous) || 'none recorded');
+    setText('previousProfileState', profileName(previous) || 'none');
     $('previousProfileState')?.classList.toggle('ok', Boolean(previous));
     if ($('previousProfileBtn')) $('previousProfileBtn').disabled = !previous;
     renderAudit(payload?.audit || {});
@@ -626,7 +622,7 @@
     setText('statusDisk', status.data_disk ? `${status.data_disk.percent || '--'} used` : '--');
     setText('apiVersion', `v${status.api_version || '--'}`);
     const last = status.last_action;
-    setText('lastAction', last ? `${last.action || 'action'} · ${last.outcome || '--'}` : 'none');
+    setText('lastAction', last ? `${last.action || 'action'} · ${say(last.outcome || '--')}` : 'none');
 
     const power = status.power || {};
     const inferred = power.inferred_profile || status.power_mode || 'manual';
@@ -649,11 +645,11 @@
     const bluetoothButton = document.querySelector('[data-action="bluetooth-toggle"]');
     if (wifiButton) {
       wifiButton.disabled = radios.wifi?.present === false;
-      wifiButton.title = radios.wifi?.present === false ? 'No Wi-Fi radio was detected.' : '';
+      wifiButton.title = radios.wifi?.present === false ? say('No Wi-Fi radio was detected.') : '';
     }
     if (bluetoothButton) {
       bluetoothButton.disabled = radios.bluetooth?.present === false;
-      bluetoothButton.title = radios.bluetooth?.present === false ? 'No Bluetooth radio was detected.' : '';
+      bluetoothButton.title = radios.bluetooth?.present === false ? say('No Bluetooth radio was detected.') : '';
     }
 
     const display = status.display || {};
@@ -698,7 +694,7 @@
   function actionBusyLabel(action, payload) {
     if (action === 'profile') return `Applying ${payload.mode || ''}…`;
     if (action === 'service') return payload.enable ? 'Starting…' : 'Stopping…';
-    if (action === 'app') return document.documentElement.lang.startsWith('de') ? (payload.enable ? 'Schalte ein…' : 'Schalte aus…') : (payload.enable ? 'Switching on…' : 'Switching off…');
+    if (action === 'app') return payload.enable ? 'Switching on…' : 'Switching off…';
     if (action === 'radio') return 'Switching…';
     if (action === 'kiosk') return 'Saving…';
     if (action === 'backup') return 'Backing up…';
@@ -733,7 +729,7 @@
       return data;
     } catch (error) {
       const outcome = error.outcome || (error.status === 409 ? 'unsupported' : 'failed');
-      log(`${action}: ${error.message}`, outcome);
+      log(`${action}: ${say(error.message)}`, outcome);
       if (button) markButtonResult(button, outcome, error.message);
       if (error.status !== 401) await refresh(false).catch(() => {});
       return null;
@@ -786,7 +782,7 @@
       },
     };
     const tr = key => (words[document.documentElement.lang.startsWith('de') ? 'de' : 'en'][key] || '');
-    const message = (key, detail = '') => setText('bothyUpdateMessage', [tr(key), detail].filter(Boolean).join(' '));
+    const message = (key, detail = '') => setText('bothyUpdateMessage', [tr(key), say(detail)].filter(Boolean).join(' '));
     const activePhases = new Set(['download', 'validate', 'install']);
     let release = null;
     let working = false;
@@ -949,10 +945,10 @@
     $('kioskApply')?.addEventListener('click', event => act('kiosk', {target:$('kioskTarget').value, zoom:$('kioskZoom').value}, event.currentTarget));
     $('backupDestination')?.addEventListener('change', () => renderBackups(lastStatus?.backups || {}));
     $('rebootBtn')?.addEventListener('click', event => {
-      if (confirm('Restart the Bothy in about three seconds?')) act('reboot', {}, event.currentTarget);
+      if (confirm(say('Restart the Bothy in about three seconds?'))) act('reboot', {}, event.currentTarget);
     });
     $('shutdownBtn')?.addEventListener('click', event => {
-      if (confirm('Shut down the Bothy? Someone will have to switch it on again by hand.')) act('shutdown', {}, event.currentTarget);
+      if (confirm(say('Shut down the Bothy? Someone will have to switch it on again by hand.'))) act('shutdown', {}, event.currentTarget);
     });
     $('opsRefresh')?.addEventListener('click', () => refreshOperations(true));
     $('externalDeviceSelect')?.addEventListener('change', () => renderExternalDevices(lastOperations?.operations || {}));
@@ -999,9 +995,9 @@
     });
     $('previousProfileBtn')?.addEventListener('click', async event => {
       const mode = lastOperations?.previous_profile || '';
-      if (mode && confirm(`Return to the previous verified power profile: ${mode}?`)) await act('previous-profile', {mode}, event.currentTarget);
+      if (mode && confirm(say(`Return to the previous verified power profile: ${mode}?`))) await act('previous-profile', {mode}, event.currentTarget);
     });
-    $('clearLog')?.addEventListener('click', () => { if (logEl) logEl.textContent = 'Ready.'; toast('Log cleared.', 'active'); });
+    $('clearLog')?.addEventListener('click', () => { if (logEl) logEl.textContent = say('Ready.'); toast('Log cleared.', 'active'); });
 
     document.addEventListener('click', event => {
       const appButton = event.target.closest('[data-app-toggle]');
