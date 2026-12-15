@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Games: saves end up in Bothy's folders, a game is stopped gently, and every game added shows up.
+"""Games: saves end up in Bothy's folders, a game is stopped gently, every game added shows up, and deleting one
+takes its own files and nothing else.
 
 Runs the real service code on made-up files in a temporary folder; no emulator is needed.
 """
@@ -223,14 +224,108 @@ def results(config):
     conn.close()
 
 
+def refused(call, *args):
+    try:
+        call(*args)
+    except common.GamingError as exc:
+        return str(exc)
+    return ""
+
+
+def deleting(config):
+    folder, conn = config.rom_root / "psx", common.connect_db(config)
+    put(folder / "Set/Alone.cue", b'FILE "Alone.bin" BINARY\nFILE "Shared.bin" BINARY\nFILE "notes.txt" BINARY')
+    put(folder / "Set/Other.cue", b'FILE "Shared.bin" BINARY')
+    put(folder / "Single/Only.chd")
+    for name in ("Alone.bin", "Shared.bin", "notes.txt"):
+        put(folder / "Set" / name)
+    outside = put(config.rom_root / "snes/Keep.sfc")
+    (folder / "Set/Trick.bin").symlink_to(outside)
+    put(folder / "Set/Trick.cue", b'FILE "Trick.bin" BINARY\nFILE "../../snes/Keep.sfc" BINARY')
+    save = put(config.saves_root / "PCSX-ReARMed/Alone.srm", b"save")
+    common.scan_library(config)
+
+    def ident(title):
+        row = conn.execute("SELECT id FROM games WHERE title=? AND missing=0", (title,)).fetchone()
+        return row[0] if row else ""
+    names = lambda: {path.name for path in folder.rglob("*") if path.is_file() or path.is_symlink()}  # noqa: E731
+    alone = ident("Alone")
+    conn.execute("UPDATE games SET play_count=3 WHERE id=?", (alone,))
+
+    server.session_state = lambda: {"active": True}
+    check("nothing is deleted while a game runs", "running" in refused(server.delete_game, config, alone) and "Alone.cue" in names())
+    server.session_state = lambda: {"active": False}
+
+    rename, calls = os.rename, []
+
+    def failing(old, new):
+        calls.append(old)
+        if len(calls) == 2:
+            raise PermissionError(13, "Permission denied")
+        rename(old, new)
+    os.rename, before = failing, names()
+    try:
+        message = refused(server.delete_game, config, alone)
+    finally:
+        os.rename = rename
+    check("a game is deleted whole or not at all", "Permission" in message and names() == before and ident("Alone") == alone,
+          (message, before ^ names()))
+
+    server.delete_game(config, alone)
+    gone = before - names()
+    check("a game goes with its own tracks", gone == {"Alone.cue", "Alone.bin"}, gone)
+    check("saves stay", save.read_bytes() == b"save")
+    check("it is gone from the library", not ident("Alone"))
+    put(folder / "Set/Alone.cue", b'FILE "Alone.bin" BINARY')
+    common.scan_library(config)
+    check("added again, it is still known", conn.execute("SELECT play_count FROM games WHERE id=? AND missing=0", (alone,)).fetchone()[0] == 3)
+    server.delete_game(config, ident("Trick"))
+    check("nothing outside the game's folder is deleted", outside.is_file() and (folder / "Set/Trick.bin").is_symlink())
+    server.delete_game(config, ident("Listed"))
+    check("a disc list goes with its discs", not [name for name in names() if name.lower().startswith("listed")], names())
+    server.delete_game(config, ident("Only"))
+    check("its empty folder goes, the system's stays", not (folder / "Single").exists() and folder.is_dir())
+    check("an unknown game is refused", refused(server.delete_game, config, "0" * 24) and refused(server.delete_game, config, ""))
+    check("nothing half deleted is left", not list(config.rom_root.rglob("*.deleting")))
+    conn.close()
+
+
+def pictures(config):
+    conn = common.connect_db(config)
+    jpg, png = b"\xff\xd8\xff\xe0 one", b"\x89PNG\r\n\x1a\n two"
+    game = conn.execute("SELECT id FROM games WHERE title='Dr. Example' AND missing=0").fetchone()[0]
+    folder = config.artwork_root / "snes"
+    files = lambda: sorted(path.name for path in folder.iterdir())  # noqa: E731
+    first = server.artwork_url(server.set_picture(config, game, jpg), config)
+    check("a picture is kept under the game's name", files() == ["Dr. Example (USA).jpg"], files())
+    second = server.artwork_url(server.set_picture(config, game, png), config)
+    check("a new one takes its place", files() == ["Dr. Example (USA).png"] and first and second != first, (files(), first, second))
+    common.scan_library(config)
+    check("it stays after a scan", server.game_row(conn, game)["artwork_relpath"] == "artwork/snes/Dr. Example (USA).png")
+    check("only pictures are taken", refused(server.set_picture, config, game, b"<svg onload=x>") and files() == ["Dr. Example (USA).png"])
+    check("the Gaming backup has it", "artwork_root" in pathlib.Path(server.__file__).read_text().split("def create_state_backup")[1][:700])
+    check("removing it", server.artwork_url(server.set_picture(config, game, None), config) == "" and not files())
+    shared = put(folder / "Twin.png", png)
+    for name in ("Twin (USA).sfc", "Twin (Europe).sfc", "Own.sfc"):
+        put(config.rom_root / "snes" / name)
+    common.scan_library(config)
+    twins = [row[0] for row in conn.execute("SELECT id FROM games WHERE title='Twin' AND missing=0")]
+    own = conn.execute("SELECT id FROM games WHERE title='Own'").fetchone()[0]
+    server.set_picture(config, own, jpg)
+    server.delete_game(config, twins[0])
+    server.delete_game(config, own)
+    check("a deleted game takes only its own picture", len(twins) == 2 and shared.is_file() and files() == ["Twin.png"], files())
+    conn.close()
+
+
 def stop_from_elsewhere(config):
     calls = []
     server.helper_request = lambda command, args=None, timeout=0: calls.append(command) or {"ok": True}
     api = server.GamingServer(("127.0.0.1", 0), config)
     threading.Thread(target=api.serve_forever, daemon=True).start()
 
-    def post(headers):
-        request = urllib.request.Request(f"http://127.0.0.1:{api.server_port}/api/stop", b"{}", headers)
+    def post(headers, path="stop", body=b"{}", method="POST"):
+        request = urllib.request.Request(f"http://127.0.0.1:{api.server_port}/api/{path}", body, headers, method=method)
         try:
             return urllib.request.urlopen(request, timeout=5).status
         except urllib.error.HTTPError as exc:
@@ -240,7 +335,21 @@ def stop_from_elsewhere(config):
     check("a wrong gateway token neither", post({**phone, "X-Bothy-Gateway": "wrong"}) == 403 and not calls)
     check("through the Settings gateway it can", post({"X-Bothy-Gateway": "check-token"}) == 200 and calls == ["stop"], calls)
     gateway = (ROOT / "services/api-gateway/bothy-api-gateway.py").read_text()
-    check("the gateway has the route", '"/api/gaming/stop": Route("POST"' in gateway)
+    check("the gateway has the routes", all(f'"/api/gaming/{name}": Route("POST"' in gateway for name in ("stop", "delete", "picture/remove")))
+    conn = common.connect_db(config)
+    game = conn.execute("SELECT id FROM games WHERE title='Dr. Example' AND missing=0").fetchone()[0]
+    ask, token = json.dumps({"id": game}).encode(), {"X-Bothy-Gateway": "check-token"}
+    server.UPLOAD_SPARE = 0  # this is not about how full the disk is
+    picture = f"upload?system=picture&game={game}&name=p.jpg"
+    check("deleting and pictures need the PIN, on the Bothy itself too",
+          [post(who, path, ask, method) for who in ({}, phone) for path, method in
+           (("delete", "POST"), ("picture/remove", "POST"), (picture, "PUT"))] == [403] * 6)
+    check("a picture through the gateway", post(token, picture, b"\xff\xd8\xff\xe0 x", "PUT") == 201 and
+          post(token, f"{picture}&check=1&size={5 * 1024**2}", b"", "PUT") == 400 and
+          post(token, picture.replace(game, "f" * 24), b"\xff\xd8\xff\xe0 x", "PUT") == 400)
+    check("deleting through the gateway", post(token, "delete", ask) == 200 and
+          not (config.rom_root / "snes/Dr. Example (USA).sfc").exists() and not (config.artwork_root / "snes/Dr. Example (USA).jpg").exists())
+    conn.close()
     api.shutdown()
 
 
@@ -253,6 +362,8 @@ try:
     library(config)
     usb(config)
     results(config)
+    deleting(config)
+    pictures(config)
     stop_from_elsewhere(config)
 finally:
     shutil.rmtree(TMP, ignore_errors=True)

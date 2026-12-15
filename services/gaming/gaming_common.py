@@ -493,7 +493,7 @@ def scan_library(config: GamingConfig, progress: callable | None = None) -> dict
                     extension=excluded.extension,
                     size=excluded.size,
                     mtime_ns=excluded.mtime_ns,
-                    artwork_relpath=COALESCE(excluded.artwork_relpath,games.artwork_relpath),
+                    artwork_relpath=excluded.artwork_relpath,
                     missing=0,
                     updated_at=excluded.updated_at
                 """,

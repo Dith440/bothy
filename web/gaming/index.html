@@ -29,7 +29,7 @@
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
-  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=c5f1800134">
+  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=3ccaffa997">
 
 
 
@@ -250,6 +250,20 @@
           <button class="gaming-btn" id="gameFavoriteBtn" type="button" data-i18n="favorite">Favorite</button>
         </div>
         <p class="gaming-dialog-warning" id="gameLaunchWarning"></p>
+        <div class="gaming-dialog-actions gaming-dialog-manage">
+          <button class="gaming-btn" id="gamePictureBtn" type="button" data-cd-icon="image">Add picture</button>
+          <button class="gaming-btn quiet" id="gamePictureRemoveBtn" type="button" hidden data-i18n="removePicture">Remove picture</button>
+          <button class="gaming-btn danger" id="gameDeleteBtn" type="button" data-cd-icon="delete" data-i18n="deleteGame">Delete game</button>
+          <input id="gamePictureFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="gaming-delete-box" id="gameDeleteBox" role="group" aria-labelledby="gameDeleteText" hidden>
+          <p id="gameDeleteText"></p>
+          <div class="gaming-dialog-actions">
+            <button class="gaming-btn danger" id="gameDeleteConfirmBtn" type="button" data-cd-icon="delete" data-i18n="deleteForGood">Delete for good</button>
+            <button class="gaming-btn" id="gameDeleteCancelBtn" type="button" data-i18n="keepGame">Keep it</button>
+          </div>
+        </div>
+        <p class="gaming-dialog-note" id="gameManageNote" role="status"></p>
       </div>
     </div>
   </dialog>
@@ -260,7 +274,7 @@
   <script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
   <script src="/gaming/assets/gaming-nav-v1.js?v=6e32f0715b" data-bothy-gaming-nav="v1"></script>
   <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
-  <script src="/gaming/assets/gaming-v1.js?v=e8d5e3f891"></script>
+  <script src="/gaming/assets/gaming-v1.js?v=875c6c42fa"></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>

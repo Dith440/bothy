@@ -44,6 +44,7 @@ from gaming_common import (  # noqa: E402
     detect_engines,
     disk_status,
     ensure_layout,
+    find_artwork,
     game_engine,
     get_setting,
     human_size,
@@ -256,6 +257,17 @@ def library_counts(conn: sqlite3.Connection) -> dict[str, int]:
     return values
 
 
+def artwork_url(row: sqlite3.Row, config: GamingConfig) -> str:
+    """With the file's time, so a new picture isn't hidden by the browser's copy of the old one."""
+    if not row["artwork_relpath"]:
+        return ""
+    try:
+        changed = (config.data_root / str(row["artwork_relpath"])).stat().st_mtime_ns
+    except OSError:
+        return ""
+    return f"/api/gaming/artwork?id={urllib.parse.quote(str(row['id']))}&v={changed:x}"
+
+
 def row_to_game(row: sqlite3.Row, config: GamingConfig, engines: dict[str, dict[str, Any]]) -> dict[str, Any]:
     system = str(row["system"])
     engine = game_engine(engines, system, str(row["extension"]))
@@ -274,7 +286,7 @@ def row_to_game(row: sqlite3.Row, config: GamingConfig, engines: dict[str, dict[
         "play_count": int(row["play_count"]),
         "play_seconds": int(row["play_seconds"]),
         "last_played": row["last_played"],
-        "artwork_url": f"/api/gaming/artwork?id={urllib.parse.quote(str(row['id']))}" if row["artwork_relpath"] else "",
+        "artwork_url": artwork_url(row, config),
         "engine": engine,
         "launch_ready": bool(engine.get("available")),
         "experimental": bool(SYSTEMS[system].get("experimental")),
@@ -410,6 +422,124 @@ def with_parts(path: Path) -> list[Path]:
     for item in sheet_files(path):
         found += [part for part in (with_parts(item) if item.suffix.lower() == ".cue" else [item]) if part not in found]
     return found
+
+
+def game_row(conn: sqlite3.Connection, game_id: str) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM games WHERE id=? AND missing=0", (game_id,)).fetchone()
+    if not row:
+        raise GamingError("Game was not found")
+    return row
+
+
+def game_files(config: GamingConfig, system: str, relpath: str) -> list[Path]:
+    """The files that make up a game and nothing else uses: never anything outside its system's folder, nor a track
+    or disc that another game's .cue or .m3u names too."""
+    path = resolve_game_path(config, system, relpath)
+    root = (config.rom_root / system).resolve()
+    kinds = set(SYSTEMS[system]["extensions"]) | CUE_TRACKS | SOUND_TRACKS
+    parts = [item for item in with_parts(path)[1:]
+             if item.suffix.lower() in kinds and not item.is_symlink() and item.is_file() and item.resolve().is_relative_to(root)]
+    if parts:
+        shared = {used for sheet in root.rglob("*") if sheet.suffix.lower() in {".cue", ".m3u"} and sheet not in [path, *parts]
+                  for used in with_parts(sheet)}
+        parts = [item for item in parts if item not in shared]
+    return [path, *parts]
+
+
+def delete_game(config: GamingConfig, game_id: str) -> dict[str, Any]:
+    """Delete a game's files for good. Saves, states and screenshots stay, and so does what Bothy knows about a game
+    that was played: added again, it continues where it was."""
+    if session_state().get("active"):
+        raise GamingError("A game is running. Stop it first.")
+    conn = connect_db(config)
+    aside: list[tuple[Path, Path]] = []
+    try:
+        conn.execute("BEGIN IMMEDIATE")  # a scan lists the files inside its own transaction, so it's before or after
+        try:
+            row = game_row(conn, game_id)
+            system, title = str(row["system"]), str(row["title"])
+            files = game_files(config, system, str(row["relpath"]))
+            size = sum(item.stat().st_size for item in files)
+            for item in files:  # all of them or none: half a game would be left otherwise
+                away = item.with_name(f".{uuid.uuid4().hex}.deleting")
+                os.rename(item, away)
+                aside.append((item, away))
+            picture = str(row["artwork_relpath"] or "")
+            own = Path(picture).stem == files[0].stem and not conn.execute(
+                "SELECT 1 FROM games WHERE artwork_relpath=? AND id<>? AND missing=0", (picture, game_id)).fetchone()
+            conn.execute("UPDATE games SET missing=1,favorite=0,artwork_relpath=NULL,updated_at=? WHERE id=?", (utc_now(), game_id))
+            conn.execute("DELETE FROM games WHERE id=? AND play_count=0", (game_id,))
+            conn.execute("COMMIT")
+        except BaseException as exc:
+            for item, away in aside:
+                os.rename(away, item)
+            conn.execute("ROLLBACK")
+            if isinstance(exc, OSError):
+                raise GamingError(f"The game couldn't be deleted: {exc.strerror or exc}") from exc
+            raise
+        for _item, away in aside:
+            away.unlink()
+        if picture and own:
+            (config.data_root / picture).unlink(missing_ok=True)
+        root = (config.rom_root / system).resolve()
+        for folder in sorted({item.parent for item, _away in aside}, key=lambda entry: -len(entry.parts)):
+            while folder != root and folder.is_relative_to(root):
+                try:
+                    folder.rmdir()  # only an empty one goes
+                except OSError:
+                    break
+                folder = folder.parent
+        add_activity(conn, "delete", f"Deleted {title}.", {"system": system, "files": [item.name for item in files], "bytes": size})
+    except sqlite3.OperationalError as exc:
+        raise GamingError("The library is busy. Try again in a moment.") from exc
+    finally:
+        conn.close()
+    return {"title": title, "files": len(files), "bytes": size}
+
+
+PICTURE_MAX = 4 * 1024**2  # the page makes pictures smaller before it sends them
+
+
+def picture_type(raw: bytes) -> str:
+    if raw.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return ".webp"
+    raise GamingError("This isn't a JPG, PNG or WebP picture.")
+
+
+def set_picture(config: GamingConfig, game_id: str, raw: bytes | None) -> sqlite3.Row:
+    """Give a game this picture, or with None take away the one it has."""
+    conn = connect_db(config)
+    try:
+        row = game_row(conn, game_id)
+        system, path = str(row["system"]), config.rom_root / str(row["relpath"])
+        if raw is None:
+            if row["artwork_relpath"]:
+                current = (config.data_root / str(row["artwork_relpath"])).resolve()
+                if not current.is_relative_to(config.artwork_root.resolve()):
+                    raise GamingError("This picture isn't in Bothy's folder.")
+                current.unlink(missing_ok=True)
+        else:
+            suffix = picture_type(raw)
+            folder = config.artwork_root / system
+            folder.mkdir(parents=True, exist_ok=True)
+            partial = folder / f".{uuid.uuid4().hex}.partial"
+            try:
+                partial.write_bytes(raw)
+                os.replace(partial, folder / f"{path.stem}{suffix}")
+            finally:
+                partial.unlink(missing_ok=True)
+            for other in {".webp", ".png", ".jpg", ".jpeg"} - {suffix}:  # the one it replaces
+                (folder / f"{path.stem}{other}").unlink(missing_ok=True)
+        conn.execute("UPDATE games SET artwork_relpath=?,updated_at=? WHERE id=?", (find_artwork(config, system, path), utc_now(), game_id))
+        return game_row(conn, game_id)
+    except OSError as exc:
+        raise GamingError(f"The picture couldn't be saved: {exc.strerror or exc}") from exc
+    finally:
+        conn.close()
 
 
 def copy_import(config: GamingConfig, job_id: str, mount_id: str, system: str, selected: list[str]) -> dict[str, Any]:
@@ -598,7 +728,8 @@ def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
     ready_retroarch(config)  # saves RetroArch still keeps in its own folder come along
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     output = config.backup_root / f"bothy-gaming-state-{stamp}.tar.gz"
-    roots = [config.metadata_root, config.saves_root, config.states_root, config.config_root, config.screenshots_root]
+    roots = [config.metadata_root, config.saves_root, config.states_root, config.config_root, config.screenshots_root,
+             config.artwork_root]
     JOBS.update(job_id, current=output.name, message="Creating gaming state backup")
     with tarfile.open(output, "w:gz", compresslevel=6) as archive:
         for root in roots:
@@ -712,7 +843,8 @@ class GamingHandler(BaseHTTPRequestHandler):
             hmac.compare_digest(self.headers.get("X-Bothy-Gateway", ""), token)
 
     def do_PUT(self) -> None:  # noqa: N802
-        """BOTHY_GAMES_UPLOAD_V1: PUT /api/upload?system=snes&name=Game.sfc with the file as the body."""
+        """BOTHY_GAMES_UPLOAD_V1: PUT /api/upload?system=snes&name=Game.sfc with the file as the body; a game's
+        picture with system=picture&game=<id>."""
         path, query = self.parse_query()
         if path != "/api/upload":
             self.close_connection = True
@@ -736,7 +868,18 @@ class GamingHandler(BaseHTTPRequestHandler):
             if length + UPLOAD_SPARE > shutil.disk_usage(self.config.data_root).free:
                 raise GamingError("There isn't enough free space on the Bothy for this file.")
             system = (query.get("system") or [""])[0]
-            target = upload_target(self.config, system, (query.get("name") or [""])[0])
+            game_id = (query.get("game") or [""])[0]
+            target = None
+            if system == "picture":
+                conn = connect_db(self.config)
+                try:
+                    game_row(conn, game_id)
+                finally:
+                    conn.close()
+                if length > PICTURE_MAX:
+                    raise GamingError("This picture is larger than 4 MB.")
+            else:
+                target = upload_target(self.config, system, (query.get("name") or [""])[0])
         except GamingError as exc:
             # Refused before reading the file: answer first, then take in a little more of it, so the answer
             # reaches the gateway before the connection closes.
@@ -756,9 +899,16 @@ class GamingHandler(BaseHTTPRequestHandler):
                 pass
             return
         if checking:
-            self.json_response(200, {"ok": True, "check": True, "name": target.name})
+            self.json_response(200, {"ok": True, "check": True, "name": target.name if target else ""})
             return
         try:
+            if target is None:
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise GamingError("The upload stopped before the whole file arrived.")
+                row = set_picture(self.config, game_id, raw)
+                self.json_response(201, {"ok": True, "game": row_to_game(row, self.config, detect_engines(self.config))})
+                return
             size = receive_upload(self.rfile, target, length)
         except GamingError as exc:
             self.close_connection = True
@@ -833,6 +983,16 @@ class GamingHandler(BaseHTTPRequestHandler):
             if path == "/api/stop" and self.gateway_ok():
                 # The Bothy's own page is closed while a game runs, so this is how a game is stopped in practice.
                 self.json_response(200, helper_request("stop", timeout=45))
+                return
+            if path in {"/api/delete", "/api/picture/remove"}:
+                # For good, so with the Settings PIN, on the Bothy's own screen too.
+                if not self.gateway_ok():
+                    self.error_response(403, "This needs the Bothy Settings gateway.", "gateway_required")
+                elif path == "/api/delete":
+                    self.json_response(200, {"ok": True, **delete_game(self.config, str(body.get("id") or ""))})
+                else:
+                    row = set_picture(self.config, str(body.get("id") or ""), None)
+                    self.json_response(200, {"ok": True, "game": row_to_game(row, self.config, detect_engines(self.config))})
                 return
             if not self.require_local():
                 return
@@ -956,12 +1116,13 @@ class GamingHandler(BaseHTTPRequestHandler):
         game_id = (query.get("id") or [""])[0]
         conn = connect_db(self.config)
         try:
-            row = conn.execute("SELECT * FROM games WHERE id=? AND missing=0", (game_id,)).fetchone()
+            row = game_row(conn, game_id)
         finally:
             conn.close()
-        if not row:
-            raise GamingError("Game was not found")
-        self.json_response(200, {"ok": True, "game": row_to_game(row, self.config, detect_engines(self.config))})
+        files = game_files(self.config, str(row["system"]), str(row["relpath"]))
+        self.json_response(200, {"ok": True, "game": row_to_game(row, self.config, detect_engines(self.config)),
+                                 "files": [item.name for item in files],
+                                 "files_size_label": human_size(sum(item.stat().st_size for item in files))})
 
     def handle_activity(self) -> None:
         conn = connect_db(self.config)

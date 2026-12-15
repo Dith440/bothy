@@ -281,6 +281,14 @@ def gaming_import(value: Any) -> dict[str, Any]:
         clean.append({"path": path, "system": system})
     return {"mount_id": mount_id, "items": clean}
 
+
+def gaming_game(value: Any) -> dict[str, Any]:
+    ident = str(require_object(value).get("id", "")).strip()
+    if not re.fullmatch(r"[0-9a-f]{24}", ident):
+        raise ValueError("invalid game id")
+    return {"id": ident}
+
+
 Validator = Callable[[Any], dict[str, Any]]
 
 
@@ -328,6 +336,8 @@ ROUTES: dict[str, Route] = {
     "/api/media/delete": Route("POST", "http://127.0.0.1:8097/api/delete", media_delete, "media", 15, 60),
     "/api/gaming/import": Route("POST", "http://127.0.0.1:8104/api/import", gaming_import, "gaming", 30, 30),
     "/api/gaming/stop": Route("POST", "http://127.0.0.1:8104/api/stop", empty_body, "gaming", 50, 12),
+    "/api/gaming/delete": Route("POST", "http://127.0.0.1:8104/api/delete", gaming_game, "gaming", 60, 30),
+    "/api/gaming/picture/remove": Route("POST", "http://127.0.0.1:8104/api/picture/remove", gaming_game, "gaming", 20, 30),
     "/api/translator/packs/estimate": Route("POST", "http://127.0.0.1:8098/api/packs/estimate", require_object, "translator", 8, 12),
     "/api/translator/packs/download": Route("POST", "http://127.0.0.1:8098/api/packs/download", require_object, "translator", 8, 12),
     "/api/translator/packs/status": Route("POST", "http://127.0.0.1:8098/api/packs/status", require_object, "translator", 8, 60),
@@ -343,7 +353,7 @@ ROUTES: dict[str, Route] = {
 # path -> (upstream, token name, allowed query parameters)
 UPLOADS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "/api/media/upload": ("http://127.0.0.1:8097/api/upload", "media", ("category", "name", "check", "size")),
-    "/api/gaming/upload": ("http://127.0.0.1:8104/api/upload", "gaming", ("system", "name", "check", "size")),
+    "/api/gaming/upload": ("http://127.0.0.1:8104/api/upload", "gaming", ("system", "name", "check", "size", "game")),
 }
 KNOWLEDGE_MEDIA = os.environ.get("BOTHY_KNOWLEDGE_MEDIA_UPSTREAM", "http://127.0.0.1:8099")
 UPLOADS["/api/knowledge-media/upload"] = (KNOWLEDGE_MEDIA + "/api/upload", "knowledge_media",
