@@ -75,6 +75,7 @@ SERVICE_UNITS = (
     "bothy-knowledge-build.path",
     "bothy-vault.socket",
     "bothy-vault.service",
+    "bothy-backup-auto.timer",
 )
 
 # Restores from the dashboard are restricted to the deployment/config/state
@@ -664,6 +665,7 @@ def create_dedicated_pre_restore_backup(rollback_dir: Path) -> dict[str, Any]:
         "external_destination": "",
         "retention": {"core": 3, "state": 3, "full": 1},
         "user": bothy_conf.USER,
+        "temporary": True,  # not one of the backups Home and Settings count
     }
     config_path = rollback_dir / "backup-config.json"
     atomic_json(config_path, config, 0o600)

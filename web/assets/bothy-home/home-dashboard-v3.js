@@ -24,6 +24,53 @@
     });
   };
 
+  // The last backup is too old, or the planned one didn't work: a notice that leads to Settings > Backup. A Bothy
+  // that never had a backup only shows it in the status, so a new one doesn't start with a warning.
+  const NOTICE_KEY = 'bothy.home.backup-notice.v1';  // hidden until this time
+  const WEEK = 7 * 86400000;
+  const say = (en, de) => L() === LABELS.de ? de : en;
+  const madeAgo = (backup) => {
+    const days = Math.floor(Number(backup.age_seconds) / 86400);
+    return new Intl.RelativeTimeFormat(L() === LABELS.de ? 'de' : 'en', { numeric: 'auto' }).format(-days, 'day');
+  };
+  const backupMessage = (backup) => {
+    const auto = backup.automatic || {};
+    const known = Number.isFinite(backup.age_seconds);
+    if (auto.state === 'failed') {
+      return [say("The last automatic backup didn't work", 'Die letzte automatische Sicherung hat nicht geklappt'),
+        known ? say(`Newest backup: ${madeAgo(backup)}.`, `Neueste Sicherung: ${madeAgo(backup)}.`) : say('There is no backup yet.', 'Es gibt noch keine Sicherung.')];
+    }
+    if (!backup.too_old) return null;
+    const title = known ? say(`Last backup: ${madeAgo(backup)}`, `Letzte Sicherung: ${madeAgo(backup)}`) : say('No backup yet', 'Noch keine Sicherung');
+    return [title, auto.state === 'waiting' ? say('Bothy is waiting for your USB drive. Plug it in to back up.', 'Bothy wartet auf dein USB-Laufwerk. Steck es zum Sichern ein.')
+      : say('Time for a new one, so nothing gets lost.', 'Zeit für eine neue, damit nichts verloren geht.')];
+  };
+  const backupNotice = (backup) => {
+    const box = document.querySelector('[data-home-backup-notice]');
+    if (!box) return;
+    const message = backupMessage(backup);
+    let until = 0;
+    try { until = Number(localStorage.getItem(NOTICE_KEY)) || 0; } catch (_) { /* shown every time */ }
+    const now = Date.now();
+    box.hidden = !message || (until > now && until <= now + WEEK);
+    if (box.hidden) return;
+    text('[data-home-backup-title]', message[0]);
+    text('[data-home-backup-text]', message[1]);
+    text('[data-home-backup-open]', say('Open backups', 'Sicherungen öffnen'));
+    const hide = box.querySelector('[data-home-backup-hide]');
+    const label = say('Hide for a week', 'Eine Woche ausblenden');
+    if (hide && hide.title !== label) { hide.title = label; hide.setAttribute('aria-label', label); }
+  };
+  // The status is in English; what it says about backups is shown in the chosen language.
+  const healthSummary = (health, backup) => {
+    const issues = Array.isArray(health.issues) ? health.issues : [];
+    const first = issues[0];
+    if (!/^backup-/.test(first?.code || '')) return health.summary;
+    const message = first.code === 'backup-missing' ? [say('No backup yet', 'Noch keine Sicherung')] : backupMessage(backup);
+    if (!message) return health.summary;
+    return issues.length === 1 ? message[0] : `${message[0]} · +${issues.length - 1} ${say('more', 'weitere')}`;
+  };
+
   const normalizeService = (data, name) => {
     const detail = data?.service_detail?.[name] || data?.service_details?.[name];
     if (detail && typeof detail === 'object') {
@@ -72,8 +119,9 @@
     const summary = document.querySelector('[data-home-health-summary]');
     if (summary) {
       summary.dataset.level = health.level || 'unknown';
-      summary.textContent = health.summary || 'Status information received.';
+      summary.textContent = healthSummary(health, backup) || 'Status information received.';
     }
+    backupNotice(backup);
 
     document.querySelectorAll('.cf-card[data-home-kind]').forEach((card) => {
       const output = card.querySelector('[data-home-card-state]');
@@ -325,6 +373,10 @@
     window.addEventListener('bothyLanguageChanged', () => { if (lastStatus) applyStatus(lastStatus); });
     document.querySelector('[data-home-self-test-open]')?.addEventListener('click', openSelfTest);
     document.querySelector('[data-home-self-test-run]')?.addEventListener('click', runSelfTest);
+    document.querySelector('[data-home-backup-hide]')?.addEventListener('click', () => {
+      try { localStorage.setItem(NOTICE_KEY, String(Date.now() + WEEK)); } catch (_) { /* only hidden for now */ }
+      document.querySelector('[data-home-backup-notice]').hidden = true;
+    });
     dialog()?.addEventListener('click', (event) => {
       const modal = dialog();
       if (modal && event.target === modal) modal.close();

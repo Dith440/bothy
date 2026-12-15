@@ -1,0 +1,22 @@
+[Unit]
+Description=Bothy: make the planned backup if one is due
+After=local-fs.target
+ConditionPathExists=/usr/local/bin/bothy-backup
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/bin/bothy-backup --auto
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=4h
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native

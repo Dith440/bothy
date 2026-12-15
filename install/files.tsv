@@ -37,6 +37,8 @@ services/audio-output/systemd/bothy-audio-output.service	@BOTHY_HOME@/.config/sy
 services/backup/bin/bothy-backup	/usr/local/bin/bothy-backup	755	root:root	/usr/local/bin/cyberdeck-backup
 services/backup/bin/bothy-backup-center	/usr/local/bin/bothy-backup-center	755	root:root	/usr/local/bin/cyberdeck-backup-center
 services/backup/config/bothy-backup.json	/etc/bothy-backup.json	640	root:bothy-settings	/etc/cyberdeck-backup.json
+services/backup/systemd/bothy-backup-auto.service	/etc/systemd/system/bothy-backup-auto.service	644	root:root	-
+services/backup/systemd/bothy-backup-auto.timer	/etc/systemd/system/bothy-backup-auto.timer	644	root:root	-
 services/backup/systemd/bothy-backup-restore.service	/etc/systemd/system/bothy-backup-restore.service	644	root:root	/etc/systemd/system/cyberdeck-backup-restore.service
 services/common/bothy-conf.sh	/usr/local/lib/bothy/bothy-conf.sh	644	root:root	-
 services/common/bothy_conf.py	/usr/local/lib/bothy/bothy_conf.py	644	root:root	-

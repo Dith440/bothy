@@ -9,6 +9,9 @@ Modes:
   (up to FILES_LIMIT each) and selected Chromium local app state;
 - full: state plus protected/large content stores (explicit CLI only).
 
+Automatic backups: --set-schedule stores when and where in the configuration, and bothy-backup-auto.timer runs
+--auto every 15 minutes, which makes a "state" backup when one is due.
+
 The tool never modifies the protected content stores. It records manifests,
 creates a checksum sidecar, verifies each completed archive, and can target a
 separate external filesystem.
@@ -16,6 +19,9 @@ separate external filesystem.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import datetime
+import fcntl
 import hashlib
 import json
 import grp
@@ -37,7 +43,7 @@ from typing import Any, Iterable
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
 
-VERSION = "4.3.0"
+VERSION = "4.4.0"
 os.umask(0o077)
 CONFIG_PATH = Path(os.environ.get("BOTHY_BACKUP_CONFIG", "/etc/bothy-backup.json"))
 DEFAULT_CONFIG: dict[str, Any] = {
@@ -48,7 +54,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "user": bothy_conf.USER,
 }
 LIVE_SQLITE_SUFFIXES = tuple(f"{ext}{side}" for ext in (".db", ".sqlite", ".sqlite3") for side in ("-wal", "-shm"))
-PROGRESS_PATH = Path("/var/lib/bothy-backup-center/backup-progress.json")  # read by Settings for its progress bar
+STATE_ROOT = Path(os.environ.get("BOTHY_BACKUP_CENTER_STATE", "/var/lib/bothy-backup-center"))
+PROGRESS_PATH = STATE_ROOT / "backup-progress.json"  # read by Settings for its progress bar
+MEMORY_PATH = STATE_ROOT / "last-backups.json"  # the newest backup in each place, also while its drive is away
+AUTO_PATH = STATE_ROOT / "auto-backup.json"  # how the last automatic backup went
+RESTORE_REQUEST = STATE_ROOT / "restore-request.json"  # bothy-backup-center
+GAME_SESSION = Path(os.environ.get("BOTHY_GAMING_SESSION", "/run/bothy-gaming/session.json"))
+LOCK_PATH = Path(os.environ.get("BOTHY_BACKUP_LOCK", "/run/bothy-backup.lock"))
 ROOM_MARGIN = 64 * 1024 * 1024  # free space kept on top of the expected archive size
 LIVE_FOLDERS = {"chromium-profile"}  # the kiosk browser writes its whole profile while it runs
 
@@ -62,6 +74,12 @@ def live_file(path: Path) -> bool:
     text = str(path)
     return any(text == root or text.startswith(root.rstrip("/") + "/") for root in STATE_PATHS)
 ARCHIVE_RE = re.compile(r"^bothy-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
+NAME_RE = re.compile(r"^bothy-backup-([A-Za-z0-9_.-]+)-(\d{8}T\d{6}Z)-(core|state|full)\.tar\.gz$")  # device, time, mode
+
+SCHEDULE_TIMES = ("off", "daily", "weekly")
+OLD_AFTER_DAYS = {"off": 14, "daily": 3, "weekly": 10}  # Home and Settings warn when the last backup is older
+RETRY_SECONDS = 6 * 3600  # after an automatic backup that failed; a missing drive is looked for every time
+BOOT_SECONDS = 5 * 60  # leaves the device alone while it starts
 
 # Paths are intentionally explicit. Missing paths are recorded rather than fatal.
 CORE_PATHS = (
@@ -153,6 +171,10 @@ FULL_PATHS = (
 )
 
 
+class BackupBusy(RuntimeError):
+    """Another backup is being made right now."""
+
+
 class BackupError(RuntimeError):
     pass
 
@@ -227,6 +249,22 @@ def grant_settings_group(path: Path, mode: int = 0o640) -> None:
 def require_root() -> None:
     if os.geteuid() != 0:
         raise BackupError("Run backup-changing commands as root")
+
+
+@contextlib.contextmanager
+def only_one_backup():
+    """Held while a backup is made, so a planned one and one started by hand never run at the same time."""
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise BackupBusy("Another backup is being made right now. Try again when it is finished.") from exc
+        yield
+
+
+def device_name() -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", socket.gethostname()) or "pi"
 
 
 def real_user(config: dict[str, Any]) -> tuple[str, Path]:
@@ -818,14 +856,19 @@ def status(config: dict[str, Any]) -> dict[str, Any]:
     independent, reason = external_independence(destinations["external"], destinations["primary"])
     destinations["external"]["independent_device"] = independent
     destinations["external"]["independence_reason"] = reason
-    return {"ok": True, "version": VERSION, "destinations": destinations, "config_path": str(CONFIG_PATH)}
+    plan = schedule_of(config)
+    last = last_backup(config, everything=plan["every"] != "off")
+    return {"ok": True, "version": VERSION, "destinations": destinations, "config_path": str(CONFIG_PATH),
+            "last": last, "schedule": schedule_status(config, plan, last)}
 
 
 def prune(directory: Path, mode: str, keep: int) -> list[str]:
+    """Keep this device's newest backups of a kind. Another Bothy's backups on the same drive aren't touched."""
     if keep < 1:
         return []
     candidates = sorted(
-        [path for path in directory.glob("bothy-backup-*.tar.gz") if (match := ARCHIVE_RE.match(path.name)) and match.group(1) == mode],
+        [path for path in directory.glob("bothy-backup-*.tar.gz")
+         if (match := NAME_RE.match(path.name)) and match.group(1) == device_name() and match.group(3) == mode],
         key=lambda item: item.stat().st_mtime,
         reverse=True,
     )
@@ -953,11 +996,13 @@ def remove_unfinished(directory: Path, older_than: float = 3600) -> list[str]:
 
 
 def make_room(directory: Path, needed: int) -> list[str]:
-    """Delete the oldest backups in this folder until `needed` bytes are free. The newest backup always stays,
-    so a drive is never left without one; if that isn't enough, the backup is still tried."""
+    """Delete the oldest backups in this folder until `needed` bytes are free. The newest backup of every device
+    always stays, so a drive is never left without one; if that isn't enough, the backup is still tried."""
     removed: list[str] = []
     archives = archives_in(directory)
-    while len(archives) > 1 and shutil.disk_usage(directory).free < needed:
+    newest = {NAME_RE.match(path.name).group(1): path for path in archives}  # oldest first, so the last one wins
+    archives = [path for path in archives if path not in newest.values()]
+    while archives and shutil.disk_usage(directory).free < needed:
         oldest = archives.pop(0)
         for path in archive_and_sidecars(oldest):
             try:
@@ -970,6 +1015,15 @@ def make_room(directory: Path, needed: int) -> list[str]:
 
 def create_backup(config: dict[str, Any], mode: str, destination_key: str, assume_yes: bool, dry_run: bool) -> dict[str, Any]:
     require_root()
+    if dry_run:
+        return _create_backup(config, mode, destination_key, assume_yes, True)
+    with only_one_backup():
+        result = _create_backup(config, mode, destination_key, assume_yes, False)
+        remember_backups(config)
+        return result
+
+
+def _create_backup(config: dict[str, Any], mode: str, destination_key: str, assume_yes: bool, dry_run: bool) -> dict[str, Any]:
     if mode not in {"core", "state", "full"}:
         raise BackupError("Mode must be core, state or full")
     if mode == "full" and not assume_yes and not dry_run:
@@ -1017,7 +1071,7 @@ def create_backup(config: dict[str, Any], mode: str, destination_key: str, assum
             "user": user_name,
         }
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    hostname = re.sub(r"[^A-Za-z0-9_.-]+", "-", socket.gethostname()) or "pi"
+    hostname = device_name()
     output = Path(destination["path"])
     archive = output / f"bothy-backup-{hostname}-{stamp}-{mode}.tar.gz"
     others = [Path(str(config.get(key) or "")) for key in ("primary_destination", "external_destination")]
@@ -1134,6 +1188,259 @@ def set_external(config: dict[str, Any], raw_path: str) -> dict[str, Any]:
     return {"ok": True, "external_destination": str(path), "message": f"External backup destination set to {path}"}
 
 
+# Automatic backups -------------------------------------------------------------------------------------------
+
+def utc(seconds: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(seconds))
+
+
+def read_object(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def own_backups(directory: Path) -> list[tuple[float, str, str]]:
+    """This device's finished backups in a folder, oldest first: (time from the name, mode, name). A FAT drive's
+    file times can be an hour or two off, the name never is."""
+    found = []
+    for path in archives_in(directory):
+        match = NAME_RE.match(path.name)
+        if not match or match.group(1) != device_name() or unfinished(path):
+            continue
+        try:
+            made = datetime.datetime.strptime(match.group(2) + "+0000", "%Y%m%dT%H%M%SZ%z").timestamp()
+        except ValueError:
+            continue
+        found.append((made, match.group(3), path.name))
+    return sorted(found)
+
+
+def places_of(config: dict[str, Any]) -> dict[str, str]:
+    return {key: str(config.get(f"{key}_destination") or "") for key in ("primary", "external")}
+
+
+def backups_by_place(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The newest backup in every folder backups went to. Folders on a drive that isn't plugged in come from
+    memory, so a drive kept somewhere safe still counts."""
+    remembered = read_object(MEMORY_PATH).get("places")
+    places = {str(path): dict(item) for path, item in (remembered if isinstance(remembered, dict) else {}).items()
+              if isinstance(item, dict)}
+    for path, item in places.items():
+        item["connected"] = os.path.isdir(path)  # is_dir() raises where this account may not look
+    for key, path in places_of(config).items():
+        if key == "primary" and not os.path.isdir(path):
+            places.pop(path, None)  # the device's own disk is always there, so these were deleted
+        if not path or not os.access(path, os.R_OK | os.X_OK):
+            continue
+        made = own_backups(Path(path))
+        places.pop(path, None)
+        if made:
+            whole = [item for item in made if item[1] != "core"]
+            places[path] = {"place": key, "connected": True, "made": made[-1][0], "mode": made[-1][1], "name": made[-1][2],
+                            "everything": whole[-1][0] if whole else 0}
+    return places
+
+
+def remember_backups(config: dict[str, Any]) -> None:
+    if config.get("temporary"):  # the copy bothy-backup-center makes before a restore
+        return
+    places = backups_by_place(config)
+    for item in places.values():
+        item.pop("connected", None)
+    newest = sorted(places.items(), key=lambda entry: float(entry[1].get("made") or 0))[-12:]
+    value = {"version": 1, "places": dict(newest)}
+    if read_object(MEMORY_PATH) != value:
+        try:
+            atomic_json(MEMORY_PATH, value, 0o644)
+        except OSError:
+            pass
+
+
+def last_backup(config: dict[str, Any], everything: bool = False) -> dict[str, Any]:
+    """The newest backup anywhere ({} = none); everything=True leaves out "Settings and system only"."""
+    key = "everything" if everything else "made"
+    current = places_of(config)
+    best: dict[str, Any] = {}
+    for path, item in backups_by_place(config).items():
+        made = float(item.get(key) or 0)
+        if made > best.get("time", 0):
+            best = {"time": made, "created_utc": utc(made), "place": str(item.get("place") or "external"),
+                    "connected": bool(item.get("connected")), "configured": path in current.values(),
+                    "mode": "state" if everything else str(item.get("mode") or "")}
+    return best
+
+
+def schedule_of(config: dict[str, Any]) -> dict[str, Any]:
+    raw = config.get("schedule") if isinstance(config.get("schedule"), dict) else {}
+    clock = str(raw.get("time") or "")
+    weekday = raw.get("weekday")
+    return {
+        "every": raw.get("every") if raw.get("every") in SCHEDULE_TIMES else "off",
+        "time": clock if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", clock) else "03:00",
+        "weekday": weekday if type(weekday) is int and 0 <= weekday <= 6 else 6,  # 0 = Monday
+        "destination": raw.get("destination") if raw.get("destination") in ("primary", "external") else "external",
+        "since": float(raw.get("since") or 0) if isinstance(raw.get("since"), (int, float)) else 0.0,
+    }
+
+
+def planned_time(plan: dict[str, Any], now: float, step: int) -> float | None:
+    """The last planned time up to now (step -1) or the next one after it (step 1), in the device's time zone."""
+    if plan["every"] == "off":
+        return None
+    hour, minute = map(int, plan["time"].split(":"))
+    today = datetime.datetime.fromtimestamp(now).date()
+    for days in range(9):
+        day = today + datetime.timedelta(days=days * step)
+        if plan["every"] == "weekly" and day.weekday() != plan["weekday"]:
+            continue
+        moment = datetime.datetime.combine(day, datetime.time(hour, minute)).timestamp()
+        if (moment <= now) == (step < 0):
+            return moment
+    return None
+
+
+def schedule_status(config: dict[str, Any], plan: dict[str, Any], last: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """What Settings and Home show: the plan, the next time, how the last automatic one went, and whether the
+    newest backup is too old."""
+    now = time.time() if now is None else now
+    auto = read_object(AUTO_PATH) if plan["every"] != "off" else {}
+    state = str(auto.get("state") or "")
+    due = planned_time(plan, now, 1)
+    limit = OLD_AFTER_DAYS[plan["every"]]
+    # A plan that was just switched on gets its chance first: count from that day if the last backup is older.
+    newest = max(float(last.get("time") or 0), plan["since"] if plan["every"] != "off" else 0)
+    return {
+        "every": plan["every"], "time": plan["time"], "weekday": plan["weekday"], "destination": plan["destination"],
+        "next_utc": utc(due) if due else "",
+        "keep": int(config.get("retention", {}).get("state", DEFAULT_CONFIG["retention"]["state"])),
+        "state": state, "reason": str(auto.get("reason") or ""), "error": str(auto.get("error") or ""),
+        "tried_utc": utc(float(auto["tried"])) if auto.get("tried") else "",
+        "old_after_days": limit, "too_old": bool(newest and now - newest > limit * 86400),
+    }
+
+
+def set_schedule(config: dict[str, Any], every: str, clock: str, weekday: int, destination: str) -> dict[str, Any]:
+    require_root()
+    if every not in SCHEDULE_TIMES:
+        raise BackupError("Automatic backups can be off, daily or weekly")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", clock):
+        raise BackupError("The time must look like 03:00")
+    if not 0 <= weekday <= 6:
+        raise BackupError("The day must be 0 (Monday) to 6 (Sunday)")
+    if every != "off" and destination == "external" and not config.get("external_destination"):
+        raise BackupError("Choose a USB drive for backups first")
+    before = schedule_of(config)
+    plan = {"every": every, "time": clock, "weekday": weekday, "destination": destination}
+    if every == "off":  # keeps the time and place for when it is switched on again
+        plan = {**{key: before[key] for key in plan}, "every": "off"}
+    if {key: before[key] for key in plan} != plan or not before["since"]:
+        config["schedule"] = {**plan, "since": int(time.time())}
+        atomic_json(CONFIG_PATH, config)
+        grant_settings_group(CONFIG_PATH, 0o640)
+        AUTO_PATH.unlink(missing_ok=True)
+    result = status(config)["schedule"]
+    return {"ok": True, "schedule": result,
+            "message": "Automatic backups are off." if every == "off" else f"Automatic backups: {every}, {clock}."}
+
+
+def follow_drive(config: dict[str, Any]) -> None:
+    """A USB drive without a name is mounted in a folder named after its device (BOTHY-USB-sda1-<id>), which can
+    be another one the next time. Finds it again by its id."""
+    path = Path(str(config.get("external_destination") or ""))
+    match = re.fullmatch(r"BOTHY-USB-sd[a-z]+\d*-(.+)", path.parent.name)
+    if not match or path.is_dir():
+        return
+    again = re.compile(r"BOTHY-USB-sd[a-z]+\d*-" + re.escape(match.group(1)))
+    try:
+        found = [folder / path.name for folder in path.parent.parent.iterdir()
+                 if again.fullmatch(folder.name) and (folder / path.name).is_dir()]
+    except OSError:
+        return
+    if len(found) == 1:
+        config["external_destination"] = str(found[0])
+        atomic_json(CONFIG_PATH, config)
+        grant_settings_group(CONFIG_PATH, 0o640)
+
+
+def playing_a_game() -> bool:
+    session = read_object(GAME_SESSION)
+    return bool(session.get("active") and session.get("pid") and Path(f"/proc/{session['pid']}").exists())
+
+
+def uptime() -> float:
+    try:
+        return float(Path("/proc/uptime").read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        return BOOT_SECONDS
+
+
+def run_automatic(config: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    """Make the planned backup if one is due. A time that passed while the device was off is made up for; a USB
+    drive that isn't plugged in is waited for."""
+    require_root()
+    now = time.time() if now is None else now
+    follow_drive(config)
+    remember_backups(config)
+    plan = schedule_of(config)
+
+    def skip(why: str) -> dict[str, Any]:
+        return {"ok": True, "made": False, "state": why, "message": f"No automatic backup now: {why}."}
+
+    def note(state: str, **more: Any) -> None:
+        atomic_json(AUTO_PATH, {"version": 1, "state": state, **more}, 0o644)
+
+    due = planned_time(plan, now, -1)
+    if due is None:
+        return skip("switched off")
+    if due <= plan["since"]:
+        return skip("not due yet")
+    auto = read_object(AUTO_PATH)
+    place = places_of(config)[plan["destination"]]
+    newest = float(backups_by_place(config).get(place, {}).get("everything") or 0)
+    if due <= newest <= now + 300:  # one from the future was made with a wrong clock
+        if auto.get("state") != "ok":
+            note("ok", tried=newest)
+        return skip("already made")
+    if uptime() < BOOT_SECONDS:
+        return skip("just started")
+    if read_object(RESTORE_REQUEST).get("state") in ("queued", "running"):
+        return skip("a restore is running")
+    if playing_a_game():
+        return skip("a game is running")
+    try:
+        with only_one_backup():  # also proves that one noted as running was cut off
+            pass
+    except BackupBusy:
+        return skip("another backup is running")
+    if auto.get("state") == "running":
+        auto = {"state": "failed", "reason": "interrupted", "error": "The device was switched off while it was saving",
+                "tried": auto.get("tried")}
+        note(**auto)
+    if plan["destination"] == "external" and not Path(place).is_dir() and not (place and os.path.ismount(Path(place).parent)):
+        if auto.get("state") != "waiting":  # once it is back, the next check tries again straight away
+            note("waiting", reason="drive-missing", tried=now)
+        return skip("the USB drive isn't plugged in")
+    tried = float(auto.get("tried") or 0)
+    if auto.get("state") == "failed" and 0 <= now - tried < RETRY_SECONDS:
+        return skip("the last try failed, waiting before the next one")
+    note("running", tried=now)
+    try:
+        result = create_backup(config, "state", plan["destination"], True, False)
+    except BackupBusy:
+        AUTO_PATH.unlink(missing_ok=True)
+        return skip("another backup is running")
+    except Exception as exc:
+        text = str(exc)
+        reason = "space" if text.startswith("Not enough space") else "drive-gone" if text == DRIVE_GONE else "other"
+        note("failed", reason=reason, error=text[:300], tried=now)
+        raise
+    note("ok", tried=now)
+    return {**result, "made": True, "state": "ok"}
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Bothy backup and verification tool v4")
     modes = parser.add_mutually_exclusive_group()
@@ -1149,6 +1456,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--drill-directory", metavar="PATH", help="filesystem used for temporary restore-drill extraction")
     parser.add_argument("--keep-drill", action="store_true", help="retain the isolated extracted drill tree")
     parser.add_argument("--set-external", metavar="PATH")
+    parser.add_argument("--set-schedule", choices=SCHEDULE_TIMES, help="automatic backups: off, daily or weekly")
+    parser.add_argument("--time", default="03:00", metavar="HH:MM", help="with --set-schedule: when to back up")
+    parser.add_argument("--weekday", type=int, default=6, metavar="0-6", help="with --set-schedule weekly: 0 is Monday")
+    parser.add_argument("--auto", action="store_true", help="make the planned backup if one is due (bothy-backup-auto.timer)")
     parser.add_argument("--yes", "-y", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true")
@@ -1175,6 +1486,12 @@ def main() -> int:
         config = load_config()
         if args.set_external:
             emit(set_external(config, args.set_external), args.json)
+            return 0
+        if args.set_schedule:
+            emit(set_schedule(config, args.set_schedule, args.time, args.weekday, args.destination), args.json)
+            return 0
+        if args.auto:
+            emit(run_automatic(config), args.json)
             return 0
         if args.status:
             emit(status(config), args.json)
@@ -1215,7 +1532,7 @@ def main() -> int:
         result = create_backup(config, mode, args.destination, args.yes, args.dry_run)
         emit(result, args.json)
         return 0
-    except BackupError as exc:
+    except (BackupError, BackupBusy) as exc:
         emit({"ok": False, "error": str(exc)}, args.json)
         return 1
     except Exception as exc:

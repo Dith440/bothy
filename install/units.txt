@@ -27,6 +27,7 @@ bothy-ups-widget-v3-api.service
 bothy-trackpad-driver.service iqs550
 iqs550-boot-rebind.service    iqs550
 
+bothy-backup-auto.timer
 bothy-health-snapshot.timer
 bothy-kiwix-delayed-start.timer
 bothy-knowledge-build.path

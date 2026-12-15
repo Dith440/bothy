@@ -1654,6 +1654,19 @@ def run_backup(mode: str, destination: str) -> dict[str, Any]:
     return result
 
 
+def set_backup_schedule(every: str, clock: str, weekday: int, destination: str) -> dict[str, Any]:
+    if every not in {"off", "daily", "weekly"}:
+        raise ActionError("Automatic backups can be off, daily or weekly")
+    if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", clock) or not 0 <= weekday <= 6:
+        raise ActionError("Choose a day and a time for automatic backups")
+    if destination not in {"primary", "external"}:
+        raise ActionError("Unknown backup destination")
+    if not BACKUP_TOOL.is_file():
+        raise ActionError(f"Backup tool is missing: {BACKUP_TOOL}")
+    return parse_command_json([str(BACKUP_TOOL), "--set-schedule", every, "--time", clock, "--weekday", str(weekday),
+                               "--destination", destination, "--json"], 60)
+
+
 def verify_backup(destination: str) -> dict[str, Any]:
     if destination not in {"primary", "external"}:
         raise ActionError("Unknown backup destination")
@@ -1986,6 +1999,10 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
         return backup_status()
     if command == "backup":
         return run_backup(str(args.get("mode", "")), str(args.get("destination", "")))
+    if command == "backup-schedule":
+        weekday = args.get("weekday", 6)
+        return set_backup_schedule(str(args.get("every", "")), str(args.get("time", "03:00")),
+                                   weekday if type(weekday) is int else -1, str(args.get("destination", "primary")))
     if command == "verify-backup":
         return verify_backup(str(args.get("destination", "")))
     if command == "backup-center-status":

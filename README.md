@@ -270,6 +270,8 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 Settings → Backup saves your settings, notes, Knowledge, the files in File exchange, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
+**Automatic backups** (off until you switch them on there) save everything every day or every week at the time you choose. If the device is off then, the backup is made once it is on again; if the USB stick isn't plugged in, Bothy waits for it. The newest six are kept. Home shows a notice when the last backup is too old (three days with daily backups, ten with weekly ones, two weeks without) or an automatic one didn't work.
+
 ## Hardware
 
 Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. A GPS receiver (such as a GT-U7 on the GPIO serial port, `sudo bothy gps on`) puts the device's position on the map and in Tools and sets the clock without a network. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.

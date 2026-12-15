@@ -1,5 +1,5 @@
 /* BOTHY_BACKUP_CENTER_V1 + BOTHY_BACKUP_CLEAR_V2
-   Backup pane: a status line, "Make a backup" (where + what + one button), "Your backups" (a list
+   Backup pane: a status line, "Make a backup" (where + what + one button), "Automatic backups", "Your backups" (a list
    with actions per backup) and the recovery kit folded away. Side by side only from 900 px. */
 .settings-backup-pane-v2{min-height:0}
 .settings-backup-pane-v2 .bk-status{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--ui-border,#174b50);border-radius:12px;background:var(--ui-panel,#071112)}
@@ -33,6 +33,16 @@
 .settings-backup-pane-v2 .bk-choice-body strong{color:var(--ui-text,#eefdf9);font-size:14px;font-weight:600}
 .settings-backup-pane-v2 .bk-choice-body small{color:var(--ui-text-muted,#9fcac3);font-size:12px;line-height:1.4}
 .settings-backup-pane-v2 .bk-tag{margin-left:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--ui-accent,#66e6cf) 16%,transparent);color:var(--cab-accent-text,var(--ui-accent,#66e6cf));font-size:12px;font-style:normal;font-weight:600}
+.settings-backup-pane-v2 .bk-choices-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.settings-backup-pane-v2 .bk-choices-three .bk-choice{align-items:center;min-height:48px;padding:8px 10px;gap:8px}
+.settings-backup-pane-v2 .bk-choices-three .bk-choice input{margin:0}
+.settings-backup-pane-v2 .bk-auto-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.settings-backup-pane-v2 .bk-auto-fields[hidden],.settings-backup-pane-v2 .bk-auto-field[hidden]{display:none!important}
+.settings-backup-pane-v2 .bk-auto-field{display:grid;gap:6px;align-content:start;min-width:0}
+.settings-backup-pane-v2 .bk-auto-field select{width:100%;min-width:0}
+.settings-backup-pane-v2 .bk-auto-place,.settings-backup-pane-v2 .bk-auto-fields>.bk-note,.settings-backup-pane-v2 .bk-auto-field[hidden]+.bk-auto-field{grid-column:1/-1}
+.settings-backup-pane-v2 .bk-go[hidden]{display:none!important}
+@media(max-width:430px){.settings-backup-pane-v2 .bk-choices-three{grid-template-columns:minmax(0,1fr)}}
 .settings-backup-pane-v2 .bk-empty-line{margin:0;color:var(--ui-text-muted,#9fcac3);font-size:12px;line-height:1.4}
 .settings-backup-pane-v2 .bk-place-tools{display:flex;flex-wrap:wrap;gap:4px 12px}
 .settings-backup-pane-v2 .bk-place-tools .cf-btn[hidden]{display:none!important}
@@ -49,6 +59,7 @@
 .settings-backup-pane-v2 .bk-progress:empty{display:none}
 .settings-backup-pane-v2 .bk-progress[data-state="ok"]{color:var(--ui-success,#66e6cf)}
 .settings-backup-pane-v2 .bk-progress[data-state="bad"]{color:var(--ui-danger,#ff8d94)}
+.settings-backup-pane-v2 .bk-progress[data-state="warn"]{color:var(--ui-warning,#ffd36a)}
 .settings-backup-pane-v2 .bk-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .settings-backup-pane-v2 .bk-empty{padding:18px 12px;border:1px dashed var(--ui-border,#174b50);border-radius:12px;color:var(--ui-text-muted,#9fcac3);font-size:13px;text-align:center}
 .settings-backup-pane-v2 .bk-item{border:1px solid var(--ui-border,#174b50);border-radius:12px;background:var(--ui-control,#061113);overflow:hidden}

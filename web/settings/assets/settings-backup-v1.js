@@ -21,6 +21,7 @@
   let painted = {};          // signatures of what is on screen, so polling doesn't redraw for nothing
   let mounts = null;         // mounted USB sticks last seen; a change means "look again"
   let usbPoll = 0;
+  let plan = null;           // the automatic backups being set up (every, weekday, time, place); null = as saved
 
   const T = {
     title: ['Backup', 'Sicherung'],
@@ -43,6 +44,14 @@
     backUpUsb: ['Back up to the USB drive', 'Auf das USB-Laufwerk sichern'],
     backUpHere: ['Back up to this Bothy', 'Auf diesem Bothy sichern'],
     private: ['Backups are not encrypted. Keep the drive somewhere safe.', 'Sicherungen sind nicht verschlüsselt. Bewahre das Laufwerk sicher auf.'],
+    autoTitle: ['Automatic backups', 'Automatische Sicherungen'],
+    autoEvery: ['How often', 'Wie oft'],
+    autoOff: ['Off', 'Aus'],
+    autoDaily: ['Every day', 'Jeden Tag'],
+    autoWeekly: ['Every week', 'Jede Woche'],
+    autoDay: ['Day', 'Tag'],
+    autoTime: ['Time', 'Uhrzeit'],
+    autoSave: ['Save', 'Speichern'],
     listTitle: ['Your backups', 'Deine Sicherungen'],
     kitTitle: ['Emergency recovery kit', 'Notfall-Wiederherstellungspaket'],
     kitText: ['One file that can rebuild Bothy on a new SD card or SSD: a system backup, the installed Bothy version and step-by-step instructions.',
@@ -135,6 +144,7 @@
         text = inner.error;
       } catch (_) { break; }
     }
+    if (text.startsWith('Another backup is being made')) return say('Another backup is being made right now. Try again when it is finished.', 'Gerade läuft schon eine Sicherung. Versuche es noch einmal, wenn sie fertig ist.');
     return text.replace(/^[\w-]+ failed:\s*/, '').trim() || String(message || '');
   }
 
@@ -232,6 +242,27 @@
       || list.find(item => item.usable) || null;
   }
 
+  // Automatic backups: what is saved, and what is on screen while it's being changed.
+  const schedule = () => center?.backups?.schedule || null;
+  function planPlace(list=places()) {  // the place's id in places() for a saved plan, or the best one for a new one
+    const saved = schedule() || {};
+    if (saved.every !== 'off' && saved.destination === 'primary') return 'primary';
+    const drive = list.find(item => item.kind !== 'primary' && item.configured);
+    if (drive) return drive.id;
+    return (list.find(item => item.kind !== 'primary' && item.usable) || {id: 'primary'}).id;
+  }
+  function planNow() {
+    const saved = schedule() || {every: 'off', weekday: 6, time: '03:00'};
+    return plan || {every: saved.every, weekday: saved.weekday, time: saved.time, place: planPlace()};
+  }
+  function planChanged() {
+    const saved = schedule();
+    if (!saved || !plan) return false;
+    if (plan.every === 'off' || saved.every === 'off') return plan.every !== saved.every;
+    return plan.every !== saved.every || plan.time !== saved.time || plan.place !== planPlace()
+      || (plan.every === 'weekly' && plan.weekday !== saved.weekday);
+  }
+
   // Painting -----------------------------------------------------------------------------------------
 
   function paintWords() {
@@ -256,6 +287,8 @@
     const detail = $('bkStatusDetail');
     const check = $('bkVerifyLatest');
     const latest = allBackups()[0] || null;
+    const last = center?.backups?.last || {};  // also one on a USB drive that isn't plugged in
+    const away = last.created_utc && !last.connected && (!latest || last.created_utc > latest.created_utc);
     const restore = center?.restore || {};
     let state = 'ok';
     let head = '';
@@ -268,19 +301,23 @@
       state = 'busy';
       head = say('A restore is running', 'Eine Wiederherstellung läuft');
       text = say('Bothy will restart when it is done.', 'Bothy startet neu, wenn sie fertig ist.');
-    } else if (!latest) {
+    } else if (!latest && !away) {
       state = 'warn';
       head = say('No backup yet', 'Noch keine Sicherung');
       text = say('Make your first backup below. A USB drive keeps it safest.', 'Erstelle unten deine erste Sicherung. Am sichersten auf einem USB-Laufwerk.');
     } else {
-      const checked = latest.verified ? say('checked', 'geprüft') : say('not checked yet', 'noch nicht geprüft');
-      head = say(`Last backup ${ago(latest.created_utc)}`, `Letzte Sicherung ${ago(latest.created_utc)}`);
-      text = `${kindName(latest.mode)} · ${say('on', 'auf')} ${placeName(latest.destination)} · ${checked}`;
-      const onUsb = allBackups().some(item => item.destination === 'external');
+      const made = away ? last.created_utc : latest.created_utc;
+      const checked = away || latest.verified ? say('checked', 'geprüft') : say('not checked yet', 'noch nicht geprüft');
+      head = say(`Last backup ${ago(made)}`, `Letzte Sicherung ${ago(made)}`);
+      text = away ? say(`${kindName(last.mode)} · on a USB drive that isn't plugged in`, `${kindName(last.mode)} · auf einem USB-Laufwerk, das nicht eingesteckt ist`)
+        : `${kindName(latest.mode)} · ${say('on', 'auf')} ${placeName(latest.destination)} · ${checked}`;
+      const onUsb = away || allBackups().some(item => item.destination === 'external');
+      const old = schedule() ? schedule().too_old : ageDays(made) > 14;
       if (!onUsb) {
         state = 'warn';
         text += say('. It only exists on this Bothy: if the SSD breaks, it is gone too.', '. Sie liegt nur auf diesem Bothy: Geht die SSD kaputt, ist sie auch weg.');
-      } else if (ageDays(latest.created_utc) > 14) {
+      }
+      if (old) {
         state = 'warn';
         text += say('. That was a while ago: time for a new one.', '. Das ist eine Weile her: Zeit für eine neue.');
       }
@@ -318,6 +355,68 @@
       create.disabled = Boolean(working) || !chosen || Boolean(center?.restore?.pending);
     }
     ['bkFindDrives', 'bkForgetDrive'].forEach(id => { if ($(id) && !$(id).dataset.bkBusy) $(id).disabled = Boolean(working); });
+  }
+
+  // The options are only built again when they change, so an open list doesn't close while the page refreshes.
+  function fillSelect(node, options, value) {
+    if (!node) return;
+    const signature = JSON.stringify(options);
+    if (node.dataset.options !== signature) {
+      node.dataset.options = signature;
+      node.innerHTML = options.map(([id, label, off]) => `<option value="${escapeHtml(id)}"${off ? ' disabled' : ''}>${escapeHtml(label)}</option>`).join('');
+    }
+    if (node.value !== String(value)) node.value = String(value);
+  }
+
+  function paintAuto() {
+    const card = $('bkAuto');
+    if (!card) return;
+    const saved = schedule();
+    card.hidden = Boolean(center) && !saved;
+    const now = planNow();
+    const list = places();
+    if (!list.some(item => item.id === now.place)) now.place = planPlace(list);  // its USB drive was pulled out
+    document.querySelectorAll('input[name="bkEvery"]').forEach(input => { input.checked = input.value === now.every; input.disabled = !saved || Boolean(working); });
+    const weekdays = de() ? ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const times = [...new Set([...Array(24).keys()].map(hour => `${String(hour).padStart(2, '0')}:00`).concat(now.time))].sort();
+    $('bkAutoFields').hidden = now.every === 'off';
+    $('bkAutoDayField').hidden = now.every !== 'weekly';
+    fillSelect($('bkAutoDay'), weekdays.map((name, index) => [String(index), name]), now.weekday);
+    fillSelect($('bkAutoTime'), times.map(time => [time, time]), now.time);
+    fillSelect($('bkAutoPlace'), list.map(item => [item.id,
+      item.kind === 'external' && !item.usable ? say(`${item.title} (not plugged in)`, `${item.title} (nicht eingesteckt)`) : item.title,
+      !item.usable && item.kind !== 'external']), now.place);
+    ['bkAutoDay', 'bkAutoTime', 'bkAutoPlace'].forEach(id => { $(id).disabled = Boolean(working); });
+    const keep = Number(saved?.keep || 6);
+    $('bkAutoNote').textContent = say(`Saves everything. If Bothy is off at that time, the backup is made once it is on again. The newest ${keep} are kept, older ones are deleted.`,
+      `Sichert alles. Ist Bothy zu dieser Zeit aus, wird die Sicherung nachgeholt, sobald das Gerät wieder an ist. Die neuesten ${keep} bleiben, ältere werden gelöscht.`)
+      + (now.place === 'primary' ? say(' A USB drive is safer: backups on this Bothy are lost if its SSD breaks.', ' Ein USB-Laufwerk ist sicherer: Sicherungen auf diesem Bothy sind weg, wenn die SSD kaputtgeht.') : '');
+    const save = $('bkAutoSave');
+    if (!save.dataset.bkBusy) { save.hidden = !planChanged(); save.disabled = Boolean(working); save.textContent = t('autoSave'); }
+    const note = $('bkAutoState');
+    if (!note || working === 'auto') return;
+    const reasons = {
+      space: say('there is not enough space on the drive', 'auf dem Laufwerk ist nicht genug Platz'),
+      'drive-gone': say('the drive disconnected while it was saving', 'das Laufwerk wurde beim Speichern getrennt'),
+      interrupted: say('Bothy was switched off while it was saving', 'Bothy wurde beim Speichern ausgeschaltet'),
+    };
+    const next = saved?.next_utc ? say(`Next backup: ${when(saved.next_utc)}`, `Nächste Sicherung: ${when(saved.next_utc)}`) : '';
+    let state = '';
+    let text = '';
+    if (!saved) text = '';
+    else if (saved.every === 'off') text = say('Off. Bothy only makes a backup when you press the button.', 'Aus. Bothy sichert nur, wenn du auf den Knopf drückst.');
+    else if (saved.state === 'running') text = say('An automatic backup is running now.', 'Gerade läuft eine automatische Sicherung.');
+    else if (saved.state === 'failed') {
+      state = 'bad';
+      text = say(`The last automatic backup didn't work: ${reasons[saved.reason] || saved.error}. Bothy tries again in a few hours.`,
+        `Die letzte automatische Sicherung hat nicht geklappt: ${reasons[saved.reason] || saved.error}. Bothy versucht es in ein paar Stunden noch einmal.`);
+    } else if (saved.state === 'waiting') {
+      state = 'warn';
+      text = say('Waiting for your USB drive. Plug it in, and the backup starts within 15 minutes.', 'Wartet auf dein USB-Laufwerk. Steck es ein, dann startet die Sicherung innerhalb von 15 Minuten.');
+    } else { state = 'ok'; text = next; }
+    note.dataset.state = state;
+    if (note.textContent !== text) note.textContent = text;
   }
 
   function paintList() {
@@ -416,6 +515,7 @@
     paintWords();
     paintStatus();
     paintPlaces();
+    paintAuto();
     paintList();
     paintKit();
   }
@@ -570,8 +670,32 @@
     } catch (_) { /* shown */ }
   }
 
+  function changePlan(change) {
+    plan = {...planNow(), ...change};
+    if (!planChanged()) plan = null;
+    paintAuto();
+  }
+
+  async function savePlan() {
+    if (!planChanged()) return;
+    const wanted = {...planNow()};
+    const chosen = places().find(item => item.id === wanted.place);
+    const options = {button: $('bkAutoSave'), label: say('Saving…', 'Wird gespeichert …')};
+    try {
+      if (wanted.every !== 'off' && chosen?.kind === 'usb' && !chosen.configured) {
+        await run('auto', 'set-external-backup', {mountpoint: chosen.mountpoint}, {...options, label: say('Preparing the USB drive…', 'USB-Laufwerk wird vorbereitet …')});
+      }
+      await run('auto', 'backup-schedule', {every: wanted.every, time: wanted.time, weekday: Number(wanted.weekday), destination: wanted.place === 'primary' ? 'primary' : 'external'},
+        {...options, done: wanted.every === 'off' ? say('Automatic backups are off.', 'Automatische Sicherungen sind aus.') : say('Automatic backups are on.', 'Automatische Sicherungen sind an.')});
+      plan = null;
+      paintAuto();
+    } catch (_) { /* shown */ }
+  }
+
   async function forgetDrive() {
-    if (!confirm(say('Stop using this USB drive for backups? The backups already on it stay there.', 'Dieses USB-Laufwerk nicht mehr für Sicherungen verwenden? Die Sicherungen darauf bleiben erhalten.'))) return;
+    const stops = schedule()?.every !== 'off' && schedule()?.destination === 'external';
+    if (!confirm(say(`Stop using this USB drive for backups? The backups already on it stay there.${stops ? ' Automatic backups are switched off too.' : ''}`,
+      `Dieses USB-Laufwerk nicht mehr für Sicherungen verwenden? Die Sicherungen darauf bleiben erhalten.${stops ? ' Automatische Sicherungen werden auch ausgeschaltet.' : ''}`))) return;
     await run('forget', 'clear-external-backup', {}, {button: $('bkForgetDrive'), label: say('Forgetting…', 'Wird entfernt …'), done: say('The USB drive is no longer used for backups.', 'Das USB-Laufwerk wird nicht mehr für Sicherungen verwendet.')}).catch(() => {});
   }
 
@@ -671,6 +795,14 @@
     $('bkForgetDrive')?.addEventListener('click', forgetDrive);
     $('bkCreate')?.addEventListener('click', createBackup);
     $('bkVerifyLatest')?.addEventListener('click', checkLatest);
+    $('bkAuto')?.addEventListener('change', event => {
+      const {name, id, value} = event.target;
+      if (name === 'bkEvery') changePlan({every: value});
+      else if (id === 'bkAutoDay') changePlan({weekday: Number(value)});
+      else if (id === 'bkAutoTime') changePlan({time: value});
+      else if (id === 'bkAutoPlace') changePlan({place: value});
+    });
+    $('bkAutoSave')?.addEventListener('click', savePlan);
     $('bkList')?.addEventListener('click', event => {
       const opener = event.target.closest('[data-bk-open]');
       if (opener) { openKey = openKey === opener.dataset.bkOpen ? '' : opener.dataset.bkOpen; paintList(); return; }

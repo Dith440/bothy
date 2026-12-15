@@ -1638,6 +1638,20 @@ class Handler(BaseHTTPRequestHandler):
             result = helper_call("backup", {"mode": mode, "destination": destination}, timeout=1800)
             return self.success(action, "completed", result.get("message", "Backup completed and verified."), result), 200
 
+        if action == "backup-schedule":
+            every = str(request.get("every", ""))
+            clock = str(request.get("time", "03:00"))
+            weekday = request.get("weekday", 6)
+            destination = str(request.get("destination", "primary"))
+            if every not in {"off", "daily", "weekly"}:
+                raise ValueError("Automatic backups can be off, daily or weekly")
+            if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", clock) or type(weekday) is not int or not 0 <= weekday <= 6:
+                raise ValueError("Choose a day and a time for automatic backups")
+            if destination not in {"primary", "external"}:
+                raise ValueError("Unknown backup destination")
+            result = helper_call("backup-schedule", {"every": every, "time": clock, "weekday": weekday, "destination": destination}, timeout=70)
+            return self.success(action, "saved", result.get("message", "Automatic backups saved."), result), 200
+
         if action == "verify-backup":
             destination = str(request.get("destination", "primary"))
             if destination not in {"primary", "external"}:

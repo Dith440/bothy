@@ -299,14 +299,8 @@ def backup_status() -> dict[str, Any]:
 
 
 def latest_backup_age_hours(backups: dict[str, Any]) -> float | None:
-    latest = ((backups.get("destinations") or {}).get("primary") or {}).get("latest")
-    if not latest:
-        return None
-    try:
-        age = max(0.0, time.time() - Path(str(latest)).stat().st_mtime)
-        return round(age / 3600, 1)
-    except OSError:
-        return None
+    made = (backups.get("last") or {}).get("time")  # wherever it is, a USB drive in a drawer included
+    return round(max(0.0, time.time() - float(made)) / 3600, 1) if made else None
 
 
 def kernel_storage_errors() -> int | None:
@@ -495,6 +489,9 @@ def clear_external() -> dict[str, Any]:
         raise OpsError(f"invalid backup configuration: {BACKUP_CONFIG}")
     previous = str(config.get("external_destination") or "")
     config["external_destination"] = ""
+    schedule = config.get("schedule")
+    if isinstance(schedule, dict) and schedule.get("destination", "external") == "external":
+        schedule["every"] = "off"  # automatic backups went to this drive
     write_json(BACKUP_CONFIG, config, 0o640)
     return {"ok": True, "previous": previous, "external_destination": "", "message": "External backup destination cleared. Existing backup files were not removed."}
 

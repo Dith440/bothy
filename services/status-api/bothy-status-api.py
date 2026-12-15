@@ -386,33 +386,31 @@ def age_display(seconds: float | int | None) -> str:
 
 
 def _backup_uncached() -> dict[str, Any]:
-    tool = Path("/usr/local/bin/bothy-backup")
+    tool = Path(os.environ.get("BOTHY_BACKUP_TOOL", "/usr/local/bin/bothy-backup"))
     if not tool.is_file():
         return {"available": False, "status": "unavailable", "label": "Unavailable"}
     data = run_json([str(tool), "--status", "--json"], timeout=8.0)
     destinations = data.get("destinations") if isinstance(data.get("destinations"), dict) else {}
     primary = destinations.get("primary") if isinstance(destinations.get("primary"), dict) else {}
-    latest_raw = str(primary.get("latest") or "")
-    latest = Path(latest_raw) if latest_raw else None
-    age_seconds: int | None = None
-    latest_name = latest.name if latest else ""
-    if latest and latest.is_file():
-        try:
-            age_seconds = max(0, int(time.time() - latest.stat().st_mtime))
-        except OSError:
-            age_seconds = None
-    if not primary.get("configured") or not primary.get("exists"):
+    schedule = data.get("schedule") if isinstance(data.get("schedule"), dict) else {}
+    # The newest backup anywhere: on this device, or on a USB drive, also while that isn't plugged in.
+    last = data.get("last") if isinstance(data.get("last"), dict) else {}
+    place = destinations.get(str(last.get("place") or "")) if last.get("connected") and last.get("configured") else None
+    place = place if isinstance(place, dict) else {}
+    age_seconds = max(0, int(time.time() - float(last["time"]))) if last.get("time") else None
+    latest_name = Path(str(place.get("latest") or "")).name
+    if not data:
         status = "unavailable"
         label = "Unavailable"
-    elif not latest:
+    elif age_seconds is None:
         status = "missing"
         label = "No backup"
-    elif primary.get("latest_verified"):
-        status = "verified"
-        label = f"Verified · {age_display(age_seconds)}"
-    else:
+    elif place and not place.get("latest_verified"):
         status = "unverified"
         label = f"Unverified · {age_display(age_seconds)}"
+    else:  # a backup is only remembered once it was checked
+        status = "verified"
+        label = f"Verified · {age_display(age_seconds)}"
     external = destinations.get("external") if isinstance(destinations.get("external"), dict) else {}
     return {
         "available": bool(data),
@@ -421,7 +419,11 @@ def _backup_uncached() -> dict[str, Any]:
         "latest_name": latest_name,
         "age_seconds": age_seconds,
         "age_display": age_display(age_seconds),
-        "verified": bool(primary.get("latest_verified")),
+        "verified": status == "verified",
+        "place": str(last.get("place") or ""),
+        "connected": bool(last.get("connected")),
+        "too_old": bool(schedule.get("too_old")),
+        "automatic": {key: schedule.get(key) for key in ("every", "destination", "state", "reason")},
         "primary_ready": bool(primary.get("configured") and primary.get("exists") and primary.get("writable")),
         "primary_free_gb": primary.get("free_gb"),
         "external_configured": bool(external.get("configured")),
@@ -754,8 +756,10 @@ def health_summary(
         issues.append({"level": "warning", "code": "backup-missing", "message": "No Bothy backup was found"})
     elif backup.get("status") in {"unavailable", "unverified"}:
         issues.append({"level": "warning", "code": "backup", "message": f"Backup status is {backup.get('status')}"})
-    elif backup.get("status") == "verified" and isinstance(backup.get("age_seconds"), int) and backup["age_seconds"] > 14 * 86400:
-        issues.append({"level": "warning", "code": "backup-old", "message": f"Latest verified backup is {backup.get('age_display')}"})
+    if (backup.get("automatic") or {}).get("state") == "failed":
+        issues.append({"level": "warning", "code": "backup-failed", "message": "The last automatic backup didn't work"})
+    elif backup.get("too_old") and backup.get("status") != "missing":
+        issues.append({"level": "warning", "code": "backup-old", "message": f"The last backup is {backup.get('age_display')}"})
 
     if not map_data.get("valid"):
         issues.append({"level": "critical", "code": "map-data", "message": "The active PMTiles basemap is missing or invalid"})

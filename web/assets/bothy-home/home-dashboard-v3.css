@@ -53,6 +53,25 @@ body[data-page="home"] .cd-home-health-summary[data-level="degraded"]::before {
   box-shadow: 0 0 0 4px rgba(255, 141, 130, .10);
 }
 
+/* A backup that is too old or didn't work (home-dashboard-v3.js backupNotice()). */
+body[data-page="home"] .cd-home-backup-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  grid-column: 1 / -1;
+  margin: 0 0 16px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--ui-warning, #f1c66f) 45%, var(--ui-border, #174b50));
+  border-radius: var(--cab-r-card, 12px);
+  background: color-mix(in srgb, var(--ui-warning, #f1c66f) 8%, var(--ui-panel, #071112));
+}
+
+body[data-page="home"] .cd-home-backup-notice[hidden] { display: none; }
+body[data-page="home"] .cd-home-backup-notice p { flex: 1 1 220px; display: grid; gap: 2px; min-width: 0; margin: 0; }
+body[data-page="home"] .cd-home-backup-notice strong { color: var(--ui-text, #eefdf9); font-size: 14px; font-weight: 650; }
+body[data-page="home"] .cd-home-backup-notice p span { color: var(--ui-text-muted, #9fcac3); font-size: 13px; line-height: 1.4; }
+
 body[data-page="home"] .cd-home-system-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

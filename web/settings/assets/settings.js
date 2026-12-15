@@ -366,7 +366,8 @@
     // Overview summary here so the legacy renderer cannot disable or relabel
     // the guided USB controls while their controller is refreshing.
     if (document.querySelector('.settings-backup-pane-v1')) {
-      setText('backupSummary', !controllerOk ? (document.documentElement.lang.startsWith('de') ? 'Status nicht verfügbar' : 'status unavailable') : primary.latest ? `${String(primary.latest).split('/').pop()}${primary.latest_verified ? ' ✓' : ''}` : (document.documentElement.lang.startsWith('de') ? 'noch keine Sicherung' : 'no backup yet'));
+      const made = backups?.last?.created_utc ? new Date(backups.last.created_utc) : null;  // the newest one, on USB too
+      setText('backupSummary', !controllerOk ? (document.documentElement.lang.startsWith('de') ? 'Status nicht verfügbar' : 'status unavailable') : made ? made.toLocaleString(document.documentElement.lang.startsWith('de') ? 'de-DE' : 'en-GB', {dateStyle:'medium', timeStyle:'short'}) : (document.documentElement.lang.startsWith('de') ? 'noch keine Sicherung' : 'no backup yet'));
       return;
     }
     const select = $('backupDestination');
