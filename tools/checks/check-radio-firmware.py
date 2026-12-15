@@ -289,7 +289,7 @@ def refused(code, **changes):
 
 
 def bad_download(s):
-    s.files[s.url("heltec-v4", ".bin")] = IMAGE[:-1] + b"?"
+    s.files[s.url("heltec-v4", ".bin")] = IMAGE[:-1] + bytes([IMAGE[-1] ^ 1])
 
 
 def wrong_chip_image(s):
