@@ -218,6 +218,26 @@ while true; do
     bothy_wait_for_external_kiosk
     continue
   fi
+  # Vault unlocks must never prompt to save a password. Only change the dedicated
+  # kiosk profile, while Chromium is stopped. Leave unreadable preferences intact.
+  python3 - "$PROFILE/Default/Preferences" 2>>"$LOG" <<'PY'
+import json, os, sys, tempfile
+from pathlib import Path
+
+path = Path(sys.argv[1])
+try:
+    prefs = json.loads(path.read_text(encoding="utf-8"))
+except FileNotFoundError:
+    prefs = {}
+if prefs.get("credentials_enable_service") is not False:
+    prefs["credentials_enable_service"] = False
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        tmp = Path(folder) / "Preferences"
+        tmp.write_text(json.dumps(prefs, separators=(",", ":")), encoding="utf-8")
+        tmp.chmod(0o600)
+        os.replace(tmp, path)
+PY
   # Settings → Display saves a start page and a zoom (config.json); "auto" or no choice fits the pages
   # to the screen. Worked out on each start, so a screen plugged in later is measured too.
   CHOICE="$(python3 - "$BOTHY_HOME/.config/bothy-kiosk/config.json" 2>/dev/null <<'PY'
