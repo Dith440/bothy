@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="42" viewBox="0 0 184 42">
+  <style>
+    rect { fill: #f1f5fc; stroke: #c3d2e8 }
+    text { fill: #20385c }
+    path { stroke: #416ba9 }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #182438; stroke: #3b5275 }
+      text { fill: #eef4ff }
+      path { stroke: #94b7ef }
+    }
+  </style>
+  <rect x=".5" y="2.5" width="183" height="37" rx="9"/>
+  <path transform="translate(14 12) scale(.75)" d="M14 20v-1a6 5 0 0 0-12 0v1M8 4a3.5 3.5 0 1 0 .01 0M16 5a3.5 3.5 0 0 1 0 7m1 3q5 0 5 5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="104" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Join the community</text>
+</svg>

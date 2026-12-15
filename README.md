@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="#installing">Install</a> ·
-  <a href="https://discord.gg/xkT68rwrYE">Discord</a> ·
-  <a href="#a-community-project">Join the community</a> ·
-  <a href="https://ko-fi.com/bothy">Support Bothy</a> ·
-  <a href="docs/install.md">Documentation</a>
+  <a href="#installing"><img src="docs/readme/install.svg" alt="Install" width="94" height="42"></a>
+  <a href="https://discord.gg/xkT68rwrYE"><img src="docs/readme/discord.svg" alt="Discord" width="102" height="42"></a>
+  <a href="#a-community-project"><img src="docs/readme/community.svg" alt="Join the community" width="184" height="42"></a>
+  <a href="https://ko-fi.com/bothy"><img src="docs/readme/support.svg" alt="Support Bothy" width="146" height="42"></a>
+  <a href="docs/install.md"><img src="docs/readme/docs.svg" alt="Documentation" width="154" height="42"></a>
 </p>
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
