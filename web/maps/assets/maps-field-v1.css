@@ -71,6 +71,13 @@ html#case-root#case-root#case-root[data-cab-theme] #mapWaypointDialog .map-waypo
   font-size: .8rem;
 }
 .map-waypoint-empty { text-align: center; }
+.map-waypoint-share { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+.map-waypoint-share > span { flex: 1 1 260px; min-width: 0; font-size: .88rem; line-height: 1.5; }
+.map-waypoint-share[data-level="error"] > span { color: var(--cab-danger); }
+.map-waypoint-dialog-status:empty { display: none; }
+.map-waypoint-trash > summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.map-waypoint-trash > .map-waypoint-help { margin-bottom: 8px; font-size: .84rem; }
+#mapWaypointDialog [hidden] { display: none !important; }
 .map-waypoint-footer {
   display: flex;
   align-items: center;

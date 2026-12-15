@@ -51,12 +51,12 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 | **Medical** | 98 emergency protocols step by step (xABCDE, CPR, bleeding, anaphylaxis, stroke, childbirth, procedures and emergency drugs), a library of 201 medications, a body map, and your reference documents. |
 | **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
 | **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
-| **Maps** | Offline vector maps with places and search, from free Protomaps data; with a GPS receiver, the device's own position. |
+| **Maps** | Offline vector maps with places and search, from free Protomaps data; with a GPS receiver, the device's own position. Your waypoints are kept on the Bothy, for every device you unlock. |
 | **Ask AI** | Questions answered from your Library by a small local model (Ollama). |
 | **Mesh** | Text messages over Meshtastic radios, without phone network or internet. |
 | **Translate** | Offline translation (Argos models). |
 | **Field tools** | 59 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more, plus **Data & Security**: encrypt messages and files ([encryption.md](docs/encryption.md)), checksums, passwords, secret sharing, QR codes, one-time pads, 2FA codes, subnets, JSON, diff, regex and Unix time. |
-| **Notes** | Notes and checklists. |
+| **Notes** | Notes and checklists, kept on the Bothy: every device you unlock with the Settings PIN sees the same ones. |
 | **Vault** | Passwords and secrets, encrypted (Argon2 and AES), opened only on the device's own screen. |
 | **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |
 | **Media** | Your movies, series, music and photos. **Upload** adds them from the page, also from a USB stick. |
@@ -268,7 +268,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 ## Backups
 
-Settings → Backup saves your settings, notes, Knowledge, the files in File exchange, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
+Settings → Backup saves your settings, notes, map waypoints, Knowledge, the files in File exchange, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
 **Automatic backups** (off until you switch them on there) save everything every day or every week at the time you choose. If the device is off then, the backup is made once it is on again; if the USB stick isn't plugged in, Bothy waits for it. The newest six are kept. Home shows a notice when the last backup is too old (three days with daily backups, ten with weekly ones, two weeks without) or an automatic one didn't work.
 

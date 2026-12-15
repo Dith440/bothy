@@ -34,6 +34,7 @@ body.notes-page{margin:0!important;overflow:hidden!important;color:var(--notes-t
 .notes-input:disabled,.notes-textarea:disabled{opacity:.5}
 .notes-list{overflow:auto;padding:8px;display:grid;align-content:start;gap:6px;scrollbar-width:thin;scrollbar-color:var(--notes-line2) transparent}
 .note-row{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--notes-text);text-align:left;cursor:pointer}
+.note-row > span:first-child{flex:1 1 auto;min-width:0}
 .note-row:hover,.note-row:focus-visible,.note-row.active{border-color:var(--notes-accent);background:color-mix(in srgb,var(--notes-accent) 10%,transparent);outline:0}.note-row.active{box-shadow:inset 3px 0 0 var(--notes-accent)}
 .note-row strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem}.note-row p{margin:4px 0 0;color:var(--notes-muted);font-size:.7rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.note-row small{display:block;margin-top:6px;color:var(--notes-muted);font-size:.64rem}.note-row .note-pin{color:var(--cab-accent-text,var(--notes-accent));font-size:.78rem}
 .notes-sidebar-foot{min-height:42px;display:flex;align-items:center;gap:8px;padding:7px 11px;border-top:1px solid var(--notes-line);color:var(--notes-muted);font-size:.68rem}.notes-sidebar-foot span{margin-right:auto}
@@ -328,6 +329,37 @@ html body.notes-page .notes-backup-reminder strong{font-size:.72rem;}
 html body.notes-page .notes-backup-reminder span{font-size:.66rem;line-height:1.3;}
 html body.notes-page .notes-backup-reminder small{color:var(--notes-muted);font-size:.58rem;}
 html body.notes-page .notes-backup-reminder .notes-button{min-height:31px;font-size:.66rem;}
+/* Where the notes are, and what to do about it (BOTHY_SHARED_ITEMS_V1) */
+/* Its own row between the page's heading and the two columns; narrower than two columns everything just follows. */
+@media(min-width:651px){
+  html#case-root#case-root#case-root#case-root body main.notes-shell:has(> .notes-share:not([hidden])){grid-template-rows:auto auto minmax(0,1fr)!important;}
+  html#case-root#case-root#case-root#case-root body main.notes-shell:has(> .notes-share:not([hidden])) > .notes-share{grid-row:2!important;}
+  html#case-root#case-root#case-root#case-root body main.notes-shell:has(> .notes-share:not([hidden])) > .notes-panel{grid-row:3!important;}
+}
+@media(min-width:900px){html#case-root#case-root#case-root#case-root body main.notes-shell > .notes-share{margin-bottom:16px!important;}}
+html body.notes-page .notes-share{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  padding:10px 14px;
+  border:1px solid var(--cab-edge,var(--notes-line));
+  border-radius:var(--cab-r-panel,12px);
+  background:var(--cab-surface,var(--notes-panel2));
+  color:var(--notes-text);
+}
+html body.notes-page .notes-share[hidden]{display:none;}
+html body.notes-page .notes-share > div:first-child{flex:1 1 260px;min-width:0;display:grid;gap:2px;}
+html body.notes-page .notes-share strong{font-size:.86rem;line-height:1.3;}
+html body.notes-page .notes-share span{font-size:.8rem;line-height:1.4;color:var(--notes-muted);}
+html body.notes-page .notes-share small{font-size:.76rem;color:var(--notes-muted);}
+html body.notes-page .notes-share .notes-button[hidden]{display:none!important;}
+html body.notes-page .notes-share.alarm{border-color:var(--cab-danger,var(--notes-danger));}
+html body.notes-page .notes-share.alarm strong{color:var(--cab-danger,var(--notes-danger));}
+html body.notes-page .notes-add-own{justify-self:start;max-width:100%;text-align:left;white-space:normal;}
+html body.notes-page .notes-add-own[hidden]{display:none!important;}
 html body.notes-page .notes-undo-import{
   min-height:34px;
   display:flex;

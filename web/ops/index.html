@@ -22,7 +22,7 @@
 
 
 
-<link href="/ops/assets/notes-v3.css?v=2243d58e4e" rel="stylesheet"/>
+<link href="/ops/assets/notes-v3.css?v=5d08568175" rel="stylesheet"/>
 
 <!-- BOTHY_UI_COHESION_V4_STYLE -->
 
@@ -108,6 +108,10 @@
 <div id="cdPersistentPageBoot" data-cd-persistent-page-boot="1" aria-hidden="true"></div>
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_END -->
 <main class="notes-shell">
+<div class="notes-share" id="notesShare" role="status" hidden>
+  <div><strong id="notesShareTitle"></strong><span id="notesShareText"></span><small id="notesShareSmall" hidden></small></div>
+  <div class="notes-actions"><button class="notes-button primary" id="notesShareAct" type="button"></button><button class="notes-button" id="notesShareLater" type="button" hidden></button></div>
+</div>
 <aside class="notes-panel notes-sidebar" data-case-sidebar="1">
 <div class="notes-sidebar-head" data-case-side-head="1">
 <div>
@@ -122,7 +126,8 @@
 </div>
 <div aria-live="polite" class="notes-list" id="notesList"></div>
 <div class="notes-sidebar-foot notes-sidebar-foot-v3" data-case-side-foot="1">
-<div class="notes-scope"><span class="notes-state-dot"></span><span><strong data-i18n="scope">Browser-only storage</strong><small data-i18n="scopeDetail">No notes are sent to a server.</small></span></div>
+<div class="notes-scope"><span class="notes-state-dot"></span><span><strong data-i18n="scope">On this Bothy</strong><small data-i18n="scopeDetail">Every device you unlock sees these notes.</small></span></div>
+<button class="notes-text-button notes-add-own" id="notesAddOwn" type="button" hidden></button>
 <div class="notes-sidebar-foot-row"><span id="noteCount">0 notes</span><div><button class="notes-text-button" data-i18n="trash" id="openTrash" type="button">Trash</button><button class="notes-text-button" data-i18n="import" id="importNotes" type="button">Import</button></div></div>
 <input accept="application/json,.json,.cydecknotes" hidden="" id="importFile" type="file"/ aria-label="Import Field Notes backup">
 </div>
@@ -130,7 +135,7 @@
 <section class="notes-panel notes-editor">
 <header class="notes-editor-head">
 <div>
-<p class="notes-kicker" id="editorKicker">LOCAL SCRATCHPAD</p>
+<p class="notes-kicker" id="editorKicker">FIELD NOTE</p>
 <h2 data-i18n="emptyTitle" id="editorHeading">Select or create a note</h2>
 </div>
 <div class="notes-actions">
@@ -154,7 +159,7 @@
 </div>
 <label class="notes-body-label"><span data-i18n="body">Note</span><textarea class="notes-textarea" disabled="" id="noteBody" maxlength="20000" placeholder="Write observations, checklists, coordinates, decisions or reminders…"></textarea></label>
 <footer class="notes-editor-foot">
-<div class="notes-state"><span class="notes-state-dot"></span><span id="noteState">Ready</span><small id="noteUpdated">Local browser storage</small></div>
+<div class="notes-state"><span class="notes-state-dot"></span><span id="noteState">Ready</span><small id="noteUpdated"></small></div>
 <div class="notes-actions">
 <button class="notes-button danger" data-cd-icon="delete" data-i18n="delete" disabled="" id="deleteNote" type="button">Delete</button>
 <button class="notes-button primary" data-i18n="save" disabled="" id="saveNote" type="submit">Save note</button>
@@ -164,7 +169,7 @@
 <div class="notes-empty" id="notesEmpty">
 <div class="notes-empty-icon">✎</div>
 <strong data-i18n="emptyTitle">Select or create a note</strong>
-<span data-i18n="emptyText">Notes stay on this Chromium profile and require no background service.</span>
+<span data-i18n="emptyText">Notes are saved on the Bothy.</span>
 <button class="notes-button primary" data-i18n="create" id="emptyNew" type="button">Create first note</button>
 </div>
 </section>
@@ -196,7 +201,9 @@
   </form>
 </dialog>
 <div class="notes-toast" hidden="" id="notesToast"></div>
-<script src="/ops/assets/notes-v3.js?v=ac12181687" defer></script><script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script><script src="/assets/bothy-core/classic-runtime-v2.js?v=f5ab2b0aee" defer></script><script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1" defer></script>
+<script src="/assets/bothy-core/shared-items-v1.js?v=78d7381a45" defer></script>
+<script src="/ops/assets/notes-v3.js?v=d85d519e98" defer></script><script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script><script src="/assets/bothy-core/classic-runtime-v2.js?v=f5ab2b0aee" defer></script><script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>

@@ -151,6 +151,7 @@ STATE_PATHS = (
     FILES_INBOX,
     "/var/lib/bothy-knowledge/history",
     "/var/lib/bothy-mesh/messages",
+    "/var/lib/bothy-notes",
     "/var/lib/bothy-settings",
     "/var/lib/bothy-power",
     "/var/lib/bothy-media",

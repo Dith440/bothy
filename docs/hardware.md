@@ -281,7 +281,7 @@ when it's first asked something. To free the memory for good, `sudo bothy apps o
 
 App names: `medical maps knowledge library ask mesh notes tools translate transfer vault webbrowser
 media gaming terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
-switching them off only hides them.
+switching them off only hides them. (The small service behind Notes keeps running: Maps saves its waypoints with it.)
 
 ## Profiles
 

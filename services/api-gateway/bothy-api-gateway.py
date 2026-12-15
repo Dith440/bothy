@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-VERSION = "1.2.0"  # 1.2: Knowledge Media's changes
+VERSION = "1.3.0"  # 1.3: notes and waypoints kept on the Bothy
 HOST = os.environ.get("BOTHY_GATEWAY_HOST", "127.0.0.1")
 PORT = int(os.environ.get("BOTHY_GATEWAY_PORT", "8090"))
 PROXY_MARKER = os.environ.get("BOTHY_GATEWAY_PROXY_MARKER", "bothy-gateway-v1")
@@ -301,6 +301,16 @@ def gaming_game(value: Any) -> dict[str, Any]:
     return {"id": ident}
 
 
+def notes_sync(value: Any) -> dict[str, Any]:
+    """Only the fields bothy-notes knows; it checks each change itself."""
+    body = require_object(value)
+    if body.get("kind") not in ("note", "place"):
+        raise ValueError("unknown kind")
+    if not isinstance(body.get("changes", []), list):
+        raise ValueError("changes must be a list")
+    return {key: body[key] for key in ("kind", "epoch", "since", "writer", "label", "changes") if key in body}
+
+
 Validator = Callable[[Any], dict[str, Any]]
 
 
@@ -361,6 +371,8 @@ ROUTES: dict[str, Route] = {
     "/api/translator/cache/clear": Route("POST", "http://127.0.0.1:8098/api/cache/clear", empty_body, "translator", 30, 4),
     # The device's position (BOTHY_GPS): the map and Tools ask every few seconds while they show it.
     "/api/gps/position": Route("GET", "http://127.0.0.1:8110/api/position", empty_body, "gps", 5, 240),
+    # Notes and the map's waypoints (BOTHY_SHARED_ITEMS_V1): the pages ask every few seconds and send each change.
+    "/api/notes/sync": Route("POST", "http://127.0.0.1:8111/api/sync", notes_sync, "notes", 15, 300),
 }
 
 

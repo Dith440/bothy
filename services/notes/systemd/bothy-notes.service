@@ -1,0 +1,23 @@
+# Keeps the notes and the map's waypoints on the Bothy (services/notes/bothy_notes.py). Notes and Maps reach it through
+# the Settings gateway. It also runs with Notes switched off (bothy apps), because Maps keeps its waypoints here.
+[Unit]
+Description=Bothy notes and map waypoints
+After=network.target
+
+[Service]
+User=bothy
+Group=bothy
+EnvironmentFile=/etc/bothy-api-gateway/notes.env
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy/bothy_notes.py
+StateDirectory=bothy-notes
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+MemoryMax=128M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

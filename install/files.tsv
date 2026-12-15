@@ -84,6 +84,8 @@ services/knowledge-editor/systemd/bothy-knowledge-downloader-install.service	/et
 services/maps/bothy_maps.py	/usr/local/lib/bothy/bothy_maps.py	644	root:root	-
 services/maps/systemd/bothy-maps.service	/etc/systemd/system/bothy-maps.service	644	root:root	-
 services/gps/bothy-gps-api.py	/usr/local/lib/bothy/bothy-gps-api.py	644	root:root	-
+services/notes/bothy_notes.py	/usr/local/lib/bothy/bothy_notes.py	644	root:root	-
+services/notes/systemd/bothy-notes.service	/etc/systemd/system/bothy-notes.service	644	root:root	-
 services/gps/systemd/bothy-gps.service	/etc/systemd/system/bothy-gps.service	644	root:root	-
 services/knowledge-media/bin/bothy-youtube-cookies	/usr/local/bin/bothy-youtube-cookies	755	root:root	/usr/local/bin/cyberdeck-youtube-cookies
 services/knowledge-media/config/bothy-knowledge-media	/etc/default/bothy-knowledge-media	644	root:root	/etc/default/cyberdeck-knowledge-media
@@ -238,6 +240,7 @@ web/assets/bothy-core/first-paint-bootstrap-v1.js	/var/www/html/assets/bothy-cor
 web/assets/bothy-core/header-template-v3.html	/var/www/html/assets/bothy-core/header-template-v3.html	644	root:root	/var/www/html/assets/cyberdeck-core/header-template-v3.html
 web/assets/bothy-core/maintainability-link-v1.js	/var/www/html/assets/bothy-core/maintainability-link-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/maintainability-link-v1.js
 web/assets/bothy-core/protected-api-v1.js	/var/www/html/assets/bothy-core/protected-api-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/protected-api-v1.js
+web/assets/bothy-core/shared-items-v1.js	/var/www/html/assets/bothy-core/shared-items-v1.js	644	root:root	-
 web/assets/bothy-core/gps-v1.js	/var/www/html/assets/bothy-core/gps-v1.js	644	root:root	-
 web/assets/bothy-core/sha256-v1.js	/var/www/html/assets/bothy-core/sha256-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/sha256-v1.js
 web/assets/bothy-core/static-i18n-v1.js	/var/www/html/assets/bothy-core/static-i18n-v1.js	644	root:root	/var/www/html/assets/cyberdeck-core/static-i18n-v1.js

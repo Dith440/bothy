@@ -64,6 +64,7 @@ SERVICE_UNITS = (
     "bothy-kiwix.service",
     "bothy-status-api.service",
     "bothy-api-gateway.service",
+    "bothy-notes.service",
     "bothy-settings-api.service",
     "bothy-settings-helper.socket",
     "bothy-meshtastic-demo.service",
@@ -138,10 +139,12 @@ ALLOWED_EXACT = {
 CONTENT_FOLDERS = ("knowledge/packs", "knowledge/images", "knowledge/pdfs", "bothy-transfer/inbox")
 KNOWLEDGE_HISTORY = "/var/lib/bothy-knowledge/history"
 MESH_MESSAGES = "/var/lib/bothy-mesh/messages"  # bothy_mesh_store.py
+NOTES = "/var/lib/bothy-notes"  # bothy_notes.py
 ALLOWED_PREFIXES = (
     *(bothy_conf.content(folder) for folder in CONTENT_FOLDERS),
     KNOWLEDGE_HISTORY,
     MESH_MESSAGES,
+    NOTES,
     "/var/www/html",
     "/etc/nginx",
     "/etc/systemd/system",
@@ -958,7 +961,7 @@ def target_path(path: Path) -> Path:
 
 
 def give_to_user(source: Path, destination: Path, user: str = bothy_conf.USER) -> None:
-    """Knowledge and Files belong to the desktop user, the Mesh messages to the service's account. Their numbers can
+    """Knowledge and Files belong to the desktop user, the Mesh messages and the notes to the services' account. Their numbers can
     differ from the backed-up device's."""
     try:
         account = pwd.getpwnam(user)
@@ -1060,7 +1063,7 @@ def apply_stage(stage: Path) -> dict[str, Any]:
             continue
         if local == KNOWLEDGE_HISTORY or local in {bothy_conf.content(folder) for folder in CONTENT_FOLDERS}:
             give_to_user(source, destination)
-        elif local == MESH_MESSAGES:
+        elif local in (MESH_MESSAGES, NOTES):
             give_to_user(source, destination, "bothy")
         destination.parent.mkdir(parents=True, exist_ok=True)
         if shutil.which("rsync"):
