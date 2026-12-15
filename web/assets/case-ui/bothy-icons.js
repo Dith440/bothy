@@ -482,8 +482,9 @@
       state: () => (($('#mediaLiveBadge') || { classList: { contains: () => false } }).classList.contains('online') ? ['online', 'ok'] : ['offline', 'bad']) },
     { path: '/medical/', row: '.med20-hero', into: ['.med20-eyebrow-row'],
       state: () => ['ready', 'ok', fig(num('[data-ui="sourceBadge"]'), 'sources')] },
-    { path: '/knowledge/', row: 'main.kh-app > .cd-page-header', into: ['.kh-sidebar-foot'],
-      state: (c) => { c.cats = num('.kh-stat strong') || c.cats; return [/ready|bereit/i.test(txt('.kh-sidebar-foot strong')) ? 'ready' : 'checking', /ready|bereit/i.test(txt('.kh-sidebar-foot strong')) ? 'ok' : 'off', fig(c.cats, 'categories')]; } },
+    { path: '/knowledge/', row: 'main.kh-app > .cd-page-header', into: ['#khStatusPanel'],
+      // The page fills the panel once its content is loaded.
+      state: () => { const n = ($('#khStatusPanel') || {}).dataset?.categories; return [n ? 'ready' : 'checking', n ? 'ok' : 'off', fig(n, 'categories')]; } },
     { path: '/transfer/', row: 'section.transfer-command', into: ['#transferApiBadge', '.transfer-storage-ring', '.transfer-access-copy', 'main.transfer-shell [data-case-side-foot]'],
       state: () => { const s = ($('#transferApiBadge') || {}).dataset?.cdState || ''; const free = txt('#transferStorage'); return [/ready|ok/.test(s) ? 'ready' : s ? 'error' : 'checking', /ready|ok/.test(s) ? 'ok' : s ? 'bad' : 'off', free ? `${free} ${FIG.free[isDe() ? 1 : 0]}` : '']; } },
     { path: '/gaming/', row: '.gaming-hero', into: ['.gaming-hero-stats'],

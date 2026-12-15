@@ -1332,12 +1332,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosu
   color: var(--cab-ink) !important; font-size: 13px !important; font-weight: 600 !important;
   background: none !important; border-color: var(--cab-rule) !important; letter-spacing: normal !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats) {
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats, .kh-status-grid) {
   display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important; margin: 10px 0 !important; padding: 0 !important;
   background: none !important; border: 0 !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats) > div,
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats, .kh-status-grid) > div,
 html#case-root#case-root#case-root#case-root[data-cab-theme] body #cd-ups-v3-panel :is(.ups-v3-metric, .ups-v3-metric--runtime) {
   display: flex !important; flex-direction: column !important; align-items: flex-start !important;
   justify-content: center !important; gap: 4px !important; min-width: 0 !important;
@@ -1345,15 +1345,17 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body #cd-ups-v3-pan
   background: var(--cab-sunken) !important; border: 1px solid var(--cab-rule) !important;
   border-radius: var(--cab-r-card, 10px) !important; box-shadow: none !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats) > div > span {
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats, .kh-status-grid) > div > span {
   color: var(--cab-muted) !important; font-size: 12px !important; line-height: 1.4 !important;
   text-transform: none !important; letter-spacing: normal !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats) > div > strong {
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats, .kh-status-grid) > div > strong {
   color: var(--cab-ink) !important; font-size: 14px !important; font-weight: 600 !important;
   font-variant-numeric: tabular-nums; line-height: 1.4 !important; max-width: 100% !important;
   white-space: normal !important; overflow-wrap: anywhere !important; text-align: start !important;
 }
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .kh-status-panel > .kh-status-grid { margin: 0 !important; }
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .kh-status-note { margin: 12px 0 0 !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .bothy-storage-readout {
   display: grid !important; place-items: center !important; position: relative !important;
   width: 96px !important; height: 96px !important; min-width: 96px !important; min-height: 96px !important;
@@ -1378,11 +1380,11 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosu
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .bothy-storage-readout span {
   color: var(--cab-muted) !important; font-size: 12px !important; letter-spacing: normal !important; text-transform: none !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.media-telemetry-foot,.media-scan-summary,.tr-engine-note,.transfer-access-copy,.settings-sidebar-foot-v3,.kh-sidebar-foot,.terminal-summary,.bw-pill-info,.kfv-catalog-note) {
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.media-telemetry-foot,.media-scan-summary,.tr-engine-note,.transfer-access-copy,.settings-sidebar-foot-v3,.kh-status-note,.terminal-summary,.bw-pill-info,.kfv-catalog-note) {
   color: var(--cab-muted) !important; background: transparent !important; border-color: var(--cab-rule) !important;
   box-shadow: none !important; overflow-wrap: anywhere; font-size: 12px !important;
 }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.media-telemetry-foot,.transfer-access-copy,.kh-sidebar-foot,.bw-pill-info) strong { color: var(--cab-ink) !important; }
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.media-telemetry-foot,.transfer-access-copy,.bw-pill-info) strong { color: var(--cab-ink) !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .bothy-status-badge {
   background: var(--cab-sunken) !important; color: var(--cab-ink) !important;
   border: 1px solid var(--cab-edge) !important; border-radius: 999px !important;

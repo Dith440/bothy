@@ -244,19 +244,8 @@ body.knowledge-hub-page a{color:inherit}
 .kh-nav-group[open] summary .kh-chevron{transform:rotate(90deg)}
 .kh-nav-group-list{display:grid;gap:3px;padding:1px 0 7px}
 
-.kh-sidebar-foot{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-height:46px;
-  margin-top:5px;
-  padding:10px 7px 1px;
-  border-top:1px solid var(--kh-line);
-  color:var(--kh-muted);
-}
-.kh-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--kh-accent);box-shadow:0 0 12px rgba(var(--kh-accent-rgb),.6)}
-.kh-sidebar-foot strong{display:block;color:var(--kh-text);font-size:.66rem;line-height:1.1}
-.kh-sidebar-foot small{display:block;margin-top:3px;color:var(--kh-soft);font-size:.59rem;line-height:1.25}
+/* Filled for the Status dropdown; never shown in the sidebar itself. */
+.kh-sidebar>.kh-status-panel{display:none}
 
 .kh-search-results{
   display:grid;
@@ -796,7 +785,6 @@ body.knowledge-hub-page a{color:inherit}
   .kh-search-wrap{min-height:40px;margin-bottom:8px}.kh-search-wrap input{height:38px!important}
   .kh-nav-item{min-height:38px;padding-block:6px}
   .kh-nav-group summary{min-height:31px}
-  .kh-sidebar-foot{min-height:38px;padding-top:7px}.kh-sidebar-foot small{display:none}
   .kh-content{padding:9px}
   .kh-hero{min-height:206px;padding:15px}
   .kh-hero h2{font-size:2rem}

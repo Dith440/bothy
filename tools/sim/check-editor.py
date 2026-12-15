@@ -102,6 +102,29 @@ def png(color=(200, 80, 40), size=(2400, 1200)):
     return base64.b64encode(buf.getvalue()).decode()
 
 
+def own_shelf(cat, title, sections=None):
+    """A shelf of one's own, as Bothy made them until 0.1.18: no route makes them any more."""
+    path = os.path.join(PACKS, "my-guides")
+    if not os.path.isdir(path):
+        call("/packs/create", {"id": "my-guides", "kind": "knowledge", "title": "My entries", "licence": "CC BY-SA 4.0"})
+    owner = os.stat(path)
+    info = {"id": cat, "intro": {"en": "", "de": ""}, "sourceIds": [], "guideOrder": [],
+            "sections": {sid: {"title": {"en": name, "de": ""}, "custom": True} for sid, name in (sections or {}).items()},
+            "title": {"en": title, "de": ""}, "description": {"en": "", "de": ""}, "icon": "water", "group": "essentials",
+            "custom": True}
+    info["fieldOrder"] = [k for k in info if k != "guideOrder"] + ["guides", "lexicon", "references"]
+    meta = json.load(open(os.path.join(path, "pack.json"), encoding="utf-8"))
+    meta["categoryOrder"].append(cat)
+    meta["content"].setdefault("publishedCategoryIds", []).append(cat)
+    os.makedirs(os.path.join(path, cat))
+    for name, value in (("category.json", info), ("lexicon.json", []), ("references.json", []), ("../pack.json", meta)):
+        with open(os.path.join(path, cat, name), "w", encoding="utf-8") as f:
+            json.dump(value, f, ensure_ascii=False, indent=1)
+        os.chown(os.path.join(path, cat, name), owner.st_uid, owner.st_gid)
+    os.chown(os.path.join(path, cat), owner.st_uid, owner.st_gid)
+    return call("/shelf/update", {"category": cat, "intro": "Made before 0.1.19", "lang": "en"})
+
+
 def compiled():
     text = open(os.path.join(OUT, "knowledge.js"), encoding="utf-8").read()
     return json.loads(text[text.index("=") + 1:].rstrip().rstrip(";"))
@@ -402,25 +425,24 @@ def main():
     print("Shelves, sections and pages")
     had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
     status, res = call("/shelf/create", {"title": "Zz check shelf", "group": "essentials", "icon": "water", "lang": "en"})
-    check("make a shelf of your own", status == 200 and res.get("category"), res)
-    shelf_id = res.get("category", "zz-check-shelf")
+    check("no new shelves on a Bothy", status == 404, res)
+    status, res = call("/section/create", {"category": "water", "title": "Zz bait", "lang": "en"})
+    check("no new sections on a Bothy", status == 404, res)
+    shelf_id, section_id = "zz-check-shelf", "zz-bait"
+    status, res = own_shelf(shelf_id, "Zz check shelf", {section_id: "Zz bait"})
+    check("a shelf made before stays", status == 200, res)
     content = compiled()["categories"].get(shelf_id, {})
     check("the shelf reaches the Knowledge pages with its name, icon and group",
           content.get("title", {}).get("en") == "Zz check shelf" and content.get("icon") == "water" and content.get("group") == "essentials", list(content))
     status, res = call("/shelves")
     listed = {x["id"]: x for x in res.get("shelves", [])}
     check("the shelf is listed for the + New assistant", listed.get(shelf_id, {}).get("custom") is True and len(listed) >= 25, len(listed))
-    status, res = call("/section/create", {"category": shelf_id, "title": "Zz bait", "description": "Which bait", "lang": "en"})
-    check("add a section to it", status == 200 and res.get("section"), res)
-    section_id = res.get("section", "zz-bait")
-    status, res = call("/section/create", {"category": "mushrooms", "title": "Zz edible", "lang": "en"})
-    check("add a section to a built-in shelf", status == 200, res)
-    builtin_section = res.get("section", "zz-edible")
-    status, res = call("/section/update", {"category": "mushrooms", "section": "anatomy" if "anatomy" in call("/structure")[1]["structure"].get("mushrooms", []) else builtin_section,
-                                           "title": "Renamed", "lang": "en"})
-    check("a built-in section can't be renamed", status == 400 or "anatomy" not in call("/structure")[1]["structure"].get("mushrooms", []), res)
+    status, res = call("/section/update", {"category": "mushrooms", "section": "toxic-species", "title": "Renamed", "lang": "en"})
+    check("a built-in section can't be renamed", status == 400, res)
+    status, res = call("/section/update", {"category": shelf_id, "section": section_id, "title": "Zz bait and hooks", "lang": "en"})
+    check("a section made before can be renamed", status == 200, res)
     status, res = call("/guide/create", {"category": shelf_id, "section": section_id, "title": "Zz worms", "lang": "en"})
-    check("write a guide in the new section", status == 200, res)
+    check("write a guide in its section", status == 200, res)
     guide_id = res.get("id")
     status, res = call("/section/delete", {"category": shelf_id, "section": section_id})
     check("a section with a guide in it can't be deleted", status == 400, res)
@@ -450,7 +472,6 @@ def main():
     for sid in (section_id,):
         status, res = call("/section/delete", {"category": shelf_id, "section": sid})
     check("delete the empty section", status == 200, res)
-    call("/section/delete", {"category": "mushrooms", "section": builtin_section})
     status, res = call("/page/delete", {"category": shelf_id, "id": page_id})
     check("delete the page", status == 200, res)
     status, res = call("/shelf/delete", {"category": shelf_id})
@@ -573,7 +594,8 @@ def main():
     shown = {x["id"]: x for x in compiled()["categories"][cat]["guides"]}.get("zz-fields", {})
     check("remove a source from the guide", status == 200 and not shown.get("externalRefs") and shown.get("sourceRefs"), res)
     had_mine = os.path.isdir(os.path.join(PACKS, "my-guides"))
-    lex_shelf = call("/shelf/create", {"title": "Zz lexicon shelf", "group": "essentials", "icon": "water", "lang": "en"})[1].get("category", "")
+    lex_shelf = "zz-lexicon-shelf"
+    own_shelf(lex_shelf, "Zz lexicon shelf")
     status, res = call("/lexicon/save", {"category": lex_shelf, "entries": [{"title": pair("", ""), "definition": pair("", "")}]})
     check("add an empty lexicon term", status == 200 and len(res.get("entries", [])) == 1, res)
     first = res.get("entries", [{}])[0].get("id")

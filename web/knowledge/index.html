@@ -62,7 +62,7 @@
   <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
   <link href="/assets/bothy-core/classic-core-v2.css?v=3ddcdbc256" rel="stylesheet"/>
   <link href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" rel="stylesheet" data-cd-ui-bundle="v2"/>
-  <link href="/knowledge/assets/knowledge-hub-shell-v1.css?v=f4a3d2b7aa" rel="stylesheet"/>
+  <link href="/knowledge/assets/knowledge-hub-shell-v1.css?v=5f995225b3" rel="stylesheet"/>
   <link href="/knowledge/assets/knowledge-content-v1.css?v=365a8a7602" rel="stylesheet"/>
   <link href="/knowledge/assets/knowledge-categories.css?v=3cb501f0d3" rel="stylesheet"/>
   <link href="/knowledge/assets/knowledge-category-art-v1.css?v=aff50936be" rel="stylesheet"/>
@@ -76,17 +76,17 @@
   <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
   <link rel="stylesheet" href="/assets/bothy-ui/sidebar-v3.css?v=ad303e9dab" data-cd-sidebar-style="v3">
   <script src="/assets/bothy-ui/sidebar-v3.js?v=9dd76f50b8" defer data-cd-sidebar-components="v3"></script>
-  <script src="/knowledge/assets/knowledge-structure-v1.js?v=f5673db8e4" defer></script>
+  <script src="/knowledge/assets/knowledge-structure-v1.js?v=0578a74c1c" defer></script>
   <script src="/knowledge/data/content.js" defer></script>
   <script src="/knowledge/assets/knowledge-media-config-v1.js?v=eabe5f8b3a" defer></script>
   <script src="/knowledge/assets/knowledge-media-v1.js?v=b554634d86" defer></script>
   <link href="/knowledge/assets/knowledge-edit-mode-v1.css?v=b892170f6e" rel="stylesheet"/>
   <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1" defer></script>
   <script src="/transfer/assets/transfer-packs-v1.js?v=476a1d6aad" defer></script>
-  <script src="/knowledge/assets/knowledge-edit-mode-v1.js?v=39a48b8232" defer></script>
+  <script src="/knowledge/assets/knowledge-edit-mode-v1.js?v=15a7887fcf" defer></script>
   <link href="/knowledge/assets/knowledge-community-v1.css?v=09e31ad529" rel="stylesheet"/>
   <script src="/knowledge/assets/knowledge-community-v1.js?v=ccfc6d88b3" defer></script>
-  <script src="/knowledge/assets/knowledge-hub-shell-v1.js?v=0d7e88d2b8" defer></script>
+  <script src="/knowledge/assets/knowledge-hub-shell-v1.js?v=e7cd0cbb51" defer></script>
   <script src="/assets/bothy-core/classic-runtime-v2.js?v=f5ab2b0aee" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91"/>
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020"/>
@@ -134,8 +134,8 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ac6b056019" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=03c7c39162" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=77f40be1b2" data-cab-styles="v1">
+<script src="/assets/case-ui/bothy-icons.js?v=5a55d8c29b" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=1f12f5bbcc" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=9850659c2a" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=404f967f31" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=ecddd4b0d6" data-signal-styles="v1">
@@ -206,10 +206,8 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
     <div class="kh-search-results" id="khSearchResults" hidden aria-live="polite"></div>
     <nav class="kh-nav" id="khNavigation" aria-label="Knowledge sections" data-case-side-nav="1"></nav>
 
-    <footer class="kh-sidebar-foot" data-case-side-foot="1">
-      <span class="kh-status-dot" aria-hidden="true"></span>
-      <div><strong data-kh-i18n="offlineReady">Offline knowledge ready</strong><small data-kh-i18n="noContentYet">12 categories · 254 guides · 10 track entries · 16 knot entries</small></div>
-    </footer>
+    <!-- Shown in the Status dropdown next to the title (STATUS in bothy-icons.js moves it there). -->
+    <div class="kh-status-panel" id="khStatusPanel" hidden></div>
   </aside>
 
   <section class="kh-workspace" aria-label="Knowledge workspace">
@@ -335,6 +333,18 @@ html[data-cd-ui="v2"] body.knowledge-hub-page .kh-sidebar .kh-sidebar-foot small
   <symbol id="kh-icon-care" viewBox="0 0 24 24">
     <rect x="3.5" y="7" width="17" height="13" rx="2"/>
     <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M12 10.5v6M9 13.5h6"/>
+  </symbol>
+  <symbol id="kh-icon-fishing" viewBox="0 0 24 24">
+    <path d="M2.5 12c2.6-3.8 5.8-5.7 9.3-5.7 2.8 0 5 1.4 6.5 3.5L21.5 7v10l-3.2-2.8c-1.5 2.1-3.7 3.5-6.5 3.5-3.5 0-6.7-1.9-9.3-5.7z"/>
+    <path d="M7.4 11v.1M11.2 8.8c1.3 2 1.3 4.4 0 6.4"/>
+  </symbol>
+  <symbol id="kh-icon-vehicle" viewBox="0 0 24 24">
+    <path d="M4 17v-4.6l1.9-5A2.2 2.2 0 0 1 8 6h8a2.2 2.2 0 0 1 2.1 1.4l1.9 5V17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 12.2h16"/>
+    <path d="M7 15.1h1.8M15.2 15.1H17M6 18v2M18 18v2"/>
+  </symbol>
+  <symbol id="kh-icon-computer" viewBox="0 0 24 24">
+    <path d="M5 15V7a1.8 1.8 0 0 1 1.8-1.8h10.4A1.8 1.8 0 0 1 19 7v8M2.5 15h19v1.3a2.2 2.2 0 0 1-2.2 2.2H4.7a2.2 2.2 0 0 1-2.2-2.2z"/>
+    <path d="m9.5 8.3-1.8 1.8 1.8 1.8M14.5 8.3l1.8 1.8-1.8 1.8"/>
   </symbol>
   <symbol id="kh-icon-security" viewBox="0 0 24 24">
     <path d="M12 3.3 4.8 6.6v4.9c0 4.2 2.9 7.3 7.2 9.2 4.3-1.9 7.2-5 7.2-9.2V6.6L12 3.3zM8.9 12.2l2.1 2.1 4.1-4.2"/>

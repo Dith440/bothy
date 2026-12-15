@@ -170,5 +170,24 @@ check("an entry with parts needs a newer Bothy", bp.uses_entry_parts(ENTRY) and 
 check("release 2 parts need it too", bp.uses_entry_parts({"id": "x", "fieldOrder": ["places"]}))
 check("a how-to without a kind doesn't", not bp.uses_entry_parts(old) and not bp.uses_entry_parts(s2))
 
+# BOTHY_KNOWLEDGE_FIXED_SECTIONS_V1: a Bothy makes no shelves or sections of its own, so the community can take any
+# entry; the ones made before 0.1.19 can still be renamed and deleted. The community website, which uses the same page,
+# keeps suggesting a section with an entry.
+REPO = os.path.join(HERE, "..", "..")
+editor = open(os.path.join(REPO, "services", "knowledge-editor", "server.py"), encoding="utf-8").read()
+page = open(os.path.join(REPO, "web", "knowledge", "assets", "knowledge-edit-mode-v1.js"), encoding="utf-8").read()
+check("no route makes a shelf or a section", '"/shelf/create"' not in editor and '"/section/create"' not in editor)
+check("the ones made before can be changed and deleted",
+      all(f'"/{what}/{do}"' in editor for what in ("shelf", "section") for do in ("update", "delete")))
+check("the page offers a new section on the community website only", "/shelf/create" not in page
+      and page.count("'/section/create'") == 1 and "mayAddSection = Boolean(window.BothyCommunity?.stateBadge)" in page)
+
+# The Status dropdown next to the title shows what the page counted (bothy-icons.js moves the panel there).
+shell = open(os.path.join(REPO, "web", "knowledge", "assets", "knowledge-hub-shell-v1.js"), encoding="utf-8").read()
+html = open(os.path.join(REPO, "web", "knowledge", "index.html"), encoding="utf-8").read()
+icons = open(os.path.join(REPO, "web", "assets", "case-ui", "bothy-icons.js"), encoding="utf-8").read()
+check("the Status dropdown gets Knowledge's numbers", html.count('id="khStatusPanel"') == 1
+      and "$('#khStatusPanel')" in shell and "into: ['#khStatusPanel']" in icons)
+
 print(f"{failures} failure(s)")
 sys.exit(1 if failures else 0)

@@ -102,7 +102,7 @@
 
   const ui={
     en:{
-      sidebarKicker:'OFFLINE FIELD REFERENCE',sidebarTitle:'Knowledge',sidebarIntro:'Guides, explanations, profiles and references, and local source books, for field use.',searchPlaceholder:'Find a topic…',offlineReady:'Offline knowledge ready',noContentYet:'12 categories · 254 guides · 10 track entries · 16 knot entries',textSize:'Larger text',
+      sidebarKicker:'OFFLINE FIELD REFERENCE',sidebarTitle:'Knowledge',sidebarIntro:'Guides, explanations, profiles and references, and local source books, for field use.',searchPlaceholder:'Find a topic…',statusInUse:'Categories in use',statusSections:'Sections in use',statusOf:'{n} of {all}',statusNote:'Stored on this Bothy. Works without internet.',textSize:'Larger text',
       overview:'Overview',dashboard:'Dashboard',allGuides:'All entries',lexicons:'Lexicon',sourceLibrary:'Source library',
       dashboardKicker:'OFFLINE FIELD KNOWLEDGE',dashboardTitle:'Knowledge',dashboardLead:'Practical skills for life outdoors. Explore field guides, illustrated references and the original source books.',
       categories:'Categories',sections:'Sections',guides:'Entries',sources:'Sources',references:'References',terms:'Terms',offline:'Offline',ready:'Ready',
@@ -149,7 +149,7 @@
       trackAtlas:'Track atlas',trackAtlasLead:'Compare common DACH tracks by shape, size, toes, claws, trail pattern, and likely look-alikes.',atlasEntries:'track entries',atlasStarter:'DACH starter atlas',openTrack:'Open track entry',fieldMarks:'Identification marks',lookAlikes:'Common look-alikes',trailPattern:'Trail pattern',quickIdentification:'Quick identification',sizeLabel:'Typical size',toesLabel:'Toes / hoof',clawsLabel:'Claws',shapeLabel:'Overall shape',confidenceWarning:'Do not confirm a species from one print. Compare several prints, measurements, gait, substrate, habitat, and associated sign.',backToAtlas:'Back to track atlas',sourceBasis:'Editorial source basis',recommendedAtlas:'Free regional reference',isbn:'Format',speciesNotFound:'The requested track entry was not found.',groupOverview:'Category group',groupLead:'The shelves in this group.',compareWith:'Compare with',trackAtlasCount:'10 DACH starter entries',knotAtlas:'Knot atlas',knotAtlasLead:'Choose a knot by purpose, then open the full practical guide for large steps, checks, and limits.',knotEntries:'knot entries',openKnot:'Open knot guide',knotPurpose:'Purpose',knotDifficulty:'Difficulty',knotSourceNote:'Locally extracted source illustrations from the reviewed knot PDF.'
     },
     de:{
-      sidebarKicker:'OFFLINE-FELDREFERENZ',sidebarTitle:'Wissen',sidebarIntro:'Anleitungen, Erklärungen, Steckbriefe und Nachschlagewerke, dazu lokale Quellbücher, für den Einsatz draußen.',searchPlaceholder:'Thema finden…',offlineReady:'Offline-Wissen bereit',noContentYet:'12 Kategorien · 254 Anleitungen · 10 Spuren- · 16 Knoteneinträge',textSize:'Größere Schrift',
+      sidebarKicker:'OFFLINE-FELDREFERENZ',sidebarTitle:'Wissen',sidebarIntro:'Anleitungen, Erklärungen, Steckbriefe und Nachschlagewerke, dazu lokale Quellbücher, für den Einsatz draußen.',searchPlaceholder:'Thema finden…',statusInUse:'Genutzte Kategorien',statusSections:'Genutzte Bereiche',statusOf:'{n} von {all}',statusNote:'Auf diesem Bothy gespeichert. Funktioniert ohne Internet.',textSize:'Größere Schrift',
       overview:'Übersicht',dashboard:'Startseite',allGuides:'Alle Einträge',lexicons:'Lexikon',sourceLibrary:'Quellenbibliothek',
       dashboardKicker:'OFFLINE-FELDWISSEN',dashboardTitle:'Wissen',dashboardLead:'Praktisches Wissen für draußen. Entdecke Anleitungen, Bildreferenzen und die ursprünglichen Quellenbücher.',
       categories:'Kategorien',sections:'Bereiche',guides:'Einträge',sources:'Quellen',references:'Referenzen',terms:'Begriffe',offline:'Offline',ready:'Bereit',
@@ -271,7 +271,22 @@
     location.hash=next;
   }
 
+  // The Status dropdown: what's in Knowledge here, in the same tiles as the other pages' Status.
+  function renderStatus(){
+    const panel=$('#khStatusPanel');
+    if(!panel)return;
+    const inUse=new Set(allGuides.map(guide=>guide.categoryId));
+    const sectionsInUse=new Set(allGuides.filter(guide=>sectionOf(guide.categoryId,guide.sectionId)).map(guide=>`${guide.categoryId}/${guide.sectionId}`));
+    const sectionTotal=data.categories.reduce((sum,category)=>sum+category.sections.length,0);
+    const part=(n,all)=>tr('statusOf').replace('{n}',n).replace('{all}',all);
+    const tile=(name,value)=>`<div><span>${escapeHtml(name)}</span><strong>${escapeHtml(value)}</strong></div>`;
+    panel.dataset.categories=String(data.categories.length);
+    panel.innerHTML=`<div class="kh-status-grid">${tile(tr('guides'),String(allGuides.length))}${tile(tr('sources'),String(sources.size))}${tile(tr('statusInUse'),part(inUse.size,data.categories.length))}${tile(tr('statusSections'),part(sectionsInUse.size,sectionTotal))}</div><p class="kh-status-note">${escapeHtml(tr('statusNote'))}</p>`;
+    panel.hidden=false;
+  }
+
   function applyStaticI18n(){
+    renderStatus();
     $$('[data-kh-i18n]').forEach(el=>{const key=el.dataset.khI18n;if(ui[currentLang]?.[key])el.textContent=tr(key);});
     $$('[data-kh-i18n-placeholder]').forEach(el=>{const key=el.dataset.khI18nPlaceholder;if(ui[currentLang]?.[key])el.placeholder=tr(key);});
     search.setAttribute('aria-label',tr('searchPlaceholder'));
@@ -1535,6 +1550,7 @@
       published=fresh;
       addPackStructure();
       indexContent();
+      renderStatus();
       const top=contentScroll.scrollTop;
       render();
       contentScroll.scrollTop=top;

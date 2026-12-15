@@ -63,13 +63,12 @@
       lexiconTab: 'Lexicon', addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
       editButton: 'Edit', new: 'New', newWhat: 'What would you like to make?',
       newGuide: 'An entry', newGuideHint: 'A how-to, an explainer, a profile or a reference card.',
-      newSection: 'A section', newSectionHint: 'A new group of entries on a shelf, e.g. “Smoking fish”.',
       newPage: 'A page (tab)', newPageHint: 'A free page next to Sections, Entries, Lexicon …, e.g. “Season calendar”.',
-      newShelf: 'A shelf', newShelfHint: 'A whole new topic, e.g. “Fishing”, with its own sections.',
       shelf: 'Shelf', section: 'Section', newSectionOption: '+ New section …', sectionName: 'Name of the new section',
-      name: 'Name', description: 'Description (optional)', group: 'Group', icon: 'Symbol', next: 'Create',
+      sectionMissing: 'Nothing fits? Pick the closest one. New sections are suggested on the Bothy Community website.',
+      name: 'Name', description: 'Description (optional)', next: 'Create',
       startWriting: 'Write a new entry', startWritingHint: 'Choose what kind of entry, where it goes, and give it a title.',
-      addGuideHere: '+ Entry', addSection: '+ Add a section', addSectionHint: 'A new group of entries on this shelf.',
+      addGuideHere: '+ Entry',
       addPage: '+ Page', rename: 'Rename', describe: 'Describe', deleteSection: 'Delete this section?',
       deleteSectionText: 'Only sections you made, and only when no entry is left in them.',
       shelfIntro: 'About this shelf', shelfName: 'Name of the shelf', deleteShelf: 'Delete shelf',
@@ -220,13 +219,12 @@
       lexiconTab: 'Lexikon', addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
       editButton: 'Bearbeiten', new: 'Neu', newWhat: 'Was möchtest du anlegen?',
       newGuide: 'Ein Eintrag', newGuideHint: 'Eine Anleitung, ein Hintergrund, ein Steckbrief oder eine Nachschlagekarte.',
-      newSection: 'Einen Abschnitt', newSectionHint: 'Eine neue Gruppe von Einträgen in einem Regal, z. B. „Fisch räuchern“.',
       newPage: 'Eine Seite (Reiter)', newPageHint: 'Eine freie Seite neben Abschnitte, Einträge, Lexikon …, z. B. „Saison-Kalender“.',
-      newShelf: 'Ein Regal', newShelfHint: 'Ein ganz neues Thema, z. B. „Fischen“, mit eigenen Abschnitten.',
       shelf: 'Regal', section: 'Abschnitt', newSectionOption: '+ Neuer Abschnitt …', sectionName: 'Name des neuen Abschnitts',
-      name: 'Name', description: 'Beschreibung (optional)', group: 'Gruppe', icon: 'Symbol', next: 'Anlegen',
+      sectionMissing: 'Nichts passt? Nimm den ähnlichsten. Neue Abschnitte schlägst du auf der Website der Bothy Community vor.',
+      name: 'Name', description: 'Beschreibung (optional)', next: 'Anlegen',
       startWriting: 'Neuen Eintrag schreiben', startWritingHint: 'Art des Eintrags, Ort und Titel wählen, dann losschreiben.',
-      addGuideHere: '+ Eintrag', addSection: '+ Abschnitt hinzufügen', addSectionHint: 'Eine neue Gruppe von Einträgen in diesem Regal.',
+      addGuideHere: '+ Eintrag',
       addPage: '+ Seite', rename: 'Umbenennen', describe: 'Beschreiben', deleteSection: 'Diesen Abschnitt löschen?',
       deleteSectionText: 'Nur selbst angelegte Abschnitte, und nur wenn kein Eintrag mehr darin ist.',
       shelfIntro: 'Über dieses Regal', shelfName: 'Name des Regals', deleteShelf: 'Regal löschen',
@@ -1693,8 +1691,13 @@
     return {shelf: m ? decodeURIComponent(m[1]) : '', section: ''};
   };
 
+  // BOTHY_KNOWLEDGE_FIXED_SECTIONS_V1: the shelves and sections are the same on every Bothy, so any entry can be sent
+  // to the community. Only on its website (stateBadge) can a new section be suggested with an entry. Shelves and
+  // sections made here before stay; their entries, names and deleting work as ever.
   async function newGuideDialog(preShelf, preSection) {
-    const data = await shelfData();
+    const mayAddSection = Boolean(window.BothyCommunity?.stateBadge);
+    const all = await shelfData();
+    const data = {...all, shelves: all.shelves.filter((x) => mayAddSection || x.sections.length)};
     const here = where();
     const shelfSel = shelfSelect(data, preShelf || here.shelf || data.shelves[0]?.id);
     const sectionSel = h('select', {});
@@ -1704,7 +1707,7 @@
       const shelf = data.shelves.find((x) => x.id === shelfSel.value);
       sectionSel.replaceChildren(...(shelf?.sections || []).map((sec) =>
         h('option', {value: sec.id, selected: sec.id === (preSection || here.section)}, label(sec.title))),
-        h('option', {value: '__new'}, t('newSectionOption')));
+        ...(mayAddSection ? [h('option', {value: '__new'}, t('newSectionOption'))] : []));
       newBox.hidden = sectionSel.value !== '__new';
     };
     shelfSel.addEventListener('change', () => { preSection = ''; fill(); });
@@ -1717,7 +1720,7 @@
       h('label', {class: 'kem-kind'}, h('input', {type: 'radio', name: 'kemKind', value: v, checked: v === kind, onchange: () => { kind = v; }}),
         h('strong', {text: name}), h('span', {text: hint}))));
     formDialog(t('startWriting'), t('startWritingHint'), [h('div', {class: 'kem-field'}, h('span', {text: t('entryKind')}), kindCards,
-      h('small', {text: t('kindHint')})), field(t('shelf'), shelfSel), field(t('section'), sectionSel), newBox,
+      h('small', {text: t('kindHint')})), field(t('shelf'), shelfSel), field(t('section'), sectionSel, mayAddSection ? '' : t('sectionMissing')), newBox,
       field(t('guideTitle'), title)], async () => {
       if (!title.value.trim()) throw new Error(t('guideTitle'));
       let section = sectionSel.value;
@@ -1729,16 +1732,6 @@
       goTo(`#/guide/${r.category}/${r.id}`);
     });
   }
-  async function newSectionDialog(preShelf) {
-    const data = await shelfData();
-    const shelfSel = shelfSelect(data, preShelf || where().shelf || data.shelves[0]?.id);
-    const name = h('input', {});
-    const desc = h('input', {});
-    formDialog(t('newSection'), t('newSectionHint'), [field(t('shelf'), shelfSel), field(t('name'), name), field(t('description'), desc)], async () => {
-      const r = await post('/section/create', {category: shelfSel.value, title: name.value, description: desc.value, lang: WRITE});
-      goTo(`#/category/${r.category}/overview`);
-    });
-  }
   async function newPageDialog(preShelf) {
     const data = await shelfData();
     const shelfSel = shelfSelect(data, preShelf || where().shelf || data.shelves[0]?.id);
@@ -1748,35 +1741,12 @@
       goTo(`#/category/${r.category}/page-${r.page}`);
     });
   }
-  async function newShelfDialog() {
-    const data = await shelfData();
-    const name = h('input', {});
-    const desc = h('input', {});
-    const group = h('select', {}, data.groups.map((g) => h('option', {value: g.id}, label(g.title))));
-    let chosen = 'guides';
-    const icons = h('div', {class: 'kem-icons'}, ['guides', 'water', 'fire', 'shelter', 'food', 'knot', 'navigation', 'tools',
-      'communications', 'plant', 'mushroom', 'tracking', 'weather', 'gardening', 'livestock', 'construction', 'clothing',
-      'radiation', 'energy', 'electrical', 'measurement', 'planning', 'sanitation', 'care', 'security', 'lexicon', 'table',
-      'folder', 'media', 'pin'].map((name) => h('button', {type: 'button', class: 'kem-icon-choice', 'aria-pressed': name === chosen ? 'true' : 'false',
-      title: name, onclick: (e) => {
-        chosen = name;
-        icons.querySelectorAll('.kem-icon-choice').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-        e.currentTarget.setAttribute('aria-pressed', 'true');
-      }}, iconSvg(name))));
-    formDialog(t('newShelf'), t('newShelfHint'), [field(t('shelfName'), name), field(t('group'), group),
-      h('div', {class: 'kem-field'}, h('span', {text: t('icon')}), icons), field(t('description'), desc)], async () => {
-      const r = await post('/shelf/create', {title: name.value, group: group.value, icon: chosen, description: desc.value, lang: WRITE});
-      goTo(`#/category/${r.category}/overview`);
-    });
-  }
   function newMenu() {
     const choice = (title, hint, fn) => h('button', {type: 'button', class: 'kem-menu-choice', onclick: () => { closeDialog(); fn(); }},
       h('strong', {text: title}), h('span', {text: hint}));
     dialog(h('h2', {text: t('newWhat')}), h('div', {class: 'kem-menu'},
       choice(t('newGuide'), t('newGuideHint'), () => newGuideDialog()),
-      choice(t('newSection'), t('newSectionHint'), () => newSectionDialog()),
       choice(t('newPage'), t('newPageHint'), () => newPageDialog()),
-      choice(t('newShelf'), t('newShelfHint'), () => newShelfDialog()),
       choice(t('newProtocolMenu'), t('newProtocolHint'), () => newProtocolStart())),
       actions(button(t('cancel'), closeDialog)));
   }
@@ -1843,8 +1813,6 @@
           })}, '✕') : null);
         cardEl.append(tools);
       });
-      const add = bigCard(t('addSection'), t('addSectionHint'), () => newSectionDialog(categoryId));
-      if (grid) grid.append(add); else content.append(add);
     }
     if (tab === 'guides') {
       const panel = content.querySelector('.kh-page-panel');

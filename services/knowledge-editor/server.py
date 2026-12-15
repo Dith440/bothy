@@ -442,33 +442,12 @@ def shelves(_):
     return {"groups": groups, "shelves": list(out.values())}
 
 
+# BOTHY_KNOWLEDGE_FIXED_SECTIONS_V1: no route makes a shelf or a section, so the sections are the same on every Bothy and
+# the community can take any entry. The ones made before 0.1.19 stay, and can be renamed and deleted.
 SHELF_ICONS = ("guides", "water", "fire", "shelter", "food", "knot", "navigation", "tools", "communications", "plant",
                "mushroom", "tracking", "weather", "gardening", "livestock", "construction", "clothing", "radiation",
                "energy", "electrical", "measurement", "planning", "sanitation", "care", "security", "lexicon", "table",
                "folder", "media", "sources", "pin")
-
-
-def create_shelf(body):
-    title = tidy(body.get("title") or "")
-    if not title:
-        raise Problem("Give the shelf a name.")
-    groups = {g["id"] for g in built_in()["groups"]}
-    group = body.get("group") if body.get("group") in groups else None
-    if not group:
-        raise Problem("Choose the group the shelf belongs to.")
-    icon = body.get("icon") if body.get("icon") in SHELF_ICONS else "guides"
-    lang = lang_of(body)
-    with LOCK:
-        cat = new_id(title, set(structure()))
-        path, meta, info = my_category(cat)
-        set_field(info, "title", text_in(lang, title))
-        set_field(info, "description", text_in(lang, tidy(body.get("description") or "")))
-        set_field(info, "icon", icon)
-        set_field(info, "group", group)
-        set_field(info, "custom", True)
-        write_category(path, cat, info)
-        report = rebuild(MY_PACK)
-    return {"category": cat, "build": report}
 
 
 def update_shelf(body):
@@ -510,26 +489,6 @@ def delete_shelf(body):
         write_json(os.path.join(path, "pack.json"), meta)
         report = rebuild()
     return {"deleted": cat, "build": report}
-
-
-def create_section(body):
-    cat, lang = body.get("category"), lang_of(body)
-    shelves_now = structure()
-    if cat not in shelves_now:
-        raise Problem("Open a shelf to add a section to it.")
-    title = tidy(body.get("title") or "")
-    if not title:
-        raise Problem("Give the section a name.")
-    with LOCK:
-        path, meta, info = my_category(cat)
-        sid = new_id(title, set(shelves_now[cat]) | set(info.get("sections", {})))
-        sections = info.get("sections", {})
-        sections[sid] = {"title": text_in(lang, title), "description": text_in(lang, tidy(body.get("description") or "")),
-                         "custom": True}
-        set_field(info, "sections", sections)
-        write_category(path, cat, info)
-        report = rebuild(MY_PACK)
-    return {"category": cat, "section": sid, "build": report}
 
 
 def update_section(body):
@@ -2671,8 +2630,8 @@ POST_ROUTES = {"/packs/create": create_pack, "/guide/save": save_guide, "/guide/
                "/community/unlink": community_unlink, "/community/send": community_send,
                "/community/outbox/retry": community_outbox_retry, "/community/outbox/remove": community_outbox_remove, "/packs/copy": copy_pack,
                "/guide/create": create_guide, "/guide/copy": copy_guide,
-               "/shelf/create": create_shelf, "/shelf/update": update_shelf, "/shelf/delete": delete_shelf,
-               "/section/create": create_section, "/section/update": update_section, "/section/delete": delete_section,
+               "/shelf/update": update_shelf, "/shelf/delete": delete_shelf,
+               "/section/update": update_section, "/section/delete": delete_section,
                "/page/create": create_page, "/page/save": save_page, "/page/delete": delete_page,
                "/page/image": page_image, "/lexicon/save": save_lexicon, "/source/add": add_source,
                "/source/remove": remove_source_ref, "/media/restart": restart_media,
