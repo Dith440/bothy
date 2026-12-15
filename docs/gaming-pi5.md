@@ -6,6 +6,22 @@ steps are manual repairs for the default Bothy data layout. Close Games and
 back up any existing settings before editing. Merge only the relevant keys
 and keep your existing controller mappings and save files.
 
+## Controllers
+
+Connect a USB or Bluetooth controller before you start a game. Bothy then sets it up for RetroArch and Dolphin:
+
+- **Which button is which** comes from SDL, a library that knows about 300 controllers. Others follow the Linux
+  rules for gamepads, which most modern controllers do. **Games → Setup** shows each connected controller as
+  **Ready** or **Needs setup**; the second kind needs its buttons set in the RetroArch menu or in Dolphin.
+- **RetroArch** gets a profile per controller in `/data/gaming/config/autoconfig/udev`. Remove the first line of a
+  profile to keep changes you make in it. A profile of your own for the same controller is used instead.
+- **Dolphin** gets up to four players in `GCPadNew.ini`, and the keyboard goes on working for the first. A player
+  whose controller you set up in Dolphin is left alone. The file from before is kept as
+  `GCPadNew.ini.before-controller`. On the GameCube's controller, A is the bottom button, B the left one, X the right
+  one, Y the top one, and Z the right shoulder button.
+- **To leave a game**, hold **Select** and **Start** together for two seconds. On some controllers they are called
+  View and Menu, Share and Options, or minus and plus. The game gets time to save, as with **Stop game**.
+
 ## GameCube
 
 If Dolphin 2503 reports a video backend error, check that XWayland is

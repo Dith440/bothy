@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 import bothy_conf  # noqa: E402  (deck settings: content folder, desktop user)
+import gaming_pads  # noqa: E402
 
 VERSION = "1.0.0"
 DEFAULT_CONFIG = Path("/etc/bothy-gaming.json")
@@ -694,6 +695,7 @@ def retroarch_defaults(config: GamingConfig) -> dict[str, tuple[str, str]]:
         "savestate_directory": ("states", str(config.states_root)),
         "screenshot_directory": ("screenshots", str(config.screenshots_root)),
         "system_directory": ("system", str(config.bios_root)),
+        "joypad_autoconfig_dir": ("autoconfig", str(config.config_root / "autoconfig")),
     }
 
 
@@ -742,6 +744,23 @@ def prepare_retroarch(config: GamingConfig) -> list[str]:
         os.replace(temporary, path)
     marker.touch()
     return sorted(changes)
+
+
+def prepare_controllers(config: GamingConfig) -> list[str]:
+    """Set the connected controllers up for RetroArch and Dolphin. Only while both are closed."""
+    pads = gaming_pads.connected()
+    if not pads:
+        return []
+    values = dict(re.findall(r'^\s*([a-z0-9_]+)\s*=\s*"?(.*?)"?\s*$', retroarch_config_path(config).read_text(
+        encoding="utf-8", errors="replace") if retroarch_config_path(config).is_file() else "", re.M))
+    done = []
+    if values.get("input_joypad_driver", "udev") in ("", "udev"):
+        folder = Path(values.get("joypad_autoconfig_dir") or config.config_root / "autoconfig")
+        # A folder someone chose elsewhere is theirs.
+        if folder.is_relative_to(config.config_root):
+            done += gaming_pads.write_retroarch(folder, pads)
+    done += gaming_pads.write_dolphin(config.config_root / "dolphin-user/Config", pads)
+    return done
 
 
 def copy_missing(source: Path, target: Path) -> int:
@@ -825,6 +844,9 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             "-C",
             "GFX.Hardware.VSync=False",
         ]
+        # Dolphin starts with one GameCube controller plugged in; more players get theirs for this game.
+        for port in range(1, min(4, len(gaming_pads.connected()))):
+            command += ["-C", f"Dolphin.Core.SIDevice{port}=6"]
         return command, {
             # Dolphin 2503 on Pi OS needs XWayland to create its rendering surface.
             "QT_QPA_PLATFORM": "xcb;wayland",
@@ -870,36 +892,7 @@ def detect_bios(config: GamingConfig) -> dict[str, Any]:
 
 
 def detect_controllers() -> list[dict[str, Any]]:
-    devices: list[dict[str, Any]] = []
-    text = ""
-    try:
-        text = Path("/proc/bus/input/devices").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        pass
-    for block in text.split("\n\n"):
-        name_match = re.search(r'^N: Name="(.*)"$', block, re.M)
-        handlers_match = re.search(r"^H: Handlers=(.*)$", block, re.M)
-        if not name_match or not handlers_match:
-            continue
-        handlers = handlers_match.group(1).split()
-        if not any(item.startswith("js") for item in handlers) and not re.search(r"gamepad|joystick|controller", name_match.group(1), re.I):
-            continue
-        devices.append(
-            {
-                "name": name_match.group(1),
-                "handlers": handlers,
-                "joystick": next((f"/dev/input/{item}" for item in handlers if item.startswith("js")), None),
-            }
-        )
-    # Keep deterministic, unique output.
-    unique = []
-    seen = set()
-    for item in devices:
-        key = (item["name"], tuple(item["handlers"]))
-        if key not in seen:
-            seen.add(key)
-            unique.append(item)
-    return unique
+    return gaming_pads.describe()
 
 
 def disk_status(config: GamingConfig) -> dict[str, Any]:

@@ -56,6 +56,7 @@ services/gaming/bin/bothy-gaming-install-psx-core	/usr/local/bin/bothy-gaming-in
 services/gaming/bin/bothy-gaming-scan	/usr/local/bin/bothy-gaming-scan	755	root:root	/usr/local/bin/cyberdeck-gaming-scan
 services/gaming/bin/bothy-gaming-status	/usr/local/bin/bothy-gaming-status	755	root:root	/usr/local/bin/cyberdeck-gaming-status
 services/gaming/config/bothy-gaming.json	/etc/bothy-gaming.json	644	root:root	/etc/cyberdeck-gaming.json
+services/gaming/gaming_pads.py	/usr/local/lib/bothy/gaming_pads.py	644	root:root	-
 services/gaming/gaming_common.py	/usr/local/lib/bothy/gaming_common.py	644	root:root	/usr/local/lib/cyberdeck/gaming_common.py
 services/gaming/gaming_server.py	/usr/local/lib/bothy/gaming_server.py	644	root:root	/usr/local/lib/cyberdeck/gaming_server.py
 services/gaming/gaming_session.py	/usr/local/lib/bothy/gaming_session.py	644	root:root	/usr/local/lib/cyberdeck/gaming_session.py

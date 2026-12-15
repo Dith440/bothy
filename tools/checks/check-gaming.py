@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import pwd
+import re
 import shutil
 import signal
 import subprocess
@@ -146,6 +147,120 @@ sys.exit(child.wait())
         os.killpg(child.pid, signal.SIGKILL)
     check("a stopped game gets one signal and time to save", saved.is_file() and saved.read_text() == "1",
           saved.read_text() if saved.is_file() else "killed before it could save")
+
+
+# What the kernel says about an Xbox 360 controller, a PlayStation 4 one with its touchpad and motion sensors, an old
+# joystick, and a keyboard.
+XBOX = """I: Bus=0003 Vendor=045e Product=028e Version=0114
+N: Name="Microsoft X-Box 360 pad"
+H: Handlers=event8 js0
+B: KEY=7cdb000000000000 0 0 0 0
+B: ABS=3003f
+"""
+SONY = """I: Bus=0003 Vendor=054c Product=09cc Version=8111
+N: Name="Wireless Controller"
+H: Handlers=event9 js1
+B: KEY=7fdb000000000000 0 0 0 0
+B: ABS=3003f
+
+I: Bus=0003 Vendor=054c Product=09cc Version=8111
+N: Name="Wireless Controller Touchpad"
+H: Handlers=event10 mouse3
+B: KEY=2420 10000 0 0 0 0
+B: ABS=260800000000003
+
+I: Bus=0003 Vendor=054c Product=09cc Version=8111
+N: Name="Wireless Controller Motion Sensors"
+H: Handlers=event11 js2
+B: ABS=3f
+"""
+OTHERS = """I: Bus=0003 Vendor=1234 Product=0001 Version=0110
+N: Name="Old Joystick"
+H: Handlers=event12 js3
+B: KEY=fff00000000 0 0 0 0
+B: ABS=3
+
+I: Bus=0003 Vendor=1234 Product=0002 Version=0110
+N: Name="Keyboard"
+H: Handlers=sysrq kbd event13
+B: KEY=1000000000007 ff9f207ac14057ff febeffdfffefffff fffffffffffffffe
+"""
+
+
+def controllers(config):
+    """Each controller gets the right buttons in RetroArch and Dolphin, and Select + Start leaves a game."""
+    pads = common.gaming_pads
+    pads.DEVICES = TMP / "devices"
+    real, pads.sdl_lookup = pads.sdl_lookup, lambda guid: ""
+
+    def plug(*blocks):
+        pads.DEVICES.write_text("\n".join(blocks))
+
+    def values(path):
+        return dict(line.split(" = ", 1) for line in path.read_text().splitlines() if " = " in line)
+
+    plug(XBOX, SONY, OTHERS)
+    seen = common.detect_controllers()
+    check("only real controllers are listed", [item["name"] for item in seen] ==
+          ["Microsoft X-Box 360 pad", "Wireless Controller", "Old Joystick"], seen)
+    check("one Bothy can't set up says so", [item["ready"] for item in seen] == [True, True, False], seen)
+
+    common.prepare_controllers(config)
+    folder = config.config_root / "autoconfig/udev"
+    xbox, sony = folder / "Bothy Microsoft X-Box 360 pad 045e-028e.cfg", folder / "Bothy Wireless Controller 054c-09cc.cfg"
+    check("a profile per controller", sorted(folder.iterdir()) == [xbox, sony], list(folder.iterdir()))
+    want = {"input_vendor_id": "1118", "input_b_btn": "0", "input_a_btn": "1", "input_y_btn": "2", "input_x_btn": "3",
+            "input_select_btn": "6", "input_start_btn": "7", "input_l3_btn": "9", "input_l2_axis": "+2", "input_r2_axis": "+5",
+            "input_up_btn": "h0up", "input_right_btn": "h0right", "input_l_x_plus_axis": "+0", "input_r_y_minus_axis": "-4"}
+    got = {key: value.strip('"') for key, value in values(xbox).items()}
+    check("Xbox buttons in RetroArch", {key: got.get(key) for key in want} == want, got)
+    got = {key: value.strip('"') for key, value in values(sony).items()}
+    check("PlayStation buttons in RetroArch", (got["input_x_btn"], got["input_y_btn"]) == ("2", "3"), got)
+
+    dolphin = config.config_root / "dolphin-user/Config/GCPadNew.ini"
+    text = dolphin.read_text()
+    check("the controller joins the keys in Dolphin", "Buttons/A = `X` | `evdev/0/Microsoft X-Box 360 pad:Button 0`\n" in text and
+          "Triggers/L = `Q` | `evdev/0/Microsoft X-Box 360 pad:Full Axis 2+`" in text and
+          "D-Pad/Up = `T` | `evdev/0/Microsoft X-Box 360 pad:Axis 7-`" in text, text)
+    check("a second player gets the second controller", "[GCPad2]\nButtons/A = `evdev/0/Wireless Controller:Button 0`" in text, text)
+    common.prepare_controllers(config)
+    check("the same again changes nothing", dolphin.read_text() == text)
+    plug(SONY)
+    common.prepare_controllers(config)
+    first = dolphin.read_text().split("[GCPad2]")[0]
+    check("another controller takes over", "Buttons/A = `X` | `evdev/0/Wireless Controller:Button 0`\n" in first and "X-Box" not in first, first)
+    dolphin.write_text("[GCPad1]\nDevice = SDL/0/My Pad\nButtons/A = `Button E`\n[GCPad2]\nDevice = evdev/0/iqs550\n")
+    common.prepare_controllers(config)
+    check("a controller set up in Dolphin stays", "Buttons/A = `Button E`\n" in dolphin.read_text() and "Wireless" not in dolphin.read_text())
+    mine = xbox.read_text().replace(pads.MARK + "\n", "").replace('input_a_btn = "1"', 'input_a_btn = "5"')
+    xbox.write_text(mine)
+    plug(XBOX)
+    common.prepare_controllers(config)
+    check("a profile someone changed stays", xbox.read_text() == mine)
+
+    # SDL knows this one better than the kernel's rules: an old joystick with its own order.
+    pads.sdl_lookup = lambda guid: "id,Old,a:b2,b:b1,x:b3,y:b0,back:b8,start:b9,leftx:a0,lefty:a1,dpup:-a1,lefttrigger:b6,platform:Linux,"
+    plug(OTHERS)
+    old = pads.connected()[0]
+    got = dict(re.findall(r'(\w+) = "(.*)"', pads.retroarch_profile(old, pads.mapping(old))))
+    check("a joystick from SDL's list", (got["input_b_btn"], got["input_select_btn"], got["input_up_axis"], got["input_l_y_plus_axis"]) ==
+          ("2", "8", "-1", "+1"), got)
+    check("SDL's number for a controller", old.guid == "03000000341200000100000010010000", old.guid)
+
+    pads.sdl_lookup = lambda guid: ""
+    plug(XBOX)
+    held = set()
+    old_pressed, pads.pressed = pads.pressed, lambda path: held if path == "/dev/input/event8" else set()
+    watch = pads.LeaveWatch()
+    steps = []
+    for now, buttons in ((0, {0x13a}), (5, {0x13a, 0x13b}), (6.5, {0x13a, 0x13b}), (6.8, {0x13b}), (7, {0x13a, 0x13b}),
+                         (8.9, {0x13a, 0x13b}), (9.1, {0x13a, 0x13b, 0x130})):
+        held = buttons
+        steps.append(watch.check(now))
+    check("Select + Start for two seconds leaves the game, less doesn't", steps == [False] * 6 + [True], steps)
+    pads.pressed, pads.sdl_lookup = old_pressed, real
+    pads.DEVICES = TMP / "no-devices"
+    shutil.rmtree(config.config_root / "dolphin-user")
 
 
 def library(config):
@@ -359,6 +474,7 @@ try:
     common.self_test()
     saves(config)
     stopping()
+    controllers(config)
     library(config)
     usb(config)
     results(config)

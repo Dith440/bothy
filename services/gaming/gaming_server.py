@@ -49,6 +49,7 @@ from gaming_common import (  # noqa: E402
     get_setting,
     human_size,
     load_config,
+    prepare_controllers,
     prepare_retroarch,
     resolve_game_path,
     scan_library,
@@ -724,6 +725,19 @@ def ready_retroarch(config: GamingConfig) -> None:
         print(f"gaming-api set in RetroArch: {', '.join(changed)}", flush=True)
 
 
+def ready_controllers(config: GamingConfig) -> None:
+    """Set up the controllers that are connected. A game starts without this too, with the keyboard."""
+    if session_state().get("active"):
+        return
+    try:
+        changed = prepare_controllers(config)
+    except (OSError, ValueError, LookupError) as exc:
+        print(f"gaming-api could not set up the controllers: {exc!r}", file=sys.stderr, flush=True)
+        return
+    if changed:
+        print(f"gaming-api set up controllers: {', '.join(changed)}", flush=True)
+
+
 def create_state_backup(config: GamingConfig, job_id: str) -> dict[str, Any]:
     ready_retroarch(config)  # saves RetroArch still keeps in its own folder come along
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -1009,6 +1023,7 @@ class GamingHandler(BaseHTTPRequestHandler):
                 self.handle_launch(body)
             elif path == "/api/menu":
                 ready_retroarch(self.config)
+                ready_controllers(self.config)
                 response = helper_request("menu", {"delay_seconds": 1.4})
                 self.json_response(202, response)
             elif path == "/api/stop":
@@ -1181,6 +1196,7 @@ class GamingHandler(BaseHTTPRequestHandler):
             raise GamingError("Game was not found")
         resolve_game_path(self.config, str(row["system"]), str(row["relpath"]))
         ready_retroarch(self.config)
+        ready_controllers(self.config)
         response = helper_request(
             "launch",
             {

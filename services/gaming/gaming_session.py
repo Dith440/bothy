@@ -31,6 +31,8 @@ from gaming_common import (  # noqa: E402
     utc_now,
 )
 
+from gaming_pads import LeaveWatch  # noqa: E402
+
 REQUEST_FILE = Path("/run/bothy-gaming/launch.json")
 STATE_FILE = Path("/run/bothy-gaming/session.json")
 RESULT_FILE_NAME = "session-result.json"
@@ -308,6 +310,15 @@ def signal_handler(_signum: int, _frame: Any) -> None:
     STOP_REQUESTED = True  # the loop in main() does the rest
 
 
+def wants_to_leave(watch: LeaveWatch) -> bool:
+    try:
+        return watch.check()
+    except Exception as exc:  # noqa: BLE001 - a controller must never end a game by a fault
+        log(f"Controllers can't be read: {exc!r}")
+        watch.looked = time.monotonic() + 60
+        return False
+
+
 def emulator_pids(leader: int) -> list[int]:
     """The emulator's processes: everything in the session's process group except runuser, which leads it."""
     found = []
@@ -437,7 +448,7 @@ def launch_kiosk(user: str, group: str, home: Path, env: dict[str, str], capture
 
 
 def main() -> int:
-    global CHILD
+    global CHILD, STOP_REQUESTED
     if os.geteuid() != 0:
         print("Gaming session supervisor must run as root", file=sys.stderr)
         return 1
@@ -521,7 +532,11 @@ def main() -> int:
                 start_new_session=True,
             )
             write_state(config, gaming_gid, active=True, phase="running", title=title, system=system, game_id=game_id, started_at=started_at, message=engine_info.get("name", "Running"), pid=CHILD.pid)
+            watch = LeaveWatch()
             while CHILD.poll() is None:
+                if not STOP_REQUESTED and wants_to_leave(watch):
+                    log("Select and Start were held on a controller: closing the game")
+                    STOP_REQUESTED = True
                 if STOP_REQUESTED:
                     ask_to_quit(CHILD.pid)
                     deadline = time.monotonic() + 12
