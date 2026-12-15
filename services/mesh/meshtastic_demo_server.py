@@ -2,17 +2,20 @@
 # BOTHY_MESH_HIDE_POSITION_APP_V6
 # BOTHY_RELEASE2A_GATEWAY_GUARD_V1
 # BOTHY_RELEASE5A_MESH_RELIABILITY_V1
-"""Local Meshtastic bridge with bounded, non-persistent message state.
+"""Local Meshtastic bridge: the radio, the nodes it knows and the messages.
 
 Radios that share their position are kept with it (RAM only). The position is never in the public node list
 (/api/nodes, which only says whether a radio has one); /api/positions gives it only to the Settings gateway, so
 only the device's own screen and browsers unlocked with the Settings PIN see where the radios are, as with the
 device's own GPS position (BOTHY_MESH_MAP_V1).
 
-Outgoing messages move through queued -> sent/failed states.  "sent" means the
-message was accepted by the local Meshtastic interface; it is not an end-to-end
-acknowledgement from another node.  Message bodies exist only in RAM and are
-lost when this service restarts.
+Text messages are kept on the Bothy (bothy_mesh_store.py, BOTHY_MESH_STORE_V1), so they outlive a restart. What
+radios send by themselves (telemetry, positions, names) is RAM only, with a limit of its own.
+
+Outgoing messages are "pending", then "sent" (this Bothy's radio took it) or "failed". A message to one radio asks for
+a confirmation (BOTHY_MESH_DELIVERY_V1) and can go on to "relayed" (another radio was heard passing it on),
+"delivered" (the radio it was for confirmed it) or "unconfirmed" (no confirmation came: it may have arrived all the
+same). Nobody confirms a message to everyone, so that one ends as "sent".
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ import math
 import os
 import queue
 import re
+import sqlite3
 import sys
 import threading
 import time
@@ -34,13 +38,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 
 sys.path.insert(0, "/usr/local/lib/bothy")
 sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "common"))
 sys.path.insert(2, str(Path(__file__).resolve().parent))
 import bothy_hardware  # noqa: E402
 import bothy_mesh_share  # noqa: E402  (BOTHY_MESH_SHARE_V1: the Bothy's own position, when switched on)
+import bothy_mesh_store  # noqa: E402  (BOTHY_MESH_STORE_V1: the text messages, on the device)
 GATEWAY_MARKER = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
 MODE = os.environ.get("MESH_MODE", "demo").strip().lower()
 SERIAL_PORT = os.environ.get("MESH_PORT", "").strip() or None
@@ -52,7 +57,9 @@ elif MESH["kind"] in ("tcp", "ble", "demo", "none"):
     MODE = MESH["kind"]
 RADIO = MODE in ("serial", "tcp", "ble")  # a real radio, not the demo
 LINK = {"serial": "Serial", "tcp": "Network", "ble": "Bluetooth"}.get(MODE, "Serial")  # for messages
-MAX_MESSAGES = max(20, min(int(os.environ.get("BOTHY_MESH_MESSAGE_LIMIT", "240")), 1000))
+MAX_MESSAGES = max(20, min(int(os.environ.get("BOTHY_MESH_MESSAGE_LIMIT", "500")), 1000))  # text messages
+MAX_SYSTEM = 240  # what radios send by themselves, and the bridge's own notes
+CONFIRM_WAIT = 300.0  # seconds to wait for a confirmation; the radio itself gives up after a minute or so
 MAX_QUEUE = max(1, min(int(os.environ.get("BOTHY_MESH_QUEUE_LIMIT", "20")), 100))
 MAX_DEDUP = max(50, min(int(os.environ.get("BOTHY_MESH_DEDUP_LIMIT", "512")), 5000))
 RECONNECT_MIN = max(1, int(os.environ.get("BOTHY_MESH_RECONNECT_MIN", "3")))
@@ -86,6 +93,8 @@ STATE: Dict[str, Any] = {
 NODES: Dict[str, Dict[str, Any]] = {}
 POSITIONS: Dict[str, Dict[str, Any]] = {}  # BOTHY_MESH_MAP_V1: the radios that shared a position, by node id
 MESSAGES: List[Dict[str, Any]] = []
+STORE = bothy_mesh_store.Store(keep=MAX_MESSAGES) if MODE != "demo" else None
+EARLY: OrderedDict[str, List[tuple[str, str]]] = OrderedDict()  # confirmations that came before sendText returned
 
 
 def now_hms() -> str:
@@ -185,11 +194,48 @@ def add_message(
     }
     with LOCK:
         MESSAGES.append(record)
-        del MESSAGES[:-MAX_MESSAGES]
+        trim_messages()
+        keep_message(record)
         STATE["last_packet"] = record["ts"]
         STATE["last_snr"] = snr
         STATE["last_rssi"] = rssi
     return record
+
+
+def trim_messages() -> None:
+    """Text messages and system packets each have a limit, so telemetry never pushes a message out."""
+    for system, limit in ((False, MAX_MESSAGES), (True, MAX_SYSTEM)):
+        extra = sum(1 for item in MESSAGES if bool(item.get("system")) == system) - limit
+        for index in [i for i, item in enumerate(MESSAGES) if bool(item.get("system")) == system][:max(0, extra)][::-1]:
+            del MESSAGES[index]
+
+
+def keep_message(record: Dict[str, Any]) -> None:
+    if STORE is not None and not record.get("system"):
+        STORE.save(record)
+
+
+def load_messages() -> None:
+    """The messages from before the restart. One that still waited for the radio isn't sent again by itself."""
+    if STORE is None:
+        return
+    with LOCK:
+        for record in STORE.load():
+            if record.get("delivery") == "pending":
+                record.update(delivery="failed", delivery_reason="RESTARTED", updated_ts=time.time(),
+                              delivery_detail="Bothy restarted before the radio took this message")
+                STORE.save(record)
+            MESSAGES.append(record)
+            if record.get("direction") == "in" and record.get("packet_id"):
+                SEEN_PACKET_IDS[str(record["packet_id"])] = time.time()
+
+
+def clear_messages() -> None:
+    """Delete the text messages, here and on the disk. Raises when the file can't be changed: then nothing is gone."""
+    with LOCK:
+        if STORE is not None:
+            STORE.clear()
+        MESSAGES[:] = [item for item in MESSAGES if item.get("system")]
 
 
 def update_message(ident: str, **changes: Any) -> Dict[str, Any] | None:
@@ -198,6 +244,7 @@ def update_message(ident: str, **changes: Any) -> Dict[str, Any] | None:
             if item.get("id") == ident:
                 item.update(changes)
                 item["updated_ts"] = time.time()
+                keep_message(item)
                 return dict(item)
     return None
 
@@ -239,6 +286,68 @@ def packet_payload(packet: Dict[str, Any]) -> tuple[str, str, bool]:
         if portnum:
             return portnum, portnum, True  # no text: telemetry, positions, names (NODEINFO_APP) and the like
     return "", "", False
+
+
+def node_number(value: Any) -> int | None:
+    """A radio's number from 2712847316, "!a1b2c3d4" or "0xa1b2c3d4"."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    try:
+        return int(str(value)[-8:], 16)
+    except ValueError:
+        return None
+
+
+# The radio's reasons for "nobody confirmed it"; every other one means the message wasn't delivered.
+NO_ANSWER = {"MAX_RETRANSMIT", "TIMEOUT", "NO_RESPONSE", "GOT_NAK"}
+
+
+def take_confirmation(packet: Dict[str, Any]) -> None:
+    """BOTHY_MESH_DELIVERY_V1: a routing packet about a message sent from here. Without an error it's a confirmation:
+    from the radio the message was for, or from this Bothy's own radio when it heard another one pass it on."""
+    decoded = packet.get("decoded") if isinstance(packet.get("decoded"), dict) else {}
+    routing = decoded.get("routing")
+    request = str(decoded.get("requestId") or "")
+    if not request or not isinstance(routing, dict) or ("errorReason" not in routing and len(set(routing) - {"raw"})):
+        return  # no answer, or a route request or reply
+    reason = str(routing.get("errorReason") or "NONE")
+    sender = packet.get("from") if isinstance(packet.get("from"), int) else packet.get("fromId")
+    with LOCK:
+        for item in reversed(MESSAGES):
+            if item.get("direction") == "out" and item.get("packet_id") == request:
+                confirm_message(item, sender, reason)
+                return
+        EARLY.setdefault(request, []).append((sender, reason))
+        while len(EARLY) > 32:
+            EARLY.popitem(last=False)
+
+
+def confirm_message(item: Dict[str, Any], sender: Any, reason: str) -> None:
+    if not item.get("confirm") or item.get("delivery") == "delivered":
+        return
+    if reason == "NONE":
+        if node_number(sender) is not None and node_number(sender) == node_number(item.get("to")):
+            change = {"delivery": "delivered", "delivery_detail": "confirmed by the radio it was for",
+                      "delivered_at": now_iso()}
+        elif item.get("delivery") == "sent":
+            change = {"delivery": "relayed", "delivery_detail": "another radio passed it on"}
+        else:
+            return
+    elif reason in NO_ANSWER:
+        change = {"delivery": "unconfirmed", "delivery_detail": "no confirmation from the radio it was for"}
+    else:
+        change = {"delivery": "failed", "delivery_detail": f"refused: {reason}", "failed_at": now_iso()}
+    update_message(str(item["id"]), delivery_reason="" if reason == "NONE" else reason[:40], **change)
+
+
+def give_up_waiting() -> None:
+    """A confirmation that never came, for instance because the radio was unplugged meanwhile. A late one still counts."""
+    oldest = time.time() - CONFIRM_WAIT
+    with LOCK:
+        for item in MESSAGES:
+            if item.get("confirm") and item.get("delivery") in ("sent", "relayed") and item.get("updated_ts", 0) < oldest:
+                update_message(str(item["id"]), delivery="unconfirmed", delivery_reason="TIMEOUT",
+                               delivery_detail="no confirmation from the radio it was for")
 
 
 def remember_packet(packet: Dict[str, Any]) -> tuple[bool, str]:
@@ -389,6 +498,7 @@ def on_receive(packet: Dict[str, Any], interface: Any = None) -> None:
         fresh, packet_ident = remember_packet(packet)
         if not fresh:
             return
+        take_confirmation(packet)
         text, app, system = packet_payload(packet)
         if text:
             add_message(
@@ -566,25 +676,26 @@ def deliver_job(job: Dict[str, Any]) -> None:
         if interface is None or not connected:
             raise RuntimeError("the radio is not connected")
         if destination != "^all":
-            try:
-                interface.sendText(text, destinationId=destination, channelIndex=channel)
-            except TypeError:
-                try:
-                    interface.sendText(text, destinationId=destination)
-                except TypeError:
-                    interface.sendText(text, channelIndex=channel)
+            # wantAck: the radio asks the other one for a confirmation, and repeats the message when none comes.
+            sent = interface.sendText(text, destinationId=destination, channelIndex=channel, wantAck=True)
         else:
-            try:
-                interface.sendText(text, channelIndex=channel)
-            except TypeError:
-                interface.sendText(text)
-        update_message(ident, delivery="sent", delivery_detail="accepted by local radio", accepted_at=now_iso())
-    except Exception as exc:
+            sent = interface.sendText(text, channelIndex=channel)
+        packet_id = str(getattr(sent, "id", "") or "")
+        with LOCK:
+            item = update_message(ident, delivery="sent", delivery_detail="accepted by local radio",
+                                  accepted_at=now_iso(), packet_id=packet_id,
+                                  confirm=destination != "^all" and bool(packet_id))
+            for sender, reason in EARLY.pop(packet_id, []) if item else []:
+                live = next((entry for entry in reversed(MESSAGES) if entry.get("id") == ident), None)
+                if live:
+                    confirm_message(live, sender, reason)
+    except (Exception, SystemExit) as exc:  # the library exits the thread when it doesn't know the destination
         update_message(ident, delivery="failed", delivery_detail=str(exc)[:300], failed_at=now_iso())
 
 
 def send_worker() -> None:
     while not STOP_EVENT.is_set():
+        give_up_waiting()
         try:
             job = SEND_QUEUE.get(timeout=0.5)
         except queue.Empty:
@@ -630,6 +741,7 @@ SHARING = bothy_mesh_share.Sharing(lambda: (INTERFACE, bool(STATE.get("connected
 
 
 def start() -> None:
+    load_messages()
     if MESH["problem"]:
         add_message("system", MESH["problem"], "bothy", system=True)
     if RADIO:
@@ -664,8 +776,10 @@ def status() -> Dict[str, Any]:
             "queue_depth": SEND_QUEUE.qsize(),
             "queue_capacity": MAX_QUEUE,
             "serial_health": serial_health(),
-            "retention": {"message_limit": MAX_MESSAGES, "persistent": False, "dedup_limit": MAX_DEDUP},
-            "delivery_semantics": "sent means accepted by the local radio, not end-to-end delivered",
+            "retention": {"message_limit": MAX_MESSAGES, "persistent": STORE is not None and not STORE.problem,
+                          "problem": STORE.problem if STORE is not None else "", "dedup_limit": MAX_DEDUP},
+            "delivery_semantics": "sent: accepted by the local radio; relayed: another radio passed it on; delivered: "
+                                  "confirmed by the radio it was for; unconfirmed: no confirmation, it may have arrived",
         })
         return payload
 
@@ -776,6 +890,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply({"ok": False, "error": f"the choice could not be saved: {exc.strerror or exc}"}, 500)
                 return
             self.reply(SHARING.status())
+        elif path == "/api/messages/clear":
+            try:
+                clear_messages()
+            except (OSError, sqlite3.Error) as exc:
+                self.reply({"ok": False, "error": f"the messages could not be deleted: {exc}"}, 500)
+                return
+            self.reply({"ok": True})
         elif path == "/api/reconnect":
             self.reply({"ok": True, "note": "use the Mesh Settings bridge restart for a hard reconnect"})
         else:

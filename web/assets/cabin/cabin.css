@@ -1282,8 +1282,10 @@ html#case-root[data-cab-theme] .mesh-bubble .text { color: var(--cab-ink); }
 html#case-root[data-cab-theme] .mesh-bubble .mesh-meta { color: var(--cab-muted); }
 html#case-root[data-cab-theme] .mesh-bubble .mesh-delivery { background: var(--cab-surface); border-color: currentColor; }
 html#case-root[data-cab-theme] .mesh-delivery.pending { color: var(--cab-warn); }
-html#case-root[data-cab-theme] .mesh-delivery.sent { color: var(--cab-accent-text); }
+html#case-root[data-cab-theme] .mesh-delivery:is(.sent, .relayed) { color: var(--cab-accent-text); }
+html#case-root[data-cab-theme] .mesh-delivery.delivered { color: var(--cab-ok); }
 html#case-root[data-cab-theme] :is(.mesh-delivery.failed, .mesh-delivery-error) { color: var(--cab-danger); }
+html#case-root[data-cab-theme] :is(.mesh-delivery.unconfirmed, .mesh-delivery-error.unconfirmed, .mesh-retention-note.warn) { color: var(--cab-warn); }
 html#case-root[data-cab-theme] .mesh-bubble.delivery-failed { border-color: var(--cab-danger); }
 
 /* Knowledge on a phone: the section title keeps its line and the figures (categories, sections, guides,

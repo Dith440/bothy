@@ -132,6 +132,7 @@ STATE_PATHS = (
     bothy_conf.content("knowledge/pdfs"),
     FILES_INBOX,
     "/var/lib/bothy-knowledge/history",
+    "/var/lib/bothy-mesh/messages",
     "/var/lib/bothy-settings",
     "/var/lib/bothy-power",
     "/var/lib/bothy-media",
@@ -475,7 +476,7 @@ def write_inventory(paths: Iterable[Path], output: Path, hash_limit: int = 128 *
 
 
 def sqlite_snapshots(stage: Path) -> list[dict[str, Any]]:
-    roots = [Path(item) for item in STATE_PATHS if Path(item).is_dir()]
+    roots = [Path(item) for item in STATE_PATHS if os.path.isdir(item)]
     result: list[dict[str, Any]] = []
     output_root = stage / "sqlite-snapshots"
     for root in roots:

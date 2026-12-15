@@ -98,6 +98,22 @@ browser after the Settings PIN. The public node list only says whether a radio h
 
 ### New messages
 
+The newest 500 text messages are saved on the Bothy, in `/var/lib/bothy-mesh/messages`, so they're still there after
+a restart, and Bothy's backups hold them. What radios send by themselves isn't saved. **Mesh > Preferences** deletes
+them. Like the rest of the Mesh page, the messages can be read without the Settings PIN by anyone on the same network;
+sending and deleting need it.
+
+A message to one radio asks that radio for a confirmation. Its label then says what happened:
+
+| Label             | Meaning |
+| ----------------- | ------- |
+| **Waiting**       | The Bothy's radio hasn't taken it yet. |
+| **Sent**          | The Bothy's radio sent it. A message to all nodes stays at this: nobody confirms it. |
+| **On its way**    | Another radio was heard passing it on. |
+| **Delivered**     | The radio it was for confirmed it. |
+| **Not confirmed** | No confirmation came. It may have arrived all the same. |
+| **Failed**        | It wasn't sent, or a radio refused it; the reason is under the message. |
+
 Text messages from other radios that came in since a browser last showed the Mesh page are counted on the
 Mesh link in the top bar; where Mesh is in a menu (Apps on tablets, More or the menu button on phones), the
 menu's button gets a dot. Each browser and the Bothy's own screen count for themselves. The demo's messages,

@@ -42,6 +42,8 @@ jobs:
         run: python3 tools/checks/check-hardware.py
       - name: Firmware updates for a Meshtastic radio, with a stand-in radio
         run: python3 tools/checks/check-radio-firmware.py
+      - name: Mesh messages, kept over a restart and confirmed, with a stand-in radio
+        run: python3 tools/checks/check-mesh-messages.py
       - name: Encryption format (Tools > Data & Security, bothy crypt)
         run: python3 tools/checks/check-crypt.py
       - name: Secret-sharing parts (Tools > Data & Security)

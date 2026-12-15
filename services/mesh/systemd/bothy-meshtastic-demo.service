@@ -12,7 +12,7 @@ SupplementaryGroups=dialout
 WorkingDirectory=/opt/bothy-meshtastic-demo
 EnvironmentFile=-/etc/default/bothy-meshtastic-demo
 EnvironmentFile=/etc/bothy-api-gateway/mesh-bridge.env
-Environment=BOTHY_MESH_MESSAGE_LIMIT=240
+Environment=BOTHY_MESH_MESSAGE_LIMIT=500
 Environment=BOTHY_MESH_QUEUE_LIMIT=20
 Environment=BOTHY_MESH_DEDUP_LIMIT=512
 Environment=BOTHY_MESH_RECONNECT_MIN=3
@@ -22,7 +22,8 @@ Restart=on-failure
 RestartSec=4
 TimeoutStopSec=15
 NoNewPrivileges=true
-# Whether the Bothy sends its own position (bothy_mesh_share.py); only this service reads it.
+# The text messages (bothy_mesh_store.py) and whether the Bothy sends its own position (bothy_mesh_share.py); only
+# this service reads them.
 StateDirectory=bothy-mesh
 StateDirectoryMode=0700
 PrivateTmp=true

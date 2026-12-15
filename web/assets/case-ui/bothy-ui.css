@@ -1120,7 +1120,7 @@ html#case-root#case-root#case-root body :is(.settings-hero h1, .settings-hero .c
 html#case-root#case-root#case-root body .settings-pane-v3 > .settings-pane-heading-v3 { display: flex !important; }
 
 /* Internal diagnostics. Translate's live message stays visible for errors. */
-html#case-root#case-root#case-root body :is(#liveMessage.is-ok, #meshRetentionNote, #routeIndicator, .tr-mini-label, .ft3-sidebar-footer, .settings-pane-badge-v3, .settings-auth-strip small, .kh-section-heading > div > p) { display: none !important; }
+html#case-root#case-root#case-root body :is(#liveMessage.is-ok, #meshRetentionNote:not(.warn), #routeIndicator, .tr-mini-label, .ft3-sidebar-footer, .settings-pane-badge-v3, .settings-auth-strip small, .kh-section-heading > div > p) { display: none !important; }
 
 /* Battery readout: without UPS data show the dimmed icon only, not "--%". */
 html#case-root#case-root#case-root body #cd-ups-v3-button[data-state="offline"] > :not(svg) { display: none !important; }

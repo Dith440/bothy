@@ -117,6 +117,7 @@ services/mesh/mesh-settings-api.py	/opt/bothy-mesh-settings/mesh-settings-api.py
 services/mesh/bothy_radio_firmware.py	/opt/bothy-mesh-settings/bothy_radio_firmware.py	644	root:root	-
 services/mesh/udev/99-bothy-serial-radios.rules	/usr/lib/udev/rules.d/99-bothy-serial-radios.rules	644	root:root	-
 services/mesh/bothy_mesh_share.py	/opt/bothy-meshtastic-demo/server/bothy_mesh_share.py	644	root:root	-
+services/mesh/bothy_mesh_store.py	/opt/bothy-meshtastic-demo/server/bothy_mesh_store.py	644	root:root	-
 services/mesh/meshtastic_demo_server.py	/opt/bothy-meshtastic-demo/server/meshtastic_demo_server.py	755	root:root	/opt/cyberdeck-meshtastic-demo/server/meshtastic_demo_server.py
 services/mesh/systemd/bothy-mesh-settings.service	/etc/systemd/system/bothy-mesh-settings.service	644	root:root	/etc/systemd/system/cyberdeck-mesh-settings.service
 services/mesh/systemd/bothy-meshtastic-demo.service	/etc/systemd/system/bothy-meshtastic-demo.service	644	root:root	/etc/systemd/system/cyberdeck-meshtastic-demo.service

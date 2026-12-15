@@ -208,6 +208,7 @@ class StandInRadio:
 def bridge(mesh):
     os.environ["BOTHY_MESH"] = mesh
     os.environ["MESH_MODE"] = "serial"
+    os.environ["BOTHY_MESH_MESSAGES_FILE"] = os.path.join(tempfile.mkdtemp(), "messages.db")
     sys.modules["pubsub"] = types.SimpleNamespace(pub=types.SimpleNamespace(subscribe=lambda *a, **k: None))
     package = types.ModuleType("meshtastic")
     package.tcp_interface = types.SimpleNamespace(TCPInterface=StandInRadio)

@@ -30,7 +30,7 @@
 <link href="/mesh/assets/mesh-settings-popup-v8.css?v=2bb6d8c444" rel="stylesheet"/>
 <!-- BOTHY_MESH_BUTTON_HOVER_V1 -->
 <link href="/mesh/assets/mesh-button-hover-v1.css?v=e939f43836" rel="stylesheet"/>
-<link href="/mesh/assets/mesh-reliability-v5a.css?v=3ac1429097" rel="stylesheet"/>
+<link href="/mesh/assets/mesh-reliability-v5a.css?v=6bf7acd528" rel="stylesheet"/>
 <!-- BOTHY_UI_HARMONY_V1_STYLE -->
 
 <!-- BOTHY_CUSTOMIZATION_V1_STYLE -->
@@ -63,9 +63,9 @@
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=f67557b78f" data-case-design-styles>
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ac6b056019" data-cd-ui-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=66cec4e565" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=5a55d8c29b" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=1f12f5bbcc" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=ea1b250700" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=9850659c2a" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=404f967f31" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=ecddd4b0d6" data-signal-styles="v1">
@@ -184,7 +184,7 @@
 <label data-i18n="message" for="messageText">Message</label>
 <textarea id="messageText" maxlength="220" placeholder="Type a short mesh message..."></textarea>
 <div class="mesh-actions"><button class="cf-btn primary" data-cd-icon="send" data-i18n="send" id="sendBtn" type="button">Send</button></div>
-<small id="sendHint" data-polish-ui-en="Sent means accepted by the local radio, not end-to-end delivered." data-polish-ui-de="Gesendet bedeutet: vom lokalen Funkgerät angenommen. Die Zustellung ist damit noch nicht bestätigt." data-polish-ui-source="Sent means accepted by the local radio, not end-to-end delivered.">Sent means accepted by the local radio, not end-to-end delivered.</small><small class="mesh-retention-note" id="meshRetentionNote">Messages are held in RAM only.</small>
+<small id="sendHint"></small><small class="mesh-retention-note" id="meshRetentionNote"></small>
 </section>
 </section>
 <section class="mesh-lower">
@@ -205,12 +205,13 @@
 <div class="mesh-pref-grid">
 <section class="mesh-pref-card"><h3>Display</h3><label class="mesh-pref-check"><input id="meshPrefSystem" type="checkbox"> Show system packets by default</label><label>Default channel <input id="meshPrefChannel" min="0" max="7" type="number" value="0"></label><div class="mesh-pref-actions"><button class="cf-btn primary" id="meshPrefSave" type="button">Save preferences</button></div></section>
 <section class="mesh-pref-card"><h3>Node aliases</h3><div id="meshAliasList" class="mesh-alias-list"></div><div class="mesh-pref-actions"><button class="cf-btn" id="meshAliasClear" type="button">Clear aliases</button></div></section>
+<section class="mesh-pref-card mesh-pref-wide"><h3 data-i18n="messages">Messages</h3><p id="meshKept"></p><div class="mesh-pref-actions"><button class="cf-btn" data-cd-icon="delete" data-i18n="deleteMessages" id="deleteMessagesBtn" type="button" disabled>Delete messages</button></div></section>
 <section class="mesh-pref-card mesh-pref-wide"><h3>Backup</h3><p>Export or import aliases and non-secret UI preferences as JSON.</p><div class="mesh-pref-actions"><button class="cf-btn" id="meshPrefExport" type="button">Export JSON</button><button class="cf-btn" id="meshPrefImport" type="button">Import JSON</button><input id="meshPrefFile" type="file" accept="application/json,.json" hidden aria-label="Import Mesh preferences"></div></section>
 </div>
 </div></div>
 <div aria-live="polite" class="mesh-toast-area" id="toastArea"></div>
 <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1" defer></script>
-<script src="/mesh/assets/mesh-reliability-v5a.js?v=45a81ecdde" defer></script>
+<script src="/mesh/assets/mesh-reliability-v5a.js?v=fc12dbcfa1" defer></script>
 <!-- BOTHY_MESH_GRID_ALIGN_V5_INSTALLED -->
 <script defer="" src="/mesh/assets/mesh-settings-popup-v8.js?v=40f3ce9a2a"></script>
 <!-- BOTHY_UI_HARMONY_V1_SCRIPT -->

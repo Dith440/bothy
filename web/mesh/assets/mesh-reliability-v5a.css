@@ -6,11 +6,15 @@
 .mesh-bubble .from{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mesh-delivery{display:inline-flex;align-items:center;border:1px solid var(--cf-line);border-radius:999px;padding:2px 7px;font-size:.68rem;font-weight:1000;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .mesh-delivery.pending{color:#ffd166;border-color:rgba(255,209,102,.52);background:rgba(255,209,102,.08)}
-.mesh-delivery.sent{color:var(--cab-accent-text,var(--cf-accent));border-color:rgba(104,229,197,.48);background:rgba(104,229,197,.08)}
+.mesh-delivery:is(.sent,.relayed){color:var(--cab-accent-text,var(--cf-accent));border-color:rgba(104,229,197,.48);background:rgba(104,229,197,.08)}
+.mesh-delivery.delivered{color:#7fe0a3;border-color:rgba(127,224,163,.52);background:rgba(127,224,163,.08)}
+.mesh-delivery.unconfirmed,.mesh-retention-note.warn{color:#ffd166}
+.mesh-delivery.unconfirmed{border-color:rgba(255,209,102,.52);background:rgba(255,209,102,.08)}
 .mesh-delivery.failed{color:#ff7d86;border-color:rgba(255,125,134,.55);background:rgba(255,125,134,.08)}
 .mesh-bubble.delivery-pending{border-style:dashed}
 .mesh-bubble.delivery-failed{border-color:rgba(255,125,134,.58)}
 .mesh-delivery-error{margin-top:7px;color:#ff9ba2;font-size:.75rem;overflow-wrap:anywhere}
+.mesh-delivery-error.unconfirmed{color:#ffd166}
 .mesh-node-map{display:inline-block;margin-top:6px;font-size:.78rem;font-weight:850;color:var(--cab-accent-text,var(--cf-accent));text-decoration:underline;text-underline-offset:2px}
 .mesh-node-original{color:var(--cf-muted);font-size:.75rem;font-weight:700;margin-left:6px}
 .mesh-pref-modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(0,7,9,.82);backdrop-filter:blur(7px)}
@@ -44,3 +48,6 @@ html#case-root #meshPrefModal .mesh-pref-head {
 .mesh-bubble .text { overflow-wrap: anywhere; }
 /* BOTHY_MESH_HELP_V1: the link to Knowledge's Meshtastic section sits right after Radio settings (bothy-ui.css). */
 html#case-root#case-root#case-root body .mesh-actions > #meshHelpLink { order: 4 !important; }
+/* Rugged and Hearth keep fixed bars (z-index 1000 to 1002) over a phone's page: the dialogs go over them, so that the
+   close button can always be reached. */
+html#case-root#case-root#case-root body :is(#meshPrefModal, #meshSettingsModalV8):not([hidden]) { z-index: 1200 !important; }

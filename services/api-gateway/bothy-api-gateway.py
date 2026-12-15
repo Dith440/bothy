@@ -327,6 +327,7 @@ ROUTES: dict[str, Route] = {
     "/api/maps/cancel": Route("POST", "http://127.0.0.1:8103/api/cancel", require_object, "maps", 8, 12),
     "/api/maps/remove": Route("POST", "http://127.0.0.1:8103/api/remove", require_object, "maps", 8, 12),
     "/api/mesh/send": Route("POST", "http://127.0.0.1:8093/api/send", mesh_send, "mesh_bridge", 20, 10),
+    "/api/mesh/messages/clear": Route("POST", "http://127.0.0.1:8093/api/messages/clear", empty_body, "mesh_bridge", 10, 10),
     # Where the Mesh radios are (BOTHY_MESH_MAP_V1): the map asks every few seconds while it shows them.
     "/api/mesh/positions": Route("GET", "http://127.0.0.1:8093/api/positions", empty_body, "mesh_bridge", 5, 240),
     # Sending the Bothy's own position over Mesh: Settings reads the state every few seconds and sets it.
