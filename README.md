@@ -66,11 +66,6 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 
 Apps you don't need can be switched off. The interface comes in five designs, each with its own themes (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
 
-| | |
-|---|---|
-| ![Knowledge: field guides by category, dark theme](docs/screenshots/knowledge.png) | ![Medical: the anaphylaxis protocol, light theme](docs/screenshots/medical.png) |
-| ![Maps: offline map of Switzerland, light theme](docs/screenshots/maps.jpg) | ![Library: download books from the Kiwix catalogue, dark theme](docs/screenshots/library.png) |
-
 ## Designs
 
 Bothy comes in five designs with 17 themes between them. They change more than the colours: each has its own type,
