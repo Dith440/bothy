@@ -311,7 +311,7 @@ A new install has every shelf (Water, Shelter, ...) with its sections, and no en
 - **a page**: a free tab next to Sections, Guides, Lexicon … (e.g. "Season calendar"), with headings, texts and pictures you can add, change, move and remove. The shelf page has **+ Page** next to its tabs for the same.
 - **a shelf**: a whole new topic (e.g. "Fishing") with a name, a group, a symbol and a description. It appears in its group like the built-in shelves; **Delete shelf** works once no guide or page is left on it.
 
-On any shelf, the "About this topic" text has a ✎ too. The **Lexicon** tab has **+ Add a term**: type the word and what it means right on its card.
+On any shelf, the "About this topic" text has a ✎ too. The **Lexicon** tab has **+ Add a term**: type the word and what it means right on its card. A shelf without terms shows this tab only in edit mode. The **Reference** tab lists the shelf's reference cards (and the tables of a pack's `references.json`); it's there as soon as the shelf has one.
 
 Guides and protocols are written in English, whatever language Bothy's screens are set to (Settings → Display → Language). A text that exists only in German (older packs) shows faintly as a hint while you write the English one; changing a text replaces it with the English one.
 

@@ -119,7 +119,7 @@
       categoryReadyCopy:'Entries, terms and sources on this topic.',
       noGuidesTitle:'No entries added yet',noGuidesCopy:'Write the first one with Edit, or bring in entries others have shared with Community.',
       noLexiconTitle:'No lexicon entries yet',noLexiconCopy:'Add terms with Edit, or get guide packs that bring their own.',
-      noReferenceTitle:'No reference data yet',noReferenceCopy:'Reference tables come with guide packs that include them.',
+      noReferenceTitle:'Nothing to look up yet',noReferenceCopy:'Reference cards written for this shelf show up here.',
       noSourcesTitle:'No sources yet',noSourcesAllCopy:'Sources appear here once entries cite them.',noSourcesCopy:'Sources appear here once entries on this shelf cite them.',
       filterSearch:'Search',filterCategory:'Category',filterLanguage:'Language',allCategories:'All categories',allLanguages:'All languages',allSections:'All sections',
       name:'Name',type:'Type',status:'Status',empty:'Empty',preparedFolder:'Prepared folder',sourceFolderNote:'The persistent PDF folder is ready for future documents.',
@@ -142,7 +142,7 @@
       draftBadge:'Draft',draftTitle:'Not finished yet: the author still marks it as a draft.',kind_howto:'How-to',kind_explainer:'Explainer',kind_profile:'Profile',kind_reference:'Reference card',allKinds:'All',keyFacts:'Key facts',tableTitle:'Table',seeAlso:'See also',callout_info:'Good to know',callout_tip:'Tip',callout_caution:'Caution',callout_danger:'Danger',linkEntry:'Entry',linkPage:'On this Bothy',linkWeb:'Website',albumTitle:'Album',pictureSingular:'picture',picturePlural:'pictures',enlarge:'Enlarge',morePicturesLeft:'Pictures before',morePicturesRight:'More pictures',previousPicture:'Previous picture',nextPicture:'Next picture',closeAlbum:'Close',qaTitle:'Questions',quoteTitle:'From a source',featuresTitle:'Features',lookalikesTitle:'Look-alikes: how to tell them apart',seasonTitle:'Season calendar',comparisonTitle:'Comparison',optionWhat:'What it is',optionGood:'Good for',optionBad:'Downsides',optionWhen:'Choose it when',mediaTitle:'Video and audio',clipMissing:'This clip isn’t in this shelf’s media folder on this Bothy.',clipElsewhere:'Plays on a Bothy that has this clip in the shelf’s media folder.',placesTitle:'Places',openInMaps:'Open in Maps',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'January,February,March,April,May,June,July,August,September,October,November,December',practicalGuide:'Practical guide',outcome:'Outcome',duration:'Time',level:'Level',whatYouNeed:'What you need',caution:'Field caution',stepsTitle:'Steps',resultCheck:'Check your result',commonMistakes:'Common mistakes',sourcesAndPages:'Sources and page ranges',
       backToTopic:'Back to',backToSection:'Back to section',guideNotFound:'The requested entry was not found.',openSource:'Open source',sourceAvailable:'PDF available',sourceMissing:'PDF not installed',sourceChecking:'Checking PDF…',
       localPath:'Local path',methodology:'Scope',region:'Region',pages:'Pages',expectedPath:'Expected path',sourceSingular:'Source',guideSingular:'Entry',sectionSingular:'Section',categorySingular:'Category',termSingular:'Term',referenceSingular:'Reference',entrySingular:'entry',lexiconCardCopy:'Terms and what they mean.',
-      editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Field references, decision aids, limits, and measurements from reviewed sources.',
+      editorialLimit:'Editorial limit',trackingTerms:'Track terminology',trackingTermsLead:'Use consistent terms when documenting a trail.',referenceLead:'Numbers, codes and tables to look up.',
       sourceFolderReady:'Persistent source folder',sourceFolderReadyCopy:'Knowledge PDFs are stored outside the interface so website updates and rollbacks do not remove them.',
       officialChecks:'Official verification',officialChecksLead:'Current public-health and civil-protection sources used to verify safety-critical instructions.',openOnline:'Open official source',reviewedOn:'Reviewed',onlineSource:'Online verification',lexiconWater:'Water terminology',visualGuideCount:'illustrated guides',pdfPage:'PDF page',openVisualGuide:'Open illustrated guide',
       calculatorVolume:'Water volume',calculatorConcentration:'Bleach concentration',calculatorCondition:'Water condition',calculatorClear:'Clear water',calculatorCloudy:'Cloudy, colored, or very cold',calculatorDose:'Emergency dose',calculatorAdd:'Add',calculatorDrops:'drops',calculatorWait:'Mix well and wait at least 30 minutes.',calculatorLabelFirst:'Use the product label or local authority instructions first. This fallback applies only to plain, unscented liquid bleach with no additives.',calculatorInvalid:'Enter a water volume from 0.5 to 1000 liters.',calculatorNotChemical:'Bleach does not make water contaminated by fuel, toxic chemicals, heavy metals, salt, or radioactive material safe.',localDocuments:'Books and documents',
@@ -166,7 +166,7 @@
       categoryReadyCopy:'Einträge, Begriffe und Quellen zu diesem Thema.',
       noGuidesTitle:'Noch keine Einträge',noGuidesCopy:'Schreibe den ersten mit Bearbeiten oder hole Einträge, die andere geteilt haben, über Community.',
       noLexiconTitle:'Noch keine Lexikoneinträge',noLexiconCopy:'Füge mit „Bearbeiten“ Begriffe hinzu, oder hol dir Anleitungspakete, die welche mitbringen.',
-      noReferenceTitle:'Noch keine Referenzdaten',noReferenceCopy:'Referenztabellen kommen mit Anleitungspaketen, die welche enthalten.',
+      noReferenceTitle:'Noch nichts zum Nachschlagen',noReferenceCopy:'Nachschlagekarten, die für dieses Regal geschrieben werden, erscheinen hier.',
       noSourcesTitle:'Noch keine Quellen',noSourcesAllCopy:'Quellen erscheinen hier, sobald Einträge sie zitieren.',noSourcesCopy:'Quellen erscheinen hier, sobald Einträge in diesem Regal sie zitieren.',
       filterSearch:'Suchen',filterCategory:'Kategorie',filterLanguage:'Sprache',allCategories:'Alle Kategorien',allLanguages:'Alle Sprachen',allSections:'Alle Bereiche',
       name:'Name',type:'Typ',status:'Status',empty:'Leer',preparedFolder:'Vorbereiteter Ordner',sourceFolderNote:'Der dauerhafte PDF-Ordner ist für spätere Dokumente bereit.',
@@ -189,7 +189,7 @@
       draftBadge:'Entwurf',draftTitle:'Noch nicht fertig: die Person, die sie schreibt, führt sie noch als Entwurf.',kind_howto:'Anleitung',kind_explainer:'Hintergrund',kind_profile:'Steckbrief',kind_reference:'Nachschlagen',allKinds:'Alle',keyFacts:'Steckbrief',tableTitle:'Tabelle',seeAlso:'Siehe auch',callout_info:'Gut zu wissen',callout_tip:'Tipp',callout_caution:'Vorsicht',callout_danger:'Gefahr',linkEntry:'Eintrag',linkPage:'Auf diesem Bothy',linkWeb:'Website',albumTitle:'Album',pictureSingular:'Bild',picturePlural:'Bilder',enlarge:'Vergrößern',morePicturesLeft:'Bilder davor',morePicturesRight:'Weitere Bilder',previousPicture:'Vorheriges Bild',nextPicture:'Nächstes Bild',closeAlbum:'Schließen',qaTitle:'Fragen',quoteTitle:'Aus einer Quelle',featuresTitle:'Merkmale',lookalikesTitle:'Verwechslungen: so unterscheidest du sie',seasonTitle:'Jahreskalender',comparisonTitle:'Vergleich',optionWhat:'Was es ist',optionGood:'Gut für',optionBad:'Nachteile',optionWhen:'Wählen, wenn',mediaTitle:'Video und Audio',clipMissing:'Dieser Clip liegt auf diesem Bothy nicht im Medienordner des Regals.',clipElsewhere:'Läuft auf einem Bothy, das diesen Clip im Medienordner des Regals hat.',placesTitle:'Orte',openInMaps:'In Karten öffnen',monthLetters:'J,F,M,A,M,J,J,A,S,O,N,D',monthNames:'Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember',practicalGuide:'Praktische Anleitung',outcome:'Ergebnis',duration:'Zeit',level:'Niveau',whatYouNeed:'Benötigt',caution:'Warnung fürs Feld',stepsTitle:'Schritte',resultCheck:'Ergebnis prüfen',commonMistakes:'Häufige Fehler',sourcesAndPages:'Quellen und Seitenbereiche',
       backToTopic:'Zurück zu',backToSection:'Zurück zum Bereich',guideNotFound:'Der gesuchte Eintrag wurde nicht gefunden.',openSource:'Quelle öffnen',sourceAvailable:'PDF verfügbar',sourceMissing:'PDF nicht installiert',sourceChecking:'PDF wird geprüft…',
       localPath:'Lokaler Pfad',methodology:'Umfang',region:'Region',pages:'Seiten',expectedPath:'Erwarteter Pfad',sourceSingular:'Quelle',guideSingular:'Eintrag',sectionSingular:'Bereich',categorySingular:'Kategorie',termSingular:'Begriff',referenceSingular:'Referenz',entrySingular:'Eintrag',lexiconCardCopy:'Begriffe und was sie bedeuten.',
-      editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Feldreferenzen, Entscheidungshilfen, Grenzen und Messwerte aus geprüften Quellen.',
+      editorialLimit:'Redaktionelle Grenze',trackingTerms:'Spurenbegriffe',trackingTermsLead:'Nutze beim Dokumentieren einer Fährte einheitliche Begriffe.',referenceLead:'Zahlen, Codes und Tabellen zum Nachschlagen.',
       sourceFolderReady:'Dauerhafter Quellenordner',sourceFolderReadyCopy:'Wissens-PDFs liegen außerhalb der Oberfläche, damit Updates und Rollbacks sie nicht entfernen.',
       officialChecks:'Amtliche Prüfung',officialChecksLead:'Aktuelle Quellen aus Gesundheits- und Bevölkerungsschutz zur Prüfung sicherheitskritischer Anweisungen.',openOnline:'Amtliche Quelle öffnen',reviewedOn:'Geprüft',onlineSource:'Online-Prüfquelle',lexiconWater:'Wasserbegriffe',visualGuideCount:'Bildanleitungen',pdfPage:'PDF-Seite',openVisualGuide:'Bildanleitung öffnen',
       calculatorVolume:'Wassermenge',calculatorConcentration:'Bleichmittelkonzentration',calculatorCondition:'Wasserzustand',calculatorClear:'Klares Wasser',calculatorCloudy:'Trüb, gefärbt oder sehr kalt',calculatorDose:'Notfalldosis',calculatorAdd:'Zugeben',calculatorDrops:'Tropfen',calculatorWait:'Gut mischen und mindestens 30 Minuten warten.',calculatorLabelFirst:'Zuerst Produktetikett oder örtliche Behördenanweisung befolgen. Diese Ersatzdosis gilt nur für einfache, unparfümierte Flüssigbleiche ohne Zusätze.',calculatorInvalid:'Eine Wassermenge von 0,5 bis 1000 Litern eingeben.',calculatorNotChemical:'Bleiche macht Wasser mit Kraftstoff, giftigen Chemikalien, Schwermetallen, Salz oder radioaktiven Stoffen nicht sicher.',localDocuments:'Bücher und Dokumente',
@@ -234,6 +234,9 @@
   function speciesFor(categoryId){return allSpecies.filter(species=>species.categoryId===categoryId);}
   function knotsFor(categoryId){return allKnots.filter(knot=>knot.categoryId===categoryId);}
   function termsFor(categoryId){return allTerms.filter(term=>term.categoryId===categoryId);}
+  // Entries of the kind "reference card": the Reference tab lists them, next to the tables a pack may bring.
+  function referenceCardsFor(categoryId){return guidesFor(categoryId).filter(guide=>entryKind(guide)==='reference');}
+  function lexiconCount(categoryId){return (contentFor(categoryId)?.visualGuides||[]).length+termsFor(categoryId).length+speciesFor(categoryId).length+knotsFor(categoryId).length;}
   function referencesForCategory(categoryId){return allReferences.filter(reference=>reference.categoryId===categoryId);}
   function categorySourceList(categoryId){const entry=contentFor(categoryId);return (entry?.sourceIds||[]).map(id=>sources.get(id)).filter(Boolean);}
   function categoryVerificationSourceList(categoryId){const entry=contentFor(categoryId);return (entry?.verificationSourceIds||[]).map(id=>verificationSources.get(id)).filter(Boolean);}
@@ -282,7 +285,8 @@
 
   function renderNavigation(){
     const activeId=activeCategoryId();
-    const overview=`<div class="kh-nav-overview"><p class="kh-nav-label">${escapeHtml(tr('overview'))}</p>${navButton('dashboard',tr('dashboard'),'dashboard',String(data.categories.length))}${navButton('guides',tr('allGuides'),'guides',String(allGuides.length))}${navButton('lexicons',tr('lexicons'),'lexicon',String(allTerms.length+allSpecies.length+allKnots.length+allVisualGuides.length))}${navButton('sources',tr('sourceLibrary'),'sources',String(sources.size))}</div>`;
+    const lexiconTotal=allTerms.length+allSpecies.length+allKnots.length+allVisualGuides.length;
+    const overview=`<div class="kh-nav-overview"><p class="kh-nav-label">${escapeHtml(tr('overview'))}</p>${navButton('dashboard',tr('dashboard'),'dashboard',String(data.categories.length))}${navButton('guides',tr('allGuides'),'guides',String(allGuides.length))}${lexiconTotal||currentRoute.type==='lexicons'?navButton('lexicons',tr('lexicons'),'lexicon',String(lexiconTotal)):''}${navButton('sources',tr('sourceLibrary'),'sources',String(sources.size))}</div>`;
     const groupMarkup=data.groups.map(group=>{
       const isActive=group.categories.some(category=>category.id===activeId);
       const isOpen=isActive||!collapsedGroups.has(group.id);
@@ -403,7 +407,9 @@
     const hasVisualGuides=(entry?.visualGuides||[]).length>0;
     const lexiconIcon=hasVisualGuides?'guides':'lexicon';
     const lexiconKey=hasVisualGuides?'categoryVisualGuides':category.id==='tracking'&&speciesFor(category.id).length?'trackAtlas':category.id==='knots'&&knotsFor(category.id).length?'knotAtlas':'categoryLexicon';
-    const items=[['overview','dashboard','categoryOverview'],['guides','guides','categoryGuides'],['lexicon',lexiconIcon,lexiconKey],['reference','table','categoryReference'],['media','media','categoryMedia'],['sources','sources','categorySources']];
+    const items=[['overview','dashboard','categoryOverview'],['guides','guides','categoryGuides'],['lexicon',lexiconIcon,lexiconKey],['reference','table','categoryReference'],['media','media','categoryMedia'],['sources','sources','categorySources']]
+      // Lexicon and Reference only show when the shelf has something for them, or when a link opened them.
+      .filter(([id])=>id===active||(id==='lexicon'?lexiconCount(category.id)>0:id==='reference'?referenceCardsFor(category.id).length+referencesFor(category.id).length>0:true));
     const pages=(entry?.pages||[]).map(page=>`<button class="kh-tab kh-page-tab${active==='page-'+page.id?' active':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/page-${escapeHtml(page.id)}"${active==='page-'+page.id?' aria-current="page"':''}>${icon('folder')}<span>${escapeHtml(label(page.title))}</span></button>`).join('');
     return `<nav class="kh-tabs" aria-label="${escapeHtml(label(category.title))}">${items.map(([id,iconName,key])=>`<button class="kh-tab${active===id?' active':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/${escapeHtml(id)}"${active===id?' aria-current="page"':''}>${icon(iconName)}<span>${escapeHtml(tr(key))}</span></button>`).join('')}${pages}</nav>`;
   }
@@ -624,7 +630,7 @@
       ${(trackAtlas||knotAtlas)?'<div class="kh-atlas-divider"></div>':''}
       <header class="kh-section-heading"><div><h3>${escapeHtml(termTitle)}</h3><p>${escapeHtml(termLead)}</p></div><span class="kh-count">${escapeHtml(countOf(terms.length,'terms'))}</span></header>
       <div class="kh-lexicon-content-grid">${terms.map(term=>`<article class="kh-term-card" id="term-${escapeHtml(term.id)}"><h3>${escapeHtml(label(term.title))}</h3><p>${escapeHtml(label(term.definition))}</p><code>${escapeHtml(term.id)}</code></article>`).join('')}</div>`:'';
-    return `<section class="kh-page-panel">${trackAtlas}${knotAtlas}${terminology}<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div></section>`;
+    return `<section class="kh-page-panel">${trackAtlas}${knotAtlas}${terminology}${label(entry?.editorialNote)?`<div class="kh-content-note"><span class="kh-icon-wrap">${icon('security')}</span><div><h3>${escapeHtml(tr('editorialLimit'))}</h3><p>${escapeHtml(label(entry.editorialNote))}</p></div></div>`:''}</section>`;
   }
   function formatDose(value,maxDigits=2){
     return new Intl.NumberFormat(currentLang==='de'?'de-DE':'en-US',{maximumFractionDigits:maxDigits}).format(value);
@@ -844,9 +850,10 @@
 
   function renderCategoryReference(category){
     const refs=referencesFor(category.id);
-    if(!refs.length) return renderReferenceTab(category);
+    const cards=referenceCardsFor(category.id);
+    if(!refs.length&&!cards.length) return renderReferenceTab(category);
     const entry=contentFor(category.id);
-    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryReference'))}</h3><p>${escapeHtml(label(entry?.referenceLead)||tr('referenceLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(refs.length,'references'))}</span></header><div class="kh-reference-stack">${refs.map(renderReferenceBlock).join('')}</div></section>`;
+    return `<section class="kh-page-panel"><header class="kh-section-heading"><div><h3>${escapeHtml(tr('categoryReference'))}</h3><p>${escapeHtml(label(entry?.referenceLead)||tr('referenceLead'))}</p></div><span class="kh-count">${escapeHtml(countOf(refs.length+cards.length,'references'))}</span></header>${cards.length?`<div class="kh-guide-grid">${cards.map(guideCard).join('')}</div>`:''}${cards.length&&refs.length?'<div class="kh-atlas-divider"></div>':''}${refs.length?`<div class="kh-reference-stack">${refs.map(renderReferenceBlock).join('')}</div>`:''}</section>`;
   }
 
   function sourceViewerHref(source,page){
@@ -906,7 +913,7 @@
     setContext(tr('lexicons'),[{label:tr('breadcrumbHome'),route:'#/dashboard'}]);setTitle(tr('lexicons'));
     const cards=data.categories.map(category=>{
       const entry=contentFor(category.id);
-      const n=(entry?.visualGuides||[]).length+termsFor(category.id).length+speciesFor(category.id).length+knotsFor(category.id).length;
+      const n=lexiconCount(category.id);
       if(!n)return'';
       return `<article class="kh-lexicon-card" data-route="#/category/${escapeHtml(category.id)}/lexicon" tabindex="0" role="link"><span class="kh-icon-wrap">${icon(category.icon||'lexicon')}</span><div><h3>${escapeHtml(label(category.title))}</h3><p>${escapeHtml(label(entry?.lexiconLead)||tr('lexiconCardCopy'))}</p><small>${escapeHtml(countOf(n,'entries'))}</small></div></article>`;
     }).join('');

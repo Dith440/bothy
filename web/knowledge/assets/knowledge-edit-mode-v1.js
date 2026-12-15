@@ -60,7 +60,7 @@
       iconLabel: 'Icon', colorLabel: 'Colour', formLabel: 'Form', formText: 'Text', formList: 'Bullet list', formNumbered: 'Numbered list',
       formHint: 'In a list, each line is one item (Shift+Enter starts the next).', addIt: 'Add',
       colors: {teal: 'Teal', green: 'Green', blue: 'Blue', violet: 'Violet', amber: 'Yellow', red: 'Red', grey: 'Grey'},
-      addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
+      lexiconTab: 'Lexicon', addTerm: '+ Add a term', addTermHint: 'A word and what it means, for this shelf.', term: 'Term', definition: 'What it means',
       editButton: 'Edit', new: 'New', newWhat: 'What would you like to make?',
       newGuide: 'An entry', newGuideHint: 'A how-to, an explainer, a profile or a reference card.',
       newSection: 'A section', newSectionHint: 'A new group of entries on a shelf, e.g. “Smoking fish”.',
@@ -217,7 +217,7 @@
       iconLabel: 'Symbol', colorLabel: 'Farbe', formLabel: 'Form', formText: 'Text', formList: 'Aufzählung', formNumbered: 'Nummerierte Liste',
       formHint: 'In einer Liste ist jede Zeile ein Punkt (Umschalt+Enter beginnt den nächsten).', addIt: 'Hinzufügen',
       colors: {teal: 'Türkis', green: 'Grün', blue: 'Blau', violet: 'Violett', amber: 'Gelb', red: 'Rot', grey: 'Grau'},
-      addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
+      lexiconTab: 'Lexikon', addTerm: '+ Begriff hinzufügen', addTermHint: 'Ein Wort und was es bedeutet, für dieses Regal.', term: 'Begriff', definition: 'Bedeutung',
       editButton: 'Bearbeiten', new: 'Neu', newWhat: 'Was möchtest du anlegen?',
       newGuide: 'Ein Eintrag', newGuideHint: 'Eine Anleitung, ein Hintergrund, ein Steckbrief oder eine Nachschlagekarte.',
       newSection: 'Einen Abschnitt', newSectionHint: 'Eine neue Gruppe von Einträgen in einem Regal, z. B. „Fisch räuchern“.',
@@ -1818,6 +1818,11 @@
     }
     // The tabs: + Page
     const nav = content.querySelector('.kh-tabs');
+    // A shelf without terms hides its Lexicon tab; while editing it's there, to add the first one.
+    if (nav && !nav.querySelector('[data-route$="/lexicon"]')) {
+      nav.querySelector('[data-route$="/guides"]')?.after(h('button', {type: 'button', class: 'kh-tab kem-tab-lexicon', 'data-route': `#/category/${categoryId}/lexicon`},
+        iconSvg('lexicon'), h('span', {text: t('lexiconTab')})));
+    }
     if (nav) nav.append(h('button', {type: 'button', class: 'kh-tab kem-tab-add', onclick: () => newPageDialog(categoryId)}, t('addPage')));
     if (tab === 'overview') {
       const grid = content.querySelector('.kh-subsection-grid');
@@ -2735,7 +2740,7 @@
   let busy = false;
   let loadedKey = '';
   function cleanup() {
-    content.querySelectorAll('.kem-pencil, .kem-tools, .kem-add, .kem-add-guide, .kem-picture-slot, .kem-figure-tools, .kem-bar-mark, .kem-card-tools, .kem-tab-add, .kem-page-adds, .kem-warn-note, .kem-guide-language, .kem-collection-actions')
+    content.querySelectorAll('.kem-pencil, .kem-tools, .kem-add, .kem-add-guide, .kem-picture-slot, .kem-figure-tools, .kem-bar-mark, .kem-card-tools, .kem-tab-add, .kem-tab-lexicon, .kem-page-adds, .kem-warn-note, .kem-guide-language, .kem-collection-actions')
       .forEach((el) => el.remove());
     content.querySelectorAll('.kem-inline').forEach((el) => {
       const host = el.parentElement;
