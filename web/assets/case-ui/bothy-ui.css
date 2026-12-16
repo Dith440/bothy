@@ -2282,7 +2282,10 @@ html#case-root#case-root#case-root body #cf-header .cf-lang:has(> [data-lang="de
 
 @keyframes cd-motion-fade-in { from { opacity: 0; } }
 @keyframes cd-motion-fade-out { to { opacity: 0; } }
-@keyframes cd-motion-pop-in { from { opacity: 0; translate: 0 -10px; scale: .94; } }
+@keyframes cd-motion-pop-in {
+  from { opacity: .25; scale: .94; clip-path: var(--cd-reveal-start, inset(0 0 58% 0 round 8px)); }
+  to { opacity: 1; scale: 1; clip-path: inset(-40px round 0); }
+}
 
 /* While a page loads, the top bar never animates: the language highlight, battery and
    temperature are set during loading, and fading those in made the top bar flicker on
@@ -2339,13 +2342,17 @@ html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#
   html#case-root#case-root#case-root[data-cd-page-boot="ready"]:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > :is(main, #cd-main):not(#cd-o-x) { animation: cd-motion-fade-in .36s cubic-bezier(.3, 0, .2, 1) backwards !important; }
 
   /* Menus (Apps, status pill, Notes "more") and the battery panel grow out of their button. */
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details[open] > [id^="case-popover-panel"]:not(#cd-o-x):not(#cd-o-y) {
-    animation: cd-motion-pop-in .24s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: top center !important;
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details[open] > [data-case-popover-panel]:not(#cd-o-x):not(#cd-o-y) {
+    animation: cd-motion-pop-in .24s cubic-bezier(.2, .7, .2, 1) backwards !important; transform-origin: var(--case-popover-origin, 50%) top !important;
   }
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details:has(> [id^="case-popover-panel"]):not(#cd-o-x)::details-content {
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body details[open] > [data-case-popover-panel][data-case-popover-side="above"]:not(#cd-o-x):not(#cd-o-y) {
+    --cd-reveal-start: inset(58% 0 0 0 round 8px);
+    transform-origin: var(--case-popover-origin, 50%) bottom !important;
+  }
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details:not([open]):has(> [data-case-popover-panel]):not(#cd-o-x)::details-content {
+    opacity: 0 !important;
     transition: content-visibility .14s allow-discrete, opacity .14s cubic-bezier(.4, 0, 1, 1) !important;
   }
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body details:not([open]):has(> [id^="case-popover-panel"]):not(#cd-o-x)::details-content { opacity: 0 !important; }
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body > #cd-ups-v3-panel:not(#cd-o-x) {
     transition: opacity .14s cubic-bezier(.4, 0, 1, 1), display .14s allow-discrete !important;
   }
@@ -2360,7 +2367,7 @@ html#case-root#case-root#case-root[data-cd-page-boot="loading"] #cf-header:not(#
   html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) {
     transition: opacity .3s cubic-bezier(.2, .7, .2, 1), translate .3s cubic-bezier(.2, .7, .2, 1) !important;
   }
-  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { transition: opacity .3s !important; }
+  html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { transition: opacity .15s !important; }
   @starting-style {
     html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x) { opacity: 0 !important; translate: 0 28px !important; }
     html#case-root#case-root#case-root:not([data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]) body dialog[open]:not(#cd-o-x)::backdrop { opacity: 0 !important; }
@@ -2501,3 +2508,68 @@ html#case-root#case-root#case-root#case-root body .settings-radio-actions-v7c > 
   /* Medical: six tabs in two rows, so every name is readable. */
   html#case-root#case-root#case-root#case-root body nav.med20-tabs:not(#cd-v-x):not(#cd-v-y) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
+
+/* Short, one-shot feedback. All colours and scrims come from the active design.
+   The final frame of a reveal removes the clip so focus outlines and shadows stay intact. */
+@keyframes cd-reveal {
+  from { opacity: .4; clip-path: inset(0 0 65% 0 round var(--cab-r-card, 8px)); }
+  to { opacity: 1; clip-path: inset(-8px -8px -8px -8px round 0); }
+}
+@keyframes cd-confirm {
+  0%, 100% { scale: 1; }
+  35% { scale: 1.035; }
+}
+@keyframes cd-focus-card {
+  from { opacity: .35; translate: 0 9px; }
+}
+@keyframes cd-busy {
+  from { opacity: 1; }
+  to { opacity: .55; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Existing apps control whether a toast means success. Generic messages,
+     warnings and failed requests never trigger a confirmation pulse. */
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body
+    :is(.vault-toast.success, .notes-toast.ok, .media-toast.ok.show, .mesh-toast.good,
+        .mesh-settings-toast-v8.ok, .transfer-toast[data-kind="success"], .settings-toast:is(.outcome-active, .outcome-completed).show,
+        [data-cd-state="success"]):not([hidden], .error, [role="alert"]) {
+    animation: cd-confirm .26s ease-out !important;
+  }
+  /* Small panels reveal in place, without changing tab order or layout. */
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body
+    :is(#bwBookmarkForm:not([hidden]), .bk-kit[open] > :not(summary), .cd-mobile-nav-drawer) {
+    animation: cd-reveal .2s cubic-bezier(.2, .7, .2, 1) !important;
+  }
+  /* Non-native modals use the same staged dimming as native dialogs. Do not
+     animate closing, delay focus, or scale a large surface on the Pi. */
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body
+    :is(.vault-modal-backdrop, .media-modal-backdrop, .media-folder-modal, .mesh-pref-modal,
+        .mesh-settings-modal-v8, .tr-modal, .med20-modal, .settings-backup-dialog-layer-v1,
+        .kh-media-modal):not([hidden], [aria-hidden="true"]) {
+    animation: cd-motion-fade-in .13s ease-out !important;
+  }
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body
+    :is(.vault-modal-backdrop, .media-modal-backdrop, .media-folder-modal, .mesh-pref-modal,
+        .mesh-settings-modal-v8, .tr-modal, .med20-modal, .settings-backup-dialog-layer-v1,
+        .kh-media-modal):not([hidden], [aria-hidden="true"]) > [role="dialog"]:not(dialog) {
+    animation: cd-focus-card .2s .035s cubic-bezier(.2, .7, .2, 1) backwards !important;
+  }
+  /* Immediate acknowledgement of work on non-refresh buttons. Keep the
+     label still and stop after two cycles even if an app stays busy. */
+  html#case-root#case-root#case-root:not([data-cd-motion], [data-rf-still]) body
+    button:is([aria-busy="true"], .is-busy, .busy)[data-cd-icon]:not([data-cd-icon="refresh"])::before {
+    animation: cd-busy .34s ease-in-out alternate 4 !important;
+  }
+}
+/* Make the small Appearance choices easier to tap, including with motion off. */
+@media (any-pointer: coarse) {
+  html#case-root#case-root#case-root body #cabAppearance .cab-ap-seg-item[data-set]:not(#cab-a):not(#cab-b):not(#cab-c) {
+    min-height: 44px !important;
+  }
+}
+/* Edit and Done share one footprint so the icon stays in place during the swap. */
+html#case-root#case-root#case-root body #browserApp #bwEdit {
+  min-width: 7em !important;
+  justify-content: flex-start !important;
+}
+html#case-root#case-root#case-root:lang(de) body #browserApp #bwEdit { min-width: 10em !important; }

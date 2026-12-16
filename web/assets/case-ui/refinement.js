@@ -97,6 +97,8 @@
       const y=upward?Math.max(ceiling,anchor.top-gap-h):Math.min(belowStart,floor-h);
       panel.style.setProperty('--case-popover-x',Math.round(x)+'px');
       panel.style.setProperty('--case-popover-y',Math.round(y)+'px');
+      // A clamped menu can sit well to one side of the button that opened it.
+      panel.style.setProperty('--case-popover-origin',Math.round(Math.max(0,Math.min(w,anchor.left+anchor.width/2-x)))+'px');
       panel.dataset.casePopoverSide=upward?'above':'below';
     }
     function open(entry){

@@ -906,7 +906,6 @@
   // elements move. Off under the same switches as the CSS: the system setting,
   // Settings → Appearance → Motion, and data-rf-still (set by the release checks).
   const EASE = 'cubic-bezier(.2, .7, .2, 1)';
-  const TINT = '#8ed8ba';
   function still() {
     return document.documentElement.matches('[data-cd-motion="off"], [data-cd-motion="reduced"], [data-rf-still]') ||
       !matchMedia('(prefers-reduced-motion: no-preference)').matches;
@@ -1056,7 +1055,7 @@
     if (bar) bar.animate([{ scale: '0 1' }, { scale: '1 1' }], o);
   }
 
-  // Live values: a reading that changes rolls in with a brief green tint. Compared by
+  // Live values: a reading that changes rolls in with the design’s accent. Compared by
   // position, because the battery panel rebuilds its contents on every update.
   const LIVE = '[data-cf-temp], #cd-ups-v3-button .ups-v3-percent, #cd-ups-v3-panel :is(.ups-v3-big, .ups-v3-metric-value), ' +
     'strong[id^="status"], #platformRoutes, #platformHeader, #platformReleases';
@@ -1073,7 +1072,7 @@
       liveSeen.set(key, nums);
       if (!before || !nums || before === nums || el.closest('[data-cd-loading]') || still()) return;
       el.animate([
-        { opacity: 0, translate: '0 6px', color: TINT }, { opacity: 1, translate: '0 0', color: TINT, offset: .3 },
+        { opacity: 0, translate: '0 6px', color: 'var(--cab-accent-text, currentColor)' }, { opacity: 1, translate: '0 0', color: 'var(--cab-accent-text, currentColor)', offset: .3 },
         { color: getComputedStyle(el).color }
       ], { duration: 700, easing: 'ease-out' });
     });
@@ -1120,8 +1119,8 @@
     clearTimeout(r.shimmer);
     delete r.btn.dataset.cdBusy;
     copies.forEach(syncCopy);
-    r.values.forEach((v) => { delete v.dataset.cdLoading; v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); });
-    if (!r.ok || r.btn.textContent.trim() !== r.text) return;
+    r.values.forEach((v) => { delete v.dataset.cdLoading; if (!still()) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); });
+    if (still() || !r.ok || r.btn.textContent.trim() !== r.text) return;
     const b = shownButton(r.btn), rect = b.getBoundingClientRect();
     if (!rect.width) return;
     const note = overlay('span', 'cd-updated');
@@ -1133,7 +1132,7 @@
       borderRadius: getComputedStyle(b).borderRadius, visibility: 'visible' });
     note.getAnimations().forEach((a) => a.cancel());
     clearTimeout(note.cdHide);
-    note.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    note.animate([{ opacity: 0, scale: .98 }, { opacity: 1, scale: 1.04 }, { opacity: 1, scale: 1 }], { duration: 250, easing: 'ease-out' });
     note.cdHide = setTimeout(() => note.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished
       .then(() => { note.style.visibility = 'hidden'; note.setAttribute('aria-hidden', 'true'); }, () => {}), 1500);
   }
@@ -1164,6 +1163,94 @@
       // A fetch that leads to another one keeps the refresh going.
       if (!--r.pending) setTimeout(() => refreshSettled(r), 80);
     });
+  }
+
+  // Finite feedback only. No polling, scroll interception or delayed actions.
+  // Stop in-flight effects too when Appearance changes or the OS requests less motion.
+  function interactionMotion() {
+    const running = new Set();
+    function play(el, frames, options) {
+      const fx = el.animate(frames, options);
+      running.add(fx);
+      fx.onfinish = fx.oncancel = () => running.delete(fx);
+    }
+    function stopIfStill() {
+      if (still()) running.forEach(fx => fx.cancel());
+    }
+    addEventListener('bothyLookChanged', stopIfStill);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', stopIfStill);
+
+    // Keep the real button, its focus and accessible name. Blend only the small
+    // masked icon (e.g. Edit/Done and Play/Pause), never a copy of the label.
+    const blend = CSS.supports('mask-image', '-webkit-cross-fade(url(a), url(b), 50%)');
+    function swapIcon(button, from) {
+      const to = getComputedStyle(button, '::before').maskImage;
+      if (!from.startsWith('url(') || !to.startsWith('url(') || from === to) return;
+      const frames = blend ? Array.from({ length: 9 }, (_, i) => ({
+        maskImage: `-webkit-cross-fade(${from}, ${to}, ${i / 8})`,
+        filter: `blur(${Math.sin(Math.PI * i / 8) * 1.1}px)`
+      })) : [
+        { maskImage: from, opacity: 1 }, { maskImage: from, opacity: 0, offset: .49 },
+        { maskImage: to, opacity: 0, offset: .5 }, { maskImage: to, opacity: 1 }
+      ];
+      play(button, frames, { pseudoElement: '::before', duration: 180, easing: 'ease-in-out' });
+    }
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('button, [role="button"]');
+      if (!button || still() || button.matches(':disabled, [aria-disabled="true"]')) return;
+      const icon = button.dataset.cdIcon;
+      const from = icon && getComputedStyle(button, '::before').maskImage;
+      const apply = button.id === 'cabApApply';
+      if (!from && !apply) return;
+      requestAnimationFrame(() => {
+        if (still() || !button.isConnected) return;
+        // Appearance disables Apply only once the draft matches the saved look.
+        if (apply && button.disabled) {
+          play(button, [{ scale: 1 }, { scale: 1.045 }, { scale: 1 }], { duration: 240, easing: 'ease-out' });
+        }
+        if (from && icon !== button.dataset.cdIcon) swapIcon(button, from);
+      });
+    }, true);
+
+    // A small recoil of visible rows at the end of an inner list. Leave the
+    // scroll position, sticky headings, native momentum and page scroll alone.
+    const lists = '[data-case-side-nav], [role="listbox"], [data-case-popover-panel], ' +
+      '.mesh-messages, .notes-list, .media-episode-list, .vault-workspace-scroll, ' +
+      '.transfer-manifest-list, .med20-region-list, .settings-nav-v3, .bw-recent-list';
+    const lastEdge = new WeakMap();
+    let touchY = null;
+    function recoil(target, delta) {
+      if (Math.abs(delta) < 1) return;
+      const list = target.closest?.(lists);
+      if (!list || performance.now() - (lastEdge.get(list) ?? -Infinity) < 360 || still() || target.closest('input, textarea, select, [contenteditable]')) return;
+      const end = list.scrollHeight - list.clientHeight;
+      if (end < 2 || (delta < 0 ? list.scrollTop > 1 : list.scrollTop < end - 1)) return;
+      if (!/auto|scroll/.test(getComputedStyle(list).overflowY)) return;
+      lastEdge.set(list, performance.now());
+      const direction = delta < 0 ? 1 : -1;
+      let row = direction > 0 ? list.firstElementChild : list.lastElementChild;
+      for (let i = 0, visited = 0; row && i < 4 && visited < 10; visited++, row = direction > 0 ? row.nextElementSibling : row.previousElementSibling) {
+        if (row.matches('details, header, form, [data-cd-tab-handover]') || !row.getClientRects().length ||
+            /sticky|fixed|absolute/.test(getComputedStyle(row).position)) continue;
+        play(row, [{ translate: '0 0' }, { translate: `0 ${direction * (6 - i)}px`, offset: .28 },
+          { translate: '0 0' }], { duration: 245, easing: EASE });
+        i++;
+      }
+    }
+    document.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) recoil(e.target, e.deltaY);
+    }, { passive: true });
+    document.addEventListener('touchstart', e => {
+      touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length !== 1) touchY = null;
+      if (touchY === null) return;
+      const delta = touchY - e.touches[0].clientY;
+      if (Math.abs(delta) < 8) return;
+      touchY = e.touches[0].clientY;
+      recoil(e.target, delta);
+    }, { passive: true });
   }
 
   function motion() {
@@ -1273,6 +1360,7 @@
       }
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['data-cd-ui-button', 'data-cd-state', 'data-state', 'aria-pressed', 'disabled'] });
     motion();
+    if (Element.prototype.animate) interactionMotion();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
