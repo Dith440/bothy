@@ -27,7 +27,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Everything runs on th
   <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.19 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Bothy is in beta; 0.1.20 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
 
 ## A community project
 
@@ -48,6 +48,7 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 
 | App | Does |
 |---|---|
+| **Search** | One search for all of it: the magnifier on every page finds protocols, guides, Library articles, tools, notes, waypoints, media, games and settings. |
 | **Medical** | 98 emergency protocols step by step (xABCDE, CPR, bleeding, anaphylaxis, stroke, childbirth, procedures and emergency drugs), a library of 201 medications, a body map, and your reference documents. |
 | **Knowledge** | Guides for the field: water, shelter, repairs and more, written and edited right on the page, and shared as packs. |
 | **Library** | Wikipedia and every other ZIM file from the Kiwix catalogue, plus your PDFs, with search. |
@@ -206,8 +207,8 @@ The design goes beyond the pages:
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.19/bothy-0.1.19.tar.gz
-tar -xzf bothy-0.1.19.tar.gz && cd bothy-0.1.19
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.20/bothy-0.1.20.tar.gz
+tar -xzf bothy-0.1.20.tar.gz && cd bothy-0.1.20
 sudo ./install.sh
 ```
 
