@@ -21,10 +21,10 @@
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
 <script src="/assets/hearth/hearth.js?v=c440672eba" data-hearth="v1"></script>
   <link href="/assets/bothy-final/final-v3.min.css?v=87d5cd2259" rel="stylesheet"/>
-  <link href="/assets/bothy-settings/header-settings-v3.min.css?v=fa0d773bbc" rel="stylesheet"/>
+  <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=d9f86de80b" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=4b78d82353" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
@@ -47,15 +47,15 @@
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=66cec4e565" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=5a55d8c29b" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=ea1b250700" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=9850659c2a" data-rugged-styles="v1">
-<link rel="stylesheet" href="/assets/ranger/ranger.css?v=404f967f31" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=ecddd4b0d6" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=23d3f08834" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=64f50c5ef1" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/ranger/ranger.css?v=092a296e88" data-ranger-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=f52eccbc3a" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=c291dd46c9" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=f8e2d5069e" defer></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=0e5514e31b" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=a22b75cdc7" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
@@ -90,6 +90,7 @@
 </nav>
 <div class="cf-spacer"></div>
 
+<a aria-label="Search" data-cy-path="/search/" data-page="search" href="/search/" title="Search" class="cf-gear cf-search" data-polish-ui-title-en="Search" data-polish-ui-title-de="Suche" data-polish-ui-title-source="Search" data-polish-ui-aria-label-en="Search" data-polish-ui-aria-label-de="Suche" data-polish-ui-aria-label-source="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
 <a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
 <span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
 <!-- BOTHY_UPS_V3_PRERENDER_START -->
@@ -270,11 +271,12 @@
 
   <div class="gaming-toast" id="gamingToast" role="status" aria-live="polite" hidden></div>
   <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-  <script src="/assets/bothy-core/classic-runtime-v2.js?v=f5ab2b0aee" defer></script>
+  <script src="/assets/bothy-core/classic-runtime-v2.js?v=b27293f5d9" defer></script>
   <script src="/assets/bothy-core/static-i18n-v1.js?v=19ab83c081" defer></script>
   <script src="/gaming/assets/gaming-nav-v1.js?v=6e32f0715b" data-bothy-gaming-nav="v1"></script>
   <script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
-  <script src="/gaming/assets/gaming-v1.js?v=e862a65047"></script>
+  <script src="/assets/bothy-core/display-titles-v1.js?v=14a429230b"></script>
+<script src="/gaming/assets/gaming-v1.js?v=a62561cb34"></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>

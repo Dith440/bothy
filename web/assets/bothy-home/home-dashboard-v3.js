@@ -368,7 +368,26 @@
     runSelfTest();
   };
 
+  // The search field opens the search page. The words go behind the #, so they are never sent to the server or logged.
+  const bootSearch = () => {
+    const form = document.querySelector('[data-home-search]'), input = document.querySelector('[data-home-search-input]');
+    if (!form || !input) return;
+    const label = () => {
+      const text = document.documentElement.lang === 'de' ? 'Diesen Bothy durchsuchen' : 'Search this Bothy';
+      input.placeholder = text;
+      input.setAttribute('aria-label', text);
+    };
+    label();
+    window.addEventListener('bothyLanguageChanged', label);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const words = input.value.trim();
+      window.location.href = '/search/' + (words ? '#q=' + encodeURIComponent(words) : '');
+    });
+  };
+
   const boot = () => {
+    bootSearch();
     window.addEventListener('bothyStatus', (event) => applyStatus(event.detail));
     window.addEventListener('bothyLanguageChanged', () => { if (lastStatus) applyStatus(lastStatus); });
     document.querySelector('[data-home-self-test-open]')?.addEventListener('click', openSelfTest);

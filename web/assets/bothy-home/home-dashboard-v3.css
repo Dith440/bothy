@@ -304,3 +304,14 @@ body[data-page="home"] .cf-card[data-home-state="disabled"] .cf-meta .cf-dot {
     transition: none !important;
   }
 }
+
+/* BOTHY_HOME_SEARCH_V1: the search field under the title. Colours and corners come from the design (--cab-*). */
+.home-search { position: relative; grid-column: 1 / -1; margin: 0 0 22px; }
+.home-search svg {
+  position: absolute; left: 16px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); pointer-events: none; z-index: 1;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; color: var(--cab-muted);
+}
+html#case-root#case-root#case-root[data-cab-theme] body .home-search [data-home-search-input]:not(#hs-x):not(#hs-y) {
+  box-sizing: border-box !important; width: 100% !important; height: 52px !important; min-height: 52px !important; margin: 0 !important;
+  padding: 0 16px 0 50px !important; font-size: 1.0625rem !important; border-radius: var(--cab-r-card) !important;
+}

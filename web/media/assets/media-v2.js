@@ -175,31 +175,7 @@
     return cleanTitle(item.title) || '--';
   }
 
-  // Display name without release tags: "GRP - Name 2023 1080p BluRay x265-GRP"
-  // becomes "Name (2023)". Search and the card tooltip keep the full name.
-  function cleanTitle(raw) {
-    const original = String(raw || '').trim();
-    if (!original) return '';
-    let s = original;
-    if (!/\s/.test(s) && /[._]/.test(s)) s = s.replace(/[._]+/g, ' ');
-    s = s.replace(/[[(]((?:19|20)\d{2})[\])]/g, ' $1 ').replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ');
-    const wrapped = s.match(/^([A-Za-z0-9]+)\s+-\s+(.*)-\1$/);
-    if (wrapped) s = wrapped[2];
-    const tags = /\b(2160p|1080p|720p|576p|480p|4k|uhd|hdr10?|blu-?ray|bdrip|brrip|web-?dl|web-?rip|hdtv|dvdrip|remux|x26[45]|h\.?26[45]|hevc|avc|xvid|10bit|8bit|ddp?\s?5\s?1|dd\s?5\s?1|aac|ac3|dts|atmos|truehd|repack|proper|extended|remastered|unrated|internal|limited|yify|yts|rarbg|galaxyrg\d*|qxr|tigole|psa|ettv|eztv)\b/i;
-    const thisYear = new Date().getFullYear() + 1;
-    const tag = s.match(tags);
-    const tagAt = tag ? tag.index : s.length;
-    // The release year is the last plausible year before the first tag
-    // ("Blade Runner 2049 2017 1080p" -> 2017; "Blade Runner 2049" has none).
-    let year = null;
-    for (const m of s.matchAll(/\s((?:19|20)\d{2})(?=\s|$)/g)) {
-      if (m.index > 1 && m.index < tagAt && Number(m[1]) <= thisYear) year = m;
-    }
-    if (year) s = `${s.slice(0, year.index).trim()} (${year[1]})`;
-    else if (tag && tagAt > 1) s = s.slice(0, tagAt);
-    s = s.replace(/[\s\-–.(]+$/, '').replace(/\s{2,}/g, ' ').trim();
-    return s || original;
-  }
+  const cleanTitle = raw => window.BothyTitles.media(raw);
 
   function itemMeta(item) {
     const pieces = [];
@@ -983,6 +959,18 @@
     setView(state.view);
     loadLibrary(true);
     scheduleStatusPoll();
+    openLinked();
+    window.addEventListener('hashchange', openLinked);
+  }
+
+  // BOTHY_ITEM_LINKS_V1: /media/#item=<id> and #series=<name> open one thing, as from the search.
+  function openLinked() {
+    const link = location.hash.match(/^#(item|series)=(.+)$/);
+    if (!link) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let value = link[2];
+    try { value = decodeURIComponent(value); } catch { return; }
+    if (link[1] === 'series') openSeries(value); else openItem(value);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=d9f86de80b" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=4b78d82353" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
@@ -4157,14 +4157,14 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/bothy-icons.js?v=5a55d8c29b" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=04874ece93" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=ea1b250700" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=9850659c2a" data-rugged-styles="v1">
-<link rel="stylesheet" href="/assets/ranger/ranger.css?v=404f967f31" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=ecddd4b0d6" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=23d3f08834" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=64f50c5ef1" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/ranger/ranger.css?v=092a296e88" data-ranger-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=f52eccbc3a" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=c291dd46c9" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=43d80666f4" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=0e5514e31b" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=a22b75cdc7" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
@@ -4199,6 +4199,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 </nav>
 <div class="cf-spacer"></div>
 
+<a aria-label="Search" data-cy-path="/search/" data-page="search" href="/search/" title="Search" class="cf-gear cf-search" data-polish-ui-title-en="Search" data-polish-ui-title-de="Suche" data-polish-ui-title-source="Search" data-polish-ui-aria-label-en="Search" data-polish-ui-aria-label-de="Suche" data-polish-ui-aria-label-source="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
 <a aria-label="Settings" data-cy-path="/settings/" href="/settings/" title="Settings" class="cf-gear" data-polish-ui-title-en="Settings" data-polish-ui-title-de="Einstellungen" data-polish-ui-title-source="Settings" data-polish-ui-aria-label-en="Settings" data-polish-ui-aria-label-de="Einstellungen" data-polish-ui-aria-label-source="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.7 2.1-2 .9-2.1-.4-2 3.4 1.5 1.7v2.6L2.2 15l2 3.4 2.1-.4 2 .9L9 21h4l.7-2.1 2-.9 2.1.4 2-3.4-1.5-1.7v-2.6L19.8 9l-2-3.4-2.1.4-2-.9L13 3Z"/><circle cx="11" cy="12" r="3"/></svg></a>
 <span class="cd-ups-v3-slot" data-cd-ups-v3-slot>
 <!-- BOTHY_UPS_V3_PRERENDER_START -->
@@ -4885,8 +4886,8 @@ html#case-root #bothy-ai-disabled-overlay .ask-recovery-activity.cf-panel { marg
   function lang(){try{return String(localStorage.getItem('bothy.lang')||document.documentElement.lang||navigator.language||'en').toLowerCase().startsWith('de')?'de':'en';}catch(_){return'en';}}
   function header(){return document.getElementById('cf-header')||document.querySelector('header.cf-header');}
   function rewriteLinks(root){const origin=base();root?.querySelectorAll('[data-cy-path]').forEach(el=>{el.href=origin+(el.dataset.cyPath||'/');});}
-  function active(){const id=pageId(),h=header();if(!h)return;h.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===id));const apps=h.querySelector('.cf-apps');if(apps){const on=APP_PAGES(apps).has(id);apps.classList.toggle('active',on);if(on)apps.dataset.appActive='1';else delete apps.dataset.appActive;}h.querySelector('.cf-gear')?.classList.toggle('active',id==='settings');}
-  function labels(value){const h=header();if(!h)return;h.querySelectorAll('.cf-lang [data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===value));h.querySelectorAll('.cf-apps-menu [data-label-en]').forEach(a=>a.textContent=value==='de'?a.dataset.labelDe:a.dataset.labelEn);const l=h.querySelector('[data-cd-apps-label]');if(l)l.textContent=value==='de'?'Mehr':'Apps';const g=h.querySelector('.cf-gear');if(g){const t=value==='de'?'Einstellungen':'Settings';g.title=t;g.setAttribute('aria-label',t);}}
+  function active(){const id=pageId(),h=header();if(!h)return;h.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===id));const apps=h.querySelector('.cf-apps');if(apps){const on=APP_PAGES(apps).has(id);apps.classList.toggle('active',on);if(on)apps.dataset.appActive='1';else delete apps.dataset.appActive;}h.querySelector('.cf-gear:not(.cf-search)')?.classList.toggle('active',id==='settings');}
+  function labels(value){const h=header();if(!h)return;h.querySelectorAll('.cf-lang [data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===value));h.querySelectorAll('.cf-apps-menu [data-label-en]').forEach(a=>a.textContent=value==='de'?a.dataset.labelDe:a.dataset.labelEn);const l=h.querySelector('[data-cd-apps-label]');if(l)l.textContent=value==='de'?'Mehr':'Apps';[['.cf-gear:not(.cf-search)','Settings','Einstellungen'],['.cf-search','Search','Suche']].forEach(([s,en,de])=>{const g=h.querySelector(s);if(g){const t=value==='de'?de:en;g.title=t;g.setAttribute('aria-label',t);}});}
   function setLang(value,propagate=true){value=String(value).toLowerCase().startsWith('de')?'de':'en';try{localStorage.setItem('bothy.lang',value);}catch(_){}document.documentElement.lang=value;labels(value);if(!propagate)return;try{window.bothySetLanguage?.(value);}catch(_){}try{window.bothyKiwixSetLanguage?.(value);}catch(_){}for(const id of ['lang','langSelect']){try{const el=document.getElementById(id);if(el){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}}catch(_){}}window.dispatchEvent(new CustomEvent('bothyLanguageChanged',{detail:{lang:value}}));}
   function updateNotice(u){const h=document.getElementById('cf-header');if(!h)return;let a=h.querySelector(':scope > .cf-update');const tag=u&&u.available&&typeof u.tag==='string'?u.tag.replace(/^v/,''):'';if(!/^\d+\.\d+\.\d+$/.test(tag)){a?.remove();return;}if(!a){a=document.createElement('a');a.className='cf-update';a.href='/settings/#updates';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span data-cf-update-label></span>';h.insertBefore(a,h.querySelector(':scope > .cf-status'));}const de=document.documentElement.lang==='de',title=de?'Bothy '+tag+' ist da: Einstellungen → Updates':'Bothy '+tag+' is available: Settings → Updates';const l=a.querySelector('[data-cf-update-label]'),text='Update '+tag;if(l.textContent!==text)l.textContent=text;if(a.title!==title){a.title=title;a.setAttribute('aria-label',title);}}
   async function status(){if(document.hidden)return;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2200);const r=await fetch('/api/status',{cache:'no-store',signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error();const d=await r.json();const write=(s,v)=>document.querySelectorAll(s).forEach(e=>{const next=String(v??'--');if(e.textContent!==next)e.textContent=next;});write('[data-cf-temp]',d.temp_display||(Number.isFinite(d.temp_c)?d.temp_c.toFixed(1)+'°C':'--.-°C'));write('[data-cf-host]',d.primary_ip||d.hostname||location.hostname);write('[data-cf-time]',d.local_time||new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));write('[data-cf-throttle]',d.throttle_short||d.throttle||'--');write('[data-cf-kiwix]',d.services?.['bothy-kiwix']||'--');write('[data-cf-ai]',d.services?.['bothy-ask']||'--');write('[data-cf-disk]',d.data_disk?.percent||'--');updateNotice(d.update);window.dispatchEvent(new CustomEvent('bothyStatus',{detail:d}));}catch(_){}}

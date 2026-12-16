@@ -298,6 +298,19 @@
     if(dirty&&current())commit({silent:true});
     shared=true;selectedId='';dirty=false;loadShared();applyLanguage();
     const first=filteredNotes()[0];if(first)showNote(first);
+    openLinked();
+  }
+
+  // BOTHY_ITEM_LINKS_V1: /ops/#note=<id> opens one note, as from the search. It may only be there once the notes on the
+  // Bothy are loaded, so the link stays until it is found.
+  function openLinked(){
+    const link=location.hash.match(/^#note=(.+)$/);if(!link)return;
+    let id=link[1];try{id=decodeURIComponent(id);}catch(_){return;}
+    const note=state.notes.find(item=>item.id===id);if(!note)return;
+    history.replaceState(null,'',location.pathname+location.search);
+    selectNote(id);
+    const editor=document.querySelector('.notes-editor');
+    if(editor&&editor.getBoundingClientRect().top>innerHeight/2)editor.scrollIntoView({block:'start'});  // below the list on a phone
   }
 
   // Notes of this browser that aren't on the Bothy yet
@@ -626,6 +639,7 @@
       if(encrypted){encrypted.disabled=true;encrypted.title='Web Crypto is unavailable in this browser';}
     }
     applyLanguage();const first=filteredNotes()[0];if(first)showNote(first);else clearEditor();renderTrash();updateBackupReminder();updateUndoImportButton();
+    openLinked();window.addEventListener('hashchange',openLinked);
   }
 
   window.BothyNotesV3Test={store:()=>store,shared:()=>shared,sanitizeState,cleanNote,noteSignature,analyzeImport,constants:{MAX_NOTES,MAX_TRASH,SCHEMA_VERSION,FORMAT,ENCRYPTED_FORMAT}};

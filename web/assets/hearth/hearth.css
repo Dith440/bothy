@@ -134,7 +134,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-x):not(#hh-y):not(#hh-z) {
     position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1000 !important; box-sizing: border-box !important;
     width: var(--hh-side-w) !important; height: auto !important; min-height: 0 !important; max-height: none !important;
-    display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto !important;
+    display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto !important;
     align-items: center !important; justify-items: stretch !important; gap: 4px 6px !important;
     margin: 0 !important; padding: calc(var(--hh-stripe) + 18px) 14px 14px !important; overflow: visible !important;
     background: var(--cab-bar) !important; border: 0 !important; border-right: 1px solid var(--cab-rule) !important; box-shadow: none !important;
@@ -189,7 +189,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#hh-x):not(#hh-y):not(#hh-z) {
     background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
   }
-  & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+  & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(.cf-search):not(#hh-x):not(#hh-y):not(#hh-z),
+  & body[data-page="search"]:not([data-cd-native-header-shell]) #cf-header .cf-search:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
   /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings. */
   /* :has() sits on the top bar, not on body: on body, any change on the page makes the browser restyle all of it. */
   & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-w):is(body[data-page="settings"] *, :has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#hh-x):not(#hh-y):not(#hh-z) {
@@ -210,18 +211,21 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     box-shadow: 0 18px 50px rgb(0 0 0 / .35) !important; z-index: 1002 !important;
   }
 
-  /* The foot: Settings with its name, then the battery and the temperature side by side; an update notice above. */
+  /* The foot: Search and Settings with their names, then the battery and the temperature side by side; an update notice above. */
   & body:not([data-cd-native-header-shell]) #cf-header .cf-spacer:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1 / -1; grid-row: 3; display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; }
   & body:not([data-cd-native-header-shell]) #cf-header > .cf-update:not(#hh-x):not(#hh-y):not(#hh-z) {
     grid-column: 1 / -1; grid-row: 4; box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 14px !important;
     justify-content: flex-start !important; gap: 12px !important; border-radius: var(--cab-r-pill) !important; overflow: hidden !important; white-space: nowrap !important;
   }
-  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1 / -1; grid-row: 5; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1 / -1; grid-row: 6; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-search:not(#hh-x):not(#hh-y):not(#hh-z) { grid-row: 5; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z) svg { flex: 0 0 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Settings" !important; display: block !important; position: static !important; width: auto !important; height: auto !important; background: none !important; font: inherit !important; color: inherit !important; }
   &:lang(de) body:not([data-cd-native-header-shell]) #cf-header .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Einstellungen" !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-search:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Search" !important; }
+  &:lang(de) body:not([data-cd-native-header-shell]) #cf-header .cf-search:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: "Suche" !important; }
   & body:not([data-cd-native-header-shell]) #cf-header .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) {
-    grid-column: 1; grid-row: 6; width: auto !important; min-width: 0 !important; max-width: none !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+    grid-column: 1; grid-row: 7; width: auto !important; min-width: 0 !important; max-width: none !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
   }
   & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) {
     width: auto !important; min-width: 0 !important; max-width: none !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px 0 14px !important;
@@ -230,7 +234,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   }
   & body:not([data-cd-native-header-shell]) #cf-header #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) {
-    grid-column: 2; grid-row: 6; justify-self: start !important; display: flex !important; align-items: center !important; gap: 8px !important; box-sizing: border-box !important;
+    grid-column: 2; grid-row: 7; justify-self: start !important; display: flex !important; align-items: center !important; gap: 8px !important; box-sizing: border-box !important;
     width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding: 0 8px !important;
     background: none !important; border: 0 !important; box-shadow: none !important; font: 700 14px/1 var(--cab-font) !important; letter-spacing: 0 !important; color: var(--hh-sub) !important; white-space: nowrap !important;
   }
@@ -361,7 +365,9 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
 @media (max-height: 540px) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
     & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
-    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 38px !important; }
+    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { height: 36px !important; }
+    /* No room for the temperature beside an update notice; Home shows it. */
+    &:has(> .cf-update) .cf-status:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { display: none !important; }
     & :is(.cd-ups-v3-slot, #cd-ups-v3-button, .cf-status):not(#hh-x):not(#hh-y):not(#hh-z) { height: 28px !important; }
   }
 }
@@ -369,14 +375,14 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
     --hh-side-w: 76px;
     & body:not([data-cd-native-header-shell]) #cf-header {
-      &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto !important; padding-inline: 10px !important; }
+      &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto auto !important; padding-inline: 10px !important; }
       & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; padding: 0 !important; font-size: 0 !important; gap: 0 !important; }
       & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; gap: 0 !important; padding: 0 !important; font-size: 0 !important; }
       & .cf-update > span:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
       & .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z)::after { content: none !important; display: none !important; }
-      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 6; justify-self: center !important; height: 24px !important; }
+      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 7; justify-self: center !important; height: 24px !important; }
       & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: 24px !important; padding: 0 !important; gap: 4px !important; font-size: 12px !important; }
-      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 7; justify-self: center !important; height: 24px !important; padding: 0 !important; font-size: 12px !important; }
+      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 8; justify-self: center !important; height: 24px !important; padding: 0 !important; font-size: 12px !important; }
       & .cf-status .cf-dot:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
     }
   }
@@ -409,7 +415,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
         inset: auto 0 0 0 !important; width: auto !important; height: calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px)) !important;
         display: flex !important; flex-direction: row !important; align-items: center !important; padding: 0 4px env(safe-area-inset-bottom, 0px) !important; border-right: 0 !important; border-top: 1px solid var(--cab-rule) !important;
       }
-      /* The stripe, and under it a band in the sidebar's colour for Settings, the battery and the temperature. */
+      /* The stripe, and under it a band in the sidebar's colour for Search, Settings, the battery and the temperature. */
       &:not(#hh-x):not(#hh-y):not(#hh-z)::after {
         height: var(--hh-top) !important; box-sizing: border-box !important; border-bottom: 1px solid var(--cab-rule) !important; z-index: 0;
         background: var(--hh-blanket) top / 100% var(--hh-stripe) no-repeat, var(--cab-bar) !important;
@@ -425,9 +431,10 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       & .cf-apps-menu:not(#hh-x):not(#hh-y):not(#hh-z) { inset: auto 8px calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px) + 8px) 8px !important; width: auto !important; max-width: none !important; max-height: 70vh !important; }
       & .rg-more-link:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; }
       & .cf-gear:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { position: fixed !important; z-index: 2; top: calc(var(--hh-stripe) + 2px) !important; right: 6px !important; width: 44px !important; height: 40px !important; }
+      & .cf-search:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { right: 50px !important; }
       & .cf-update:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: calc(var(--hh-stripe) + 4px) !important; left: 112px !important; width: 40px !important; height: 36px !important; }
-      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 56px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
-      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 116px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; }
+      & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 98px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
+      & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 154px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; }
       & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
     }
     /* Here Mesh and Library live in the Apps menu, so Apps is where you are on them. */
@@ -441,6 +448,13 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & body #hh-hut:not(#hh-x):not(#hh-y) .hh-date { font-size: 16px !important; }
     & body #hh-hut:not(#hh-x):not(#hh-y) .hh-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+  }
+}
+/* A very narrow phone with an update notice: the temperature gives way, and the battery takes its place. */
+@media (max-width: 379px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header:has(> .cf-update) {
+    & > .cf-status:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { display: none !important; }
+    & > .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { right: 98px !important; }
   }
 }
 

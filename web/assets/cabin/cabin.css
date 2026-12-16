@@ -549,6 +549,15 @@ html#case-root#case-root#case-root[data-cab-theme] body :is(input, textarea)::pl
 html#case-root#case-root#case-root[data-cab-theme] body .cf-system:not(#cab-x) { background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; box-shadow: none !important; }
 /* Top bar controls match the language switch beside them. */
 html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-gear, .cf-status):not(#cab-x) { background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; }
+/* Phones have no room for Search, Settings and the menu button side by side: Settings is in the menu there. With an
+   update notice, or on a very narrow phone, the temperature gives way too (Home shows it). Rugged and Hearth have their own phone bars. */
+@media (max-width: 479px) {
+  html#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="rugged"], [data-bothy-design="hearth"]) body:not([data-cd-native-header-shell]) #cf-header:has(> .cd-mobile-menu-toggle) > .cf-gear:not(.cf-search):not(#cab-x):not(#cab-y),
+  html#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="rugged"], [data-bothy-design="hearth"]) body:not([data-cd-native-header-shell]) #cf-header:has(> .cf-update) > .cf-status:not(#cab-x):not(#cab-y):not(#cab-z) { display: none !important; }
+}
+@media (max-width: 379px) {
+  html#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="rugged"], [data-bothy-design="hearth"]) body:not([data-cd-native-header-shell]) #cf-header > .cf-status:not(#cab-x):not(#cab-y):not(#cab-z) { display: none !important; }
+}
 
 /* ---- 8. Library bookshelf -------------------------------------------------------------------- */
 html#case-root#case-root#case-root[data-cab-theme] body #bookGrid.kfv-book-grid:not(#cab-x):has(.kfv-book-tile) {

@@ -1,6 +1,4 @@
-/* Display name for a game: drops region/revision tags (not a disc number) and moves a trailing article to the front
-   ("Legend of Zelda, The - Majora's Mask" -> "The Legend of Zelda - Majora's Mask"). */
-function cdGameTitle(g){const raw=String((g&&g.title)||'');let s=raw.replace(/\s*[\[(](?:USA|Europe|Japan|World|Germany|France|En|Fr|De|Es|It|Rev[^)\]]*|v\d[^)\]]*|[A-Z][a-z]?(?:,[A-Z][a-z]?)+|!)[)\]]/g,'').trim();const m=s.match(/^(.*?),\s*(The|A|An|Der|Die|Das|Le|La|Les)(\s+-\s+.*|\s*:.*)?$/);if(m)s=`${m[2]} ${m[1]}${m[3]||''}`;return s||raw;}
+const cdGameTitle=g=>window.BothyTitles.game(g&&g.title);
 /* BOTHY_GAMING_HUB_V1 */
 (()=>{'use strict';
 const API='/api/gaming';
@@ -146,6 +144,8 @@ function schedulePoll(delay){clearTimeout(state.poll);if(document.hidden)return;
 async function refreshNow(){clearTimeout(state.poll);await loadStatus(true);if(state.tab==='activity')loadJobs();schedulePoll()}
 // Back from a game: say so, or why there was none.
 function welcomeBack(){const last=state.status?.last_session,title=cdGameTitle(last||{});if(last?.result==='failed_start'||last?.result==='failed')toast([t(last.result==='failed'?'failedGame':'failedStart',title),last.error].filter(Boolean).join(' '),true,15000);else toast(t('returned'));history.replaceState(null,'',location.pathname+location.hash)}
-async function boot(){bind();applyI18n();const hash=location.hash.slice(1);if(['library','setup','activity'].includes(hash))setTab(hash);await loadStatus();await loadLibrary();loadJobs();loadActivity();if(new URLSearchParams(location.search).has('returned'))welcomeBack();schedulePoll()}
+// BOTHY_ITEM_LINKS_V1: /gaming/#game=<id> opens one game, as from the search.
+async function openLinked(){const link=location.hash.match(/^#game=([\w-]+)$/);if(!link)return;history.replaceState(null,'',location.pathname+location.search);try{const data=await api(`/game?id=${encodeURIComponent(link[1])}`);openGame(gameById(link[1])||data.game)}catch(error){toast(error.message,true)}}
+async function boot(){bind();applyI18n();window.addEventListener('hashchange',openLinked);const hash=location.hash.slice(1);if(['library','setup','activity'].includes(hash))setTab(hash);await loadStatus();await loadLibrary();openLinked();loadJobs();loadActivity();if(new URLSearchParams(location.search).has('returned'))welcomeBack();schedulePoll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

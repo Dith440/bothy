@@ -126,8 +126,9 @@
     }
     var apps = header.querySelector('[data-cd-apps-label]');
     if (apps && apps.textContent !== 'Mehr') apps.textContent = 'Mehr';
-    var gear = header.querySelector('.cf-gear');
+    var gear = header.querySelector('.cf-gear:not(.cf-search)'), search = header.querySelector('.cf-search');
     if (gear) { gear.title = 'Einstellungen'; gear.setAttribute('aria-label', 'Einstellungen'); }
+    if (search) { search.title = 'Suche'; search.setAttribute('aria-label', 'Suche'); }
   }
 
   // Temperature: the last value this tab showed, until the next reading arrives.

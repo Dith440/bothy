@@ -322,6 +322,7 @@
     if(shared) loadWaypoints();
     updateSource();
     if(copies.length) setDialogStatus(words().bothKept, 'normal');
+    openWanted();
   }
 
   // Where the waypoints are, and what to do about it: {text, act, button, later}
@@ -704,11 +705,34 @@
     }
   }
 
+  function showPopup(item){
+    suppressPopupUntil = Date.now() + 300;
+    const popup = new maplibregl.Popup({maxWidth:'320px'})
+      .setLngLat([item.lon, item.lat])
+      .setHTML(`<div class="popup-title">${esc(item.name)}</div><div class="popup-sub">${esc(item.note || `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`)}</div><div class="bothy-mesh-actions"><button type="button" class="bothy-mesh-message map-waypoint-mesh">${esc(words().sendMesh)}</button></div><span class="popup-tag">${esc(words().tag)}</span>`)
+      .addTo(map);
+    popup.getElement()?.querySelector('.map-waypoint-mesh')?.addEventListener('click', () => sendWaypoint(item));
+  }
+
+  // BOTHY_ITEM_LINKS_V1: /maps/viewer.html?waypoint=<id> shows one waypoint, as from the search. It may only be there
+  // once the waypoints on the Bothy are loaded, and the map first shows all of its area (fit, when it has loaded).
+  let wanted = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('waypoint') || '';
+  let mapReady = false;
+  function openWanted(){
+    if(!wanted || !mapReady || typeof maplibregl === 'undefined') return;
+    const item = waypoints.find(candidate => candidate.id === wanted);
+    if(!item) return;
+    wanted = '';
+    map.jumpTo({center:[item.lon, item.lat], zoom:Math.max(map.getZoom(), 14)});
+    showPopup(item);
+  }
+
   function attach(mapInstance){
     if(!mapInstance || map === mapInstance) return;
     map = mapInstance;
     ensureLayer();
     map.on('load', ensureLayer);
+    map.on('load', () => setTimeout(() => { mapReady = true; openWanted(); }, 0));
     map.on('style.load', () => setTimeout(ensureLayer, 0));
     map.on('click', event => {
       if(!capturing) return;
@@ -725,12 +749,7 @@
       const id = feature?.properties?.id;
       const item = waypoints.find(candidate => candidate.id === id);
       if(!item || typeof maplibregl === 'undefined') return;
-      suppressPopupUntil = Date.now() + 300;
-      const popup = new maplibregl.Popup({maxWidth:'320px'})
-        .setLngLat([item.lon, item.lat])
-        .setHTML(`<div class="popup-title">${esc(item.name)}</div><div class="popup-sub">${esc(item.note || `${item.lat.toFixed(5)}, ${item.lon.toFixed(5)}`)}</div><div class="bothy-mesh-actions"><button type="button" class="bothy-mesh-message map-waypoint-mesh">${esc(words().sendMesh)}</button></div><span class="popup-tag">${esc(words().tag)}</span>`)
-        .addTo(map);
-      popup.getElement()?.querySelector('.map-waypoint-mesh')?.addEventListener('click', () => sendWaypoint(item));
+      showPopup(item);
     });
     map.on('mouseenter', LAYER_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', LAYER_ID, () => { map.getCanvas().style.cursor = ''; });

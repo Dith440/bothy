@@ -16,7 +16,7 @@
   window.__BOTHY_CLASSIC_RUNTIME_V2__=true;
 
   const APP_PAGES=new Set(['ops','transfer','tools','translate','media','vault','terminal','gaming','webbrowser','system']);
-  const PAGE_IDS=new Set(['home','medical','maps','mesh','kiwix','ops','transfer','tools','translate','media','ask','vault','knowledge','settings','terminal','gaming']);
+  const PAGE_IDS=new Set(['home','medical','maps','mesh','kiwix','ops','transfer','tools','translate','media','ask','vault','knowledge','settings','terminal','gaming','search']);
   const PDF_OPT_OUT='[download],[data-cd-no-pdf-viewer],[data-cd-pdf-route="off"]';
   let statusTimer=0;
   let pdfObserver=null;
@@ -60,7 +60,7 @@
     h.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===id));
     const apps=h.querySelector('.cf-apps');
     if(apps){const on=APP_PAGES.has(id);apps.classList.toggle('active',on);if(on)apps.dataset.appActive='1';else delete apps.dataset.appActive;}
-    h.querySelector('.cf-gear')?.classList.toggle('active',id==='settings');
+    h.querySelector('.cf-gear:not(.cf-search)')?.classList.toggle('active',id==='settings');
   }
 
   function ensureTransferApp(){
@@ -117,7 +117,7 @@
     h.querySelectorAll('.cf-lang [data-lang]').forEach(b=>b.classList.toggle('active',b.dataset.lang===value));
     h.querySelectorAll('.cf-apps-menu [data-label-en]').forEach(a=>{const text=value==='de'?a.dataset.labelDe:a.dataset.labelEn;const label=a.querySelector('[data-cd-menu-label]');if(label)label.textContent=text;else a.textContent=text;});
     const l=h.querySelector('[data-cd-apps-label]');if(l)l.textContent=value==='de'?'Mehr':'Apps';
-    const g=h.querySelector('.cf-gear');if(g){const t=value==='de'?'Einstellungen':'Settings';g.title=t;g.setAttribute('aria-label',t);}
+    [['.cf-gear:not(.cf-search)','Settings','Einstellungen'],['.cf-search','Search','Suche']].forEach(([s,en,de])=>{const g=h.querySelector(s);if(g){const t=value==='de'?de:en;g.title=t;g.setAttribute('aria-label',t);}});
     const transfer={
       title:value==='de'?'Dateiaustausch':'File exchange',
       copy:value==='de'?'Dateien im vertrauten LAN austauschen und geprüfte USB-Pakete sicher bereitstellen.':'Exchange files on the trusted LAN and safely stage verified USB bundles.',
@@ -237,7 +237,7 @@
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=d9f86de80b';
+      script.src='/assets/bothy-ui/components-v2.js?v=4b78d82353';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);

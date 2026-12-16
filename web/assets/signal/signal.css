@@ -144,7 +144,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     background: transparent !important; color: var(--sg-sub) !important;
   }
   & body #cf-header .cf-gear:not(#sg-x):not(#sg-y):not(#sg-z) { border-radius: var(--cab-r-ctl) !important; }
-  & body[data-page="settings"] #cf-header .cf-gear:not(#sg-x):not(#sg-y):not(#sg-z) {
+  & body[data-page="settings"] #cf-header .cf-gear:not(.cf-search):not(#sg-x):not(#sg-y):not(#sg-z),
+  & body[data-page="search"] #cf-header .cf-search:not(#sg-x):not(#sg-y):not(#sg-z) {
     background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
   }
   & body #cf-header .cf-apps-menu:not(#sg-x):not(#sg-y):not(#sg-z) {

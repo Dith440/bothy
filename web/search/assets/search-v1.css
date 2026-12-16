@@ -1,0 +1,51 @@
+/* BOTHY_SEARCH_PAGE_V1. Colours and corners come from the design (--cab-*), so all designs and themes work. */
+html#case-root#case-root#case-root body.search-page .sr-shell { max-width: 860px !important; }
+.sr-head { margin: 10px 0 14px; }
+.sr-head h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; color: var(--cab-ink); }
+.sr-head p { margin: 4px 0 0; color: var(--cab-muted); }
+.sr-form { position: relative; margin: 0; }
+.sr-form .sr-glass { position: absolute; left: 16px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); pointer-events: none; color: var(--cab-muted); z-index: 1; }
+.sr-form svg, .sr-icon { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+html#case-root#case-root#case-root[data-cab-theme] body.search-page #srInput#srInput {
+  box-sizing: border-box !important; width: 100% !important; height: 56px !important; min-height: 56px !important; margin: 0 !important;
+  padding: 0 56px 0 50px !important; font-size: 1.125rem !important; border-radius: var(--cab-r-card) !important;
+}
+#srInput::-webkit-search-cancel-button { display: none !important; -webkit-appearance: none; }
+html#case-root#case-root#case-root[data-cab-theme] body.search-page #srClear#srClear {
+  position: absolute !important; right: 6px !important; top: 6px !important; width: 44px !important; height: 44px !important; min-width: 0 !important; min-height: 0 !important;
+  margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  color: var(--cab-muted) !important; cursor: pointer;
+}
+html#case-root#case-root#case-root[data-cab-theme] body.search-page #srClear#srClear[hidden] { display: none !important; }
+#srClear svg { width: 20px; height: 20px; }
+.sr-state { margin: 14px 2px 0; color: var(--cab-muted); line-height: 1.45; }
+.sr-start { margin: 22px 2px 0; }
+.sr-start p { margin: 0; color: var(--cab-muted); }
+.sr-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px !important; }
+html#case-root#case-root#case-root[data-cab-theme] body.search-page :is(.sr-example, .sr-more):not(#sr-x):not(#sr-y) {
+  width: auto !important; min-height: 44px !important; height: auto !important; margin: 0 !important; padding: 8px 16px !important; font-size: 1rem !important; line-height: 1.3 !important;
+}
+.sr-lock { margin: 26px 2px 0; color: var(--cab-muted); }
+.sr-lock p { margin: 0; line-height: 1.45; }
+.sr-group { margin: 22px 0 0; }
+.sr-group h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; font-size: 1.0625rem; line-height: 1.3; color: var(--cab-ink); }
+.sr-group h2 span { font-size: .875rem; font-weight: 500; color: var(--cab-muted); }
+.sr-list { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--cab-surface); border: 1px solid var(--cab-edge); border-radius: var(--cab-r-card); }
+.sr-list li { margin: 0; padding: 0; }
+.sr-list li + li { border-top: 1px solid var(--cab-rule); }
+.sr-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 60px; box-sizing: border-box; padding: 10px 16px; color: var(--cab-ink); text-decoration: none; }
+.sr-item:hover { background: var(--cab-hover); }
+.sr-item:focus-visible { outline: 3px solid var(--cab-accent); outline-offset: -3px; }
+.sr-icon { width: 22px; height: 22px; color: var(--cab-accent-text); }
+.sr-text { display: grid; gap: 2px; min-width: 0; }
+html#case-root#case-root#case-root body.search-page .sr-text strong { color: var(--cab-ink) !important; }
+.sr-text strong { font-size: 1rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.sr-text small { font-size: .875rem; line-height: 1.4; color: var(--cab-muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+html#case-root#case-root#case-root body.search-page .sr-item mark { background: transparent !important; color: var(--cab-accent-text) !important; }
+.sr-item mark { font-weight: 750; padding: 0; }
+.sr-kind { font-size: .8125rem; color: var(--cab-muted); white-space: nowrap; }
+html#case-root#case-root#case-root[data-cab-theme] body.search-page .sr-more:not(#sr-x):not(#sr-y):not(#sr-z) { margin-top: 10px !important; }
+@media (max-width: 560px) {
+  .sr-item { grid-template-columns: 22px minmax(0, 1fr); padding: 10px 12px; gap: 12px; }
+  .sr-kind { grid-column: 2; margin-top: -10px; font-size: .8125rem; }
+}

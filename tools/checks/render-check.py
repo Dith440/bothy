@@ -27,7 +27,7 @@ PAGES = [
     ('home', '/'), ('ask', '/ask/'), ('knowledge', '/knowledge/'),
     ('knowledge-cat', '/knowledge/#/category/water'), ('library', '/viewer/'),
     ('media', '/media/'), ('medical', '/medical/'), ('mesh', '/mesh/'),
-    ('maps', '/maps/'), ('translate', '/translate/'), ('browser', '/webbrowser/'),
+    ('maps', '/maps/'), ('translate', '/translate/'), ('search', '/search/'), ('browser', '/webbrowser/'),
     ('files', '/transfer/'), ('tools', '/tools/'), ('tools-units', '/tools/#units'),
     ('notes', '/ops/'), ('games', '/gaming/'), ('terminal', '/terminal/'),
     ('system', '/system/'), ('settings', '/settings/'),

@@ -118,7 +118,7 @@
     } finally { button.disabled = !state.status?.local_actions; }
   }
   document.addEventListener('DOMContentLoaded', () => {
-    const gear = document.querySelector('.cf-gear'); if (gear) { gear.classList.add('active'); gear.setAttribute('aria-current','page'); }
+    const gear = document.querySelector('.cf-gear:not(.cf-search)'); if (gear) { gear.classList.add('active'); gear.setAttribute('aria-current','page'); }
     $$('[data-platform-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.platformTab)));
     const initial = location.hash.replace('#',''); if ($(`[data-platform-tab="${CSS.escape(initial)}"]`)) switchTab(initial);
     $('#platformRouteFilter').addEventListener('input', renderRoutes);
