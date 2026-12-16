@@ -118,4 +118,31 @@ check('marked words', [
   JSON.stringify(Match.places('Große Übelkeit', ['ubelkeit'])) === '[[6,14,true]]' ? '' : 'after ß',
   Match.excerpt(`${'a '.repeat(200)}the tourniquet goes here ${'b '.repeat(200)}`, ['tourniquet']).includes('the tourniquet goes') ? '' : 'excerpt',
 ].filter(Boolean));
-process.exit(failed ? 1 : 0);
+// The Library with a big book, as Kiwix answers: totals like "3,011", counting from 1, the article with the exact name
+// far down or missing, and error 500 for the whole page when one article has "{{" in its text.
+(async () => {
+  const nodes = (text, name) => [...text.matchAll(new RegExp(`<(${name})>([\\s\\S]*?)</\\1>`, 'g'))].map(([, tag, inner]) => ({localName: tag, textContent: inner.replace(/<[^>]*>/g, ''),
+    get children() { return nodes(inner, '[a-z]+'); }}));
+  const asked = [], XML = list => `<opensearch:totalResults>3,011</opensearch:totalResults>${list.map(title => `<item><title>${title}</title><link>/kiwix-native/content/wiki/${title}</link><book><title>Wiki</title></book></item>`).join('')}`;
+  const world = {console, URL, URLSearchParams, AbortSignal, AbortController, setTimeout, location: {origin: 'http://bothy'}, BothySearchMatch: Match,
+    DOMParser: class { parseFromString(text) { return {querySelector: () => null, getElementsByTagName: name => nodes(text, name)}; } },
+    fetch: async address => {
+      const url = new URL(address, 'http://bothy'), word = url.searchParams.get('pattern'), start = Number(url.searchParams.get('start')), count = Number(url.searchParams.get('pageLength'));
+      const answer = (status, body) => ({ok: status === 200, status, text: async () => body, json: async () => body});
+      if (url.pathname.endsWith('/suggest')) return answer(200, ['Berlin Mitte', 'BERLIN', 'Berlin'].map(value => ({kind: 'path', value, path: value})));
+      asked.push(`${start}+${count}`);
+      if (word === 'Malaria' && start <= 23 && start + count > 23) return answer(500, '');
+      return answer(200, XML(Array.from({length: count}, (_, n) => `${word} ${start + n}`)));
+    }};
+  world.window = world;
+  vm.runInNewContext(live, world);
+  const books = [{id: 'wiki', title: 'Wiki', languages: ['deu']}], find = words => world.BothySearchLive.articles(words, books, 'de', undefined);
+  const berlin = await find('berlin'), malaria = await find('Malaria'), numbers = malaria.items.map(item => Number(item.title.split(' ')[1]));
+  check('the Library with a big book', [
+    berlin.items.slice(0, 3).map(item => item.title).join() === 'Berlin,BERLIN,berlin 1' ? '' : `the exact name isn't first: ${berlin.items.slice(0, 3).map(item => item.title)}`,
+    berlin.more ? '' : 'a total of 3,011 isn’t more than 25',
+    numbers.length === 20 && new Set(numbers).size === 20 && numbers[0] === 1 && !numbers.includes(23) ? '' : `after an error: ${numbers}`,
+    asked.slice(-5).sort().join() === ['1+5', '6+5', '11+5', '16+5', '21+5'].sort().join() ? '' : `the parts: ${asked.slice(-5)}`,
+  ].filter(Boolean));
+  process.exit(failed ? 1 : 0);
+})().catch(error => { console.error(error); process.exit(1); });
