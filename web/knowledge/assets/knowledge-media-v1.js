@@ -26,7 +26,7 @@
       manyVideos: 'videos',
       of: 'of',
       uploadDialogTitle: 'Upload a local video',
-      uploadDialogLead: 'Add a video already stored on this device or another computer on the local network.',
+      uploadDialogLead: 'Choose a video from this device or a computer on your local network.',
       closeDialog: 'Close',
       storageDetails: 'Storage and manual import',
       importedFrom: 'Imported from',
@@ -51,7 +51,7 @@
       notesLabel: 'Short note',
       notesPlaceholder: 'What does this clip demonstrate?',
       upload: 'Upload to Bothy',
-      cancel: 'Cancel',
+      stopUpload: 'Stop upload',
       uploading: 'Uploading…',
       uploadComplete: 'Upload complete.',
       uploadFailed: 'Upload failed.',
@@ -170,7 +170,7 @@
       manyVideos: 'Videos',
       of: 'von',
       uploadDialogTitle: 'Lokales Video hochladen',
-      uploadDialogLead: 'Füge ein Video hinzu, das bereits auf diesem Gerät oder einem Rechner im lokalen Netzwerk liegt.',
+      uploadDialogLead: 'Wähle ein Video von diesem Gerät oder einem Computer im lokalen Netzwerk.',
       closeDialog: 'Schließen',
       storageDetails: 'Speicher und manueller Import',
       importedFrom: 'Importiert von',
@@ -195,7 +195,7 @@
       notesLabel: 'Kurze Notiz',
       notesPlaceholder: 'Was zeigt dieser Clip?',
       upload: 'Auf Bothy hochladen',
-      cancel: 'Abbrechen',
+      stopUpload: 'Upload stoppen',
       uploading: 'Upload läuft…',
       uploadComplete: 'Upload abgeschlossen.',
       uploadFailed: 'Upload fehlgeschlagen.',
@@ -401,6 +401,16 @@
   }
 
   function renderShell(config) {
+    function importHeader(name, id, title, lead) {
+      return `<header class="kh-media-dialog-head">
+              <div>
+                <h3 id="khMedia${id}Title">${escapeHtml(tr(lang, title))}</h3>
+                <p id="khMedia${id}Lead">${escapeHtml(tr(lang, lead))}</p>
+              </div>
+              <button class="kh-icon-button" type="button" data-media-modal-close="${name}" data-cd-icon="close" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button>
+            </header>`;
+    }
+
     const lang = config.lang === 'de' ? 'de' : 'en';
     const categoryId = String(config.categoryId || 'general');
     const sectionOptions = sectionsOptions(config.sections || [], lang);
@@ -459,14 +469,8 @@
         </details>
 
         <div class="kh-media-modal" data-media-link-modal hidden>
-          <section class="kh-media-dialog kh-media-dialog-link" role="dialog" aria-modal="true" aria-labelledby="khMediaLinkTitle" aria-describedby="khMediaLinkLead">
-            <header class="kh-media-dialog-head">
-              <div>
-                <h3 id="khMediaLinkTitle">${escapeHtml(tr(lang, 'youtubeTitle'))}</h3>
-                <p id="khMediaLinkLead">${escapeHtml(tr(lang, 'youtubeLead'))}</p>
-              </div>
-              <button class="kh-icon-button" type="button" data-media-modal-close="link" data-cd-icon="close" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button>
-            </header>
+          <section class="kh-media-dialog kh-media-dialog-import kh-media-dialog-link" role="dialog" aria-modal="true" aria-labelledby="khMediaLinkTitle" aria-describedby="khMediaLinkLead">
+            ${importHeader('link', 'Link', 'youtubeTitle', 'youtubeLead')}
             <form class="kh-media-link-import" data-media-link-form>
               <div class="kh-media-link-status-row kh-media-auth-row">
                 <div>
@@ -502,14 +506,32 @@
         </div>
 
         <div class="kh-media-modal" data-media-upload-modal hidden>
-          <button class="kh-media-modal-backdrop" type="button" data-media-modal-close="upload" tabindex="-1" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}"></button>
-          <section class="kh-media-dialog kh-media-dialog-upload" role="dialog" aria-modal="true" aria-labelledby="khMediaUploadTitle">
-            <header class="kh-media-dialog-head"><div><p class="kh-kicker">${escapeHtml(tr(lang, 'browserUpload'))}</p><h3 id="khMediaUploadTitle">${escapeHtml(tr(lang, 'uploadDialogTitle'))}</h3><p>${escapeHtml(tr(lang, 'uploadDialogLead'))}</p></div><button class="kh-icon-button" type="button" data-media-modal-close="upload" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button></header>
+          <section class="kh-media-dialog kh-media-dialog-import kh-media-dialog-upload" role="dialog" aria-modal="true" aria-labelledby="khMediaUploadTitle" aria-describedby="khMediaUploadLead">
+            ${importHeader('upload', 'Upload', 'uploadDialogTitle', 'uploadDialogLead')}
             <form class="kh-media-uploader" data-media-upload-form>
-              <label class="kh-media-dropzone" data-media-dropzone><input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,audio/*,.mp4,.m4v,.webm,.ogv,.ogg,.mov,.mkv,.mp3,.m4a,.opus,.wav,.flac" data-media-file hidden><span class="kh-media-drop-icon">${icon('upload')}</span><strong>${escapeHtml(tr(lang, 'chooseVideo'))}</strong><small>${escapeHtml(tr(lang, 'chooseHelp'))}</small><em data-media-file-name>${escapeHtml(tr(lang, 'noFile'))}</em></label>
-              <div class="kh-media-upload-fields"><div class="kh-media-form-grid"><label><span>${escapeHtml(tr(lang, 'titleLabel'))}</span><input type="text" maxlength="160" data-media-title placeholder="${escapeHtml(tr(lang, 'titlePlaceholder'))}" required></label><label><span>${escapeHtml(tr(lang, 'sectionLabel'))}</span><select data-media-section>${sectionOptions}</select></label><label><span>${escapeHtml(tr(lang, 'languageLabel'))}</span><select data-media-language><option value="neutral">${escapeHtml(tr(lang, 'neutral'))}</option><option value="en">${escapeHtml(tr(lang, 'english'))}</option><option value="de">${escapeHtml(tr(lang, 'german'))}</option></select></label><label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="3" maxlength="1200" data-media-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label></div><div class="kh-media-upload-progress" data-media-progress-wrap hidden><div><span data-media-progress-text>${escapeHtml(tr(lang, 'uploading'))}</span><strong data-media-progress-percent>0%</strong></div><progress max="100" value="0" data-media-progress></progress></div><div class="kh-media-form-actions"><button class="kh-media-action" type="button" data-media-upload-cancel>${escapeHtml(tr(lang, 'cancel'))}</button><button class="kh-media-action primary" type="submit" data-media-upload-submit>${icon('upload')}<span>${escapeHtml(tr(lang, 'upload'))}</span></button></div></div>
+              <label class="kh-media-dropzone" data-media-dropzone><input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,audio/*,.mp4,.m4v,.webm,.ogv,.ogg,.mov,.mkv,.mp3,.m4a,.opus,.wav,.flac" data-media-file><span class="kh-media-drop-icon">${icon('upload')}</span><strong>${escapeHtml(tr(lang, 'chooseVideo'))}</strong><small>${escapeHtml(tr(lang, 'chooseHelp'))}</small><em data-media-file-name>${escapeHtml(tr(lang, 'noFile'))}</em></label>
+              <div class="kh-media-upload-fields">
+                <div class="kh-media-form-grid">
+                  <label class="wide"><span>${escapeHtml(tr(lang, 'titleLabel'))}</span><input type="text" maxlength="160" data-media-title placeholder="${escapeHtml(tr(lang, 'titlePlaceholder'))}" required></label>
+                  <label><span>${escapeHtml(tr(lang, 'sectionLabel'))}</span><select data-media-section>${sectionOptions}</select></label>
+                  <label><span>${escapeHtml(tr(lang, 'languageLabel'))}</span><select data-media-language><option value="neutral">${escapeHtml(tr(lang, 'neutral'))}</option><option value="en">${escapeHtml(tr(lang, 'english'))}</option><option value="de">${escapeHtml(tr(lang, 'german'))}</option></select></label>
+                  <label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="2" maxlength="1200" data-media-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label>
+                </div>
+                <div class="kh-media-upload-progress" data-media-progress-wrap hidden>
+                  <div>
+                    <span data-media-progress-text>${escapeHtml(tr(lang, 'uploading'))}</span>
+                    <strong data-media-progress-percent>0%</strong>
+                    <button class="kh-media-action" type="button" data-media-upload-stop hidden>${escapeHtml(tr(lang, 'stopUpload'))}</button>
+                  </div>
+                  <progress max="100" value="0" data-media-progress></progress>
+                </div>
+                <div class="kh-media-form-actions">
+                  <button class="kh-media-action primary" type="submit" data-media-upload-submit data-cd-icon="upload"><span>${escapeHtml(tr(lang, 'upload'))}</span></button>
+                </div>
+              </div>
             </form>
           </section>
+          <div class="kh-media-modal-backdrop" data-media-modal-close="upload" aria-hidden="true"></div>
         </div>
 
         <div class="kh-media-modal" data-media-player-modal hidden>
@@ -1087,6 +1109,8 @@
     const submit = form.querySelector('[data-media-upload-submit]');
     const controller = new AbortController();
     activeUpload = controller;
+    const stop = form.querySelector('[data-media-upload-stop]');
+    stop.hidden = false;
     wrap.hidden = false;
     progress.value = 0;
     percent.textContent = '0%';
@@ -1109,7 +1133,9 @@
             error => finish(false, error?.data?.cancelled ? tr(config.lang, 'uploadAborted') : `${tr(config.lang, 'uploadFailed')} ${error.message}`));
 
     async function finish(ok, message) {
-      if (activeUpload === controller) activeUpload = null;
+      if (activeUpload !== controller) return;
+      activeUpload = null;
+      stop.hidden = true;
       submit.disabled = false;
       progressText.textContent = message;
       showFeedback(root, message, ok ? 'ok' : 'error');
@@ -1270,10 +1296,8 @@
         applyLibraryFilters(root, config);
         return;
       }
-      if (event.target.closest('[data-media-upload-cancel]')) {
-        if (activeUpload) activeUpload.abort();
-        resetForm(form, config.lang);
-        closeModal(root, 'upload');
+      if (event.target.closest('[data-media-upload-stop]')) {
+        activeUpload?.abort();
         return;
       }
       const jobCancel = event.target.closest('[data-media-job-cancel]');
