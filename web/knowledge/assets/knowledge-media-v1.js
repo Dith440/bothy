@@ -93,10 +93,10 @@
       importLink: 'Import link',
       closeImport: 'Close link import',
       youtubeTitle: 'Import a YouTube video',
-      youtubeLead: 'Paste one public YouTube video link. It is saved directly into this category folder without re-encoding.',
+      youtubeLead: 'Save a public YouTube video in this category without re-encoding it.',
       youtubeUrl: 'YouTube link',
       youtubePlaceholder: 'https://www.youtube.com/watch?v=…',
-      optionalTitle: 'Title override (optional)',
+      optionalTitle: 'Title (optional)',
       optionalTitlePlaceholder: 'Leave blank to use the YouTube title',
       qualityLabel: 'Maximum quality',
       quality360: '360p · smallest and most compatible',
@@ -237,7 +237,7 @@
       importLink: 'Link importieren',
       closeImport: 'Link-Import schließen',
       youtubeTitle: 'YouTube-Video importieren',
-      youtubeLead: 'Füge einen öffentlichen YouTube-Videolink ein. Das Video wird ohne Neucodierung direkt im Ordner dieser Kategorie gespeichert.',
+      youtubeLead: 'Ein öffentliches YouTube-Video ohne Neucodierung in dieser Kategorie speichern.',
       youtubeUrl: 'YouTube-Link',
       youtubePlaceholder: 'https://www.youtube.com/watch?v=…',
       optionalTitle: 'Eigener Titel (optional)',
@@ -459,12 +459,23 @@
         </details>
 
         <div class="kh-media-modal" data-media-link-modal hidden>
-          <button class="kh-media-modal-backdrop" type="button" data-media-modal-close="link" tabindex="-1" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}"></button>
-          <section class="kh-media-dialog kh-media-dialog-link" role="dialog" aria-modal="true" aria-labelledby="khMediaLinkTitle">
-            <header class="kh-media-dialog-head"><div><p class="kh-kicker">${escapeHtml(tr(lang, 'youtubeImport'))}</p><h3 id="khMediaLinkTitle">${escapeHtml(tr(lang, 'youtubeTitle'))}</h3><p>${escapeHtml(tr(lang, 'youtubeLead'))}</p></div><button class="kh-icon-button" type="button" data-media-modal-close="link" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button></header>
+          <section class="kh-media-dialog kh-media-dialog-link" role="dialog" aria-modal="true" aria-labelledby="khMediaLinkTitle" aria-describedby="khMediaLinkLead">
+            <header class="kh-media-dialog-head">
+              <div>
+                <h3 id="khMediaLinkTitle">${escapeHtml(tr(lang, 'youtubeTitle'))}</h3>
+                <p id="khMediaLinkLead">${escapeHtml(tr(lang, 'youtubeLead'))}</p>
+              </div>
+              <button class="kh-icon-button" type="button" data-media-modal-close="link" data-cd-icon="close" title="${escapeHtml(tr(lang, 'closeDialog'))}" aria-label="${escapeHtml(tr(lang, 'closeDialog'))}">${icon('close')}</button>
+            </header>
             <form class="kh-media-link-import" data-media-link-form>
-              <div class="kh-media-link-status-row"><small class="kh-media-downloader-state" data-media-downloader-state>${escapeHtml(tr(lang, 'connecting'))}</small><div class="kh-media-auth-row"><div><strong>${escapeHtml(tr(lang, 'authTitle'))}</strong><span data-media-auth-summary>${escapeHtml(tr(lang, 'authMissing'))}</span></div><button class="kh-media-action" type="button" data-media-auth-toggle>${icon('security')}<span>${escapeHtml(tr(lang, 'authManage'))}</span></button></div></div>
-              <section class="kh-media-auth-panel" data-media-auth-panel hidden>
+              <div class="kh-media-link-status-row kh-media-auth-row">
+                <div>
+                  <strong class="kh-media-downloader-state" data-media-downloader-state>${escapeHtml(tr(lang, 'connecting'))}</strong>
+                  <span data-media-auth-summary>${escapeHtml(tr(lang, 'authMissing'))}</span>
+                </div>
+                <button class="kh-media-action" type="button" data-media-auth-toggle aria-expanded="false" aria-controls="khMediaLinkAccess">${icon('security')}<span>${escapeHtml(tr(lang, 'authManage'))}</span></button>
+              </div>
+              <section class="kh-media-auth-panel" id="khMediaLinkAccess" data-media-auth-panel hidden>
                 <div class="kh-media-auth-copy"><span>${icon('security')}</span><div><h4>${escapeHtml(tr(lang, 'authTitle'))}</h4><p>${escapeHtml(tr(lang, 'authLead'))}</p></div><small data-media-auth-badge>${escapeHtml(tr(lang, 'authMissing'))}</small></div>
                 <ol><li>${escapeHtml(tr(lang, 'authStep1'))}</li><li>${escapeHtml(tr(lang, 'authStep2'))}</li><li>${escapeHtml(tr(lang, 'authStep3'))}</li></ol>
                 <p class="kh-media-auth-security">${escapeHtml(tr(lang, 'authSecurity'))}</p>
@@ -478,13 +489,16 @@
                 <label><span>${escapeHtml(tr(lang, 'sectionLabel'))}</span><select data-media-link-section>${sectionOptions}</select></label>
                 <label><span>${escapeHtml(tr(lang, 'qualityLabel'))}</span><select data-media-link-quality><option value="720">${escapeHtml(tr(lang, 'quality720'))}</option><option value="360">${escapeHtml(tr(lang, 'quality360'))}</option></select></label>
                 <label><span>${escapeHtml(tr(lang, 'languageLabel'))}</span><select data-media-link-language><option value="neutral">${escapeHtml(tr(lang, 'neutral'))}</option><option value="en">${escapeHtml(tr(lang, 'english'))}</option><option value="de">${escapeHtml(tr(lang, 'german'))}</option></select></label>
-                <label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="3" maxlength="1200" data-media-link-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label>
+                <label class="wide"><span>${escapeHtml(tr(lang, 'notesLabel'))}</span><textarea rows="2" maxlength="1200" data-media-link-notes placeholder="${escapeHtml(tr(lang, 'notesPlaceholder'))}"></textarea></label>
               </div>
-              <label class="kh-media-rights"><input type="checkbox" data-media-link-rights><span><strong>${escapeHtml(tr(lang, 'rightsConfirm'))}</strong><small>${escapeHtml(tr(lang, 'rightsHelp'))}</small></span></label>
+              <label class="kh-media-rights"><input type="checkbox" data-media-link-rights required><span><strong>${escapeHtml(tr(lang, 'rightsConfirm'))}</strong><small>${escapeHtml(tr(lang, 'rightsHelp'))}</small></span></label>
               <div class="kh-media-downloader-missing" data-media-downloader-missing hidden><strong>${escapeHtml(tr(lang, 'downloaderMissing'))}</strong><p>${escapeHtml(tr(lang, 'downloaderMissingHelp'))}</p><div class="kh-media-offline-actions"><button class="kh-media-action primary" type="button" data-media-downloader-install>${icon('upload')}<span>${escapeHtml(tr(lang, 'installDownloader'))}</span></button></div><p class="kh-media-downloader-progress" data-media-downloader-progress role="status" aria-live="polite" hidden></p><small>${escapeHtml(tr(lang, 'manualInstall'))}</small><code>sudo /usr/local/lib/bothy-knowledge-media/install-downloader.sh</code></div>
-              <div class="kh-media-form-actions"><button class="kh-media-action" type="button" data-media-link-cancel>${escapeHtml(tr(lang, 'cancel'))}</button><button class="kh-media-action primary" type="submit" data-media-link-submit disabled>${icon('external')}<span>${escapeHtml(tr(lang, 'startImport'))}</span></button></div>
+              <div class="kh-media-form-actions">
+                <button class="kh-media-action primary" type="submit" data-media-link-submit data-cd-icon="download" disabled><span>${escapeHtml(tr(lang, 'startImport'))}</span></button>
+              </div>
             </form>
           </section>
+          <div class="kh-media-modal-backdrop" data-media-modal-close="link" aria-hidden="true"></div>
         </div>
 
         <div class="kh-media-modal" data-media-upload-modal hidden>
@@ -711,7 +725,10 @@
     const panel = root.querySelector('[data-media-auth-panel]');
     const toggle = root.querySelector('[data-media-auth-toggle] span:last-child');
     if (panel) panel.hidden = false;
-    if (toggle) toggle.textContent = tr(lang, 'authClose');
+    if (toggle) {
+      toggle.textContent = tr(lang, 'authClose');
+      toggle.closest('button').setAttribute('aria-expanded', 'true');
+    }
   }
 
   async function uploadAuthCookies(root, config, file) {
@@ -1237,6 +1254,7 @@
         const panel = root.querySelector('[data-media-auth-panel]');
         const opening = panel.hidden;
         panel.hidden = !opening;
+        authToggle.setAttribute('aria-expanded', String(opening));
         authToggle.querySelector('span:last-child').textContent = opening ? tr(config.lang, 'authClose') : tr(config.lang, 'authManage');
         if (opening) authInput?.focus();
         return;
@@ -1256,11 +1274,6 @@
         if (activeUpload) activeUpload.abort();
         resetForm(form, config.lang);
         closeModal(root, 'upload');
-        return;
-      }
-      if (event.target.closest('[data-media-link-cancel]')) {
-        resetLinkForm(linkForm);
-        closeModal(root, 'link');
         return;
       }
       const jobCancel = event.target.closest('[data-media-job-cancel]');
