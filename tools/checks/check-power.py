@@ -77,6 +77,7 @@ def device(tmp, lowest, highest):
     bothy_apps._systemctl = lambda *args: subprocess.CompletedProcess(args, *system.run(["systemctl", *args]))
     power.run, power.NEEDS, power.require_root = system.run, {}, lambda: None
     power.CPU_ROOT, power.STATE_DIR, power.STATE_PATH = Path(tmp, "cpu"), Path(tmp, "state"), Path(tmp, "state/state.json")
+    power.ADAPTIVE = power.STATE_DIR / 'adaptive.json'
     return system
 
 

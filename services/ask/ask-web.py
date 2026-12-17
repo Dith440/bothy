@@ -4132,6 +4132,8 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <script src="/assets/bothy-ui/components-v2.js?v=4b78d82353" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=1576a71b55">
+  <script src="/assets/bothy-ui/quick-settings.js?v=de4fbf949b" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4247,7 +4249,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   </section>
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty" data-polish-ui-en="Sources will appear here after a search." data-polish-ui-de="Gefundene Quellen erscheinen hier nach deiner Frage." data-polish-ui-source="Sources will appear here after a search.">Sources will appear here after a search.</div></div></section>
 </main>
-<script src="/assets/bothy-core/protected-api-v1.js?v=20c1b32ac1"></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193"></script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */

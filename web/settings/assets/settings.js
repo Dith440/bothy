@@ -787,6 +787,50 @@
     let release = null;
     let working = false;
     let observing = false;
+    const recovery = document.createElement('section');
+    recovery.className = 'deck-diagnostics';
+    recovery.innerHTML = '<h3></h3><p></p><button class="cf-btn" type="button" id="deckVerify"></button><button class="cf-btn" type="button" id="deckRollback" hidden></button><pre hidden></pre>';
+    $('bothyUpdateCard').after(recovery);
+    const copy = (en,de) => document.documentElement.lang.startsWith('de') ? de : en;
+    const verify = recovery.querySelector('#deckVerify'), rollback = recovery.querySelector('#deckRollback');
+    const report = recovery.querySelector('pre');
+    const explain = () => {
+      recovery.querySelector('h3').textContent=copy('Installation & recovery','Installation und Wiederherstellung');
+      recovery.querySelector('p').textContent=copy('Check installed files for local changes and find the previous version. Updates require a verified backup.','Lokale Änderungen und frühere Version prüfen. Updates erfordern eine verifizierte Sicherung.');
+      verify.textContent=copy('Verify installation','Installation prüfen');
+    };
+    explain(); window.addEventListener('bothyLanguageChanged',explain);
+    function summary(title, files) {
+      report.hidden=false;
+      report.textContent=[title,...files].join('\n');
+    }
+    function command(action, data={}) {
+      return request('/action',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(35000)});
+    }
+    let previous='', reviewed=false;
+    verify.onclick=async()=>{
+      if(working || !await ensureAuth())return;
+      verify.disabled=true;rollback.hidden=true;
+      try{
+        const {details}=await command('software-review');
+        previous=details.previous;
+        summary(details.count ? copy('Local changes · ','Lokale Änderungen · ')+details.count :
+          copy('Installed files verified.','Installierte Dateien geprüft.'),details.edits);
+        if(previous && !details.count){
+          rollback.textContent=copy('Roll back to ','Zurück zu ')+previous;
+          rollback.hidden=false;
+        }
+      }catch(e){summary(e.message,[])}finally{verify.disabled=false}
+    };
+    rollback.onclick=async()=>{
+      if(working || !previous || !confirm(copy('Restore software version ','Softwareversion wiederherstellen · ')+previous+
+        copy('? Services will restart. User files stay in place.','? Dienste werden neu gestartet. Eigene Dateien bleiben erhalten.')))return;
+      working=true;rollback.hidden=true;
+      try{if(!await ensureAuth())return;
+        const result=await command('software-rollback');release=null;await watchJob(result.details.id);
+      }catch(e){message('error',e.message)}finally{working=false}
+    };
 
     // The bar follows the job's progress (0-100) from bothy_update.py: the download by bytes, then the
     // test install and the real install by the installer's steps. It stays full after an install.
@@ -838,6 +882,13 @@
               setText('bothyUpdateLatest', job.tag);
               message(job.phase === 'failed' ? 'error' : job.phase, job.message);
               showProgress(job);
+              if(job.phase==='previewed' && release?.digest===job.digest && release.tag===job.tag){
+                summary(copy('Changed files · ','Geänderte Dateien · ')+job.count,job.files);
+                reviewed=true;
+                message('available');
+                installButton.querySelector('span').textContent=tr(release.simulation?'test':'start');
+                installButton.hidden=false;
+              }
               if (!activePhases.has(job.phase)) return;
             }
           } catch (error) {
@@ -890,7 +941,8 @@
         setText('bothyUpdateLatest', data.tag || '—');
         message(data.status);
         if (data.status === 'available') {
-          release = data;
+          release = data; reviewed=false;
+          installButton.querySelector('span').textContent=data.simulation?tr('test'):copy('Preview changes','Änderungen ansehen');
           installButton.hidden = false;
         }
       } catch (error) {
@@ -903,6 +955,16 @@
 
     installButton.addEventListener('click', async () => {
       if (working || !release) return;
+      if(!reviewed && !release.simulation){
+        working=true;installButton.disabled=true;
+        try{
+          if(!await ensureAuth()) return;
+          const result=await command('software-preview',{tag:release.tag,digest:release.digest});
+          message('download');
+          await watchJob(result.details.id);
+        }catch(e){message('error',e.message)}finally{working=false;installButton.disabled=false}
+        return;
+      }
       const prompt = tr(release.simulation ? 'confirmTest' : 'confirmInstall').replace('{version}', release.tag);
       if (!window.confirm(prompt)) return;
       working = true;

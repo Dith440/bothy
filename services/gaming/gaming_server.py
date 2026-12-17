@@ -1078,6 +1078,7 @@ class GamingHandler(BaseHTTPRequestHandler):
             "counts": counts,
             "game_count": total,
             "engines": engines,
+            "diagnostics": {"xwayland": bool(shutil.which("Xwayland"))},
             "bios": detect_bios(self.config),
             "controllers": detect_controllers(),
             "disk": disk_status(self.config),

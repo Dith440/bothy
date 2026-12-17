@@ -1544,3 +1544,7 @@ web/search/assets/search-sources-v1.js	/var/www/html/search/assets/search-source
 web/tools/assets/field-tools-list-v1.js	/var/www/html/tools/assets/field-tools-list-v1.js	644	root:root	-
 web/search/assets/search-live-v1.js	/var/www/html/search/assets/search-live-v1.js	644	root:root	-
 web/assets/bothy-core/display-titles-v1.js	/var/www/html/assets/bothy-core/display-titles-v1.js	644	root:root	-
+web/assets/bothy-ui/quick-settings.js	/var/www/html/assets/bothy-ui/quick-settings.js	644	root:root	-
+web/assets/bothy-ui/deck-controls.css	/var/www/html/assets/bothy-ui/deck-controls.css	644	root:root	-
+services/power/systemd/bothy-adaptive.service	/etc/systemd/system/bothy-adaptive.service	644	root:root	-
+services/power/systemd/bothy-adaptive.timer	/etc/systemd/system/bothy-adaptive.timer	644	root:root	-

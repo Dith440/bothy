@@ -18,7 +18,7 @@
   const APP_PAGES=new Set(['ops','transfer','tools','translate','media','vault','terminal','gaming','webbrowser','system']);
   const PAGE_IDS=new Set(['home','medical','maps','mesh','kiwix','ops','transfer','tools','translate','media','ask','vault','knowledge','settings','terminal','gaming','search']);
   const PDF_OPT_OUT='[download],[data-cd-no-pdf-viewer],[data-cd-pdf-route="off"]';
-  let statusTimer=0;
+  let statusTimer=0, statusPending=false;
   let pdfObserver=null;
 
   const base=()=>location.origin;
@@ -199,9 +199,10 @@
   document.addEventListener('click',event=>{if(meshTexts.length&&event.target.closest?.('.cd-mobile-menu-toggle,#cf-header summary'))setTimeout(meshBadge,0);});
 
   async function status(){
-    if(document.hidden)return;
+    if(document.hidden || statusPending)return;
+    statusPending=true;
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),2200);
     try{
-      const c=new AbortController(),t=setTimeout(()=>c.abort(),2200);
       const r=await fetch('/api/status',{cache:'no-store',signal:c.signal});clearTimeout(t);
       if(!r.ok)throw new Error();const d=await r.json();
       const write=(s,v)=>document.querySelectorAll(s).forEach(e=>{const next=String(v??'--');if(e.textContent!==next)e.textContent=next;});
@@ -215,7 +216,7 @@
       updateNotice(d.update);
       meshTexts=Array.isArray(d.mesh?.texts)?d.mesh.texts.filter(Number.isFinite):[];meshBadge();
       window.dispatchEvent(new CustomEvent('bothyStatus',{detail:d}));
-    }catch(_){}
+    }catch(_){} finally { clearTimeout(t); statusPending=false; }
   }
 
   function closeMenus(except){document.querySelectorAll('.cf-apps[open]').forEach(d=>{if(d!==except)d.removeAttribute('open');});}

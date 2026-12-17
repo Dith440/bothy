@@ -270,10 +270,13 @@
   }
 
   function poll() {
+    if (document.hidden || !document.hasFocus() || document.querySelector('#deckInput[open]')) {
+      held = {}; polling = false; return;
+    }
     var list = pads();
     if (!list.length) { polling = false; held = {}; return; }
     requestAnimationFrame(poll);
-    if (document.hidden || !document.hasFocus()) { held = {}; return; }
+
     var now = performance.now(), state = {};
     list.forEach(function (pad) {
       var p = pressedNow(pad);
@@ -303,6 +306,9 @@
   }
 
   window.addEventListener('gamepadconnected', startPolling);
+  window.addEventListener('focus', startPolling);
+  document.addEventListener('visibilitychange', startPolling);
+  document.addEventListener('close', startPolling, true);
   startPolling();
 
   window.BothyInputNav = { move: move, press: press, back: function () { goBack(false); }, reload: loadSetting };

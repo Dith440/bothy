@@ -1117,6 +1117,13 @@ class Handler(BaseHTTPRequestHandler):
             session = self.require_session()
             if session is None:
                 return
+            if urlsplit(self.path).query == "quick=1":
+                try:
+                    data = helper_call("quick-status", {}, timeout=11)
+                    self.end_json({**data, "brightness": brightness_status(), "local_client": bool(session.get("local"))})
+                except HelperError as exc:
+                    self.end_json({"ok": False, "error": str(exc)}, 503)
+                return
             payload = status_payload()
             payload["auth"] = {
                 "local_client": bool(session.get("local")),
@@ -1526,10 +1533,20 @@ class Handler(BaseHTTPRequestHandler):
             result = helper_call("gaming-emulators", {"phase": phase, "estimate": request.get("estimate", "")}, timeout=12)
             return self.success(action, "active", "Emulator setup status.", result), 200
 
+        if action in {"software-preview", "software-review", "software-rollback"}:
+            result = helper_call(action, {"tag": str(request.get("tag", "")),
+                                          "digest": str(request.get("digest", ""))}, timeout=30)
+            return self.success(action, "completed" if action=="software-review" else "accepted",
+                                "Version check" if action=="software-review" else "Job started", result), 200
         if action == "software-update":
             result = helper_call("software-update", {"tag": str(request.get("tag", "")),
                                                      "digest": str(request.get("digest", ""))}, timeout=12)
             return self.success(action, "accepted", "Software update started.", result), 202
+
+        if action in {"adaptive", "volume"}:
+            key = "enabled" if action == "adaptive" else "percent"
+            result = helper_call(action, {key: request.get(key)}, timeout=15)
+            return self.success(action, "active", "Setting updated.", result), 200
 
         if action == "profile":
             mode = str(request.get("mode", ""))

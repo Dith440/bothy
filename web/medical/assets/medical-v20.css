@@ -1493,3 +1493,13 @@ html#case-root#case-root#case-root body #medDialog#medDialog .mdd-source + .mdd-
 #panel-medication#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources-note[hidden]{display:none!important}
 #panel-medication#panel-medication#panel-medication#panel-medication#panel-medication .mdl-sources-note b{font-weight:650!important;color:var(--mdl-ink)!important;opacity:.85}
 #panel-medication#panel-medication#panel-medication#panel-medication#panel-medication .mdl-src{cursor:help}
+
+/* The map is a navigation aid. Keep the labels and focus ring legible at deck size. */
+#bodyFigures .bm-ink {fill:none;stroke:var(--cab-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.46;pointer-events:none}
+#bodyFigures .med20-bm-region {fill:color-mix(in srgb,var(--cab-ink) 13%,var(--cab-surface));stroke:color-mix(in srgb,var(--cab-ink) 52%,var(--cab-surface));stroke-width:1.1}
+#bodyFigures .med20-bm-region.is-marked {fill:color-mix(in srgb,var(--cab-accent) 24%,var(--cab-surface))}
+#bodyFigures .med20-bm-region:is(.is-hover,[aria-pressed=true],:focus-visible) {fill:color-mix(in srgb,var(--cab-accent) 56%,var(--cab-surface));stroke:var(--cab-accent-text);stroke-width:2.2}
+#bodyFigures.is-skin .med20-bm-region {fill:color-mix(in srgb,var(--cab-warn) 28%,var(--cab-surface))}
+#bodyFigures .med20-bm-region:focus-visible {stroke:var(--cab-ink);stroke-width:3}
+#bodyFigures .med20-bm-figure {gap:8px;min-width:0}
+#bodyFigures figcaption {color:var(--cab-muted);font-weight:650;letter-spacing:.07em;padding-block:4px}

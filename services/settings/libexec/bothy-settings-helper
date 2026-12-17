@@ -1931,8 +1931,42 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ActionError("args must be an object")
+    if command == "quick-status":
+        data = parse_command_json([str(POWER_TOOL), "adaptive-status", "--json"], 5)
+        data["radios"] = radio_status()["radios"]
+        data["volume"] = None
+        if shutil.which("wpctl"):
+            rc, out, _ = run_as_kiosk_user(["/usr/bin/wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"], 4)
+            match = re.search(r"Volume: ([0-9.]+)", out)
+            if not rc and match:
+                data["volume"] = 0 if "MUTED" in out else min(100, round(float(match.group(1)) * 100))
+        return data
+    if command == "volume":
+        percent = args.get("percent")
+        if type(percent) is not int or not 0 <= percent <= 100:
+            raise ActionError("Invalid volume")
+        for op, value in [("set-volume", f"{percent}%"), ("set-mute", "0")]:
+            code, _, _ = run_as_kiosk_user(["/usr/bin/wpctl", op, "@DEFAULT_AUDIO_SINK@", value], 5)
+            if code:
+                raise ActionError("Could not change the default audio output")
+        return {"ok": True, "percent": percent}
+    if command == "adaptive":
+        if type(args.get("enabled")) is not bool:
+            raise ActionError("Invalid adaptive setting")
+        mode = "adaptive-on" if args["enabled"] else "adaptive-off"
+        return parse_command_json([str(POWER_TOOL), mode, "--json"], 10)
     if command == "gaming-emulators":
         return emulator_installer(str(args.get("phase", "")), str(args.get("estimate", "")))
+    if command in {"software-review", "software-rollback", "software-preview"}:
+        try:
+            if command == "software-review":
+                return bothy_update.review()
+            if command == "software-rollback":
+                tag = bothy_update.previous_release()["state"]["version"]
+                return bothy_update.start_update(tag, "sha256:" + "0" * 64, "rollback")
+            return bothy_update.start_update(str(args.get("tag", "")), str(args.get("digest", "")), "preview")
+        except (OSError, ValueError, bothy_update.UpdateError) as exc:
+            raise ActionError(str(exc)) from exc
     if command == "software-update":
         try:
             return bothy_update.start_update(str(args.get("tag", "")), str(args.get("digest", "")))

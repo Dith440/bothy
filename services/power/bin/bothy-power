@@ -9,6 +9,7 @@ last selected profile. No shell evaluation is used.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import grp
@@ -359,7 +360,11 @@ def status_payload() -> dict[str, Any]:
     cpu = cpu_status()
     state = read_state()
     selected = str(state.get("selected_profile", "manual"))
-    drift_reasons = plan_errors(selected, services, cpu) if selected in WHOLE_PROFILES else []
+    checked = dict(cpu)
+    cap = adaptive_limit()
+    if cap and cap == cpu.get("max_mhz"):
+        checked["max_mhz"] = None
+    drift_reasons = plan_errors(selected, services, checked) if selected in WHOLE_PROFILES else []
     drift = bool(drift_reasons)
     # With apps switched off, two profiles can look the same: then it's the selected one.
     inferred = selected if selected in WHOLE_PROFILES and not drift else infer_profile(services, cpu)
@@ -393,6 +398,8 @@ def apply_profile(profile: str) -> dict[str, Any]:
     if not verified:
         raise PowerError("Profile was not fully applied: " + "; ".join(errors))
     write_state(selected_profile=profile)
+    if ADAPTIVE.exists():
+        atomic_json(ADAPTIVE, {})
     return {
         "ok": True,
         "version": VERSION,
@@ -482,14 +489,83 @@ def plain_status(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+ADAPTIVE = STATE_DIR / "adaptive.json"
+BATTERY = Path("/run/bothy-ups-monitor/status.json")
+
+
+def battery_reading():
+    try:
+        data = json.loads(BATTERY.read_bytes())
+        age = time.time() - data["timestamp_epoch"]
+        level = data["battery"]["estimated_percent"]
+        if (0 <= age < 20 and isinstance(level, (int, float)) and 0 <= level <= 100
+                and isinstance(data["charger_present"], bool) and data.get("ok", True)):
+            return level, data["charger_present"]
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
+    return None
+
+
+def adaptive_limit():
+    try:
+        return json.loads(ADAPTIVE.read_bytes()).get("cap")
+    except (OSError, ValueError):
+        return None
+
+
+def adapt(command):
+    """Only cap frequency. Never stop services or change the saved profile."""
+    require_root()
+    enabled = ADAPTIVE.exists()
+    prior = json.loads(ADAPTIVE.read_bytes()) if enabled else {}
+    reading = battery_reading()
+    cpu = cpu_status()
+    if command == "adaptive-status":
+        return {"ok": True, "adaptive": enabled, "ups": bool(reading and cpu.get("max_mhz")),
+                "mode": read_state().get("selected_profile", "manual"), "cap": prior.get("cap")}
+    if command == "adaptive-on" and (not reading or not cpu.get("max_mhz")):
+        raise PowerError("No current UPS reading or CPU frequency control")
+    if command == "adaptive-off":
+        enabled = False
+    elif command == "adaptive-on":
+        enabled = True
+    cap = prior.get("cap")
+    current = cpu.get("max_mhz")
+    # Manual changes and reboots supersede a previous limit.
+    if cap and current != cap:
+        prior, cap = {}, None
+    low = bool(enabled and reading and not reading[1] and reading[0] < (35 if cap else 25))
+    if low and current and not cap:
+        target = max(cpu.get("hardware_min_mhz") or 0, 1500)
+        if current > target:
+            prior = {"cap": target, "previous": current}
+            atomic_json(ADAPTIVE, prior)
+            apply_cpu(None, target, [])
+    elif cap and not low:
+        apply_cpu(None, prior["previous"], [])
+        prior = {}
+    if enabled:
+        if not ADAPTIVE.exists() or json.loads(ADAPTIVE.read_bytes()) != prior:
+            atomic_json(ADAPTIVE, prior)
+    else:
+        ADAPTIVE.unlink(missing_ok=True)
+    return {"ok": True, "adaptive": enabled, "cap": prior.get("cap")}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", nargs="?", default="status", choices=sorted(ALL_COMMANDS | {"status", "brightness"}))
+    parser.add_argument("command", nargs="?", default="status", choices=sorted(ALL_COMMANDS | {"status", "brightness", "adaptive-on", "adaptive-off", "adaptive-status", "adapt"}))
     parser.add_argument("value", nargs="?", help="value for brightness")
     parser.add_argument("--json", action="store_true", help="emit one JSON object")
     args = parser.parse_args()
     try:
-        if args.command == "status":
+        if args.command not in ("status", "adaptive-status"):
+            require_root()
+            lock = open("/run/bothy-power.lock", "a")
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.command.startswith("adapt"):
+            result = adapt(args.command)
+        elif args.command == "status":
             result = status_payload()
         elif args.command in WHOLE_PROFILES:
             result = apply_profile(args.command)

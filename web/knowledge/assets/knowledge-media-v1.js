@@ -632,11 +632,26 @@
       config.thumbObserver = null;
     }
     const videos = [...root.querySelectorAll('[data-media-thumb]')];
+    // Release the decoder and detach unfinished event handlers well outside
+    // the viewport. Only muted preview elements are observed, never the player.
+    const pending = new WeakMap();
+    const unload = video => {
+      if (!pending.has(video)) return;
+      pending.get(video).abort();
+      pending.delete(video);
+      delete video.dataset.mediaLoaded;
+      video.classList.remove('ready', 'failed');
+      video.removeAttribute('src');
+      video.preload = 'none';
+      video.load();
+    };
     const loadThumb = video => {
       if (!video || video.dataset.mediaLoaded === 'true') return;
       video.dataset.mediaLoaded = 'true';
       const src = video.dataset.src;
       if (!src) return;
+      const controller = new AbortController();
+      pending.set(video, controller);
       const card = video.closest('[data-media-id]');
       const badge = card?.querySelector('[data-media-duration]');
       const markReady = () => video.classList.add('ready');
@@ -645,10 +660,10 @@
         if (Number.isFinite(video.duration) && video.duration > 0.25) {
           try { video.currentTime = Math.min(2, Math.max(0.1, video.duration * 0.06)); } catch (_) {}
         }
-      }, {once:true});
-      video.addEventListener('loadeddata', markReady, {once:true});
-      video.addEventListener('seeked', markReady, {once:true});
-      video.addEventListener('error', () => video.classList.add('failed'), {once:true});
+      }, {once:true,signal:controller.signal});
+      video.addEventListener('loadeddata', markReady, {once:true,signal:controller.signal});
+      video.addEventListener('seeked', markReady, {once:true,signal:controller.signal});
+      video.addEventListener('error', () => video.classList.add('failed'), {once:true,signal:controller.signal});
       video.src = src;
       video.preload = 'metadata';
       video.load();
@@ -656,9 +671,8 @@
     if ('IntersectionObserver' in window) {
       config.thumbObserver = new IntersectionObserver(entries => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          loadThumb(entry.target);
-          config.thumbObserver?.unobserve(entry.target);
+          if (entry.isIntersecting) loadThumb(entry.target);
+          else unload(entry.target);
         }
       }, {rootMargin:'220px 0px'});
       videos.forEach(video => config.thumbObserver.observe(video));

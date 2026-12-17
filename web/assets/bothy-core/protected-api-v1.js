@@ -228,6 +228,7 @@
     request,
     upload,
     settingsAction,
+    quickStatus: () => send('/api/settings/status?quick=1', {method:'GET', timeout:12000}),
     authStatus,
     ensureUnlocked,
     settingsConnectivity: payload => send('/api/settings/connectivity', {body: JSON.stringify(payload)}),

@@ -332,6 +332,19 @@
 
   // BOTHY_MEDICAL_BODY_ZONES_V1_RENDER_BEGIN
   const marked = id => currentRegion === 'whole' || currentRegion === 'skin' || currentRegion === id;
+  // Light anatomical landmarks above the original, keyboard-accessible hit regions.
+  function landmarks(view) {
+    const front = view === 'front';
+    const armLeg = 'M179 210 Q148 215 147 287 M151 291 Q162 319 144 345 M137 348 Q117 398 120 433 L101 491 M128 347 Q116 343 116 357 M100 494 L114 499 M189 553 Q178 612 207 666 M246 577 Q229 613 225 661 M203 692 Q190 735 206 783 L216 870 M236 709 Q224 737 224 779 L224 856 M208 890 Q217 896 230 890';
+    const half = front ?
+      'M220 84 Q225 113 235 123 L253 136 M231 81 Q244 74 253 80 M236 88 Q243 93 251 88 M239 144 Q244 178 261 194 M186 210 Q208 199 258 216 M184 226 Q217 212 254 234 L258 292 Q215 315 188 284 M189 302 Q211 349 261 360 M197 327 Q211 370 197 414 M237 363 Q230 385 236 440 M203 460 Q216 483 249 518 M188 480 Q207 530 228 535 M193 675 Q209 661 225 679 L219 701 Q204 710 196 694' :
+      'M226 112 Q247 120 260 111 M242 143 Q248 163 228 181 L192 200 M191 224 Q217 205 249 250 Q239 287 214 307 Q198 270 191 224 M194 226 L236 243 M195 315 Q218 351 248 371 L255 442 M195 410 Q204 462 241 471 L263 497 M189 507 Q228 487 258 530 M183 556 Q224 575 251 546 M194 667 Q219 681 229 675 M201 739 Q203 711 220 706 Q245 747 216 792';
+    const axis = front ?
+      '<path d="M265 85 L260 102 L267 104 M254 116 Q265 120 276 116 M265 227 V295 M265 364 V422"/><circle cx="265" cy="435" r="4"/>' :
+      '<path d="M265 135 V481 M265 506 V547"/><path stroke-width="8" stroke-dasharray="1 13" d="M265 173 V451"/>';
+    const side='<path d="'+half+' '+armLeg+'"/>';
+    return '<g aria-hidden="true" class="bm-ink">'+side+'<g transform="translate(530 0) scale(-1 1)">'+side+'</g>'+axis+'</g>';
+  }
   function bodyFigure(view){
     const regions = BODY_VIEWS[view].map(id => {
       const label = safe(l(region(id)?.label));
@@ -340,7 +353,7 @@
       return `<path class="med20-bm-region" data-region="${id}" d="${BODY_REGION_PATHS[view][id]}" tabindex="${key ? 0 : -1}" role="button" aria-label="${label}"><title>${label}</title></path>`;
     }).join('');
     return `<figure class="med20-bm-figure" data-view="${view}">
-      <svg class="med20-bm-svg" viewBox="${BODY_VIEWBOX}" role="group" aria-label="${safe(ui(view === 'back' ? 'backView' : 'frontView'))}">${regions}</svg>
+      <svg class="med20-bm-svg" viewBox="${BODY_VIEWBOX}" role="group" aria-label="${safe(ui(view === 'back' ? 'backView' : 'frontView'))}">${regions}${landmarks(view)}</svg>
       <figcaption>${safe(ui(view))}</figcaption>
     </figure>`;
   }

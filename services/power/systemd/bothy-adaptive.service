@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply Bothy battery CPU limit
+ConditionPathExists=/var/lib/bothy-power/adaptive.json
+After=bothy-ups-monitor.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bothy-power adapt --json
+TimeoutStartSec=45

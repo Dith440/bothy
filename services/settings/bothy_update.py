@@ -40,6 +40,113 @@ class UpdateError(RuntimeError):
     pass
 
 
+def release_hashes(root):
+    """Fingerprint installed files after device placeholders have been expanded."""
+    result = {}
+    for path in sorted(root.rglob('*')):
+        if '__pycache__' in path.parts or path.suffix == '.pyc':
+            continue
+        name = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            result[name] = 'link:' + os.readlink(path)
+        elif path.is_file():
+            result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
+
+
+def changes(old, new):
+    return [('+ ' if name not in old else '- ' if name not in new else '~ ') + name
+            for name in sorted(old.keys() | new.keys()) if old.get(name) != new.get(name)]
+
+
+def integrity():
+    expected = json.loads(INSTALL_STATE.read_bytes()).get('releaseHashes')
+    if not expected:
+        raise UpdateError('No verified installation baseline. Back up this installation before updating.')
+    return changes(expected, release_hashes(CURRENT.resolve()))
+
+
+def require_clean():
+    edited = integrity()
+    if edited:
+        raise UpdateError('Local changes detected. Update stopped. ' + ', '.join(edited[:4]))
+
+
+def backup_core():
+    run = subprocess.run(['/usr/local/bin/bothy-backup', '--core', '--yes', '--json'],
+                         capture_output=True, timeout=900, check=True)
+    data = json.loads(run.stdout)
+    if not (data.get('verified') and data.get('ok')):
+        raise UpdateError('Pre-update backup failed verification.')
+    return data['archive']
+
+
+def recovery_file():
+    return STATE.parent / 'previous.json'
+
+
+def remember(previous, state, links, backup):
+    record = {'previous': previous, 'active': str(CURRENT.resolve()), 'backup': backup,
+              'state': json.loads(state), 'links': {str(k): v for k,v in links.items()}}
+    with tempfile.NamedTemporaryFile(mode='w', dir=STATE.parent, delete=False) as out:
+        json.dump(record, out)
+    Path(out.name).replace(recovery_file())
+
+
+def previous_release():
+    data = json.loads(recovery_file().read_bytes())
+    target = (CURRENT.parent / data['previous']).resolve()
+    if (str(CURRENT.resolve()) != data['active'] or target.parent != CURRENT.parent / 'releases'
+            or target == CURRENT.resolve() or not target.is_dir()):
+        raise UpdateError('No matching previous installation.')
+    if data['state'].get('releaseHashes') != release_hashes(target):
+        raise UpdateError('The previous version has changed. Rollback stopped.')
+    return data
+
+
+def review():
+    edited = integrity()
+    try:
+        version = previous_release()['state']['version']
+    except (OSError, ValueError, KeyError, UpdateError):
+        version = None
+    return {'ok': True, 'edits': edited[:60], 'count': len(edited), 'previous': version}
+
+
+def rollback(job_id):
+    tag = installed_version()
+    try:
+        save_status(job_id, tag, 'validate')
+        require_clean()
+        previous = previous_release()
+        backup_core()
+        require_clean()
+        previous = previous_release()
+        tag = previous['state']['version']
+        save_status(job_id, tag, 'install')
+        # An older release may not know how to remove the temporary frequency cap.
+        target = CURRENT.parent / previous['previous']
+        if not (target / 'services/power/systemd/bothy-adaptive.timer').exists() and (CURRENT / 'services/power/systemd/bothy-adaptive.timer').exists():
+            subprocess.run(['systemctl', 'disable', '--now', 'bothy-adaptive.timer'], check=True, timeout=30)
+            subprocess.run(['/usr/local/bin/bothy-power', 'adaptive-off', '--json'], check=True, timeout=30)
+        restore_version(previous['previous'], json.dumps(previous['state']).encode(),
+                        {Path(k): v for k, v in previous['links'].items()})
+        require_clean()
+        check_active()
+        recovery_file().unlink(missing_ok=True)
+        save_status(job_id, tag, 'installed')
+    except Exception as exc:
+        save_status(job_id, tag, 'failed', str(exc) if isinstance(exc, UpdateError) else 'Rollback failed. Check the update service log.')
+        print(exc, file=sys.stderr)
+        return 1
+    return 0
+
+
+def check_active():
+    for service in ['nginx.service', 'bothy-settings-api.service']:
+        subprocess.run(['systemctl', 'is-active', '--quiet', service], check=True, timeout=20)
+
+
 def installed_version():
     return (CURRENT / 'VERSION').read_text(encoding='utf-8').strip()
 
@@ -117,7 +224,9 @@ def job_status():
     return job
 
 
-def start_update(tag, digest):
+def start_update(tag, digest, operation="run"):
+    if operation not in {"run", "preview", "rollback"}:
+        raise UpdateError("Unknown update operation.")
     if not TAG.fullmatch(tag) or not DIGEST.fullmatch(digest):
         raise UpdateError('Check for an update before installing it.')
     job_id = uuid.uuid4().hex
@@ -125,7 +234,7 @@ def start_update(tag, digest):
         'systemd-run', '--no-block', '--collect', f'--unit={UNIT}',
         '--property=Type=exec', '--property=RuntimeMaxSec=30min',
         '--property=StateDirectory=bothy-updater', '--property=StateDirectoryMode=0755',
-        '/usr/bin/python3', str(Path(__file__).resolve()), 'run', job_id, tag, digest,
+        '/usr/bin/python3', str(Path(__file__).resolve()), operation, job_id, tag, digest,
     ], capture_output=True, text=True, timeout=10)
     if result.returncode:
         raise UpdateError('Could not start the updater. Check whether an update is already running.')
@@ -287,9 +396,11 @@ def steps(job_id, tag, phase):
     return report
 
 
-def run_update(job_id, tag, digest):
+def run_update(job_id, tag, digest, preview=False):
     save_status(job_id, tag, 'download')
     try:
+        if not preview and not SIMULATION:
+            require_clean()
         release = latest_release()
         if release.get('status') != 'available' or release.get('tag') != tag or release.get('digest') != digest:
             raise UpdateError('The available release changed. Check for updates again.')
@@ -302,10 +413,22 @@ def run_update(job_id, tag, digest):
             root = unpack_release(archive, work / 'release', tag)
             dry_root = work / 'test-install'
             install_package(root, dry_root=dry_root, report=steps(job_id, tag, 'validate'))
+            if preview:
+                candidate = dry_root / 'opt/bothy/releases' / tag.removeprefix('v')
+                if not (candidate / 'VERSION').is_file():
+                    raise UpdateError('Missing installation preview.')
+                diff = changes(release_hashes(CURRENT.resolve()), release_hashes(candidate))
+                save_status(job_id, tag, 'previewed', files=diff[:100], count=len(diff), digest=digest)
+                return
             if SIMULATION:
                 save_status(job_id, tag, 'tested')
                 return
+            require_clean()
+            backup = backup_core()
+            require_clean()
             previous = os.readlink(CURRENT)
+            if (CURRENT.parent / 'releases' / tag.removeprefix('v')).exists():
+                raise UpdateError('Destination release already exists. Preserving it for review.')
             state = INSTALL_STATE.read_bytes() if INSTALL_STATE.is_file() else None
             links = snapshot_links(state, dry_root / INSTALL_STATE.relative_to('/'))
             save_status(job_id, tag, 'install')
@@ -313,9 +436,10 @@ def run_update(job_id, tag, digest):
                 install_package(root, report=steps(job_id, tag, 'install'))
                 if installed_version() != tag.removeprefix('v'):
                     raise UpdateError('The installer did not activate the requested version.')
-                for service in ['nginx.service', 'bothy-settings-api.service']:
-                    subprocess.run(['systemctl', 'is-active', '--quiet', service], check=True, timeout=20)
-            except (UpdateError, OSError, subprocess.SubprocessError):
+                require_clean()
+                check_active()
+                remember(previous, state, links, backup)
+            except Exception:
                 if os.readlink(CURRENT) != previous:
                     restore_version(previous, state, links)
                 raise
@@ -329,6 +453,8 @@ def run_update(job_id, tag, digest):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 5 or sys.argv[1] != 'run' or not re.fullmatch(r'[a-f0-9]{32}', sys.argv[2]):
+    if len(sys.argv) != 5 or sys.argv[1] not in {'run', 'preview', 'rollback'} or not re.fullmatch(r'[a-f0-9]{32}', sys.argv[2]):
         raise SystemExit('Run through the protected Bothy Settings update action.')
-    raise SystemExit(run_update(*sys.argv[2:]) or 0)
+    if sys.argv[1] == 'rollback':
+        raise SystemExit(rollback(sys.argv[2]))
+    raise SystemExit(run_update(*sys.argv[2:], preview=sys.argv[1] == 'preview') or 0)

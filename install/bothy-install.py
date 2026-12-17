@@ -99,6 +99,21 @@ def pack_hash(folder):
     return digest.hexdigest()
 
 
+def release_hashes(root):
+    """Fingerprint installed files after device placeholders have been expanded."""
+    result = {}
+    for path in sorted(root.rglob('*')):
+        if '__pycache__' in path.parts or path.suffix == '.pyc':
+            continue
+        name = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            result[name] = 'link:' + os.readlink(path)
+        elif path.is_file():
+            result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
+
+
+
 class Installer:
     def __init__(self, args):
         self.args = args
@@ -1195,7 +1210,9 @@ class Installer:
                 self.notes.append(f"{title} didn't finish (see above). Bothy itself is installed; to try again: {retry}")
 
     def save_state(self):
-        state = {"version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
+        from pathlib import Path
+        root = Path(self.path(f"/opt/bothy/releases/{self.version}"))
+        state = {"releaseHashes": release_hashes(root), "version": self.version, "installed": datetime.datetime.now().isoformat(timespec="seconds"),
                  "previous": self.previous, "links": self.links, "edition": self.edition,
                  "design": getattr(self, "design", None) or self.load_state().get("design"),
                  "profile": self.args.profile or self.load_state().get("profile"),
