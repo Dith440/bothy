@@ -4130,8 +4130,8 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
 <script src="/assets/bothy-ui/components-v2.js?v=4b78d82353" defer data-cd-ui-components="v2"></script>
-  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=82da067f40" data-bothy-popup-frame="v1">
-  <script src="/assets/bothy-ui/popup-frame-v1.js?v=3506f32115" data-bothy-popup-frame="v1" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
+  <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4158,7 +4158,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/polish.js?v=b89d78fc2c" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=64f50c5ef1" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=f46c1abb7f" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=092a296e88" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=f52eccbc3a" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=c291dd46c9" data-hearth-styles="v1">

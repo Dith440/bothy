@@ -535,7 +535,7 @@
         </div>
 
         <div class="kh-media-modal" data-media-player-modal hidden>
-          <button class="kh-media-modal-backdrop" type="button" data-media-modal-close="player" tabindex="-1" aria-label="${escapeHtml(tr(lang, 'closePlayer'))}"></button>
+          <div class="kh-media-modal-backdrop" data-media-modal-close="player" aria-hidden="true"></div>
           <section class="kh-media-dialog kh-media-dialog-player" role="dialog" aria-modal="true" aria-labelledby="khMediaPlayerTitle">
             <section class="kh-media-player" data-media-player>
               <header><div><p class="kh-kicker">${escapeHtml(tr(lang, 'selected'))}</p><h3 id="khMediaPlayerTitle" data-media-player-title></h3><p data-media-player-meta></p></div><button class="kh-icon-button" type="button" data-media-player-close title="${escapeHtml(tr(lang, 'closePlayer'))}" aria-label="${escapeHtml(tr(lang, 'closePlayer'))}">${icon('close')}</button></header>

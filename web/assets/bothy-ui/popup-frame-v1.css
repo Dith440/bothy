@@ -47,7 +47,7 @@
   float: none !important;
   align-self: flex-end !important;
   justify-self: end !important;
-  margin: var(--bpx-mt, 0px) var(--bpx-mr, 0px) -44px auto !important;
+  margin: var(--bpx-top, 0px) var(--bpx-mr, 0px) -44px auto !important;
 }
 
 :is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d):hover {
@@ -90,4 +90,45 @@
 
 @media (prefers-reduced-motion: reduce) {
   :is(html#case-root#case-root#case-root#case-root, html) body .bothy-popup-x:not(#bpf-a):not(#bpf-b):not(#bpf-c):not(#bpf-d) { transition: none !important; }
+}
+
+/* Native dialogs already use the theme scrim. Older layers either draw it
+   on the wrapper or on a separate target for outside clicks, never both. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(
+  .media-modal-backdrop, .media-player-layer, .media-folder-modal,
+  .mesh-pref-modal, .mesh-settings-modal-v8, .settings-connectivity-layer-v7c,
+  .settings-backup-dialog-layer-v1, .vault-modal-backdrop, .vault-confirm,
+  .cd-mobile-nav-layer, .ui-ref-dialog-layer, .med20-modal-backdrop, .tr-modal-backdrop, .kh-media-modal-backdrop
+) {
+  background: var(--cab-scrim) !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(.med20-modal, .tr-modal, .kh-media-modal) {
+  background: transparent !important;
+}
+
+/* Leave video, image and document canvases alone. Theme the surrounding controls. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body :is(
+  [data-bothy-popup-card="framed"], .kh-media-player
+):not(#bpf-a):not(#bpf-b) {
+  background-color: var(--cab-surface) !important;
+  border-color: var(--cab-rule) !important;
+  color: var(--cab-ink) !important;
+}
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .maplibregl-popup-content:has(> .bothy-popup-x) {
+  min-height: 76px !important;
+  padding: 26px 70px 16px 16px !important;
+}
+
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-mobile-nav-drawer {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+}
+
+/* Keep the phone menu above the fixed Rugged and Hearth controls. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-mobile-nav-layer {
+  z-index: 1100 !important;
 }

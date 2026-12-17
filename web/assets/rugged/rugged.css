@@ -482,7 +482,6 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
    .bothy-popup-x keeps its 44 px for the finger (popup-frame-v1.js lines the title up with its middle) and draws
    the 36 px square inside it: the ground in its content box, the edge as an outline 4 px in. */
 html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
-  --rg-x-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 7 7 17M7 7l10 10' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E");
   --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-sunken);
 
   & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v) {
@@ -501,29 +500,6 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .bothy-popup-x:not(#rg-x):not(#rg-y):not(#rg-z):not(#rg-w):not(#rg-v):active {
     --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-accent-soft);
   }
-
-  /* The battery panel's and the map cards' own buttons: the square is the button; the X is drawn with the mask. */
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z) {
-    --ups-v3-close-size: 36px;
-    display: block !important; position: relative; flex: none !important; box-sizing: border-box !important;
-    width: 36px !important; height: 36px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
-    background: var(--rg-x-ground) !important; border: 1px solid var(--cab-edge) !important; border-radius: 0 !important; box-shadow: none !important;
-    clip-path: none !important; outline-offset: 2px; color: var(--cab-muted) !important; transform: none !important;
-    font-size: 0 !important; line-height: 0 !important; cursor: pointer;
-  }
-  & body #map button.maplibregl-popup-close-button:not(#rg-x):not(#rg-y):not(#rg-z) { position: absolute !important; inset: 8px 8px auto auto !important; width: 30px !important; height: 30px !important; }
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z) > * { display: none !important; }
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z)::after {
-    content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; margin: auto !important;
-    width: 18px !important; height: 18px !important; background: currentColor !important; border: 0 !important; transform: none !important;
-    -webkit-mask: var(--rg-x-mask) center / contain no-repeat; mask: var(--rg-x-mask) center / contain no-repeat;
-  }
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z)::before { content: none !important; display: none !important; }
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z):is(:hover, :focus-visible) {
-    --rg-x-ground: linear-gradient(225deg, var(--cab-accent-text) 0 5px, transparent 5px), var(--cab-hover);
-    border-color: var(--cab-accent-text) !important; color: var(--cab-accent-text) !important;
-  }
-  & body :is(#cd-ups-v3-panel .ups-v3-close, #map button.maplibregl-popup-close-button):not(#rg-x):not(#rg-y):not(#rg-z):focus-visible { outline: 2px solid var(--cab-accent-text) !important; }
 }
 
 /* ---- 8. Map -------------------------------------------------------------------------------------------

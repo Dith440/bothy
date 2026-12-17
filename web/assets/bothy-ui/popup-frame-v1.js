@@ -14,11 +14,11 @@
   'use strict';
   if (window.bothyPopupFrame) return;
 
-  var ROOTS = 'dialog[open], [aria-modal="true"], [role="dialog"], .vault-modal-backdrop, .media-modal-backdrop, ' +
+  var ROOTS = 'dialog[open], [aria-modal="true"], [role="dialog"], [role="alertdialog"], .maplibregl-popup-content, .vault-modal-backdrop, .media-modal-backdrop, ' +
     '.media-folder-modal, .tr-modal, .med20-modal, .mesh-pref-modal, .mesh-settings-modal-v8, ' +
     '.settings-backup-dialog-layer-v1, .settings-connectivity-dialog-v7c, .kh-media-modal';
-  var SKIP = '.cd-mobile-nav-layer, .cd-mobile-nav-drawer, #cd-ups-v3-panel, [data-bothy-popup-no-x], ' +
-    '.settings-auth-dialog, .settings-lock-overlay, .maplibregl-popup';
+  var SKIP = '[data-bothy-popup-no-x], ' +
+    '.settings-auth-dialog, .settings-lock-overlay';
   var CLOSE_LABEL = /^(close|schließen|schliessen|dismiss)\b/i;
   var CLOSE_CLASS = /(^|[\s_-])close([\s_-]|$)/i;
   var GLYPH = /^[×✕✖xX]$/;
@@ -53,6 +53,11 @@
 
   // The popup's box: the outer element when it is the box, else the first child box with a background.
   function findCard(root) {
+    // Scrollbars can make an overlay narrower than the viewport. Prefer the
+    // declared dialog to guessing by the backdrop's size or paint order.
+    var box = root.querySelector(':scope > [role="dialog"], :scope > [role="alertdialog"]');
+    if (box && shown(box)) return box;
+    if (root.matches('.cd-mobile-nav-drawer, #cd-ups-v3-panel, .maplibregl-popup-content')) return root;
     var el = root;
     for (var depth = 0; depth < 6; depth++) {
       if (el !== root || root.tagName === 'DIALOG' || !full(el)) {
@@ -75,6 +80,8 @@
   }
 
   function isCloseButton(b) {
+    if (b.matches('[data-track-close], [data-album-close], [data-media-player-close], .maplibregl-popup-close-button')) return true;
+    if (b.matches('[class*="backdrop"], [aria-hidden="true"]')) return false;
     if (b.closest('.bothy-popup-x')) return b.classList.contains('bothy-popup-x');
     var text = (b.textContent || '').trim(), label = b.getAttribute('aria-label') || b.getAttribute('title') || '';
     var r = b.getBoundingClientRect();
@@ -82,7 +89,7 @@
     var iconOnly = text === '' || GLYPH.test(text) || b.hasAttribute('data-cd-icon-only') || b.dataset.cdIconOnly === '1' ||
       (CLOSE_LABEL.test(text) && r.width <= 56);
     var closey = CLOSE_LABEL.test(label) || CLOSE_LABEL.test(text) || CLOSE_CLASS.test(typeof b.className === 'string' ? b.className : '') ||
-      /^[×✕✖]$/.test(text) || b.dataset.cdIcon === 'close' || b.hasAttribute('data-med-close');
+      (!label && /^[×✕✖]$/.test(text)) || b.dataset.cdIcon === 'close' || b.hasAttribute('data-med-close');
     return iconOnly && closey && r.width <= 64 && r.height <= 64;
   }
 
@@ -167,7 +174,19 @@
     return rects[0].top + rects[0].height / 2;
   }
 
+  // Padding changes at mobile breakpoints, even on a previously opened dialog.
+  function stickyOffsets(x, anchor) {
+    var cs = getComputedStyle(anchor);
+    x.style.setProperty('--bpx-top', (EDGE - px(cs.paddingTop)) + 'px');
+    x.style.setProperty('--bpx-mr', (EDGE - px(cs.paddingRight)) + 'px');
+  }
+
   function align(s) {
+    if (!s.x.isConnected) return;
+    if (s.x.dataset.bothyPopupX === 'sticky') {
+      stickyOffsets(s.x, s.x.parentElement);
+      if (s.x.parentElement.scrollTop) return;
+    }
     var head = s.head;
     if (!head || !head.isConnected) return;
     if (head.dataset.bpfMt === undefined) {
@@ -196,11 +215,15 @@
       return;
     }
     var card = findCard(root);
-    var x = [].filter.call(root.querySelectorAll('button, [role="button"]'), function (b) { return shown(b) && isCloseButton(b); })[0] || null;
+    var x = [].find.call(card.querySelectorAll('button, [role="button"]'), function (b) {
+      return isCloseButton(b) && shown(b);
+    });
     var made = false;
+    if (!x && root.matches('.maplibregl-popup-content')) return;
     if (!x) { x = makeX(root); made = true; }
     if (!x) return;
     dress(x);
+    var focused = document.activeElement === x;
     var anchor = anchorFor(card, root);
     var sticky = scroller(anchor);
     var head = titleRow(card, x);
@@ -209,16 +232,14 @@
     if (sticky) {
       // The card scrolls and nothing tight sits around it: the X goes first in it and sticks to the top.
       // A sticky offset counts from inside the box's padding, so both the start and the stuck place get it taken off.
-      var cs = getComputedStyle(anchor);
-      x.style.setProperty('--bpx-top', (EDGE - px(cs.paddingTop)) + 'px');
-      x.style.setProperty('--bpx-mt', (EDGE - px(cs.paddingTop)) + 'px');
-      x.style.setProperty('--bpx-mr', (EDGE - px(cs.paddingRight)) + 'px');
+      stickyOffsets(x, anchor);
       x.setAttribute('data-bothy-popup-x', 'sticky');
       anchor.insertBefore(x, anchor.firstChild);
     } else {
       x.setAttribute('data-bothy-popup-x', 'corner');
       anchor.appendChild(x);
     }
+    if (focused && document.activeElement !== x) x.focus({preventScroll: true});
     s = {card: card, x: x, head: head, made: made, shown: true};
     state.set(root, s);
     requestAnimationFrame(function () { align(s); });
@@ -260,7 +281,7 @@
       return;
     }
   }).observe(document.documentElement, {subtree: true, childList: true, attributes: true,
-    attributeFilter: ['open', 'hidden', 'class', 'style', 'aria-hidden']});
+    attributeFilter: ['open', 'hidden', 'class', 'style', 'aria-hidden', 'data-open']});
   window.addEventListener('resize', function () { requestAnimationFrame(relayout); });
   document.addEventListener('DOMContentLoaded', queue);
   queue();
