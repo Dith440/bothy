@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import glob
+import errno
 import hashlib
 import hmac
 import html
@@ -405,6 +406,10 @@ class MediaVault:
                 CREATE TABLE IF NOT EXISTS favorites (
                     item_id TEXT PRIMARY KEY,
                     created_at REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS trash (
+                    id TEXT PRIMARY KEY, relpath TEXT NOT NULL, created REAL NOT NULL,
+                    size INTEGER NOT NULL, data TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS meta (
                     key TEXT PRIMARY KEY,
@@ -1290,32 +1295,116 @@ class MediaVault:
             if getattr(self, "converter", None) is proc:
                 self.converter = None
 
-    def delete_item(self, ident: str) -> dict[str, Any]:
-        """BOTHY_MEDIA_DELETE_V1: deletes the file of a media item, its subtitles beside it (same name), its progress,
-        favourite mark and cached cover."""
-        row = self.row_for_id(ident)
-        if not row:
-            raise KeyError("Unknown media item")
-        path = self.path_for_row(row)
-        removed: list[str] = []
-        try:
-            if path.exists():
-                path.unlink()
-                removed.append(path.name)
-            for sibling in path.parent.glob(glob.escape(path.stem) + ".*"):
-                if sibling.suffix.lower() in SUBTITLE_EXTS and sibling.is_file():
-                    sibling.unlink()
-                    removed.append(sibling.name)
-        except PermissionError as exc:
-            raise PermissionError(f"{path.name} can't be deleted: the Media service may not change this folder.") from exc
+    def trash_list(self) -> dict[str, Any]:
         with self.connect() as conn:
-            for table, column in (("progress", "item_id"), ("favorites", "item_id"), ("items", "id")):
-                conn.execute(f"DELETE FROM {table} WHERE {column}=?", (ident,))
-        for cached in (self.thumbnail_cache_path(ident), self.artwork_dir / f"{ident}.jpg"):
-            with contextlib.suppress(OSError):
-                cached.unlink()
-        LOG.info("deleted media item %s: %s", ident, ", ".join(removed) or "(file was already gone)")
-        return {"ok": True, "id": ident, "removed": removed}
+            rows = conn.execute("SELECT id, relpath, created, size FROM trash ORDER BY created DESC")
+            return {"ok": True, "items": [dict(row) for row in rows]}
+
+    def delete_item(self, ident: str) -> dict[str, Any]:
+        """Keep originals on the same filesystem in a hidden folder until restored or purged."""
+        if not self.scan_lock.acquire(False):
+            raise ValueError("Wait for the media scan to finish.")
+        try:
+            row = self.row_for_id(ident)
+            if not row:
+                raise KeyError("Unknown media item")
+            path = self.path_for_row(row)
+            if path != self.root / row["relpath"] or not path.is_file():
+                raise ValueError("Only regular media files can be moved to Trash.")
+            files = [path] + [p for p in path.parent.glob(glob.escape(path.stem) + ".*")
+                              if p.suffix.lower() in SUBTITLE_EXTS and not p.is_symlink() and p.is_file()]
+            token = os.urandom(10).hex()
+            folder = path.parent / (".bothy-trash-" + token)
+            folder.mkdir(mode=0o700)
+            with self.connect() as conn:
+                # Commit the recovery record before touching any file.
+                data = {"names": [p.name for p in files], "item": dict(row)}
+                for table in ("favorites", "progress"):
+                    value = conn.execute(f"SELECT * FROM {table} WHERE item_id=?", (ident,)).fetchone()
+                    if value:
+                        data[table] = dict(value)
+                conn.execute("INSERT INTO trash VALUES (?,?,?,?,?)", (token, row["relpath"], time.time(),
+                             sum(p.stat().st_size for p in files), json.dumps(data)))
+                conn.commit()
+                try:
+                    for p in files:
+                        p.rename(folder / p.name)
+                    for table, column in (("progress", "item_id"), ("favorites", "item_id"), ("items", "id")):
+                        conn.execute(f"DELETE FROM {table} WHERE {column}=?", (ident,))
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    for p in files:
+                        if (folder / p.name).exists() and not os.path.lexists(p):
+                            (folder / p.name).rename(p)
+                    if not any(folder.iterdir()):
+                        folder.rmdir()
+                        conn.execute("DELETE FROM trash WHERE id=?", (token,))
+                        conn.commit()
+                    raise
+            return {"ok": True, "id": ident, "trash_id": token}
+        finally:
+            self.scan_lock.release()
+
+    def recover(self, token: str, purge: bool = False) -> dict[str, Any]:
+        if not re.fullmatch("[a-f0-9]{20}", token):
+            raise ValueError("Invalid Trash id")
+        if not self.scan_lock.acquire(False):
+            raise ValueError("Wait for the media scan to finish.")
+        try:
+            with self.connect() as conn:
+                record = conn.execute("SELECT * FROM trash WHERE id=?", (token,)).fetchone()
+                if not record:
+                    raise KeyError("Unknown Trash item")
+                data = json.loads(record["data"])
+                parent = (self.root / record["relpath"]).parent
+                folder = parent / (".bothy-trash-" + token)
+                if not self._under_root(folder) or folder.resolve() != folder or not folder.is_dir():
+                    raise ValueError("Trash folder unavailable")
+                pairs = []
+                for name in data["names"]:
+                    source, target = folder / name, parent / name
+                    if Path(name).name != name or source.is_symlink() or not source.is_file():
+                        raise ValueError("Trash entry is incomplete")
+                    if not purge and os.path.lexists(target) and not source.samefile(target):
+                        raise ValueError("A file with this name already exists.")
+                    pairs.append((source, target))
+                if not purge:
+                    # Exclusive links never replace a newer file. Keep the originals until all links exist.
+                    created = []
+                    try:
+                        for source, target in pairs:
+                            if not os.path.lexists(target):
+                                try:
+                                    os.link(source, target, follow_symlinks=False)
+                                    created.append(target)
+                                except OSError as exc:
+                                    # FAT and some removable drives cannot create hard links.
+                                    if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.EACCES):
+                                        raise
+                                    with source.open("rb") as src, target.open("xb") as dst:
+                                        created.append(target)
+                                        shutil.copyfileobj(src, dst, 1024 * 1024)
+                                        dst.flush()
+                                        os.fsync(dst.fileno())
+                        for table in ("items", "favorites", "progress"):
+                            values = data.get("item" if table == "items" else table)
+                            if values:
+                                keys = [r[1] for r in conn.execute(f"PRAGMA table_info({table})") if r[1] in values]
+                                conn.execute(f"INSERT OR REPLACE INTO {table} ({','.join(keys)}) VALUES ({','.join('?' for _ in keys)})",
+                                             [values[k] for k in keys])
+                        conn.commit()
+                    except Exception:
+                        for p in created:
+                            p.unlink()
+                        raise
+                for source, _ in pairs:
+                    source.unlink()
+                folder.rmdir()
+                conn.execute("DELETE FROM trash WHERE id=?", (token,))
+            return {"ok": True}
+        finally:
+            self.scan_lock.release()
 
     def cached_art(self, ident: str) -> Path | None:
         optimized = self.thumbnail_cache_path(ident)
@@ -1625,6 +1714,14 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
                 enabled = bool(data.get("enabled"))
                 self.vault.set_favorite(ident, enabled)
                 self.send_json({"ok": True, "favorite": enabled})
+                return
+            if path == "/api/trash":
+                self.send_json(self.vault.trash_list())
+                return
+            if path in {"/api/trash/restore", "/api/trash/purge"}:
+                if path.endswith("/purge") and data.get("confirm") != "DELETE":
+                    raise ValueError("Confirm permanent removal")
+                self.send_json(self.vault.recover(str(data.get("id", "")), path.endswith("/purge")))
                 return
             if path == "/api/delete":
                 try:

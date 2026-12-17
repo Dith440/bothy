@@ -132,8 +132,11 @@
       const pdf = pdfPath(page.URL);
       const pageTitle = pdf ? pdfTitles.get(pdf) || decodeURIComponent(pdf.split('/').pop()) : page.title?.trim();
       if (pageTitle) title = pageTitle.slice(0, 180);
-      if(page.URL.startsWith(location.origin + nativeBase + '/'))
-        window.BothyActivity?.visit('/kiwix/viewer.html?u='+encodeURIComponent(safeNative(page.URL)),title);
+      if(page.URL.startsWith(location.origin + nativeBase + '/')){
+        const address='/kiwix/viewer.html?u='+encodeURIComponent(safeNative(page.URL));
+        window.BothyActivity?.visit(address,title);
+        window.BothyDeck?.attachReader(address,title,pdf?null:page.scrollingElement,page);
+      }
     } catch (_error) {
       // The route should be same-origin, but a readable title is optional.
     }

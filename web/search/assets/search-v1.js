@@ -187,6 +187,16 @@
       return `<section class="sr-group" aria-labelledby="sr-${group.name}"><h2 id="sr-${group.name}">${esc(t[group.name])} <span>${group.hits.length}${group.name === 'library' && more ? '+' : ''}</span></h2><ol class="sr-list">${shown.map(hit => row(hit, mode === 'near' ? words : null)).join('')}</ol>${
         rest ? `<button type="button" class="sr-more" data-rf-no-icons data-more="${group.name}" aria-expanded="${all}">${esc(all ? t.less : t.all(group.hits.length))}</button>` : ''}</section>`;
     }).join('');
+    if(!hits.length && window.BothyDeck){
+      if(waiting.size || busy)BothyDeck.skeleton(results);
+      else {
+        const card=BothyDeck.empty(results,lang==='de'?'Keine Treffer':'No results');
+        const reset=document.createElement('button');
+        reset.className='cf-btn';reset.type='button';
+        reset.textContent=lang==='de'?'Suche löschen':'Clear search';
+        reset.onclick=()=>clear.click();card.append(reset);
+      }
+    }
     if (focused) [...results.querySelectorAll('.sr-item')].find(item => item.getAttribute('href') === focused)?.focus({preventScroll: true});
   }
 

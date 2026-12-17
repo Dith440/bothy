@@ -1244,6 +1244,7 @@
     else if(currentRoute.type==='species')renderSpecies();
     else renderDashboard();
     contentScroll.scrollTop=0;
+    window.BothyDeck?.attachReader('/knowledge/'+location.hash,document.title.split(' · ')[0],contentScroll,document);
     refreshSourceStatuses();
     refreshInteractiveTools();
   }

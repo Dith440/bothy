@@ -152,6 +152,95 @@ def atomic_json(path: Path, value: Any, mode: int = 0o600) -> None:
     os.replace(temporary, path)
 
 
+# Read the monitor's existing snapshot. Do not start a second hardware poller.
+ENERGY_PATH = STATE_PATH.with_name("energy-24h.json")
+
+
+def battery_point(sample, now):
+    if not sample.get("ok") or not 0 <= now - sample.get("timestamp_epoch", 0) <= 120:
+        return None
+    battery = sample.get("battery", {})
+    percent = battery.get("estimated_percent")
+    watts = battery.get("net_power_w")
+    if not isinstance(percent, (float, int)) or not 0 <= percent <= 100:
+        return None
+    return {"at": int(sample["timestamp_epoch"]), "percent": percent,
+            "watts": watts if isinstance(watts, (float, int)) and abs(watts) < 10000 else None,
+            "charging": sample.get("operating_state") == "charging",
+            "external": bool(sample.get("charger_present"))}
+
+
+def energy_samples(now):
+    values = json_file(ENERGY_PATH, [])
+    return [v for v in values if isinstance(v, dict) and now - 86400 <= v.get("at", 0) <= now][-288:]
+
+
+def record_energy():
+    while True:
+        try:
+            now = time.time()
+            point = battery_point(json_file(Path("/run/bothy-ups-monitor/status.json"), {}), now)
+            if point:
+                history = energy_samples(now)
+                if not history or point["at"] - history[-1]["at"] >= 295:
+                    atomic_json(ENERGY_PATH, (history + [point])[-288:], 0o600)
+        except (ValueError, TypeError, OSError, AttributeError) as error:
+            print("Battery history unavailable:", error, flush=True)
+        time.sleep(300)
+
+
+def service_metrics():
+    # cgroup v2 counters include child processes. Measure all workers in one interval.
+    root = Path("/sys/fs/cgroup/system.slice")
+    units = {item["unit"]: item["label"] for item in SERVICE_CATALOG}
+    units.update({"bothy-media-api.service": "Media", "bothy-library.service": "Library",
+                  "bothy-gaming.service": "Games", "bothy-maps.service": "Maps"})
+    for path in root.glob("bothy-*.service"):
+        units.setdefault(path.name, path.stem.removeprefix("bothy-"))
+
+    def memory(unit):
+        try:
+            return int((root / unit / "memory.current").read_text())
+        except OSError:
+            # Raspberry Pi OS can ship without the memory controller. Resident pages
+            # are still available per process; shared pages can be counted twice.
+            pages = []
+            for pid in (root / unit / "cgroup.procs").read_text().split():
+                try:
+                    pages.append(int(Path("/proc", pid, "statm").read_text().split()[1]))
+                except (OSError, ValueError, IndexError):
+                    continue
+            return sum(pages) * os.sysconf("SC_PAGE_SIZE") if pages else None
+
+    def sample():
+        result = {}
+        for unit in units:
+            if not unit.endswith(".service"):
+                continue
+            try:
+                cpu = dict(line.split() for line in (root / unit / "cpu.stat").read_text().splitlines())
+                result[unit] = int(cpu["usage_usec"])
+            except (OSError, KeyError, ValueError):
+                continue
+        return result
+
+    start = time.monotonic()
+    before = sample()
+    time.sleep(0.35)
+    after = sample()
+    elapsed = (time.monotonic() - start) * 1000000
+    services = []
+    for key, cpu in after.items():
+        if key in before and cpu >= before[key]:
+            try:
+                used = memory(key)
+            except (OSError, ValueError):
+                used = None
+            services.append({"name": units[key], "unit": key, "memory": used,
+                             "cpu": round(100 * (cpu - before[key]) / elapsed, 1)})
+    return sorted(services, key=lambda x: (-x["cpu"], -(x["memory"] or 0)))
+
+
 def read_state() -> dict[str, Any]:
     value = json_file(STATE_PATH, {})
     return value if isinstance(value, dict) else {}
@@ -1428,7 +1517,7 @@ class Handler(BaseHTTPRequestHandler):
             request = self.read_json()
             action = str(request.get("action", ""))
             response, code = self.perform_action(action, request)
-            if action in ("gaming-emulators-status", "storage-analysis", "task-weights"):
+            if action in ("gaming-emulators-status", "storage-analysis", "task-weights", "energy-history", "service-metrics"):
                 self.end_json(response, code)
                 return
             write_state(last_action={
@@ -1529,6 +1618,10 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError("Unknown connectivity action")
 
     def perform_action(self, action: str, request: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        if action == "energy-history":
+            return self.success(action, "completed", "Energy", {"samples": energy_samples(time.time())}), 200
+        if action == "service-metrics":
+            return self.success(action, "completed", "Resources", {"services": service_metrics()}), 200
         if action == "storage-analysis":
             if not STORAGE_SCAN.acquire(blocking=False):
                 raise ValueError("A storage scan is already running")
@@ -1801,6 +1894,7 @@ def main() -> None:
         raise SystemExit(f"Settings security configuration is missing: {SECURITY_PATH}")
     server = SettingsServer((host, port), Handler)
     print(f"Bothy Settings API v{API_VERSION} listening on {host}:{port}", flush=True)
+    threading.Thread(target=record_energy, daemon=True, name="energy-history").start()
     server.serve_forever()
 
 

@@ -1550,3 +1550,4 @@ services/power/systemd/bothy-adaptive.service	/etc/systemd/system/bothy-adaptive
 services/power/systemd/bothy-adaptive.timer	/etc/systemd/system/bothy-adaptive.timer	644	root:root	-
 web/assets/bothy-ui/activity.js	/var/www/html/assets/bothy-ui/activity.js	644	root:root	-
 services/settings/bothy_storage.py	/usr/local/lib/bothy/bothy_storage.py	644	root:root	-
+web/assets/bothy-ui/deck-tools.js	/var/www/html/assets/bothy-ui/deck-tools.js	644	root:root	-

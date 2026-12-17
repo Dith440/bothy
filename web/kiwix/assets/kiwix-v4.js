@@ -117,6 +117,8 @@
   }
 
   async function loadLibrary(){
+    const grid=$('bookGrid');
+    if(grid&&!grid.children.length)window.BothyDeck?.skeleton(grid);
     let data = null;
     let lastError = null;
     for(const path of [
@@ -188,7 +190,12 @@
       return;
     }
     if(!items.length){
-      grid.innerHTML = '<div class="kfv-empty">No matching local books. Clear the title filter, select another category, or open native Kiwix.</div>';
+      const de=document.documentElement.lang==='de';
+      grid.innerHTML='<div class="kfv-empty"><strong></strong><button type="button" class="cf-btn"></button></div>';
+      grid.querySelector('strong').textContent=de?'Keine passenden Bücher':'No matching books';
+      const reset=grid.querySelector('button');
+      reset.textContent=de?'Filter zurücksetzen':'Clear filters';
+      reset.onclick=()=>{state.filter='all';$('kiwixSearch').value='';renderFilters();renderBooks();$('kiwixSearch').focus()};
       return;
     }
     grid.innerHTML = items.map(item => {

@@ -26,6 +26,11 @@
     activity.className='cf-btn';activity.type='button';activity.dataset.activityOpen='';
     activity.textContent=t('Activity','Aktivität');activity.title='Alt + A';
     d.querySelector('footer').insertBefore(activity,d.querySelector('a'));
+    const tools=document.createElement('button');
+    tools.type='button';tools.className='cf-btn';tools.dataset.dk='controls';
+    tools.textContent=t('Deck controls','Deck-Steuerung');
+    tools.onclick=()=>{d.addEventListener('close',()=>window.BothyDeck?.open(),{once:true});d.close()};
+    d.querySelector('footer').insertBefore(tools,d.querySelector('a'));
     const list=d.querySelector('.deck-list'),msg=d.querySelector('[role=status]');
     document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
     const api=window.BothyProtectedAPI;

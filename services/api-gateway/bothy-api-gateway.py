@@ -263,6 +263,13 @@ def media_favorite(value: Any) -> dict[str, Any]:
     return {"id": ident, "enabled": body["enabled"]}
 
 
+def media_purge(value: Any) -> dict[str, Any]:
+    item = media_delete(value)
+    if value.get("confirm") != "DELETE":
+        raise ValueError("confirm permanent removal")
+    return {**item, "confirm": "DELETE"}
+
+
 def media_delete(value: Any) -> dict[str, Any]:
     body = require_object(value)
     ident = str(body.get("id", "")).strip()
@@ -363,6 +370,9 @@ ROUTES: dict[str, Route] = {
     "/api/media/progress": Route("POST", "http://127.0.0.1:8097/api/progress", media_progress, "media", 15, 180),
     "/api/media/favorite": Route("POST", "http://127.0.0.1:8097/api/favorite", media_favorite, "media", 15, 60),
     "/api/media/delete": Route("POST", "http://127.0.0.1:8097/api/delete", media_delete, "media", 15, 60),
+    "/api/media/trash": Route("POST", "http://127.0.0.1:8097/api/trash", empty_body, "media", 15, 60),
+    "/api/media/trash/restore": Route("POST", "http://127.0.0.1:8097/api/trash/restore", media_delete, "media", 15, 60),
+    "/api/media/trash/purge": Route("POST", "http://127.0.0.1:8097/api/trash/purge", media_purge, "media", 15, 60),
     "/api/gaming/import": Route("POST", "http://127.0.0.1:8104/api/import", gaming_import, "gaming", 30, 30),
     "/api/gaming/stop": Route("POST", "http://127.0.0.1:8104/api/stop", empty_body, "gaming", 50, 12),
     "/api/gaming/delete": Route("POST", "http://127.0.0.1:8104/api/delete", gaming_game, "gaming", 60, 30),

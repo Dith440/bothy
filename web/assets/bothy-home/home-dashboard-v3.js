@@ -443,7 +443,11 @@
   let layout = clean();
   try { layout = clean(JSON.parse(localStorage.getItem(key))); } catch (_) {}
   function apply() {
-    const custom = layout.some((r,i) => r.pin || r.hide || r.id !== defaults[i]);
+    const priority = window.BothyDeck?.mode().apps || [];
+    const ordered = [...layout.filter(r=>r.pin), ...layout.filter(r=>!r.pin)];
+    const ranked = priority.map(id=>ordered.find(r=>r.id===id)).filter(Boolean);
+    const display = [...ranked,...ordered.filter(r=>!ranked.includes(r))];
+    const custom = priority.length || layout.some((r,i) => r.pin || r.hide || r.id !== defaults[i]);
     const sections = grids.map(g => g.closest('.case-section'));
     // Keep the original headings for the default grouping.
     sections.forEach((s,i) => {
@@ -452,7 +456,7 @@
     });
     let cursor = 0;
     for (let i=0; i<grids.length; i++) {
-      const group = custom ? (i ? [] : [...layout.filter(r=>r.pin), ...layout.filter(r=>!r.pin)]) : layout.slice(cursor,cursor+capacities[i]);
+      const group = custom ? (i ? [] : display) : layout.slice(cursor,cursor+capacities[i]);
       cursor += capacities[i];
       for (const r of group) {
         const card = cards.get(r.id);
@@ -463,6 +467,7 @@
     }
   }
   apply();
+  window.addEventListener('bothyMode',apply);
   const bar = document.createElement('div');
   bar.className = 'deck-home-bar';
   bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings></button><button type="button" class="cf-btn" id="deckArrange"></button>';

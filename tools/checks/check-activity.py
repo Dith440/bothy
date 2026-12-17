@@ -42,9 +42,9 @@ def check(root):
     with media.MediaHTTPServer(('127.0.0.1', 0), media.MediaRequestHandler, vault) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
-        def request(path, authorized=True):
+        def request(path, authorized=True, body=None):
             headers = {'X-Bothy-Gateway': 'local-test'} if authorized else {}
-            req = urllib.request.Request('http://127.0.0.1:%s/api/%s' % (server.server_port, path), b'{}', headers)
+            req = urllib.request.Request('http://127.0.0.1:%s/api/%s' % (server.server_port, path), json.dumps(body or {}).encode(), headers)
             with urllib.request.urlopen(req, timeout=3) as reply:
                 return json.load(reply)
 
@@ -84,6 +84,42 @@ def check(root):
             assert not vault.scan_paused.is_set()
             assert vault.scan_state['cancelled'] == (action == 'cancel')
             assert not vault.scan_state['error'], vault.scan_state['error']
+        # Trash a real indexed file and subtitle. Restoration must never clobber a replacement.
+        movie = folder / 'clip.mp4'
+        subtitle = folder / 'clip.en.srt'
+        movie.write_bytes(b'original')
+        subtitle.write_bytes(b'subtitle')
+        ident = media.item_id(movie.name)
+        with vault.connect() as conn:
+            conn.execute("INSERT INTO items(id,relpath,kind,title,sort_title,added_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+                         (ident,movie.name,'movie','clip','clip',0,0))
+            conn.execute("INSERT INTO favorites VALUES (?,?)", (ident,1))
+        token = request('delete',body={'id':ident})['trash_id']
+        assert not movie.exists() and not subtitle.exists()
+        assert request('trash')['items'][0]['id'] == token
+        movie.write_bytes(b'new')
+        try:
+            request('trash/restore',body={'id':token})
+            raise AssertionError('restore overwrote new file')
+        except HTTPError as exc:
+            assert exc.code == 400
+        assert movie.read_bytes() == b'new'
+        movie.rename(folder / 'other.mp4')
+        request('trash/restore',body={'id':token})
+        assert movie.read_bytes() == b'original' and subtitle.read_bytes() == b'subtitle'
+        with vault.connect() as conn:
+            assert conn.execute("SELECT item_id FROM favorites").fetchone()[0] == ident
+        assert not request('trash')['items']
+        token = request('delete',body={'id':ident})['trash_id']
+        try:
+            request('trash/purge',body={'id':token})
+            raise AssertionError('missing confirmation')
+        except HTTPError as exc:
+            assert exc.code == 400
+        request('trash/purge',body={'id':token,'confirm':'DELETE'})
+        assert not request('trash')['items'] and not movie.exists() and not subtitle.exists()
+        assert (folder / 'other.mp4').read_bytes() == b'new'
+        print('Media trash, restore, conflict, subtitles, favorites and confirmed purge passed.')
         server.shutdown()
 
 

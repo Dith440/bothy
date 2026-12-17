@@ -94,10 +94,15 @@
     if(detail)el('small',info,detail);
     return r;
   }
-  function empty(text){ el('p',body,text,'ac-empty') }
+  function empty(text){
+    if(window.BothyDeck)BothyDeck.empty(body,text,tab==='inbox'?'bell':'empty');
+    else el('p',body,text,'ac-empty');
+  }
   function report(error){ message.textContent=error.message || t('Unavailable','Nicht verfügbar') }
+  const countUnread=()=>list('events').filter(x=>!x.seen && x.time>get('read',0)).length;
   function unread(){
-    const count=list('events').filter(x=>!x.seen && x.time>get('read',0)).length;
+    const count=window.BothyDeck?.mode().quiet?0:countUnread();
+    window.dispatchEvent(new Event('bothyUnread'));
     for(const node of document.querySelectorAll('[data-activity-open]')){
       node.textContent=t('Activity','Aktivität')+(count?' · '+count:'');
     }
@@ -134,6 +139,7 @@
   }
   window.addEventListener('bothyStatus',e=>system(e.detail));
   window.addEventListener('storage',unread);
+  window.addEventListener('bothyMode',unread);
   window.addEventListener('bothyLanguageChanged',unread);
 
   function collection(){
@@ -381,6 +387,7 @@
     else if(tab==='storage')storage();
     else{
       message.textContent=t('Refreshing…','Aktualisieren…');
+      window.BothyDeck?.skeleton(body);
       refresh(generation).catch(report);
     }
   }
@@ -405,7 +412,16 @@
     tab=which;
     dialog.showModal();render();
   }
-  window.BothyActivity={visit,observe,open};
+  window.BothyActivity={visit,observe,open,count:countUnread,refresh:render,
+    canSave:url=>!!local(url)&&!/^\/(vault|terminal|webbrowser|search|ask)\//.test(url),
+    saved:url=>list('favorites').some(x=>x.url===local(url)),
+    star(url,title){
+      url=local(url);
+      if(!url||!this.canSave(url))return;
+      const saved=list('favorites');
+      put('favorites',this.saved(url)?saved.filter(x=>x.url!==url):[{url,title:clean(title),time:Date.now()},...saved]);
+    }
+  };
   document.addEventListener('keydown',e=>{
     if(!e.altKey || e.code!=='KeyA' || e.ctrlKey || e.metaKey || e.repeat)return;
     if([...document.querySelectorAll('[aria-modal=true]')].some(node=>node.getClientRects().length))return;

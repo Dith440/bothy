@@ -20,13 +20,17 @@ const root=path.resolve(__dirname,'../../web');
   let result={ok:true,authenticated:true,configured:true,local_client:true,csrf_token:'test',items:[],games:[],systems:{},bios:{},controllers:[],engines:{},services:{},checked:true,reachable:false};
   if(a.endsWith('/update/check'))Object.assign(result,{status:'available',current:'0.1.21-dev',tag:'v0.1.21',digest:'test'});
   if(a.endsWith('/update'))Object.assign(result,{job,current:'0.1.21-dev'});
-  if(a==='/api/status')Object.assign(result,{mesh:{texts:[1700000000]},health:{issues:[]},backup:{verified:true,latest_name:'fixture'}});
+  if(a==='/api/ups/status.json')Object.assign(result,{timestamp_epoch:Date.now()/1000,battery:{estimated_percent:100},charger_present:true});
+  if(a==='/api/status')Object.assign(result,{temp_display:'56.8°C',temp_c:56.8,mesh:{texts:[1700000000]},health:{issues:[]},backup:{verified:true,latest_name:'fixture'}});
   if(a==='/api/library/downloads')result.job={id:'test',title:'Test book',state:writes.some(w=>w.pause)?'paused':'downloading',downloaded:40,size:100};
   if(a.endsWith('/library/pause'))writes.push({pause:true});
   if(a==='/api/media/status')Object.assign(result,{scan:{running:true,phase:'indexing',seen:123},cache:{artwork_bytes:1024}});
+  if(a.endsWith('/media/trash'))result.items=[{id:'one',relpath:'movies/'+'filename'.repeat(20),size:45678,created:1700000000}];
   if(a.endsWith('/action')){
     const data=r.request().postDataJSON();writes.push(data);
     result.details={count:0,previous:'0.1.20',edits:[],id:'a'};
+    if(data.action==='energy-history')result.details={samples:Array.from({length:60},(_,i)=>({at:Date.now()/1000-i*300,percent:50+i/2,watts:6,charging:i<5}))};
+    if(data.action==='service-metrics')result.details={services:[{name:'Media',memory:2345678,cpu:12,unit:'bothy-media-api.service'}]};
     if(data.action==='storage-analysis')result.details={total:10000,free:4000,folders:[{name:'bothy-transfer',size:1024,count:2}],checked:2,skipped:0,reclaimable:512,duplicates:[{paths:['media/'+ 'x'.repeat(138),'media/example'],size:512,count:2}]};
     if(data.action==='task-weights')result.details={levels:{media:'normal',maps:'normal',video:'normal',library:'low'}};
     if(data.action==='task-priority')result.details={levels:{[data.task]:data.level}};
@@ -66,6 +70,13 @@ const root=path.resolve(__dirname,'../../web');
          const list=node.querySelector('.deck-list');
          if(list.scrollWidth>list.clientWidth+2||list.clientHeight<45)fail('content overflow');
        }
+       if(node.id==='dkBell'){
+         if(!node.contains(document.elementFromPoint(box.x+22,box.y+22)))fail('blocked bell');
+         for(const b of document.querySelectorAll('#cf-header a,#cf-header .cf-status,#cd-ups-v3-button')){
+           const r=b.getBoundingClientRect();
+           if(r.width&&r.height&&Math.min(r.right,box.right)-Math.max(r.left,box.left)>2&&Math.min(r.bottom,box.bottom)-Math.max(r.top,box.top)>2)fail('overlap '+b.className);
+         }
+       }
        if(node.id==='deckActivity'){
          for(const b of node.querySelectorAll('.ac-nav button,.ac-row button,.ac-controls button')){
            const bb=b.getBoundingClientRect();
@@ -77,7 +88,7 @@ const root=path.resolve(__dirname,'../../web');
      }
      return {n,problems};
    },selector);
-   console.log(selector,outcomes.n,JSON.stringify(outcomes.problems.slice(0,4)));
+   console.log(selector,outcomes.n,JSON.stringify(outcomes.problems.slice(0,8)));
    errors.push(...outcomes.problems);count+=outcomes.n;
  }
  for(const [width,height,lang] of [[1280,800,'en'],[390,780,'de'],[800,480,'en']]){
@@ -85,6 +96,37 @@ const root=path.resolve(__dirname,'../../web');
   await p.goto('http://127.0.0.1/');await p.evaluate(lang=>{localStorage.clear();localStorage.setItem('bothy.lang',lang)},lang);
   await open('');
   await themes('.deck-home-bar');
+  await themes('#dkBell');
+  await click('[data-dk=controls]');await themes('#deckTools');
+  for(const name of ['energy','resources','trash','modes','tests','reading','display']){
+    await click('#deckTools [data-dk='+name+']');
+    if(name==='energy')await p.waitForSelector('#deckTools canvas');
+    if(name==='resources')await p.waitForSelector('#deckTools .dk-value');
+    if(name==='trash')await p.waitForSelector('#deckTools [data-dk=restore]');
+    if(name==='modes')await p.locator('#deckTools select').first().selectOption('night');
+    await themes('#deckTools');
+    if(name==='tests'){
+      await click('[data-dk=touch]');await p.keyboard.press('v');
+      assert((await p.locator('#deckTools').innerText()).includes('KeyV'));
+      await click('[data-dk=colors]');
+      for(let i=0;i<5;i++)await click('[data-dk=color-test]');
+    }
+    await click('#deckTools [data-dk=back]');
+  }
+  await click('#deckTools .bothy-popup-x');
+  await p.locator('a[data-home-id=medical]').click({button:'right'});
+  await themes('#deckMenu');
+  await click('#deckMenu .bothy-popup-x');
+  await p.evaluate(()=>scrollTo(0,0));
+  await click('#dkBell');await click('#deckActivity .bothy-popup-x');
+  await p.keyboard.press('Alt+d');await click('#deckTools [data-dk=modes]');
+  for(const id of ['night','emergency','saver','entertainment','expedition','everyday']){
+    await p.locator('#deckTools select').first().selectOption(id);
+    await click('#deckTools [data-dk=apply-mode]');
+    assert.equal(await p.locator('html').getAttribute('data-deck-mode'),id);
+  }
+  await click('#deckTools .bothy-popup-x');
+
   await click('#deckArrange');await themes('#deckLayout');
   await click('[data-move=down]');await click('[data-move=pin]');await click('#deckLayout .deck-row:nth-child(3) [data-move=visible]');
   await click('#deckLayout [data-save]');await p.reload();await p.waitForTimeout(500);
@@ -135,6 +177,19 @@ const root=path.resolve(__dirname,'../../web');
   await click('#bothyUpdateCheck');await click('#bothyUpdateInstall');
   await p.waitForFunction(()=>document.querySelector('.deck-diagnostics pre')?.textContent.includes('web/index.html'));
  }
+ await p.setViewportSize({width:1280,height:800});
+ await open('knowledge/#/section/water/finding');
+ const grow=()=>p.evaluate(()=>{document.querySelector('#khContent').style.minHeight='3700px'});
+ await p.waitForSelector('.dk-reader');await grow();
+ await p.locator('#khContentScroll').evaluate(n=>n.scrollTop=800);
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bothy.deck.progress'))?.[0]?.fraction>0.1);
+ await click('.dk-reader');
+ p.once('dialog',d=>d.accept('Water'));
+ await click('[data-dk=bookmark]');
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bothy.deck.bookmarks'))?.[0]?.fraction>0.1);
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('.dk-reader');
+ await p.waitForTimeout(500);await grow();
+ await p.waitForFunction(()=>Math.abs(document.querySelector('#khContentScroll').scrollTop-800)<12);
  assert(writes.some(x=>x.action==='adaptive' && x.enabled));
  assert(writes.some(x=>x.action==='profile'&&x.mode==='cool'));
  assert(!writes.some(x=>x.action==='software-update'));
