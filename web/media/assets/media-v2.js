@@ -408,6 +408,7 @@
     const badge = $('mediaLiveBadge');
     badge.className = 'media-live-badge online';
     $('mediaLiveText').textContent = t('online');
+    window.BothyActivity?.observe('media',status);
     const scan = status.scan || {};
     const scanState = $('scanState');
     const scanButton = $('scanLibrary');
@@ -600,6 +601,7 @@
     try {
       const data = await request(`/item/${encodeURIComponent(id)}`);
       const item = data.item;
+      window.BothyActivity?.visit('/media/#item='+encodeURIComponent(id), item.title);
       state.selected = item;
       $('detailBackdrop').hidden = false;
       document.body.style.overflow = 'hidden';
@@ -649,6 +651,7 @@
     try {
       const data = await request(`/series?name=${encodeURIComponent(name)}`);
       const item = data.item;
+      window.BothyActivity?.visit('/media/#series='+encodeURIComponent(name), name);
       state.selected = item;
       $('detailBackdrop').hidden = false;
       document.body.style.overflow = 'hidden';

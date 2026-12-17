@@ -22,6 +22,10 @@
     d.querySelector('h2').textContent=t('Quick settings','Schnelleinstellungen');
     d.querySelector('p').textContent=t('Swipe down from the top or press Alt + Q','Von oben wischen oder Alt + Q drücken');
     d.querySelector('a').textContent=t('All settings','Alle Einstellungen');
+    const activity=document.createElement('button');
+    activity.className='cf-btn';activity.type='button';activity.dataset.activityOpen='';
+    activity.textContent=t('Activity','Aktivität');activity.title='Alt + A';
+    d.querySelector('footer').insertBefore(activity,d.querySelector('a'));
     const list=d.querySelector('.deck-list'),msg=d.querySelector('[role=status]');
     document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
     const api=window.BothyProtectedAPI;

@@ -62,6 +62,7 @@
   }
 
   function renderJob() {
+    window.BothyActivity?.observe('library',status);
     const job = status.job || {}, active = ['preparing','downloading','verifying','indexing','pausing'].includes(job.state);
     const labels = {
       preparing: t('Preparing download', 'Download wird vorbereitet'), downloading: t('Downloading', 'Wird heruntergeladen'),

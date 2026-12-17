@@ -567,6 +567,7 @@ const leaveHandlers=[];
 function cleanupTimers(){Object.keys(timers).forEach(key=>{clearInterval(timers[key]);clearTimeout(timers[key]);delete timers[key];});leaveHandlers.splice(0).forEach(fn=>{try{fn();}catch(_){}});}
 function openTool(id,pushHash=true){
   const tool=TOOL_BY_ID[id];if(!tool)return;
+  window.BothyActivity?.visit('/tools/#'+encodeURIComponent(id),toolLabel(tool));
   currentTool=id;cleanupTimers();$('ft3Browser').hidden=true;$('ft3ToolView').hidden=false;
   $('ft3ToolHeadingIcon').innerHTML=icon(tool.icon);$('ft3ToolCategory').textContent=categoryLabel(CATEGORY_BY_ID[tool.cat]);$('ft3ToolTitle').textContent=toolLabel(tool);$('ft3ToolDescription').textContent=toolDescription(tool);$('ft3PinTool').classList.toggle('is-pinned',favorites.has(id));$('ft3ToolContent').innerHTML=currentToolMarkup=(RENDERERS[id]||(()=>panel(toolLabel(tool),toolDescription(tool),`<div class="ft3-note">${txt('This tool is not available in this build.','Dieses Werkzeug ist in diesem Build nicht verfügbar.')}</div>`)))();
   try{BINDERS[id]?.();enhanceTool();}catch(error){console.error('Field tool initialization failed',id,error);$('ft3ToolContent').innerHTML=panel(toolLabel(tool),toolDescription(tool),`<div class="ft3-warning ft3-danger-note">${txt('The tool could not be initialized. Open diagnostics or restore the previous version.','Das Werkzeug konnte nicht initialisiert werden. Diagnose öffnen oder vorherige Version wiederherstellen.')}</div>`);}

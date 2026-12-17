@@ -475,6 +475,7 @@
   const activeTab = () => qs('.med20-tabs')?.dataset.activeMedicalTab || null;
   function openProtocol(id, {push = true, keepScroll = false} = {}){
     const p = protocol(id); if(!p) return;
+    window.BothyActivity?.visit('/medical/'+protocolHash(id),l(p.title));
     const wasOpen = openProtocolId;
     if(!wasOpen) returnTab = activeTab() && activeTab() !== 'protocols' ? activeTab() : null;
     openProtocolId = id;
@@ -1103,6 +1104,7 @@
     if(!med(id)) return;
     if(!openMedId) medReturnHash = hashMed()?.id ? '#/medication' : location.hash;
     const switching = Boolean(openMedId);
+    window.BothyActivity?.visit('/medical/#/medication/'+encodeURIComponent(id),l(med(id).name));
     openMedId = id;
     const target = `#/medication/${encodeURIComponent(id)}`;
     // Moving to a related medicine replaces the address, so one Back still closes the popup.

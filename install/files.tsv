@@ -1548,3 +1548,5 @@ web/assets/bothy-ui/quick-settings.js	/var/www/html/assets/bothy-ui/quick-settin
 web/assets/bothy-ui/deck-controls.css	/var/www/html/assets/bothy-ui/deck-controls.css	644	root:root	-
 services/power/systemd/bothy-adaptive.service	/etc/systemd/system/bothy-adaptive.service	644	root:root	-
 services/power/systemd/bothy-adaptive.timer	/etc/systemd/system/bothy-adaptive.timer	644	root:root	-
+web/assets/bothy-ui/activity.js	/var/www/html/assets/bothy-ui/activity.js	644	root:root	-
+services/settings/bothy_storage.py	/usr/local/lib/bothy/bothy_storage.py	644	root:root	-

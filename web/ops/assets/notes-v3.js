@@ -435,6 +435,7 @@
   function setEditorEnabled(enabled){['noteTitle','noteTags','noteLocation','notePinned','noteBody','insertTime','deleteNote','saveNote'].forEach(id=>{$(id).disabled=!enabled;});$('notesEmpty').hidden=enabled;document.querySelector('.notes-editor').classList.toggle('case-notes-empty',!enabled);}
   function clearEditor(){selectedId='';dirty=false;setEditorEnabled(false);$('noteForm').reset();$('editorHeading').textContent=t('emptyTitle');$('editorKicker').textContent=shared?t('kicker'):lang()==='de'?'LOKALER NOTIZBLOCK':'LOCAL SCRATCHPAD';setStateText(t('ready'),t('local'));renderList();}
   function showNote(note){
+    window.BothyActivity?.visit('/ops/#note='+encodeURIComponent(note.id));
     selectedId=note.id;dirty=false;if(shared){editBase=store.item(note.id)?.rev;shownText=noteSignature(note);}setEditorEnabled(true);$('noteTitle').value=note.title;$('noteTags').value=note.tags;$('noteLocation').value=note.location;$('notePinned').checked=note.pinned;$('noteBody').value=note.body;$('editorHeading').textContent=note.title||t('newTitle');$('editorKicker').textContent=note.pinned?(lang()==='de'?'ANGEHEFTETE NOTIZ':'PINNED NOTE'):(lang()==='de'?'FELDNOTIZ':'FIELD NOTE');setStateText(t('saved'),formatDate(note.updated));renderList();
   }
 

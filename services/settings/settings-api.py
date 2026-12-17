@@ -54,6 +54,7 @@ import bothy_look  # noqa: E402  (the device's design and theme)
 
 import bothy_update
 
+STORAGE_SCAN = threading.Lock()
 API_VERSION = "2.6.0"
 USER_NAME = bothy_conf.USER
 USER_HOME = Path(os.environ.get("BOTHY_HOME", f"/home/{USER_NAME}"))
@@ -1427,7 +1428,7 @@ class Handler(BaseHTTPRequestHandler):
             request = self.read_json()
             action = str(request.get("action", ""))
             response, code = self.perform_action(action, request)
-            if action == "gaming-emulators-status":
+            if action in ("gaming-emulators-status", "storage-analysis", "task-weights"):
                 self.end_json(response, code)
                 return
             write_state(last_action={
@@ -1528,6 +1529,19 @@ class Handler(BaseHTTPRequestHandler):
         raise ValueError("Unknown connectivity action")
 
     def perform_action(self, action: str, request: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        if action == "storage-analysis":
+            if not STORAGE_SCAN.acquire(blocking=False):
+                raise ValueError("A storage scan is already running")
+            try:
+                data = helper_call(action, {"verify": request.get("verify") is True}, timeout=14)
+            finally:
+                STORAGE_SCAN.release()
+            return self.success(action, "completed", "Storage scan", data), 200
+
+        if action in ("task-priority", "task-weights"):
+            result = helper_call(action, {"task": request.get("task"), "level": request.get("level")}, timeout=10)
+            return self.success(action, "completed", "Task priorities", result), 200
+
         if action in ("gaming-emulators-estimate", "gaming-emulators-install", "gaming-emulators-status"):
             phase = action.rsplit("-", 1)[-1]
             result = helper_call("gaming-emulators", {"phase": phase, "estimate": request.get("estimate", "")}, timeout=12)

@@ -870,6 +870,7 @@
   }
 
   function renderJob(root, config, job) {
+    if(job)window.BothyActivity?.observe('video',{jobs:[job]});
     if (!job) return;
     const panel = root.querySelector('[data-media-job]');
     const progress = root.querySelector('[data-media-job-progress]');

@@ -1931,6 +1931,39 @@ def dispatch(request: dict[str, Any]) -> dict[str, Any]:
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ActionError("args must be an object")
+    if command == "storage-analysis":
+        import bothy_storage
+
+        def drop_privileges():
+            # This socket worker handles exactly one request. Only count metadata
+            # while privileged. Never open a duplicate candidate as root.
+            user = pwd.getpwnam(USER_NAME)
+            if not user.pw_uid:
+                raise ActionError("A non-root desktop account is required")
+            os.initgroups(user.pw_name, user.pw_gid)
+            os.setgid(user.pw_gid)
+            os.setuid(user.pw_uid)
+
+        return bothy_storage.analyze(bothy_conf.CONTENT, args.get("verify") is True,
+                                     before_hash=drop_privileges)
+    if command in ("task-priority", "task-weights"):
+        # Weights affect these workers only under contention and expire on reboot.
+        workers = {"library": "bothy-library", "maps": "bothy-maps",
+                   "media": "bothy-media-api", "video": "bothy-knowledge-media"}
+        weights = {"low": 25, "normal": 100, "high": 300}
+        if command == "task-priority":
+            unit = workers.get(str(args.get("task")))
+            weight = weights.get(str(args.get("level")))
+            if not unit or not weight:
+                raise ActionError("Unknown task or priority")
+            require_ok(["systemctl", "set-property", "--runtime", unit + ".service",
+                        f"CPUWeight={weight}", f"IOWeight={weight}"], timeout=5)
+        levels = {}
+        for task, unit in workers.items():
+            code, value, _ = run(["systemctl", "show", unit + ".service", "-p", "CPUWeight", "--value"], 1)
+            if not code:
+                levels[task] = next((k for k, v in weights.items() if str(v) == value.strip()), "normal")
+        return {"ok": True, "levels": levels}
     if command == "quick-status":
         data = parse_command_json([str(POWER_TOOL), "adaptive-status", "--json"], 5)
         data["radios"] = radio_status()["radios"]

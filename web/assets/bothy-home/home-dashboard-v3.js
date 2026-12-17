@@ -467,6 +467,9 @@
   bar.className = 'deck-home-bar';
   bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings></button><button type="button" class="cf-btn" id="deckArrange"></button>';
   main.querySelector('.case-home-hero').append(bar);
+  const activity=document.createElement('button');
+  activity.type='button';activity.className='cf-btn';activity.dataset.activityOpen='';
+  activity.textContent=t('Activity','Aktivität');bar.append(activity);
   const open=bar.querySelector('#deckArrange');
   const label=()=>{bar.firstElementChild.textContent=t('Quick settings','Schnelleinstellungen');open.textContent=t('Customize Home','Startseite anpassen')};
   label(); window.addEventListener('bothyLanguageChanged',label);

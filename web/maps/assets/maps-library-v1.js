@@ -267,6 +267,7 @@
       const data = await readLibrary();
       if (revision !== pollRevision || !dialog.open) return;
       inventory = data;
+      window.BothyActivity?.observe('maps',data);
       if (!retry.hidden) {
         showFeedback();
         retry.hidden = true;

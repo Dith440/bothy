@@ -20,9 +20,16 @@ const root=path.resolve(__dirname,'../../web');
   let result={ok:true,authenticated:true,configured:true,local_client:true,csrf_token:'test',items:[],games:[],systems:{},bios:{},controllers:[],engines:{},services:{},checked:true,reachable:false};
   if(a.endsWith('/update/check'))Object.assign(result,{status:'available',current:'0.1.21-dev',tag:'v0.1.21',digest:'test'});
   if(a.endsWith('/update'))Object.assign(result,{job,current:'0.1.21-dev'});
+  if(a==='/api/status')Object.assign(result,{mesh:{texts:[1700000000]},health:{issues:[]},backup:{verified:true,latest_name:'fixture'}});
+  if(a==='/api/library/downloads')result.job={id:'test',title:'Test book',state:writes.some(w=>w.pause)?'paused':'downloading',downloaded:40,size:100};
+  if(a.endsWith('/library/pause'))writes.push({pause:true});
+  if(a==='/api/media/status')Object.assign(result,{scan:{running:true,phase:'indexing',seen:123},cache:{artwork_bytes:1024}});
   if(a.endsWith('/action')){
     const data=r.request().postDataJSON();writes.push(data);
     result.details={count:0,previous:'0.1.20',edits:[],id:'a'};
+    if(data.action==='storage-analysis')result.details={total:10000,free:4000,folders:[{name:'bothy-transfer',size:1024,count:2}],checked:2,skipped:0,reclaimable:512,duplicates:[{paths:['media/'+ 'x'.repeat(138),'media/example'],size:512,count:2}]};
+    if(data.action==='task-weights')result.details={levels:{media:'normal',maps:'normal',video:'normal',library:'low'}};
+    if(data.action==='task-priority')result.details={levels:{[data.task]:data.level}};
     if(data.action==='software-preview')job={id:'a',phase:'previewed',digest:'test',tag:'v0.1.21',files:['~ web/index.html'],count:1};
   }
   if(u.searchParams.has('quick'))Object.assign(result,{volume:40,mode:'balanced',radios:{wifi:{present:true,blocked:false},bluetooth:{present:true,blocked:true}},adaptive:false,ups:true});
@@ -59,6 +66,13 @@ const root=path.resolve(__dirname,'../../web');
          const list=node.querySelector('.deck-list');
          if(list.scrollWidth>list.clientWidth+2||list.clientHeight<45)fail('content overflow');
        }
+       if(node.id==='deckActivity'){
+         for(const b of node.querySelectorAll('.ac-nav button,.ac-row button,.ac-controls button')){
+           const bb=b.getBoundingClientRect();
+           if(bb.left<box.left||bb.right>box.right||bb.height<43||b.scrollWidth>b.clientWidth+2)fail('control '+b.textContent);
+           if(b.dataset.activityTab && !b.contains(document.elementFromPoint(bb.x+bb.width/2,bb.y+bb.height/2)))fail('blocked '+b.textContent);
+         }
+       }
        if(node.id==='bodyFigures'&&(node.querySelectorAll('.bm-ink').length!==2||node.querySelectorAll('[data-region]').length!==11))fail('anatomy');
      }
      return {n,problems};
@@ -84,7 +98,30 @@ const root=path.resolve(__dirname,'../../web');
   await p.waitForFunction(()=>!document.querySelector('#deckQuick .deck-list').inert);
   await click('#deckQuick .deck-row:last-of-type button');
   await p.waitForFunction(()=>!document.querySelector('#deckQuick .deck-list').inert);
-  await click('#deckQuick .bothy-popup-x');
+  await click('#deckQuick [data-activity-open]');
+  await p.waitForSelector('#deckActivity .ac-new');
+  await themes('#deckActivity');
+  await click('[data-act=read]');assert.equal(await p.locator('.ac-new').count(),0);
+  await p.evaluate(()=>{BothyActivity.visit('/knowledge/#/guide/water/test','Water');BothyActivity.visit('/vault/#secret','Secret')});
+  await click('[data-activity-tab=recent]');await themes('#deckActivity');
+  assert.equal(await p.locator('#deckActivity a[href*=vault]').count(),0);
+  await click('[data-act=star]');await click('[data-act=clear-history]');
+  await click('[data-activity-tab=favorites]');await themes('#deckActivity');
+  assert.equal(await p.locator('#deckActivity a').first().getAttribute('href'),'/knowledge/#/guide/water/test');
+  await click('[data-activity-tab=storage]');await themes('#deckActivity');await click('[data-act=duplicates]');
+  await p.waitForSelector('#deckActivity progress');await themes('#deckActivity');
+  await click('[data-activity-tab=tasks]');await p.waitForSelector('[data-act=priority]');await themes('#deckActivity');
+  if(width===1280){
+    await click('#deckActivity .ac-row:has(a[href="/kiwix/"]) button');
+    await p.waitForSelector('#deckActivity .ac-row:has-text("Resume")');
+  }
+  await click('[data-act=priority]');await p.waitForSelector('#deckActivity select');await themes('#deckActivity');
+  await p.locator('#deckActivity select').first().selectOption('high');
+  await p.waitForFunction(()=>document.querySelector('#deckActivity select').value==='high');
+  await click('#deckActivity .bothy-popup-x');
+  await click('.deck-home-bar [data-activity-open]');await click('[data-activity-tab=favorites]');
+  await click('[data-act=star]');assert.equal(await p.locator('#deckActivity a').count(),0);
+  await click('#deckActivity .bothy-popup-x');
   await open('medical/');await click('#medical-tab-body');await themes('#bodyFigures');
   await p.locator('#bodyFigures [data-region=chest]').focus();await p.keyboard.press('Enter');
   assert.equal(await p.locator('#bodyFigures [data-region=chest]').getAttribute('aria-pressed'),'true');

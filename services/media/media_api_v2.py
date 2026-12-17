@@ -323,6 +323,7 @@ class MediaVault:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.artwork_dir.mkdir(parents=True, exist_ok=True)
         self.scan_lock = threading.Lock()
+        self.scan_paused = threading.Event()
         self.scan_cancel = threading.Event()
         self.scan_state: dict[str, Any] = {
             "running": False,
@@ -626,6 +627,7 @@ class MediaVault:
         if not self.scan_lock.acquire(blocking=False):
             return
         self.scan_cancel.clear()
+        self.scan_paused.clear()
         self.scan_state.update({
             "running": True,
             "started_at": utc_now(),
@@ -662,6 +664,8 @@ class MediaVault:
             now = time.time()
             insert_sql = f"INSERT INTO items({ITEM_COLUMN_SQL}) VALUES({ITEM_PLACEHOLDERS})"
             for path, relpath, kind in self._iter_media_files():
+                while self.scan_paused.is_set() and not self.scan_cancel.wait(0.25):
+                    pass
                 if self.scan_cancel.is_set():
                     raise ScanCancelled("Library scan cancelled")
                 rel = relpath.as_posix()
@@ -802,6 +806,7 @@ class MediaVault:
             self.scan_state["elapsed_seconds"] = summary.get("elapsed_seconds", round(time.time() - started, 2))
             self.scan_state["last_summary"] = summary
             self.scan_cancel.clear()
+            self.scan_paused.clear()
             self.scan_lock.release()
 
     def queue_thumbnail(self, ident: str) -> None:
@@ -909,6 +914,23 @@ class MediaVault:
             pass
         return {"device": best[1] or "--", "filesystem": best[2] or "--"}
 
+    def clear_previews(self) -> dict[str, int]:
+        # Only Bothy-generated images, never uploads, database files or work in progress.
+        removed = freed = 0
+        for path in self.artwork_dir.iterdir():
+            if not re.fullmatch(r"[a-f0-9]{20}(?:-w[0-9]+)?[.]jpg", path.name):
+                continue
+            if path.is_symlink() or not path.is_file():
+                continue
+            try:
+                size = path.stat().st_size
+                path.unlink()
+                removed += 1
+                freed += size
+            except FileNotFoundError:
+                continue
+        return {"removed": removed, "bytes": freed}
+
     def _cache_stats(self) -> dict[str, Any]:
         db_bytes = 0
         for candidate in (self.db_path, Path(str(self.db_path) + "-wal"), Path(str(self.db_path) + "-shm")):
@@ -988,12 +1010,14 @@ class MediaVault:
             "last_scan": last_scan,
             "last_scan_summary": last_scan_summary,
             "scan": dict(self.scan_state),
-            "scan_capabilities": {"atomic": True, "cancel": True, "error_limit": 20},
+            "scan_capabilities": {"atomic": True, "cancel": True, "pause": True, "error_limit": 20},
             "cache": self._cache_stats(),
             "ffprobe": bool(self.ffprobe),
             "ffmpeg": bool(self.ffmpeg),
             "thumbnail_queue": self.thumb_queue.qsize(),
             "active_streams": self.active_streams,
+            "converting": (converter := getattr(self, "converter", None)) is not None and converter.poll() is None,
+            "scan_paused": self.scan_paused.is_set(),
             "performance_mode": True,
             "time": utc_now(),
         }
@@ -1569,6 +1593,20 @@ class MediaRequestHandler(BaseHTTPRequestHandler):
             if path == "/api/scan":
                 started = self.vault.scan_async("api")
                 self.send_json({"ok": True, "started": started, "scan": dict(self.vault.scan_state)}, 202 if started else 200)
+                return
+            if path == "/api/cache/clear":
+                self.send_json({"ok": True, **self.vault.clear_previews()})
+                return
+            if path in {"/api/scan/pause", "/api/scan/resume"}:
+                scan = self.vault.scan_state
+                if not scan["running"] or scan["phase"] != "indexing" or scan["cancel_requested"]:
+                    self.send_error_json(409, "Scan is no longer indexing")
+                    return
+                if path.endswith("/pause"):
+                    self.vault.scan_paused.set()
+                else:
+                    self.vault.scan_paused.clear()
+                self.send_json({"ok": True, "paused": self.vault.scan_paused.is_set()})
                 return
             if path == "/api/scan/cancel":
                 requested = self.vault.cancel_scan()

@@ -706,6 +706,7 @@
   }
 
   function showPopup(item){
+    window.BothyActivity?.visit('/maps/viewer.html?waypoint='+encodeURIComponent(item.id),item.name);
     suppressPopupUntil = Date.now() + 300;
     const popup = new maplibregl.Popup({maxWidth:'320px'})
       .setLngLat([item.lon, item.lat])

@@ -4132,8 +4132,9 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <script src="/assets/bothy-ui/components-v2.js?v=4b78d82353" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
-  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=1576a71b55">
-  <script src="/assets/bothy-ui/quick-settings.js?v=de4fbf949b" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=e9825ca34a">
+  <script src="/assets/bothy-ui/quick-settings.js?v=b9b40d2927" defer></script>
+  <script src="/assets/bothy-ui/activity.js?v=c7b88f7387" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{

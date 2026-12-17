@@ -48,3 +48,39 @@ html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .cas
  position:relative!important;top:auto!important;margin:0!important;
 }
 html#case-root#case-root#case-root#case-root body .case-home :is(.deck-hidden,.deck-unused,.deck-custom-grid .case-section-heading):not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {display:none!important}
+
+/* Activity shares the deck sheet and each design's surface, border and text tokens. */
+html#case-root#case-root#case-root body #deckActivity.deck-sheet[open] {
+  width:min(680px,calc(100% - 24px))!important;
+  height:min(660px,calc(100dvh - 24px))!important;
+}
+#deckActivity .ac-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:12px 16px;border-bottom:1px solid var(--cab-rule)}
+#deckActivity .deck-list {flex:1;overflow-y:auto;scrollbar-gutter:stable}
+#deckActivity .ac-row,#deckActivity .ac-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0}
+#deckActivity .ac-row {border-bottom:1px solid var(--cab-rule)}
+#deckActivity .ac-info {min-width:0;flex:1 1 124px;color:var(--cab-ink);text-decoration:none;overflow-wrap:anywhere;line-height:1.45}
+#deckActivity a.ac-info {display:flex;flex-direction:column;justify-content:center;min-height:44px}
+#deckActivity a.ac-info:hover strong {color:var(--cab-accent-text);text-decoration:underline}
+#deckActivity strong,#deckActivity small {display:block;text-wrap:pretty;white-space:normal}
+#deckActivity small {font-size:.84rem;color:var(--cab-muted)}
+#deckActivity .ac-new {padding-left:12px;border-left:3px solid var(--cab-accent)}
+#deckActivity .ac-empty {text-align:center;margin:24px 0;padding:24px 12px;border:1px dashed var(--cab-edge);border-radius:var(--cab-r-card,12px)}
+#deckActivity .cf-btn,#deckActivity select {min-height:44px!important;min-width:44px!important;max-width:100%;padding-inline:10px!important;white-space:normal!important;overflow-wrap:anywhere}
+#deckActivity .ac-nav .cf-btn {font-size:.84rem!important;padding-inline:4px!important}
+#deckActivity .cf-btn[aria-pressed=true] {color:var(--cab-accent-text)!important;background:var(--cab-accent-soft)!important;border-color:var(--cab-accent)!important}
+#deckActivity [data-act=star] {font-size:1.25rem!important}
+#deckActivity progress {display:block;accent-color:var(--cab-accent);margin-top:5px;width:100%;height:10px}
+#deckActivity footer {min-height:42px;max-height:18dvh;overflow:auto;margin:0}
+#deckQuick footer {flex-wrap:wrap}
+#deckQuick footer [role=status] {flex:1 1 95px}
+@media(max-width:600px){
+  #deckActivity .ac-nav {grid-template-columns:repeat(3,minmax(0,1fr));padding:8px}
+  #deckActivity .ac-info {flex-basis:100%}
+  #deckActivity .ac-row {padding:8px 0}
+  #deckActivity .ac-controls .cf-btn {flex:1}
+}
+html#case-root#case-root#case-root#case-root body #deckActivity .ac-nav button[aria-pressed=true] {
+  border-color:currentColor!important;
+  text-decoration:underline 2px currentColor!important;
+  text-underline-offset:5px!important;
+}
