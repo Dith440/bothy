@@ -34,6 +34,7 @@ EXPECTED_DIFFERENT = {
     "services/trackpad/systemd/bothy-trackpad-settings.service",  # creates its state folder before the sandbox starts
     "services/webbrowser/systemd/bothy-native-webbrowser.service",  # the desktop user's name and group, not "user" and 1000
     "services/gaming/systemd/bothy-gaming.service",  # the gateway token that uploads from the Games page arrive with
+    "services/maintainability/config/bothy-maintainability.json",  # also checks the Radio page
 }
 
 
