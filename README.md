@@ -62,6 +62,7 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 | **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |
 | **Media** | Your movies, series, music and photos. **Upload** adds them from the page, also from a USB stick. |
 | **Games** | Your own games, played with RetroArch emulators. **Upload games** adds them from the page, also from a USB stick. |
+| **Radio** | FM radio, aircraft radio, shortwave and more with an RTL-SDR stick: spectrum, waterfall and sound, aircraft nearby, wireless thermometers and weather stations, APRS, and a scan that shows where something is sending. |
 | **Web Browser**, **Terminal** | For when there is a network, and for the device itself. |
 | **Settings**, **System** | Design and themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
 

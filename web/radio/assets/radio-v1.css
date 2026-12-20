@@ -1,0 +1,120 @@
+/* BOTHY_RADIO_V1: the Radio page. The frame (sidebar, panels, buttons) comes from gaming-v1.css. */
+.radio-shell{--radio-scope:#05090f;min-height:calc(100vh - 64px)}
+.radio-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:2px 4px}
+.radio-head h1{margin:0;font-size:clamp(1.35rem,2.1vw,1.8rem);line-height:1.1}
+.radio-head p{margin:3px 0 0;color:var(--gaming-muted);font-size:.85rem}
+.radio-notice{padding:12px 14px;border:1px solid color-mix(in srgb,var(--gaming-warning) 55%,var(--gaming-border));border-radius:12px;background:color-mix(in srgb,var(--gaming-warning) 10%,var(--gaming-panel));line-height:1.45;font-size:.88rem}
+.radio-notice code{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:6px;background:var(--gaming-control);user-select:all}
+.radio-foot{margin-top:auto;padding:12px 4px 2px;border-top:1px solid var(--gaming-border);color:var(--gaming-muted);font-size:.74rem;line-height:1.45}
+.radio-foot p{margin:0 0 8px}
+.radio-page [hidden]{display:none!important}
+.radio-page .gaming-panel{height:auto}
+#panel-radio{display:flex;flex-direction:column;gap:10px}
+
+.radio-tuner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.radio-play{min-width:104px;min-height:52px!important;font-size:.95rem!important}
+.radio-dial{display:flex;align-items:center;gap:6px}
+.radio-step{width:48px;min-height:52px!important;padding:0!important;font-size:1.4rem!important}
+.radio-freq{display:flex;align-items:baseline;gap:6px;padding:0 12px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-control)}
+.radio-freq:focus-within{outline:2px solid var(--gaming-accent);outline-offset:1px}
+/* The designs draw a box around every field; here the box is the label, with the unit in it. */
+html#case-root#case-root#case-root#case-root#case-root body.radio-page .radio-freq #freq{width:8.4ch!important;min-width:0!important;height:50px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;color:var(--gaming-text)!important;font-size:1.75rem!important;font-weight:700!important;font-variant-numeric:tabular-nums;text-align:right}
+.radio-freq span{color:var(--gaming-muted);font-size:.85rem;font-weight:700}
+.radio-signal{display:grid;gap:5px;flex:1 1 120px;min-width:110px;font-size:.8rem;color:var(--gaming-muted);font-variant-numeric:tabular-nums}
+.radio-signal meter{width:100%;height:10px;appearance:none;border-radius:5px;background:var(--gaming-control);border:0;overflow:hidden}
+.radio-signal meter::-webkit-meter-inner-element{display:block;height:10px}
+.radio-signal meter::-webkit-meter-bar{height:10px;border:1px solid var(--gaming-border);border-radius:5px;background:var(--gaming-control)}
+.radio-signal meter::-webkit-meter-optimum-value{background:var(--gaming-accent);transition:width .25s linear}
+.radio-signal meter::-moz-meter-bar{background:var(--gaming-accent)}
+.radio-volume{display:grid;gap:4px;flex:0 1 150px;color:var(--gaming-muted);font-size:.8rem}
+.radio-page input[type=range]{width:100%;min-height:24px;accent-color:var(--gaming-accent)}
+
+.radio-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.radio-space{flex:1}
+.radio-row output{min-width:62px;text-align:center;color:var(--gaming-muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.radio-more{align-items:flex-end;padding:10px 12px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-panel-raised)}
+.radio-more .gaming-field{min-width:120px}
+.radio-page .radio-squelch{flex:1 1 190px}
+.radio-inline{display:flex;align-items:center;gap:8px;min-height:40px}
+.radio-page .gaming-field input[type=text]{width:120px;min-height:40px;padding:7px 11px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-control);color:var(--gaming-text);font-variant-numeric:tabular-nums}
+#record.recording{border-color:var(--gaming-danger);color:var(--gaming-danger)}
+
+.radio-scope{position:relative;display:flex;flex-direction:column;min-height:250px;height:clamp(250px,calc(100vh - 500px),560px);border:1px solid var(--gaming-border);border-radius:12px;overflow:hidden;background:var(--radio-scope);cursor:crosshair;touch-action:pan-y}
+.radio-scope:focus-visible{outline:2px solid var(--gaming-accent);outline-offset:2px}
+.radio-scope canvas{display:block;width:100%}
+#spectrum{flex:0 0 130px;height:130px}
+#waterfall{flex:1 1 0;min-height:0}
+.radio-scope-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;color:#a9bac6;font-size:.9rem;pointer-events:none}
+.radio-scope-empty:empty{display:none}
+.radio-bands .gaming-toggle,.radio-chips .gaming-toggle{min-height:40px}
+
+.radio-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.radio-list{min-width:0;padding:10px 12px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-panel-raised)}
+.radio-list header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.radio-list h2{margin:0;font-size:.92rem}
+.radio-chips{display:flex;flex-wrap:wrap;gap:8px;color:var(--gaming-muted);font-size:.82rem;line-height:1.4}
+.radio-chip{display:inline-flex;max-width:100%}
+.radio-chip .gaming-toggle{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.radio-chip small{color:var(--gaming-muted);font-weight:500}
+.radio-chip-remove{width:40px;min-height:40px;border:0;background:none;color:var(--gaming-muted);font-size:1.1rem}
+.radio-chip-remove:hover{color:var(--gaming-danger)}
+.radio-page progress{width:100%;height:8px;margin:0 0 8px;accent-color:var(--gaming-accent)}
+
+.radio-aircraft{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:14px;align-items:start}
+#radar{width:100%;aspect-ratio:1;border:1px solid var(--gaming-border);border-radius:12px;background:var(--radio-scope);cursor:pointer}
+.radio-table-wrap{min-width:0;overflow-x:auto}
+.radio-page .radio-table{width:100%;min-width:0!important;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.radio-table th{padding:6px 8px;color:var(--gaming-muted);font-size:.75rem;font-weight:650;text-align:left;border-bottom:1px solid var(--gaming-border);white-space:nowrap}
+.radio-table td{padding:9px 8px;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--gaming-border) 60%,transparent);white-space:nowrap}
+.radio-table td:first-child strong{display:block}
+.radio-table td:first-child small{color:var(--gaming-muted)}
+.radio-table tr.old{opacity:.5}
+.radio-table tr.chosen{background:var(--gaming-accent-soft)}
+.radio-table tbody tr{cursor:pointer}
+.radio-empty{margin:22px 4px;color:var(--gaming-muted);text-align:center;line-height:1.5}
+.radio-empty:empty{display:none}
+
+.radio-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.radio-card{padding:12px 14px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-panel-raised)}
+.radio-card h3{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.radio-card small{color:var(--gaming-muted)}
+.radio-card .big{margin:8px 0 2px;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.radio-card svg{display:block;width:100%;height:30px;margin:4px 0;color:var(--gaming-accent)}
+.radio-card dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:8px 0 0;font-size:.82rem}
+.radio-card dt{color:var(--gaming-muted);overflow-wrap:anywhere}
+.radio-card dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.radio-packets{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.radio-packets li{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--gaming-panel-raised);font-size:.86rem}
+.radio-packets span{min-width:0;overflow-wrap:anywhere}
+.radio-packets small{color:var(--gaming-muted);white-space:nowrap}
+
+.radio-chart{width:100%;height:clamp(200px,calc(100vh - 470px),380px);margin-top:12px;border:1px solid var(--gaming-border);border-radius:12px;background:var(--radio-scope);cursor:crosshair}
+.radio-compare{margin:10px 2px;line-height:1.45}
+.radio-compare:empty{display:none}
+#panel-scan .radio-row + .radio-row{margin-top:10px;align-items:flex-end}
+#panel-scan progress{flex:1;width:auto;margin:0 0 16px}
+
+@media(max-width:900px){
+  .radio-aircraft{grid-template-columns:1fr}
+  #radar{max-width:460px;justify-self:center}
+}
+@media(max-width:900px){
+  .radio-page .gaming-toggle{width:auto}
+}
+@media(max-width:820px){
+  .radio-foot{display:none}
+  .radio-lists{grid-template-columns:1fr}
+  .radio-scope{height:300px}
+  .radio-volume{flex:1 1 140px}
+}
+@media(max-width:600px){
+  .radio-head p{display:none}
+  .radio-play{flex:1}
+  .radio-dial{order:-1;width:100%}
+  .radio-freq{flex:1;justify-content:center}
+  .radio-bands{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .radio-bands .gaming-toggle{flex:0 0 auto}
+  .radio-space{display:none}
+  .radio-packets li{grid-template-columns:1fr auto}
+  .radio-packets li span:nth-child(2){grid-column:1/-1;grid-row:2}
+}

@@ -1551,3 +1551,12 @@ services/power/systemd/bothy-adaptive.timer	/etc/systemd/system/bothy-adaptive.t
 web/assets/bothy-ui/activity.js	/var/www/html/assets/bothy-ui/activity.js	644	root:root	-
 services/settings/bothy_storage.py	/usr/local/lib/bothy/bothy_storage.py	644	root:root	-
 web/assets/bothy-ui/deck-tools.js	/var/www/html/assets/bothy-ui/deck-tools.js	644	root:root	-
+services/sdr/sdr_server.py	/usr/local/lib/bothy/sdr/sdr_server.py	755	root:root	-
+services/sdr/sdr_dsp.py	/usr/local/lib/bothy/sdr/sdr_dsp.py	644	root:root	-
+services/sdr/sdr_adsb.py	/usr/local/lib/bothy/sdr/sdr_adsb.py	644	root:root	-
+services/sdr/bin/bothy-sdr-setup	/usr/local/bin/bothy-sdr-setup	755	root:root	-
+services/sdr/systemd/bothy-sdr.service	/etc/systemd/system/bothy-sdr.service	644	root:root	-
+services/sdr/nginx/bothy-sdr-v1.conf	/etc/nginx/snippets/bothy-sdr-v1.conf	644	root:root	-
+web/radio/index.html	/var/www/html/radio/index.html	644	root:root	-
+web/radio/assets/radio-v1.css	/var/www/html/radio/assets/radio-v1.css	644	root:root	-
+web/radio/assets/radio-v1.js	/var/www/html/radio/assets/radio-v1.js	644	root:root	-

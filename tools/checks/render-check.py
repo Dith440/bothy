@@ -29,7 +29,7 @@ PAGES = [
     ('media', '/media/'), ('medical', '/medical/'), ('mesh', '/mesh/'),
     ('maps', '/maps/'), ('translate', '/translate/'), ('search', '/search/'), ('browser', '/webbrowser/'),
     ('files', '/transfer/'), ('tools', '/tools/'), ('tools-units', '/tools/#units'),
-    ('notes', '/ops/'), ('games', '/gaming/'), ('terminal', '/terminal/'),
+    ('notes', '/ops/'), ('games', '/gaming/'), ('radio', '/radio/'), ('terminal', '/terminal/'),
     ('system', '/system/'), ('settings', '/settings/'),
 ]
 
@@ -43,7 +43,7 @@ STATES = {
     'tools': [('data', "document.getElementById('ft4DataButton')?.click()")],
     'games': [('game', "[...document.querySelectorAll('main button')].find(b => /^(Info|Details)$/.test(b.textContent.trim()))?.click()")],
 }
-TABBED = {'medical', 'system', 'settings', 'games'}   # click each visible [role=tab]
+TABBED = {'medical', 'system', 'settings', 'games', 'radio'}   # click each visible [role=tab]
 
 # Runs before page scripts: language and a layout-shift recorder.
 BOOT = r"""

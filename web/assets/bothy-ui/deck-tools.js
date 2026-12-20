@@ -225,7 +225,7 @@
   const labels=()=>({everyday:t('Everyday','Alltag'),expedition:'Expedition',emergency:t('Emergency','Notfall'),
     night:t('Night','Nacht'),entertainment:t('Entertainment','Unterhaltung'),saver:t('Ultra Saver','Stromsparen')});
   const appNames=()=>({maps:t('Maps','Karten'),medical:t('Medical','Medizin'),mesh:'Mesh',notes:t('Notes','Notizen'),
-    knowledge:t('Knowledge','Wissen'),media:t('Media','Medien'),gaming:t('Games','Spiele'),library:t('Library','Bibliothek'),
+    knowledge:t('Knowledge','Wissen'),media:t('Media','Medien'),gaming:t('Games','Spiele'),radio:'Radio',library:t('Library','Bibliothek'),
     tools:t('Tools','Werkzeuge'),transfer:t('Files','Dateien'),translate:t('Translate','Übersetzen'),ask:t('Ask AI','KI fragen')});
   let mode=read('mode','everyday');
   if(!Object.hasOwn(presets,mode))mode='everyday';

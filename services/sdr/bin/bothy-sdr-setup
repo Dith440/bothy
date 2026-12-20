@@ -1,0 +1,81 @@
+#!/bin/bash
+# Sets up an RTL-SDR stick for the Radio app: the driver, the programs that read sensors and APRS, and who may use
+# the stick. Needs the internet and a few minutes. Safe to run again.
+#
+#   sudo bothy-sdr-setup            install or update
+#   sudo bothy-sdr-setup --remove   take the driver and its settings out again
+#
+# The driver is the one by the maker of the RTL-SDR Blog sticks: Debian's doesn't know the V4 models. It is built from
+# source in a fixed version and goes to /opt/bothy-sdr, away from Debian's own files.
+set -euo pipefail
+
+REPO=https://github.com/rtlsdrblog/rtl-sdr-blog
+COMMIT=81c394da3c97542734d16899d8b34c2fb62d76ba
+PREFIX=/opt/bothy-sdr
+RULES=/etc/udev/rules.d/60-bothy-sdr.rules
+MODULES=/etc/modprobe.d/bothy-sdr.conf
+step() { printf '\n==> %s\n' "$*"; }
+
+[ "$(id -u)" = 0 ] || { echo "Start this with sudo: sudo bothy-sdr-setup"; exit 1; }
+
+if [ "${1:-}" = --remove ]; then
+  systemctl stop bothy-sdr.service 2>/dev/null || true
+  rm -rf "$PREFIX"
+  rm -f "$RULES" "$MODULES"
+  udevadm control --reload
+  systemctl start bothy-sdr.service 2>/dev/null || true
+  echo "Removed. The packages rtl-433 and multimon-ng stay; sudo apt remove rtl-433 multimon-ng takes them out."
+  exit 0
+fi
+[ $# = 0 ] || { sed -n '2,7p' "$0"; exit 2; }
+
+export DEBIAN_FRONTEND=noninteractive
+step "1/4 Programs for sensors and APRS, and what the driver needs to be built"
+apt-get update
+apt-get install -y --no-install-recommends python3-numpy rtl-433 multimon-ng \
+  git ca-certificates cmake gcc make libc6-dev pkg-config libusb-1.0-0-dev
+
+if [ "$(cat "$PREFIX/commit" 2>/dev/null)" = "$COMMIT" ]; then
+  step "2/4 The driver is up to date"
+else
+  step "2/4 Building the driver"
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  chown nobody "$work"
+  # Downloaded and built without root rights; only the finished files are installed with them.
+  as_nobody() { runuser -u nobody -- env HOME="$work" "$@"; }
+  as_nobody git init -q "$work/src"
+  as_nobody git -C "$work/src" fetch -q --depth 1 "$REPO" "$COMMIT"
+  as_nobody git -C "$work/src" checkout -q --detach FETCH_HEAD
+  [ "$(as_nobody git -C "$work/src" rev-parse HEAD)" = "$COMMIT" ] || { echo "The download isn't the expected version."; exit 1; }
+  as_nobody cmake -S "$work/src" -B "$work/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH="$PREFIX/lib" -DINSTALL_UDEV_RULES=OFF -DDETACH_KERNEL_DRIVER=ON
+  as_nobody cmake --build "$work/build" -j2
+  systemctl stop bothy-sdr.service 2>/dev/null || true
+  rm -rf "$PREFIX"
+  cmake --install "$work/build" > /dev/null
+  echo "$COMMIT" > "$PREFIX/commit"
+fi
+
+step "3/4 Letting the Radio app use the stick"
+cat > "$RULES" <<'END'
+# RTL-SDR sticks, for the Radio app (bothy-sdr-setup)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2832", MODE="0660", GROUP="plugdev"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2838", MODE="0660", GROUP="plugdev"
+END
+cat > "$MODULES" <<'END'
+# An RTL-SDR stick is a radio here, not a TV receiver (bothy-sdr-setup)
+blacklist dvb_usb_rtl28xxu
+END
+modprobe -r rtl2832_sdr dvb_usb_rtl28xxu 2>/dev/null || true
+udevadm control --reload
+udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=0bda
+udevadm settle
+
+step "4/4 Starting the Radio app"
+systemctl restart bothy-sdr.service 2>/dev/null || echo "The Radio app isn't running (switched off?): sudo bothy apps on radio"
+sync
+if lsmod | grep -q '^dvb_usb_rtl28xxu'; then
+  echo "Linux still uses the stick as a TV receiver. Unplug it and plug it in again."
+fi
+printf '\nDone. Open Radio on the Bothy.\n'

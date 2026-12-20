@@ -194,7 +194,7 @@ def service_metrics():
     root = Path("/sys/fs/cgroup/system.slice")
     units = {item["unit"]: item["label"] for item in SERVICE_CATALOG}
     units.update({"bothy-media-api.service": "Media", "bothy-library.service": "Library",
-                  "bothy-gaming.service": "Games", "bothy-maps.service": "Maps"})
+                  "bothy-gaming.service": "Games", "bothy-sdr.service": "Radio", "bothy-maps.service": "Maps"})
     for path in root.glob("bothy-*.service"):
         units.setdefault(path.name, path.stem.removeprefix("bothy-"))
 

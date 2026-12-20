@@ -40,6 +40,7 @@ APPS = {
     "webbrowser": ("Web Browser", "Webbrowser", ["bothy-native-webbrowser.service"]),
     "media": ("Media", "Medien", ["bothy-media-api.service"]),
     "gaming": ("Gaming", "Gaming", ["bothy-gaming.service", "bothy-gaming-helper.socket"]),
+    "radio": ("Radio", "Radio", ["bothy-sdr.service"]),
     "terminal": ("Terminal", "Terminal", ["bothy-terminal.service"]),
 }
 

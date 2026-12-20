@@ -34,6 +34,8 @@ The Bothy code is licensed under GPL-3.0 (see [LICENSE](LICENSE)). The parts bel
 
 Meshtastic's firmware (GPL-3.0) isn't part of Bothy. It is downloaded from Meshtastic when you update a radio.
 
+The Radio app uses the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog) (GPL-2.0), [rtl_433](https://github.com/merbanan/rtl_433) (GPL-2.0) and [multimon-ng](https://github.com/EliasOenal/multimon-ng) (GPL-2.0). They aren't part of Bothy either: `bothy-sdr-setup` downloads them.
+
 ## Pictures
 
 Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

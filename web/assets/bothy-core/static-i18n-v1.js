@@ -107,6 +107,11 @@
         "Retro games and controllers",
         "Native emulation"
       ],
+      "/radio/": [
+        "Radio",
+        "FM, aircraft and sensors",
+        "Receiver"
+      ],
       "/terminal/": [
         "Terminal",
         "Command line on this Bothy",
@@ -222,6 +227,11 @@
         "Spiele",
         "Retro-Spiele und Controller",
         "Native Emulation"
+      ],
+      "/radio/": [
+        "Radio",
+        "UKW, Flugzeuge und Sensoren",
+        "Empfänger"
       ],
       "/terminal/": [
         "Terminal",

@@ -194,6 +194,7 @@
     transfer: ['/transfer/', 'File exchange', 'Dateien', 'Share files over Wi-Fi or USB', 'Dateien über WLAN oder USB teilen', 'upload download files usb stick dateiaustausch'],
     media: ['/media/', 'Media', 'Medien', 'Films, series and music', 'Filme, Serien und Musik', 'video movie film music musik player audio'],
     gaming: ['/gaming/', 'Games', 'Spiele', 'Play retro games', 'Retro-Spiele spielen', 'gaming retroarch emulator controller gamecube playstation'],
+    radio: ['/radio/', 'Radio', 'Radio', 'FM, aircraft and sensors', 'UKW, Flugzeuge und Sensoren', 'sdr rtl-sdr fm ukw receiver empfänger funk frequency frequenz shortwave kurzwelle adsb aircraft flugzeug aprs scanner spectrum spektrum antenna antenne sensor wetterstation'],
     vault: ['/vault/', 'Vault', 'Tresor', 'Passwords and private documents', 'Passwörter und private Dokumente', 'password passwort secret geheim encrypted verschlüsselt'],
     webbrowser: ['/webbrowser/', 'Web Browser', 'Webbrowser', 'Open websites', 'Webseiten öffnen', 'internet web chromium website'],
     terminal: ['/terminal/', 'Terminal', 'Terminal', 'A command line on this Bothy', 'Eine Kommandozeile auf diesem Bothy', 'shell command befehl console linux ssh'],

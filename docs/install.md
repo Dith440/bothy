@@ -62,6 +62,7 @@ Run it as the user who will use the Pi (not as root), with `sudo` in front. The 
    You can add either later on a Light install: `sudo bothy-gaming-install-emulators` and
    `sudo bothy content translate all` (or `core` for just German, Spanish and French).
    See [Games on Raspberry Pi 5](gaming-pi5.md) for keyboard, save path, N64 and PS2 setup.
+   With an RTL-SDR stick plugged in, either edition also fetches its driver for the Radio app.
 5. Asks for the **design**, how Bothy looks on the screen:
    - **Classic** (the default): calm and rounded, the look Bothy has always had.
    - **Rugged**: angular panels, stencil type and a live status strip; high contrast, easier to

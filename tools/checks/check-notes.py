@@ -281,7 +281,7 @@ unit = read("services/notes/systemd/bothy-notes.service")
 assert "StateDirectory=bothy-notes\n" in unit and "User=bothy\n" in unit and "EnvironmentFile=/etc/bothy-api-gateway/notes.env\n" in unit
 center = read("services/backup/bin/bothy-backup-center")
 assert '"/var/lib/bothy-notes",' in read("services/backup/bin/bothy-backup") and 'NOTES = "/var/lib/bothy-notes"' in center
-assert "local in (MESH_MESSAGES, NOTES)" in center and '"bothy-notes.service",' in center, "a restore stops it and gives it its files"
+assert "local in (MESH_MESSAGES, NOTES, RADIO)" in center and '"bothy-notes.service",' in center, "a restore stops it and gives it its files"
 for page_name, script in (("web/ops/index.html", "notes-v3.js"), ("web/maps/viewer.html", "maps-field-v1.js")):
     html = read(page_name)
     assert html.index("protected-api-v1.js") < html.index("shared-items-v1.js") < html.index(script), page_name

@@ -70,6 +70,9 @@ python3-pyqt6
 python3-pyqt6.qtwebengine
 qt6-wayland
 
+# Radio (the driver, rtl-433 and multimon-ng come with bothy-sdr-setup, when there is a stick)
+python3-numpy
+
 # Games
 retroarch
 retroarch-assets

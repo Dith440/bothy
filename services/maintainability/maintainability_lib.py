@@ -47,7 +47,7 @@ DEFAULT_CONFIG = {
     "service_user": bothy_conf.USER,
     "critical_routes": [
         "/", "/settings/", "/medical/", "/maps/viewer.html", "/kiwix/",
-        "/mesh/", "/knowledge/", "/transfer/", "/gaming/", "/terminal/",
+        "/mesh/", "/knowledge/", "/transfer/", "/gaming/", "/radio/", "/terminal/",
         "/system/"
     ],
     "protected_paths": [

@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as root:
 
     # The services that read outside data run as the bothy service user, never as the desktop user (or root); the
     # ones that need the desktop session or its USB drives stay with the desktop user.
-    service_user = {"bothy-ask", "bothy-kiwix", "bothy-maps", "bothy-library", "bothy-meshtastic-demo", "bothy-notes"}
+    service_user = {"bothy-ask", "bothy-kiwix", "bothy-maps", "bothy-library", "bothy-meshtastic-demo", "bothy-notes", "bothy-sdr"}
     desktop_user = {"bothy-terminal", "bothy-trackpad-settings", "bothy-transfer", "bothy-gaming",
                     "bothy-native-webbrowser", "bothy-knowledge-editor", "bothy-knowledge-media"}
     for unit in sorted(service_user | desktop_user):

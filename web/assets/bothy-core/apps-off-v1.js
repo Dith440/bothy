@@ -25,6 +25,7 @@
     webbrowser: ['webbrowser', '/webbrowser/', 'Web Browser', 'Webbrowser'],
     media: ['media', '/media/', 'Media', 'Medien'],
     gaming: ['gaming', '/gaming/', 'Gaming', 'Gaming'],
+    radio: ['radio', '/radio/', 'Radio', 'Radio'],
     terminal: ['terminal', '/terminal/', 'Terminal', 'Terminal']
   };
 

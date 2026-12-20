@@ -1,0 +1,30 @@
+# The Radio app (BOTHY_SDR_V1): receives with an RTL-SDR stick. Runs the stick's programs only while a page uses
+# them (services/sdr/sdr_server.py). plugdev: bothy-sdr-setup gives that group the stick.
+[Unit]
+Description=Bothy Radio (RTL-SDR receiver)
+After=network.target
+
+[Service]
+User=bothy
+Group=bothy
+SupplementaryGroups=plugdev
+ExecStart=/usr/bin/python3 /usr/local/lib/bothy/sdr/sdr_server.py
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OPENBLAS_NUM_THREADS=1
+StateDirectory=bothy-sdr
+Restart=on-failure
+RestartSec=2
+MemoryMax=400M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+DevicePolicy=closed
+DeviceAllow=char-usb_device rw
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

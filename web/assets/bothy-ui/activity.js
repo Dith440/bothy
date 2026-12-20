@@ -17,7 +17,7 @@
   const apps = () => ({
     knowledge:t('Knowledge','Wissen'), medical:t('Medical','Medizin'), kiwix:t('Library','Bibliothek'),
     tools:t('Tools','Werkzeuge'), maps:t('Maps','Karten'), ops:t('Notes','Notizen'), mesh:'Mesh',
-    gaming:t('Games','Spiele'), media:t('Media','Medien'), transfer:t('Files','Dateien'),
+    gaming:t('Games','Spiele'), radio:'Radio', media:t('Media','Medien'), transfer:t('Files','Dateien'),
     translate:t('Translate','Übersetzen'), ask:t('Ask AI','KI fragen'), webbrowser:'Browser',
     settings:t('Settings','Einstellungen'), system:'System', search:t('Search','Suche'),
     vault:t('Vault','Tresor'), terminal:'Terminal'

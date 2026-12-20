@@ -22,6 +22,7 @@ import argparse
 import collections
 import datetime
 import getpass
+import glob
 import grp
 import hashlib
 import json
@@ -97,6 +98,18 @@ def pack_hash(folder):
             with open(path, "rb") as fh:
                 digest.update(hashlib.sha256(fh.read()).digest())
     return digest.hexdigest()
+
+
+def sdr_stick():
+    """Whether an RTL-SDR stick is plugged in (the Radio app's driver is only fetched then)."""
+    for path in glob.glob("/sys/bus/usb/devices/*/idVendor"):
+        try:
+            with open(path) as vendor, open(os.path.join(os.path.dirname(path), "idProduct")) as product:
+                if vendor.read().strip() == "0bda" and product.read().strip() in ("2832", "2838"):
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def release_hashes(root):
@@ -1177,8 +1190,8 @@ class Installer:
                 self.chown(p, f"{self.user}:{self.user}")
 
     def edition_extras(self):
-        """The downloads, after the install is recorded: the Full edition's emulators and languages, and Ask AI's
-        model server when it was chosen. A failed download doesn't undo the install; it becomes a note with the
+        """The downloads, after the install is recorded: the Full edition's emulators and languages, Ask AI's
+        model server when it was chosen, and the Radio app's driver when an RTL-SDR stick is plugged in. A failed download doesn't undo the install; it becomes a note with the
         command that tries again."""
         extras = []
         if self.edition == "full":
@@ -1189,6 +1202,8 @@ class Installer:
         if getattr(self, "ai", None) == "yes":
             extras.append(("ask", "Ask AI: Ollama and a small model", ["/usr/local/bin/bothy", "content", "ai"],
                            "sudo bothy content ai"))
+        if sdr_stick():
+            extras.append(("radio", "Radio: driver for the RTL-SDR stick", ["/usr/local/bin/bothy-sdr-setup"], "sudo bothy-sdr-setup"))
         if not extras:
             print("  nothing to download (Light edition, no Ask AI model server)")
             return

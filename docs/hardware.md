@@ -23,6 +23,7 @@ checks only: it should work, but nobody has tried it on the real thing yet. Repo
 | Meshtastic radio on USB | Tested | `BOTHY_MESH=auto` finds it. |
 | Meshtastic radio over Wi-Fi/Ethernet | Stand-in | `BOTHY_MESH=tcp:ADDRESS`. |
 | Meshtastic radio over Bluetooth | Stand-in | `BOTHY_MESH=ble:ADDRESS`, after `bothy mesh scan` and pairing. |
+| RTL-SDR Blog V4L on USB | Tested | `sudo bothy-sdr-setup`, see [Radio receiver](#radio-receiver-rtl-sdr). |
 | 1024×600 screen | Tested | The deck's panel, at scale 0.8 (`BOTHY_DISPLAY_SCALE=auto` picks it). |
 | HDMI monitor | Tested | A 10.1-inch 1280×800 HDMI screen on a Pi 5 with Raspberry Pi OS Desktop (the `pi-hdmi` profile): kiosk, boot splash and loading screen. Pages are laid out for 1280 px and wider. |
 | Azoteq IQS550 trackpad | Tested | Needs I2C and its overlay at boot; the `bothy-deck` and `iqs550-trackpad` profiles turn both on (Raspberry Pi OS ships `iqs550.dtbo`; Bothy brings a copy if it's missing). Its kernel driver reports it as a small touch screen, so `bothy-trackpad-driver` passes it on as a touchpad: the pointer follows the finger, a tap clicks, two fingers scroll. |
@@ -262,6 +263,38 @@ little signal reaches it: it needs about 30 dB-Hz on four satellites, which open
 antenna, ceramic side up, away from the Pi and its USB 3 drives and screen cables, which give off
 interference, and check that its small connector clicks on. A small active antenna helps most.
 
+## Radio receiver (RTL-SDR)
+
+The **Radio** app receives with an RTL-SDR stick on USB. The RTL-SDR Blog V4 models also receive shortwave
+without an extra box. It only receives; what you may listen to differs from country to country.
+
+If the stick is plugged in while you install or update Bothy, the installer sets it up. Otherwise plug it in
+and run this once (needs internet, takes a few minutes):
+
+```bash
+sudo bothy-sdr-setup            # the driver, and the programs that read sensors and APRS
+sudo bothy-sdr-setup --remove   # take the driver and its settings out again
+```
+
+It builds the driver by the maker of the RTL-SDR Blog sticks in `/opt/bothy-sdr`, because Debian's own one
+doesn't know the V4 models, and keeps Linux from using the stick as a TV receiver.
+
+- **Listen**: 0.5 to 1766 MHz in FM, AM and SSB, with channels you save, a search for FM stations, and
+  recording to a WAV file (up to 30 minutes).
+- **Aircraft**: positions that aircraft send on 1090 MHz. With [GPS](#gps-receiver) on, also how far away they are.
+- **Sensors**: thermometers, weather stations, tyre pressure and more, on 433.92 and 868.3 MHz (315 and 915 MHz
+  elsewhere), read by rtl_433.
+- **APRS**: positions, weather and messages of radio amateurs, on 144.8 MHz in Europe.
+- **Scan**: measures a range and lists what stands out. Keep a scan to compare with, and the next one says how
+  much more or less noise there is.
+
+The stick does one of these at a time, for all devices that have the page open, and is switched off 20 seconds
+after the last one leaves it.
+
+**Noise.** Chargers, screens, USB 3 drives and network cables give off interference that covers weak stations. On
+the test device, the charger alone raised the noise by 10 dB on shortwave and by 3 to 5 dB in the FM band. Put the
+antenna at a window, a metre or more from the Pi, and try it on battery. **Scan** shows the difference.
+
 ## Apps
 
 `BOTHY_APPS_OFF` lists the apps that are switched off, separated by spaces. An app that is off is
@@ -280,7 +313,7 @@ together they need about 2.3 GB while both are in use; the installer says so. As
 when it's first asked something. To free the memory for good, `sudo bothy apps off ask translate`.
 
 App names: `medical maps knowledge library ask mesh notes tools translate transfer vault webbrowser
-media gaming terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
+media gaming radio terminal`. Medical, Knowledge, Notes and Field tools have no services of their own, so
 switching them off only hides them. (The small service behind Notes keeps running: Maps saves its waypoints with it.)
 
 ## Profiles

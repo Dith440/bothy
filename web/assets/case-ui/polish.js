@@ -146,7 +146,7 @@
   }
   function refresh(){
     pending=false;structure();
-    const navNames={home:['Home','Start'],ask:['Ask AI','KI fragen'],medical:['Medical','Medizin'],maps:['Maps','Karten'],knowledge:['Knowledge','Wissen'],mesh:['Mesh','Mesh'],kiwix:['Library','Bibliothek'],ops:['Notes','Notizen'],tools:['Tools','Werkzeuge'],vault:['Vault','Tresor'],transfer:['Files','Dateien'],media:['Media','Medien'],gaming:['Games','Spiele'],translate:['Translate','Übersetzen'],terminal:['Terminal','Terminal'],webbrowser:['Browser','Browser']};
+    const navNames={home:['Home','Start'],ask:['Ask AI','KI fragen'],medical:['Medical','Medizin'],maps:['Maps','Karten'],knowledge:['Knowledge','Wissen'],mesh:['Mesh','Mesh'],kiwix:['Library','Bibliothek'],ops:['Notes','Notizen'],tools:['Tools','Werkzeuge'],vault:['Vault','Tresor'],transfer:['Files','Dateien'],media:['Media','Medien'],gaming:['Games','Spiele'],radio:['Radio','Radio'],translate:['Translate','Übersetzen'],terminal:['Terminal','Terminal'],webbrowser:['Browser','Browser']};
     document.querySelectorAll('#cf-header a[data-page]').forEach(el=>{
       const names=navNames[el.dataset.page];if(!names)return;const next=names[language()==='de'?1:0];
       const labelEl=el.querySelector('[data-cd-menu-label]');

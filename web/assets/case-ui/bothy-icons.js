@@ -279,7 +279,7 @@
   // Only plain "<App> · Bothy" titles are touched; apps that build their
   // own titles (Knowledge) keep them.
   const TITLES = {
-    '/media/': ['Media', 'Medien'], '/gaming/': ['Games', 'Spiele'], '/transfer/': ['Files', 'Dateien'],
+    '/media/': ['Media', 'Medien'], '/gaming/': ['Games', 'Spiele'], '/radio/': ['Radio', 'Radio'], '/transfer/': ['Files', 'Dateien'],
     '/tools/': ['Tools', 'Werkzeuge'], '/ops/': ['Notes', 'Notizen'], '/kiwix/': ['Library', 'Bibliothek'],
     '/system/': ['System', 'System'], '/webbrowser/': ['Browser', 'Browser'], '/medical/': ['Medical', 'Medizin'],
     '/mesh/': ['Mesh', 'Mesh'], '/terminal/': ['Terminal', 'Terminal'], '/translate/': ['Translate', 'Übersetzen'],
@@ -746,7 +746,7 @@
   // Mesh, Ask AI) stay first, without a group name.
   const MENU_GROUPS = [
     [['Everyday', 'Alltag'], ['ops', 'tools', 'translate', 'transfer', 'vault', 'webbrowser']],
-    [['Media & system', 'Medien & System'], ['media', 'gaming', 'terminal', 'settings']]
+    [['Media & system', 'Medien & System'], ['media', 'gaming', 'radio', 'terminal', 'settings']]
   ];
   function appsMenu() {
     const menu = document.querySelector('#cf-header .cf-apps-menu');

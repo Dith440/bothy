@@ -65,6 +65,7 @@ SERVICE_UNITS = (
     "bothy-status-api.service",
     "bothy-api-gateway.service",
     "bothy-notes.service",
+    "bothy-sdr.service",
     "bothy-settings-api.service",
     "bothy-settings-helper.socket",
     "bothy-meshtastic-demo.service",
@@ -140,11 +141,13 @@ CONTENT_FOLDERS = ("knowledge/packs", "knowledge/images", "knowledge/pdfs", "bot
 KNOWLEDGE_HISTORY = "/var/lib/bothy-knowledge/history"
 MESH_MESSAGES = "/var/lib/bothy-mesh/messages"  # bothy_mesh_store.py
 NOTES = "/var/lib/bothy-notes"  # bothy_notes.py
+RADIO = "/var/lib/bothy-sdr"  # sdr_server.py: saved channels
 ALLOWED_PREFIXES = (
     *(bothy_conf.content(folder) for folder in CONTENT_FOLDERS),
     KNOWLEDGE_HISTORY,
     MESH_MESSAGES,
     NOTES,
+    RADIO,
     "/var/www/html",
     "/etc/nginx",
     "/etc/systemd/system",
@@ -1063,7 +1066,7 @@ def apply_stage(stage: Path) -> dict[str, Any]:
             continue
         if local == KNOWLEDGE_HISTORY or local in {bothy_conf.content(folder) for folder in CONTENT_FOLDERS}:
             give_to_user(source, destination)
-        elif local in (MESH_MESSAGES, NOTES):
+        elif local in (MESH_MESSAGES, NOTES, RADIO):
             give_to_user(source, destination, "bothy")
         destination.parent.mkdir(parents=True, exist_ok=True)
         if shutil.which("rsync"):

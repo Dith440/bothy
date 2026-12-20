@@ -17,6 +17,7 @@ bothy-mesh-settings.service
 bothy-meshtastic-demo.service
 bothy-native-webbrowser.service
 bothy-notes.service
+bothy-sdr.service
 bothy-settings-api.service
 bothy-status-api.service
 bothy-terminal.service
