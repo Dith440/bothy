@@ -3,8 +3,6 @@
 .deck-home-bar{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto;grid-column:-2/-1}
 html#case-root#case-root#case-root#case-root body .case-home .case-home-hero:has(.deck-home-bar){display:flex!important;flex-wrap:wrap!important;gap:12px!important;align-items:center!important}
 @media (max-width:640px){.deck-home-bar{margin:0;width:100%;justify-content:flex-start}.deck-home-bar button{flex:1;white-space:normal!important}}
-#case-root .deck-pinned .cf-badge{box-shadow:0 0 0 2px var(--cab-accent-text)!important}
-#case-root .deck-pinned h2:after{content:" ★";color:var(--cab-accent-text);font-size:.85em}
 html#case-root#case-root#case-root body dialog.deck-sheet[open]{
   box-sizing:border-box!important;display:flex!important;flex-direction:column;position:fixed;inset:0;
   width:min(580px,calc(100% - 28px))!important;max-height:calc(100dvh - 32px)!important;
@@ -43,11 +41,11 @@ html#case-root#case-root#case-root body dialog.deck-sheet[open]{
 
 #deckInput pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--cab-ink);background:var(--cab-sunken);padding:14px}
 
-/* Hearth places its status pill over the greeting. Give all three controls a row. */
+/* Hearth places its status pill over the greeting. Give the controls a row. */
 html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .case-home .case-home-hero:has(.deck-home-bar) > .cf-system:not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {
  position:relative!important;top:auto!important;margin:0!important;
 }
-html#case-root#case-root#case-root#case-root body .case-home :is(.deck-hidden,.deck-unused,.deck-custom-grid .case-section-heading):not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {display:none!important}
+html#case-root#case-root#case-root#case-root body .case-home :is(.deck-unused,.deck-custom-grid .case-section-heading):not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {display:none!important}
 
 /* Activity shares the deck sheet and each design's surface, border and text tokens. */
 html#case-root#case-root#case-root body #deckActivity.deck-sheet[open] {

@@ -253,9 +253,9 @@
       status.textContent=t('Active · ','Aktiv · ')+labels()[mode];
       choice(panel,t('Preset','Voreinstellung'),labels(),selected,id=>{selected=id;editor()});
       if(selected==='everyday'){
-        el(panel,'p',t('Use your saved appearance and Home layout.','Gespeichertes Design und Startseite verwenden.'));
+        el(panel,'p',t('Use your saved appearance.','Gespeichertes Design verwenden.'));
       }else{
-        el(panel,'p',t('Show these apps first on Home. Hidden apps stay hidden.','Diese Apps zuerst anzeigen. Ausgeblendete Apps bleiben verborgen.'));
+        el(panel,'p',t('Show these apps first on Home.','Diese Apps auf der Startseite zuerst anzeigen.'));
         const grid=el(panel,'div',null,'dk-grid dk-apps');
         for(const [id,title] of Object.entries(appNames())){
           const b=btn(grid,title,()=>{

@@ -417,113 +417,43 @@
   else boot();
 })();
 
-/* Home order is local to this browser. Move the original cards to retain app
-   availability, translations, status hooks and keyboard order. */
+/* Home keeps its sections. A mode from Quick settings (Expedition, Emergency and so on) puts its apps first in
+   one list; Everyday shows the sections again. The original cards are moved, so app availability, translations,
+   status hooks and keyboard order stay. Customize Home is gone: a layout it saved in this browser is dropped. */
 (function () {
   'use strict';
   const main = document.querySelector('.case-home');
   if (!main) return;
+  try { localStorage.removeItem('bothy.home.layout.v1'); } catch (_) { /* nothing saved */ }
   const cards = new Map([...main.querySelectorAll('a[data-home-id]')].map(a => [a.dataset.homeId, a]));
   const grids = [...main.querySelectorAll('.case-section .cf-grid')];
   if (!grids.length || !cards.size) return;
   const de = () => document.documentElement.lang === 'de';
   const t = (en, german) => de() ? german : en;
-  const key = 'bothy.home.layout.v1';
   const defaults = [...cards.keys()];
   const capacities = grids.map(g => g.querySelectorAll('a[data-home-id]').length);
-  function clean(list) {
-    const seen = new Set(), rows = [];
-    for (const row of [...(Array.isArray(list) ? list : []), ...defaults.map(id => ({id}))]) {
-      if (!cards.has(row?.id) || seen.has(row.id)) continue;
-      seen.add(row.id);
-      rows.push({id:row.id, pin:!!row.pin, hide:!!row.hide});
-    }
-    return rows;
-  }
-  let layout = clean();
-  try { layout = clean(JSON.parse(localStorage.getItem(key))); } catch (_) {}
+  const sections = grids.map(g => g.closest('.case-section'));
   function apply() {
-    const priority = window.BothyDeck?.mode().apps || [];
-    const ordered = [...layout.filter(r=>r.pin), ...layout.filter(r=>!r.pin)];
-    const ranked = priority.map(id=>ordered.find(r=>r.id===id)).filter(Boolean);
-    const display = [...ranked,...ordered.filter(r=>!ranked.includes(r))];
-    const custom = priority.length || layout.some((r,i) => r.pin || r.hide || r.id !== defaults[i]);
-    const sections = grids.map(g => g.closest('.case-section'));
-    // Keep the original headings for the default grouping.
+    const priority = (window.BothyDeck?.mode().apps || []).filter(id => cards.has(id));
+    const custom = priority.length > 0;
+    const display = [...priority, ...defaults.filter(id => !priority.includes(id))];
     sections.forEach((s,i) => {
       s.classList.toggle('deck-custom-grid',custom);
       s.classList.toggle('deck-unused',custom && i !== 0);
     });
     let cursor = 0;
     for (let i=0; i<grids.length; i++) {
-      const group = custom ? (i ? [] : display) : layout.slice(cursor,cursor+capacities[i]);
+      const group = custom ? (i ? [] : display) : defaults.slice(cursor,cursor+capacities[i]);
       cursor += capacities[i];
-      for (const r of group) {
-        const card = cards.get(r.id);
-        card.classList.toggle('deck-hidden',r.hide);
-        card.classList.toggle('deck-pinned',r.pin && !r.hide);
-        grids[i].append(card);
-      }
+      for (const id of group) grids[i].append(cards.get(id));
     }
   }
   apply();
   window.addEventListener('bothyMode',apply);
   const bar = document.createElement('div');
   bar.className = 'deck-home-bar';
-  bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings></button><button type="button" class="cf-btn" id="deckArrange"></button>';
+  bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings></button>';
   main.querySelector('.case-home-hero').append(bar);
-  const activity=document.createElement('button');
-  activity.type='button';activity.className='cf-btn';activity.dataset.activityOpen='';
-  activity.textContent=t('Activity','Aktivität');bar.append(activity);
-  const open=bar.querySelector('#deckArrange');
-  const label=()=>{bar.firstElementChild.textContent=t('Quick settings','Schnelleinstellungen');open.textContent=t('Customize Home','Startseite anpassen')};
+  const label=()=>{bar.firstElementChild.textContent=t('Quick settings','Schnelleinstellungen')};
   label(); window.addEventListener('bothyLanguageChanged',label);
-  open.onclick=()=>{
-    const d=document.createElement('dialog');
-    d.className='deck-sheet';d.id='deckLayout';d.setAttribute('aria-labelledby','deckLayoutTitle');
-    d.innerHTML='<header><h2 id="deckLayoutTitle"></h2><p></p></header><div class="deck-list"></div><footer><button type="button" class="cf-btn" data-reset></button><button type="button" class="cf-btn primary" data-save></button></footer>';
-    d.querySelector('h2').textContent=open.textContent;
-    const hint=d.querySelector('p');
-    hint.textContent=t('Pinned apps come first. Changes apply to this browser.','Angeheftete Apps zuerst. Gilt für diesen Browser.');
-    const list=d.querySelector('.deck-list');
-    let draft=clean(layout);
-    const render=(focusId,action)=>{
-      list.replaceChildren();
-      draft.sort((a,b)=>Number(b.pin)-Number(a.pin));
-      let focus;
-      draft.forEach((r,i)=>{
-        const row=document.createElement('div');
-        row.className='deck-row';
-        const title=document.createElement('strong');
-        title.textContent=cards.get(r.id).querySelector('h2').textContent;
-        row.append(title);
-        function control(id,text,desc,callback,disabled=false) {
-          const b=document.createElement('button');
-          b.className='cf-btn'; b.type='button'; b.dataset.move=id;
-          b.textContent=text; b.title=desc; b.setAttribute('aria-label',desc+' · '+title.textContent);
-          b.disabled=disabled;
-          b.onclick=()=>{callback();render(r.id,id)};
-          if (focusId===r.id && id===action) focus=b;
-          row.append(b);return b;
-        }
-        control('pin',r.pin?t('Unpin','Lösen'):t('Pin','Fix'),r.pin?t('Unpin','Lösen'):t('Pin','Anheften'),()=>{r.pin=!r.pin;r.hide=false}).setAttribute('aria-pressed',String(r.pin));
-        for(const n of [-1,1]) {
-          const j=i+n;
-          control(n<0?'up':'down',n<0?'↑':'↓',n<0?t('Move up','Nach oben'):t('Move down','Nach unten'),()=>{[draft[i],draft[j]]=[draft[j],draft[i]]},draft[j]?.pin!==r.pin);
-        }
-        control('visible',r.hide?t('Show','Zeigen'):t('Hide','Aus'),r.hide?t('Show','Anzeigen'):t('Hide','Ausblenden'),()=>{r.hide=!r.hide;r.pin=false});
-        row.classList.toggle('is-muted',r.hide);
-        list.append(row);
-      });
-      if(focus) (focus.disabled?focus.parentElement.querySelector('button'):focus).focus({preventScroll:true});
-    };
-    const reset=d.querySelector('[data-reset]'),save=d.querySelector('[data-save]');
-    reset.textContent=t('Reset','Zurücksetzen');reset.onclick=()=>{draft=clean();render()};
-    save.textContent=t('Save','Speichern');save.onclick=()=>{
-      if(draft.every(r=>r.hide || (!['ask','translate'].includes(r.id) && window.BOTHY_APPS_OFF?.includes(r.id)))){hint.textContent=t('Keep at least one app visible.','Mindestens eine App anzeigen.');return}
-      try{localStorage.setItem(key,JSON.stringify(draft))}catch(_){hint.textContent=t('Unable to save.','Speichern nicht möglich.');return}
-      layout=draft;apply();d.close();
-    };
-    render();document.body.append(d);d.addEventListener('close',()=>{d.remove();open.focus()},{once:true});d.showModal();
-  };
 })();
