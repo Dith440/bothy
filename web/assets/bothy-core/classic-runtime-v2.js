@@ -15,7 +15,7 @@
   if(window.__BOTHY_CLASSIC_RUNTIME_V2__) return;
   window.__BOTHY_CLASSIC_RUNTIME_V2__=true;
 
-  const APP_PAGES=new Set(['ops','transfer','tools','translate','media','vault','terminal','gaming','radio','webbrowser','system']);
+  const APP_PAGES=new Set(['ops','transfer','tools','translate','media','vault','terminal','gaming','webbrowser','system']);
   const PAGE_IDS=new Set(['home','medical','maps','mesh','kiwix','ops','transfer','tools','translate','media','ask','vault','knowledge','settings','terminal','gaming','radio','search']);
   const PDF_OPT_OUT='[download],[data-cd-no-pdf-viewer],[data-cd-pdf-route="off"]';
   let statusTimer=0, statusPending=false;
@@ -239,7 +239,7 @@
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=2cac686cb8';
+      script.src='/assets/bothy-ui/components-v2.js?v=6e2aa820d2';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);

@@ -19,11 +19,11 @@
     if(document.querySelector('link[data-case-design-styles]'))return;
     ROOT.id='case-root';ROOT.dataset.caseDesign='1';
     const style=document.createElement('link');
-    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=f67557b78f';
+    style.rel='stylesheet';style.href='/assets/case-ui/design.css?v=87e5783853';
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=add0d8f354';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=91a236c6d4';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -517,7 +517,7 @@ const SELECTORS={
   const load=()=>{
     if(document.querySelector('script[data-bothy-gaming-nav="v1"]'))return;
     const script=document.createElement('script');
-    script.src='/gaming/assets/gaming-nav-v1.js?v=c85701ee49';
+    script.src='/gaming/assets/gaming-nav-v1.js?v=6e32f0715b';
     script.dataset.bothyGamingNav='v1';
     script.defer=true;
     (document.head||document.documentElement).append(script);

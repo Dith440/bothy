@@ -160,7 +160,7 @@
     const header=document.querySelector('#cf-header'),menu=header?.querySelector('.cf-apps-menu');if(!header||!menu)return;
     const tablet=matchMedia('(min-width:900px) and (max-width:1279px)').matches;
     header.classList.toggle('case-tablet-nav',tablet);
-    for(const page of ['ask','mesh','kiwix']){
+    for(const page of ['ask','mesh','kiwix','radio']){
       const clone=menu.querySelector('[data-polish-tablet="'+page+'"]');
       if(!tablet){if(clone)clone.remove();continue;}
       if(!clone){const original=header.querySelector('.cf-nav>a[data-page="'+page+'"]');if(original){const link=original.cloneNode(true);link.dataset.polishTablet=page;link.setAttribute('role','menuitem');menu.prepend(link);}}

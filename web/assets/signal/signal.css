@@ -271,11 +271,12 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is(:has(> .cf-meta > [data-cd-state="ok"]), [data-home-kind="static"]:not([data-home-id="tools"], [data-home-id="gaming"])):not(#sg-x):not(#sg-y):not(#sg-z) h2 { grid-row: 1 / 3 !important; align-self: center !important; }
 }
 
-/* ---- The top bar up to 1439px: from 1280px on (the Pi's own screen) it shows all seven links, and numbered mono
-   capitals at full size ran into the temperature, in German by more. Tighter, they fit in both languages. */
+/* ---- The top bar up to 1439px: from 1280px on (the Pi's own screen) it shows all eight links (Radio too), and
+   numbered mono capitals at full size ran into the temperature, in German by more. Smaller and tighter, they fit
+   in both languages. */
 @media (max-width: 1439px) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="signal"] {
-    & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 13px !important; letter-spacing: .02em !important; padding-inline: 8px !important; }
+    & body #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#sg-x):not(#sg-y):not(#sg-z) { font-size: 12px !important; letter-spacing: 0 !important; padding-inline: 5px !important; }
     & body #cf-header .cf-nav > a:not(#sg-x):not(#sg-y):not(#sg-z)::before { margin-right: .4em; }
   }
 }

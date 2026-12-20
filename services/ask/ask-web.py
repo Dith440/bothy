@@ -114,7 +114,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
   <meta charset="utf-8">
   <script src="/bothy/look.js"></script>
   <script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
-<script src="/assets/rugged/rugged.js?v=be6db10511" data-rugged="v1"></script>
+<script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
 <script src="/assets/hearth/hearth.js?v=c440672eba" data-hearth="v1"></script>
@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=2cac686cb8" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=6e2aa820d2" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=1f0cc75b10">
@@ -4156,19 +4156,19 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-core/topbar-stability-v1.css?v=d8be3bf183" data-cd-topbar-stability="1.1.0">
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=34fe440ecb" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
-<link rel="stylesheet" href="/assets/case-ui/design.css?v=f67557b78f" data-case-design-styles>
+<link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=871addd7f4" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=1f42736873" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=c2d864b5b5" defer></script>
+<script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=f46c1abb7f" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=fefdddc322" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=092a296e88" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=f52eccbc3a" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=c291dd46c9" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=469c9c6ba6" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=9c5a2a24ba" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=5435c33fe8" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=a22b75cdc7" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
@@ -4185,6 +4185,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <a data-cy-path="/knowledge/" data-page="knowledge" href="/knowledge/" data-label-en="Knowledge" data-label-de="Wissen">Knowledge</a>
 <a data-cy-path="/mesh/" data-page="mesh" href="/mesh/" data-label-en="Mesh" data-label-de="Mesh">Mesh</a>
 <a data-cy-path="/kiwix/" data-page="kiwix" href="/kiwix/" data-label-en="Library" data-label-de="Bibliothek">Library</a>
+<a data-cy-path="/radio/" data-page="radio" href="/radio/" data-label-en="Radio" data-label-de="Radio">Radio</a>
 <details class="cf-apps">
 <summary data-cd-icon="apps"><span data-cd-apps-label="">Apps</span><span aria-hidden="true" class="cf-apps-caret">&#9662;</span></summary>
 <div class="cf-apps-menu" role="menu">
@@ -4192,7 +4193,6 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzer" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
 <a data-cd-icon="media" data-cy-path="/media/" data-label-de="Medien" data-label-en="Media" data-page="media" href="/media/" role="menuitem"><span data-cd-menu-label>Media</span></a>
 <a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Gaming" data-label-en="Gaming" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Gaming</span></a>
-<a data-cd-icon="radio" data-cy-path="/radio/" data-label-de="Radio" data-label-en="Radio" data-page="radio" href="/radio/" role="menuitem"><span data-cd-menu-label>Radio</span></a>
 <div aria-hidden="true" class="cf-apps-separator" role="separator"></div>
 <a data-cd-icon="vault" data-cy-path="/vault/" data-label-de="Tresor" data-label-en="Vault" data-page="vault" href="/vault/" role="menuitem"><span data-cd-menu-label>Vault</span></a>
 <a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Feldwerkzeuge" data-label-en="Field tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Field tools</span></a>

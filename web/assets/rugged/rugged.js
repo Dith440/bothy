@@ -8,7 +8,7 @@
        receiver; never the position) and the device's time. The values come
        from the top bar's own /api/status refresh (classic-runtime-v2.js sends them as "bothyStatus"); no
        request of its own. The last ones are kept for this tab, so the next page starts with them.
-     - copies of the Mesh and Library links at the top of the Apps menu, which the phone's bottom bar
+     - copies of the Mesh, Library and Radio links at the top of the Apps menu, which the phone's bottom bar
        (Home, Ask AI, Medical, Maps, Knowledge, More) has no room for.
    The battery and the temperature stay the top bar's own; rugged.css places them in the line, and this script
    measures them so the line's gaps stay even (fitStrip). */
@@ -18,7 +18,7 @@
 
   var ROOT = document.documentElement;
   var STORE = 'bothy.rugged.strip.v1';
-  var MORE = { mesh: 'mesh', kiwix: 'library' };  // page: its icon in the menu
+  var MORE = { mesh: 'mesh', kiwix: 'library', radio: 'radio' };  // page: its icon in the menu
   var WORDS = {
     en: { label: 'Device status', up: 'All services up', down: function (n) { return n + (n === 1 ? ' service down' : ' services down'); },
           wait: 'Services …', storage: 'Storage', uptime: 'Uptime',

@@ -7,10 +7,10 @@
   window.__bothyAppsActiveHeaderV14 = true;
 
   const APP_PAGES = new Set([
-    'ops', 'translate', 'media', 'gaming', 'radio',
+    'ops', 'translate', 'media', 'gaming',
     'vault', 'tools', 'transfer', 'terminal'
   ]);
-  const APP_PATH = /^\/(?:ops|translate|media|gaming|radio|vault|tools|transfer|terminal)(?:\/|$)/;
+  const APP_PATH = /^\/(?:ops|translate|media|gaming|vault|tools|transfer|terminal)(?:\/|$)/;
   let observer = null;
   let pending = false;
 

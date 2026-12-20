@@ -6,7 +6,7 @@
 
   const path=location.pathname||'/';
   const active=path==='/gaming'||path.startsWith('/gaming/');
-  const TOP_ORDER=['ops','translate','media','gaming','radio'];
+  const TOP_ORDER=['ops','translate','media','gaming'];
   const BOTTOM_ORDER=['vault','tools','transfer','terminal'];
 
   function isDe(){return document.documentElement.lang==='de'}

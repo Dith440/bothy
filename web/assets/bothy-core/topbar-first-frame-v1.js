@@ -172,8 +172,8 @@
   }
 
   // Apps: highlighted on the pages it lists (apps-active-v14.js).
-  var APP_PAGES = { ops: 1, translate: 1, media: 1, gaming: 1, radio: 1, vault: 1, tools: 1, transfer: 1, terminal: 1 };
-  var APP_PATH = /^\/(?:ops|translate|media|gaming|radio|vault|tools|transfer|terminal)(?:\/|$)/;
+  var APP_PAGES = { ops: 1, translate: 1, media: 1, gaming: 1, vault: 1, tools: 1, transfer: 1, terminal: 1 };
+  var APP_PATH = /^\/(?:ops|translate|media|gaming|vault|tools|transfer|terminal)(?:\/|$)/;
   function syncApps(header) {
     var apps = header.querySelector('details.cf-apps');
     var body = document.body;

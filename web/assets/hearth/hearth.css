@@ -64,6 +64,7 @@ html[data-cab-theme][data-bothy-design="hearth"] {
   --hh-i-knowledge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E");
   --hh-i-mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
   --hh-i-library: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='18' x='3' y='3' rx='1'/%3E%3Cpath d='M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z'/%3E%3C/svg%3E");
+  --hh-i-radio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8 13-5'/%3E%3Crect width='20' height='13' x='2' y='8' rx='2'/%3E%3Ccircle cx='8' cy='14.5' r='3'/%3E%3Cpath d='M15 12.5h3M15 16.5h3'/%3E%3C/svg%3E");
   --hh-i-apps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3zM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14z'/%3E%3C/svg%3E");
 }
 html[data-cab-theme][data-bothy-design="hearth"][data-cab-corners="rounded"] { --cab-r-card: 22px; --cab-r-ctl: 14px; --cab-r-pill: 999px; }
@@ -180,6 +181,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body #cf-header .cf-nav > a[data-page="knowledge"] { --hh-icon: var(--hh-i-knowledge); }
   & body #cf-header .cf-nav > a[data-page="mesh"] { --hh-icon: var(--hh-i-mesh); }
   & body #cf-header .cf-nav > a[data-page="kiwix"] { --hh-icon: var(--hh-i-library); }
+  & body #cf-header .cf-nav > a[data-page="radio"] { --hh-icon: var(--hh-i-radio); }
 
   & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#hh-x):not(#hh-y):not(#hh-z) { position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
   & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary::-webkit-details-marker { display: none; }
@@ -420,7 +422,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
         height: var(--hh-top) !important; box-sizing: border-box !important; border-bottom: 1px solid var(--cab-rule) !important; z-index: 0;
         background: var(--hh-blanket) top / 100% var(--hh-stripe) no-repeat, var(--cab-bar) !important;
       }
-      & :is(.cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"])):not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+      & :is(.cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"], [data-page="radio"])):not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
       & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; left: 12px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; margin: 0 !important; font-size: 20px !important; gap: 8px !important; }
       & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { flex-direction: row !important; flex: 1 1 auto !important; align-items: center !important; justify-content: space-around !important; gap: 2px !important; height: 100% !important; min-width: 0 !important; }
       & :is(.cf-nav > a, .cf-apps > summary):not(#hh-x):not(#hh-y):not(#hh-z) {
@@ -437,8 +439,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z) { position: fixed !important; z-index: 2; top: var(--hh-stripe) !important; right: 154px !important; height: calc(var(--hh-top) - var(--hh-stripe)) !important; }
       & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z) { height: calc(var(--hh-top) - var(--hh-stripe)) !important; font-size: 13px !important; }
     }
-    /* Here Mesh and Library live in the Apps menu, so Apps is where you are on them. */
-    & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) .cf-apps:not(#hh-a) > summary:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
+    /* Here Mesh, Library and Radio live in the Apps menu, so Apps is where you are on them. */
+    & body:not([data-cd-native-header-shell]) #cf-header:not(#hh-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"], [data-page="radio"]):is(.active, [aria-current="page"])) .cf-apps:not(#hh-a) > summary:not(#hh-x):not(#hh-y):not(#hh-z) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
     & body:not([data-cd-native-header-shell]) > #cd-ups-v3-panel:not(#hh-x):not(#hh-y):not(#hh-z) { inset: calc(var(--hh-top) + 8px) 12px auto auto !important; transform-origin: top right !important; max-height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - 24px) !important; }
     /* The map fills the screen and doesn't scroll, so it ends above the bar (its scale and credits sit at its foot). */
     & body.map-page:not([data-cd-native-header-shell]) .map-app:not(#hh-x):not(#hh-y) { height: calc(100dvh - var(--hh-top) - var(--hh-bar-h) - env(safe-area-inset-bottom, 0px)) !important; }

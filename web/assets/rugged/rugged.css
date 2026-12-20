@@ -328,6 +328,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body :is(a[data-page="knowledge"], .cf-card[data-home-id="knowledge"]) { --rg-code: "KNO"; }
   & body :is(a[data-page="mesh"], .cf-card[data-home-id="mesh"]) { --rg-code: "MSH"; }
   & body :is(a[data-page="kiwix"], .cf-card[data-home-id="library"]) { --rg-code: "LIB"; }
+  & body :is(a[data-page="radio"], .cf-card[data-home-id="radio"]) { --rg-code: "RAD"; }
   & body .cf-apps > summary { --rg-code: "APP"; }
   & body .cf-card[data-home-id="notes"] { --rg-code: "NOT"; }
   & body .cf-card[data-home-id="tools"] { --rg-code: "TLS"; }
@@ -438,15 +439,15 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       flex-direction: row !important; align-items: center !important; gap: 0 !important; padding: 0 4px env(safe-area-inset-bottom, 0px) !important;
       border-right: 0 !important; border-top: 1px solid var(--cab-rule) !important;
     }
-    & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-brand, .cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"])):not(#rg-x):not(#rg-y) { display: none !important; }
+    & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-brand, .cf-spacer, .cf-nav > a:is([data-page="mesh"], [data-page="kiwix"], [data-page="radio"])):not(#rg-x):not(#rg-y) { display: none !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-nav:not(#rg-x):not(#rg-y) {
       flex-direction: row !important; flex: 1 1 auto !important; justify-content: space-around !important; gap: 2px !important; height: 100% !important;
     }
     & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; width: auto !important; max-width: 76px !important; height: 50px !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; max-width: 76px !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary { --rg-code: "MORE"; }
-    /* Here Mesh and Library live in More, so More is where you are on them. */
-    & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"]):is(.active, [aria-current="page"])) .cf-apps > summary:not(#rg-x):not(#rg-y) {
+    /* Here Mesh, Library and Radio live in More, so More is where you are on them. */
+    & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"], [data-page="radio"]):is(.active, [aria-current="page"])) .cf-apps > summary:not(#rg-x):not(#rg-y) {
       background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
     }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps-menu:not(#rg-x):not(#rg-y) {
