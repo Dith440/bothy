@@ -1,4 +1,5 @@
-/* System status (Alt + D): battery, resources, hardware tests and the operating modes. Its other pages open
+/* System status (Alt + D): health at a glance, then battery, resources, hardware tests, the operating modes
+   and storage. Its other pages open
    where they belong: reading from Knowledge and Library, Media Trash from Media, and this screen's options from
    Settings > Display. Browsing preferences are scoped to this browser. */
 (() => {
@@ -45,14 +46,65 @@
     resources:'M2 12h5l3-9 4 18 3-9h5', tests:'M3 4h18v13H3zM12 17v4M8 21h8M8 10l3 3 5-6',
     reading:'M6 3h12v18l-6-4-6 4z',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
     modes:'M3 7h3m4 0h11M3 17h11m4 0h3M6 4h4v6H6zM14 14h4v6h-4z',
-    display:'M3 3h18v14H3zM12 17v4m-5 0h10',empty:'M3 6h18v14H3zM3 13h5l2 3h4l2-3h5'
+    display:'M3 3h18v14H3zM12 17v4m-5 0h10',empty:'M3 6h18v14H3zM3 13h5l2 3h4l2-3h5',
+    'mode-everyday':'M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+    'mode-expedition':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
+    'mode-emergency':'M4 7h16v13H4zM9 7V4h6v3M12 10.5v6m-3-3h6',
+    'mode-night':'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+    'mode-entertainment':'M4 5h16v14H4zM10 9l5 3-5 3z',
+    'mode-saver':'M5 20c0-9 5-15 15-15 0 10-6 15-14 15M5 20l7-7',
+    storage:'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    mesh:'M4 5h16v11H9l-5 4z',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+    warn:'M12 3l10 18H2zM12 10v4m0 3v.5',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14m6-12v14',
+    book:'M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2zM5 5v15a2 2 0 0 0 2 2h12',
+    medical:'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',radio:'M4 9h16v11H4zM8 9l10-5M8 15h.5m3.5 0h4',
+    wifi:'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.5',
+    bluetooth:'M7 7l10 10-5 4V3l5 4L7 17',bolt:'M13 2 4 14h7l-1 8 9-12h-7z',
+    volume:'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11',
+    temp:'M10 4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0zM12 10v6',download:'M12 3v12m-5-5 5 5 5-5M4 20h16',
+    star:'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z',
+    clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',chevron:'M9 6l6 6-6 6'
   };
   function icon(parent,key) {
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
     svg.innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="'+icons[key]+'"/>';
     svg.classList.add('dk-icon');parent.prepend(svg);
+    return svg;
   }
+  // A highlight that glides to the pressed button of a group. It starts where the group's last one stood, so
+  // it still slides when the group is drawn again. Pressed buttons stay readable without it.
+  const pills={};
+  function slide(group,key){
+    let pill=group.querySelector(':scope > .dk-pill');
+    const fresh=!pill;
+    if(fresh){
+      pill=document.createElement('span');pill.className='dk-pill';pill.setAttribute('aria-hidden','true');
+      group.prepend(pill);group.classList.add('dk-seg');
+      if(window.ResizeObserver)new ResizeObserver(()=>place(true)).observe(group);
+    }
+    function place(still){
+      const on=group.querySelector(':scope > [aria-pressed=true]');
+      pill.hidden=!on;
+      if(!on||!on.offsetWidth)return;
+      const box=[on.offsetLeft,on.offsetTop,on.offsetWidth,on.offsetHeight];
+      if(still)pill.style.transition='none';
+      [pill.style.left,pill.style.top,pill.style.width,pill.style.height]=box.map(n=>n+'px');
+      if(still){void pill.offsetWidth;pill.style.transition=''}
+      pills[key]=box;
+    }
+    // A running glide is left alone; a new highlight starts from where the last one stood.
+    if(!fresh)return place(false);
+    const last=pills[key];
+    if(last){
+      pill.style.transition='none';pill.hidden=false;
+      [pill.style.left,pill.style.top,pill.style.width,pill.style.height]=last.map(n=>n+'px');
+      void pill.offsetWidth;pill.style.transition='';
+    }
+    place(!last);
+  }
+  // Rows rise in one after another when a page opens.
+  function rise(nodes){[...nodes].forEach((n,i)=>{n.classList.add('dk-rise');n.style.setProperty('--i',String(Math.min(i,12)))})}
   function empty(parent,text,key='empty'){
     const box=el(parent,'div',text,'dk-empty');icon(box,key);return box;
   }
@@ -118,10 +170,7 @@
         }
       }
       if(key==='home'){
-        const grid=el(list,'div',null,'dk-grid');
-        for(const id of MENU){
-          const b=btn(grid,names()[id],()=>draw(id),id);icon(b,id);
-        }
+        cleanup=overview(list,draw);
         status.textContent=t('Alt + D · System status','Alt + D · Systemstatus');
       }
       if(key==='energy')load(()=>api().settingsAction({action:'energy-history'}),v=>energy(list,v.details.samples));
@@ -144,6 +193,83 @@
     draw(page);
   }
 
+  // The first page: health, battery and three gauges, then the tools, each with a live line.
+  function overview(list,go){
+    const box=el(list,'div',null,'dk-overview');
+    const health=el(box,'p',null,'dk-health');health.setAttribute('aria-live','polite');health.hidden=true;
+    const power=el(box,'button',null,'dk-power');power.type='button';power.onclick=()=>go('energy');
+    const top=el(power,'span',null,'dk-power-top');
+    el(top,'strong',t('Battery','Akku'));
+    const reading=el(top,'span','—','dk-value');
+    const spark=el(power,'span',null,'dk-spark');
+    const gauges=el(box,'div',null,'dk-gauges');
+    function gauge(name){
+      const g=el(gauges,'div',null,'dk-gauge');
+      el(g,'small',name);const value=el(g,'strong','—');const fill=el(el(g,'span',null,'dk-meter'),'i');
+      return (text,percent,level='')=>{value.textContent=text;g.dataset.level=level;fill.style.setProperty('--p',Math.max(2,Math.min(100,percent||0))+'%')};
+    }
+    const temp=gauge(t('Temperature','Temperatur')),memory=gauge(t('Memory','Arbeitsspeicher')),disk=gauge(t('Storage','Speicher'));
+    const menu=el(list,'div',null,'dk-menu'),lines={};
+    const items=[...MENU,...(window.BothyActivity?['storage']:[])];
+    for(const id of items){
+      const b=el(menu,'button',null,'dk-item');b.type='button';b.dataset.dk=id;
+      b.onclick=()=>id==='storage'?replaceSheet(sheet,()=>window.BothyActivity.open('storage')):go(id);
+      icon(el(b,'span',null,'dk-item-icon'),id);
+      const text=el(b,'span',null,'dk-item-text');
+      el(text,'strong',id==='storage'?t('Storage','Speicher'):names()[id]);
+      lines[id]=el(text,'small',{tests:t('Touch, screen, sound and GPS','Touch, Bildschirm, Ton und GPS'),
+        modes:labels()[mode]+t(' is on',' ist aktiv')}[id]||'');
+      icon(el(b,'span',null,'dk-item-go'),'chevron');
+    }
+    rise([health,power,gauges,...menu.children]);
+    const gb=n=>(n/1024).toFixed(1);
+    async function refresh(){
+      const [s,ups]=await Promise.all([get('/api/status').catch(()=>null),get('/api/ups/status.json').catch(()=>null)]);
+      if(!box.isConnected)return;
+      if(s){
+        const level=s.health?.level||'ok';
+        health.hidden=false;health.dataset.level=level;
+        health.textContent=level==='ok'?t('All good','Alles in Ordnung'):s.health.summary||t('Needs attention','Bitte prüfen');
+        if(Number.isFinite(s.temp_c))temp(s.temp_display,(s.temp_c-30)*100/55,s.temp_c>=80?'bad':s.temp_c>=70?'warn':'');
+        const m=s.memory;
+        if(m?.available)memory(gb(m.used_mb)+' / '+gb(m.total_mb)+' GB',m.percent_value,m.percent_value>=90?'bad':m.percent_value>=75?'warn':'');
+        const dd=s.data_disk;
+        if(dd){
+          disk(dd.percent+' '+t('used','belegt'),dd.percent_value,dd.percent_value>=95?'bad':dd.percent_value>=85?'warn':'');
+          if(lines.storage)lines.storage.textContent=Math.round(dd.free_gb)+' GB '+t('free','frei');
+        }
+        const running=Object.values(s.services||{}).filter(x=>x==='active').length;
+        lines.resources.textContent=running+t(' services running',' Dienste aktiv');
+      }
+      const pct=ups?.ok?ups.battery?.estimated_percent:null;
+      if(pct!=null){
+        const state=ups.charger_present?t('charging','lädt'):t('on battery','Akkubetrieb');
+        const watts=ups.power?.power_w;
+        reading.textContent=Math.round(pct)+'% · '+state+(Number.isFinite(watts)?' · '+Math.abs(watts).toFixed(1)+' W':'');
+        lines.energy.textContent=Math.round(pct)+'% · '+state;
+      }else{
+        reading.textContent=t('No reading','Keine Messung');lines.energy.textContent=t('No battery reading','Keine Akkumessung');
+      }
+    }
+    refresh();
+    const poll=setInterval(()=>{if(!document.hidden)refresh()},10000);
+    // The 24-hour curve needs Settings access. It never asks for the PIN here.
+    Promise.resolve(api()?.ensureUnlocked(false)).then(()=>api().settingsAction({action:'energy-history'}))
+      .then(v=>{if(box.isConnected)sparkline(spark,v.details.samples)}).catch(()=>spark.remove());
+    return ()=>clearInterval(poll);
+  }
+  function sparkline(box,data){
+    const now=Math.max(Date.now()/1000,data.at(-1)?.at||0),w=Math.max(200,Math.round(box.clientWidth||400));
+    let path='',prev=null;
+    for(const p of data){
+      if(!Number.isFinite(p.percent)){prev=null;continue}
+      const x=(w*(1-(now-p.at)/86400)).toFixed(1),y=(60-56*p.percent/100).toFixed(1);
+      path+=(prev&&p.at-prev<640?'L':'M')+x+' '+y;prev=p.at;
+    }
+    if(!path)return box.remove();
+    box.innerHTML='<svg viewBox="0 0 '+w+' 62" aria-hidden="true"><path pathLength="1" d="'+path+'"/></svg>';
+    el(box,'small',t('Last 24 hours','Letzte 24 Stunden'));
+  }
   function energy(list,data){
     const now=Math.max(Date.now()/1000,data.at(-1)?.at||0);
     el(list,'p',t('Last 24 hours · one sample every five minutes. Gaps indicate missing readings.','Letzte 24 Stunden · alle fünf Minuten. Lücken zeigen fehlende Messwerte.'));
@@ -598,7 +724,7 @@
   }
   // Modes for Quick settings: the list, the active one, and switching.
   const modeList=()=>Object.entries(labels()).map(([id,label])=>({id,label,active:id===mode}));
-  window.BothyDeck={open,attachReader,mode:()=>config(mode),modes:modeList,setMode:id=>Object.hasOwn(presets,id)?activate(id):Promise.resolve(false),empty,skeleton};
+  window.BothyDeck={open,attachReader,mode:()=>config(mode),modes:modeList,setMode:id=>Object.hasOwn(presets,id)?activate(id):Promise.resolve(false),empty,skeleton,icon,slide,rise};
   window.addEventListener('bothyUnread',placeBell);
   window.addEventListener('bothyMode',placeBell);
   window.addEventListener('bothyLanguageChanged',()=>{

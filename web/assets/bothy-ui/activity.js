@@ -58,12 +58,21 @@
       visit('/knowledge/'+location.hash,document.title.split(' · ')[0]);
     } else if(!current || app==='knowledge') visit('/'+app+'/');
   }
+  // The tabs. Storage opens from System status and shows without them.
   const labels = () => ({
-    inbox:t('Notifications','Meldungen'), favorites:t('Favorites','Favoriten'), recent:t('Recent','Verlauf'),
-    tasks:t('Tasks','Aufgaben'), storage:t('Storage','Speicher')
+    inbox:t('Notifications','Meldungen'), tasks:t('Tasks','Aufgaben'), recent:t('Recent','Verlauf'),
+    favorites:t('Favorites','Favoriten')
   });
+  const iconFor = url => ({mesh:'mesh',settings:'shield',system:'warn',kiwix:'book',knowledge:'book',maps:'map',
+    media:'mode-entertainment',gaming:'mode-entertainment',medical:'medical',radio:'radio',transfer:'download',
+    ops:'book',tools:'tests'}[String(url).split('/')[1]]||'clock');
+  const clock = ts => new Date(ts).toLocaleTimeString(t('en-GB','de-DE'),{hour:'2-digit',minute:'2-digit'});
+  function day(ts){
+    const d=new Date(ts),today=new Date();today.setHours(0,0,0,0);
+    const diff=Math.round((today-new Date(d).setHours(0,0,0,0))/86400000);
+    return diff<=0?t('Today','Heute'):diff===1?t('Yesterday','Gestern'):d.toLocaleDateString(t('en-GB','de-DE'),{weekday:'long',day:'numeric',month:'long'});
+  }
   const appName = x => apps()[x.url.split('/')[1]];
-  const dates = ts => new Date(ts).toLocaleString(t('en-GB','de-DE'),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   function size(bytes){
     let n=Number(bytes)||0, i=0;
     while(n>=1024 && i<4){i++;n/=1024}
@@ -83,8 +92,18 @@
     if(attr)b.dataset.act=attr;
     return b;
   }
-  function row(title,detail,url){
+  // Items carry an icon for where they lead and, in dated lists, a time on the right under a day heading.
+  let lastDay;
+  function row(title,detail,url,{time,icon}={}){
+    if(time){
+      const heading=day(time);
+      if(heading!==lastDay){lastDay=heading;el('h3',body,heading,'ac-day')}
+    }
     const r=el('div',body,null,'ac-row');
+    if(icon!==false && window.BothyDeck?.icon){
+      const box=el('span',r,null,'ac-icon');box.setAttribute('aria-hidden','true');
+      window.BothyDeck.icon(box,icon||iconFor(url||''));
+    }
     const info=el(url?'a':'div',r,null,'ac-info');
     if(url){
       info.href=local(url);
@@ -92,6 +111,7 @@
     }
     el('strong',info,title);
     if(detail)el('small',info,detail);
+    if(time)el('time',r,clock(time)).dateTime=new Date(time).toISOString();
     return r;
   }
   function empty(text){
@@ -106,6 +126,7 @@
     for(const node of document.querySelectorAll('[data-activity-open]')){
       node.textContent=t('Activity','Aktivität')+(count?' · '+count:'');
     }
+    if(dialog?.open)tabs();
   }
   // The cursor survives clearing the inbox so old service snapshots don't come back.
   function notify(key,signature,url,title,detail='',time=Date.now()){
@@ -162,7 +183,7 @@
     }
     for(const x of records){
       const name=x.title||appName(x);
-      const r=row(name,[x.title?appName(x):'',favorites?'':dates(x.time)].filter(Boolean).join(' · '),x.url);
+      const r=row(name,x.title?appName(x):'',x.url,favorites?{icon:'star'}:{time:x.time});
       const on=saved.some(y=>y.url===x.url);
       const b=button(r,on?'★':'☆',()=>star(x),'star');
       b.setAttribute('aria-pressed',String(on));
@@ -180,7 +201,7 @@
       button(controls,t('Clear','Leeren'),()=>{put('events',[]);unread();render()},'clear');
     }
     for(const x of rows){
-      const r=row(x.title,[x.detail,dates(x.time)].filter(Boolean).join(' · '),x.url);
+      const r=row(x.title,x.detail,x.url,{time:x.time});
       if(!x.seen && x.time>get('read',0))r.classList.add('ac-new');
       r.querySelector('a').onclick=()=>{put('events',list('events').map(y=>y.time===x.time?{...y,seen:true}:y));unread()};
     }
@@ -254,7 +275,7 @@
   }
   function task(key,j){
     const state=j.state;
-    const r=row(workers()[key]+(j.title?' · '+j.title:''),stateLabel(state),destinations[key]);
+    const r=row(workers()[key]+(j.title?' · '+j.title:''),stateLabel(state),destinations[key],{icon:{library:'book',maps:'map',video:'mode-entertainment',media:'mode-entertainment'}[key]});
     if(state==='downloading' && Number.isFinite(j.percent)){
       const p=el('progress',r.querySelector('.ac-info'));
       p.max=100;p.value=Math.min(100,Math.max(0,j.percent));p.setAttribute('aria-label',stateLabel(state));
@@ -313,7 +334,7 @@
     if(!status)requests.push(read('/api/status').then(system).catch(()=>missing.push('System')));
     await Promise.all(requests);
     if(token!==generation || pending)return;
-    body.replaceChildren();
+    body.replaceChildren();lastDay=null;
     if(tab==='tasks'){
       const tools=el('div',body,null,'ac-controls');
       button(tools,t('Service priorities','Dienstprioritäten'),()=>{clearTimeout(timer);priorities()},'priority');
@@ -329,12 +350,13 @@
         timer=setTimeout(poll,rows.length?5000:30000);
       }
     }else inbox();
+    settle();
     message.textContent=missing.length?t('Unavailable · ','Nicht verfügbar · ')+missing.join(', '):t('Updated · ','Aktualisiert · ')+new Date().toLocaleTimeString();
   }
 
   function storage(){
     const disk=status?.data_disk;
-    if(disk)row(disk.free_gb+' GB '+t('free','frei'),disk.percent+' '+t('used','belegt'));
+    if(disk)row(disk.free_gb+' GB '+t('free','frei'),disk.percent+' '+t('used','belegt'),'',{icon:'storage'});
     el('p',body,t('Measure local folders on demand. A duplicate scan also compares file contents, up to 256 MB per scan. Originals are never deleted.',
       'Ordner bei Bedarf messen. Die Duplikatsuche vergleicht bis zu 256 MB pro Scan. Originale bleiben erhalten.'));
     const controls=el('div',body,null,'ac-controls');
@@ -378,13 +400,34 @@
     message.textContent=t('Scan complete','Prüfung abgeschlossen');
   }
 
+  // Tab labels with their counts, and the highlight under the open one.
+  function tabs(){
+    const nav=dialog.querySelector('.ac-nav');
+    if(!nav)return;
+    nav.hidden=tab==='storage';
+    dialog.querySelector('#activityTitle').textContent=tab==='storage'?t('Storage','Speicher'):t('Activity','Aktivität');
+    const count=window.BothyDeck?.mode().quiet?0:countUnread();
+    for(const b of nav.querySelectorAll('[data-activity-tab]')){
+      const key=b.dataset.activityTab;
+      b.textContent=labels()[key]+(key==='inbox'&&count?' · '+count:'');
+      b.setAttribute('aria-pressed',String(tab===key));
+    }
+    if(!nav.hidden)window.BothyDeck?.slide?.(nav,'activity');
+  }
+  // Rows rise in once per tab, not again on every background refresh.
+  let shown;
+  function settle(){
+    if(shown===tab+generation)return;
+    shown=tab+generation;
+    window.BothyDeck?.rise?.(body.children);
+  }
   function render(){
     clearTimeout(timer);
-    generation++;
+    generation++;lastDay=null;
     body.replaceChildren();body.scrollTop=0;message.textContent='';
-    for(const b of dialog.querySelectorAll('[data-activity-tab]'))b.setAttribute('aria-pressed',String(tab===b.dataset.activityTab));
-    if(['favorites','recent'].includes(tab))collection();
-    else if(tab==='storage')storage();
+    tabs();
+    if(['favorites','recent'].includes(tab)){collection();settle()}
+    else if(tab==='storage'){storage();settle()}
     else{
       message.textContent=t('Refreshing…','Aktualisieren…');
       window.BothyDeck?.skeleton(body);
