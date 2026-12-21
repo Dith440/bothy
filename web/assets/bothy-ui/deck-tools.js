@@ -1,4 +1,6 @@
-/* Bothy deck tools. Browsing preferences are scoped to this browser. */
+/* System status (Alt + D): battery, resources, hardware tests and the operating modes. Its other pages open
+   where they belong: reading from Knowledge and Library, Media Trash from Media, and this screen's options from
+   Settings > Display. Browsing preferences are scoped to this browser. */
 (() => {
   'use strict';
   if (window !== window.top || window.BothyDeck) return;
@@ -31,10 +33,12 @@
     return res.json();
   }
   const send=(route,body={})=>api().request(route,{body:JSON.stringify(body),timeout:20000});
-  const names=()=>({home:t('Deck controls','Deck-Steuerung'),energy:t('Battery history','Akkuverlauf'),
+  const names=()=>({home:t('System status','Systemstatus'),energy:t('Battery history','Akkuverlauf'),
     resources:t('Resource monitor','Ressourcen'),tests:t('Hardware diagnostics','Hardwaretests'),
     reading:t('Reading & bookmarks','Lesen & Lesezeichen'),trash:t('Media Trash','Medienpapierkorb'),
-    modes:t('Operating modes','Betriebsarten'),display:t('Display & controls','Anzeige & Bedienung')});
+    modes:t('Operating modes','Betriebsarten'),display:t('This screen','Dieser Bildschirm')});
+  // What System status lists. The others are opened from their own app.
+  const MENU=['energy','resources','tests','modes'];
   const icons={
     bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
     energy:'M3 6h16v12H3zM22 10v4M7 10v4m4-4v4m4-4v4',
@@ -84,6 +88,7 @@
   let sheet,serial=0,cleanup=()=>{};
   function open(page='home'){
     if(sheet?.open)return;
+    const root=page;
     const d=sheet=el(document.body,'dialog',null,'deck-sheet');
     d.id='deckTools';d.setAttribute('aria-labelledby','dkTitle');d.setAttribute('data-rf-no-icons','');
     const head=el(d,'header');el(head,'h2').id='dkTitle';
@@ -97,7 +102,7 @@
       $('h2',head).textContent=names()[key];
       list.replaceChildren();list.scrollTop=0;foot.replaceChildren();
       const status=el(foot,'span');status.setAttribute('role','status');
-      if(key!=='home')btn(foot,t('All controls','Alle Funktionen'),()=>draw('home'),'back');
+      if(key!=='home'&&root==='home')btn(foot,names().home,()=>draw('home'),'back');
       const report=e=>{if(token===serial)status.textContent=e.message||String(e)};
       async function load(work,paint){
         const placeholder=skeleton(list);
@@ -114,11 +119,10 @@
       }
       if(key==='home'){
         const grid=el(list,'div',null,'dk-grid');
-        for(const [id,title] of Object.entries(names())){
-          if(id==='home')continue;
-          const b=btn(grid,title,()=>draw(id),id);icon(b,id);
+        for(const id of MENU){
+          const b=btn(grid,names()[id],()=>draw(id),id);icon(b,id);
         }
-        status.textContent=t('Alt + D · Deck controls','Alt + D · Deck-Steuerung');
+        status.textContent=t('Alt + D · System status','Alt + D · Systemstatus');
       }
       if(key==='energy')load(()=>api().settingsAction({action:'energy-history'}),v=>energy(list,v.details.samples));
       if(key==='resources')load(()=>api().settingsAction({action:'service-metrics'}),v=>{
@@ -243,6 +247,24 @@
     window.dispatchEvent(new CustomEvent('bothyMode',{detail:cfg}));
     wake();
   }
+  // Switches the mode. A power profile changes the whole Bothy, so it asks first. False when the answer was no.
+  async function activate(id,cfg=config(id)){
+    const previous=read('previousPower','');
+    const requested=cfg.profile||previous;
+    if(requested){
+      const s=await api().quickStatus();
+      if(s.mode!==requested){
+        if(!['full','balanced','cool','mesh','maps'].includes(s.mode))throw Error(t('Select a named power profile in Quick Settings first.','Zuerst ein Energieprofil in den Schnelleinstellungen wählen.'));
+        if(!confirm(t('Switch the entire deck to ','Gesamtes Gerät umstellen auf ')+requested+t('? Running apps or downloads may stop.','? Laufende Apps oder Downloads können stoppen.')))return false;
+        await api().settingsAction({action:'profile',mode:requested});
+        if(!previous)save('previousPower',s.mode);
+      }
+      if(!cfg.profile)save('previousPower','');
+    }
+    if(id!=='everyday')save('profiles',{...read('profiles',{}),[id]:cfg});
+    mode=id;save('mode',mode);applyMode();
+    return true;
+  }
   function modes(list,status,redraw){
     let selected=mode;
     const panel=el(list,'div');
@@ -275,22 +297,8 @@
       btn(controls,t('Apply mode','Modus anwenden'),async e=>{
         const apply=e.currentTarget;
         apply.disabled=true;
-        try{
-          const previous=read('previousPower','');
-          const requested=cfg.profile||previous;
-          if(requested){
-            const s=await api().quickStatus();
-            if(s.mode!==requested){
-              if(!['full','balanced','cool','mesh','maps'].includes(s.mode))throw Error(t('Select a named power profile in Quick Settings first.','Zuerst ein Energieprofil in den Schnelleinstellungen wählen.'));
-              if(!confirm(t('Switch the entire deck to ','Gesamtes Gerät umstellen auf ')+requested+t('? Running apps or downloads may stop.','? Laufende Apps oder Downloads können stoppen.')))return;
-              await api().settingsAction({action:'profile',mode:requested});
-              if(!previous)save('previousPower',s.mode);
-            }
-            if(!cfg.profile)save('previousPower','');
-          }
-          if(selected!=='everyday')save('profiles',{...read('profiles',{}),[selected]:cfg});
-          mode=selected;save('mode',mode);applyMode();redraw();
-        }catch(error){status.textContent=error.message}
+        try{if(await activate(selected,cfg))redraw()}
+        catch(error){status.textContent=error.message}
         finally{apply.disabled=false}
       },'apply-mode').classList.add('primary');
       if(selected!=='everyday')btn(controls,t('Reset preset','Zurücksetzen'),()=>{
@@ -339,6 +347,7 @@
     document.addEventListener(name,input,true);
   document.addEventListener('click',e=>{if(Date.now()<suppress){e.preventDefault();e.stopImmediatePropagation()}},true);
   function display(list){
+    list.replaceChildren();
     choice(list,t('Dim after inactivity','Bei Inaktivität dimmen'),{0:t('Off','Aus'),30:'30 s',60:'1 min',120:'2 min',300:'5 min',600:'10 min'},read('dim',0),n=>{save('dim',Number(n));wake()});
     el(list,'p',t('Dims this browser, then covers it in black one minute later. Move or tap to wake. Physical screen power stays under kiosk control.',
       'Dimmt diesen Browser und blendet nach einer weiteren Minute Schwarz ein. Bewegen oder tippen zum Aufwecken. Die Hardware steuert der Kiosk.'));
@@ -571,14 +580,35 @@
     if(home)btn(home,names().home,()=>open(),'controls');
     const folder=$('#openMediaFolder');
     if(folder)btn(folder.parentNode,t('Trash','Papierkorb'),()=>open('trash'),'trash');
+    // Bookmarks and "continue reading" open from the apps you read in.
+    const library=$('[data-library-downloads]');
+    if(library)btn(library.parentNode,t('Bookmarks','Lesezeichen'),()=>open('reading'),'reading').dataset.cdIcon='bookmark';
+    const knowledge=$('#khReading');
+    if(knowledge){knowledge.onclick=()=>open('reading');knowledge.title=knowledge.ariaLabel=names().reading}
+    // The options for this screen live in Settings > Display.
+    const language=$('#languageCard');
+    if(language){
+      const card=el(language.parentNode,'section',null,'cf-panel settings-card dk-screen-card');card.id='dkScreenCard';
+      const head=el(el(card,'div',null,'settings-head'),'div');
+      el(head,'p',null,'cf-kicker');el(head,'h2');
+      const body=el(card,'div',null,'dk-screen-list');
+      const paint=()=>{$('.cf-kicker',card).textContent=t('This browser','Dieser Browser');$('h2',card).textContent=names().display;display(body)};
+      paint();window.addEventListener('bothyLanguageChanged',paint);
+    }
   }
-  window.BothyDeck={open,attachReader,mode:()=>config(mode),empty,skeleton};
+  // Modes for Quick settings: the list, the active one, and switching.
+  const modeList=()=>Object.entries(labels()).map(([id,label])=>({id,label,active:id===mode}));
+  window.BothyDeck={open,attachReader,mode:()=>config(mode),modes:modeList,setMode:id=>Object.hasOwn(presets,id)?activate(id):Promise.resolve(false),empty,skeleton};
   window.addEventListener('bothyUnread',placeBell);
   window.addEventListener('bothyMode',placeBell);
   window.addEventListener('bothyLanguageChanged',()=>{
     placeBell();
     const tools=$('.deck-home-bar [data-dk=controls]');
     if(tools)tools.textContent=names().home;
+    const shelf=$('[data-library-downloads] ~ [data-dk=reading]');
+    if(shelf)shelf.textContent=t('Bookmarks','Lesezeichen');
+    const mark=$('#khReading');
+    if(mark)mark.title=mark.ariaLabel=names().reading;
     const trash=$('#mediaApp [data-dk=trash]');
     if(trash)trash.textContent=t('Trash','Papierkorb');
   });

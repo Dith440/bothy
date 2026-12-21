@@ -4132,10 +4132,10 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <script src="/assets/bothy-ui/components-v2.js?v=6e2aa820d2" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
-  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=ca0a074f00">
-  <script src="/assets/bothy-ui/quick-settings.js?v=f8e18995b6" defer></script>
+  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=2ec077dfc1">
+  <script src="/assets/bothy-ui/quick-settings.js?v=8a2abc58cb" defer></script>
   <script src="/assets/bothy-ui/activity.js?v=0fa3d048cd" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=30faa3f900" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=37b4196507" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4158,7 +4158,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=871addd7f4" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=1f42736873" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/bothy-icons.js?v=1c0250f311" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
