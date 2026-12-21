@@ -24,6 +24,8 @@
           incoming.querySelector('.cf-apps-menu').append(link);
         }
       });
+      const bell=header.querySelector('#dkBell'),status=incoming.querySelector('.cf-status');
+      if(bell&&status)status.before(bell);
       const toggle=header.querySelector('.cd-mobile-menu-toggle');
       for(const attr of incoming.attributes)header.setAttribute(attr.name,attr.value);
       header.replaceChildren(...incoming.childNodes);

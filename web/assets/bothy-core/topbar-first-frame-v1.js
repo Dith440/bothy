@@ -171,6 +171,35 @@
     return true;
   }
 
+  // Notification bell: deck-tools.js only runs once the page has been read, so the bell used to be missing at
+  // first on every page. The same button is put in here; deck-tools.js makes it work and leaves a note of how it
+  // last looked (unread dot, and its place in the designs that measure it).
+  var BELL_KEY = 'bothy.topbar.bell';
+  var bellOn = window === window.top;
+  try { if (localStorage.getItem('bothy.deck.bell') === 'false') bellOn = false; } catch (_) {}
+  if (bellOn) ROOT.setAttribute('data-dk-bell', '');   // deck-controls.css makes room for it
+  function syncBell(header) {
+    if (!bellOn || document.getElementById('dkBell')) return true;
+    var status = header.querySelector('.cf-status');
+    if (!status || status.parentNode !== header) return false;
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem(BELL_KEY) || 'null'); } catch (_) {}
+    last = last && typeof last === 'object' ? last : {};
+    var bell = document.createElement('button');
+    bell.type = 'button';
+    bell.id = 'dkBell';
+    bell.className = 'cf-btn';
+    bell.setAttribute('data-rf-no-icons', '');
+    bell.setAttribute('data-unread', last.unread === true ? 'true' : 'false');
+    bell.title = lang === 'de' ? 'Meldungen' : 'Notifications';
+    bell.setAttribute('aria-label', bell.title);
+    bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" class="dk-icon"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
+    if (typeof last.right === 'number' && isFinite(last.right) && last.width === window.innerWidth &&
+        last.design === ROOT.getAttribute('data-bothy-design')) bell.style.setProperty('--dk-bell-right', last.right + 'px');
+    header.insertBefore(bell, status);
+    return true;
+  }
+
   // Apps: highlighted on the pages it lists (apps-active-v14.js).
   var APP_PAGES = { ops: 1, translate: 1, media: 1, gaming: 1, vault: 1, tools: 1, transfer: 1, terminal: 1 };
   var APP_PATH = /^\/(?:ops|translate|media|gaming|vault|tools|transfer|terminal)(?:\/|$)/;
@@ -202,6 +231,7 @@
     syncLabels(header);
     if (!done.temp) done.temp = syncTemperature(header);
     if (!done.battery) done.battery = syncBattery(header);
+    if (!done.bell) done.bell = syncBell(header);
   }
 
   var observer = new MutationObserver(sync);

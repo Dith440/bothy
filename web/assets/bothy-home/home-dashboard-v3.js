@@ -452,8 +452,8 @@
   window.addEventListener('bothyMode',apply);
   const bar = document.createElement('div');
   bar.className = 'deck-home-bar';
-  bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings></button>';
+  bar.innerHTML = '<button type="button" class="cf-btn" data-quick-settings data-cd-icon="sliders"></button>';
   main.querySelector('.case-home-hero').append(bar);
-  const label=()=>{bar.firstElementChild.textContent=t('Quick settings','Schnelleinstellungen')};
+  const label=()=>{bar.firstElementChild.textContent=t('Quick settings','Schnell\u00adein\u00adstel\u00adlun\u00adgen')};
   label(); window.addEventListener('bothyLanguageChanged',label);
 })();

@@ -4129,13 +4129,13 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=6e2aa820d2" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=f46794b9bc" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
-  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=628e7eb73f">
+  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=682f950f22">
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
   <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=0c28148088" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4168,7 +4168,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=9c5a2a24ba" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
-<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=a22b75cdc7" data-cd-topbar-first-frame="v1"></script>
+<script src="/assets/bothy-core/topbar-first-frame-v1.js?v=05ab39deec" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">

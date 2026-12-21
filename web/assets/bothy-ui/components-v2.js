@@ -23,7 +23,7 @@
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=91a236c6d4';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=b6ffa1d07a';
       bridge.async=false;document.head.append(bridge);
     }
   }

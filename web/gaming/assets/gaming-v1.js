@@ -85,7 +85,7 @@ function testInput(){
     try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch(_){}
     const text=pads.map(p=>[p.id,say('Buttons','Tasten')+' · '+(p.buttons.map((b,i)=>b.pressed?i:null).filter(n=>n!==null).join(' ')||'—'),
       say('Axes','Achsen')+' · '+p.axes.map(a=>a.toFixed(2)).join('  ')].join('\n')).join('\n\n')||
-      say('No gamepad input yet. Press a controller button on the deck.','Noch keine Gamepad-Eingabe. Drücke eine Controller-Taste am Gerät.');
+      say('No gamepad input yet. Press a button on the controller.','Noch keine Gamepad-Eingabe. Drücke eine Controller-Taste am Gerät.');
     if(text!==pad.textContent)pad.textContent=text;
   }
   document.body.append(dialog);dialog.showModal();

@@ -48,6 +48,8 @@ AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif"}
 SUBTITLE_EXTS = {".vtt", ".srt"}
 DIRECT_PLAY_EXTS = {".mp4", ".m4v", ".mov", ".webm", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac", ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+# Media Trash empties itself after this many days, like the Notes and Waypoints trash.
+TRASH_DAYS = 30
 SKIP_DIRS = {".git", ".trash", ".trashes", "@eadir", "lost+found", "system volume information", "$recycle.bin"}
 CATEGORY_DIRS = {
     "movie": {"movie", "movies", "film", "films", "filme"},
@@ -1298,7 +1300,23 @@ class MediaVault:
     def trash_list(self) -> dict[str, Any]:
         with self.connect() as conn:
             rows = conn.execute("SELECT id, relpath, created, size FROM trash ORDER BY created DESC")
-            return {"ok": True, "items": [dict(row) for row in rows]}
+            return {"ok": True, "days": TRASH_DAYS, "items": [dict(row) for row in rows]}
+
+    def empty_old_trash(self, now: float | None = None) -> int:
+        """Remove Trash entries older than TRASH_DAYS. Entries whose folder is missing (an unplugged drive) stay."""
+        cutoff = (time.time() if now is None else now) - TRASH_DAYS * 86400
+        with self.connect() as conn:
+            tokens = [row[0] for row in conn.execute("SELECT id FROM trash WHERE created < ?", (cutoff,))]
+        removed = 0
+        for token in tokens:
+            try:
+                self.recover(token, purge=True)
+                removed += 1
+            except (KeyError, ValueError, OSError) as exc:
+                LOG.debug("Media Trash entry %s kept for now: %s", token, exc)
+        if removed:
+            LOG.info("Media Trash: removed %d item(s) older than %d days", removed, TRASH_DAYS)
+        return removed
 
     def delete_item(self, ident: str) -> dict[str, Any]:
         """Keep originals on the same filesystem in a hidden folder until restored or purged."""
@@ -1889,6 +1907,15 @@ class MediaHTTPServer(ThreadingHTTPServer):
         super().__init__(address, handler)
 
 
+def trash_keeper(vault: MediaVault) -> None:
+    while True:
+        try:
+            vault.empty_old_trash()
+        except Exception:
+            LOG.exception("Media Trash clean-up failed")
+        time.sleep(3600)
+
+
 def scheduler(vault: MediaVault) -> None:
     interval = vault.config.scan_interval_minutes
     if interval <= 0:
@@ -1920,6 +1947,7 @@ def main() -> int:
     if config.scan_on_startup or vault.item_count() == 0:
         vault.scan_async("startup")
     threading.Thread(target=scheduler, args=(vault,), name="media-scheduler", daemon=True).start()
+    threading.Thread(target=trash_keeper, args=(vault,), name="media-trash", daemon=True).start()
     server = MediaHTTPServer((config.bind, config.port), MediaRequestHandler, vault)
     LOG.info("Bothy Media Vault %s listening on %s:%d; root=%s", APP_VERSION, config.bind, config.port, config.media_root)
     try:

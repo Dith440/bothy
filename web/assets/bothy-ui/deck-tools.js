@@ -188,7 +188,7 @@
       if(key==='modes')modes(list,status,()=>draw(key));
       if(key==='display')display(list);
       if(key==='reading')reading(list,()=>draw(key));
-      if(key==='trash')load(()=>send('/media/trash'),v=>trash(list,v.items,()=>draw(key),report));
+      if(key==='trash')load(()=>send('/media/trash'),v=>trash(list,v.items,v.days||30,()=>draw(key),report));
     }
     draw(page);
   }
@@ -381,7 +381,7 @@
       const s=await api().quickStatus();
       if(s.mode!==requested){
         if(!['full','balanced','cool','mesh','maps'].includes(s.mode))throw Error(t('Select a named power profile in Quick Settings first.','Zuerst ein Energieprofil in den Schnelleinstellungen wählen.'));
-        if(!confirm(t('Switch the entire deck to ','Gesamtes Gerät umstellen auf ')+requested+t('? Running apps or downloads may stop.','? Laufende Apps oder Downloads können stoppen.')))return false;
+        if(!confirm(t('Switch the whole Bothy to ','Gesamten Bothy umstellen auf ')+requested+t('? Running apps or downloads may stop.','? Laufende Apps oder Downloads können stoppen.')))return false;
         await api().settingsAction({action:'profile',mode:requested});
         if(!previous)save('previousPower',s.mode);
       }
@@ -436,6 +436,8 @@
   }
 
   const filter=el(document.body,'div');filter.id='dkDim';filter.setAttribute('aria-hidden','true');
+  // Start at the mode's level, so a new page never fades in from black.
+  filter.style.opacity=String(1-config(mode).level/100);
   let idleTimer,blankTimer,lastInput=0,asleep=false,cycle=0;
   function wake(){
     clearTimeout(idleTimer);clearTimeout(blankTimer);
@@ -483,15 +485,14 @@
     toggle(list,t('Loading placeholders','Ladeplatzhalter'),read('placeholders',true),on=>{save('placeholders',on);document.documentElement.toggleAttribute('data-dk-plain',!on)});
   }
 
-  function trash(list,items,redraw,report){
-    el(list,'p',t('Media and subtitles stay here until you permanently remove them. Restore returns them to the original folder. For inbox files use Files → Trash.',
-      'Medien und Untertitel bleiben bis zum endgültigen Löschen hier. Wiederherstellen verschiebt sie zurück. Empfangene Dateien unter Dateien → Papierkorb.'));
+  function trash(list,items,days,redraw,report){
+    el(list,'p',t(`Deleted films, music and photos stay here for ${days} days with their subtitles, then they are removed for good. Restore puts them back in their folder. Received files have their own trash in Files.`,
+      `Gelöschte Filme, Musik und Fotos bleiben samt Untertiteln ${days} Tage hier und werden dann endgültig entfernt. Wiederherstellen legt sie zurück in ihren Ordner. Empfangene Dateien haben einen eigenen Papierkorb unter Dateien.`));
     if(!items.length)return empty(list,t('Media Trash is empty','Medienpapierkorb ist leer'),'trash');
-    const days=read('trashDays',30);
-    choice(list,t('Highlight older than','Markieren nach'),{7:t('7 days','7 Tagen'),30:t('30 days','30 Tagen'),90:t('90 days','90 Tagen')},days,n=>{save('trashDays',Number(n));redraw()});
     for(const item of items){
-      const old=Date.now()/1000-item.created>=86400*days;
-      const r=row(list,item.relpath,(old?t('Review · ','Prüfen · '):'')+date(item.created)+' · '+bytes(item.size));
+      const left=Math.ceil((item.created+days*86400-Date.now()/1000)/86400);
+      const when=left>1?t(`removed in ${left} days`,`wird in ${left} Tagen entfernt`):left===1?t('removed tomorrow','wird morgen entfernt'):t('removed soon','wird bald entfernt');
+      const r=row(list,item.relpath,date(item.created)+' · '+bytes(item.size)+' · '+when);
       for(const action of ['restore','purge']){
         const purge=action==='purge';
         btn(r,purge?t('Delete forever','Endgültig löschen'):t('Restore','Wiederherstellen'),async()=>{
@@ -519,6 +520,8 @@
     if(!actions)return;
     const mark=btn(actions,'',()=>open('reading'),'reader');
     mark.classList.add('dk-reader');mark.setAttribute('aria-label',names().reading);
+    // A class, not :has() in the styles: :has() here made every change in Knowledge slower.
+    if(!frame)actions.classList.add('dk-reader-host');
     const getScroll=()=>!frame && (container.scrollHeight<=container.clientHeight+1 ||
       getComputedStyle(container).overflowY==='visible')?document.scrollingElement:container;
     const item=reader={url,title:String(title).slice(0,128),fraction:0};
@@ -574,7 +577,7 @@
     if(frame)for(const type of ['pointerdown','keydown','pointermove','play','wheel'])
       owner.addEventListener(type,input,{capture:true,signal:ctrl.signal});
     window.addEventListener('pagehide',store,{signal:ctrl.signal});
-    detach=()=>{stopRestore();ctrl.abort();clearTimeout(timeout);clearTimeout(timer);store();mark.remove()};
+    detach=()=>{stopRestore();ctrl.abort();clearTimeout(timeout);clearTimeout(timer);store();mark.remove();if(!frame)actions.classList.remove('dk-reader-host')};
   }
   function reading(list,redraw){
     const bookmarks=read('bookmarks',[]);
@@ -676,34 +679,50 @@
   function placeBell(){
     const header=$('#cf-header');if(!header)return;
     let bell=$('#dkBell');
+    // A mark on the page instead of :has(#dkBell) in the styles, which made every change on a page slow.
+    document.documentElement.toggleAttribute('data-dk-bell',read('bell',true));
     if(!read('bell',true)){bell?.remove();return}
+    // Normally topbar-first-frame-v1.js has put it in already, so it doesn't flash when a page opens.
     if(!bell){
-      bell=btn(header,'',()=>window.BothyActivity?.open());
+      bell=btn(header,'');
       bell.id='dkBell';bell.setAttribute('data-rf-no-icons','');icon(bell,'bell');
       const status=$(':scope > .cf-status',header);
       if(status)header.insertBefore(bell,status);
       requestAnimationFrame(positionBell);
     }
+    bell.onclick=()=>window.BothyActivity?.open();
     const count=window.BothyActivity?.count()||0;
     bell.dataset.unread=String(count>0&&!config(mode).quiet);
     bell.title=t('Notifications','Meldungen')+' · '+count;
     bell.setAttribute('aria-label',bell.title);
+    rememberBell({unread:bell.dataset.unread==='true'});
+  }
+  // How the bell looks now, for the first frame of the next page.
+  let bellNote='';
+  function rememberBell(part){
+    try{
+      const note=JSON.stringify({...JSON.parse(localStorage.getItem('bothy.topbar.bell')||'{}'),...part});
+      if(note!==bellNote)localStorage.setItem('bothy.topbar.bell',bellNote=note);
+    }catch{/* only the first frame uses it */}
   }
   function positionBell(){
     const bell=$('#dkBell'),slot=$('#cf-header .cd-ups-v3-slot');
     if(!bell||!slot)return;
     const edge=slot.getBoundingClientRect().left;
-    if(edge>0)bell.style.setProperty('--dk-bell-right',Math.round(document.documentElement.clientWidth-edge+5)+'px');
+    if(!(edge>0))return;
+    const right=Math.round(document.documentElement.clientWidth-edge+5);
+    bell.style.setProperty('--dk-bell-right',right+'px');
+    rememberBell({right,width:innerWidth,design:document.documentElement.dataset.bothyDesign||null});
   }
   function install(){
     document.documentElement.toggleAttribute('data-dk-plain',!read('placeholders',true));
-    placeBell();applyMode();positionBell();
+    placeBell();applyMode();requestAnimationFrame(positionBell);
     const observer=new ResizeObserver(positionBell);
     for(const n of document.querySelectorAll('#cf-header,#cf-header .cd-ups-v3-slot,#cf-header .cf-status'))observer.observe(n);
     window.addEventListener('resize',positionBell);
     new MutationObserver(()=>requestAnimationFrame(positionBell)).observe(document.documentElement,{attributes:true,attributeFilter:['data-bothy-design','data-bothy-theme']});
     const home=$('.deck-home-bar');
-    if(home)btn(home,names().home,()=>open(),'controls');
+    if(home)btn(home,names().home,()=>open(),'controls').dataset.cdIcon='tools';
     const folder=$('#openMediaFolder');
     if(folder)btn(folder.parentNode,t('Trash','Papierkorb'),()=>open('trash'),'trash');
     // Bookmarks and "continue reading" open from the apps you read in.

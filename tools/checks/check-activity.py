@@ -119,7 +119,19 @@ def check(root):
         request('trash/purge',body={'id':token,'confirm':'DELETE'})
         assert not request('trash')['items'] and not movie.exists() and not subtitle.exists()
         assert (folder / 'other.mp4').read_bytes() == b'new'
-        print('Media trash, restore, conflict, subtitles, favorites and confirmed purge passed.')
+        # Trash empties itself after 30 days, and never touches newer entries.
+        movie.write_bytes(b'old')
+        subtitle.write_bytes(b'old subtitle')
+        with vault.connect() as conn:
+            conn.execute("INSERT INTO items(id,relpath,kind,title,sort_title,added_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+                         (ident,movie.name,'movie','clip','clip',0,0))
+        token = request('delete',body={'id':ident})['trash_id']
+        assert request('trash')['days'] == 30
+        assert vault.empty_old_trash() == 0 and request('trash')['items']
+        assert vault.empty_old_trash(now=time.time() + 31 * 86400) == 1
+        assert not request('trash')['items'] and not movie.exists() and not subtitle.exists()
+        assert not list(folder.glob('.bothy-trash-*'))
+        print('Media trash, restore, conflict, subtitles, favorites, confirmed purge and 30-day clean-up passed.')
         server.shutdown()
 
 
