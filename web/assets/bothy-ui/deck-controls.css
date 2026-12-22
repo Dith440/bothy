@@ -51,7 +51,10 @@ html#case-root#case-root#case-root body dialog.deck-sheet[open]{
 
 #deckInput pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:var(--cab-ink);background:var(--cab-sunken);padding:14px}
 
-/* Hearth places its status pill over the greeting. Give the controls a row. */
+/* Hearth places its status pill over the greeting. Give it one row with the controls, and the greeting some air. */
+html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .case-home .case-home-hero:has(.deck-home-bar):not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important}
+html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .case-home .case-home-hero:has(.deck-home-bar) > #hh-hut:not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {flex:1 0 100%!important;min-width:0!important;margin-top:8px!important}
+@media (min-width:641px){html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .case-home .case-home-hero:has(.deck-home-bar) > .deck-home-bar:not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {flex:0 1 auto!important;width:auto!important}}
 html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body .case-home .case-home-hero:has(.deck-home-bar) > .cf-system:not(#deck-a):not(#deck-b):not(#deck-c):not(#deck-d) {
  position:relative!important;top:auto!important;margin:0!important;
 }

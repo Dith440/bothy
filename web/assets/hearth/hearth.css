@@ -99,11 +99,17 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     font-family: var(--hh-head) !important; font-weight: 600 !important; font-variation-settings: "SOFT" 100; letter-spacing: 0 !important;
   }
 
-  /* Buttons: pills in Nunito's bold; where the text doesn't fit, its words go onto a second line. */
-  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#hh-x):not(#hh-y):not(#hh-z) {
+  /* Buttons: pills in Nunito's bold; where the text doesn't fit, its words go onto a second line. Every page's own
+     button class is listed, so there is one kind of button. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]):not(#hh-x):not(#hh-y):not(#hh-z) {
     font-family: var(--cab-font) !important; font-weight: 700 !important; border-radius: var(--cab-r-pill) !important; box-shadow: none !important;
-    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important; min-width: 0 !important;
+    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important;
+    &:not(.kh-icon-button, .notes-icon-button, .tr-swap, .radio-step) { min-width: 0 !important; }
   }
+  /* A label in a span of its own would keep the page's font: it takes the button's. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]) :not(svg, svg *):not(#hh-x):not(#hh-y):not(#hh-z) { font-family: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; }
+  /* The status and the quick menu beside a page's title open like buttons, so they are pills too. */
+  & body details.case-disclosure:is(.cf-system, .cd-head-status, .media-telemetry, .tr-engine, .kfv-system, .mesh-system, .kh-quick-panel):not(#hh-x):not(#hh-y):not(#hh-z) { border-radius: var(--cab-r-pill) !important; }
   & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#hh-x):not(#hh-y):not(#hh-z) { box-shadow: none !important; }
 
   /* Where you are in a page's own sidebar: a pill in the accent; its icon takes the pill's text colour, and the

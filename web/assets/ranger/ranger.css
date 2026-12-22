@@ -84,11 +84,16 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     letter-spacing: .18em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
   }
 
-  /* Buttons: pills in Barlow Condensed capitals. */
-  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#rn-x):not(#rn-y) {
+  /* Buttons: pills in Barlow Condensed. Every page's own button class is listed, so there is one kind of button. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]):not(#rn-x):not(#rn-y):not(#rn-z) {
     font-family: var(--rn-head) !important; font-size: 16px !important; font-weight: 700 !important; letter-spacing: .08em !important;
-    text-transform: uppercase; border-radius: var(--cab-r-pill) !important;
+    text-transform: none !important; border-radius: var(--cab-r-pill) !important;
   }
+  /* A label in a span of its own would keep the page's font: it takes the button's. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]) :not(svg, svg *):not(#rn-x):not(#rn-y):not(#rn-z) { font-family: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; }
+
+  /* The status and the quick menu beside a page's title open like buttons, so they are pills too. */
+  & body details.case-disclosure:is(.cf-system, .cd-head-status, .media-telemetry, .tr-engine, .kfv-system, .mesh-system, .kh-quick-panel):not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-pill) !important; }
 
   /* Status dots stay round; the "on" glow goes. */
   & body :is(.cd-st-dot, .cf-dot, [class*="status-dot"]):not(#rn-x):not(#rn-y) { box-shadow: none !important; }
@@ -142,7 +147,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body #cf-header:not(#rn-w):is(body[data-page="settings"] *, :not(.case-tablet-nav):has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#rn-x):not(#rn-y) {
     background: transparent !important; color: var(--rn-sub) !important;
   }
-  & body #cf-header .cf-gear:not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-pill) !important; }
+  & body #cf-header :is(.cf-gear, #cd-ups-v3-button, .cd-mobile-menu-toggle):not(#rn-x):not(#rn-y) { border-radius: var(--cab-r-pill) !important; }
   & body[data-page="settings"] #cf-header .cf-gear:not(.cf-search):not(#rn-x):not(#rn-y),
   & body[data-page="search"] #cf-header .cf-search:not(#rn-x):not(#rn-y) {
     background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;

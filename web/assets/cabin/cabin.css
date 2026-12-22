@@ -549,6 +549,7 @@ html#case-root#case-root#case-root[data-cab-theme] body :is(input, textarea)::pl
 html#case-root#case-root#case-root[data-cab-theme] body .cf-system:not(#cab-x) { background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; box-shadow: none !important; }
 /* Top bar controls match the language switch beside them. */
 html#case-root#case-root#case-root[data-cab-theme] body #cf-header :is(.cf-gear, .cf-status):not(#cab-x) { background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body #cf-header #cd-ups-v3-button { background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; }
 /* Phones have no room for Search, Settings and the menu button side by side: Settings is in the menu there. With an
    update notice, or on a very narrow phone, the temperature gives way too (Home shows it). Rugged and Hearth have their own phone bars. */
 @media (max-width: 479px) {
@@ -1398,16 +1399,50 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosu
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body :is(.media-telemetry-foot,.transfer-access-copy,.bw-pill-info) strong { color: var(--cab-ink) !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .case-disclosure-body .bothy-status-badge {
   background: var(--cab-sunken) !important; color: var(--cab-ink) !important;
-  border: 1px solid var(--cab-edge) !important; border-radius: 999px !important;
+  border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-pill) !important;
   box-shadow: none !important; font-size: 12px !important; letter-spacing: normal !important; text-transform: none !important;
   padding: 4px 9px !important; max-width: 100%; overflow-wrap: anywhere;
 }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="off"] { background: var(--cab-faint) !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="warn"] { background: var(--cab-warn) !important; box-shadow: none !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="bad"] { background: var(--cab-danger) !important; box-shadow: none !important; }
-html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="ok"] { background: var(--cab-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb,var(--cab-accent) 15%,transparent) !important; }
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .cd-st-dot[data-level="ok"] { background: var(--cab-ok) !important; box-shadow: 0 0 0 3px color-mix(in srgb,var(--cab-ok) 15%,transparent) !important; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body select { color-scheme: inherit; }
 html#case-root#case-root#case-root#case-root[data-cab-theme] body select option { background: var(--cab-surface); color: var(--cab-ink); }
+
+/* Chips, badges and the few boxes with a size of their own follow the look's corners, so a design with square
+   corners is square throughout. (Rugged squares everything itself.) */
+html#case-root#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="rugged"]) body {
+  & :is(.gaming-toggle, .kfv-chip, .media-chip, .kem-add, .kem-module-add, .mesh-switch, .gaming-status-pill, .transfer-summary, .vault-state-badge, .vault-memory-badge, .vault-unlocked-pill):not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-pill) !important; }
+  & .tr-category-row > button:not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-ctl) !important; }
+  & :is(.med20-card-icon, .med20-search-result-icon):not(#cab-x):not(#cab-y) { border-radius: min(10px, var(--cab-r-card)) !important; }
+  & .terminal-login-card:not(#cab-x) { border-radius: min(16px, var(--cab-r-card)) !important; }
+}
+/* "All good" and "saved here" in the theme's own good colour everywhere, not in the accent. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body {
+  & :is(.notes-state-dot, .vault-state-badge i, .vault-memory-badge i, .vault-unlocked-pill i):not(#cab-x) { background: var(--cab-ok) !important; box-shadow: none !important; }
+  & .media-source-state.online:not(#cab-x) { color: var(--cab-ok) !important; }
+  /* A "More" menu is a button like the ones beside it: same surface, its word in the middle. */
+  & .case-more > summary:not(#cab-x):not(#cab-y) {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background-color: var(--cab-surface) !important; border-color: var(--cab-edge) !important; color: var(--cab-ink) !important;
+  }
+  /* Radio's picture is black in every theme, so its words stay light in the light ones. */
+  & .radio-scope-empty:not(#cab-x):not(#cab-y) { color: light-dark(#a9bac6, var(--cab-muted)) !important; }
+  /* Behind a missing or loading picture: a dark shade of the theme's own colour (it was one fixed teal). */
+  & .media-card-art:not(#cab-x) { background-color: color-mix(in srgb, var(--cab-sunken) 24%, #000) !important; }
+}
+/* Classic's top bar: every button there has the corners that were chosen. */
+html#case-root#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="ranger"], [data-bothy-design="signal"], [data-bothy-design="hearth"], [data-bothy-design="rugged"]) body #cf-header :is(.cf-gear, #cd-ups-v3-button, .cf-status, .cd-mobile-menu-toggle):not(#cab-x) { border-radius: var(--cab-r-ctl) !important; }
+/* Two buttons on a narrow game card: where they don't fit side by side, the second goes below, whole. */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body .gaming-game-actions .gaming-btn:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { min-width: max-content !important; }
+/* Settings and System scroll inside their panel. The room for that scroll bar lies in the page's margin, so their
+   content ends where every other page's does, and it starts at the same height. */
+@media (min-width: 900px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) :is(main.settings-shell .settings-content-v3, main.cd-platform-shell .cd-platform-content):not(#cab-x) { margin-right: -10px !important; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main.settings-shell .settings-content-v3 > .settings-pane-v3:not(#cab-x) { padding-right: 0 !important; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main:is(.settings-shell, .transfer-shell, .gaming-shell:has(> .gaming-hero)):not(#cab-x) { row-gap: 0 !important; }
+}
 
 /* Update notice in the top bar, left of the temperature (classic-runtime-v2.js updateNotice()). */
 html#case-root#case-root#case-root body #cf-header > .cf-update:not(#cab-x):not(#cab-y) {

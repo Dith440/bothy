@@ -517,7 +517,7 @@ const SELECTORS={
   const load=()=>{
     if(document.querySelector('script[data-bothy-gaming-nav="v1"]'))return;
     const script=document.createElement('script');
-    script.src='/gaming/assets/gaming-nav-v1.js?v=6e32f0715b';
+    script.src='/gaming/assets/gaming-nav-v1.js?v=ad43b24a31';
     script.dataset.bothyGamingNav='v1';
     script.defer=true;
     (document.head||document.documentElement).append(script);
@@ -545,7 +545,7 @@ const SELECTORS={
   if(window.__BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0__) return;
   window.__BOTHY_ASK_UPS_WIDGET_BRIDGE_V1_1_0__=true;
 
-  const CSS_URL='/assets/bothy-ups-v3/widget.css?v=34fe440ecb';
+  const CSS_URL='/assets/bothy-ups-v3/widget.css?v=d429954edc';
   const JS_URL='/assets/bothy-ups-v3/widget.js?v=d317171608';
 
   function isAskPage(){

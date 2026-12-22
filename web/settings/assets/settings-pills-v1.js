@@ -20,11 +20,11 @@
     brightnessSupport: raw => /unsupported/i.test(raw) ? [say('Not available', 'Nicht verfügbar'), 'muted'] : null,
     screenSupport: raw => /unsupported/i.test(raw) ? [say('Not available', 'Nicht verfügbar'), 'muted'] : null,
     // Its own script already writes the words in the right language; only the fine state is hidden.
-    trackpadSettingsState: (raw, pill) => has(pill, 'ok') || !raw.trim() ? null : [raw.trim(), 'warn'],
+    trackpadSettingsState: (raw, pill) => has(pill, 'ok') || /^(--|…|)$/.test(raw.trim()) ? null : [raw.trim(), 'warn'],
     opsOverallState: raw => /attention/i.test(raw) ? [say('Needs attention', 'Braucht Aufmerksamkeit'), 'warn']
       : /unavailable/i.test(raw) ? [say('Unavailable', 'Nicht verfügbar'), 'bad'] : null,
     diagnosticsState: raw => /^ready$/i.test(raw.trim()) ? [say('Ready to download', 'Bereit zum Herunterladen'), 'ok'] : null,
-    previousProfileState: raw => /^(none|--|)$/i.test(raw.trim()) ? null : [raw.trim(), 'muted'],
+    previousProfileState: raw => /^(none|--|…|)$/i.test(raw.trim()) ? null : [raw.trim(), 'muted'],
     auditState: raw => /chain error/i.test(raw) ? [say('Damaged', 'Beschädigt'), 'bad'] : null,
     wifiNetworkCount: count,
     wifiSavedCount: count,

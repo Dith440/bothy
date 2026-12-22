@@ -522,7 +522,7 @@ html#case-root#case-root body .terminal-kicker { color:var(--cab-accent-text,var
 html#case-root#case-root body .terminal-intro p:not(.terminal-kicker) { color:var(--rf-muted)!important; }
 html#case-root#case-root body .terminal-pill { background:rgb(255 255 255 / .03)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; }
 html#case-root#case-root body .terminal-pill.denied { background:rgb(232 192 106 / .08)!important; border-color:rgb(232 192 106 / .3)!important; }
-html#case-root#case-root body .terminal-panel { background:#050a0b!important; border:1px solid var(--rf-line-strong)!important; border-radius:12px!important; box-shadow:0 18px 40px -20px rgb(0 0 0 / .8),var(--rf-highlight)!important; overflow:hidden; }
+html#case-root#case-root body .terminal-panel { background:#050a0b!important; border:1px solid var(--rf-line-strong)!important; border-radius:var(--cab-r-card,12px)!important; box-shadow:0 18px 40px -20px rgb(0 0 0 / .8),var(--rf-highlight)!important; overflow:hidden; }
 html#case-root#case-root body .terminal-toolbar { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-bottom:1px solid var(--rf-line)!important; }
 html#case-root#case-root body .terminal-prompt-mark { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--cab-accent-text,var(--rf-accent))!important; border-radius:10px!important; }
 html#case-root#case-root body .terminal-button { background:transparent!important; border-color:var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; }
@@ -756,14 +756,14 @@ html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([cl
   align-items: center !important; justify-content: center !important;
   gap: 8px !important; min-height: var(--ds-h) !important; padding: 0 16px !important;
   border-radius: var(--ds-r-sm) !important; border: 1px solid var(--rf-line-strong) !important;
-  background: rgb(255 255 255 / .04) !important; color: var(--rf-text) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; color: var(--rf-text) !important;
   font-size: 14px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: .005em !important;
   text-decoration: none !important; box-shadow: var(--rf-highlight) !important; white-space: nowrap;
   transition: background-color .15s, border-color .15s, color .15s, filter .15s !important;
   --cd-icon-size: 18px;
 }
 html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button]:is([class*="btn"], [class*="button"]):not([class*="category-button"], .media-chip, .kfv-chip, .gaming-toggle):hover {
-  background: rgb(255 255 255 / .08) !important; border-color: rgb(255 255 255 / .22) !important;
+  background: var(--cab-hover, rgb(255 255 255 / .08)) !important; border-color: rgb(255 255 255 / .22) !important;
 }
 /* Primary: the one main action of a screen. */
 html#case-root#case-root#case-root body :is(button, a)[data-cd-ui-button][data-cd-variant="primary"]:is([class*="btn"], [class*="button"]),
@@ -777,7 +777,7 @@ html#case-root#case-root#case-root body :is(#translateButton, #askSubmit):hover 
 }
 /* "Start translating" only focuses the input; it stays secondary. */
 html#case-root#case-root#case-root body #focusInput {
-  background: rgb(255 255 255 / .04) !important; border-color: var(--rf-line-strong) !important; color: var(--rf-text) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; border-color: var(--rf-line-strong) !important; color: var(--rf-text) !important;
   box-shadow: var(--rf-highlight) !important;
 }
 /* Quiet: secondary actions that sit inside content. */
@@ -866,7 +866,7 @@ html#case-root#case-root#case-root body :is(.kh-nav-item, .ft3-category-button, 
    Filters and quick toggles: pill shaped, quiet until selected. */
 html#case-root#case-root#case-root body :is(.media-chip, .kfv-chip, .gaming-toggle) {
   align-items: center !important; gap: 6px !important;
-  min-height: var(--ds-h-sm) !important; padding: 0 14px !important; border-radius: 999px !important;
+  min-height: var(--ds-h-sm) !important; padding: 0 14px !important; border-radius: var(--cab-r-pill, 999px) !important;
   background: transparent !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-muted) !important;
   font-size: 13px !important; font-weight: 550 !important; box-shadow: none !important; --cd-icon-size: 16px;
 }
@@ -880,7 +880,7 @@ html#case-root#case-root#case-root body :is(.media-chip, .kfv-chip, .gaming-togg
    Small pills; colour follows data-cd-state (set from the badge text). */
 html#case-root#case-root#case-root body :is(.settings-pill, .med20-badge, .tr-badge, .tr-mini-label, .transfer-summary, .gaming-status-pill, .terminal-pill, .settings-pane-badge-v3, .media-live-badge, .cf-badge:not(.cf-card .cf-badge), [data-cd-ui-badge]:not([data-cd-ui-button], .cf-card .cf-badge, .media-kind-badge, .media-format-badge, .kfv-tag, .kh-count)) {
   align-items: center !important; gap: 6px !important;
-  min-height: 24px !important; height: auto !important; padding: 2px 10px !important; border-radius: 999px !important;
+  min-height: 24px !important; height: auto !important; padding: 2px 10px !important; border-radius: var(--cab-r-pill, 999px) !important;
   background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-muted) !important;
   font-size: 11px !important; font-weight: 650 !important; letter-spacing: .06em !important; text-transform: uppercase !important;
   line-height: 1.2 !important; white-space: nowrap; box-shadow: none !important;
@@ -923,7 +923,7 @@ html#case-root#case-root#case-root body :is(.kh-nav-item, .ft3-category-button, 
    it over the apps' own outlined badges. */
 html#case-root#case-root#case-root body [data-case-side-item] > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child:not(#cd-count-x) {
   box-sizing: border-box !important; min-width: 24px !important; height: 20px !important; margin: 0 0 0 auto !important; padding: 0 7px !important;
-  border-radius: 999px !important; text-align: center !important; line-height: 20px !important; background: rgb(255 255 255 / .06) !important;
+  border-radius: var(--cab-r-pill, 999px) !important; text-align: center !important; line-height: 20px !important; background: rgb(255 255 255 / .06) !important;
   border: 0 !important; color: var(--rf-faint) !important; font-family: inherit !important; font-size: 11px !important; font-weight: 650 !important;
   font-variant-numeric: tabular-nums; letter-spacing: 0 !important; box-shadow: none !important; opacity: 1 !important;
 }
@@ -1536,7 +1536,7 @@ html#case-root#case-root#case-root body .cd-head-actions > #kiwixSearchForm > #k
 /* Files: free space as a small label instead of the large ring. */
 html#case-root#case-root#case-root body .transfer-command-status > .transfer-storage-ring:not(#cd-ring-x) {
   width: auto !important; height: 32px !important; min-width: 0 !important; aspect-ratio: auto !important; padding: 0 12px !important;
-  display: inline-flex !important; align-items: center !important; border-radius: 999px !important;
+  display: inline-flex !important; align-items: center !important; border-radius: var(--cab-r-pill, 999px) !important;
   background: rgb(255 255 255 / .06) !important; border: 0 !important; box-shadow: none !important;
 }
 html#case-root#case-root#case-root body .transfer-command-status > .transfer-storage-ring::before,
@@ -1565,10 +1565,10 @@ html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy]:
   display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
   min-height: var(--ds-h) !important; height: var(--ds-h) !important; padding: 0 16px !important;
   border-radius: var(--ds-r-sm) !important; border: 1px solid var(--rf-line-strong) !important;
-  background: rgb(255 255 255 / .04) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
   font-size: 14px !important; font-weight: 600 !important; --cd-icon-size: 18px;
 }
-html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy]:not(#cd-promo-x):hover { background: rgb(255 255 255 / .08) !important; border-color: rgb(255 255 255 / .22) !important; }
+html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy]:not(#cd-promo-x):hover { background: var(--cab-hover, rgb(255 255 255 / .08)) !important; border-color: rgb(255 255 255 / .22) !important; }
 html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy]:not(#cd-promo-x):is([aria-pressed="true"], .active, .is-active) {
   background: var(--rf-accent-soft, rgb(104 229 197 / .14)) !important; border-color: rgb(104 229 197 / .35) !important; color: var(--cab-accent-text, var(--rf-accent)) !important;
 }
@@ -1578,7 +1578,7 @@ html#case-root#case-root#case-root body .cd-head-actions > button[data-cd-copy].
 /* Files: Refresh sits in the title row, so it is the outlined button too. */
 html#case-root#case-root#case-root body .transfer-command-status > #refreshAll:not(#cd-promo-x) {
   min-height: var(--ds-h) !important; padding: 0 16px !important; border: 1px solid var(--rf-line-strong) !important;
-  background: rgb(255 255 255 / .04) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
 }
 @media (max-width: 899px) {
   /* Phones: the title on its own line, the actions below it. */
@@ -1772,7 +1772,7 @@ html#case-root#case-root#case-root body .mesh-actions > #meshPrefsBtn { order: 2
 html#case-root#case-root#case-root body .mesh-actions > #meshSettingsOpenV8 { order: 3 !important; }
 html#case-root#case-root#case-root body .mesh-actions > #reconnectBtn { order: 4 !important; }
 html#case-root#case-root#case-root body .mesh-actions > #refreshBtn:not(#cd-std-x) {
-  order: 8 !important; background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; filter: none !important;
+  order: 8 !important; background: var(--cab-surface, rgb(255 255 255 / .04)) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; filter: none !important;
 }
 html#case-root#case-root#case-root body .media-hero-actions > #openMediaFolder { order: 1 !important; }
 html#case-root#case-root#case-root body .media-hero-actions > #scanLibrary { order: 2 !important; }
@@ -1884,7 +1884,7 @@ html#case-root#case-root#case-root body .kfv-book-card > .cd-book-meta {
 }
 html#case-root#case-root#case-root body .kfv-book-card > .cd-book-chip {
   display: inline-flex !important; align-self: flex-start !important; justify-self: start !important; align-items: center !important; width: max-content !important;
-  height: 24px !important; padding: 0 10px !important; border-radius: 999px !important; background: rgb(104 229 197 / .14) !important;
+  height: 24px !important; padding: 0 10px !important; border-radius: var(--cab-r-pill, 999px) !important; background: rgb(104 229 197 / .14) !important;
   color: var(--cab-accent-text, var(--rf-accent)) !important; font-size: 12px !important; font-weight: 600 !important;
 }
 
@@ -1941,25 +1941,25 @@ html#case-root#case-root#case-root body main :is(.kh-count, .kh-section-count, .
 html#case-root#case-root#case-root body [data-cd-caps]:not(#cd-caps-x) { font-size: 12px !important; font-weight: 600 !important; letter-spacing: .06em !important; }
 /* Category chips. */
 html#case-root#case-root#case-root body :is(.gaming-system-chip, .cd-book-chip):not(#cd-bdg-x) {
-  display: inline-flex !important; align-items: center !important; height: 24px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: 999px !important;
+  display: inline-flex !important; align-items: center !important; height: 24px !important; min-height: 0 !important; padding: 0 10px !important; border-radius: var(--cab-r-pill, 999px) !important;
   border: 0 !important; background: rgb(104 229 197 / .14) !important; color: var(--cab-accent-text, var(--rf-accent)) !important;
   font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
 }
 /* Status badges: one shape, size and weight; colours stay with their state. */
 html#case-root#case-root#case-root body :is(.cf-badge, .settings-pill, .gaming-status-pill, .terminal-pill, .tr-status-pill, .media-readonly, .med20-badge, .media-live-badge, .tr-badge):not(#cd-bdg-x) {
   display: inline-flex !important; align-items: center !important; gap: 6px !important; min-height: 24px !important; height: auto !important; padding: 0 10px !important;
-  border-radius: 999px !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .02em !important; line-height: 1.2 !important;
+  border-radius: var(--cab-r-pill, 999px) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .02em !important; line-height: 1.2 !important;
 }
 /* The quality label on a poster. */
 html#case-root#case-root#case-root body .media-format-badge:not(#cd-bdg-x) {
-  border-radius: 999px !important; padding: 3px 9px !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+  border-radius: var(--cab-r-pill, 999px) !important; padding: 3px 9px !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
 }
 
 /* ── Polish 10: corner radii ────────────────────────────────────────────── */
 /* bothy-icons.js snaps every boxed element to 8 / 12 / 16. */
-html#case-root#case-root#case-root body [data-cd-r="8"]:not(#cd-r-x):not(#cd-r-y) { border-radius: 8px !important; }
-html#case-root#case-root#case-root body [data-cd-r="12"]:not(#cd-r-x):not(#cd-r-y) { border-radius: 12px !important; }
-html#case-root#case-root#case-root body [data-cd-r="16"]:not(#cd-r-x):not(#cd-r-y) { border-radius: 16px !important; }
+html#case-root#case-root#case-root body [data-cd-r="8"]:not(#cd-r-x):not(#cd-r-y) { border-radius: min(8px, var(--cab-r-ctl, 8px)) !important; }
+html#case-root#case-root#case-root body [data-cd-r="12"]:not(#cd-r-x):not(#cd-r-y) { border-radius: min(12px, var(--cab-r-card, 12px)) !important; }
+html#case-root#case-root#case-root body [data-cd-r="16"]:not(#cd-r-x):not(#cd-r-y) { border-radius: min(16px, var(--cab-r-card, 16px)) !important; }
 
 /* ── Polish 11: one dialog pattern ──────────────────────────────────────── */
 /* One width, 16 px corners, an 18 px title and a square icon close button at
@@ -1976,7 +1976,7 @@ html#case-root#case-root#case-root body :is(#meshPrefTitle, .mesh-settings-head-
 html#case-root#case-root#case-root body :is(#meshPrefClose, #meshSettingsCloseV8, .tr-modal-close, #closeFolder, .med20-modal-close):not(#cd-dlg-x) {
   width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; padding: 0 !important; flex: 0 0 40px !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0 !important;
-  border-radius: 8px !important; border: 1px solid var(--rf-line-strong) !important; background: rgb(255 255 255 / .04) !important;
+  border-radius: 8px !important; border: 1px solid var(--rf-line-strong) !important; background: var(--cab-surface, rgb(255 255 255 / .04)) !important;
   color: var(--rf-muted) !important; font-size: 0 !important; box-shadow: none !important; --cd-icon-size: 18px;
 }
 html#case-root#case-root#case-root body :is(#meshPrefClose, #meshSettingsCloseV8, .tr-modal-close, #closeFolder, .med20-modal-close):not(#cd-dlg-x):hover { background: rgb(255 255 255 / .08) !important; color: var(--rf-text) !important; }
@@ -2025,11 +2025,11 @@ html#case-root#case-root#case-root body .med20-modal-section[data-cd-footnote] >
 /* ── Review 2 · 1: one teal button per screen ───────────────────────────── */
 /* The page's main action stays teal; these become standard outlined buttons. */
 html#case-root#case-root#case-root body :is(.gaming-game-actions .gaming-btn.primary, #notesBackupNow, #saveNote, #chooseFiles, main.settings-shell #refreshAll):not(#cd-r2-x):not(#cd-r2-y) {
-  background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important;
   box-shadow: var(--rf-highlight) !important; filter: none !important;
 }
 html#case-root#case-root#case-root body :is(.gaming-game-actions .gaming-btn.primary, #notesBackupNow, #saveNote, #chooseFiles, main.settings-shell #refreshAll):not(#cd-r2-x):not(#cd-r2-y):hover {
-  background: rgb(255 255 255 / .08) !important; border-color: rgb(255 255 255 / .22) !important;
+  background: var(--cab-hover, rgb(255 255 255 / .08)) !important; border-color: rgb(255 255 255 / .22) !important;
 }
 
 /* ── Review 2 · 2: empty states ─────────────────────────────────────────── */
@@ -2063,9 +2063,9 @@ html#case-root#case-root#case-root body [data-cd-c="warn"]:not(#cd-r2-x):not(#cd
 /* ── Review 2 · 8: Maps toolbar like the others ─────────────────────────── */
 html#case-root#case-root#case-root body .map-controls button:not(#cd-r2-x) { height: 44px !important; min-height: 44px !important; border-radius: 8px !important; }
 html#case-root#case-root#case-root body .map-controls button:not([data-cd-variant="primary"], .primary):not(#cd-r2-x) {
-  background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
 }
-html#case-root#case-root#case-root body .map-controls button:not([data-cd-variant="primary"], .primary):not(#cd-r2-x):hover { background: rgb(255 255 255 / .08) !important; }
+html#case-root#case-root#case-root body .map-controls button:not([data-cd-variant="primary"], .primary):not(#cd-r2-x):hover { background: var(--cab-hover, rgb(255 255 255 / .08)) !important; }
 
 /* ── Review 2 · 9: safety notes as caution callouts ─────────────────────── */
 /* The note brings its own icon (first child); the text block takes the rest of the row. */
@@ -2090,7 +2090,7 @@ html#case-root#case-root#case-root body :is([data-cd-go], [data-cd-arrow])::afte
   border-top: 2px solid currentColor !important; border-right: 2px solid currentColor !important; transform: translateY(-1px) rotate(45deg) !important;
 }
 html#case-root#case-root#case-root body .settings-auth-dialog h2:not(#cd-r2-x):not(#cd-r2-y) { font-size: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
-html#case-root#case-root#case-root body #emptyNew:not(#cd-r2-x):not(#cd-r2-y) { background: rgb(255 255 255 / .04) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; }
+html#case-root#case-root#case-root body #emptyNew:not(#cd-r2-x):not(#cd-r2-y) { background: var(--cab-surface, rgb(255 255 255 / .04)) !important; border: 1px solid var(--rf-line-strong) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important; }
 
 /* ── Fixes from the real-screen review (device renders) ─────────────────────── */
 /* Terminal: with the old toolbar hidden, the shell gets the flexible row. */
@@ -2155,7 +2155,7 @@ html#case-root#case-root#case-root body .map-controls details.case-map-options >
 /* Files: Copy link outlined like the buttons next to it. */
 html#case-root#case-root#case-root body .transfer-command #copyAddress:not(#cd-o-x):not(#cd-o-y) {
   min-height: var(--ds-h) !important; padding: 0 16px !important; border: 1px solid var(--rf-line-strong) !important;
-  background: rgb(255 255 255 / .04) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
+  background: var(--cab-surface, rgb(255 255 255 / .04)) !important; color: var(--rf-text) !important; box-shadow: var(--rf-highlight) !important;
 }
 html#case-root#case-root#case-root body .notes-empty-icon[data-cd-icon]:not(#cd-o-x):not(#cd-o-y)::before { content: "" !important; display: block !important; width: 22px !important; height: 22px !important; min-width: 22px !important; background: currentColor !important; -webkit-mask: var(--cd-icon-mask) center / 22px 22px no-repeat !important; mask: var(--cd-icon-mask) center / 22px 22px no-repeat !important; }
 /* Knowledge: the sticky tab bar gets the panel background, so content does not show through while scrolling. */

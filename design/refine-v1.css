@@ -517,7 +517,7 @@ html#case-root#case-root body .terminal-kicker { color:var(--rf-accent)!importan
 html#case-root#case-root body .terminal-intro p:not(.terminal-kicker) { color:var(--rf-muted)!important; }
 html#case-root#case-root body .terminal-pill { background:rgb(255 255 255 / .03)!important; border:1px solid var(--rf-line)!important; color:var(--rf-muted)!important; }
 html#case-root#case-root body .terminal-pill.denied { background:rgb(232 192 106 / .08)!important; border-color:rgb(232 192 106 / .3)!important; }
-html#case-root#case-root body .terminal-panel { background:#050a0b!important; border:1px solid var(--rf-line-strong)!important; border-radius:12px!important; box-shadow:0 18px 40px -20px rgb(0 0 0 / .8),var(--rf-highlight)!important; overflow:hidden; }
+html#case-root#case-root body .terminal-panel { background:#050a0b!important; border:1px solid var(--rf-line-strong)!important; border-radius:var(--cab-r-card,12px)!important; box-shadow:0 18px 40px -20px rgb(0 0 0 / .8),var(--rf-highlight)!important; overflow:hidden; }
 html#case-root#case-root body .terminal-toolbar { background:linear-gradient(180deg,var(--rf-raised),var(--rf-panel))!important; border-bottom:1px solid var(--rf-line)!important; }
 html#case-root#case-root body .terminal-prompt-mark { background:var(--rf-accent-soft)!important; border-color:var(--rf-accent-line)!important; color:var(--rf-accent)!important; border-radius:10px!important; }
 html#case-root#case-root body .terminal-button { background:transparent!important; border-color:var(--rf-line)!important; color:var(--rf-muted)!important; box-shadow:none!important; }

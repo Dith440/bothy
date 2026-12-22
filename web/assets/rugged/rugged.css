@@ -105,12 +105,15 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
   }
 
-  /* Buttons: capitals, cut corners. The focus ring is drawn inside, where the cut can't hide it. */
-  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#rg-x):not(#rg-y) {
+  /* Buttons: cut corners. Every page's own button class is listed, so there is one kind of button. The focus ring
+     is drawn inside, where the cut can't hide it. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]):not(#rg-x):not(#rg-y):not(#rg-z) {
     font-family: var(--cab-font) !important; font-weight: 600 !important; letter-spacing: .06em !important;
-    text-transform: uppercase; clip-path: var(--rg-cut-shape-s);
+    text-transform: none !important; clip-path: var(--rg-cut-shape-s);
   }
-  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"], .cf-card):focus-visible:not(#rg-x):not(#rg-y) { outline-offset: -3px !important; }
+  /* A label in a span of its own would keep the page's font: it takes the button's. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]) :not(svg, svg *):not(#rg-x):not(#rg-y):not(#rg-z) { font-family: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; }
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"], .cf-card):focus-visible:not(#rg-x):not(#rg-y):not(#rg-z) { outline-offset: -3px !important; }
 
   /* Cards: cut corners on the edge colour. */
   & body .cf-card:not(#rg-x):not(#rg-y) { clip-path: var(--rg-cut-shape); border-color: var(--cab-edge) !important; }

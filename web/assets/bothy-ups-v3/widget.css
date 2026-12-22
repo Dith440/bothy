@@ -11,13 +11,14 @@
   opacity: 1;
 }
 
+/* One colour carries the state, and it is always the theme's own: "all good", "low" or "critical". The softer
+   shades are mixed from it, so a night theme never shows a colour from outside its palette. */
 #cd-ups-v3-button,
 #cd-ups-v3-panel {
-  --ups-accent: var(--ui-accent, #68e5c5);
-  --ups-accent-soft: rgba(104, 229, 197, .16);
-  --ups-accent-faint: rgba(104, 229, 197, .07);
-  --ups-accent-border: rgba(104, 229, 197, .38);
-  --ups-glow: rgba(104, 229, 197, .18);
+  --ups-accent: var(--cab-ok, var(--ui-success, #68e5c5));
+  --ups-accent-soft: color-mix(in srgb, var(--ups-accent) 16%, transparent);
+  --ups-accent-faint: color-mix(in srgb, var(--ups-accent) 7%, transparent);
+  --ups-accent-border: color-mix(in srgb, var(--ups-accent) 40%, transparent);
   --ups-text: var(--ui-text, #e8fff9);
   --ups-muted: var(--ui-text-muted, #91aaa5);
   --ups-faint: var(--ui-text-faint, #6f8984);
@@ -28,40 +29,17 @@
 }
 
 #cd-ups-v3-button[data-state="low"],
-#cd-ups-v3-panel[data-state="low"] {
-  --ups-accent: var(--ui-warning, #f4c95d);
-  --ups-accent-soft: rgba(244, 201, 93, .16);
-  --ups-accent-faint: rgba(244, 201, 93, .07);
-  --ups-accent-border: rgba(244, 201, 93, .42);
-  --ups-glow: rgba(244, 201, 93, .16);
-}
+#cd-ups-v3-panel[data-state="low"] { --ups-accent: var(--ui-warning, #f4c95d); }
 
 #cd-ups-v3-button[data-state="critical"],
-#cd-ups-v3-panel[data-state="critical"] {
-  --ups-accent: var(--ui-danger, #ff6f7f);
-  --ups-accent-soft: rgba(255, 111, 127, .17);
-  --ups-accent-faint: rgba(255, 111, 127, .07);
-  --ups-accent-border: rgba(255, 111, 127, .45);
-  --ups-glow: rgba(255, 111, 127, .18);
-}
+#cd-ups-v3-panel[data-state="critical"] { --ups-accent: var(--ui-danger, #ff6f7f); }
 
 #cd-ups-v3-button[data-state="offline"],
-#cd-ups-v3-panel[data-state="offline"] {
-  --ups-accent: var(--ui-text-muted, #91aaa5);
-  --ups-accent-soft: rgba(145, 170, 165, .10);
-  --ups-accent-faint: rgba(145, 170, 165, .04);
-  --ups-accent-border: rgba(145, 170, 165, .22);
-  --ups-glow: transparent;
-}
+#cd-ups-v3-panel[data-state="offline"] { --ups-accent: var(--ui-text-muted, #91aaa5); }
 
+/* On the charger the bolt says so; the colour stays "all good" even while the level is still low. */
 #cd-ups-v3-button[data-external="1"],
-#cd-ups-v3-panel[data-external="1"] {
-  --ups-accent: #62f0c8;
-  --ups-accent-soft: rgba(98, 240, 200, .19);
-  --ups-accent-faint: rgba(98, 240, 200, .08);
-  --ups-accent-border: rgba(98, 240, 200, .52);
-  --ups-glow: rgba(98, 240, 200, .25);
-}
+#cd-ups-v3-panel[data-external="1"] { --ups-accent: var(--cab-ok, var(--ui-success, #68e5c5)); }
 
 #cd-ups-v3-button {
   position: relative;
@@ -94,17 +72,6 @@
   transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .16s ease;
 }
 
-#cd-ups-v3-button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  background: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, .15) 45%, transparent 68%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-
 #cd-ups-v3-button:hover,
 #cd-ups-v3-button:focus-visible,
 #cd-ups-v3-button[aria-expanded="true"] {
@@ -112,7 +79,6 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .065),
     0 0 0 1px rgba(0, 0, 0, .12),
-    0 0 22px var(--ups-glow),
     0 9px 26px rgba(0, 0, 0, .22);
   outline: none;
 }
@@ -121,18 +87,12 @@
 #cd-ups-v3-button:active { transform: translateY(0); }
 #cd-ups-v3-button[data-state="offline"] { opacity: .82; }
 
-#cd-ups-v3-button[data-external="1"]::before {
-  opacity: 1;
-  animation: ups-v3-sheen 2.8s ease-in-out infinite;
-}
-
 #cd-ups-v3-button .ups-v3-icon {
   width: 27px;
   height: 17px;
   flex: none;
   overflow: visible;
   color: var(--ups-accent);
-  filter: drop-shadow(0 0 5px var(--ups-glow));
 }
 
 #cd-ups-v3-button .ups-v3-outline {
@@ -146,7 +106,7 @@
 #cd-ups-v3-button .ups-v3-fill { transition: width .45s cubic-bezier(.2, .8, .2, 1); }
 #cd-ups-v3-button .ups-v3-bolt {
   display: none;
-  fill: #031411;
+  fill: var(--ups-page);
   stroke: currentColor;
   stroke-width: .5;
   transform-origin: center;
@@ -177,7 +137,6 @@
   flex: none;
   border-radius: 50%;
   background: var(--ups-accent);
-  box-shadow: 0 0 8px var(--ups-glow);
 }
 #cd-ups-v3-button[data-external="1"] .ups-v3-dot { animation: ups-v3-dot-pulse 1.4s ease-in-out infinite; }
 
@@ -200,7 +159,6 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .045),
     0 0 0 1px rgba(0, 0, 0, .18),
-    0 0 40px var(--ups-glow),
     0 24px 78px rgba(0, 0, 0, .62);
   box-sizing: border-box;
   transform-origin: top right;
@@ -233,7 +191,6 @@
   font-size: .59rem;
   font-weight: 950;
   letter-spacing: .17em;
-  text-shadow: 0 0 12px var(--ups-glow);
 }
 
 #cd-ups-v3-panel h2 {
@@ -316,7 +273,6 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 9px var(--ups-glow);
 }
 #cd-ups-v3-panel[data-external="1"] .ups-v3-status-dot { animation: ups-v3-dot-pulse 1.4s ease-in-out infinite; }
 
@@ -347,7 +303,6 @@
   width: 80px;
   height: 80px;
   color: var(--ups-accent);
-  filter: drop-shadow(0 0 9px var(--ups-glow));
 }
 
 #cd-ups-v3-panel .ups-v3-ring svg {
@@ -359,7 +314,7 @@
 
 #cd-ups-v3-panel .ups-v3-ring-track {
   fill: none;
-  stroke: rgba(145, 170, 165, .14);
+  stroke: color-mix(in srgb, var(--ups-muted) 18%, transparent);
   stroke-width: 6;
 }
 
@@ -378,7 +333,6 @@
   place-items: center;
   color: var(--ups-accent);
   font-size: 1.3rem;
-  text-shadow: 0 0 12px var(--ups-glow);
 }
 #cd-ups-v3-panel[data-external="0"] .ups-v3-ring-bolt { display: none; }
 #cd-ups-v3-panel[data-external="1"] .ups-v3-ring-bolt { animation: ups-v3-bolt-pulse 1.35s ease-in-out infinite; }
@@ -409,7 +363,7 @@
   margin-top: 13px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(145, 170, 165, .12);
+  background: color-mix(in srgb, var(--ups-muted) 16%, transparent);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
 }
 
@@ -423,7 +377,6 @@
 #cd-ups-v3-panel .ups-v3-progress-track { fill: transparent; }
 #cd-ups-v3-panel .ups-v3-progress-fill {
   fill: var(--ups-accent);
-  filter: drop-shadow(0 0 5px var(--ups-glow));
   transition: width .55s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -478,7 +431,6 @@
 
 #cd-ups-v3-panel .ups-v3-metric--runtime .ups-v3-metric-value {
   color: var(--ups-accent);
-  text-shadow: 0 0 10px var(--ups-glow);
 }
 
 #cd-ups-v3-panel .ups-v3-metric-hint {
@@ -516,11 +468,6 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes ups-v3-sheen {
-  0%, 48% { transform: translateX(-125%); }
-  72%, 100% { transform: translateX(125%); }
-}
-
 @keyframes ups-v3-progress-breathe {
   0%, 100% { opacity: .74; }
   50% { opacity: 1; }
@@ -532,8 +479,8 @@
 }
 
 @keyframes ups-v3-dot-pulse {
-  0%, 100% { opacity: .58; box-shadow: 0 0 4px var(--ups-glow); }
-  50% { opacity: 1; box-shadow: 0 0 12px var(--ups-accent); }
+  0%, 100% { opacity: .58; }
+  50% { opacity: 1; }
 }
 
 @media (max-width: 1180px) {
@@ -555,7 +502,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   #cd-ups-v3-button,
-  #cd-ups-v3-button::before,
   #cd-ups-v3-button .ups-v3-bolt,
   #cd-ups-v3-button .ups-v3-dot,
   #cd-ups-v3-panel,

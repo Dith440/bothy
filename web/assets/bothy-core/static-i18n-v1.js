@@ -268,7 +268,7 @@
       setText(card.querySelector('h2'),copy[0]);
       setText(card.querySelector('p'),copy[1]);
       const state=card.querySelector('[data-home-card-state]');
-      const gameCount=route==='/gaming/'&&/^\d+ (games|Spiele)$/.test(state?.textContent||'');
+      const gameCount=route==='/gaming/'&&/^\d+ (games?|Spiele?)$/.test(state?.textContent||'');
       if(!gameCount&&(!card.hasAttribute('data-home-state')||card.dataset.homeKind==='static'))setText(state,copy[2]);
     });
     // Translate pending messages only; live service and self-test results belong to their controllers.

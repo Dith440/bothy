@@ -574,6 +574,7 @@
   // and left alone.
   const LANG_NAMES = { ENG: ['English', 'Englisch'], DEU: ['German', 'Deutsch'], FRA: ['French', 'Französisch'], SPA: ['Spanish', 'Spanisch'] };
   function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  const LOAD_WAIT = 8000;  // ms: how long an empty field on Settings counts as still loading
   function changedCards(selector, roots) {
     if (!roots) return document.querySelectorAll(selector);
     const cards = new Set();
@@ -694,12 +695,17 @@
       if (t === '→') el.dataset.cdArrow = '1';
       else if (/\s*→\s*$/.test(t)) { setText(el, t.replace(/\s*→\s*$/, '')); el.dataset.cdGo = '1'; }
     });
-    // Settings: readable words where a value is not available.
+    // Settings: readable words where a value is not available. The page is sent with "--" in every field, so until
+    // its scripts have answered that means "still loading": "…", and "Not available" only when a script writes
+    // "--" itself or nothing has come after some seconds.
+    const waited = performance.now() > LOAD_WAIT;
     document.querySelectorAll('main.settings-shell :is(strong, .settings-pill)').forEach((el) => {
       if (el.children.length) return;
       const t = el.textContent.trim();
       let to = null;
-      if (/^(--|--\.-°C|--%|--\.--V|Not available|Nicht verfügbar)$/.test(t)) to = de ? 'Nicht verfügbar' : 'Not available';
+      const none = /^(--|--\.-°C|--%|--\.--V)$/.test(t);
+      if (!waited && ((none && !el.dataset.cdWait) || (t === '…' && el.dataset.cdWait))) { el.dataset.cdWait = '1'; setText(el, '…'); el.dataset.cdNa = '1'; return; }
+      if (none || /^(Not available|Nicht verfügbar)$/.test(t) || (t === '…' && el.dataset.cdWait)) to = de ? 'Nicht verfügbar' : 'Not available';
       else if (el.id === 'lastAction' && /^(none|Keine|None yet|Noch keine)$/i.test(t)) to = de ? 'Noch keine' : 'None yet';
       else if (el.matches('.settings-pill') && /^(checking|Wird geprüft|Checking…|Wird geprüft…)$/i.test(t)) to = de ? 'Wird geprüft…' : 'Checking…';
       if (to) { setText(el, to); el.dataset.cdNa = '1'; } else delete el.dataset.cdNa;
@@ -793,11 +799,21 @@
   };
   const CONTROL = 'button, input, select, textarea, summary, a[class*="btn"], [class*="btn"], [class*="chip"], [class*="badge"], [class*="pill"], [class*="tag"], [class*="button"]';
   const DIALOG = 'dialog, [role="dialog"], [class*="modal-card"], [class*="dialog"], .mesh-settings-box-v8';
-  function snapRadius(el, s) {
+  // The chosen look's own corner sizes (cabin.css). A design or setting with tighter corners than the usual
+  // 8/12/16 px keeps them: nothing on a page may be rounder than its own scale.
+  function cornerScale() {
+    const root = getComputedStyle(document.documentElement);
+    const px = (name, usual) => { const v = parseFloat(root.getPropertyValue(name)); return Number.isFinite(v) ? v : usual; };
+    return { ctl: px('--cab-r-ctl', 8), card: px('--cab-r-card', 12) };
+  }
+  function snapRadius(el, s, scale) {
+    if (el.dataset.cdR) return;  // measured before; its rule follows the look by itself
     const r = s.borderTopLeftRadius;
     if (!r.endsWith('px') || r !== s.borderTopRightRadius || r !== s.borderBottomLeftRadius || r !== s.borderBottomRightRadius) return;
     const px = parseFloat(r);
-    if (!px || px === 8 || px === 12 || px === 16 || px >= 40) return;
+    if (!px || px >= 40) return;
+    if ((px === 8 && scale.ctl >= 8) || (px === 12 && scale.card >= 12) || (px === 16 && scale.card >= 16)) return;
+    if (scale.card < 8 && (px === scale.card || px === scale.ctl)) return;
     const boxed = parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.boxShadow !== 'none' || el.tagName === 'IMG';
     if (!boxed) return;
     let to;
@@ -830,6 +846,7 @@
   function minFont(roots) {
     const apply = [];
     const elements = [];
+    const scale = cornerScale();
     const visit = (el) => {
       if (el.closest(MIN_SKIP) || NEVER_SHOWN.has(el.tagName)) return;  // and everything inside it
       if (appearing && getComputedStyle(el).display === 'none') { later(el); return; }
@@ -845,7 +862,7 @@
     {
       for (const el of elements) {
         const style = getComputedStyle(el);
-        const radius = snapRadius(el, style);
+        const radius = snapRadius(el, style, scale);
         const role = OFF_COLORS[style.color];
         const hasText = !el.closest('[data-rf-glyph]') &&
           [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim());
@@ -1329,6 +1346,7 @@
     statusRow();
     decorateCards();
     appsMenu();
+    if (document.querySelector('main.settings-shell')) setTimeout(() => decorateCards(), Math.max(0, LOAD_WAIT + 100 - performance.now()));
     window.addEventListener('bothyLanguageChanged', () => setTimeout(() => { decorateCards(); appsMenu(); }, 0));
     minFont([document.body]);
     // Copies follow their originals; the Status label follows the page's state.

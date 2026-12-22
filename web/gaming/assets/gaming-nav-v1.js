@@ -108,7 +108,7 @@
     const state=card.querySelector('[data-home-card-state]');
     if(state)state.textContent=isDe()?'Native Emulation':'Native emulation';
     fetch('/api/gaming/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
-      if(data&&state)state.textContent=`${data.game_count||0} ${isDe()?'Spiele':'games'}`;
+      if(data&&state){const n=Number(data.game_count)||0;state.textContent=`${n} ${isDe()?(n===1?'Spiel':'Spiele'):(n===1?'game':'games')}`;}
     }).catch(()=>{});
   }
 

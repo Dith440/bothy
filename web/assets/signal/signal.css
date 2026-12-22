@@ -81,14 +81,18 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--cab-muted) !important;
   }
 
-  /* Buttons: capitals, square, a thin line; the main one filled. */
-  & body :is(.cf-btn, button.primary, a.primary, [data-cd-variant="primary"]):not(#sg-x):not(#sg-y):not(#sg-z) {
+  /* Buttons: capitals, square, a thin line; the main one filled. Every page's own button class is listed, so there
+     is one kind of button. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]):not(#sg-x):not(#sg-y):not(#sg-z) {
     font-family: var(--cab-font) !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: .06em !important;
     text-transform: uppercase !important; border-radius: var(--cab-r-ctl) !important; box-shadow: none !important;
     /* The mono capitals run wider than the type these buttons were sized for: where one still doesn't fit, its words
        go onto a second line instead of past the edge. */
-    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important; min-width: 0 !important;
+    white-space: normal !important; text-wrap: balance; line-height: 1.15 !important;
+    &:not(.kh-icon-button, .notes-icon-button, .tr-swap, .radio-step) { min-width: 0 !important; }
   }
+  /* A label in a span of its own would keep the page's font: it takes the button's. */
+  & body :is(.cf-btn, .media-btn, .med20-button, .gaming-btn, .notes-button, .notes-icon-button, .notes-filter, .tr-button, .tr-swap, .vault-btn, .ft3-button, .ft3-tap-button, .terminal-button, .bw-button, .bw-go, .cdv-action, .kh-icon-button, .kh-back-button, .kh-source-button, .cdref-primary, .case-button, .case-more > summary, .map-library-actions > button, .cdh-map-secondary > button, button.primary, a.primary, [data-cd-variant="primary"]) :not(svg, svg *):not(#sg-x):not(#sg-y):not(#sg-z) { font-family: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; }
   /* The sidebars' width is fixed: a size smaller, so the wider letters still fit. */
   & body :is([data-case-side-item], .kh-nav-item, .ft3-category-button, .media-side-item, .gaming-nav-item, .settings-sidebar-v3 button:not(.cf-btn), .transfer-settings-sidebar-v2 [id^="transfer-tab-"], .cd-platform-sidebar button):not(#sg-x):not(#sg-y):not(#sg-z) {
     font-size: 13px !important;
@@ -143,7 +147,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body #cf-header:not(#sg-w):is(body[data-page="settings"] *, :not(.case-tablet-nav):has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#sg-x):not(#sg-y):not(#sg-z) {
     background: transparent !important; color: var(--sg-sub) !important;
   }
-  & body #cf-header .cf-gear:not(#sg-x):not(#sg-y):not(#sg-z) { border-radius: var(--cab-r-ctl) !important; }
+  & body #cf-header :is(.cf-gear, #cd-ups-v3-button, .cd-mobile-menu-toggle):not(#sg-x):not(#sg-y):not(#sg-z) { border-radius: var(--cab-r-ctl) !important; }
   & body[data-page="settings"] #cf-header .cf-gear:not(.cf-search):not(#sg-x):not(#sg-y):not(#sg-z),
   & body[data-page="search"] #cf-header .cf-search:not(#sg-x):not(#sg-y):not(#sg-z) {
     background: var(--cab-accent) !important; border-color: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
