@@ -60,7 +60,7 @@ html[data-cab-theme][data-bothy-design="rugged"] {
   --cab-font: "Chakra Petch", "Figtree", "Bothy UI", system-ui, sans-serif;
   --cab-mono: "JetBrains Mono", "Bothy Mono", "DejaVu Sans Mono", ui-monospace, monospace;
   --cab-r-card: 0px; --cab-r-ctl: 0px; --cab-r-pill: 2px;
-  --rg-rail-w: 92px; --rg-strip-h: 40px; --rg-bar-h: 60px;
+  --rg-rail-w: 92px; --rg-strip-h: 40px; --rg-bar-h: 60px; --rg-link-h: 42px;
   --rg-cut: 12px; --rg-cut-s: 7px;
   /* A shape with the top-right and bottom-left corners cut off. */
   --rg-cut-shape: polygon(0 0, calc(100% - var(--rg-cut)) 0, 100% var(--rg-cut), 100% 100%, var(--rg-cut) 100%, 0 calc(100% - var(--rg-cut)));
@@ -175,7 +175,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   }
   & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) {
     display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
-    box-sizing: border-box !important; width: 72px !important; height: 52px !important; min-height: 0 !important; margin: 0 !important; padding: 0 2px !important;
+    box-sizing: border-box !important; width: 72px !important; height: var(--rg-link-h) !important; min-height: 0 !important; margin: 0 !important; padding: 0 2px !important;
     background: transparent !important; border: 0 !important; box-shadow: none !important; clip-path: var(--rg-cut-shape-s);
     color: var(--rg-sub) !important; font: 600 10px/1.1 var(--cab-font) !important; letter-spacing: .04em !important; text-transform: none !important;
     white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; text-decoration: none !important; list-style: none !important;
@@ -405,22 +405,31 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
    A short screen (a 480 px deck display) keeps the rail with smaller entries; a phone, or a narrow screen held
    upright, gets a bottom bar: Home, Ask AI, Medical, Maps, Knowledge and More (the Apps menu, with Mesh and
    Library added at its top by rugged.js). Settings and Search move to the status line's left end. */
-@media (max-height: 700px) {
+/* The rail's links give way, all by the same amount, when the screen is too short for everything on it, so Settings
+   and an update notice stay on the screen however many links there are. */
+@media (min-width: 820px), (min-width: 641px) and (orientation: landscape) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
+    & .cf-nav:not(#rg-x):not(#rg-y) { flex: 0 1 auto !important; min-height: 0 !important; }
+    & :is(.cf-nav > a, .cf-apps):not(#rg-x):not(#rg-y) { flex: 0 1 auto !important; min-height: 18px !important; }
+    & .cf-apps:not(#rg-x):not(#rg-y) { height: var(--rg-link-h) !important; }
+    & .cf-apps > summary:not(#rg-x):not(#rg-y) { height: 100% !important; }
+  }
+}
+@media (max-height: 700px) and (min-width: 820px), (max-height: 700px) and (min-width: 641px) and (orientation: landscape) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
     &:not(#rg-x):not(#rg-y) { padding: 8px 0 !important; gap: 2px !important; }
     & .cf-brand:not(#rg-x):not(#rg-y) { font-size: 0 !important; margin-bottom: 6px !important; }
     & .case-brand-mark:not(#rg-x):not(#rg-y) { --rg-hex-h: 34px; }
-    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 44px !important; gap: 3px !important; }
-    & .cf-gear:not(#rg-x):not(#rg-y) { height: 38px !important; }
+    & .cf-nav:not(#rg-x):not(#rg-y) { gap: 2px !important; }
+    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { gap: 3px !important; }
+    & .cf-gear:not(#rg-x):not(#rg-y) { height: 38px !important; min-height: 0 !important; }
   }
 }
-@media (max-height: 540px) {
+@media (max-height: 540px) and (min-width: 820px), (max-height: 540px) and (min-width: 641px) and (orientation: landscape) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] body:not([data-cd-native-header-shell]) #cf-header {
     & .cf-brand:not(#rg-x):not(#rg-y) { display: none !important; }
-    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 40px !important; font-size: 0 !important; gap: 0 !important; }
-    /* With an update notice as well, everything gives a little so all of it fits into 480 px. */
-    &:has(> .cf-update) :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { height: 38px !important; }
-    &:has(> .cf-update) .cf-gear:not(#rg-x):not(#rg-y) { height: 36px !important; min-height: 0 !important; }
+    & :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { font-size: 0 !important; gap: 0 !important; }
+    & .cf-gear:not(#rg-x):not(#rg-y) { height: 36px !important; }
   }
 }
 /* On a phone only the services' square stays, in its colour: beside Settings and Search the words ran under the battery. */

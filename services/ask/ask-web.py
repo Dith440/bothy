@@ -4132,7 +4132,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <script src="/assets/bothy-ui/components-v2.js?v=f46794b9bc" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
-  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=682f950f22">
+  <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=d53e8f3f9c">
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
   <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
   <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
@@ -4162,10 +4162,10 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/cabin/cabin.css?v=be85250ecc" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=fefdddc322" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=82985906d7" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=092a296e88" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=469c9c6ba6" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=9c5a2a24ba" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=b769ead16a" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=05ab39deec" data-cd-topbar-first-frame="v1"></script>

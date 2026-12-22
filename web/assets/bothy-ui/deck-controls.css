@@ -209,36 +209,19 @@ html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=rug
   }
 }
 
-/* Short landscape displays need space for all nine rows on the Hearth rail. */
-@media(min-width:641px) and (max-width:1179px) and (max-height:590px) and (orientation:landscape){
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header:not(#dk1):not(#dk2):not(#dk3):not(#dk4){
-    row-gap:1px!important;
-  }
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header :is(.cf-nav>a,.cf-apps>summary,.cf-gear):not(#dk1):not(#dk2):not(#dk3):not(#dk4){
-    height:clamp(28px,calc((100dvh - 152px)/10),38px)!important;min-height:0!important;
-  }
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header:has(.cf-update) :is(.cf-nav>a,.cf-apps>summary,.cf-gear):not(#dk1):not(#dk2):not(#dk3):not(#dk4){
-    height:clamp(26px,calc((100dvh - 180px)/10),36px)!important;
-  }
-}
-
-/* Hearth with an update notice: the bell must not take a row of its own or cover the notice. */
-@media(min-width:1180px) and (max-height:540px){
+/* Short screens: the bell takes no more room at the foot of Hearth's rail than the battery beside it. */
+@media(min-width:820px) and (max-height:700px),(min-width:641px) and (max-height:700px) and (orientation:landscape){
   html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body #cf-header #dkBell#dkBell{
-    width:36px!important;min-width:36px!important;flex-basis:36px!important;height:28px!important;min-height:0!important;
-    background:transparent!important;border:none!important
-  }
-}
-@media(min-width:641px) and (max-width:1179px) and (min-height:591px) and (max-height:700px) and (orientation:landscape){
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header:has(.cf-update):not(#dk1):not(#dk2):not(#dk3):not(#dk4){
-    row-gap:1px!important;
-  }
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header:has(.cf-update) :is(.cf-nav>a,.cf-apps>summary,.cf-gear,.cf-update):not(#dk1):not(#dk2):not(#dk3):not(#dk4){
-    height:clamp(28px,calc((100dvh - 190px)/10),38px)!important;min-height:0!important;
-  }
-  html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body #cf-header:has(.cf-update) #dkBell#dkBell{
     height:36px!important;min-height:0!important;background:transparent!important;border:none!important
   }
+}
+@media(min-width:1180px) and (max-height:540px){
+  html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body #cf-header #dkBell#dkBell{
+    width:36px!important;min-width:36px!important;flex-basis:36px!important;height:28px!important
+  }
+}
+@media(min-width:641px) and (max-width:1179px) and (max-height:440px) and (orientation:landscape){
+  html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body #cf-header #dkBell#dkBell{height:30px!important}
 }
 @media(max-width:440px){
   /* The brand is only its icon here, so the notice moves up beside it. */

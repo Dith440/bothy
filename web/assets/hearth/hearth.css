@@ -356,18 +356,30 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
    Below 1180 px the sidebar shows only the icons; a short screen gets smaller entries; a phone, or a narrow screen
    held upright, gets a bar at the bottom: Home, Ask AI, Medical, Maps, Knowledge and Apps (with Mesh and Library
    added at its top by rugged.js). Settings, the battery and the temperature move to the top right corner. */
-@media (max-height: 700px) {
+/* The sidebar's links give way, all by the same amount, when the screen is too short for everything on it, so the
+   foot (Search, Settings, the battery, the bell) stays on the screen however many links there are. */
+@media (min-width: 820px), (min-width: 641px) and (orientation: landscape) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-rows: auto minmax(0, auto) minmax(0, 1fr) repeat(4, auto) !important; }
+    & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { align-self: stretch !important; min-height: 0 !important; }
+    & :is(.cf-nav > a, .cf-apps):not(#hh-x):not(#hh-y):not(#hh-z) { flex: 0 1 auto !important; min-height: 18px !important; }
+    & .cf-apps:not(#hh-x):not(#hh-y):not(#hh-z) { height: 42px !important; }
+    & .cf-apps > summary:not(#hh-x):not(#hh-y):not(#hh-z) { height: 100% !important; }
+  }
+}
+@media (max-height: 700px) and (min-width: 820px), (max-height: 700px) and (min-width: 641px) and (orientation: landscape) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
     &:not(#hh-x):not(#hh-y):not(#hh-z) { padding: calc(var(--hh-stripe) + 8px) 14px 6px !important; row-gap: 2px !important; }
     & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { margin-bottom: 6px !important; }
     & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { gap: 2px !important; }
-    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 40px !important; }
+    & :is(.cf-nav > a, .cf-apps, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 40px !important; }
+    & .cf-update:not(#hh-x):not(#hh-y):not(#hh-z), & .cd-ups-v3-slot:not(#hh-x):not(#hh-y):not(#hh-z), & #cd-ups-v3-button:not(#hh-x):not(#hh-y):not(#hh-z), & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { height: 36px !important; }
   }
 }
-@media (max-height: 540px) {
+@media (max-height: 540px) and (min-width: 820px), (max-height: 540px) and (min-width: 641px) and (orientation: landscape) {
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
     & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
-    & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { height: 36px !important; }
+    & :is(.cf-nav > a, .cf-apps, .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 36px !important; }
     /* No room for the temperature beside an update notice; Home shows it. */
     &:has(> .cf-update) .cf-status:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { display: none !important; }
     & :is(.cd-ups-v3-slot, #cd-ups-v3-button, .cf-status):not(#hh-x):not(#hh-y):not(#hh-z) { height: 28px !important; }
@@ -377,7 +389,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] {
     --hh-side-w: 76px;
     & body:not([data-cd-native-header-shell]) #cf-header {
-      &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto auto !important; padding-inline: 10px !important; }
+      &:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(0, 1fr) !important; padding-inline: 10px !important; }
       & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; padding: 0 !important; font-size: 0 !important; gap: 0 !important; }
       & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { justify-content: center !important; gap: 0 !important; padding: 0 !important; font-size: 0 !important; }
       & .cf-update > span:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
@@ -387,6 +399,28 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
       & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z) { grid-column: 1; grid-row: 8; justify-self: center !important; height: 24px !important; padding: 0 !important; font-size: 12px !important; }
       & .cf-status .cf-dot:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
     }
+  }
+}
+/* The battery, the temperature and the bell stand one below the other there, so the foot is kept low on a short
+   screen; on a very short one the logo goes too (Home is right under it) and everything moves closer together. */
+@media (min-width: 641px) and (max-width: 1179px) and (max-height: 700px) and (orientation: landscape) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    & :is(.cf-search, .cf-nav ~ .cf-gear):not(#hh-x):not(#hh-y):not(#hh-z) { height: 36px !important; }
+    & :is(.cd-ups-v3-slot, #cd-ups-v3-button, .cf-status):not(#hh-x):not(#hh-y):not(#hh-z) { height: 24px !important; }
+  }
+}
+@media (min-width: 641px) and (max-width: 1179px) and (max-height: 590px) and (orientation: landscape) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    &:not(#hh-x):not(#hh-y):not(#hh-z) { row-gap: 1px !important; }
+    & .cf-brand:not(#hh-x):not(#hh-y):not(#hh-z) { display: none !important; }
+    & .cf-nav:not(#hh-x):not(#hh-y):not(#hh-z) { gap: 1px !important; }
+  }
+}
+/* A phone on its side: Home shows the temperature, so the links get its place. */
+@media (min-width: 641px) and (max-width: 1179px) and (max-height: 440px) and (orientation: landscape) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="hearth"] body:not([data-cd-native-header-shell]) #cf-header {
+    & .cf-status:not(#hh-x):not(#hh-y):not(#hh-z):not(#hh-w) { display: none !important; }
+    & :is(.cf-search, .cf-nav ~ .cf-gear, .cf-update):not(#hh-x):not(#hh-y):not(#hh-z) { height: 30px !important; }
   }
 }
 @media (max-width: 900px) {
