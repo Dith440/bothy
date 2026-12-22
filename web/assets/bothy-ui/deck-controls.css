@@ -174,10 +174,10 @@ html#case-root#case-root#case-root#case-root[data-bothy-design=hearth] body #cf-
     grid-row:7;justify-self:end
   }
   /* Leave room for a three-digit battery percentage alongside temperature. */
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header #cd-ups-v3-button#cd-ups-v3-button#cd-ups-v3-button{
-    padding-inline:4px!important;gap:4px!important
+  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header #cd-ups-v3-button#cd-ups-v3-button#cd-ups-v3-button:not(#dk1):not(#dk2){
+    padding-inline:14px 4px!important;gap:4px!important
   }
-  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header .cf-status:not(#dk1):not(#dk2):not(#dk3){
+  html#case-root#case-root#case-root#case-root[data-dk-bell][data-bothy-design=hearth] body #cf-header .cf-status:not(#dk1):not(#dk2):not(#dk3):not(#dk4){
     padding-inline:2px!important
   }
 }
