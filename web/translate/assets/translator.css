@@ -171,3 +171,19 @@ body.translator-page{background:var(--tr-bg);color:var(--tr-text);min-height:100
 @media (prefers-reduced-motion:reduce){
   .translator-page *{scroll-behavior:auto!important;transition:none!important}
 }
+
+/* ---- BOTHY_PLAIN_TRANSLATE_V1: two fields and a button (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.translator-page {
+  & :is(.tr-workbench, .tr-panel) { padding: 0 !important; }
+  & .tr-lower-grid { gap: 28px 40px !important; margin-top: 30px !important; }
+  & .tr-pane { border-color: var(--cab-edge) !important; box-shadow: none !important; background: var(--cab-surface) !important; & > :is(header, footer) { background: none !important; border-color: var(--cab-rule) !important; } & textarea { box-shadow: none !important; background: none !important; } }
+  & .tr-translate-button { box-shadow: none !important; background-image: none !important; }
+  & .tr-panel-head { padding: 0 0 10px !important; margin: 0 0 12px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
+  & :is(.tr-panel-head, .tr-pack-strip) h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; }
+  & .tr-swap { flex: none; padding: 0 !important; display: grid !important; place-items: center !important; & > svg { width: 20px !important; height: 20px !important; } }
+  & .tr-history-empty { display: block !important; min-height: 0 !important; padding: 4px 0 10px !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; text-align: left !important; &::before { display: none !important; } &[hidden] { display: none !important; } }
+  & .tr-history > * { padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & :is(.tr-pack-strip, .tr-safety-note) { margin-top: 26px !important; padding: 18px 0 0 !important; border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .tr-safety-note { display: block !important; & > :is(span, i, svg, .tr-safety-icon):first-child { display: none !important; } & p { max-width: 96ch; } }
+  & #packSummary { color: var(--cab-muted) !important; font-weight: 500 !important; }
+}

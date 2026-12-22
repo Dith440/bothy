@@ -864,4 +864,68 @@
    authoritative for links and buttons after component hydration. */
 html[data-cd-ui="v2"] body.transfer-page [hidden] { display: none !important; }
 
+/* ---- BOTHY_PLAIN_FILES_V1: the inbox as a list of files (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.transfer-page {
+  & .transfer-panel { padding: 0 !important; }
+  & .transfer-section-head { margin: 0 !important; padding: 0 0 14px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
+  & :is(.transfer-upload-card, .transfer-browser, .transfer-hotspot-status, .transfer-hotspot-form, .transfer-qr-card, .transfer-hotspot-clients, .transfer-controls-row, .transfer-manifest) { padding: 18px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & :is(.transfer-inbox-layout, .transfer-hotspot-control-stack, .transfer-hotspot-qr-stack) { gap: 0 !important; }
+  & .transfer-drop { display: flex !important; flex-flow: row wrap !important; height: auto !important; place-items: center start !important; place-content: center flex-start !important; gap: 10px 20px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: var(--cab-r-ctl) !important; background: none !important; clip-path: none !important; text-align: left !important;
+    & .transfer-drop-icon { display: none !important; }
+    & .transfer-drop-copy { order: 2; flex: 1 1 240px; }
+    &:is(.drag, .dragover, .is-dragging, .is-dragover) { outline: 2px dashed var(--cab-accent) !important; outline-offset: 8px; }
+  }
+  & .transfer-inbox-layout { display: block !important; }
+  & .transfer-upload-card { display: block !important; min-height: 0 !important; height: auto !important; }
+  & .transfer-drop > .cf-btn { margin: 0 !important; }
+  & .transfer-browser { padding-top: 0 !important; }
+  & .transfer-list-toolbar { padding: 0 0 6px !important; border: 0 !important; background: none !important; }
+  & .transfer-table-wrap { border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .transfer-table { border: 0 !important; background: none !important;
+    & :is(thead, tr) { background: none !important; }
+    & th { padding: 10px 12px 8px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; background: none !important; color: var(--cab-muted) !important; font: 500 .8125rem/1.3 var(--cab-font) !important; text-transform: none !important; }
+    & td { padding: 12px 12px 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; background: none !important; }
+    & .transfer-file-name strong { font-size: .9375rem !important; }
+    & .transfer-row-actions { justify-content: flex-end !important; }
+    & th:last-child { text-align: right !important; }
+  }
+  & [data-trash-id] { color: var(--cab-ink) !important; border-color: var(--cab-edge) !important; background: var(--cab-surface) !important; }
+  @media (max-width: 760px) {
+    /* A file is a block here: name, then size and date, then its buttons. A table would break names letter by letter. */
+    & :is(.transfer-table, .transfer-table tbody) { display: block !important; width: 100% !important; min-width: 0 !important; }
+    & .transfer-table thead { display: none !important; }
+    & .transfer-table tr { display: flex !important; flex-wrap: wrap !important; gap: 4px 14px !important; padding: 14px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
+    & .transfer-table td { display: block !important; width: auto !important; padding: 0 !important; border: 0 !important; color: var(--cab-muted) !important; font-size: .8125rem !important; }
+    & .transfer-table td:first-child { flex: 1 1 100% !important; color: var(--cab-ink) !important; }
+    & .transfer-table td:last-child { flex: 1 1 100% !important; margin-top: 6px !important; }
+    & .transfer-table .transfer-row-actions { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; gap: 8px !important; }
+  }
+  & .transfer-access-strip { border: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; padding: 0 !important; }
+  & .transfer-empty { display: grid !important; justify-content: start !important; justify-items: start !important; gap: 4px !important; min-height: 0 !important; padding: 18px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; text-align: left !important; &[hidden] { display: none !important; } & > * { justify-self: start !important; margin: 0 !important; text-align: left !important; } }
 
+  /* Hotspot. */
+  & .transfer-hotspot-warning { margin: 0 !important; padding: 14px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .transfer-card-head { margin: 0 0 8px !important; & h3 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.0625rem !important; } }
+  & :is(.transfer-hotspot-form, .transfer-hotspot-clients) { border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; }
+  & .transfer-facts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important; gap: 0 40px !important; margin: 0 0 10px !important;
+    & > div { display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 16px !important; min-height: 0 !important; padding: 10px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+    & span { margin: 0 !important; color: var(--cab-muted) !important; font: 400 .875rem/1.4 var(--cab-font) !important; }
+    & strong { margin: 0 !important; font: 600 .875rem/1.4 var(--cab-font) !important; text-align: right; overflow-wrap: anywhere; }
+  }
+  & .transfer-hotspot-qr-stack { gap: 0 40px !important; }
+  & .transfer-qr { min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; justify-items: start !important; place-content: start !important; text-align: left !important; }
+  & .transfer-qr-placeholder { padding: 0 !important; text-align: left !important; }
+
+  /* USB, export, activity, packs. */
+  & :is(.transfer-device-note, .transfer-stage-note) { padding: 14px 0 !important; border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .transfer-manifest-list { gap: 0 !important; }
+  & :is(.transfer-select-item, .transfer-job, .transfer-client, .transfer-trash-item, .tpk-row) { margin: 0 !important; padding: 13px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .transfer-jobs { gap: 0 !important; & progress { height: 4px !important; } }
+  & .transfer-job[data-state="completed"] progress { display: none !important; }
+  & .transfer-kind { padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 400 .8125rem/1.4 var(--cab-font) !important; text-transform: none !important; }
+  & :is(.tpk-rows) { gap: 0 !important; }
+  & .tpk-section { margin-top: 26px !important; & > .tpk-rows { border-top: 1px solid var(--cab-rule); } & > h3, & .tpk-section-head > h3 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.0625rem !important; } }
+  & .tpk-how { padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-width: 1px 0 !important; border-radius: 0 !important; background: none !important; }
+  & .tpk-kind { padding: 0 !important; border: 0 !important; background: none !important; color: var(--cab-muted) !important; font-weight: 400 !important; font-size: .8125rem !important; }
+  & .tpk-locked { padding: 0 !important; border: 0 !important; }
+}

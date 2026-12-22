@@ -35,11 +35,11 @@
     forgetDrive: ['Forget this USB drive', 'Dieses USB-Laufwerk vergessen'],
     whatLabel: ['What to save', 'Was gesichert wird'],
     kindAllTitle: ['Everything', 'Alles'],
-    kindAllText: ['Settings, notes, Knowledge, the files in File exchange, app data and the Vault. Recommended.', 'Einstellungen, Notizen, Wissen, die Dateien im Dateiaustausch, App-Daten und der Tresor. Empfohlen.'],
+    kindAllText: ['Settings, notes, Knowledge, Files, app data and the Vault. Recommended.', 'Einstellungen, Notizen, Wissen, Dateien, App-Daten und der Tresor. Empfohlen.'],
     kindCoreTitle: ['Settings and system only', 'Nur Einstellungen und System'],
     kindCoreText: ['Smaller. Leaves out notes, Knowledge, files and app data.', 'Kleiner. Ohne Notizen, Wissen, Dateien und App-Daten.'],
-    notIncluded: ['Not included: maps, Library files, media, games, videos in Knowledge, and files over 100 MB in File exchange. They are too big; copy them separately if you need them.',
-      'Nicht enthalten: Karten, Bibliotheksdateien, Medien, Spiele, Videos im Wissen und Dateien über 100 MB im Dateiaustausch. Sie sind zu groß; kopiere sie bei Bedarf separat.'],
+    notIncluded: ['Not included: maps, Library files, media, games, videos in Knowledge, and anything over 100 MB in Files. They are too big; copy them separately if you need them.',
+      'Nicht enthalten: Karten, Bibliotheksdateien, Medien, Spiele, Videos im Wissen und alles über 100 MB unter Dateien. Sie sind zu groß; kopiere sie bei Bedarf separat.'],
     backUpNow: ['Back up now', 'Jetzt sichern'],
     backUpUsb: ['Back up to the USB drive', 'Auf das USB-Laufwerk sichern'],
     backUpHere: ['Back up to this Bothy', 'Auf diesem Bothy sichern'],
@@ -113,7 +113,7 @@
   function log(message, outcome='') {
     const node = $('settingsLog');
     if (!node) return;
-    const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const time = new Date().toLocaleTimeString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
     node.textContent = `${time}  ${outcome ? `[${outcome.toUpperCase()}] ` : ''}${message}\n` + (node.textContent || '');
   }
 
@@ -313,14 +313,16 @@
         : `${kindName(latest.mode)} · ${say('on', 'auf')} ${placeName(latest.destination)} · ${checked}`;
       const onUsb = away || allBackups().some(item => item.destination === 'external');
       const old = schedule() ? schedule().too_old : ageDays(made) > 14;
+      const notes = [];
       if (!onUsb) {
         state = 'warn';
-        text += say('. It only exists on this Bothy: if the SSD breaks, it is gone too.', '. Sie liegt nur auf diesem Bothy: Geht die SSD kaputt, ist sie auch weg.');
+        notes.push(say('It only exists on this Bothy: if the SSD breaks, it is gone too.', 'Sie liegt nur auf diesem Bothy: Geht die SSD kaputt, ist sie auch weg.'));
       }
       if (old) {
         state = 'warn';
-        text += say('. That was a while ago: time for a new one.', '. Das ist eine Weile her: Zeit für eine neue.');
+        notes.push(say('That was a while ago: time for a new one.', 'Das ist eine Weile her: Zeit für eine neue.'));
       }
+      if (notes.length) text += `. ${notes.join(' ')}`;
     }
     box.dataset.state = state;
     if (title) title.textContent = head;

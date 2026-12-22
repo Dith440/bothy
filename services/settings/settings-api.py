@@ -432,7 +432,7 @@ def rfkill_status() -> dict[str, Any]:
 def brightness_status() -> dict[str, Any]:
     root = Path("/sys/class/backlight")
     if not root.is_dir():
-        return {"available": False, "reason": "This display exposes no Linux backlight device. Use the display's hardware brightness control."}
+        return {"available": False, "reason": "This screen's brightness can't be changed from here. Use the buttons on the screen."}
     for device in root.iterdir():
         try:
             current = int((device / "brightness").read_text().strip())
@@ -448,7 +448,7 @@ def brightness_status() -> dict[str, Any]:
                 }
         except (OSError, ValueError):
             continue
-    return {"available": False, "reason": "No usable Linux backlight control was detected."}
+    return {"available": False, "reason": "This screen's brightness can't be changed from here."}
 
 
 def kiosk_session() -> dict[str, Any]:
@@ -479,7 +479,7 @@ def screen_power_status() -> dict[str, Any]:
     return {
         "available": False,
         "method": "none",
-        "reason": "Screen power is unavailable in the current Labwc/Wayland stack: XWayland DPMS is not supported and wlr-randr is not installed.",
+        "reason": "The screen can't be switched from here because the program wlr-randr isn't installed.",
     }
 
 
@@ -1271,7 +1271,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 resolved = candidate.resolve(strict=True)
             except OSError:
-                self.end_json({"ok": False, "error": "No diagnostics bundle is available."}, 404)
+                self.end_json({"ok": False, "error": "No report yet."}, 404)
                 return
             allowed = False
             for root in DIAGNOSTIC_ROOTS:
@@ -1422,8 +1422,8 @@ class Handler(BaseHTTPRequestHandler):
                     "wifi-connect-saved": "Saved Wi-Fi connection action completed.",
                     "wifi-disconnect": "Wi-Fi disconnect action completed.",
                     "wifi-forget": "Saved Wi-Fi profile removal completed.",
-                    "wifi-hotspot-start": "Field hotspot start action completed.",
-                    "wifi-hotspot-stop": "Field hotspot stop action completed.",
+                    "wifi-hotspot-start": "Hotspot start action completed.",
+                    "wifi-hotspot-stop": "Hotspot stop action completed.",
                     "bluetooth-scan": "Bluetooth scan completed.",
                     "bluetooth-pair": "Bluetooth pairing action completed.",
                     "bluetooth-connect": "Bluetooth connect action completed.",
@@ -1589,12 +1589,12 @@ class Handler(BaseHTTPRequestHandler):
             if band not in HOTSPOT_BANDS:
                 raise ValueError("Hotspot band must be 2.4 GHz or 5 GHz")
             result = helper_call("wifi-hotspot-start", {"ssid": ssid, "password": password, "band": band}, timeout=120)
-            return self.success(action, "active", result.get("message", "Field hotspot started."), result), 200
+            return self.success(action, "active", result.get("message", "Hotspot started."), result), 200
 
         if action == "wifi-hotspot-stop":
             restore_previous = bool(request.get("restore_previous", True))
             result = helper_call("wifi-hotspot-stop", {"restore_previous": restore_previous}, timeout=110)
-            return self.success(action, "completed", result.get("message", "Field hotspot stopped."), result), 200
+            return self.success(action, "completed", result.get("message", "Hotspot stopped."), result), 200
 
         if action == "bluetooth-scan":
             result = helper_call("bluetooth-scan", {}, timeout=80)

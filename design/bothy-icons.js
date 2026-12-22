@@ -213,8 +213,8 @@
     [/power|energie|radios|funk/, 'power'], [/services|dienste/, 'services'], [/display|anzeige|bildschirm/, 'display'],
     [/audio|ton/, 'speaker'], [/appearance|darstellung|aussehen/, 'appearance'], [/input|eingabe/, 'keyboard'],
     [/maintenance|wartung/, 'maintenance'], [/operations|betrieb/, 'activity'], [/backup|sicherung/, 'backup'],
-    [/releases|versionen/, 'history'], [/routes|routen/, 'map'], [/quality|qualität/, 'check'], [/assets/, 'folder'],
-    [/build tools|build/, 'tools'], [/navigation/, 'navigation'], [/measurement|messen|messung/, 'ruler'],
+    [/versions|versionen/, 'history'], [/^pages|^seiten/, 'web'], [/^checks|^prüfungen/, 'check'], [/unused files|unbenutzte dateien/, 'folder'],
+    [/^commands|^befehle/, 'terminal'], [/navigation/, 'navigation'], [/measurement|messen|messung/, 'ruler'],
     [/medical|medizin/, 'medical'], [/survival|überleben/, 'tent'], [/communications?|kommunikation/, 'comms'],
     [/electrical|elektrik|strom/, 'zap'], [/water|wasser/, 'droplet'], [/weather|wetter/, 'wind'], [/time|zeit|timer/, 'timer']
   ];
@@ -492,7 +492,7 @@
     { path: '/settings/', row: 'main.settings-shell > .cd-page-header', into: ['#settingsAuthStrip'],
       state: () => (/unlock|entsperrt/i.test(txt('#authState')) ? ['unlocked', 'ok'] : ['locked', 'off']) },
     { path: '/system/', row: 'main.cd-platform-shell > .cd-page-header', into: ['#platformLocalBadge'],
-      state: () => (/read|lan|lesen/i.test(txt('#platformLocalBadge')) ? ['readonly', 'off'] : ['ready', 'ok']) },
+      state: () => (/read only|nur lesbar/i.test(txt('#platformLocalBadge')) ? ['readonly', 'off'] : ['ready', 'ok']) },
     { path: '/webbrowser/', row: '#browserApp > .browser-start', into: ['#bwPillInfo'],
       // The page keeps the word, level and extra (where websites open) on #bwPillInfo.
       state: () => { const d = ($('#bwPillInfo') || {}).dataset || {}; return [WORDS[d.word] ? d.word : 'checking', d.level || 'off', d.extra || '']; } }
@@ -539,11 +539,9 @@
   // German text the System and Settings apps never translated. Text nodes are
   // swapped both ways, so switching back to English restores the original.
   const LEFTOVER_DE = {
-    'Refresh registry': 'Verzeichnis aktualisieren', 'registered pages': 'registrierte Seiten', 'Header': 'Kopfzeile',
-    'canonical contract': 'verbindliche Vorlage', 'managed + rollback': 'verwaltet, mit Rücknahme', 'Atomic deploy': 'Sichere Umschaltung',
-    'directory exchange': 'Verzeichniswechsel', 'Web manifest': 'Web-Manifest',
-    'Controls locked': 'Steuerung gesperrt', 'Remote PIN required': 'PIN für entfernte Geräte nötig', 'Live status': 'Live-Status',
-    'Throttle': 'Drosselung', 'Last action': 'Letzte Aktion', 'Power drift': 'Spannungsabweichung',
+    'Web manifest': 'Web-Manifest',
+    'Controls locked': 'Steuerung gesperrt', 'Remote PIN required': 'PIN für entfernte Geräte nötig', 'Live status': 'Aktueller Status',
+    'Throttle': 'Drosselung', 'Last action': 'Letzte Aktion', 'Power profile': 'Energieprofil',
     'Advanced recovery options': 'Erweiterte Wiederherstellung', 'Field recovery': 'Wiederherstellung im Feld',
     'Offline recovery kit': 'Offline-Wiederherstellungspaket',
     'Build one portable archive containing a fresh verified core backup, release packages, rollback inventory, the web manifest and emergency instructions.':

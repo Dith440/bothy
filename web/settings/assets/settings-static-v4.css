@@ -242,3 +242,71 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 #bothyUpdateCard .bothy-update-progress {margin:0 0 12px;font-size:.9em;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#bothyUpdateCard .bothy-update-bar>span{transition:none}}
 #bothyUpdateCard [hidden] {display:none!important}
+
+/* ---- BOTHY_PLAIN_SETTINGS_V1: Settings as pages of settings, not of cards (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.settings-page {
+  & :is(.settings-pane-grid-v3, .settings-operations-grid-v7, .bk-grid) { gap: 0 40px !important; padding-bottom: 0 !important; }
+  & :is(.settings-operations-stack-v7, .bk-side) { gap: 0 !important; }
+  & :is(.settings-card, .settings-log-panel, .deck-diagnostics, .bk-kit) {
+    margin: 0 !important; padding: 20px 0 22px !important; border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; overflow: visible !important;
+  }
+  /* The pane's title already has a line under it. */
+  & .settings-pane-heading-v3 { margin-bottom: 0 !important; padding: 0 0 14px !important; }
+  & :is(.settings-pane-grid-v3, .settings-operations-stack-v7, .bk-grid) > :first-child { border-top-width: 0 !important; }
+  @media (min-width: 901px) {
+    & .settings-pane-grid-v3:not(.single) > :nth-child(2) { border-top-width: 0 !important; }
+    & .bk-grid > .bk-side > :first-child { border-top-width: 0 !important; }
+  }
+  @media (max-width: 900px) { & :is(.settings-operations-stack-v7 + .settings-operations-stack-v7, .bk-side) > :first-child { border-top-width: 1px !important; } }
+  & :is(.settings-card, .settings-log-panel, .deck-diagnostics) :is(h2, h3):not(.cab-ap-card *) {
+    margin: 0 !important; font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.0625rem !important; line-height: 1.3 !important; font-weight: 650 !important;
+  }
+  & :is(.settings-head, .bk-card-head) { margin: 0 0 6px !important; }
+  & .settings-card p.settings-muted { max-width: 96ch; }
+
+  /* Overview: how it is right now, side by side. */
+  & .settings-hero { padding: 0 !important; gap: 0 !important; border: 0 !important; background: none !important; }
+  & .settings-hero > .cf-system {
+    min-height: 0 !important; padding: 18px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; overflow: hidden !important;
+    & > .cf-card-title { display: none !important; }
+  }
+  & .settings-hero .cf-status-grid {
+    display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(46%, 150px), 1fr)) !important; gap: 16px 0 !important; margin: 0 0 0 -21px !important;
+    & > div { padding: 0 16px 0 20px !important; border: 0 solid var(--cab-rule) !important; border-left-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+    & span { display: block; margin: 0 0 3px !important; color: var(--cab-muted) !important; font-size: .875rem !important; }
+    & strong { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; line-height: 1.25 !important; }
+  }
+  & .settings-hero :is(.cf-actions, .cf-hero-actions):not([hidden]) { margin: 0 0 20px !important; }
+
+  /* Lists: services, apps, devices, the log, backups. */
+  & :is(.service-list, .settings-connectivity-list-v7c, .settings-audit-list-v7, .bk-list) { display: block !important; gap: 0 !important; margin-top: 8px !important; border-top: 1px solid var(--cab-rule) !important; }
+  & :is(.service-item, .settings-audit-item-v7, .bk-item) {
+    margin: 0 !important; padding: 11px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
+  }
+  & .bk-item { padding: 0 !important; & > .bk-item-main { padding-inline: 0 !important; } & > .bk-item-body { padding-inline: 0 !important; } }
+  & .settings-audit-item-v7 { gap: 4px 14px !important; & > :first-child { min-width: 64px !important; font-weight: 400 !important; } & > :first-child::first-letter { text-transform: none; } }
+  & .settings-row { padding: 10px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; }
+
+  /* What this device can't do, and what to know before changing something: a sentence, not a box. */
+  & .settings-capability { margin: 14px 0 6px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .settings-muted.warn { margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; color: var(--cab-warn) !important; }
+  & .settings-input-toggle-v1 { padding: 14px 0 !important; border: solid var(--cab-rule) !important; border-width: 1px 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .settings-input-card-v1 { max-width: none !important; }
+  & .settings-health-chart-v7 { min-height: 0 !important; margin: 20px 0 14px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+
+  /* Buttons as wide as their words; the row of a list needs no picture on its button. */
+  @media (min-width: 901px) { & :is(.settings-card, .settings-log-panel) .button-grid:not(:has([data-profile])) { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; & > .cf-btn { width: auto !important; flex: 0 0 auto !important; } } }
+  & :is(.service-item, [data-profile]) .cf-btn, & .cf-btn[data-profile] { &::before { display: none !important; } & > svg { display: none !important; } }
+
+  /* Backup. */
+  & .bk-num { display: none !important; }
+  & .bk-status { margin: 0 !important; padding: 16px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .bk-kit { & > summary { padding: 0 !important; background: none !important; } & > :not(summary) { padding-inline: 0 !important; } }
+  & [data-action="profile"] { &::before, & > svg { display: none !important; } }
+  & #cabAppearance .cab-ap-card { margin: 0 !important; padding: 22px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } &:first-child { padding-top: 6px !important; } &:last-child { border-bottom-width: 0 !important; } }
+  & #cabAppearance .cab-ap-card h3 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; font-weight: 700 !important; }
+  & .bk-count, & #bkListCount { min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  & .settings-hero .cf-status-grid { display: flex !important; flex-wrap: wrap !important; & > div { flex: 0 1 auto !important; min-width: min(46%, 118px) !important; } & strong { white-space: nowrap; } }
+  & .cab-ap-btn[aria-checked="true"] small, & .cab-ap-btn[aria-checked="true"] > span:last-child { color: color-mix(in srgb, var(--cab-muted) 55%, var(--cab-ink)) !important; }
+  & .bk-link { white-space: normal !important; height: auto !important; }
+}

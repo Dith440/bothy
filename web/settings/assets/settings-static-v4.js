@@ -10,29 +10,29 @@
   const FALLBACK_ORDER=['overview','power','services','display','appearance','input','maintenance','operations','backup'];
   const COPY={
     en:{
-      kicker:'SYSTEM CONTROL',title:'Settings',intro:'Make the deck work for you. Manage power, connections and preferences.',local:'Local controls',
-      overview:'Overview',overviewSub:'Status and shortcuts',overviewDesc:'Live system information and the most-used actions.',
-      power:'Power + radios',powerSub:'Profiles and connectivity',powerDesc:'Performance modes, Wi-Fi and Bluetooth controls.',
-      services:'Services',servicesSub:'Background modules',servicesDesc:'Start or stop the Bothy services you use.',
-      display:'Display',displaySub:'Screen and kiosk',displayDesc:'Brightness, screen power, kiosk target and zoom.',
-      appearance:'Appearance',appearanceSub:'Themes and layout',appearanceDesc:'Colors, spacing, contrast and interface profiles.',
+      kicker:'SYSTEM CONTROL',title:'Settings',intro:'Power, connections, looks and backups.',local:'Local controls',
+      overview:'Overview',overviewSub:'Status and shortcuts',overviewDesc:'How the Bothy is doing right now.',
+      power:'Power + radios',powerSub:'Profiles and connectivity',powerDesc:'How fast the Bothy works, Wi-Fi and Bluetooth.',
+      services:'Services',servicesSub:'What runs in the background',servicesDesc:'Start or stop the Bothy services you use.',
+      display:'Display',displaySub:'Screen and start page',displayDesc:'Brightness, start page and zoom of the Bothy’s own screen.',
+      appearance:'Appearance',appearanceSub:'Themes and layout',appearanceDesc:'Colours, spacing and contrast.',
       input:'Input',inputSub:'Trackpad controls',inputDesc:'Pointer speed, scrolling speed and scrolling direction.',
-      maintenance:'Maintenance',maintenanceSub:'Backups and shutdown',maintenanceDesc:'Safe maintenance actions, activity log and power control.',
-      updates:'Updates',updatesSub:'Bothy releases',updatesDesc:'Check GitHub for the latest stable Bothy release.',
-      operations:'Operations',operationsSub:'Health and recovery',operationsDesc:'Read-only health history, external recovery and privacy-filtered diagnostics.',
+      maintenance:'Maintenance',maintenanceSub:'Backups and shutdown',maintenanceDesc:'Restart parts of the Bothy, or all of it.',
+      updates:'Updates',updatesSub:'Bothy releases',updatesDesc:'Look for a new Bothy version on GitHub.',
+      operations:'Operations',operationsSub:'Health and recovery',operationsDesc:'How the Bothy has been running, a report for support, and what was changed.',
       current:'Selected'
     },
     de:{
-      kicker:'SYSTEMSTEUERUNG',title:'Einstellungen',intro:'Passe dein Deck an. Verwalte Energie, Verbindungen und Einstellungen.',local:'Lokale Steuerung',
-      overview:'Übersicht',overviewSub:'Status und Schnellzugriff',overviewDesc:'Live-Systeminformationen und häufig verwendete Aktionen.',
-      power:'Energie + Funk',powerSub:'Profile und Verbindungen',powerDesc:'Leistungsprofile, WLAN- und Bluetooth-Steuerung.',
-      services:'Dienste',servicesSub:'Hintergrundmodule',servicesDesc:'Bothy-Dienste starten oder stoppen.',
-      display:'Anzeige',displaySub:'Bildschirm und Kiosk',displayDesc:'Helligkeit, Bildschirm, Kiosk-Ziel und Zoom.',
-      appearance:'Darstellung',appearanceSub:'Design und Layout',appearanceDesc:'Farben, Abstände, Kontrast und Oberflächenprofile.',
+      kicker:'SYSTEMSTEUERUNG',title:'Einstellungen',intro:'Energie, Verbindungen, Aussehen und Sicherungen.',local:'Lokale Steuerung',
+      overview:'Übersicht',overviewSub:'Status und Schnellzugriff',overviewDesc:'So geht es dem Bothy gerade.',
+      power:'Energie + Funk',powerSub:'Profile und Verbindungen',powerDesc:'Wie schnell der Bothy arbeitet, WLAN und Bluetooth.',
+      services:'Dienste',servicesSub:'Was im Hintergrund läuft',servicesDesc:'Bothy-Dienste starten oder stoppen.',
+      display:'Anzeige',displaySub:'Bildschirm und Startseite',displayDesc:'Helligkeit, Startseite und Zoom am Bildschirm des Bothy.',
+      appearance:'Darstellung',appearanceSub:'Design und Layout',appearanceDesc:'Farben, Abstände und Kontrast.',
       input:'Eingabe',inputSub:'Trackpad-Steuerung',inputDesc:'Zeigergeschwindigkeit, Scrolltempo und Scrollrichtung.',
-      maintenance:'Wartung',maintenanceSub:'Backups und Ausschalten',maintenanceDesc:'Sichere Wartung, Aktivitätsprotokoll und Energieaktionen.',
-      updates:'Updates',updatesSub:'Bothy-Releases',updatesDesc:'Auf GitHub nach der neuesten stabilen Bothy-Version suchen.',
-      operations:'Betrieb',operationsSub:'Zustand und Wiederherstellung',operationsDesc:'Schreibgeschützte Zustandsdaten, externe Wiederherstellung und datensparsame Diagnose.',
+      maintenance:'Wartung',maintenanceSub:'Backups und Ausschalten',maintenanceDesc:'Teile des Bothy neu starten, oder alles.',
+      updates:'Updates',updatesSub:'Bothy-Releases',updatesDesc:'Auf GitHub nach einer neuen Bothy-Version suchen.',
+      operations:'Betrieb',operationsSub:'Zustand und Wiederherstellung',operationsDesc:'Wie der Bothy gelaufen ist, ein Bericht für die Fehlersuche und was geändert wurde.',
       current:'Ausgewählt'
     }
   };

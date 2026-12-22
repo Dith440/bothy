@@ -113,7 +113,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <script src="/bothy/look.js"></script>
-  <script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
+  <script src="/assets/cabin/look-v1.js?v=a011d8e960" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
@@ -4129,13 +4129,13 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=43f448892a" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=60900b2b8f" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
-  <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
+  <script src="/assets/bothy-ui/activity.js?v=8819cd855f" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=9f611de9f4" defer></script>
 <!-- BOTHY_ASK_APPS_DIVIDER_FIX_V1_BEGIN -->
 <style id="bothy-ask-apps-divider-fix-v1">
 html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
@@ -4158,14 +4158,14 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b2efe9d217" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
+<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=7dc2879abd" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=7651d70f73" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=3105c5124b" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=d3ec1ff98f" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=05ab39deec" data-cd-topbar-first-frame="v1"></script>
@@ -4241,11 +4241,11 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
         <textarea id="question" class="cf-input" maxlength="2000" placeholder="Example: Wie reinigt man Wasser im Notfall?"></textarea>
         <div class="ask-form-grid">
           <div><label for="lang" data-polish-ui-en="Language" data-polish-ui-de="Sprache" data-polish-ui-source="Language">Language</label><select id="lang" class="cf-select"><option value="de">Deutsch</option><option value="en">English</option><option value="all" data-polish-ui-en="All" data-polish-ui-de="Alle" data-polish-ui-source="All">All</option></select></div>
-          <div><label for="model" data-polish-ui-en="Model" data-polish-ui-de="Modell" data-polish-ui-source="Model">Model</label><select id="model" class="cf-select"><option value="" data-polish-ui-en="Checking installed models..." data-polish-ui-de="Installierte Modelle werden geprüft…" data-polish-ui-source="Checking installed models...">Checking installed models...</option></select><small class="ask-model-note" id="modelNote" data-polish-ui-en="Only locally installed, allowed models are shown." data-polish-ui-de="Angezeigt werden nur installierte lokale Modelle." data-polish-ui-source="Only locally installed, allowed models are shown.">Only locally installed, allowed models are shown.</small></div>
+          <div><label for="model" data-polish-ui-en="Model" data-polish-ui-de="Modell" data-polish-ui-source="Model">Model</label><select id="model" class="cf-select"><option value="" data-polish-ui-en="Checking installed models..." data-polish-ui-de="Installierte Modelle werden geprüft…" data-polish-ui-source="Checking installed models...">Checking installed models...</option></select><small class="ask-model-note" id="modelNote" data-polish-ui-en="Models installed on this Bothy." data-polish-ui-de="Angezeigt werden nur installierte lokale Modelle." data-polish-ui-source="Models installed on this Bothy.">Models installed on this Bothy.</small></div>
           <div><label for="maxChars" data-polish-ui-en="Context" data-polish-ui-de="Kontextumfang" data-polish-ui-source="Context">Context</label><select id="maxChars" class="cf-select"><option value="800">800</option><option value="1200" selected>1200</option><option value="2000">2000</option></select></div>
         </div>
         <div class="quick"><button class="cf-btn" type="button" data-prompt="Wie reinigt man Wasser im Notfall?">Wasser</button><button class="cf-btn" type="button" data-prompt="Was tun bei Verbrennungen?">Verbrennung</button><button class="cf-btn" type="button" data-prompt="Wie funktioniert ein Funkrepeater?">Funk</button></div>
-        <div class="quick"><button class="cf-btn primary" id="askSubmit" type="submit" data-polish-ui-en="Ask" data-polish-ui-de="Fragen" data-polish-ui-source="Ask">Ask</button><button class="cf-btn" id="stopBtn" type="button" disabled data-polish-ui-en="Stop" data-polish-ui-de="Stoppen" data-polish-ui-source="Stop">Stop</button><a class="cf-btn" href="/kiwix/" data-cy-path="/kiwix/" data-polish-ui-en="Kiwix dashboard" data-polish-ui-de="Bibliothek öffnen" data-polish-ui-source="Kiwix dashboard">Kiwix dashboard</a></div>
+        <div class="quick"><button class="cf-btn primary" id="askSubmit" type="submit" data-polish-ui-en="Ask" data-polish-ui-de="Fragen" data-polish-ui-source="Ask">Ask</button><button class="cf-btn" id="stopBtn" type="button" disabled data-polish-ui-en="Stop" data-polish-ui-de="Stoppen" data-polish-ui-source="Stop">Stop</button><a class="cf-btn" href="/kiwix/" data-cy-path="/kiwix/" data-polish-ui-en="Open Library" data-polish-ui-de="Bibliothek öffnen" data-polish-ui-source="Open Library">Open Library</a></div>
       </form>
     </div>
     <aside class="cf-panel"><div class="cf-card-title" data-polish-ui-en="Use with care" data-polish-ui-de="Antworten prüfen" data-polish-ui-source="Use with care">Use with care</div><p class="cf-lead" style="font-size:1rem" data-polish-ui-en="AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting." data-polish-ui-de="Die KI kann sich irren. Prüfe wichtige Angaben in den verlinkten Originalquellen, bevor du danach handelst." data-polish-ui-source="AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting.">AI can be wrong. Treat it as a local search helper and verify medical, electrical, radio, repair, and navigation claims in the linked Kiwix source before acting.</p><p class="ask-trust-note" data-polish-ui-en="Questions and answers are not stored by this service. Copy anything you need before leaving the page." data-polish-ui-de="Fragen und Antworten werden nicht gespeichert. Kopiere wichtige Antworten vor dem Verlassen der Seite." data-polish-ui-source="Questions and answers are not stored by this service. Copy anything you need before leaving the page.">Questions and answers are not stored by this service. Copy anything you need before leaving the page.</p></aside>

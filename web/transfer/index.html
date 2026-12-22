@@ -12,7 +12,7 @@
 <!-- BOTHY_GLOBAL_FIRST_PAINT_V1 -->
 <script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=6332ab15f2" data-cd-first-paint-bootstrap="v1"></script>
 <script src="/bothy/look.js"></script>
-<script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
+<script src="/assets/cabin/look-v1.js?v=a011d8e960" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
@@ -21,14 +21,14 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
 <link href="/assets/bothy-core/classic-core-v3.min.css?v=54fb3ab8d7" rel="stylesheet"/>
 <link href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" rel="stylesheet" data-cd-ui-bundle="v2"/>
-<link href="/transfer/assets/transfer-v8c.css?v=aca4bbd303" rel="stylesheet"/>
-<script src="/assets/bothy-ui/components-v2.js?v=43f448892a" data-cd-ui-components="v2" defer></script>
+<link href="/transfer/assets/transfer-v8c.css?v=74898592a5" rel="stylesheet"/>
+<script src="/assets/bothy-ui/components-v2.js?v=60900b2b8f" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
-  <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
+  <script src="/assets/bothy-ui/activity.js?v=8819cd855f" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=9f611de9f4" defer></script>
 <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020"/>
 
@@ -39,16 +39,16 @@
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
 <link href="/transfer/assets/transfer-settings-sidebar-v2.css?v=5c991f1c9d" rel="stylesheet" data-cd-fileexchange-settings-sidebar="2"/>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
+<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b2efe9d217" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
 <link rel="stylesheet" href="/transfer/assets/transfer-packs-v1.css?v=940ca101b3" data-tpk-styles="v1">
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=7dc2879abd" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=7651d70f73" data-rugged-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=3105c5124b" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=d3ec1ff98f" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=6692e7802f" defer></script>
@@ -110,13 +110,13 @@
     <div class="transfer-command-copy">
       <p class="cf-kicker" data-i18n="kicker">OFFLINE EXCHANGE</p>
       <h1 data-i18n="title">Files</h1>
-      <p data-i18n="lead">Share files on the trusted Bothy LAN, connect phones directly and stage verified USB bundles without touching active data stores.</p>
+      <p data-i18n="lead">Share files with devices on this network, connect a phone, or copy to and from a USB drive.</p>
     </div>
 
     <div class="transfer-command-status" aria-label="File exchange status">
-      <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="transferApiBadge">CHECKING</span>
+      <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="transferApiBadge">Checking</span>
       <div class="transfer-storage-ring bothy-storage-readout" id="transferStorageRing" style="--used:0deg" aria-label="Local storage free">
-        <div><strong id="transferStorage">--</strong><span data-i18n="freeLabel">FREE</span></div>
+        <div><strong id="transferStorage">--</strong><span data-i18n="freeLabel">free</span></div>
       </div>
       <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshAll" type="button" data-i18n="refresh">Refresh</button>
     </div>
@@ -144,7 +144,7 @@
 <nav class="settings-nav-v3 transfer-settings-nav-v2" aria-label="File exchange sections" data-case-side-nav="1">
   <button type="button" class="active" data-tab="inbox" aria-current="page" aria-selected="true" id="transfer-tab-inbox" aria-controls="transfer-panel-inbox" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 14h5l2 3h2l2-3h5"/></svg>
-    <span class="settings-nav-label-v5"><strong data-i18n="tabInbox">Inbox</strong><small data-polish-ui-en="Local exchange inbox" data-polish-ui-de="Gemeinsamer Dateieingang" data-polish-ui-source="Local exchange inbox">Inbox</small></span>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabInbox">Inbox</strong><small data-polish-ui-en="Files from this network" data-polish-ui-de="Dateien aus diesem Netz" data-polish-ui-source="Files from this network">Inbox</small></span>
   </button>
   <button type="button" data-tab="packs" aria-selected="false" id="transfer-tab-packs" aria-controls="transfer-panel-packs" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg>
@@ -156,20 +156,20 @@
   </button>
   <button type="button" data-tab="usb" aria-selected="false" id="transfer-tab-usb" aria-controls="transfer-panel-usb" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13"/><path d="m9 6 3-3 3 3"/><path d="M12 10h5v4"/><circle cx="17" cy="16" r="2"/><path d="M12 13H7v3"/><rect x="5" y="16" width="4" height="4" rx="1"/></svg>
-    <span class="settings-nav-label-v5"><strong data-i18n="tabUsb">USB import</strong><small data-polish-ui-en="Stage verified bundles" data-polish-ui-de="Geprüfte Pakete vorbereiten" data-polish-ui-source="Stage verified bundles">Stage verified bundles</small></span>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabUsb">USB import</strong><small data-polish-ui-en="Copy from a drive" data-polish-ui-de="Von einem Laufwerk kopieren" data-polish-ui-source="Copy from a drive">Copy from a drive</small></span>
   </button>
   <button type="button" data-tab="export" aria-selected="false" id="transfer-tab-export" aria-controls="transfer-panel-export" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
-    <span class="settings-nav-label-v5"><strong data-i18n="tabExport">USB export</strong><small data-polish-ui-en="Create verified bundles" data-polish-ui-de="Geprüfte Pakete erstellen" data-polish-ui-source="Create verified bundles">Create verified bundles</small></span>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabExport">USB export</strong><small data-polish-ui-en="Copy to a drive" data-polish-ui-de="Auf ein Laufwerk kopieren" data-polish-ui-source="Copy to a drive">Copy to a drive</small></span>
   </button>
   <button type="button" data-tab="jobs" aria-selected="false" id="transfer-tab-jobs" aria-controls="transfer-panel-jobs" data-case-side-item="1">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18h3l2-6 3 9 3-13 2 10h3"/></svg>
-    <span class="settings-nav-label-v5"><strong data-i18n="tabJobs">Activity</strong><small data-polish-ui-en="Transfer jobs" data-polish-ui-de="Übertragungen" data-polish-ui-source="Transfer jobs">Transfer jobs</small></span>
+    <span class="settings-nav-label-v5"><strong data-i18n="tabJobs">Activity</strong><small data-polish-ui-en="What was copied" data-polish-ui-de="Was kopiert wurde" data-polish-ui-source="What was copied">What was copied</small></span>
   </button>
 </nav>
 <footer class="settings-sidebar-foot-v3" data-case-side-foot="1">
   <span aria-hidden="true"></span>
-  <span data-i18n="trustedTitle">Trusted LAN only.</span>
+  <span data-i18n="trustedTitle">Only on a network you trust.</span>
 </footer>
 </aside>
 <!-- BOTHY_FILEEXCHANGE_SETTINGS_SIDEBAR_V2_END -->
@@ -179,7 +179,7 @@
           <div>
             <p class="cf-kicker">LAN INBOX</p>
             <h2 id="inboxTitle" data-i18n="inboxTitle">Inbox</h2>
-            <p data-i18n="inboxHelp">Upload once, then download from any browser connected to the same Bothy network.</p>
+            <p data-i18n="inboxHelp">Upload a file here and download it on any device in the same network.</p>
           </div>
           <div class="transfer-section-actions">
             <span class="transfer-summary" id="inboxSummary">0 files</span>
@@ -210,7 +210,7 @@
             <div class="transfer-list-toolbar" data-cd-ui-toolbar>
               <label class="transfer-search" data-cd-ui-search-shell>
                 <span class="transfer-search-icon" aria-hidden="true">⌕</span>
-                <input id="inboxFilter" type="text" autocomplete="off" data-i18n-placeholder="filterPlaceholder" placeholder="Filter Inbox files…"/>
+                <input id="inboxFilter" type="text" autocomplete="off" data-i18n-placeholder="filterPlaceholder" placeholder="Search files…"/>
               </label>
               <label class="transfer-sort">
                 <span data-i18n="sort">Sort</span>
@@ -225,12 +225,12 @@
 
             <div class="transfer-table-wrap">
               <table class="transfer-table">
-                <thead><tr><th data-i18n="file">File</th><th data-i18n="size">Size</th><th>SHA-256</th><th data-i18n="received">Received</th><th data-i18n="actions">Actions</th></tr></thead>
+                <thead><tr><th data-i18n="file">File</th><th data-i18n="size">Size</th><th data-i18n="received">Received</th><th data-i18n="actions">Actions</th></tr></thead>
                 <tbody id="inboxRows"></tbody>
               </table>
               <div class="transfer-empty" id="inboxEmpty" data-cd-ui-state>
-                <strong data-i18n="inboxEmptyTitle">Inbox is empty</strong>
-                <span data-i18n="inboxEmptyText">Upload a file from this device or another browser on the Bothy LAN.</span>
+                <strong data-i18n="inboxEmptyTitle">The Inbox is empty</strong>
+                <span data-i18n="inboxEmptyText">Upload a file from this device or another one in the network.</span>
               </div>
             </div>
           </section>
@@ -244,39 +244,39 @@
         <div class="transfer-section-head transfer-hotspot-heading">
           <div>
             <p class="cf-kicker" data-i18n="hotspotKicker">OFFLINE ACCESS POINT</p>
-            <h2 id="hotspotTitle" data-i18n="hotspotTitle">Direct phone connection</h2>
-            <p data-i18n="hotspotHelp">Create a local Wi-Fi network and open the complete dashboard without a router or internet connection.</p>
+            <h2 id="hotspotTitle" data-i18n="hotspotTitle">Connect a phone directly</h2>
+            <p data-i18n="hotspotHelp">The Bothy opens its own Wi-Fi, so a phone can use it without a router or the internet.</p>
           </div>
           <div class="transfer-section-actions">
-            <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="hotspotBadge">CHECKING</span>
+            <span class="cf-badge" data-cd-ui-badge data-cd-state="offline" id="hotspotBadge">Checking</span>
             <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshHotspot" type="button" data-i18n="refresh">Refresh</button>
           </div>
         </div>
 
         <aside class="transfer-hotspot-warning" role="note">
-          <strong data-i18n="hotspotSwitchTitle">Connection switch</strong>
-          <span data-i18n="hotspotSwitchText">The Bothy has one Wi-Fi radio. Starting the hotspot disconnects its current Wi-Fi connection. Start it from the Bothy’s own screen or over Ethernet when possible.</span>
+          <strong data-i18n="hotspotSwitchTitle">The Wi-Fi changes over.</strong>
+          <span data-i18n="hotspotSwitchText">The Bothy has one Wi-Fi radio. The hotspot ends its current Wi-Fi connection, so start it on the Bothy’s own screen or over a cable. If the phone says “No internet”, stay connected and open 10.42.0.1.</span>
         </aside>
 
         <div class="transfer-hotspot-layout">
           <div class="transfer-hotspot-control-stack">
             <section class="transfer-hotspot-status" data-cd-ui-subpanel>
               <div class="transfer-card-head">
-                <div><p class="cf-kicker" data-i18n="hotspotStatusKicker">STATUS</p><h3 data-i18n="hotspotStatusTitle">Field hotspot</h3></div>
-                <span class="cf-badge" data-cd-ui-badge id="hotspotState">STOPPED</span>
+                <div><p class="cf-kicker" data-i18n="hotspotStatusKicker">STATUS</p><h3 data-i18n="hotspotStatusTitle">Hotspot</h3></div>
+                <span class="cf-badge" data-cd-ui-badge id="hotspotState">Off</span>
               </div>
 
               <div class="transfer-facts">
                 <div><span data-i18n="network">Network</span><strong id="hotspotSsid">--</strong></div>
                 <div><span data-i18n="band">Band</span><strong id="hotspotBand">2.4 GHz</strong></div>
-                <div><span data-i18n="dashboardAddress">Dashboard</span><strong id="hotspotUrl">https://10.42.0.1/</strong></div>
-                <div><span data-i18n="seenClients">Seen clients</span><strong id="hotspotClientCount">0</strong></div>
+                <div><span data-i18n="dashboardAddress">Address</span><strong id="hotspotUrl">https://10.42.0.1/</strong></div>
+                <div><span data-i18n="seenClients">Devices seen</span><strong id="hotspotClientCount">0</strong></div>
               </div>
 
               <p class="transfer-status-message" id="hotspotMessage" aria-live="polite" data-i18n="hotspotReady">Ready.</p>
 
               <div class="transfer-hotspot-actions">
-                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn" id="hotspotConfigure" type="button" data-i18n="hotspotConfigure">Edit setup</button>
+                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn" id="hotspotConfigure" type="button" data-i18n="hotspotConfigure">Change</button>
                 <button data-cd-ui-button data-cd-variant="danger" class="cf-btn danger" id="hotspotStop" type="button" data-i18n="hotspotStop" hidden>Stop hotspot</button>
                 <button type="button" class="cf-btn" id="hotspotUnlock" data-i18n="unlockSettings" hidden>Unlock Settings</button>
               </div>
@@ -285,31 +285,31 @@
             <form class="transfer-hotspot-form" id="hotspotForm" data-cd-ui-subpanel>
               <div class="transfer-card-head">
                 <div><p class="cf-kicker" data-i18n="hotspotSetupKicker">SETUP</p><h3 data-i18n="hotspotSetupTitle">Network and password</h3></div>
-                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotGenerate" type="button" data-i18n="generate">Generate</button>
+                <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotGenerate" type="button" data-i18n="generate">Suggest one</button>
               </div>
 
               <div class="transfer-field-grid">
-                <label class="transfer-field transfer-field-wide" for="hotspotName"><span data-i18n="networkName">Network name (SSID)</span><input id="hotspotName" type="text" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}" required/></label>
-                <label class="transfer-field" for="hotspotPassword"><span data-i18n="hotspotPassword">Hotspot password</span><div class="transfer-password-row"><input id="hotspotPassword" type="password" minlength="8" maxlength="63" autocomplete="new-password" required/><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotShowPassword" type="button" aria-pressed="false" data-i18n="show">Show</button></div></label>
-                <label class="transfer-field" for="hotspotBandSelect"><span data-i18n="wifiBand">Wi-Fi band</span><select id="hotspotBandSelect"><option value="bg" data-i18n="band24">2.4 GHz — widest compatibility</option><option value="a" data-i18n="band5">5 GHz — shorter range</option></select></label>
+                <label class="transfer-field transfer-field-wide" for="hotspotName"><span data-i18n="networkName">Network name</span><input id="hotspotName" type="text" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}" required/></label>
+                <label class="transfer-field" for="hotspotPassword"><span data-i18n="hotspotPassword">Password</span><div class="transfer-password-row"><input id="hotspotPassword" type="password" minlength="8" maxlength="63" autocomplete="new-password" required/><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="hotspotShowPassword" type="button" aria-pressed="false" data-i18n="show">Show</button></div></label>
+                <label class="transfer-field" for="hotspotBandSelect"><span data-i18n="wifiBand">Wi-Fi band</span><select id="hotspotBandSelect"><option value="bg" data-i18n="band24">2.4 GHz, works with every phone</option><option value="a" data-i18n="band5">5 GHz, shorter range</option></select></label>
               </div>
 
               <div class="transfer-form-footer">
-                <p class="transfer-capability-note" data-i18n="hotspotPrivacy">The passphrase is used only for the connection and QR code. It is not stored in browser storage or Settings history.</p>
-                <button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="hotspotStart" type="submit" data-i18n="hotspotStart">Start field hotspot</button>
+                <p class="transfer-capability-note" data-i18n="hotspotPrivacy">The password is only used for the connection and the QR code. It is not saved.</p>
+                <button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="hotspotStart" type="submit" data-i18n="hotspotStart">Start hotspot</button>
               </div>
             </form>
           </div>
 
           <div class="transfer-hotspot-qr-stack">
             <section class="transfer-qr-card" data-cd-ui-subpanel>
-              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="phoneJoinKicker">PHONE CONNECTION</p><h3 data-i18n="phoneJoinTitle">Join Wi-Fi</h3></div><span class="cf-badge" data-cd-ui-badge id="wifiQrState">password needed</span></div>
-              <div class="transfer-qr" id="wifiQr" aria-live="polite"><div class="transfer-qr-placeholder" data-i18n="wifiQrHint">Enter a hotspot password to create the connection QR code.</div></div>
+              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="phoneJoinKicker">PHONE CONNECTION</p><h3 data-i18n="phoneJoinTitle">Scan to join the Wi-Fi</h3></div><span class="cf-badge" data-cd-ui-badge id="wifiQrState">password needed</span></div>
+              <div class="transfer-qr" id="wifiQr" aria-live="polite"><div class="transfer-qr-placeholder" data-i18n="wifiQrHint">Enter a password to get the QR code.</div></div>
               <div class="transfer-qr-meta"><span data-i18n="qrNetwork">Network</span><strong id="wifiQrNetwork">--</strong></div>
             </section>
 
             <section class="transfer-qr-card" data-cd-ui-subpanel>
-              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="dashboardQrKicker">DASHBOARD</p><h3 data-i18n="dashboardQrTitle">Open dashboard</h3></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="copyHotspotUrl" type="button" data-i18n="copyLink">Copy link</button></div>
+              <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="dashboardQrKicker">DASHBOARD</p><h3 data-i18n="dashboardQrTitle">Then scan to open the Bothy</h3></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="copyHotspotUrl" type="button" data-i18n="copyLink">Copy link</button></div>
               <div class="transfer-qr" id="dashboardQr" aria-live="polite"><div class="transfer-qr-placeholder">https://10.42.0.1/</div></div>
               <div class="transfer-qr-meta"><span data-i18n="address">Address</span><strong id="dashboardQrUrl">https://10.42.0.1/</strong></div>
             </section>
@@ -317,50 +317,50 @@
         </div>
 
         <section class="transfer-hotspot-clients" data-cd-ui-subpanel>
-          <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="clientsKicker">LOCAL DEVICES</p><h3 data-i18n="clientsTitle">Connected or recently seen clients</h3></div><span class="cf-badge" data-cd-ui-badge id="hotspotClientBadge">0</span></div>
-          <div class="transfer-client-list" id="hotspotClients"><div class="transfer-empty" data-cd-ui-state><strong data-i18n="noClients">No clients have been seen yet.</strong></div></div>
+          <div class="transfer-card-head"><div><p class="cf-kicker" data-i18n="clientsKicker">LOCAL DEVICES</p><h3 data-i18n="clientsTitle">Devices seen by the Bothy</h3></div><span class="cf-badge" data-cd-ui-badge id="hotspotClientBadge">0</span></div>
+          <div class="transfer-client-list" id="hotspotClients"><div class="transfer-empty" data-cd-ui-state><strong data-i18n="noClients">No devices yet.</strong></div></div>
         </section>
       </section>
 
       <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="usb" hidden id="transfer-panel-usb" role="tabpanel" aria-labelledby="transfer-tab-usb">
         <div class="transfer-section-head">
-          <div><p class="cf-kicker">REMOVABLE MEDIA</p><h2 id="usbTitle" data-i18n="usbTitle">Inspect and stage a USB bundle</h2><p data-i18n="usbHelp">Only structured Bothy bundles are accepted. Paths, sizes and SHA-256 checksums are verified before staging.</p></div>
-          <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="scanUsb" type="button" data-i18n="scanUsb">Scan devices</button>
+          <div><p class="cf-kicker">REMOVABLE MEDIA</p><h2 id="usbTitle" data-i18n="usbTitle">Copy from a USB drive</h2><p data-i18n="usbHelp">Reads folders that a Bothy has written to a USB drive. Every file is checked while it is copied.</p></div>
+          <button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="scanUsb" type="button" data-i18n="scanUsb">Look for drives</button>
         </div>
 
         <div class="transfer-controls-row" data-cd-ui-subpanel>
           <label><span data-i18n="device">Device</span><select id="usbDevice"></select></label>
-          <label class="transfer-grow"><span data-i18n="bundle">Bundle</span><select id="usbBundle"></select></label>
-          <button data-cd-ui-button class="cf-btn" id="inspectBundle" type="button" data-i18n="inspect">Inspect</button>
+          <label class="transfer-grow"><span data-i18n="bundle">Folder</span><select id="usbBundle"></select></label>
+          <button data-cd-ui-button class="cf-btn" id="inspectBundle" type="button" data-i18n="inspect">Look inside</button>
         </div>
 
         <div class="transfer-device-note" id="usbDeviceNote" data-cd-ui-subpanel>No independent removable device detected.</div>
 
         <div class="transfer-manifest" id="manifestPanel" data-cd-ui-subpanel hidden>
-          <header><div><p class="cf-kicker" data-i18n="validatedManifest">VALIDATED MANIFEST</p><h3 id="manifestTitle">Bundle</h3><p id="manifestSummary"></p></div><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllBundle" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneBundle" type="button" data-i18n="selectNone">Select none</button></div></header>
+          <header><div><p class="cf-kicker" data-i18n="validatedManifest">Contents</p><h3 id="manifestTitle">Bundle</h3><p id="manifestSummary"></p></div><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllBundle" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneBundle" type="button" data-i18n="selectNone">Select none</button></div></header>
           <div class="transfer-manifest-list" id="manifestItems"></div>
           <div class="transfer-selection-summary" id="bundleSelectionSummary">0 selected</div>
-          <div class="transfer-stage-note"><strong data-i18n="stagingOnly">Staging only</strong><span data-i18n="stagingText">Selected files go to /data/bothy-imports. Active protected datasets are not changed.</span></div>
-          <footer><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="stageBundle" type="button" data-i18n="stage">Stage selected items</button></footer>
+          <div class="transfer-stage-note"><strong data-i18n="stagingOnly">Copied aside first</strong><span data-i18n="stagingText">The files go to /data/bothy-imports. Nothing the Bothy is using is changed.</span></div>
+          <footer><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="stageBundle" type="button" data-i18n="stage">Copy selected files</button></footer>
         </div>
       </section>
 
       <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="export" hidden id="transfer-panel-export" role="tabpanel" aria-labelledby="transfer-tab-export">
-        <div class="transfer-section-head"><div><p class="cf-kicker">PORTABLE BUNDLE</p><h2 id="exportTitle" data-i18n="exportTitle">Export Inbox files to USB</h2><p data-i18n="exportHelp">Creates a portable directory with a SHA-256 manifest. Original Inbox files remain unchanged.</p></div></div>
+        <div class="transfer-section-head"><div><p class="cf-kicker">PORTABLE BUNDLE</p><h2 id="exportTitle" data-i18n="exportTitle">Copy Inbox files to a USB drive</h2><p data-i18n="exportHelp">Writes a folder with checksums, so another Bothy can check the files. The Inbox stays as it is.</p></div></div>
         <div class="transfer-controls-row" data-cd-ui-subpanel>
           <label><span data-i18n="device">Device</span><select id="exportDevice"></select></label>
-          <label class="transfer-grow"><span data-i18n="bundleTitle">Bundle title</span><input id="exportBundleTitle" maxlength="120" value="Bothy inbox export"/></label>
+          <label class="transfer-grow"><span data-i18n="bundleTitle">Name of the folder</span><input id="exportBundleTitle" maxlength="120" value="Bothy inbox export"/></label>
         </div>
-        <div class="transfer-selection-head"><strong data-i18n="selectInbox">Select Inbox files</strong><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllExport" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneExport" type="button" data-i18n="selectNone">Select none</button></div></div>
+        <div class="transfer-selection-head"><strong data-i18n="selectInbox">Files from the Inbox</strong><div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectAllExport" type="button" data-i18n="selectAll">Select all</button><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="selectNoneExport" type="button" data-i18n="selectNone">Select none</button></div></div>
         <div class="transfer-manifest-list" id="exportItems"></div>
         <div class="transfer-selection-summary" id="exportSelectionSummary">0 selected</div>
-        <footer class="transfer-footer"><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="exportUsb" type="button" data-i18n="createBundle">Create verified USB bundle</button></footer>
+        <footer class="transfer-footer"><button data-cd-ui-button data-cd-variant="primary" class="cf-btn primary" id="exportUsb" type="button" data-i18n="createBundle">Copy to USB</button></footer>
       </section>
 
       <section class="transfer-panel cf-panel" data-cd-ui-panel data-panel="jobs" hidden id="transfer-panel-jobs" role="tabpanel" aria-labelledby="transfer-tab-jobs">
-        <div class="transfer-section-head"><div><p class="cf-kicker">ACTIVITY</p><h2 id="jobsTitle" data-i18n="jobsTitle">Transfer activity</h2><p data-i18n="jobsHelp">Staging and export jobs continue after a page refresh. Interrupted jobs are marked clearly after a service restart.</p></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshJobs" type="button" data-i18n="refresh">Refresh</button></div>
+        <div class="transfer-section-head"><div><p class="cf-kicker">ACTIVITY</p><h2 id="jobsTitle" data-i18n="jobsTitle">Activity</h2><p data-i18n="jobsHelp">Copying goes on when you leave this page.</p></div><button data-cd-ui-button data-cd-variant="quiet" class="cf-btn transfer-compact" id="refreshJobs" type="button" data-i18n="refresh">Refresh</button></div>
         <div class="transfer-jobs" id="jobRows"></div>
-        <div class="transfer-empty" id="jobsEmpty" data-cd-ui-state><strong data-i18n="jobsEmpty">No transfer jobs yet</strong></div>
+        <div class="transfer-empty" id="jobsEmpty" data-cd-ui-state><strong data-i18n="jobsEmpty">Nothing copied yet</strong></div>
       </section>
     </div>
   </div>
@@ -368,17 +368,17 @@
 
 <dialog class="transfer-dialog" data-cd-ui-dialog-layer id="trashDialog" aria-labelledby="trashTitle">
   <div class="transfer-dialog-card" data-cd-ui-dialog>
-    <header><div><p class="cf-kicker">RECOVERY</p><h2 id="trashTitle" data-i18n="trashTitle">Inbox trash</h2></div><button data-cd-ui-button data-cd-icon-only class="cf-btn transfer-dialog-close" id="closeTrash" type="button" aria-label="Close" data-polish-ui-aria-label-en="Close" data-polish-ui-aria-label-de="Schließen" data-polish-ui-aria-label-source="Close">×</button></header>
-    <p data-i18n="trashHelp">Restore files or permanently remove them. Permanent removal requires confirmation.</p>
+    <header><div><p class="cf-kicker">RECOVERY</p><h2 id="trashTitle" data-i18n="trashTitle">Trash</h2></div><button data-cd-ui-button data-cd-icon-only class="cf-btn transfer-dialog-close" id="closeTrash" type="button" aria-label="Close" data-polish-ui-aria-label-en="Close" data-polish-ui-aria-label-de="Schließen" data-polish-ui-aria-label-source="Close">×</button></header>
+    <p data-i18n="trashHelp">Put files back, or delete them for good.</p>
     <div class="transfer-trash-list" id="trashRows"></div>
   </div>
 </dialog>
 <div class="transfer-toast" id="transferToast" role="status" aria-live="polite" hidden></div>
-<script src="/transfer/assets/transfer-v8c.js?v=b2b60d6c20" defer></script>
+<script src="/transfer/assets/transfer-v8c.js?v=b08441b44e" defer></script>
 <script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193" defer></script>
 <script src="/transfer/assets/transfer-packs-v1.js?v=476a1d6aad" defer></script>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=8d10cd1136" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=fb441e9145" defer></script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=ad95b692c9" defer></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>

@@ -11,10 +11,10 @@
     card.dataset.bothyMaintainability = 'v1';
     card.innerHTML = `
       <div class="settings-head">
-        <div><p class="cf-kicker">Platform</p><h2>Releases + quality</h2></div>
+        <div><h2>Versions and checks</h2></div>
       </div>
-      <p class="settings-muted">Installed releases, route registry, header and design contracts, browser checks, staging, atomic activation and rollback tools.</p>
-      <div class="button-grid two"><a class="cf-btn" href="/system/">Open Platform</a></div>`;
+      <p class="settings-muted">Which version runs here, and whether its files are in order.</p>
+      <div class="button-grid two"><a class="cf-btn" href="/system/">Open System</a></div>`;
     pane.appendChild(card);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink, { once: true });

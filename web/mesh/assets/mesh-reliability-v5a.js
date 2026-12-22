@@ -14,9 +14,9 @@
     en: {
       eyebrow:'Offline mesh console', title:'Mesh',
       subtitle:'Local dashboard for a Meshtastic radio connected to this Bothy over USB serial.',
-      noNodes:'No nodes yet.', lastHeard:'last', signal:'Signal', battery:'Battery', onPower:'plugged in', hop:'hop', hops:'hops', yours:'your radio', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
+      noNodes:'No nodes yet.', lastHeard:'heard', signal:'Signal', battery:'Battery', onPower:'plugged in', hop:'hop', hops:'hops', yours:'your radio', showOnMap:'Show on map', draftIn:'Text from another app: check it, choose who gets it, then send.', openInTools:'Decrypt in Tools',
       refresh:'Refresh', reconnect:'Reconnect', home:'Home', statusTitle:'Mesh status', mode:'Mode', serial:'Serial', nodes:'Nodes', lastPacket:'Last packet',
-      messages:'Messages', userOnly:'Text messages only. What radios send by themselves is hidden.', guide:'Guide', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear local log', broadcast:'All nodes / broadcast', preferences:'Preferences',
+      messages:'Messages', userOnly:'Text messages only. What radios send by themselves is hidden.', guide:'Guide', systemPackets:'System packets', sendText:'Send text', destination:'Destination', channel:'Channel', message:'Message', send:'Send', nodesTitle:'Nodes', packetLog:'Packet log', clear:'Clear log', broadcast:'All nodes / broadcast', preferences:'Preferences',
       noMessages:'No text messages yet.', deleteMessages:'Delete messages', deleteAsk:n=>`Delete all ${n} messages from this Bothy? They stay on the other radios.`, deleted:'Messages deleted', deleting:'Deleting…',
       pending:'Waiting', sent:'Sent', relayed:'On its way', delivered:'Delivered', unconfirmed:'Not confirmed', failed:'Failed',
       pendingHelp:'Waiting for this Bothy’s radio.', sentHelp:'This Bothy’s radio sent it.', relayedHelp:'Another radio passed it on.', deliveredHelp:'The other radio confirmed it.',
@@ -30,7 +30,7 @@
         TOO_LARGE:'The message is too long for this radio.', NO_INTERFACE:'This radio can’t send. Check its region in Radio settings.'}
     },
     de: {
-      noNodes:'Noch keine Knoten.', lastHeard:'zuletzt', signal:'Signal', battery:'Akku', onPower:'am Strom', hop:'Hop', hops:'Hops', yours:'dein Funkgerät', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
+      noNodes:'Noch keine Knoten.', lastHeard:'gehört', signal:'Signal', battery:'Akku', onPower:'am Strom', hop:'Hop', hops:'Hops', yours:'dein Funkgerät', showOnMap:'Auf der Karte zeigen', draftIn:'Text aus einer anderen App: prüfen, Empfänger wählen, dann senden.', openInTools:'In Tools entschlüsseln',
       eyebrow:'Offline Mesh-Konsole', title:'Mesh',
       subtitle:'Lokales Dashboard für ein Meshtastic-Funkgerät an diesem Bothy über USB-Serial.',
       refresh:'Aktualisieren', reconnect:'Neu verbinden', home:'Home', statusTitle:'Mesh Status', mode:'Modus', serial:'Seriell', nodes:'Knoten', lastPacket:'Letztes Paket',
@@ -61,7 +61,7 @@
 
   function lang(){ return localStorage.getItem('bothy.lang') || 'en'; }
   function t(key){ return (i18n[lang()] && i18n[lang()][key]) || i18n.en[key] || key; }
-  function localTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+  function localTime(){ return new Date().toLocaleTimeString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
   function ago(ts){ if(!ts)return'--'; const delta=Math.max(0,Date.now()/1000-Number(ts)); if(delta<3)return'now'; if(delta<60)return Math.round(delta)+'s'; if(delta<3600)return Math.round(delta/60)+'m'; return Math.round(delta/3600)+'h'; }
   function cleanAlias(value){ return String(value || '').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40); }
   function defaultPreferences(){ return {schema:PREF_SCHEMA, showSystem:false, channel:0, destination:'all', aliases:{}}; }
@@ -143,9 +143,19 @@
     if(battery!==null)html+=meter('battery',Math.max(1,Math.min(10,Math.round(battery/10))),batteryText(battery),battery<=20?'warn':'ok');
     return html?`<div class="mesh-meters">${html}</div>`:'';
   }
+  const sentence=value=>String(value||'').toLowerCase().replace(/_/g,' ').replace(/^./,first=>first.toUpperCase());
+  /** "17m", "3h" or "297h" from the service, as "heard 12 days ago". */
+  function heardAgo(value){
+    const found=String(value||'').match(/^(\d+)\s*([smhd])$/),german=document.documentElement.lang.startsWith('de');
+    if(!found)return /^now$/i.test(value||'')?(german?'gerade gehört':'heard just now'):`${t('lastHeard')} ${dash(value)}`;
+    let count=Number(found[1]),unit=found[2];if(unit==='h'&&count>=48){count=Math.round(count/24);unit='d';}
+    if(unit==='s')return german?'gerade gehört':'heard just now';
+    const words=german?{m:'Min.',h:'Std.',d:count===1?'Tag':'Tagen'}:{m:'min',h:'h',d:count===1?'day':'days'};
+    return german?`vor ${count} ${words[unit]} gehört`:`heard ${count} ${words[unit]} ago`;
+  }
   function nodeCard(node){
     const id=String(node.id||''),alias=preferences.aliases[id],name=node.longName||node.shortName||id,battery=number(node.battery);
-    return `<div class="mesh-node" data-node-id="${esc(id)}" data-tone="${toneOf(id)}"><span class="mesh-node-code" aria-hidden="true">${esc(shortName(id))}</span><div class="mesh-node-info"><div class="name">${esc(alias||name)}${alias?` <span class="mesh-node-original">${esc(name)}</span>`:''}${node.self?` <span class="mesh-node-original">${esc(t('yours'))}</span>`:''}</div><div class="sub">${esc(id)} · ${esc(node.role||'node')} · ${esc(t('lastHeard'))} ${esc(dash(node.lastHeard))}<span class="mesh-sub-figures"> · SNR ${esc(dash(node.snr))}${battery!==null?` · ${esc(t('battery'))} ${esc(batteryText(battery))}`:''}</span></div>${node.hasPosition?`<a class="mesh-node-map" href="/maps/viewer.html?mesh=${encodeURIComponent(id)}">${esc(t('showOnMap'))}</a>`:''}</div>${nodeMeters(node)}</div>`;
+    return `<div class="mesh-node" data-node-id="${esc(id)}" data-tone="${toneOf(id)}"><span class="mesh-node-code" aria-hidden="true">${esc(shortName(id))}</span><div class="mesh-node-info"><div class="name">${esc(alias||name)}${alias?` <span class="mesh-node-original">${esc(name)}</span>`:''}${node.self?` <span class="mesh-node-original">${esc(t('yours'))}</span>`:''}</div><div class="sub">${esc(id)} · ${node.role&&!/^(client|node)$/i.test(node.role)?`${esc(sentence(node.role))} · `:''}${esc(heardAgo(node.lastHeard))}<span class="mesh-sub-figures"> · SNR ${esc(dash(node.snr))}${battery!==null?` · ${esc(t('battery'))} ${esc(batteryText(battery))}`:''}</span></div>${node.hasPosition?`<a class="mesh-node-map" href="/maps/viewer.html?mesh=${encodeURIComponent(id)}">${esc(t('showOnMap'))}</a>`:''}</div>${nodeMeters(node)}</div>`;
   }
 
   function renderNodes(nodes){
@@ -161,7 +171,7 @@
 
   function renderMessages(){
     const showSystem=$('showSystemPackets').checked;const all=lastMessages.slice().reverse();const visible=showSystem?all:all.filter(message=>!isSystemPacket(message));const hidden=all.length-visible.length;
-    $('messageSubline').textContent=hidden?`${visible.length} user message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
+    $('messageSubline').textContent=hidden?`${visible.length} message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
     const html=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=deliveryNote(message);const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(t(delivery))}</span>`:'';const from=out?'':String(message.from||message.fromId||message.sender||''),snr=out?null:number(message.snr);const code=from?`<span class="mesh-from-code" aria-hidden="true">${esc(shortName(from))}</span>`:'';const heard=snr===null?'':`<span class="mesh-segs mesh-bubble-signal" data-level="${signalLevel(snr)}" aria-hidden="true">${segments(signalFill(snr,5),5)}</span>`;return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"${from?` data-tone="${toneOf(from)}"`:''}><div class="from">${code}<span class="mesh-from-name">${esc(sender(message))}</span>${badge}${heard}</div><div class="text">${esc(messageText(message))}</div>${!out&&isSealed(messageText(message))?`<button type="button" class="mesh-open-tools" data-sealed="${esc(messageText(message))}">${esc(t('openInTools'))}</button>`:''}<div class="mesh-meta">${esc(messageMeta(message))}</div>${['failed','unconfirmed'].includes(delivery)&&detail?`<div class="mesh-delivery-error ${delivery}">${esc(detail)}</div>`:''}</div>`;}).join(''):`<div class="mesh-empty">${esc(t('noMessages'))}</div>`;
     if(html!==shownMessages){shownMessages=html;$('messages').innerHTML=html;}
     if(!$('deleteMessagesBtn').classList.contains('busy'))$('deleteMessagesBtn').disabled=!all.some(message=>!message.system);
@@ -210,11 +220,11 @@
   function closePreferences(){ if($('meshPrefModal'))$('meshPrefModal').hidden=true; }
   function renderAliasInputs(){
     const list=$('meshAliasList');if(!list)return;list.textContent='';if(!lastNodes.length){const empty=document.createElement('div');empty.className='mesh-empty';empty.textContent='No nodes are currently known.';list.appendChild(empty);return;}
-    lastNodes.slice(0,MAX_ALIASES).forEach(node=>{const row=document.createElement('label');row.className='mesh-alias-row';const name=document.createElement('span');name.textContent=`${node.longName||node.shortName||node.id} · ${node.id}`;const input=document.createElement('input');input.type='text';input.maxLength=40;input.dataset.nodeId=node.id;input.value=preferences.aliases[node.id]||'';input.placeholder='Optional local alias';row.append(name,input);list.appendChild(row);});
+    lastNodes.slice(0,MAX_ALIASES).forEach(node=>{const row=document.createElement('label');row.className='mesh-alias-row';const name=document.createElement('span');name.textContent=`${node.longName||node.shortName||node.id} · ${node.id}`;const input=document.createElement('input');input.type='text';input.maxLength=40;input.dataset.nodeId=node.id;input.value=preferences.aliases[node.id]||'';input.placeholder=(document.documentElement.lang.startsWith('de')?'Eigener Name':'Your own name');row.append(name,input);list.appendChild(row);});
   }
   function savePreferenceForm(){
     const next={...preferences,showSystem:$('meshPrefSystem').checked,channel:parseInt($('meshPrefChannel').value||'0',10),aliases:{...preferences.aliases}};
-    document.querySelectorAll('#meshAliasList input[data-node-id]').forEach(input=>{const alias=cleanAlias(input.value);if(alias)next.aliases[input.dataset.nodeId]=alias;else delete next.aliases[input.dataset.nodeId];});savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderNodes(lastNodes);renderMessages();toast('Mesh preferences saved');
+    document.querySelectorAll('#meshAliasList input[data-node-id]').forEach(input=>{const alias=cleanAlias(input.value);if(alias)next.aliases[input.dataset.nodeId]=alias;else delete next.aliases[input.dataset.nodeId];});savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderNodes(lastNodes);renderMessages();toast((document.documentElement.lang.startsWith('de')?'Gespeichert':'Saved'));
   }
   function downloadPreferences(){
     const payload={format:'bothy-mesh-preferences',version:1,exported_at:new Date().toISOString(),preferences};const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`bothy-mesh-preferences-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -223,7 +233,7 @@
     if(!file)return;if(file.size>64*1024){toast('Import is larger than 64 KB','bad');return;}let parsed;try{parsed=JSON.parse(await file.text());}catch(_){toast('Invalid JSON file','bad');return;}
     const source=parsed&&parsed.format==='bothy-mesh-preferences'?parsed.preferences:parsed;const next=normalizePreferences(source);const aliasCount=Object.keys(next.aliases).length;
     if(!confirm(`Import Mesh preferences?\n\nAliases: ${aliasCount}\nChannel: ${next.channel}\nSystem packets: ${next.showSystem?'shown':'hidden'}`))return;
-    savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderAliasInputs();renderNodes(lastNodes);renderMessages();toast('Mesh preferences imported');
+    savePreferences(next);$('showSystemPackets').checked=preferences.showSystem;$('channel').value=preferences.channel;renderAliasInputs();renderNodes(lastNodes);renderMessages();toast((document.documentElement.lang.startsWith('de')?'Geladen':'Loaded'));
   }
 
   $('refreshBtn').addEventListener('click',()=>feedback($('refreshBtn'),lang()==='de'?'Aktualisiere…':'Refreshing…',lang()==='de'?'Aktualisiert':'Updated',refreshAll));

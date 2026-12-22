@@ -236,3 +236,25 @@ html body.bothy-final.vault-page .vault-warning{
 }
 .vault-lock-mark::before, .vault-lock-mark::after { content: none; }
 .vault-lock-mark svg { display: block; width: 44px; height: 53px; }
+
+/* ---- BOTHY_PLAIN_VAULT_V1: one form and how it works (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.vault-page {
+  & :is(.vault-gate-copy, .vault-gate-status, .vault-auth-card, .vault-principles-card, .vault-panel) { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } }
+  & .vault-gate:not([hidden]) { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  & :is(.vault-gate-hero, .vault-gate-grid) { display: contents !important; }
+  @media (min-width: 901px) { & .vault-gate:not([hidden]) { display: grid !important; grid-template: "copy copy" auto "form how" auto "form what" 1fr / minmax(0, 1fr) minmax(300px, 380px) !important; gap: 24px 56px !important; } & .vault-gate-copy { grid-area: copy; } & .vault-gate-status { grid-area: how; } & .vault-auth-card { grid-area: form; max-width: 620px; } & .vault-principles-card { grid-area: what; } }
+  @media (max-width: 900px) { & .vault-gate:not([hidden]) { display: grid !important; gap: 26px !important; } }
+  & .vault-gate-copy { min-height: 0 !important; padding: 0 0 16px !important; border-bottom: 1px solid var(--cab-rule) !important; & h1 { margin: 0 !important; font-size: 1.5rem !important; } & .vault-lead { margin: 6px 0 0 !important; } }
+  & .vault-gate-copy { justify-content: flex-start !important; align-content: start !important; }
+  & :is(.vault-security-strip, .vault-eyebrow-row, .vault-step, .vault-principle-icon) { display: none !important; }
+  & :is(.vault-gate-status, .vault-auth-card, .vault-panel, .vault-principles-card) :is(h2, h3) { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; }
+  & .vault-warning { margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-warn) !important; }
+  & .vault-principles { gap: 0 !important; border-top: 1px solid var(--cab-rule); & > li { display: block !important; min-height: 0 !important; padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; } }
+  & .vault-app:not([hidden]) { padding: 0 !important; column-gap: 26px !important; }
+  & :is(.vault-workspace, .vault-workspace-scroll) { padding-inline: 0 !important; }
+  & :is(.vault-memory-badge, .vault-stats-grid):not(#v-x):not(#v-y) { display: none !important; }
+  & .vault-overview-grid { gap: 0 40px !important; }
+  & .vault-panel { padding-top: 8px !important; }
+  & .vault-empty-state { display: block !important; min-height: 0 !important; padding: 16px 0 !important; border: 0 !important; background: none !important; text-align: left !important; &[hidden] { display: none !important; } & > span:first-child { display: none !important; } & :is(h3, p) { margin-inline: 0 !important; text-align: left !important; } }
+  & .vault-workspace-toolbar { padding: 0 0 12px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; background: none !important; }
+}

@@ -111,9 +111,9 @@ const ANSWERS = {
   '427.6 GB free · 4.8% used': '427,6 GB frei · 4,8 % belegt',
   '0 failed': 'keine',
   '2 failed': '2',
-  'Verified profile: cool.': 'Geprüftes Profil: Kühl.',
+  'chosen cool, running manual': 'gewählt: Kühl, aktuell: von Hand',
   'Cool profile active and verified: AI off; field services on; CPU slowed down.': 'Profil „Kühl“ ist aktiv.',
-  'Profile drift: ollama.service expected inactive, got active': 'Abweichung vom Profil: ollama.service sollte aus sein, ist aber aktiv',
+  "Doesn't match the profile: ollama.service expected inactive, got active": 'Abweichung vom Profil: ollama.service sollte aus sein, ist aber aktiv',
   'Brightness set to 40% on x.': 'Helligkeit auf 40 % gestellt.',
   'Reboot scheduled in about three seconds.': 'Neustart in etwa drei Sekunden.',
   'Shutdown scheduled in about three seconds.': 'Der Bothy schaltet sich in etwa drei Sekunden aus.',
@@ -123,7 +123,7 @@ const ANSWERS = {
   'Kiosk saved as maps at automatic zoom. The change is saved for the next kiosk login or reboot.': 'Gespeichert: Karten, automatischer Zoom. Gilt ab dem nächsten Start.',
   'Too many failed attempts. Try again in 30 seconds.': 'Zu viele falsche Versuche. Versuche es in 30 Sekunden noch einmal.',
   'Running profile (cool)…': 'profile (Kühl) wird ausgeführt …',
-  '7m ago': 'vor 7 Min.',
+  '7 min ago': 'vor 7 Min.',
 };
 check('texts with a name or a number in them', Object.entries(ANSWERS).filter(([from, to]) => german.say(from) !== to)
   .map(([from, to]) => `${from} -> ${german.say(from)} (expected: ${to})`));

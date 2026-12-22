@@ -11,37 +11,37 @@
   const I18N = {
     en: {
       home:'Home', mediaVault:'Media', offlineArchive:'Offline archive', title:'Media', connecting:'Connecting', online:'Online', offline:'Offline',
-      lead:'Films, series, photos, music, and field recordings — indexed locally and available without the internet.', resume:'Resume', scan:'Scan library', scanning:'Scanning', cancelScan:'Cancel scan', cancellingScan:'Cancelling scan', folderLayout:'Folder layout',
-      vaultStatus:'Vault status', readOnly:'READ ONLY', free:'free', movies:'Movies', series:'Series', photos:'Photos', audio:'Audio', lastScan:'Last scan', indexSize:'Index', artCache:'Art cache',
+      lead:'Films, series, photos, music and recordings, all stored on this Bothy.', resume:'Resume', scan:'Look for new files', scanning:'Looking for files', cancelScan:'Stop looking', cancellingScan:'Stopping', folderLayout:'Folder layout',
+      vaultStatus:'Vault status', readOnly:'READ ONLY', free:'free', movies:'Movies', series:'Series', photos:'Photos', audio:'Audio', lastScan:'Last checked', indexSize:'Index', artCache:'Art cache',
       search:'Search media…', all:'All', music:'Music', recordings:'Recordings', favorites:'Favorites', pickUp:'Pick up where you left off', continueWatching:'Continue watching', showAll:'Show all', showMore:'Show more', remaining:'remaining',
-      library:'Library', overview:'Overview', source:'Media source', checking:'checking', connected:'connected', missing:'missing', fieldTip:'FYI',
-      fieldTipText:'Pre-convert video to H.264/AAC MP4 for smooth direct playback on the Bothy.', localCollection:'Local collection', recentlyIndexed:'Recently indexed', items:'items',
-      vaultEmpty:'Vault empty', noMedia:'No media indexed yet.', emptyHelp:'Add files to the folders below, then scan the library. Existing files are never renamed, moved, or deleted.', scanNow:'Scan now',
-      sourceOffline:'Media source offline', serviceUnavailable:'The Media Vault service is unavailable.', offlineHelp:'The dashboard remains safe. Check the service and drive, then retry.', retry:'Retry', openSettings:'Open settings',
-      playerHint:'Space play/pause · ←/→ seek · F fullscreen · Esc close', recommendedLayout:'Recommended layout', organizeVault:'Organize the vault.',
-      layoutHelp:'The scanner understands these folders and common movie/episode naming. Artwork is optional.', supportedArt:'Artwork: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Subtitles: matching .vtt or .srt files',
+      library:'Library', overview:'Overview', source:'Folder', checking:'checking', connected:'connected', missing:'missing', fieldTip:'Tip',
+      fieldTipText:'Videos play best as MP4 files with H.264 and AAC. Convert others before you add them.', localCollection:'On this Bothy', recentlyIndexed:'Newest', items:'items',
+      vaultEmpty:'Nothing here yet', noMedia:'Nothing here yet', emptyHelp:'Copy files into the folders below, then look for new files. The Bothy never renames, moves or deletes them on its own.', scanNow:'Look for new files',
+      sourceOffline:'The drive isn’t there', serviceUnavailable:'Media isn’t answering.', offlineHelp:'Your files are safe. Check the drive, then try again.', retry:'Retry', openSettings:'Open settings',
+      playerHint:'Space play/pause · ←/→ seek · F fullscreen · Esc close', recommendedLayout:'Folders', organizeVault:'Where to put your files',
+      layoutHelp:'The Bothy knows these folders and the usual names for films and episodes. Pictures are optional.', supportedArt:'Artwork: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Subtitles: matching .vtt or .srt files',
       viewPhoto:'Enlarge photo', play:'Play', resumeFrom:'Resume', details:'Details', favorite:'Favorite', removeFavorite:'Remove favorite', duration:'Duration', resolution:'Resolution', video:'Video', audioCodec:'Audio', size:'Size', format:'Format', path:'Path',
       seasons:'seasons', playFailed:'This video couldn’t be played. Try again, or check the file on a computer.', convertsLabel:'Converts while playing', convertWhilePlaying:'This video is converted while it plays (the Bothy’s browser can’t show its format), which takes more power. Jumping restarts the conversion at the new point.', deleteItem:'Move to Trash', deleteTitle:'Move to Trash?', deleteText:'{name} and its subtitles stay in Media Trash for 30 days, and can be restored from there.', deleteConfirm:'Move to Trash', cancelDelete:'Cancel', deleted:'Moved to Trash.', episodes:'episodes', season:'Season', episode:'Episode', directPlay:'Direct play', conversionRecommended:'This format may not play directly in Chromium. H.264/AAC in an MP4 container is recommended.', tryPlayback:'Try playback',
-      noResults:'No matching media.', noResultsHelp:'Change the search term or category to see the rest of the vault.', searchResults:'Search results', favoritesTitle:'Favorites', recentPhotos:'Recent photos', musicLibrary:'Music library', recordingsTitle:'Field recordings', seriesLibrary:'Series library', movieLibrary:'Movie library',
-      scanStarted:'Library scan started.', scanBusy:'A library scan is already running.', scanDone:'Library scan finished.', scanCancelled:'Library scan cancelled; the previous index was kept.', scanCancelFailed:'The scan could not be cancelled.', scanFailed:'Library scan could not be started.', serviceError:'Media service is not responding.',
+      noResults:'Nothing found', noResultsHelp:'Try another word or another category.', searchResults:'Search results', favoritesTitle:'Favorites', recentPhotos:'Recent photos', musicLibrary:'Music library', recordingsTitle:'Field recordings', seriesLibrary:'Series library', movieLibrary:'Movie library',
+      scanStarted:'Looking for new files.', scanBusy:'Already looking for files.', scanDone:'Finished looking for files.', scanCancelled:'Stopped. The list stays as it was.', scanCancelFailed:'The scan could not be cancelled.', scanFailed:'Library scan could not be started.', serviceError:'Media service is not responding.',
       progressSaved:'Progress saved', now:'now', never:'never', today:'today', yesterday:'yesterday', ago:'ago', min:'min', hour:'h', photo:'Photo', movie:'Movie', recording:'Recording',
       sourceMissingHelp:'The service is online, but the configured media source is not available. Mount or create the drive, then scan again.', noFavorites:'No favorites yet.', noFavoritesHelp:'Use the star on a media card or detail view to build a quick-access collection.', scanSummary:'{seen} checked · {added} new · {changed} changed · {removed} removed · {skipped} skipped', scanCurrent:'{phase} · {seen} checked · {current}', subtitleFailed:'A subtitle track could not be loaded.'
     },
     de: {
       home:'Home', mediaVault:'Medien', offlineArchive:'Offline-Archiv', title:'Medien', connecting:'Verbinden', online:'Online', offline:'Offline',
-      lead:'Filme, Serien, Fotos, Musik und Feldaufnahmen — lokal indexiert und ohne Internet verfügbar.', resume:'Fortsetzen', scan:'Bibliothek scannen', scanning:'Scan läuft', cancelScan:'Scan abbrechen', cancellingScan:'Scan wird abgebrochen', folderLayout:'Ordnerstruktur',
-      vaultStatus:'Archivstatus', readOnly:'NUR LESEN', free:'frei', movies:'Filme', series:'Serien', photos:'Fotos', audio:'Audio', lastScan:'Letzter Scan', indexSize:'Index', artCache:'Bildcache',
+      lead:'Filme, Serien, Fotos, Musik und Aufnahmen, alle auf diesem Bothy gespeichert.', resume:'Fortsetzen', scan:'Neue Dateien suchen', scanning:'Dateien werden gesucht', cancelScan:'Suche stoppen', cancellingScan:'Wird gestoppt', folderLayout:'Ordnerstruktur',
+      vaultStatus:'Archivstatus', readOnly:'NUR LESEN', free:'frei', movies:'Filme', series:'Serien', photos:'Fotos', audio:'Audio', lastScan:'Zuletzt geprüft', indexSize:'Index', artCache:'Bildcache',
       search:'Medien durchsuchen…', all:'Alle', music:'Musik', recordings:'Aufnahmen', favorites:'Favoriten', pickUp:'Dort weitermachen', continueWatching:'Weiter ansehen', showAll:'Alle anzeigen', showMore:'Mehr anzeigen', remaining:'verbleibend',
-      library:'Bibliothek', overview:'Übersicht', source:'Medienquelle', checking:'wird geprüft', connected:'verbunden', missing:'fehlt', fieldTip:'FYI',
-      fieldTipText:'Videos vorab als H.264/AAC-MP4 konvertieren, damit sie auf dem Bothy flüssig direkt abgespielt werden.', localCollection:'Lokale Sammlung', recentlyIndexed:'Zuletzt indexiert', items:'Einträge',
-      vaultEmpty:'Archiv leer', noMedia:'Noch keine Medien indexiert.', emptyHelp:'Dateien in die Ordner unten kopieren und anschließend die Bibliothek scannen. Vorhandene Dateien werden nie umbenannt, verschoben oder gelöscht.', scanNow:'Jetzt scannen',
-      sourceOffline:'Medienquelle offline', serviceUnavailable:'Der Medienarchiv-Dienst ist nicht verfügbar.', offlineHelp:'Das Dashboard bleibt sicher. Dienst und Laufwerk prüfen und erneut versuchen.', retry:'Erneut versuchen', openSettings:'Einstellungen öffnen',
-      playerHint:'Leertaste Wiedergabe · ←/→ Spulen · F Vollbild · Esc Schließen', recommendedLayout:'Empfohlene Struktur', organizeVault:'Archiv organisieren.',
-      layoutHelp:'Der Scanner erkennt diese Ordner sowie übliche Film- und Episodennamen. Bilder sind optional.', supportedArt:'Bilder: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Untertitel: passende .vtt- oder .srt-Dateien',
+      library:'Bibliothek', overview:'Übersicht', source:'Ordner', checking:'wird geprüft', connected:'verbunden', missing:'fehlt', fieldTip:'Tipp',
+      fieldTipText:'Videos laufen am besten als MP4-Dateien mit H.264 und AAC. Andere vor dem Hinzufügen umwandeln.', localCollection:'Auf diesem Bothy', recentlyIndexed:'Neueste', items:'Einträge',
+      vaultEmpty:'Noch nichts da', noMedia:'Noch nichts da', emptyHelp:'Kopiere Dateien in die Ordner unten und suche dann nach neuen Dateien. Der Bothy benennt sie nie von selbst um, verschiebt oder löscht sie nicht.', scanNow:'Neue Dateien suchen',
+      sourceOffline:'Das Laufwerk ist nicht da', serviceUnavailable:'Medien antwortet nicht.', offlineHelp:'Deine Dateien sind sicher. Prüfe das Laufwerk und versuche es noch einmal.', retry:'Erneut versuchen', openSettings:'Einstellungen öffnen',
+      playerHint:'Leertaste Wiedergabe · ←/→ Spulen · F Vollbild · Esc Schließen', recommendedLayout:'Ordner', organizeVault:'Wohin mit deinen Dateien',
+      layoutHelp:'Der Bothy kennt diese Ordner und die üblichen Namen für Filme und Folgen. Bilder sind freiwillig.', supportedArt:'Bilder: poster.jpg, cover.jpg, folder.jpg', supportedSubs:'Untertitel: passende .vtt- oder .srt-Dateien',
       viewPhoto:'Foto vergrößern', play:'Abspielen', resumeFrom:'Fortsetzen', details:'Details', favorite:'Favorit', removeFavorite:'Favorit entfernen', duration:'Dauer', resolution:'Auflösung', video:'Video', audioCodec:'Audio', size:'Größe', format:'Format', path:'Pfad',
       seasons:'Staffeln', playFailed:'Dieses Video konnte nicht abgespielt werden. Versuche es noch einmal oder prüfe die Datei an einem Computer.', convertsLabel:'Wird beim Abspielen umgewandelt', convertWhilePlaying:'Dieses Video wird beim Abspielen umgewandelt (der Browser des Bothy kann sein Format nicht anzeigen). Das braucht mehr Strom. Springen startet die Umwandlung an der neuen Stelle.', deleteItem:'In den Papierkorb', deleteTitle:'In den Papierkorb verschieben?', deleteText:'{name} und die Untertitel bleiben 30 Tage im Medienpapierkorb und lassen sich dort wiederherstellen.', deleteConfirm:'Verschieben', cancelDelete:'Abbrechen', deleted:'Im Papierkorb.', episodes:'Episoden', season:'Staffel', episode:'Episode', directPlay:'Direkte Wiedergabe', conversionRecommended:'Dieses Format wird in Chromium möglicherweise nicht direkt abgespielt. Empfohlen wird H.264/AAC in einem MP4-Container.', tryPlayback:'Wiedergabe versuchen',
-      noResults:'Keine passenden Medien.', noResultsHelp:'Suchbegriff oder Kategorie ändern, um den Rest des Archivs anzuzeigen.', searchResults:'Suchergebnisse', favoritesTitle:'Favoriten', recentPhotos:'Neue Fotos', musicLibrary:'Musikbibliothek', recordingsTitle:'Feldaufnahmen', seriesLibrary:'Serienbibliothek', movieLibrary:'Filmbibliothek',
-      scanStarted:'Bibliotheksscan gestartet.', scanBusy:'Ein Bibliotheksscan läuft bereits.', scanDone:'Bibliotheksscan abgeschlossen.', scanCancelled:'Bibliotheksscan abgebrochen; der vorherige Index blieb erhalten.', scanCancelFailed:'Der Scan konnte nicht abgebrochen werden.', scanFailed:'Bibliotheksscan konnte nicht gestartet werden.', serviceError:'Der Mediendienst antwortet nicht.',
+      noResults:'Nichts gefunden', noResultsHelp:'Versuche ein anderes Wort oder eine andere Kategorie.', searchResults:'Suchergebnisse', favoritesTitle:'Favoriten', recentPhotos:'Neue Fotos', musicLibrary:'Musikbibliothek', recordingsTitle:'Feldaufnahmen', seriesLibrary:'Serienbibliothek', movieLibrary:'Filmbibliothek',
+      scanStarted:'Neue Dateien werden gesucht.', scanBusy:'Es wird schon gesucht.', scanDone:'Suche nach Dateien fertig.', scanCancelled:'Gestoppt. Die Liste bleibt, wie sie war.', scanCancelFailed:'Der Scan konnte nicht abgebrochen werden.', scanFailed:'Bibliotheksscan konnte nicht gestartet werden.', serviceError:'Der Mediendienst antwortet nicht.',
       progressSaved:'Fortschritt gespeichert', now:'jetzt', never:'nie', today:'heute', yesterday:'gestern', ago:'her', min:'Min.', hour:'Std.', photo:'Foto', movie:'Film', recording:'Aufnahme',
       sourceMissingHelp:'Der Dienst ist online, aber die konfigurierte Medienquelle ist nicht verfügbar. Laufwerk einbinden oder Ordner erstellen und erneut scannen.', noFavorites:'Noch keine Favoriten.', noFavoritesHelp:'Mit dem Stern auf einer Medienkarte oder in den Details entsteht eine Schnellzugriffssammlung.', scanSummary:'{seen} geprüft · {added} neu · {changed} geändert · {removed} entfernt · {skipped} übersprungen', scanCurrent:'{phase} · {seen} geprüft · {current}', subtitleFailed:'Eine Untertitelspur konnte nicht geladen werden.'
     }
@@ -180,8 +180,8 @@
   function itemMeta(item) {
     const pieces = [];
     if (item.kind === 'series') {
-      pieces.push(`${item.season_count || 0} ${t('seasons')}`);
-      pieces.push(`${item.episode_count || 0} ${t('episodes')}`);
+      pieces.push(counted(item.season_count, 'season'));
+      pieces.push(counted(item.episode_count, 'episode'));
       return pieces;
     }
     if (item.kind === 'episode') {
@@ -195,11 +195,18 @@
     return pieces.filter(Boolean).slice(0, 3);
   }
 
+  /** "1 season", "2 episodes", "1 Staffel", "2 Folgen". */
+  function counted(value, name) {
+    const count = Number(value) || 0;
+    const words = {season: state.lang === 'de' ? ['Staffel', 'Staffeln'] : ['season', 'seasons'], episode: state.lang === 'de' ? ['Folge', 'Folgen'] : ['episode', 'episodes']}[name];
+    return `${count} ${words[count === 1 ? 0 : 1]}`;
+  }
+
   function formatBadge(item) {
-    if (item.kind === 'series') return `${item.episode_count || 0} EP`;
+    if (item.kind === 'series') return '';
     const res = resolution(item);
     if (res) return res;
-    return String(item.container || item.kind || '').toUpperCase().slice(0, 8);
+    return String(item.container || '').toUpperCase().slice(0, 8);
   }
 
   function cardMarkup(item) {
@@ -208,16 +215,16 @@
     const favorite = Boolean(item.favorite);
     const canFavorite = item.kind !== 'series';
     const playGlyph = item.kind === 'photo' ? '⌕' : item.kind === 'series' ? '›' : '▶';
-    const footText = item.kind === 'photo' ? kindLabel('photo') : item.kind === 'series'
-      ? `${Math.round(progress)}%`
+    const footText = item.kind === 'photo' ? '' : item.kind === 'series'
+      ? (progress >= 1 ? `${Math.round(progress)}%` : '')
       : item.progress && item.progress.position > 5 && !item.progress.completed
         ? `${t('resumeFrom')} ${formatPosition(item.progress.position)}`
-        : item.play_mode === 'convert' ? t('convertsLabel') : t('directPlay');
+        : item.play_mode === 'convert' ? t('convertsLabel') : '';
     return `<article class="media-card" tabindex="0" role="button" data-id="${escapeHtml(item.id)}" data-kind="${escapeHtml(item.kind)}"${item.series_title ? ` data-series="${escapeHtml(item.series_title)}"` : ''} aria-label="${escapeHtml(itemTitle(item))}">
       <div class="media-card-art">
         <img src="${escapeHtml(apiPath(item.art_url))}" data-art-src="${escapeHtml(apiPath(item.art_url))}" alt="" loading="lazy" decoding="async" fetchpriority="low" width="480" height="300">
         <span class="media-kind-badge">${escapeHtml(kindLabel(item.kind))}</span>
-        <span class="media-format-badge">${escapeHtml(formatBadge(item))}</span>
+        ${formatBadge(item) ? `<span class="media-format-badge">${escapeHtml(formatBadge(item))}</span>` : ''}
         <span class="media-play-mark" aria-hidden="true">${playGlyph}</span>
         ${canFavorite ? `<button class="media-card-favorite${favorite ? ' active' : ''}" type="button" data-favorite-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(favorite ? t('removeFavorite') : t('favorite'))}" title="${escapeHtml(favorite ? t('removeFavorite') : t('favorite'))}">${favorite ? '★' : '☆'}</button>` : ''}
         ${progress > 0 ? `<span class="media-progress" style="--progress:${progress}%"><i></i></span>` : ''}
@@ -225,7 +232,7 @@
       <div class="media-card-body">
         <h3 title="${escapeHtml(item.title || '')}">${escapeHtml(itemTitle(item))}</h3>
         <div class="media-card-sub">${meta.map((part,index)=>`${index ? '<i></i>' : ''}<span>${escapeHtml(part)}</span>`).join('')}</div>
-        <div class="media-card-foot"><span>${escapeHtml(item.size_display || '')}</span><strong>${escapeHtml(footText)}</strong></div>
+        <div class="media-card-foot">${item.size_display ? `<span>${escapeHtml(item.size_display)}</span>` : ''}${footText ? `<strong>${escapeHtml(footText)}</strong>` : ''}</div>
       </div>
     </article>`;
   }
@@ -615,7 +622,7 @@
       $('detailArt').alt = itemTitle(item);
       scheduleArtworkRefresh($('mediaDetail'));
       $('detailKind').textContent = kindLabel(item.kind);
-      $('detailKicker').textContent = item.kind === 'episode' && item.series_title ? item.series_title : 'MEDIA VAULT';
+      $('detailKicker').textContent = item.kind === 'episode' && item.series_title ? item.series_title : '';
       $('detailTitle').textContent = itemTitle(item);
       $('detailMeta').textContent = detailMeta(item);
       $('detailPath').textContent = item.relpath || '';
@@ -663,9 +670,9 @@
       $('detailArt').alt = item.title;
       scheduleArtworkRefresh($('mediaDetail'));
       $('detailKind').textContent = t('series');
-      $('detailKicker').textContent = 'MEDIA VAULT · SERIES';
+      $('detailKicker').textContent = '';
       $('detailTitle').textContent = item.title;
-      $('detailMeta').textContent = `${item.season_count} ${t('seasons')} · ${item.episode_count} ${t('episodes')}`;
+      $('detailMeta').textContent = `${counted(item.season_count, 'season')} · ${counted(item.episode_count, 'episode')}`;
       $('detailPath').hidden = true;
       $('favoriteButton').hidden = true;
       $('detailTech').innerHTML = techCell(t('seasons'), String(item.season_count)) + techCell(t('episodes'), String(item.episode_count));

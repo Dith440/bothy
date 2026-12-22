@@ -99,7 +99,7 @@ sudo reboot
 ```
 
 The Bothy home screen opens by itself. From another device on the same network, open
-`https://` followed by the Pi's address (`hostname -I` shows it), or `https://10.42.0.1/` on the field hotspot.
+`https://` followed by the Pi's address (`hostname -I` shows it), or `https://10.42.0.1/` on the hotspot.
 An `http://` address takes you there too.
 
 Other devices reach the Bothy over `https://`, so the Settings PIN and what you change travel encrypted. Each

@@ -969,12 +969,12 @@ html#case-root#case-root#case-root[data-cab-theme] body
   [data-pack-remove], [data-wp-remove], [data-eq-remove], [data-bluetooth-remove],
   .vault-danger-outline, .vault-danger#confirmAccept
 ):not(#openTrash):not([data-trash-restore]):not([data-retry-refresh]):not([data-favorite-id]):not(#cab-x) {
-  --cab-delete-tint: 9%;
+  --cab-delete-tint: 0%;
   color: var(--cab-danger) !important;
-  border-color: color-mix(in srgb, var(--cab-danger) 45%, var(--cab-edge)) !important;
+  border-color: var(--cab-edge) !important;
   background: color-mix(in srgb, var(--cab-danger) var(--cab-delete-tint), var(--cab-surface)) !important;
   box-shadow: none !important;
-  &:is(:hover, :focus-visible) { --cab-delete-tint: 15%; }
+  &:is(:hover, :focus-visible) { --cab-delete-tint: 10%; border-color: color-mix(in srgb, var(--cab-danger) 45%, var(--cab-edge)) !important; }
 }
 
 /* ---- 22. Tools, refined -------------------------------------------------------------------------
@@ -1500,4 +1500,286 @@ html#case-root body .cf-mesh-dot {
 html#case-root body .cd-mobile-menu-toggle:has(> .cf-mesh-dot) { position: relative; }
 html#case-root body .cd-mobile-menu-toggle > .cf-mesh-dot {
   position: absolute; top: 5px; right: 5px; margin: 0; box-shadow: 0 0 0 2px var(--cab-surface, #fff);
+}
+
+/* ---- BOTHY_PLAIN_PAGES_V1: Medical and System read as pages, not as stacks of boxes -------------------
+   Lines separate things; a box is kept for what must stand out: the emergency buttons and a protocol's red
+   flags. No side stripes, no icons in tinted squares. Same in every design; fonts, colours and corners stay
+   the design's own. Columns follow the room the page really has (a design's side bar takes some of it). */
+html#case-root#case-root#case-root#case-root[data-cab-theme] body {
+  & :is(.med20-workspace, .med20-panel):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; clip-path: none !important;
+  }
+  & .med20-section-head h2:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { font-size: 1.25rem !important; line-height: 1.25 !important; }
+  & #panel-dashboard .med20-section-head:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { align-items: center !important; }
+  & #panel-dashboard:not(#cab-x) { container-type: inline-size; }
+
+  /* The four shortcuts: calm tiles, the two life-threatening ones on red. */
+  & .med20-priority:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    align-items: center !important; min-height: 76px !important; padding: 14px 16px !important; border: 1px solid var(--cab-edge0) !important;
+    background: var(--cab-surface) !important; box-shadow: none !important;
+    &:is(:hover, :focus-visible) { background: var(--cab-hover) !important; }
+    &.med20-priority-critical { background: color-mix(in srgb, var(--cab-danger) 16%, var(--cab-surface)) !important; border-color: color-mix(in srgb, var(--cab-danger) 55%, var(--cab-surface)) !important; }
+    &.med20-priority-critical:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--cab-danger) 24%, var(--cab-surface)) !important; }
+    & strong { font-size: 1rem !important; line-height: 1.2 !important; }
+    & small { font-size: .8125rem !important; color: var(--cab-muted) !important; }
+    &.med20-priority-critical small { color: var(--cab-ink) !important; }
+  }
+  & .med20-priority-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { width: 28px !important; height: 28px !important; background: none !important; border: 0 !important; box-shadow: none !important; --cd-icon-size: 26px; }
+  & .med20-priority-critical .med20-priority-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { color: var(--cab-danger) !important; }
+
+  /* xABCDE: one row between two lines. */
+  & .med20-cabcde:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 0 !important; padding: 14px 0 !important;
+    border: solid var(--cab-rule) !important; border-width: 1px 0 !important; border-radius: 0 !important;
+  }
+  & .med20-cabcde > .med20-cabcde-step:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    display: grid !important; grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto !important; column-gap: 10px !important; row-gap: 4px !important;
+    align-items: center !important; align-content: start !important; height: auto !important; min-height: 0 !important; padding: 4px 10px 4px 16px !important;
+    background: none !important; border: solid var(--cab-rule) !important; border-width: 0 0 0 1px !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; clip-path: none !important;
+    &:nth-child(2n+1) { border-left-width: 0 !important; padding-left: 0 !important; }
+    & > .med20-cabcde-letter { grid-area: 1 / 1 !important; margin: 0 !important; }
+    & strong { grid-area: 1 / 2 !important; min-width: 0 !important; margin: 0 !important; font-size: .9375rem !important; }
+    & small { grid-area: 2 / 1 / 3 / 3 !important; margin: 0 !important; font-size: .8125rem !important; }
+    &:is(:hover, :focus-visible) strong { color: var(--cab-accent-text) !important; }
+  }
+  & .med20-cabcde-letter:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    width: auto !important; min-width: 0 !important; height: 34px !important; justify-content: flex-start !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important;
+    font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.875rem !important; font-weight: 700 !important; line-height: 34px !important; color: var(--cab-accent-text) !important;
+  }
+  & .med20-cabcde-step:first-child .med20-cabcde-letter:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { color: var(--cab-danger) !important; }
+  @container (min-width: 520px) {
+    & .med20-cabcde:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    & .med20-cabcde > .med20-cabcde-step:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+      &:nth-child(n) { border-left-width: 1px !important; padding-left: 16px !important; }
+      &:nth-child(3n+1) { border-left-width: 0 !important; padding-left: 0 !important; }
+    }
+  }
+  @container (min-width: 960px) {
+    & .med20-cabcde:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+    & .med20-cabcde > .med20-cabcde-step:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+      &:nth-child(n+2) { border-left-width: 1px !important; padding-left: 16px !important; }
+    }
+  }
+
+  /* Protocols: a list in two columns. */
+  & .med20-card-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 340px), calc(50% - 16px)), 1fr)) !important; gap: 0 32px !important; border-top: 1px solid var(--cab-rule) !important;
+  }
+  & .med20-protocol-card:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    display: grid !important; grid-template-columns: 28px minmax(0, 1fr) auto !important; column-gap: 14px !important; align-items: center !important; align-content: center !important; height: auto !important; min-height: 0 !important; padding: 13px 2px !important;
+    background: none !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; clip-path: none !important;
+    &:is(:hover, :focus-visible) > h3 { color: var(--cab-accent-text) !important; }
+    & > .med20-card-top { display: contents !important; }
+    & > .med20-card-footer { display: none !important; }
+    & .med20-card-status { grid-area: 1 / 3 !important; }
+    & > h3 { grid-area: 1 / 2 !important; margin: 0 !important; font-size: 1rem !important; line-height: 1.25 !important; }
+    & > p { grid-area: 2 / 2 / 3 / 4 !important; margin: 3px 0 0 !important; font-size: .8125rem !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important; overflow: hidden !important; }
+    & .med20-card-icon { grid-area: 1 / 1 / 3 / 2 !important; }
+  }
+  & :is(.med20-protocol-card, .med20-region-link) .med20-card-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    width: 28px !important; height: 28px !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; color: var(--cab-accent-text) !important; --cd-icon-size: 22px;
+  }
+  /* No icon for it: its letters, quiet enough to read as text. */
+  & :is(.med20-protocol-card, .med20-region-link) .med20-card-icon:not([data-rf-icon]):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { color: var(--cab-muted) !important; }
+  & .med20-protocol-card[data-severity="critical"] .med20-card-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { color: var(--cab-danger) !important; }
+
+  /* Body map: the topics of a region as the same kind of list. */
+  & .med20-region-links:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 0 !important; margin-top: 0 !important; }
+  & .med20-region-visual:not(#cab-x) { display: none !important; }
+  & .med20-region-symbol:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { min-width: 24px !important; }
+  & .med20-body-card .med20-mini-note:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { padding: 10px 0 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; color: var(--cab-muted) !important; }
+  & .med20-region-link:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    padding: 12px 2px !important; background: none !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+    &:is(:hover, :focus-visible) strong { color: var(--cab-accent-text) !important; }
+  }
+
+  /* An open protocol: sections between lines, the red flags on red, everything else plain. A section that would
+     stand alone in its row takes the whole row. */
+  & .med20-modal-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 0 36px !important; }
+  & .med20-modal-grid > .med20-modal-section:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    padding: 16px 0 18px !important; background: none !important; border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+    & > h3 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.0625rem !important; font-weight: 600 !important; }
+    & > h3 .med20-module-title { font: inherit !important; }
+    &.med20-explain .med20-note-text { font-size: 1rem !important; }
+    &[data-module="red"] {
+      margin: 0 0 16px !important; padding: 16px !important; border: 1px solid color-mix(in srgb, var(--cab-danger) 55%, var(--cab-surface)) !important; border-radius: var(--cab-r-card) !important;
+      background: color-mix(in srgb, var(--cab-danger) 12%, var(--cab-surface)) !important;
+    }
+    &[data-module="red"] > h3 { color: var(--cab-danger) !important; }
+    &[data-module="red"] :is(li, p) { color: var(--cab-ink) !important; }
+  }
+  & .med20-modal-grid > .med20-modal-section:not(.med20-module-wide):is(:first-child, .med20-module-wide + *):is(:last-child, :has(+ .med20-module-wide)):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { grid-column: 1 / -1 !important; }
+  & .med20-modal-title-row h2:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { font-size: 1.625rem !important; line-height: 1.2 !important; }
+  & .med20-modal-status:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    flex: none; padding: 5px 12px !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-pill) !important; background: none !important; color: var(--cab-ink) !important;
+    font-size: .8125rem !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+    &[data-severity="critical"] { border-color: color-mix(in srgb, var(--cab-danger) 55%, var(--cab-surface)) !important; background: color-mix(in srgb, var(--cab-danger) 16%, var(--cab-surface)) !important; color: var(--cab-danger) !important; }
+  }
+  & :is(.med20-modal-disclaimer, .med20-safety-note):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    margin-top: 0 !important; padding: 14px 0 0 !important; background: none !important; border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+    color: var(--cab-muted) !important; font-size: .8125rem !important;
+  }
+  & .med20-safety-note .med20-safety-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { width: 28px !important; height: 28px !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; color: var(--cab-warn) !important; font-size: 1.5rem !important; }
+  & .med20-safety-note p:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { color: var(--cab-muted) !important; }
+  & #panel-medication#panel-medication#panel-medication .mdl-shelf-icon:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { width: 28px !important; height: 28px !important; flex-basis: 28px !important; background: none !important; border: 0 !important; }
+  & .med20-card-grid + .med20-safety-note:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { border-top-width: 0 !important; }
+  @media (max-width: 640px) {
+    & .med20-protocol-card > p:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { -webkit-line-clamp: 3 !important; }
+    & .med20-priority:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { padding-inline: 12px !important; }
+  }
+
+  /* System. The page's title row already says where you are; phones showed it a second time in a tinted box. */
+  & .cd-platform-hero:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { display: none !important; }
+  & .cd-platform-pane:not(#cab-x) { container-type: inline-size; }
+  & .cd-platform-pane article.cf-panel:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+    & h2 { font-size: 1.25rem !important; line-height: 1.25 !important; }
+    & h3 { font-size: 1.0625rem !important; line-height: 1.3 !important; }
+  }
+  & .cd-platform-section-head:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { padding: 0 !important; }
+  & .cd-platform-action-grid article > p:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { margin: 0 0 14px !important; }
+  & .cd-platform-table-wrap table:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    border: 0 !important; border-radius: 0 !important; background: none !important;
+    & :is(th, td) { background: none !important; }
+    & :is(th, td):first-child { padding-left: 0 !important; }
+  }
+  & .cd-platform-section-head h2:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { font-size: 1.25rem !important; line-height: 1.25 !important; }
+  & .cd-platform-pane.active:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 24px !important; }
+  & :is(.cd-platform-two, .cd-platform-action-grid):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 28px 36px !important; }
+  & .cd-platform-stat-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px 0 !important; padding-bottom: 16px !important; border-bottom: 1px solid var(--cab-rule) !important;
+    & > article.cf-panel { padding: 2px 16px 2px 20px !important; border: 0 solid var(--cab-rule) !important; border-left-width: 1px !important; align-content: start; }
+    & > article.cf-panel:nth-child(2n+1) { padding-left: 0 !important; border-left-width: 0 !important; }
+    & > article > span { font-size: .875rem !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--cab-ink) !important; }
+    & > article > strong { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.625rem !important; line-height: 1.15 !important; }
+    & > article > small { font-size: .8125rem !important; color: var(--cab-muted) !important; }
+  }
+  @container (min-width: 620px) {
+    & .cd-platform-stat-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      & > article.cf-panel:nth-child(n+2) { padding-left: 20px !important; border-left-width: 1px !important; }
+    }
+  }
+  & :is(.cd-platform-facts, .cd-platform-checks, .cd-platform-list):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { display: block !important; margin: 10px 0 0 !important; border-top: 1px solid var(--cab-rule) !important; }
+  & :is(.cd-platform-facts > div, .cd-platform-check-row, .cd-platform-list-item):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
+    display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 20px !important; min-height: 0 !important; padding: 11px 0 !important;
+    background: none !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important;
+  }
+  & .cd-platform-facts :is(dt, dd):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { margin: 0 !important; font-size: .875rem !important; letter-spacing: 0 !important; text-transform: none !important; }
+  & .cd-platform-facts dt:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { flex: none; color: var(--cab-muted) !important; }
+  & .cd-platform-facts dd:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { min-width: 0; text-align: right !important; overflow-wrap: anywhere; font-weight: 500 !important; }
+  & .cd-platform-list-item > div:not(#cab-x):not(#cab-y) { min-width: 0; overflow-wrap: anywhere; }
+  & .cd-platform-list > p:not(#cab-x):not(#cab-y) { margin: 12px 0 !important; }
+  & .cd-platform-note:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { padding: 12px 0 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  & .cd-platform-card-head .cf-badge[hidden]:not(#cab-x):not(#cab-y) { display: none !important; }
+}
+
+/* ---- BOTHY_PLAIN_FRAME_V1: every page with a side menu, and the pieces they share ---------------------
+   The page is the page: no card around the side menu, none around what is beside it. A line stands between the two
+   (under the menu on phones), lines separate rows, and a heading says what a part is. Boxes stay for what you press,
+   type into or must not miss. The rules for one page are in that page's own style file (BOTHY_PLAIN_…).
+  Knowledge is left out for now: the community site shows the same page, and the two should look alike. */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body:where(:not(.knowledge-hub-page, .knowledge-viewer-page)) {
+  & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) {
+    padding: 0 !important; border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
+    &::before, &::after { display: none !important; }
+  }
+  & :is(.kh-workspace, .notes-editor, .media-library, .transfer-panel, .gaming-content, .ft3-workspace, .ft3-browser, .ft3-browser-head, .kfv-workspace, .mesh-panel, .tr-workbench, .tr-panel, .vault-workspace, .settings-card, .settings-log-panel) {
+    border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
+    &::before, &::after { display: none !important; }
+  }
+  @media (min-width: 901px) {
+    & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) {
+      align-self: stretch !important; height: auto !important; border-right-width: 1px !important; padding-right: 14px !important;
+    }
+    & :is(.settings-layout-v3, .kh-app, .notes-shell, .media-workspace, .transfer-workbench, .gaming-workbench, .ft3-shell, .cd-platform-shell) { column-gap: 26px !important; }
+    /* Pages that scroll inside themselves run down to the edge of the screen. */
+    & > :is(.settings-shell, .kh-app, .notes-shell, .ft3-shell, .cd-platform-shell) { padding-bottom: 0 !important; }
+    & :is(.settings-pane-v3.active, .kh-content-scroll, .cd-platform-content, .ft3-tool-grid, .notes-form) { padding-bottom: 28px !important; }
+    & :is(.settings-nav-v3, .kh-nav, .ft3-category-nav, .cd-platform-sidebar nav) { padding-bottom: 20px !important; }
+  }
+  @media (max-width: 900px) {
+    & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) { padding-bottom: 14px !important; border-bottom-width: 1px !important; }
+  }
+
+  /* How many there are: a number, not a bubble. */
+  & [data-case-side-item] > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child,
+  & :is(.kh-nav-count, .kh-nav-item > [class*="count"]) {
+    min-width: 0 !important; padding: 0 2px !important; border: 0 !important; background: none !important; box-shadow: none !important;
+    color: var(--cab-muted) !important; font-size: .8125rem !important; font-weight: 500 !important; font-variant-numeric: tabular-nums;
+  }
+
+  /* One size for the title of a part, one for the parts inside it. */
+  & main :is(.media-library-head, .transfer-section-head, .gaming-panel-head, .ft3-browser-head, .notes-editor-head, .tr-panel-head, .tr-workbench-head, .mesh-head) h2,
+  & main :is(#libraryTitle, #editorHeading, #ft3CategoryTitle, .vault-workspace-toolbar h2) {
+    font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.25rem !important; line-height: 1.25 !important; font-weight: 650 !important;
+  }
+
+  /* A state is a word in its colour, not a badge. */
+  & :is(main, dialog, [role="dialog"]) :is(.settings-pill, .gaming-status-pill, .cf-badge:not(.cf-card *), .kh-status-badge, .vault-state-badge, .vault-unlocked-pill, .bk-chip, .bk-tag, .transfer-summary, .tpk-state, .kh-media-service) {
+    display: inline-block !important; flex: none; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
+    color: var(--cab-muted) !important; font-family: var(--cab-font) !important; font-size: .8125rem !important; font-weight: 600 !important; line-height: 1.4 !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap;
+    &[hidden] { display: none !important; }
+    &::before, &::after { display: none !important; }
+    &::first-letter { text-transform: uppercase; }
+    &:is(.ok, .ready, .online, .available, [data-cd-state="ready"], [data-state="ok"]) { color: var(--cab-ok) !important; }
+    &:is(.warn, .warning, .pending, [data-cd-state="warning"], [data-state="warn"]) { color: var(--cab-warn) !important; }
+    &:is(.failed, .bad, .error, .danger, [data-cd-state="failed"], [data-state="bad"]) { color: var(--cab-danger) !important; }
+  }
+
+  /* Facts: what it is on the left, how it is on the right, a line under each. */
+  & :is(.settings-facts, .settings-kiosk-state, .settings-audio-output-facts-v1, .settings-ops-facts-v7, .settings-connectivity-facts-v7c, .settings-hotspot-facts-v7d, .bk-kit-facts, .transfer-hotspot-facts) {
+    display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important; gap: 0 40px !important; margin: 4px 0 16px !important; padding: 0 !important; border: 0 !important; background: none !important;
+    & > div {
+      display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: baseline !important; gap: 16px !important; min-width: 0 !important; min-height: 0 !important; grid-column: auto !important; padding: 10px 0 !important;
+      border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
+    }
+    & > div > :is(span, dt) { flex: none; margin: 0 !important; color: var(--cab-muted) !important; font: 400 .875rem/1.4 var(--cab-font) !important; text-transform: none !important; }
+    & > div > :is(strong, dd) { min-width: 0; margin: 0 !important; color: var(--cab-ink) !important; font: 600 .875rem/1.4 var(--cab-font) !important; text-align: right !important; white-space: normal !important; overflow: visible !important; overflow-wrap: anywhere; }
+  }
+
+  /* Pages with one part only: Ask AI, Maps, Browser, Terminal. */
+  &[data-page="ask"] {
+    & :is(.ask-panels, .ask-layout) > .cf-panel { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } }
+    & .ask-panels { gap: 40px !important; }
+    & .ask-source { padding: 11px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; }
+    & .ask-source-index { width: auto !important; height: auto !important; border: 0 !important; color: var(--cab-muted) !important; font-weight: 500 !important; }
+    & .ask-source-empty { padding: 4px 0 !important; border: 0 !important; background: none !important; text-align: left !important; &::before, & > svg { display: none !important; } }
+    & #askAnswerTitle { color: var(--cab-ink) !important; }
+  }
+  &.map-page .message .box { border-color: var(--cab-edge) !important; box-shadow: none !important; }
+  & .bw-splash-mark { display: none !important; }
+  /* Home: the four big ones are cards to press; the rest is a list. */
+  & .case-home .cf-grid { border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  &.terminal-page .terminal-panel { border-color: var(--cab-edge) !important; }
+  /* The count of the chosen entry stands on its filled bar: the entry's own colour. */
+  & [data-case-side-item]:is(.active, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child:not(#pf-x) { color: inherit !important; }
+
+  /* Pop-up windows: the window is the box. Inside it the same as on a page: headings, lines, rows. */
+  & :is(.mesh-pref-card, .mesh-settings-card-v8, .settings-connectivity-section-v7c, .settings-hotspot-card-v7d, .bud-usb-empty, .mesh-settings-activity-v8, .tr-pack-row, .tr-offline-install) {
+    margin: 0 !important; padding: 0 !important; border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; }
+  }
+  & :is(.mesh-pref-card, .mesh-settings-card-v8, .settings-connectivity-section-v7c, .settings-hotspot-card-v7d, .bud-body, .deck-list) h3 { margin: 0 0 8px !important; color: var(--cab-ink) !important; font: 650 1.0625rem/1.3 var(--hh-head, var(--rn-head, var(--cab-font))) !important; letter-spacing: 0 !important; text-transform: none !important; }
+  & :is(.mesh-pref-grid, .mesh-settings-grid-v8) { gap: 24px 36px !important; }
+  & .mesh-pref-wide { padding-top: 18px !important; border-top-width: 1px !important; }
+  & .mesh-settings-activity-v8 { margin-top: 20px !important; border-top-width: 1px !important; & > summary { padding: 12px 0 !important; color: var(--cab-muted) !important; } }
+  & .mesh-settings-status-v8 { gap: 0 !important; grid-template-columns: 1fr !important;
+    & > div { display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 16px !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
+    & strong { color: var(--cab-ink) !important; font: 600 .875rem/1.4 var(--cab-font) !important; text-align: right; } }
+  & .mesh-settings-status-v8 .mesh-settings-status-message-v8 { display: block !important; }
+  & .settings-connectivity-warning-v7c { display: block !important; margin: 0 0 6px !important; padding: 0 0 0 14px !important; border: 0 solid var(--cab-warn) !important; border-left-width: 3px !important; border-radius: 0 !important; background: none !important; clip-path: none !important;
+    & strong { display: block !important; color: var(--cab-ink) !important; } & span { color: var(--cab-muted) !important; } &.neutral { border-color: var(--cab-edge) !important; } }
+  & .connectivity-networks { gap: 24px 36px !important; }
+  & .settings-hotspot-card-v7d { margin-top: 22px !important; padding-top: 18px !important; border-top-width: 1px !important; }
+  & .settings-connectivity-list-v7c { border-color: var(--cab-rule) !important; }
+  & .settings-connectivity-dialog-v7c .settings-pill { padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; }
+  & .bud-drop { border-radius: var(--cab-r-ctl) !important; background: none !important; }
+  & .mesh-settings-tabs-v8 .cf-btn::before { display: none !important; }
+  & .dk-empty { display: grid !important; justify-items: start !important; gap: 10px !important; padding: 2px 0 14px !important; border: 0 !important; background: none !important; color: var(--cab-muted) !important; text-align: left !important; &::before, & > svg { display: none !important; } }
+  & .tr-pack-table { gap: 0 36px !important; }
+  & .tr-pack-row { padding: 10px 0 !important; border-bottom-width: 1px !important; }
+  & #packDownloadPanel { margin: 0 0 10px !important; }
+  & .tr-command-card { display: grid !important; grid-template-columns: 1fr !important; justify-items: start !important; justify-content: stretch !important; padding: 12px 14px !important; gap: 2px !important; text-align: left !important; &::before { display: none !important; } & > svg { display: none !important; } & span { color: var(--cab-muted) !important; font: 400 .875rem/1.4 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important; } & strong { color: var(--cab-ink) !important; } & span:last-child { color: var(--cab-accent-text) !important; } }
 }

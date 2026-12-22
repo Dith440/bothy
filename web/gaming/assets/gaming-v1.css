@@ -332,3 +332,26 @@ html[data-cd-ui="v2"] body.bothy-final.gaming-page .gaming-favorite-btn:focus-vi
   }
 }
 
+/* ---- BOTHY_PLAIN_GAMES_V1: Games and Radio share these pieces (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.gaming-page {
+  & :is(.gaming-content, .gaming-panel) { padding: 0 !important; }
+  & .gaming-setup-grid { grid-template-rows: auto 1fr !important; }
+  & .gaming-panel-head { margin: 0 0 16px !important; padding: 0 0 12px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; background: none !important; }
+  & .gaming-setup-grid, & .gaming-activity-grid { gap: 0 40px !important; }
+  & :is(.gaming-card, .gaming-session-card, .gaming-safety-note) { padding: 18px 0 22px !important; border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .gaming-card ~ .gaming-card:not(:nth-child(2)) { border-top-width: 1px !important; }
+  & :is(.gaming-session-card, .gaming-safety-note) { border-bottom-width: 1px !important; padding: 0 0 16px !important; }
+  & .gaming-safety-note { border-width: 1px 0 0 !important; padding: 16px 0 0 !important; }
+  & :is(.gaming-card, .gaming-session-card) h3 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.0625rem !important; }
+  & :is(.gaming-engine-list, .gaming-job-list, .gaming-activity-list, .gaming-controller-list) { gap: 0 !important; }
+  & :is(.gaming-engine-row, .gaming-activity-row, .gaming-job-row, .gaming-controller-row, .gaming-job, .gaming-controller) { padding: 11px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .gaming-card-head .gaming-nav-meta { min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--cab-muted) !important; font: 500 .875rem/1.4 var(--cab-font) !important; }
+  & .gaming-path { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+  & .gaming-empty { display: grid !important; justify-items: start !important; align-content: start !important; min-height: 0 !important; gap: 6px !important; padding: 14px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; text-align: left !important; &[hidden] { display: none !important; } & .gaming-empty-icon { display: none !important; } & p { margin: 0 0 8px !important; } }
+  & .gaming-game-card { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .gaming-game-art { border: 0 !important; border-radius: var(--cab-r-ctl) !important; background: var(--cab-sunken) !important; }
+  & .gaming-game-card > :not(.gaming-game-art) { padding-inline: 0 !important; }
+  & :is(.gaming-game-card .gaming-system, .gaming-game-system, .gaming-activity-row > :last-child, .gaming-system-chip) {  padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 500 .8125rem/1.4 var(--cab-font) !important; }
+  & .gaming-safety-note strong { color: var(--cab-ink) !important; }
+  & .gaming-detail-stats { display: block !important; & > div { display: flex !important; justify-content: space-between !important; gap: 16px !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; } & span { color: var(--cab-muted) !important; } }
+}

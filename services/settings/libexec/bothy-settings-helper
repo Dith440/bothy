@@ -773,7 +773,7 @@ def wifi_hotspot_status() -> dict[str, Any]:
         "previous_profile": str(state.get("previous_name") or ""),
         "restore_pending": restore_pending,
         "suggested_ssid": suggested,
-        "message": "Field hotspot is active." if active else "Field hotspot is stopped.",
+        "message": "Hotspot is active." if active else "Hotspot is stopped.",
     }
 
 
@@ -920,7 +920,7 @@ def _hotspot_install_profile(ssid: str, password: str, band: str, interface: str
             return
         time.sleep(0.25)
     raise ActionError(
-        "NetworkManager could not register the field hotspot profile",
+        "NetworkManager could not register the hotspot profile",
         {
             "profile_uuid": connection_uuid,
             "profile_path": str(HOTSPOT_PROFILE_PATH),
@@ -971,12 +971,12 @@ def wifi_hotspot_start(ssid: str, password: str, band: str) -> dict[str, Any]:
             require_ok(
                 ["nmcli", "--wait", "35", "connection", "up", "uuid", connection_uuid, "ifname", interface],
                 50,
-                "start field hotspot",
+                "start hotspot",
             )
             status = wifi_hotspot_status()
             if not status.get("active"):
                 raise ActionError(
-                    "NetworkManager created the profile but did not report the field hotspot as active",
+                    "NetworkManager created the profile but did not report the hotspot as active",
                     {"profile_uuid": connection_uuid, "device": interface},
                 )
         except Exception:
@@ -996,7 +996,7 @@ def wifi_hotspot_start(ssid: str, password: str, band: str) -> dict[str, Any]:
             "ok": True,
             "hotspot": status,
             "wifi": wifi_status(False),
-            "message": f"Field hotspot {ssid} started at {status.get('url') or '10.42.0.1'}.",
+            "message": f"Hotspot {ssid} started at {status.get('url') or '10.42.0.1'}.",
         }
 
 
@@ -1018,7 +1018,7 @@ def wifi_hotspot_stop(restore_previous: bool = True) -> dict[str, Any]:
             require_ok(
                 ["nmcli", "--wait", "25", "connection", "down", *selector],
                 40,
-                "stop field hotspot",
+                "stop hotspot",
             )
 
         cleanup = _hotspot_remove_profile(hotspot_uuid)
@@ -1048,7 +1048,7 @@ def wifi_hotspot_stop(restore_previous: bool = True) -> dict[str, Any]:
 
         hotspot = wifi_hotspot_status()
         wifi = wifi_status(False)
-        message = "Field hotspot stopped."
+        message = "Hotspot stopped."
         if restored:
             message += f" Restored {previous_name or 'the previous Wi-Fi profile'}."
         elif restore_previous and previous_uuid:
@@ -1070,7 +1070,7 @@ def wifi_hotspot_stop(restore_previous: bool = True) -> dict[str, Any]:
 def wifi_scan() -> dict[str, Any]:
     with connectivity_lock():
         if wifi_hotspot_status().get("active"):
-            raise ActionError("Stop the field hotspot before scanning for Wi-Fi networks")
+            raise ActionError("Stop the hotspot before scanning for Wi-Fi networks")
         _ensure_wifi_enabled()
         wifi = wifi_status(True)
         return {"ok": True, "wifi": wifi, "message": f"Wi-Fi scan completed: {len(wifi.get('networks') or [])} network(s) listed."}
@@ -1079,7 +1079,7 @@ def wifi_scan() -> dict[str, Any]:
 def wifi_connect_saved(uuid: str) -> dict[str, Any]:
     with connectivity_lock():
         if wifi_hotspot_status().get("active"):
-            raise ActionError("Stop the field hotspot before connecting to a saved Wi-Fi network")
+            raise ActionError("Stop the hotspot before connecting to a saved Wi-Fi network")
         profile = _wifi_profile(uuid)
         _ensure_wifi_enabled()
         device = _wifi_device()
@@ -1119,7 +1119,7 @@ def wifi_connect(ssid: str, password: str, hidden: bool, security: str, bssid: s
         raise ActionError("Invalid Wi-Fi access-point address")
     with connectivity_lock():
         if wifi_hotspot_status().get("active"):
-            raise ActionError("Stop the field hotspot before connecting to another Wi-Fi network")
+            raise ActionError("Stop the hotspot before connecting to another Wi-Fi network")
         _ensure_wifi_enabled()
         device = _wifi_device()
         if not device:
@@ -1151,7 +1151,7 @@ def wifi_connect(ssid: str, password: str, hidden: bool, security: str, bssid: s
 def wifi_disconnect() -> dict[str, Any]:
     with connectivity_lock():
         if wifi_hotspot_status().get("active"):
-            raise ActionError("Use Stop field hotspot instead of the normal Wi-Fi disconnect action")
+            raise ActionError("Use Stop hotspot instead of the normal Wi-Fi disconnect action")
         device = _wifi_device()
         if not device:
             raise ActionError("No NetworkManager Wi-Fi device is available")

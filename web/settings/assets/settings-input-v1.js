@@ -8,30 +8,30 @@
   const $ = (id) => document.getElementById(id);
   const COPY = {
     en: {
-      kicker:'Trackpad', title:'IQS550 controls', intro:'These controls update the local Labwc input profile and apply without rebooting.',
-      pointerLabel:'Pointer speed', pointerHint:'Labwc pointer speed from −1.00 to +1.00.',
-      scrollLabel:'Scroll speed', scrollHint:'Multiplies two-finger scroll distance.',
+      kicker:'Trackpad', title:'Speed and scrolling', intro:'Takes effect at once, no restart needed.',
+      pointerLabel:'Pointer speed', pointerHint:'From −1.00 to +1.00.',
+      scrollLabel:'Scroll speed', scrollHint:'How far two fingers scroll.',
       naturalLabel:'Natural scrolling', naturalHint:'Move content in the same direction as your fingers.',
       slower:'Slower', default:'Default', faster:'Faster', apply:'Apply', reset:'Reset defaults',
       checking:'checking', ready:'ready', saving:'saving', unavailable:'local only',
       localOnly:'Available on the Bothy’s own screen only.',
-      loaded:'Current trackpad profile loaded.', applied:'Trackpad settings applied.', saved:'Saved. Labwc will use the settings at the next desktop start.',
+      loaded:'', applied:'Trackpad settings applied.', saved:'Saved. Takes effect after the next start.',
       resetConfirm:'Reset pointer and scrolling speed to their default values?',
-      serviceMissing:'The local trackpad settings helper is not reachable. Install or start the Bothy trackpad settings service on this Bothy.',
-      notTouchpad:'The IQS550 is not currently classified as a touchpad.'
+      serviceMissing:'The trackpad service on this Bothy isn’t answering.',
+      notTouchpad:'The Bothy doesn’t see the trackpad as a trackpad right now.'
     },
     de: {
-      kicker:'Trackpad', title:'IQS550-Steuerung', intro:'Diese Regler aktualisieren das lokale Labwc-Eingabeprofil und werden ohne Neustart angewendet.',
-      pointerLabel:'Zeigergeschwindigkeit', pointerHint:'Labwc-Zeigergeschwindigkeit von −1,00 bis +1,00.',
-      scrollLabel:'Scrollgeschwindigkeit', scrollHint:'Multipliziert die Strecke beim Scrollen mit zwei Fingern.',
+      kicker:'Trackpad', title:'Tempo und Scrollen', intro:'Wirkt sofort, ohne Neustart.',
+      pointerLabel:'Zeigergeschwindigkeit', pointerHint:'Von −1,00 bis +1,00.',
+      scrollLabel:'Scrollgeschwindigkeit', scrollHint:'Wie weit zwei Finger scrollen.',
       naturalLabel:'Natürliches Scrollen', naturalHint:'Der Inhalt bewegt sich in dieselbe Richtung wie die Finger.',
       slower:'Langsamer', default:'Standard', faster:'Schneller', apply:'Anwenden', reset:'Standardwerte',
       checking:'prüfen', ready:'bereit', saving:'speichern', unavailable:'nur lokal',
       localOnly:'Nur am Bildschirm des Bothy verfügbar.',
-      loaded:'Aktuelles Trackpad-Profil geladen.', applied:'Trackpad-Einstellungen angewendet.', saved:'Gespeichert. Labwc verwendet die Werte beim nächsten Desktop-Start.',
+      loaded:'', applied:'Trackpad-Einstellungen angewendet.', saved:'Gespeichert. Wirkt nach dem nächsten Start.',
       resetConfirm:'Zeiger- und Scrollgeschwindigkeit auf Standardwerte zurücksetzen?',
-      serviceMissing:'Der lokale Trackpad-Einstellungsdienst ist nicht erreichbar. Installiere oder starte den Bothy-Trackpad-Dienst auf diesem Bothy.',
-      notTouchpad:'Der IQS550 wird derzeit nicht als Trackpad erkannt.'
+      serviceMissing:'Der Trackpad-Dienst auf diesem Bothy antwortet nicht.',
+      notTouchpad:'Der Bothy erkennt das Trackpad gerade nicht als Trackpad.'
     }
   };
 

@@ -113,14 +113,11 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .mesh-bubble-signal:not(#ml-x#ml-y) { width: 30px; height: 16px; }
 }
 
-/* ---- 4. Rugged: code plates and slanted blocks -------------------------------------------------------- */
+/* ---- 4. Rugged: code plates and hazard stripes -------------------------------------------------------- */
 html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="rugged"] {
   & body .mesh-panel h2:not(#ml-x#ml-y) {
-    width: fit-content !important; padding: 6px 26px 5px 12px !important; clip-path: var(--rg-tab-shape); background: var(--cab-accent-soft) !important; color: var(--cab-accent-text) !important;
-    font: 600 12px/1.2 var(--cab-mono) !important; letter-spacing: .18em !important; text-transform: uppercase !important;
+    font: 600 1.125rem/1.2 var(--cab-font) !important; letter-spacing: .02em !important; text-transform: none !important;
   }
-  & body .mesh-panel h2:not(#ml-x#ml-y)::before { content: "// "; }
-  & body .mesh-chat-panel h2:not(#ml-x#ml-y) { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
 
   & body .mesh-bubble.remote:not(#ml-x#ml-y) { border-left: 3px solid var(--cab-accent) !important; }
   & body .mesh-bubble .mesh-from-code:not(#ml-x#ml-y) { display: inline-block; padding: 4px 8px; background: var(--cab-accent-soft); color: var(--cab-accent-text) !important; clip-path: var(--rg-cut-shape-s); font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .08em !important; text-transform: uppercase !important; }
@@ -174,4 +171,20 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .mesh-meter[data-kind="signal"] { --ml-icon: var(--hh-i-mesh); }
   & body .mesh-meter[data-kind="battery"] { --ml-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='17' height='10' rx='2'/%3E%3Cpath d='M22 11v2M6 11v2M10 11v2'/%3E%3C/svg%3E"); }
   & body .mesh-bubble-signal:not(#ml-x#ml-y) { width: auto; }
+}
+
+/* ---- BOTHY_PLAIN_MESH_V1: the talk, what to send, who is there (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.mesh-page-v4 {
+  & .mesh-panel { padding: 0 !important; }
+  & .mesh-panel-head { margin: 0 0 4px !important; padding: 0 0 10px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; & h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; } }
+  & .mesh-count { min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 500 .875rem/1.4 var(--cab-font) !important; }
+  & .mesh-switch { min-height: 36px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .mesh-messages { padding: 12px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+  & .mesh-nodes { gap: 0 !important; }
+  & .mesh-node :is(*, #ml-x) { font-family: var(--cab-font) !important; }
+  & .mesh-node { padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; & :is(code, .mesh-node-meta, small) { font-family: var(--cab-font) !important; } }
+  & .mesh-delivery { min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; font: 500 .8125rem/1.4 var(--cab-font) !important; }
+  & .mesh-logbox { padding: 10px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  @media (min-width: 901px) { & :is(.mesh-shell, .mesh-grid, .mesh-lower) { column-gap: 40px !important; row-gap: 26px !important; } }
+  & .mesh-meta { color: color-mix(in srgb, var(--cab-muted) 75%, var(--cab-ink)) !important; }
 }

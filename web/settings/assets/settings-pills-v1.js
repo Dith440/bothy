@@ -12,8 +12,7 @@
   // id -> (raw text, pill) -> [text, tone] to show it, or null to hide it.
   const RULES = {
     controlPlaneState: raw => /error/i.test(raw) ? [say('Problem', 'Problem'), 'bad'] : null,
-    powerMode: (raw, pill) => has(pill, 'pending') ? [say('Changed by hand', 'Von Hand geändert'), 'warn']
-      : /^manual$/i.test(raw) ? [say('No profile', 'Kein Profil'), 'muted'] : null,
+    powerMode: (raw, pill) => has(pill, 'pending') ? [say('Changed by hand', 'Von Hand geändert'), 'warn'] : null,
     wifiState: raw => /hotspot/i.test(raw) ? [say('Hotspot on', 'Hotspot an'), 'ok']
       : /missing|not detected|fehlt|nicht gefunden/i.test(raw) ? [say('No Wi-Fi', 'Kein WLAN'), 'warn'] : null,
     kioskState: raw => /restart/i.test(raw) ? [say('Restart needed', 'Neustart nötig'), 'warn'] : null,

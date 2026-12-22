@@ -477,12 +477,12 @@
   function display(list){
     list.replaceChildren();
     choice(list,t('Dim after inactivity','Bei Inaktivität dimmen'),{0:t('Off','Aus'),30:'30 s',60:'1 min',120:'2 min',300:'5 min',600:'10 min'},read('dim',0),n=>{save('dim',Number(n));wake()});
-    el(list,'p',t('Dims this browser, then covers it in black one minute later. Move or tap to wake. Physical screen power stays under kiosk control.',
-      'Dimmt diesen Browser und blendet nach einer weiteren Minute Schwarz ein. Bewegen oder tippen zum Aufwecken. Die Hardware steuert der Kiosk.'));
+    el(list,'p',t('Dims the page, then turns it black a minute later. Move or tap to wake it.',
+      'Dimmt die Seite und macht sie eine Minute später schwarz. Bewegen oder tippen zum Aufwecken.'));
     toggle(list,t('Notification bell','Benachrichtigungsglocke'),read('bell',true),on=>{save('bell',on);placeBell()});
-    toggle(list,t('Item menus','Eintragsmenüs'),read('menus',true),on=>save('menus',on));
+    toggle(list,t('Menus on entries','Menüs an Einträgen'),read('menus',true),on=>save('menus',on));
     toggle(list,t('Remember reading position','Leseposition merken'),read('resume',true),on=>save('resume',on));
-    toggle(list,t('Loading placeholders','Ladeplatzhalter'),read('placeholders',true),on=>{save('placeholders',on);document.documentElement.toggleAttribute('data-dk-plain',!on)});
+    toggle(list,t('Grey lines while loading','Graue Linien beim Laden'),read('placeholders',true),on=>{save('placeholders',on);document.documentElement.toggleAttribute('data-dk-plain',!on)});
   }
 
   function trash(list,items,days,redraw,report){

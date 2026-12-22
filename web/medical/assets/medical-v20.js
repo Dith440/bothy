@@ -147,7 +147,7 @@
     {id:'headneck', symbol:'A', label:{en:'Head / neck / airway',de:'Kopf / Hals / Atemweg'}, summary:{en:'Airway obstruction, swelling, difficult airway and trauma.',de:'Atemwegsverlegung, Schwellung, schwieriger Atemweg und Trauma.'}, protocols:['airway','foreign-body','anaphylaxis','stroke','seizure-adult','croup','tracheostomy']},
     {id:'chest', symbol:'B', label:{en:'Chest / breathing',de:'Brust / Atmung'}, summary:{en:'Cardiac arrest, acute asthma, anaphylaxis and chest trauma.',de:'Kreislaufstillstand, akutes Asthma, Anaphylaxie und Thoraxtrauma.'}, protocols:['cpr','chest-pain','acs','dyspnea','asthma','pulmonary-oedema','pulmonary-embolism','aortic-syndrome','needle-decompression']},
     {id:'abdomen', symbol:'C', label:{en:'Abdomen / circulation',de:'Bauch / Kreislauf'}, summary:{en:'Shock, sepsis and occult trauma-related bleeding.',de:'Schock, Sepsis und verdeckte traumatische Blutung.'}, protocols:['shock','sepsis','aortic-syndrome','pain','dehydration','trauma']},
-    {id:'pelvis', symbol:'OB', label:{en:'Pelvis / pregnancy',de:'Becken / Schwangerschaft'}, summary:{en:'Pregnancy emergencies, unplanned birth and pelvic trauma.',de:'Schwangerschaftsnotfälle, ungeplante Geburt und Beckentrauma.'}, protocols:['childbirth','pelvic-binder','trauma']},
+    {id:'pelvis', symbol:'OB', label:{en:'Pelvis / pregnancy',de:'Becken / Schwanger­schaft'}, summary:{en:'Pregnancy emergencies, unplanned birth and pelvic trauma.',de:'Schwangerschaftsnotfälle, ungeplante Geburt und Beckentrauma.'}, protocols:['childbirth','pelvic-binder','trauma']},
     {id:'arms', symbol:'UL', label:{en:'Arms / hands',de:'Arme / Hände'}, summary:{en:'Bleeding, burns, trauma and selected IO access sites.',de:'Blutung, Verbrennung, Trauma und ausgewählte IO-Punktionsorte.'}, protocols:['bleeding','tourniquet','burns','iv-access','io']},
     {id:'legs', symbol:'LL', label:{en:'Legs / feet',de:'Beine / Füße'}, summary:{en:'Bleeding, major limb trauma and IO access considerations.',de:'Blutung, schwere Extremitätenverletzung und IO-Zugangsüberlegungen.'}, protocols:['bleeding','tourniquet','arterial-occlusion','io']},
     {id:'skin', symbol:'SK', label:{en:'Skin / burns',de:'Haut / Verbrennung'}, summary:{en:'Thermal injury, allergic skin signs and burn-area assessment.',de:'Thermische Verletzung, allergische Hautzeichen und Flächenschätzung.'}, protocols:['burns','anaphylaxis','electrical-injury','hypothermia']},
@@ -486,7 +486,7 @@
       <button type="button" class="med20-button med20-protocol-back" data-close-protocol>← ${safe(ui('backToProtocols'))}</button>
       <div class="med20-modal-title-row">
         <div><p class="med20-kicker">${safe(ui(CATEGORY_LABELS[p.category] || 'categoryAll'))}</p><h2 id="protocolModalTitle">${safe(l(p.title))}</h2><p class="med20-modal-summary">${safe(l(p.summary))}</p></div>
-        <span class="med20-modal-status">${safe(protocolStatus(p))}</span>
+        <span class="med20-modal-status" data-severity="${safe(p.severity)}">${safe(protocolStatus(p))}</span>
       </div>
       <div class="med20-modal-grid" data-protocol="${safe(p.id)}">
         ${modules.map((m,k)=>moduleMarkup(p,m,k)).join('')}

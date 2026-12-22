@@ -209,7 +209,7 @@
       const write=(s,v)=>document.querySelectorAll(s).forEach(e=>{const next=String(v??'--');if(e.textContent!==next)e.textContent=next;});
       write('[data-cf-temp]',d.temp_display||(Number.isFinite(d.temp_c)?d.temp_c.toFixed(1)+'°C':'--.-°C'));
       write('[data-cf-host]',d.primary_ip||d.hostname||location.hostname);
-      write('[data-cf-time]',d.local_time||new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+      write('[data-cf-time]',d.local_time||new Date().toLocaleTimeString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB',{hour:'2-digit',minute:'2-digit'}));
       write('[data-cf-throttle]',d.throttle_short||d.throttle||'--');
       write('[data-cf-kiwix]',d.services?.['bothy-kiwix']||'--');
       write('[data-cf-ai]',d.services?.['bothy-ask']||'--');
@@ -239,7 +239,7 @@
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=43f448892a';
+      script.src='/assets/bothy-ui/components-v2.js?v=60900b2b8f';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);

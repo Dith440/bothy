@@ -405,7 +405,7 @@
     }catch(error){if(showError)toast(t('storageError'),'error',6000);return false;}
   }
 
-  function formatDate(value){try{return new Date(value).toLocaleString([], {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(_){return'--';}}
+  function formatDate(value){try{return new Date(value).toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB', {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(_){return'--';}}
   function current(){return state.notes.find(note=>note.id===selectedId)||null;}
   function noteSignature(note){return [note.title,note.body,note.tags,note.location,Boolean(note.pinned)].map(v=>String(v)).join('\u241f');}
 
@@ -471,7 +471,7 @@
   function permanentlyDelete(id){if(!confirm(t('confirmPermanent')))return;state.trash=state.trash.filter(note=>note.id!==id);persist(true,{gone:[id]});renderTrash();toast(t('permanentDelete'));}
   function emptyTrash(){if(!state.trash.length||!confirm(t('confirmEmptyTrash')))return;const gone=state.trash.map(note=>note.id);state.trash=[];persist(true,{gone});renderTrash();}
 
-  function insertTimestamp(){const field=$('noteBody'),stamp='['+new Date().toLocaleString()+'] ',start=field.selectionStart??field.value.length;field.setRangeText(stamp,start,start,'end');field.focus();setDirty(true);scheduleAutosave();}
+  function insertTimestamp(){const field=$('noteBody'),stamp='['+new Date().toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB')+'] ',start=field.selectionStart??field.value.length;field.setRangeText(stamp,start,start,'end');field.focus();setDirty(true);scheduleAutosave();}
   function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function exportEnvelope(){return{format:FORMAT,version:SCHEMA_VERSION,exportedAt:nowIso(),state:clone(state)};}
   function markExport(){state.meta.lastExportAt=nowIso();state.meta.reminderDismissedUntil='';persist(false);updateBackupReminder();}

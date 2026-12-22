@@ -1503,3 +1503,20 @@ html#case-root#case-root#case-root body #medDialog#medDialog .mdd-source + .mdd-
 #bodyFigures .med20-bm-region:focus-visible {stroke:var(--cab-ink);stroke-width:3}
 #bodyFigures .med20-bm-figure {gap:8px;min-width:0}
 #bodyFigures figcaption {color:var(--cab-muted);font-weight:650;letter-spacing:.07em;padding-block:4px}
+
+/* ---- BOTHY_PLAIN_MEDICAL_PAGES_V1: body map and medicines without cards (the rest is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.med20-page {
+  & :is(.med20-region-panel, .med20-body-card, .med20-region-detail) { padding: 4px 0 0 !important; border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } }
+  @media (min-width: 1041px) { & .med20-region-panel { border-right-width: 1px !important; padding-right: 14px !important; } & .med20-region-detail { border-left-width: 1px !important; padding-left: 24px !important; } }
+  & .med20-region-detail h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.25rem !important; line-height: 1.25 !important; }
+  & .med20-empty-state { display: block !important; min-height: 0 !important; padding: 16px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; text-align: left !important; &::before { display: none !important; } &[hidden] { display: none !important; } }
+  & .mdl-grid { gap: 0 32px !important; }
+  & .mdl-shelf { padding: 0 !important; border: 0 !important; background: none !important; margin-top: 26px !important; }
+  & .mdl-shelf-head { margin: 0 !important; padding: 0 0 10px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
+  & .mdl-shelf-icon { display: none !important; }
+  & .mdl-card { min-height: 0 !important; padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; transform: none !important; &:hover .mdl-card-name { color: var(--cab-accent-text) !important; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+  & .mdl-card-who { padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 500 .8125rem/1.4 var(--cab-font) !important; }
+  & .mdl-aisle-count { min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  & .med20-region-button.active .med20-region-symbol { color: inherit !important; }
+  & .mdl-card :is(h3, h4, strong) { overflow-wrap: anywhere; hyphens: auto; }
+}

@@ -33,28 +33,28 @@
   var KEY = 'bothy.look.v1', COOKIE = 'bothy_look_v1';
   var OLD_KEY = 'bothy.appearance.v1', OLD_COOKIE = 'bothy_appearance_v1';
 
-  // Per theme: the surface the accent is checked against and the ink it is darkened towards (cabin.css,
+  // Per theme: the surface (and, where it is darker, the page) the accent is checked against and the ink it is darkened towards (cabin.css,
   // rugged.css and ranger.css hold the full palettes), the Classic theme cabin.css draws underneath, whether a
   // dark theme lightens the accent (Peat does; the other designs keep it at full strength), whether everything
   // stays red (night vision) and the accent a design switch starts with. Signal's themes are one colour each
   // (glow): it is the accent too, whatever accent is saved.
   var THEMES = {
-    stone:    { surface: '#FBFBF9', ink: '#1E2220', dark: false, base: 'stone', accent: 'blue' },
+    stone:    { surface: '#FBFBF9', page: '#EEEDE9', ink: '#1E2220', dark: false, base: 'stone', accent: 'blue' },
     peat:     { surface: '#1F2321', ink: '#E8E7E2', dark: true, lift: true, base: 'peat', accent: 'blue' },
     night:    { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'blue' },
     snow:     { surface: '#FFFFFF', ink: '#000000', dark: false, base: 'snow', accent: 'blue' },
     field:    { surface: '#151912', ink: '#E6E8DC', dark: true, base: 'peat', baseDark: 'peat', accent: 'hazard' },
     signal:   { surface: '#0E1118', ink: '#DDE6F2', dark: true, base: 'peat', baseDark: 'black', accent: 'cyan' },
-    whiteout: { surface: '#F4F3EE', ink: '#141510', dark: false, base: 'snow', accent: 'ember' },
+    whiteout: { surface: '#F4F3EE', page: '#ECEBE4', ink: '#141510', dark: false, base: 'snow', accent: 'ember' },
     redlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'hazard' },
     forest:    { surface: '#1A2A21', ink: '#ECE7D6', dark: true, base: 'peat', baseDark: 'peat', accent: 'blaze' },
-    daylight:  { surface: '#FAF7EE', ink: '#1C2A22', dark: false, base: 'stone', accent: 'blaze' },
+    daylight:  { surface: '#FAF7EE', page: '#EEE8D6', ink: '#1C2A22', dark: false, base: 'stone', accent: 'blaze' },
     starlight: { surface: '#130707', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'blaze' },
     amber:     { surface: '#0B0904', ink: '#FFB000', dark: true, base: 'peat', baseDark: 'black', accent: 'glow', glow: '#FFB000' },
     green:     { surface: '#050B06', ink: '#5BFF7A', dark: true, base: 'peat', baseDark: 'black', accent: 'glow', glow: '#5BFF7A' },
     red:       { surface: '#0D0403', ink: '#FF5A47', dark: true, red: true, base: 'night', accent: 'glow', glow: '#FF5A47' },
     lamplight: { surface: '#2A1F18', ink: '#F3E6D3', dark: true, base: 'peat', baseDark: 'peat', accent: 'lamp' },
-    birch:     { surface: '#FBF7EF', ink: '#2E2119', dark: false, base: 'stone', accent: 'lamp' },
+    birch:     { surface: '#FBF7EF', page: '#F4EDE1', ink: '#2E2119', dark: false, base: 'stone', accent: 'lamp' },
     ember:     { surface: '#160807', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'lamp' }
   };
   // Each design: its themes (in the order Settings shows them), the theme it starts with and its accents.
@@ -106,11 +106,15 @@
     var base = theme.glow ? theme.glow : theme.red ? NIGHT_ACCENT : (look.accent === 'custom' && isHex(look.custom) ? look.custom : ACCENTS[look.accent] || ACCENTS[theme.accent]);
     var fill = theme.lift ? mix(base, '#FFFFFF', 0.35) : base;
     var on = ratio(fill, '#FFFFFF') >= ratio(fill, '#111111') ? '#FFFFFF' : '#111111';
+    var soft = mix(theme.surface, fill, theme.dark ? 0.18 : 0.12);
+    // Text stands on cards, on the page itself and on chosen rows: it has to read on all three.
+    var grounds = [theme.surface, theme.page || theme.surface, soft];
+    function reads(c) { return Math.min.apply(null, grounds.map(function (g) { return ratio(c, g); })); }
     var text = fill, adjusted = false;
-    for (var i = 0; i < 14 && ratio(text, theme.surface) < 4.5; i += 1) { text = mix(text, theme.ink, 0.15); adjusted = true; }
+    for (var i = 0; i < 14 && reads(text) < 4.5; i += 1) { text = mix(text, theme.ink, 0.15); adjusted = true; }
     return {
       base: base, fill: fill, on: on, text: text, adjusted: adjusted,
-      soft: mix(theme.surface, fill, theme.dark ? 0.18 : 0.12),
+      soft: soft,
       buttonRatio: ratio(fill, on), textRatio: ratio(text, theme.surface)
     };
   }

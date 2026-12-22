@@ -58,3 +58,13 @@ html#case-root body.kiwix-v4-page .kfv-workspace .kfv-empty {
   background: var(--rf-raised, var(--case-raised)) !important;
   border-color: var(--rf-line, var(--case-line)) !important;
 }
+
+/* ---- BOTHY_PLAIN_LIBRARY_V1: books on a shelf (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.kiwix-v4-page {
+  & .kfv-workspace, & .kfv-workspace > .cf-panel { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .kfv-book-grid { gap: 28px 26px !important; }
+  & .kfv-book-tile { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  & .kfv-book-tile .cd-book-chip { min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 400 .8125rem/1.4 var(--cab-font) !important; }
+  & .kfv-book-tile > * { padding-inline: 0 !important; margin-inline: 0 !important; }
+  & .kfv-panel-head h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.25rem !important; }
+}

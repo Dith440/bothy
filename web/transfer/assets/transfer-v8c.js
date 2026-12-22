@@ -1,7 +1,7 @@
 /* BOTHY_RELEASE9B1_FIELD_EXCHANGE_REDESIGN_V1
    BOTHY_RELEASE8C1_EXCHANGE_HOTSPOT_V1
    BOTHY_RELEASE8C2_HOTSPOT_UI_FIX_V1
-   Compact trusted-LAN file exchange, USB staging and direct field hotspot. */
+   Compact trusted-LAN file exchange, USB staging and direct hotspot. */
 (() => {
   'use strict';
 
@@ -23,85 +23,85 @@
   const copy = {
     en: {
       kicker: 'OFFLINE EXCHANGE', title: 'Files',
-      lead: 'Share files on the trusted Bothy LAN, connect phones directly and stage verified USB bundles without touching active data stores.',
-      openFrom: 'Open from another device', copyLink: 'Copy link', copied: 'Copied', refresh: 'Refresh', connectPhone: 'Connect phone', freeLabel: 'FREE',
-      trustedTitle: 'Trusted LAN only.',
-      trustedText: "Anyone who can open this dashboard can use the exchange Inbox. Keep it on the Bothy’s private field network.",
+      lead: 'Share files with devices on this network, connect a phone, or copy to and from a USB drive.',
+      openFrom: 'Open from another device', copyLink: 'Copy link', copied: 'Copied', refresh: 'Refresh', connectPhone: 'Connect phone', freeLabel: 'free',
+      trustedTitle: 'Only on a network you trust.',
+      trustedText: 'Everyone who can open this page can use the Inbox.',
       tabInbox: 'Inbox', tabHotspot: 'Hotspot', tabUsb: 'USB import', tabExport: 'USB export', tabJobs: 'Activity',
-      inboxTitle: 'Inbox', inboxHelp: 'Upload once, then download from any browser connected to the same Bothy network.',
+      inboxTitle: 'Inbox', inboxHelp: 'Upload a file here and download it on any device in the same network.',
       trash: 'Trash', dropTitle: 'Drop files here', dropHelp: 'Or choose files. Maximum 2 GB per file.', choose: 'Choose files', cancel: 'Cancel',
-      filterPlaceholder: 'Filter Inbox files…', sort: 'Sort', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortName: 'Name', sortSize: 'Largest first',
-      file: 'File', size: 'Size', received: 'Received', actions: 'Actions', inboxEmptyTitle: 'Inbox is empty', inboxEmptyText: 'Upload a file from this device or another browser on the Bothy LAN.',
-      usbTitle: 'Inspect and stage a USB bundle', usbHelp: 'Only structured Bothy bundles are accepted. Paths and sizes are checked during inspection; SHA-256 is verified while staging.', scanUsb: 'Scan devices',
-      device: 'Device', bundle: 'Bundle', inspect: 'Inspect', validatedManifest: 'VALIDATED MANIFEST', selectAll: 'Select all', selectNone: 'Select none',
-      stagingOnly: 'Staging only', stagingText: 'Selected files go to /data/bothy-imports. Active protected datasets are not changed. Checksums are verified during the copy.', stage: 'Stage selected items',
-      exportTitle: 'Export Inbox files to USB', exportHelp: 'Creates a portable directory with a SHA-256 manifest. Original Inbox files remain unchanged.', bundleTitle: 'Bundle title', selectInbox: 'Select Inbox files', createBundle: 'Create verified USB bundle',
-      jobsTitle: 'Transfer activity', jobsHelp: 'Staging and export jobs continue after a page refresh. Interrupted jobs are marked clearly after a service restart.', jobsEmpty: 'No transfer jobs yet',
-      trashTitle: 'Inbox trash', trashHelp: 'Restore files or permanently remove them. Permanent removal requires confirmation.',
-      download: 'Download', copyDownload: 'Copy link', moveTrash: 'Trash', restore: 'Restore', remove: 'Remove',
-      selected: 'selected', noDevice: 'No independent removable device detected. Connect and mount a USB drive, then scan again.', noBundles: 'No Bothy bundles found',
-      ready: 'READY', offline: 'OFFLINE', files: 'files', fileOne: 'file', hiddenByFilter: 'No files match the current filter.',
-      hotspotKicker: 'OFFLINE ACCESS POINT', hotspotTitle: 'Direct phone connection',
-      hotspotHelp: 'Create a local Wi-Fi network and open the complete dashboard without a router or internet connection.',
-      hotspotSwitchTitle: 'Connection switch', hotspotSwitchText: 'The Bothy has one Wi-Fi radio. Starting the hotspot disconnects its current Wi-Fi connection. Start it from the Bothy’s own screen or over Ethernet when possible. Phones may report “No internet”; choose to stay connected, then open the dashboard at 10.42.0.1.',
-      hotspotStatusKicker: 'STATUS', hotspotStatusTitle: 'Field hotspot', network: 'Network', band: 'Band', dashboardAddress: 'Dashboard', seenClients: 'Seen clients',
-      hotspotConfigure: 'Edit setup', hotspotApply: 'Apply hotspot settings', hotspotStop: 'Stop hotspot', restorePrevious: 'Restore previous Wi-Fi', unlockSettings: 'Unlock Settings', hotspotReady: 'Ready.',
-      hotspotSetupKicker: 'SETUP', hotspotSetupTitle: 'Network and password', generate: 'Generate', networkName: 'Network name (SSID)', hotspotPassword: 'Hotspot password', show: 'Show', hide: 'Hide', wifiBand: 'Wi-Fi band',
-      band24: '2.4 GHz — widest compatibility', band5: '5 GHz — shorter range', hotspotPrivacy: 'The passphrase is used only for the connection and QR code. It is not stored in browser storage or Settings history.', hotspotStart: 'Start field hotspot',
-      phoneJoinKicker: 'PHONE CONNECTION', phoneJoinTitle: 'Scan to join Wi-Fi', wifiQrHint: 'Enter a hotspot password to create the connection QR code.', qrNetwork: 'Network',
-      dashboardQrKicker: 'DASHBOARD', dashboardQrTitle: 'Scan after joining', address: 'Address', clientsKicker: 'LOCAL DEVICES', clientsTitle: 'Clients seen by the Bothy', noClients: 'No clients have been seen yet.',
-      passwordNeeded: 'password needed', active: 'ACTIVE', stopped: 'STOPPED', restorePending: 'RESTORE PENDING', unavailable: 'UNAVAILABLE', locked: 'LOCKED',
+      filterPlaceholder: 'Search files…', sort: 'Sort', sortNewest: 'Newest first', sortOldest: 'Oldest first', sortName: 'Name', sortSize: 'Largest first',
+      file: 'File', size: 'Size', received: 'Received', actions: 'Actions', inboxEmptyTitle: 'The Inbox is empty', inboxEmptyText: 'Upload a file from this device or another one in the network.',
+      usbTitle: 'Copy from a USB drive', usbHelp: 'Reads folders that a Bothy has written to a USB drive. Every file is checked while it is copied.', scanUsb: 'Look for drives',
+      device: 'Device', bundle: 'Folder', inspect: 'Look inside', validatedManifest: 'Contents', selectAll: 'Select all', selectNone: 'Select none',
+      stagingOnly: 'Copied aside first', stagingText: 'The files go to /data/bothy-imports. Nothing the Bothy is using is changed.', stage: 'Copy selected files',
+      exportTitle: 'Copy Inbox files to a USB drive', exportHelp: 'Writes a folder with checksums, so another Bothy can check the files. The Inbox stays as it is.', bundleTitle: 'Name of the folder', selectInbox: 'Files from the Inbox', createBundle: 'Copy to USB',
+      jobsTitle: 'Activity', jobsHelp: 'Copying goes on when you leave this page.', jobsEmpty: 'Nothing copied yet',
+      trashTitle: 'Trash', trashHelp: 'Put files back, or delete them for good.',
+      download: 'Download', copyDownload: 'Copy link', moveTrash: 'Trash', restore: 'Restore', remove: 'Delete for good',
+      selected: 'selected', noDevice: 'No USB drive found. Plug one in, then look again.', noBundles: 'No folders from a Bothy found',
+      ready: 'Ready', offline: 'Offline', files: 'files', fileOne: 'file', hiddenByFilter: 'No file matches the search.',
+      hotspotKicker: 'OFFLINE ACCESS POINT', hotspotTitle: 'Connect a phone directly',
+      hotspotHelp: 'The Bothy opens its own Wi-Fi, so a phone can use it without a router or the internet.',
+      hotspotSwitchTitle: 'The Wi-Fi changes over.', hotspotSwitchText: 'The Bothy has one Wi-Fi radio. The hotspot ends its current Wi-Fi connection, so start it on the Bothy’s own screen or over a cable. If the phone says “No internet”, stay connected and open 10.42.0.1.',
+      hotspotStatusKicker: 'STATUS', hotspotStatusTitle: 'Hotspot', network: 'Network', band: 'Band', dashboardAddress: 'Address', seenClients: 'Devices seen',
+      hotspotConfigure: 'Change', hotspotApply: 'Apply hotspot settings', hotspotStop: 'Stop hotspot', restorePrevious: 'Restore previous Wi-Fi', unlockSettings: 'Unlock Settings', hotspotReady: 'Ready.',
+      hotspotSetupKicker: 'SETUP', hotspotSetupTitle: 'Network and password', generate: 'Suggest one', networkName: 'Network name', hotspotPassword: 'Password', show: 'Show', hide: 'Hide', wifiBand: 'Wi-Fi band',
+      band24: '2.4 GHz, works with every phone', band5: '5 GHz, shorter range', hotspotPrivacy: 'The password is only used for the connection and the QR code. It is not saved.', hotspotStart: 'Start hotspot',
+      phoneJoinKicker: 'PHONE CONNECTION', phoneJoinTitle: 'Scan to join the Wi-Fi', wifiQrHint: 'Enter a password to get the QR code.', qrNetwork: 'Network',
+      dashboardQrKicker: 'DASHBOARD', dashboardQrTitle: 'Then scan to open the Bothy', address: 'Address', clientsKicker: 'LOCAL DEVICES', clientsTitle: 'Devices seen by the Bothy', noClients: 'No devices yet.',
+      passwordNeeded: 'Password needed', active: 'On', stopped: 'Off', restorePending: 'Going back to the Wi-Fi', unavailable: 'Not available', locked: 'Locked',
       hotspotInvalidSsid: 'Use 1–32 letters, numbers, spaces, dots, dashes or underscores for the hotspot name.',
       hotspotInvalidPassword: 'Use 8–63 letters, numbers or common punctuation for the hotspot password.',
-      hotspotConfirmStart: 'Start the field hotspot? The current Wi-Fi connection and this browser session may disconnect.',
-      hotspotConfirmStop: 'Stop the field hotspot? Connected devices will disconnect. The previous saved Wi-Fi profile will be restored when possible.',
-      hotspotConfirmRestore: 'Retry the previous saved Wi-Fi connection?',
-      hotspotCommandSent: 'The hotspot command was sent. Reconnect through https://10.42.0.1/ or the restored Wi-Fi network if this browser disconnected.',
-      hotspotSwitching: 'Network switching. The hotspot may already be active; connect to BOTHY-PI and open 10.42.0.1.',
-      hotspotStatusUnavailable: 'Live status is temporarily unavailable. The last confirmed hotspot state is still shown.',
-      hotspotUnlockHint: 'Unlock with the administrator PIN to manage the hotspot.',
-      hotspotNoWifi: 'No NetworkManager Wi-Fi adapter is available.',
+      hotspotConfirmStart: 'Start the hotspot? The current Wi-Fi connection ends, and this page may lose the Bothy.',
+      hotspotConfirmStop: 'Stop the hotspot? Connected devices are cut off. The Bothy then goes back to the Wi-Fi it used before, if it can.',
+      hotspotConfirmRestore: 'Try the Wi-Fi from before again?',
+      hotspotCommandSent: 'Sent. If this page lost the Bothy, open https://10.42.0.1/ or join the Wi-Fi from before.',
+      hotspotSwitching: 'The Wi-Fi is changing over. Connect to BOTHY-PI and open 10.42.0.1.',
+      hotspotStatusUnavailable: 'The Bothy isn’t answering right now. This is the last known state.',
+      hotspotUnlockHint: 'Unlock Settings with the PIN to change the hotspot.',
+      hotspotNoWifi: 'No Wi-Fi adapter found.',
     },
     de: {
       kicker: 'OFFLINE-AUSTAUSCH', title: 'Dateien',
-      lead: 'Dateien im vertrauten Bothy-LAN teilen, Telefone direkt verbinden und geprüfte USB-Pakete bereitstellen, ohne aktive Datenbestände zu verändern.',
-      openFrom: 'Auf einem anderen Gerät öffnen', copyLink: 'Link kopieren', copied: 'Kopiert', refresh: 'Aktualisieren', connectPhone: 'Telefon verbinden', freeLabel: 'FREI',
-      trustedTitle: 'Nur vertrautes LAN.',
-      trustedText: 'Jeder mit Zugriff auf dieses Dashboard kann die Austausch-Inbox verwenden. Nur im privaten Bothy-Feldnetz einsetzen.',
-      tabInbox: 'Inbox', tabHotspot: 'Hotspot', tabUsb: 'USB-Import', tabExport: 'USB-Export', tabJobs: 'Aktivität',
-      inboxTitle: 'Eingang', inboxHelp: 'Einmal hochladen und anschließend in jedem Browser im selben Bothy-Netz herunterladen.',
+      lead: 'Dateien mit Geräten in diesem Netz teilen, ein Telefon verbinden oder mit einem USB-Laufwerk austauschen.',
+      openFrom: 'Auf einem anderen Gerät öffnen', copyLink: 'Link kopieren', copied: 'Kopiert', refresh: 'Aktualisieren', connectPhone: 'Telefon verbinden', freeLabel: 'frei',
+      trustedTitle: 'Nur in einem Netz, dem du vertraust.',
+      trustedText: 'Jeder, der diese Seite öffnen kann, kann den Eingang benutzen.',
+      tabInbox: 'Eingang', tabHotspot: 'Hotspot', tabUsb: 'USB-Import', tabExport: 'USB-Export', tabJobs: 'Aktivität',
+      inboxTitle: 'Eingang', inboxHelp: 'Hier eine Datei hochladen und auf jedem Gerät im selben Netz herunterladen.',
       trash: 'Papierkorb', dropTitle: 'Dateien hier ablegen', dropHelp: 'Oder Dateien auswählen. Maximal 2 GB pro Datei.', choose: 'Dateien wählen', cancel: 'Abbrechen',
-      filterPlaceholder: 'Inbox-Dateien filtern…', sort: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortName: 'Name', sortSize: 'Größte zuerst',
-      file: 'Datei', size: 'Größe', received: 'Empfangen', actions: 'Aktionen', inboxEmptyTitle: 'Inbox ist leer', inboxEmptyText: 'Eine Datei von diesem Gerät oder einem anderen Browser im Bothy-LAN hochladen.',
-      usbTitle: 'USB-Paket prüfen und bereitstellen', usbHelp: 'Nur strukturierte Bothy-Pakete werden akzeptiert. Pfade und Größen werden bei der Prüfung kontrolliert; SHA-256 wird beim Kopieren verifiziert.', scanUsb: 'Geräte suchen',
-      device: 'Gerät', bundle: 'Paket', inspect: 'Prüfen', validatedManifest: 'GEPRÜFTES MANIFEST', selectAll: 'Alle wählen', selectNone: 'Keine wählen',
-      stagingOnly: 'Nur Bereitstellung', stagingText: 'Ausgewählte Dateien werden nach /data/bothy-imports kopiert. Aktive geschützte Datenbestände bleiben unverändert. Prüfsummen werden beim Kopieren verifiziert.', stage: 'Auswahl bereitstellen',
-      exportTitle: 'Inbox-Dateien auf USB exportieren', exportHelp: 'Erstellt einen portablen Ordner mit SHA-256-Manifest. Die ursprünglichen Inbox-Dateien bleiben unverändert.', bundleTitle: 'Pakettitel', selectInbox: 'Inbox-Dateien auswählen', createBundle: 'Geprüftes USB-Paket erstellen',
-      jobsTitle: 'Übertragungsaktivität', jobsHelp: 'Bereitstellungs- und Exportaufträge laufen nach einem Seiten-Refresh weiter. Unterbrochene Aufträge werden nach einem Dienstneustart klar markiert.', jobsEmpty: 'Noch keine Übertragungsaufträge',
-      trashTitle: 'Inbox-Papierkorb', trashHelp: 'Dateien wiederherstellen oder endgültig entfernen. Endgültiges Löschen erfordert eine Bestätigung.',
-      download: 'Herunterladen', copyDownload: 'Link kopieren', moveTrash: 'Papierkorb', restore: 'Wiederherstellen', remove: 'Entfernen',
-      selected: 'ausgewählt', noDevice: 'Kein unabhängiger Wechseldatenträger erkannt. USB-Laufwerk anschließen und einbinden, dann erneut suchen.', noBundles: 'Keine Bothy-Pakete gefunden',
-      ready: 'BEREIT', offline: 'OFFLINE', files: 'Dateien', fileOne: 'Datei', hiddenByFilter: 'Keine Datei entspricht dem aktuellen Filter.',
-      hotspotKicker: 'OFFLINE-ZUGANGSPUNKT', hotspotTitle: 'Direkte Telefonverbindung',
-      hotspotHelp: 'Erstellt ein lokales WLAN und öffnet das vollständige Dashboard ohne Router oder Internetverbindung.',
-      hotspotSwitchTitle: 'Verbindungswechsel', hotspotSwitchText: 'Das Bothy hat ein WLAN-Funkmodul. Beim Start des Hotspots wird die aktuelle WLAN-Verbindung getrennt. Möglichst am Bildschirm des Bothy oder über Ethernet starten. Telefone melden eventuell „Kein Internet“; mit dem Netzwerk verbunden bleiben und danach 10.42.0.1 öffnen.',
-      hotspotStatusKicker: 'STATUS', hotspotStatusTitle: 'Feld-Hotspot', network: 'Netzwerk', band: 'Band', dashboardAddress: 'Dashboard', seenClients: 'Erkannte Clients',
-      hotspotConfigure: 'Einrichtung bearbeiten', hotspotApply: 'Hotspot-Einstellungen anwenden', hotspotStop: 'Hotspot stoppen', restorePrevious: 'Vorheriges WLAN wiederherstellen', unlockSettings: 'Einstellungen entsperren', hotspotReady: 'Bereit.',
-      hotspotSetupKicker: 'EINRICHTUNG', hotspotSetupTitle: 'Netzwerk und Passwort', generate: 'Erzeugen', networkName: 'Netzwerkname (SSID)', hotspotPassword: 'Hotspot-Passwort', show: 'Anzeigen', hide: 'Verbergen', wifiBand: 'WLAN-Band',
-      band24: '2,4 GHz — größte Kompatibilität', band5: '5 GHz — kürzere Reichweite', hotspotPrivacy: 'Das Passwort wird nur für die Verbindung und den QR-Code verwendet. Es wird nicht im Browser oder Settings-Protokoll gespeichert.', hotspotStart: 'Feld-Hotspot starten',
-      phoneJoinKicker: 'TELEFONVERBINDUNG', phoneJoinTitle: 'Scannen, um WLAN beizutreten', wifiQrHint: 'Hotspot-Passwort eingeben, um den Verbindungs-QR-Code zu erzeugen.', qrNetwork: 'Netzwerk',
-      dashboardQrKicker: 'DASHBOARD', dashboardQrTitle: 'Nach dem Verbinden scannen', address: 'Adresse', clientsKicker: 'LOKALE GERÄTE', clientsTitle: 'Vom Bothy erkannte Clients', noClients: 'Noch keine Clients erkannt.',
-      passwordNeeded: 'Passwort nötig', active: 'AKTIV', stopped: 'GESTOPPT', restorePending: 'WIEDERHERSTELLUNG AUSSTEHEND', unavailable: 'NICHT VERFÜGBAR', locked: 'GESPERRT',
+      filterPlaceholder: 'Dateien suchen …', sort: 'Sortieren', sortNewest: 'Neueste zuerst', sortOldest: 'Älteste zuerst', sortName: 'Name', sortSize: 'Größte zuerst',
+      file: 'Datei', size: 'Größe', received: 'Empfangen', actions: 'Aktionen', inboxEmptyTitle: 'Der Eingang ist leer', inboxEmptyText: 'Lade eine Datei von diesem oder einem anderen Gerät im Netz hoch.',
+      usbTitle: 'Von einem USB-Laufwerk kopieren', usbHelp: 'Liest Ordner, die ein Bothy auf ein USB-Laufwerk geschrieben hat. Jede Datei wird beim Kopieren geprüft.', scanUsb: 'Laufwerke suchen',
+      device: 'Gerät', bundle: 'Ordner', inspect: 'Hineinsehen', validatedManifest: 'Inhalt', selectAll: 'Alle wählen', selectNone: 'Keine wählen',
+      stagingOnly: 'Erst einmal beiseite', stagingText: 'Die Dateien kommen nach /data/bothy-imports. Nichts, was der Bothy benutzt, wird verändert.', stage: 'Ausgewählte Dateien kopieren',
+      exportTitle: 'Dateien aus dem Eingang auf USB kopieren', exportHelp: 'Schreibt einen Ordner mit Prüfsummen, damit ein anderer Bothy die Dateien prüfen kann. Der Eingang bleibt, wie er ist.', bundleTitle: 'Name des Ordners', selectInbox: 'Dateien aus dem Eingang', createBundle: 'Auf USB kopieren',
+      jobsTitle: 'Aktivität', jobsHelp: 'Das Kopieren läuft weiter, wenn du die Seite verlässt.', jobsEmpty: 'Noch nichts kopiert',
+      trashTitle: 'Papierkorb', trashHelp: 'Dateien zurückholen oder endgültig löschen.',
+      download: 'Herunterladen', copyDownload: 'Link kopieren', moveTrash: 'Papierkorb', restore: 'Wiederherstellen', remove: 'Endgültig löschen',
+      selected: 'ausgewählt', noDevice: 'Kein USB-Laufwerk gefunden. Stecke eins ein und suche noch einmal.', noBundles: 'Keine Ordner von einem Bothy gefunden',
+      ready: 'Bereit', offline: 'Offline', files: 'Dateien', fileOne: 'Datei', hiddenByFilter: 'Keine Datei passt zur Suche.',
+      hotspotKicker: 'OFFLINE-ZUGANGSPUNKT', hotspotTitle: 'Telefon direkt verbinden',
+      hotspotHelp: 'Der Bothy macht ein eigenes WLAN auf, damit ein Telefon ihn ohne Router und ohne Internet benutzen kann.',
+      hotspotSwitchTitle: 'Das WLAN wird gewechselt.', hotspotSwitchText: 'Der Bothy hat nur ein WLAN-Modul. Der Hotspot beendet die aktuelle WLAN-Verbindung, also starte ihn am Bildschirm des Bothy oder über ein Kabel. Meldet das Telefon „Kein Internet“, bleib verbunden und öffne 10.42.0.1.',
+      hotspotStatusKicker: 'STATUS', hotspotStatusTitle: 'Hotspot', network: 'Netzwerk', band: 'Band', dashboardAddress: 'Adresse', seenClients: 'Geräte gesehen',
+      hotspotConfigure: 'Ändern', hotspotApply: 'Hotspot-Einstellungen anwenden', hotspotStop: 'Hotspot stoppen', restorePrevious: 'Vorheriges WLAN wiederherstellen', unlockSettings: 'Einstellungen entsperren', hotspotReady: 'Bereit.',
+      hotspotSetupKicker: 'EINRICHTUNG', hotspotSetupTitle: 'Netzwerk und Passwort', generate: 'Vorschlagen', networkName: 'Name des Netzes', hotspotPassword: 'Passwort', show: 'Anzeigen', hide: 'Verbergen', wifiBand: 'WLAN-Band',
+      band24: '2,4 GHz, geht mit jedem Telefon', band5: '5 GHz, kürzere Reichweite', hotspotPrivacy: 'Das Passwort dient nur der Verbindung und dem QR-Code. Es wird nicht gespeichert.', hotspotStart: 'Hotspot starten',
+      phoneJoinKicker: 'TELEFONVERBINDUNG', phoneJoinTitle: 'Scannen und ins WLAN gehen', wifiQrHint: 'Gib ein Passwort ein, dann erscheint der QR-Code.', qrNetwork: 'Netzwerk',
+      dashboardQrKicker: 'DASHBOARD', dashboardQrTitle: 'Danach scannen und Bothy öffnen', address: 'Adresse', clientsKicker: 'LOKALE GERÄTE', clientsTitle: 'Vom Bothy gesehene Geräte', noClients: 'Noch keine Geräte.',
+      passwordNeeded: 'Passwort fehlt', active: 'An', stopped: 'Aus', restorePending: 'Zurück ins WLAN', unavailable: 'Nicht verfügbar', locked: 'Gesperrt',
       hotspotInvalidSsid: 'Für den Hotspot-Namen 1–32 Buchstaben, Zahlen, Leerzeichen, Punkte, Bindestriche oder Unterstriche verwenden.',
       hotspotInvalidPassword: 'Für das Hotspot-Passwort 8–63 Buchstaben, Zahlen oder übliche Satzzeichen verwenden.',
-      hotspotConfirmStart: 'Feld-Hotspot starten? Die aktuelle WLAN-Verbindung und diese Browsersitzung können getrennt werden.',
-      hotspotConfirmStop: 'Feld-Hotspot stoppen? Verbundene Geräte werden getrennt. Das vorherige gespeicherte WLAN-Profil wird nach Möglichkeit wiederhergestellt.',
-      hotspotConfirmRestore: 'Die vorherige gespeicherte WLAN-Verbindung erneut herstellen?',
-      hotspotCommandSent: 'Der Hotspot-Befehl wurde gesendet. Bei Verbindungsabbruch über https://10.42.0.1/ oder das wiederhergestellte WLAN neu verbinden.',
-      hotspotSwitching: 'Das Netzwerk wird gewechselt. Der Hotspot kann bereits aktiv sein; mit BOTHY-PI verbinden und 10.42.0.1 öffnen.',
-      hotspotStatusUnavailable: 'Der Live-Status ist vorübergehend nicht erreichbar. Der zuletzt bestätigte Hotspot-Status bleibt sichtbar.',
-      hotspotUnlockHint: 'Mit der Administrator-PIN entsperren, um den Hotspot zu verwalten.',
-      hotspotNoWifi: 'Kein NetworkManager-WLAN-Adapter verfügbar.',
+      hotspotConfirmStart: 'Hotspot starten? Die aktuelle WLAN-Verbindung endet, und diese Seite kann den Bothy verlieren.',
+      hotspotConfirmStop: 'Hotspot stoppen? Verbundene Geräte werden getrennt. Der Bothy geht dann zurück ins vorige WLAN, wenn es geht.',
+      hotspotConfirmRestore: 'Das vorige WLAN noch einmal versuchen?',
+      hotspotCommandSent: 'Gesendet. Hat diese Seite den Bothy verloren, öffne https://10.42.0.1/ oder geh ins vorige WLAN.',
+      hotspotSwitching: 'Das WLAN wird gewechselt. Verbinde dich mit BOTHY-PI und öffne 10.42.0.1.',
+      hotspotStatusUnavailable: 'Der Bothy antwortet gerade nicht. Das ist der letzte bekannte Stand.',
+      hotspotUnlockHint: 'Entsperre die Einstellungen mit der PIN, um den Hotspot zu ändern.',
+      hotspotNoWifi: 'Kein WLAN-Modul gefunden.',
     },
   };
 
@@ -117,7 +117,7 @@
     const digits = i === 0 ? 0 : amount >= 100 ? 0 : amount >= 10 ? 1 : 2;
     return `${amount.toFixed(digits)} ${units[i]}`;
   }
-  function when(value) { if (!value) return '—'; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString(); }
+  function when(value) { if (!value) return '—'; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
 
   function toast(message, kind = 'success') {
     const box = $('transferToast'); if (!box) return;
@@ -243,14 +243,13 @@
     const total = state.inbox.reduce((sum,item) => sum + Number(item.size || 0), 0);
     $('inboxSummary').textContent = `${state.inbox.length} ${state.inbox.length === 1 ? t('fileOne') : t('files')} · ${bytes(total)}`;
     $('inboxRows').innerHTML = rows.map((item) => `<tr>
-      <td><div class="transfer-file-name"><strong>${esc(item.name)}</strong><small>${esc(item.client || 'LAN')}</small>${/[.]bothy-pack[.]zip$/i.test(item.name || '') ? `<button class="tpk-inbox-link" type="button" data-pack-id="${esc(item.id)}">${lang()==='de'?'Pack-Datei · unter Pakete installieren':'Pack file · install it in Packs'}</button>` : ''}</div></td>
+      <td><div class="transfer-file-name"><strong${item.sha256 ? ` title="SHA-256: ${esc(item.sha256)}"` : ''}>${esc(item.name)}</strong><small>${esc(item.client || 'LAN')}</small>${/[.]bothy-pack[.]zip$/i.test(item.name || '') ? `<button class="tpk-inbox-link" type="button" data-pack-id="${esc(item.id)}">${lang()==='de'?'Pack-Datei · unter Pakete installieren':'Pack file · install it in Packs'}</button>` : ''}</div></td>
       <td>${bytes(item.size)}</td>
-      <td><code class="transfer-hash" title="${esc(item.sha256)}">${esc(String(item.sha256 || '').slice(0,12))}…</code></td>
       <td>${esc(when(item.created_utc))}</td>
       <td><div class="transfer-row-actions">
         <a class="cf-btn transfer-compact" data-cd-ui-button href="${TRANSFER_API}/inbox/${encodeURIComponent(item.id)}/download" download>${t('download')}</a>
         <button class="cf-btn transfer-compact" data-cd-ui-button type="button" data-copy-id="${esc(item.id)}">${t('copyDownload')}</button>
-        <button class="cf-btn danger transfer-compact" data-cd-ui-button type="button" data-trash-id="${esc(item.id)}">${t('moveTrash')}</button>
+        <button class="cf-btn transfer-compact" data-cd-ui-button type="button" data-trash-id="${esc(item.id)}">${t('moveTrash')}</button>
       </div></td></tr>`).join('');
     const empty = $('inboxEmpty'); empty.hidden = rows.length > 0;
     if (!state.inbox.length) { empty.querySelector('strong').textContent = t('inboxEmptyTitle'); empty.querySelector('span').textContent = t('inboxEmptyText'); }
@@ -374,7 +373,7 @@
   function renderManifest(){
     const manifest=state.manifest;if(!manifest){if($('manifestPanel'))$('manifestPanel').hidden=true;return;}
     $('manifestPanel').hidden=false;$('manifestTitle').textContent=manifest.title;$('manifestSummary').textContent=`${manifest.items.length} item(s) · ${bytes(manifest.total_size)} · ${manifest.bundle_id}`;
-    $('manifestItems').innerHTML=manifest.items.map((item)=>`<label class="transfer-select-item"><input type="checkbox" checked data-bundle-id="${esc(item.id)}" data-size="${Number(item.size)||0}"/><span><strong>${esc(item.name)}</strong><span>${bytes(item.size)} · ${esc(item.sha256.slice(0,12))}…</span></span><span class="transfer-kind">${esc(item.kind)}</span></label>`).join('');
+    $('manifestItems').innerHTML=manifest.items.map((item)=>`<label class="transfer-select-item"><input type="checkbox" checked data-bundle-id="${esc(item.id)}" data-size="${Number(item.size)||0}"/><span><strong>${esc(item.name)}</strong><span>${bytes(item.size)}</span></span><span class="transfer-kind">${esc(item.kind)}</span></label>`).join('');
     document.querySelectorAll('[data-bundle-id]').forEach((node)=>{node.onchange=updateBundleSelection;});updateBundleSelection();
   }
   function updateBundleSelection(){const nodes=[...document.querySelectorAll('[data-bundle-id]:checked')];const total=nodes.reduce((s,n)=>s+Number(n.dataset.size||0),0);$('bundleSelectionSummary').textContent=`${nodes.length} ${t('selected')} · ${bytes(total)}`;}
@@ -385,7 +384,7 @@
     try{await transferApi('/usb/stage',{method:'POST',body:JSON.stringify({mount_id:mount.id,manifest,item_ids:ids})});toast(lang()==='de'?'Bereitstellungsauftrag gestartet.':'Staging job started.');showTab('jobs');await loadJobs();}catch(error){toast(error.message,'error');}
   }
   function renderExportItems(){
-    if(!$('exportItems'))return;$('exportItems').innerHTML=state.inbox.length?state.inbox.map((item)=>`<label class="transfer-select-item"><input type="checkbox" checked data-export-id="${esc(item.id)}" data-size="${Number(item.size)||0}"/><span><strong>${esc(item.name)}</strong><span>${bytes(item.size)} · ${esc(String(item.sha256||'').slice(0,12))}…</span></span><span class="transfer-kind">file</span></label>`).join(''):`<div class="transfer-empty"><strong>${t('inboxEmptyTitle')}</strong></div>`;
+    if(!$('exportItems'))return;$('exportItems').innerHTML=state.inbox.length?state.inbox.map((item)=>`<label class="transfer-select-item"><input type="checkbox" checked data-export-id="${esc(item.id)}" data-size="${Number(item.size)||0}"/><span><strong>${esc(item.name)}</strong><span>${bytes(item.size)}</span></span></label>`).join(''):`<div class="transfer-empty"><strong>${t('inboxEmptyTitle')}</strong></div>`;
     document.querySelectorAll('[data-export-id]').forEach((node)=>{node.onchange=updateExportSelection;});updateExportSelection();
   }
   function updateExportSelection(){const nodes=[...document.querySelectorAll('[data-export-id]:checked')];const total=nodes.reduce((s,n)=>s+Number(n.dataset.size||0),0);if($('exportSelectionSummary'))$('exportSelectionSummary').textContent=`${nodes.length} ${t('selected')} · ${bytes(total)}`;}
@@ -397,9 +396,11 @@
   }
 
   async function loadJobs(){try{const data=await transferApi('/jobs');state.jobs=data.jobs||[];renderJobs();scheduleJobPoll();}catch(error){toast(`Activity: ${error.message}`,'error');}}
+  const JOB_STATES={queued:['Waiting','Wartet'],running:['Copying','Kopiert'],completed:['Done','Fertig'],failed:['Failed','Fehlgeschlagen'],cancelled:['Stopped','Abgebrochen'],interrupted:['Interrupted','Unterbrochen']};
+  const jobState=(name)=>(JOB_STATES[name]||[name,name])[lang()==='de'?1:0];
   function renderJobs(){
     const root=$('jobRows');if(!root)return;
-    root.innerHTML=state.jobs.map((job)=>`<article class="transfer-job" data-state="${esc(job.state)}"><header><div><strong>${esc(job.label)}</strong><span>${esc(job.message||job.state)}</span></div><span class="cf-badge" data-cd-ui-badge data-cd-state="${job.state==='completed'?'ready':job.state==='failed'?'failed':job.state==='running'?'warning':'neutral'}">${esc(String(job.state).toUpperCase())}</span></header><progress max="100" value="${Number(job.progress)||0}"></progress><small>${Number(job.progress)||0}% · ${bytes(job.bytes_done)} / ${bytes(job.bytes_total)} · ${esc(when(job.updated_utc))}${job.result?.path?` · ${esc(job.result.path)}`:''}</small></article>`).join('');
+    root.innerHTML=state.jobs.map((job)=>`<article class="transfer-job" data-state="${esc(job.state)}"><header><div><strong>${esc(job.label)}</strong>${job.message&&job.message!==jobState(job.state)?`<span>${esc(job.message)}</span>`:''}</div><span class="cf-badge" data-cd-ui-badge data-cd-state="${job.state==='completed'?'ready':job.state==='failed'?'failed':job.state==='running'?'warning':'neutral'}">${esc(jobState(job.state))}</span></header><progress max="100" value="${Number(job.progress)||0}"></progress><small>${Number(job.progress)||0}% · ${bytes(job.bytes_done)} / ${bytes(job.bytes_total)} · ${esc(when(job.updated_utc))}${job.result?.path?` · ${esc(job.result.path)}`:''}</small></article>`).join('');
     $('jobsEmpty').hidden=state.jobs.length>0;
   }
   function scheduleJobPoll(){clearTimeout(state.poll);if(state.jobs.some((job)=>['queued','running'].includes(job.state)))state.poll=setTimeout(loadJobs,1500);}

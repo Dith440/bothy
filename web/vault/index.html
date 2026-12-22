@@ -15,7 +15,7 @@
   <!-- BOTHY_GLOBAL_FIRST_PAINT_V1 -->
 <script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=6332ab15f2" data-cd-first-paint-bootstrap="v1"></script>
 <script src="/bothy/look.js"></script>
-<script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
+<script src="/assets/cabin/look-v1.js?v=a011d8e960" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
@@ -23,17 +23,17 @@
 <link rel="stylesheet" href="/assets/bothy-final/final-v3.min.css?v=87d5cd2259">
   <link rel="stylesheet" href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db">
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
-  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=9e89cf4144">
+  <link rel="stylesheet" href="/vault/assets/vault-v1.css?v=a31a13a274">
   <link rel="stylesheet" href="/vault/assets/vault-recovery-v2.css?v=27033fc943">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=43f448892a" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=60900b2b8f" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
   <script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193" defer></script>
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
-  <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
+  <script src="/assets/bothy-ui/activity.js?v=8819cd855f" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=9f611de9f4" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
 
@@ -49,15 +49,15 @@
   <link rel="stylesheet" href="/assets/bothy-core/apps-active-v14.css?v=740f835c34" data-cd-apps-active="v14">
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
+<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b2efe9d217" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=7dc2879abd" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=7651d70f73" data-rugged-styles="v1">
+<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=3105c5124b" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=d3ec1ff98f" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=6692e7802f" defer></script>
@@ -126,8 +126,8 @@
         </svg>
       </span>
       <p class="vault-kicker" data-i18n="localOnly">Local-only vault</p>
-      <h1 data-i18n="unavailableTitle">Vault API unavailable</h1>
-      <p data-i18n="unavailableText">Open this page on the Bothy’s own screen. The encrypted vault deliberately does not accept remote network connections.</p>
+      <h1 data-i18n="unavailableTitle">The Vault isn’t answering</h1>
+      <p data-i18n="unavailableText">Try again, or look under Services in Settings.</p>
       <div class="vault-inline-actions">
         <button class="vault-btn vault-primary" id="retryApi" type="button" data-i18n="retry">Retry</button>
         <a class="vault-btn" href="/settings/" data-i18n="openSettings">Open settings</a>
@@ -143,7 +143,7 @@
           <span class="vault-pill" data-i18n="localBadge">LOCAL ONLY</span>
         </div>
         <h1 data-i18n="vaultName">Vault</h1>
-        <p class="vault-lead" data-i18n="heroText">Store passwords, private notes, and sensitive documents encrypted on this Bothy.</p>
+        <p class="vault-lead" data-i18n="heroText">Passwords, private notes and documents, locked with one passphrase.</p>
         <div class="vault-security-strip" aria-label="Security features">
           <span><i></i><b>AES-256-GCM</b></span>
           <span><i></i><b>Argon2id</b></span>
@@ -154,17 +154,17 @@
         <div class="vault-panel-heading">
           <div>
             <p class="vault-kicker" data-i18n="securityModel">Security model</p>
-            <h2 data-i18n="protectedByDesign">Protected by design</h2>
+            <h2 data-i18n="protectedByDesign">How your vault is protected</h2>
           </div>
           <span class="vault-state-badge" id="gateStateBadge"><i></i><span data-i18n="locked">Locked</span></span>
         </div>
         <dl class="vault-spec-list">
-          <div><dt data-i18n="access">Access</dt><dd data-i18n="thisPiOnly">This Bothy only</dd></div>
-          <div><dt data-i18n="storage">Storage</dt><dd data-i18n="encryptedAtRest">Encrypted at rest</dd></div>
-          <div><dt data-i18n="network">Network</dt><dd data-i18n="noCloud">No cloud</dd></div>
-          <div><dt data-i18n="recovery">Recovery</dt><dd data-i18n="masterRequired">Master passphrase required</dd></div>
+          <div><dt data-i18n="access">Opens on</dt><dd data-i18n="thisPiOnly">This Bothy only</dd></div>
+          <div><dt data-i18n="storage">Storage</dt><dd data-i18n="encryptedAtRest">Always encrypted</dd></div>
+          <div><dt data-i18n="network">Internet</dt><dd data-i18n="noCloud">Nothing is sent</dd></div>
+          <div><dt data-i18n="recovery">Forgotten passphrase</dt><dd data-i18n="masterRequired">No way back in</dd></div>
         </dl>
-        <p class="vault-warning" data-i18n="securityWarning">There is no password recovery. Keep an encrypted backup and remember the master passphrase.</p>
+        <p class="vault-warning" data-i18n="securityWarning">Nobody can open the Vault without the passphrase. Keep a backup and remember it.</p>
       </aside>
     </div>
 
@@ -177,7 +177,7 @@
           </div>
           <span class="vault-step">01</span>
         </div>
-        <p class="vault-muted" data-i18n="setupText">Choose a long passphrase. It derives the encryption key and is never stored.</p>
+        <p class="vault-muted" data-i18n="setupText">Choose a long passphrase. Only it opens the vault, and it is never stored.</p>
         <form id="setupForm" autocomplete="off">
           <label class="vault-field">
             <span data-i18n="masterPassphrase">Master passphrase</span>
@@ -205,7 +205,7 @@
           </label>
           <label class="vault-check-row">
             <input id="setupAcknowledge" type="checkbox" required>
-            <span data-i18n="acknowledge">I understand that forgotten master passphrases cannot be recovered.</span>
+            <span data-i18n="acknowledge">I know that a forgotten passphrase can’t be recovered.</span>
           </label>
           <button class="vault-btn vault-primary vault-wide" type="submit" data-i18n="createAndUnlock">Create and unlock</button>
           <p class="vault-form-message" id="setupMessage" role="status"></p>
@@ -220,7 +220,7 @@
           </div>
           <span class="vault-step">LOCK</span>
         </div>
-        <p class="vault-muted" data-i18n="unlockText">The key exists only in memory and is removed when the session locks.</p>
+        <p class="vault-muted" data-i18n="unlockText">The key is forgotten again when the Vault locks.</p>
         <form id="unlockForm" autocomplete="off">
           <label class="vault-field">
             <span data-i18n="masterPassphrase">Master passphrase</span>
@@ -242,9 +242,9 @@
       <aside class="vault-principles-card">
         <p class="vault-kicker" data-i18n="whatProtected">What is protected</p>
         <ul class="vault-principles">
-          <li><span class="vault-principle-icon vault-key-icon"></span><div><b data-i18n="passwordEntries">Password entries</b><small data-i18n="passwordEntriesText">Usernames, passwords, URLs and private notes.</small></div></li>
-          <li><span class="vault-principle-icon vault-note-icon"></span><div><b data-i18n="privateNotes">Private notes</b><small data-i18n="privateNotesText">Recovery codes, serial numbers and confidential text.</small></div></li>
-          <li><span class="vault-principle-icon vault-doc-icon"></span><div><b data-i18n="identityDocuments">Identity documents</b><small data-i18n="identityDocumentsText">JPEG, PNG, WebP and PDF files up to 20 MB.</small></div></li>
+          <li><span class="vault-principle-icon vault-key-icon"></span><div><b data-i18n="passwordEntries">Passwords</b><small data-i18n="passwordEntriesText">With user names, web addresses and notes.</small></div></li>
+          <li><span class="vault-principle-icon vault-note-icon"></span><div><b data-i18n="privateNotes">Private notes</b><small data-i18n="privateNotesText">Recovery codes, serial numbers and anything else private.</small></div></li>
+          <li><span class="vault-principle-icon vault-doc-icon"></span><div><b data-i18n="identityDocuments">Documents</b><small data-i18n="identityDocumentsText">Pictures and PDF files up to 20 MB.</small></div></li>
         </ul>
       </aside>
     </div>
@@ -281,7 +281,7 @@
       <header class="vault-workspace-toolbar">
         <div>
           <p class="vault-kicker" id="workspaceKicker" data-i18n="overview">Overview</p>
-          <h2 id="workspaceTitle" data-i18n="vaultOverview">Vault overview</h2>
+          <h2 id="workspaceTitle" data-i18n="vaultOverview">Overview</h2>
         </div>
         <span class="vault-memory-badge"><i></i><span data-i18n="memoryOnlyShort">KEY IN MEMORY</span></span>
       </header>
@@ -292,50 +292,49 @@
             <button type="button" data-open-section="passwords"><span class="vault-stat-icon vault-key-icon"></span><div><strong id="overviewPasswordCount">0</strong><span data-i18n="passwords">Passwords</span></div></button>
             <button type="button" data-open-section="notes"><span class="vault-stat-icon vault-note-icon"></span><div><strong id="overviewNoteCount">0</strong><span data-i18n="secureNotes">Secure notes</span></div></button>
             <button type="button" data-open-section="documents"><span class="vault-stat-icon vault-doc-icon"></span><div><strong id="overviewFileCount">0</strong><span data-i18n="documents">Documents</span></div></button>
-            <button type="button" data-open-section="backup"><span class="vault-stat-icon vault-shield-icon"></span><div><strong>AES</strong><span data-i18n="encryptedAtRest">Encrypted at rest</span></div></button>
+            <button type="button" data-open-section="backup"><span class="vault-stat-icon vault-shield-icon"></span><div><strong>AES</strong><span data-i18n="encryptedAtRest">Always encrypted</span></div></button>
           </div>
           <div class="vault-overview-grid">
             <section class="vault-panel">
               <div class="vault-panel-heading">
-                <div><p class="vault-kicker" data-i18n="recentActivity">Recent activity</p><h3 data-i18n="recentItems">Recent items</h3></div>
+                <div><p class="vault-kicker" data-i18n="recentActivity">Recent activity</p><h3 data-i18n="recentItems">Last changed</h3></div>
                 <button class="vault-text-btn" data-open-section="passwords" type="button" data-i18n="viewAll">View all</button>
               </div>
               <div class="vault-compact-list" id="recentList"></div>
             </section>
             <section class="vault-panel vault-security-panel">
-              <div class="vault-panel-heading"><div><p class="vault-kicker" data-i18n="localSecurity">Local security</p><h3 data-i18n="currentSession">Current session</h3></div><span class="vault-state-badge"><i></i><span data-i18n="active">Active</span></span></div>
+              <div class="vault-panel-heading"><div><p class="vault-kicker" data-i18n="localSecurity">Local security</p><h3 data-i18n="currentSession">This session</h3></div><span class="vault-state-badge"><i></i><span data-i18n="active">Active</span></span></div>
               <dl class="vault-spec-list compact">
-                <div><dt data-i18n="connection">Connection</dt><dd>127.0.0.1</dd></div>
-                <div><dt data-i18n="masterKey">Master key</dt><dd data-i18n="ramOnly">RAM only</dd></div>
-                <div><dt data-i18n="fileLimit">File limit</dt><dd>20 MB</dd></div>
-                <div><dt data-i18n="session">Session</dt><dd id="sessionTimeoutLabel">10 min</dd></div>
+                <div><dt data-i18n="masterKey">Key</dt><dd data-i18n="ramOnly">Kept until it locks</dd></div>
+                <div><dt data-i18n="fileLimit">Largest file</dt><dd>20 MB</dd></div>
+                <div><dt data-i18n="session">Locks after</dt><dd id="sessionTimeoutLabel">10 min</dd></div>
               </dl>
-              <button class="vault-btn vault-wide" data-open-section="backup" type="button"><span data-i18n="reviewSecurity">Review security</span></button>
+              <button class="vault-btn vault-wide" data-open-section="backup" type="button"><span data-i18n="reviewSecurity">Security settings</span></button>
             </section>
           </div>
         </section>
 
         <section class="vault-section" data-vault-section="passwords">
           <div class="vault-section-actions">
-            <div><p class="vault-muted" data-i18n="passwordSectionText">Encrypted credentials with quick copy and automatic concealment.</p></div>
+            <div><p class="vault-muted" data-i18n="passwordSectionText">Copy a password with one tap. It is cleared again after a while.</p></div>
             <button class="vault-btn vault-primary" type="button" data-action="new-password"><span class="vault-plus-icon"></span><span data-i18n="addPassword">Add password</span></button>
           </div>
           <div class="vault-card-grid" id="passwordList"></div>
-          <div class="vault-empty-state" id="passwordEmpty" hidden><span class="vault-key-icon"></span><h3 data-i18n="noPasswords">No passwords yet</h3><p data-i18n="noPasswordsText">Create the first encrypted login entry.</p><button class="vault-btn vault-primary" type="button" data-action="new-password" data-i18n="addPassword">Add password</button></div>
+          <div class="vault-empty-state" id="passwordEmpty" hidden><span class="vault-key-icon"></span><h3 data-i18n="noPasswords">No passwords yet</h3><p data-i18n="noPasswordsText">Add your first login.</p><button class="vault-btn vault-primary" type="button" data-action="new-password" data-i18n="addPassword">Add password</button></div>
         </section>
 
         <section class="vault-section" data-vault-section="notes">
           <div class="vault-section-actions">
-            <div><p class="vault-muted" data-i18n="noteSectionText">Private text for recovery codes, serials, instructions and confidential notes.</p></div>
+            <div><p class="vault-muted" data-i18n="noteSectionText">Recovery codes, serial numbers, instructions.</p></div>
             <button class="vault-btn vault-primary" type="button" data-action="new-note"><span class="vault-plus-icon"></span><span data-i18n="addSecureNote">Add secure note</span></button>
           </div>
           <div class="vault-card-grid vault-note-grid" id="noteList"></div>
-          <div class="vault-empty-state" id="noteEmpty" hidden><span class="vault-note-icon"></span><h3 data-i18n="noNotes">No secure notes yet</h3><p data-i18n="noNotesText">Create an encrypted note for sensitive text.</p><button class="vault-btn vault-primary" type="button" data-action="new-note" data-i18n="addSecureNote">Add secure note</button></div>
+          <div class="vault-empty-state" id="noteEmpty" hidden><span class="vault-note-icon"></span><h3 data-i18n="noNotes">No secure notes yet</h3><p data-i18n="noNotesText">Add your first private note.</p><button class="vault-btn vault-primary" type="button" data-action="new-note" data-i18n="addSecureNote">Add secure note</button></div>
         </section>
 
         <section class="vault-section" data-vault-section="documents">
           <div class="vault-section-actions">
-            <div><p class="vault-muted" data-i18n="documentSectionText">Encrypted identity images and PDF documents. Files never leave this Bothy.</p></div>
+            <div><p class="vault-muted" data-i18n="documentSectionText">Pictures and PDF files. They never leave this Bothy.</p></div>
             <label class="vault-btn vault-primary vault-upload-button"><span class="vault-upload-icon"></span><span data-i18n="addDocument">Add document</span><input id="documentInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>
           </div>
           <label class="vault-dropzone" id="documentDropzone">
@@ -345,7 +344,7 @@
             <small data-i18n="dropDocumentText">JPEG, PNG, WebP or PDF · maximum 20 MB</small>
           </label>
           <div class="vault-card-grid vault-document-grid" id="documentList"></div>
-          <div class="vault-empty-state" id="documentEmpty" hidden><span class="vault-doc-icon"></span><h3 data-i18n="noDocuments">No documents yet</h3><p data-i18n="noDocumentsText">Add an encrypted ID image or PDF.</p></div>
+          <div class="vault-empty-state" id="documentEmpty" hidden><span class="vault-doc-icon"></span><h3 data-i18n="noDocuments">No documents yet</h3><p data-i18n="noDocumentsText">Add a picture or PDF.</p></div>
         </section>
 
         <section class="vault-section" data-vault-section="generator">
@@ -365,13 +364,13 @@
               <div class="vault-inline-actions"><button id="generatePassword" class="vault-btn vault-primary" type="button" data-i18n="generate">Generate</button><button id="useGenerated" class="vault-btn" type="button" data-i18n="saveAsEntry">Save as entry</button></div>
             </section>
             <aside class="vault-panel">
-              <p class="vault-kicker" data-i18n="generatorPrivacy">Generator privacy</p>
-              <h3 data-i18n="generatedInBrowser">Generated in the browser</h3>
-              <p class="vault-muted" data-i18n="generatorPrivacyText">Random values come from the browser cryptographic generator. Nothing is sent outside the local page.</p>
+              <p class="vault-kicker" data-i18n="generatorPrivacy">Made on this device</p>
+              <h3 data-i18n="generatedInBrowser">Made on this device</h3>
+              <p class="vault-muted" data-i18n="generatorPrivacyText">The passwords are random and never leave this page.</p>
               <ul class="vault-mini-checklist">
-                <li data-i18n="uniquePerAccount">Use a unique password per account.</li>
-                <li data-i18n="preferLong">Prefer longer random passwords.</li>
-                <li data-i18n="keepMasterSeparate">Never reuse the vault master passphrase.</li>
+                <li data-i18n="uniquePerAccount">Use a different password for every account.</li>
+                <li data-i18n="preferLong">Longer is better.</li>
+                <li data-i18n="keepMasterSeparate">Never use the Vault passphrase anywhere else.</li>
               </ul>
             </aside>
           </div>
@@ -381,9 +380,9 @@
           <div class="vault-backup-grid">
             <section class="vault-panel">
               <div class="vault-panel-heading"><div><p class="vault-kicker" data-i18n="encryptedBackup">Encrypted backup</p><h3 data-i18n="exportVault">Export the vault</h3></div><span class="vault-step">ZIP</span></div>
-              <p class="vault-muted" data-i18n="backupText">The downloaded archive contains only encrypted database records and encrypted document blobs. The master passphrase is still required after restoration.</p>
+              <p class="vault-muted" data-i18n="backupText">The file is encrypted. You need the passphrase to open it again.</p>
               <button class="vault-btn vault-primary" id="downloadBackup" type="button"><span class="vault-download-icon"></span><span data-i18n="downloadBackup">Download encrypted backup</span></button>
-              <p class="vault-small-note" data-i18n="backupAdvice">Keep at least one copy on a separate encrypted drive.</p>
+              <p class="vault-small-note" data-i18n="backupAdvice">Keep a copy on another drive.</p>
             </section>
             <section class="vault-panel vault-recovery-card">
               <div class="vault-panel-heading"><div><p class="vault-kicker" data-recovery-i18n="recoveryKicker">Recovery</p><h3 data-recovery-i18n="restoreTitle">Inspect or restore a backup</h3></div><span class="vault-step">SAFE</span></div>
@@ -395,7 +394,7 @@
               <div class="vault-panel-heading"><div><p class="vault-kicker" data-i18n="sessionSecurity">Session security</p><h3 data-i18n="automaticLocking">Automatic locking</h3></div><span class="vault-state-badge"><i></i><span data-i18n="enabled">Enabled</span></span></div>
               <label class="vault-field"><span data-i18n="autoLock">Automatic lock</span><select id="sessionTimeoutSelect"><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600">60 minutes</option></select></label>
               <button class="vault-btn" id="saveSessionTimeout" type="button" data-i18n="saveTimeout">Save timeout</button>
-              <button class="vault-btn vault-danger-outline" id="securityLock" type="button" data-cd-icon="lock"><span data-i18n="lockAndClear">Lock and clear memory key</span></button>
+              <button class="vault-btn vault-danger-outline" id="securityLock" type="button" data-cd-icon="lock"><span data-i18n="lockAndClear">Lock now</span></button>
               <div class="vault-clipboard-status" id="clipboardStatus" data-state="idle" aria-live="polite" data-i18n="clipboardIdle">No copied secret is scheduled for clearing.</div>
             </section>
             <section class="vault-panel vault-integrity-card">
@@ -411,11 +410,11 @@
             </section>
             <section class="vault-panel vault-security-explainer">
               <p class="vault-kicker" data-i18n="important">Important</p>
-              <h3 data-i18n="limitsOfProtection">Limits of protection</h3>
+              <h3 data-i18n="limitsOfProtection">What it can’t protect from</h3>
               <ul class="vault-mini-checklist warning">
-                <li data-i18n="screenRisk">Anyone with access to an unlocked screen can read the open vault.</li>
-                <li data-i18n="malwareRisk">A compromised device or browser can access data while unlocked.</li>
-                <li data-i18n="backupRisk">Losing both the passphrase and every backup means permanent data loss.</li>
+                <li data-i18n="screenRisk">Anyone at an unlocked screen can read the open Vault.</li>
+                <li data-i18n="malwareRisk">A hacked device or browser can read it while it is open.</li>
+                <li data-i18n="backupRisk">Lose the passphrase and every backup, and everything in it is gone.</li>
               </ul>
             </section>
           </div>
@@ -502,8 +501,8 @@
 </div>
 
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=8d10cd1136" defer></script>
-<script src="/vault/assets/vault-v1.js?v=d8301abda8" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=fb441e9145" defer></script>
+<script src="/vault/assets/vault-v1.js?v=f16a968876" defer></script>
 <script src="/vault/assets/vault-recovery-v2.js?v=4e8c76d927" defer></script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=ad95b692c9" defer></script>
 

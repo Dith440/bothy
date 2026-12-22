@@ -350,10 +350,6 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:not(:has(#case-essentials-title)) .cf-card:is([data-home-state="attention"], [data-home-state="failed"]):not(#hh-x):not(#hh-y):not(#hh-z) .cf-meta { display: inline-flex !important; margin: 0 !important; font: 700 12px/1.2 var(--cab-font) !important; color: var(--cab-warn) !important; }
 
   /* Where the sidebar leaves a page less room than its own columns need: as many as fit, instead of a fixed number. */
-  & body .med20-cabcde .med20-cabcde-step:not(#hh-x):not(#hh-y):not(#hh-z) { padding-inline: 10px !important; column-gap: 8px !important; }
-  & body .med20-cabcde .med20-cabcde-step strong:not(#hh-x):not(#hh-y):not(#hh-z) { font-size: 13px !important; }
-  @media (min-width: 1180px) { & body .med20-cabcde:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
-  @media (min-width: 1270px) { & body .med20-cabcde:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: minmax(172px, 1fr) repeat(5, minmax(0, 1fr)) !important; } }
   & body #cabAppearance .cab-ap-themes:not(#hh-x) { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
   & body .tr-phrase-grid:not(#hh-x):not(#hh-y):not(#hh-z) { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important; }
 }
@@ -469,6 +465,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
         flex: 1 1 0 !important; flex-direction: column !important; width: auto !important; max-width: 84px !important; height: 52px !important; gap: 4px !important; padding: 0 2px !important; justify-content: center !important;
         border-radius: min(var(--cab-r-ctl), 14px) !important; font-size: 11px !important; line-height: 1.1 !important;
       }
+      & .cf-apps > summary:not(#hh-x):not(#hh-y):not(#hh-z):has(> .cf-mesh-dot) { position: relative !important; }
+      & .cf-mesh-dot:not(#hh-x):not(#hh-y):not(#hh-z) { position: absolute !important; top: 5px !important; right: calc(50% - 18px) !important; margin: 0 !important; }
       & .cf-apps:not(#hh-x):not(#hh-y):not(#hh-z) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; min-width: 0 !important; max-width: 84px !important; }
       & .cf-apps-menu:not(#hh-x):not(#hh-y):not(#hh-z) { inset: auto 8px calc(var(--hh-bar-h) + env(safe-area-inset-bottom, 0px) + 8px) 8px !important; width: auto !important; max-width: none !important; max-height: 70vh !important; }
       & .rg-more-link:not(#hh-x):not(#hh-y):not(#hh-z) { display: flex !important; }

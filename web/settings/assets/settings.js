@@ -19,7 +19,7 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
   const say = text => window.BothySettingsGerman ? window.BothySettingsGerman.say(text) : text;  // settings-german-v1.js
   const profileName = name => window.BothySettingsGerman ? window.BothySettingsGerman.profile(name) : name;
-  const now = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const now = () => new Date().toLocaleTimeString(document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
   function log(message, outcome='') {
     if (!logEl) return;
@@ -348,8 +348,8 @@
     setText('kioskState', pending ? 'restart' : '');  // settings-pills-v1.js shows it as "Restart needed"
     setText('kioskConfigured', `${formatTarget(kiosk.target_key)} · ${kiosk.zoom === 'auto' ? say('automatic zoom') : `${Math.round(Number(kiosk.zoom || 0) * 100)}%`}`);
     const active = kiosk.active || {};
-    setText('kioskActive', active.running ? `${Math.round(Number(active.zoom || 0) * 100)}% · PID ${active.pid || '--'}` : 'not running');
-    setText('kioskRestartState', pending ? 'restart required' : active.running ? 'configured = active' : 'saved for next login');
+    setText('kioskActive', active.running ? `${Math.round(Number(active.zoom || 0) * 100)}%` : 'not running');
+    setText('kioskRestartState', pending ? 'restart required' : active.running ? 'not needed' : 'saved for the next start');
     $('kioskRestartState')?.classList.toggle('settings-result-scheduled', pending);
   }
 
@@ -417,12 +417,12 @@
     const stamp = new Date(value);
     if (Number.isNaN(stamp.getTime())) return String(value);
     const seconds = Math.max(0, Math.round((Date.now() - stamp.getTime()) / 1000));
-    if (seconds < 60) return `${seconds}s ago`;
+    if (seconds < 60) return `${seconds} s ago`;
     const minutes = Math.round(seconds / 60);
-    if (minutes < 60) return `${minutes}m ago`;
+    if (minutes < 60) return `${minutes} min ago`;
     const hours = Math.round(minutes / 60);
-    if (hours < 48) return `${hours}h ago`;
-    return `${Math.round(hours / 24)}d ago`;
+    if (hours < 48) return `${hours} h ago`;
+    return `${Math.round(hours / 24)} days ago`;
   }
 
   function renderHealthChart(points) {
@@ -533,6 +533,25 @@
     }
   }
 
+  // What the Settings service writes down (its action ids), in words.
+  const ACTION_NAMES = {
+    'wifi-scan': 'Wi-Fi search', 'wifi-connect': 'Wi-Fi connected', 'wifi-connect-saved': 'Wi-Fi connected', 'wifi-disconnect': 'Wi-Fi disconnected',
+    'wifi-forget': 'Wi-Fi forgotten', 'wifi-hotspot-start': 'Hotspot started', 'wifi-hotspot-stop': 'Hotspot stopped',
+    'bluetooth-scan': 'Bluetooth search', 'bluetooth-pair': 'Bluetooth paired', 'bluetooth-connect': 'Bluetooth connected',
+    'bluetooth-disconnect': 'Bluetooth disconnected', 'bluetooth-remove': 'Bluetooth device removed',
+    'task-priority': 'Task priority', 'task-weights': 'Task priority', 'storage-analysis': 'Storage check',
+    'gaming-emulators-estimate': 'Emulators', 'gaming-emulators-install': 'Emulators', 'gaming-emulators-status': 'Emulators',
+    'software-preview': 'Update', 'software-review': 'Update', 'software-rollback': 'Previous version', 'software-update': 'Update',
+    adaptive: 'Saving power', volume: 'Volume', profile: 'Power profile', 'previous-profile': 'Power profile', radio: 'Radio switched', app: 'App switched',
+    'look-default': 'Look', service: 'Service', brightness: 'Brightness', screen: 'Screen', kiosk: 'Screen', 'kiosk-target': 'Screen', 'kiosk-zoom': 'Screen',
+    'refresh-kiwix': 'Library', 'restart-web': 'Pages restarted', 'restart-mesh': 'Mesh restarted', 'audio-output': 'Sound output', 'change-pin': 'PIN changed',
+    backup: 'Backup', 'backup-schedule': 'Backup times', 'verify-backup': 'Backup check', 'backup-inspect': 'Backup check', 'backup-drill': 'Restore test',
+    'restore-drill': 'Restore test', 'backup-restore': 'Restore', 'set-external-backup': 'USB drive for backups', 'clear-external-backup': 'USB drive for backups',
+    'recovery-kit': 'Recovery kit', 'verify-recovery-kit': 'Recovery kit', 'health-snapshot': 'State noted', diagnostics: 'Report for support',
+    reboot: 'Restart', shutdown: 'Shut down',
+  };
+  const actionName = id => say(ACTION_NAMES[id] || String(id || 'Change').replace(/[-_]+/g, ' ').replace(/^./, first => first.toUpperCase()));
+
   function renderAudit(audit) {
     const valid = Boolean(audit?.valid);
     setText('auditState', valid ? `${audit?.records || 0} verified` : 'chain error');
@@ -542,13 +561,13 @@
     if (!list) return;
     const entries = Array.isArray(audit?.entries) ? audit.entries.slice().reverse().slice(0, 40) : [];
     if (!entries.length) {
-      list.innerHTML = `<p class="settings-muted">${escapeHtml(say(valid ? 'No protected actions recorded yet.' : audit?.error || 'Audit chain could not be verified.'))}</p>`;
+      list.innerHTML = `<p class="settings-muted">${escapeHtml(say(valid ? 'Nothing changed yet.' : audit?.error || 'The list is damaged and can’t be shown.'))}</p>`;
       return;
     }
     list.innerHTML = entries.map(entry => {
       const outcome = String(entry.outcome || 'completed');
-      const pillClass = ['failed','unsupported'].includes(outcome) ? 'failed' : ['verified','active','completed'].includes(outcome) ? 'ok' : 'muted';
-      return `<div class="settings-audit-item-v7"><span>${escapeHtml(say(relativeTime(entry.time_utc)))}</span><div><strong>${escapeHtml(entry.action || 'action')}</strong><small>${escapeHtml(say(entry.message || ''))} · ${escapeHtml(say(entry.client || ''))}</small></div><span class="settings-pill ${pillClass}">${escapeHtml(say(outcome))}</span></div>`;
+      const pillClass = ['failed','unsupported'].includes(outcome) ? 'failed' : ['verified','active','completed','accepted','saved'].includes(outcome) ? 'ok' : 'muted';
+      return `<div class="settings-audit-item-v7"><span>${escapeHtml(say(relativeTime(entry.time_utc)))}</span><div><strong>${escapeHtml(actionName(entry.action))}</strong><small>${escapeHtml([entry.message && say(entry.message), entry.client && say(entry.client === 'local-kiosk' ? 'on the Bothy' : entry.client)].filter(Boolean).join(' · '))}</small></div>${pillClass === 'ok' ? '' : `<span class="settings-pill ${pillClass}">${escapeHtml(say(outcome))}</span>`}</div>`;
     }).join('');
   }
 
@@ -585,7 +604,7 @@
     const diagnostics = operations.latest_diagnostics || {};
     setText('diagnosticsState', diagnostics.available ? 'ready' : 'none');
     $('diagnosticsState')?.classList.toggle('ok', Boolean(diagnostics.available));
-    setText('diagnosticsDetail', diagnostics.available ? `${diagnostics.filename} · ${Math.max(1, Math.round(Number(diagnostics.size_bytes || 0) / 1024))} KB · ${say(relativeTime(diagnostics.created_utc))}` : 'No diagnostics bundle has been created.');
+    setText('diagnosticsDetail', diagnostics.available ? `${diagnostics.filename} · ${Math.max(1, Math.round(Number(diagnostics.size_bytes || 0) / 1024))} KB · ${say(relativeTime(diagnostics.created_utc))}` : 'No report yet.');
     if ($('diagnosticsDownload')) $('diagnosticsDownload').disabled = !diagnostics.available;
 
     const previous = String(payload?.previous_profile || '');
@@ -622,25 +641,25 @@
     setText('statusDisk', status.data_disk ? `${status.data_disk.percent || '--'} used` : '--');
     setText('apiVersion', `v${status.api_version || '--'}`);
     const last = status.last_action;
-    setText('lastAction', last ? `${last.action || 'action'} · ${say(last.outcome || '--')}` : 'none');
+    setText('lastAction', last ? `${actionName(last.action)}${['failed', 'unsupported'].includes(last.outcome) ? ` · ${say(last.outcome)}` : ''}` : 'none');
 
     const power = status.power || {};
     const inferred = power.inferred_profile || status.power_mode || 'manual';
     setActiveProfile(inferred, Boolean(power.drift));
-    setText('powerDrift', power.drift ? `selected ${power.selected_profile || '--'} / actual ${inferred}` : 'none');
+    setText('powerDrift', power.drift ? `chosen ${power.selected_profile || '--'}, running ${inferred}` : (power.selected_profile || inferred) === 'manual' ? 'set by hand' : 'as chosen');
     const driftReasons = Array.isArray(power.drift_reasons) ? power.drift_reasons.filter(Boolean) : [];
     setText('powerVerification', power.ok === false
       ? (power.error || 'Power status unavailable')
       : power.drift
-        ? `Profile drift: ${driftReasons.slice(0, 3).join('; ') || 'the selected service/CPU plan no longer matches runtime state.'}`
-        : `Verified profile: ${power.selected_profile || inferred}.`);
+        ? `Doesn't match the profile: ${driftReasons.slice(0, 3).join('; ') || 'the selected service/CPU plan no longer matches runtime state.'}`
+        : (power.selected_profile || inferred) === 'manual' ? 'No profile chosen, set by hand.' : '');
     $('powerVerification')?.classList.toggle('warn', Boolean(power.drift || power.ok === false));
     $('powerVerification')?.classList.toggle('ok', Boolean(power.ok !== false && !power.drift));
 
     const radios = status.radios || {};
     setText('wifiState', radios.wifi?.present === false ? 'not detected' : radios.wifi?.blocked ? 'wifi off' : 'wifi on');
-    setText('wifiDetail', radios.wifi?.present === false ? 'missing' : radios.wifi?.blocked ? 'blocked' : 'unblocked');
-    setText('btDetail', radios.bluetooth?.present === false ? 'missing' : radios.bluetooth?.blocked ? 'blocked' : 'unblocked');
+    setText('wifiDetail', radios.wifi?.present === false ? 'missing' : radios.wifi?.blocked ? 'off' : 'on');
+    setText('btDetail', radios.bluetooth?.present === false ? 'missing' : radios.bluetooth?.blocked ? 'off' : 'on');
     const wifiButton = document.querySelector('[data-action="wifi-toggle"]');
     const bluetoothButton = document.querySelector('[data-action="bluetooth-toggle"]');
     if (wifiButton) {
@@ -795,9 +814,9 @@
     const verify = recovery.querySelector('#deckVerify'), rollback = recovery.querySelector('#deckRollback');
     const report = recovery.querySelector('pre');
     const explain = () => {
-      recovery.querySelector('h3').textContent=copy('Installation & recovery','Installation und Wiederherstellung');
-      recovery.querySelector('p').textContent=copy('Check installed files for local changes and find the previous version. Updates require a verified backup.','Lokale Änderungen und frühere Version prüfen. Updates erfordern eine verifizierte Sicherung.');
-      verify.textContent=copy('Verify installation','Installation prüfen');
+      recovery.querySelector('h3').textContent=copy('This installation','Diese Installation');
+      recovery.querySelector('p').textContent=copy('See whether any installed files were changed, or go back to the version before. An update needs a checked backup first.','Prüfen, ob installierte Dateien verändert wurden, oder zur Version davor zurückgehen. Vor einem Update braucht es eine geprüfte Sicherung.');
+      verify.textContent=copy('Check files','Dateien prüfen');
     };
     explain(); window.addEventListener('bothyLanguageChanged',explain);
     function summary(title, files) {
@@ -1057,7 +1076,7 @@
     });
     $('previousProfileBtn')?.addEventListener('click', async event => {
       const mode = lastOperations?.previous_profile || '';
-      if (mode && confirm(say(`Return to the previous verified power profile: ${mode}?`))) await act('previous-profile', {mode}, event.currentTarget);
+      if (mode && confirm(say(`Go back to the power profile ${mode}?`))) await act('previous-profile', {mode}, event.currentTarget);
     });
     $('clearLog')?.addEventListener('click', () => { if (logEl) logEl.textContent = say('Ready.'); toast('Log cleared.', 'active'); });
 

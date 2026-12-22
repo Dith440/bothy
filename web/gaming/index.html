@@ -15,7 +15,7 @@
   <title>Games · Bothy</title>
   <script src="/assets/bothy-core/first-paint-bootstrap-v1.js?v=6332ab15f2" data-cd-first-paint-bootstrap="v1"></script>
 <script src="/bothy/look.js"></script>
-<script src="/assets/cabin/look-v1.js?v=01089885a8" data-cab-look="v1"></script>
+<script src="/assets/cabin/look-v1.js?v=a011d8e960" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
@@ -24,16 +24,16 @@
   <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
   <link rel="stylesheet" href="/assets/bothy-core/core-tail-v3.min.css?v=7889c00143">
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=43f448892a" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=60900b2b8f" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
-  <script src="/assets/bothy-ui/activity.js?v=abc587bcfa" defer></script>
-  <script src="/assets/bothy-ui/deck-tools.js?v=0744c6cfc6" defer></script>
+  <script src="/assets/bothy-ui/activity.js?v=8819cd855f" defer></script>
+  <script src="/assets/bothy-ui/deck-tools.js?v=9f611de9f4" defer></script>
   <link rel="manifest" href="/manifest.webmanifest?v=8b50683e91">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/bothy-ui/icons/bothy-180.png?v=1ec4d96020">
-  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=3ccaffa997">
+  <link rel="stylesheet" href="/gaming/assets/gaming-v1.css?v=f44e90bea8">
 
 
 
@@ -47,15 +47,15 @@
   <link rel="stylesheet" href="/assets/bothy-core/apps-active-v14.css?v=740f835c34" data-cd-apps-active="v14">
   <script src="/assets/bothy-core/apps-active-v14.js?v=769baf593d" data-cd-apps-active="v14" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=2f2c06af8f" defer></script>
+<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
 <link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=b2efe9d217" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=7dc2879abd" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=7651d70f73" data-rugged-styles="v1">
+<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=3105c5124b" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=d3ec1ff98f" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/input-nav-v1.js?v=6692e7802f" defer></script>
@@ -115,16 +115,16 @@
       <div class="gaming-hero-copy">
         <p class="gaming-kicker" data-i18n="kicker">Native emulation</p>
         <h1 id="gamingTitle" data-i18n="title">Games</h1>
-        <p data-i18n="subtitle">Controller-first local game library with a low-memory Gaming Mode.</p>
+        <p data-i18n="subtitle">Your games on this Bothy.</p>
       </div>
       <div class="gaming-hero-stats" aria-label="Gaming system status">
         <div class="gaming-stat"><span data-i18n="games">Games</span><strong id="heroGameCount">0</strong></div>
         <div class="gaming-stat"><span data-i18n="controllers">Controllers</span><strong id="heroControllerCount">0</strong></div>
         <div class="gaming-stat"><span data-i18n="storage">Free</span><strong id="heroFreeSpace">--</strong></div>
-        <div class="gaming-stat gaming-session-stat"><span data-i18n="gamingMode">Gaming mode</span><strong id="heroSessionState" class="gaming-status-pill" data-state="idle">Idle</strong></div>
+        <div class="gaming-stat gaming-session-stat"><span data-i18n="gamingMode">While a game runs</span><strong id="heroSessionState" class="gaming-status-pill" data-state="idle">Idle</strong></div>
       </div>
       <div class="gaming-hero-actions">
-        <button class="gaming-btn primary" id="scanLibraryBtn" type="button" data-local-action data-i18n="scan">Scan library</button>
+        <button class="gaming-btn primary" id="scanLibraryBtn" type="button" data-local-action data-i18n="scan">Look for games</button>
         <button class="gaming-btn" id="launchMenuBtn" type="button" data-local-action data-i18n="retroarchMenu">RetroArch menu</button>
         <button class="gaming-btn danger" id="heroStopBtn" type="button" hidden data-i18n="stopGame">Stop game</button>
       </div>
@@ -135,7 +135,7 @@
         <div class="gaming-sidebar-head" data-case-side-head="1">
           <span class="gaming-sidebar-overline" data-i18n="libraryLabel">Game library</span>
           <strong data-i18n="sidebarTitle">Gaming</strong>
-          <p data-i18n="sidebarCopy">Local ROMs, saves, controllers, and emulator health.</p>
+          <p data-i18n="sidebarCopy">Your games, saves and controllers.</p>
         </div>
         <nav class="gaming-nav" role="tablist" aria-label="Gaming Hub sections" data-case-side-nav="1">
           <button class="gaming-nav-item active" type="button" role="tab" aria-selected="true" aria-controls="gamingPanelLibrary" data-gaming-tab="library" data-case-side-item="1">
@@ -184,11 +184,11 @@
 
         <section class="gaming-panel" id="gamingPanelSetup" role="tabpanel" data-gaming-panel="setup" hidden>
           <header class="gaming-panel-head">
-            <div><span class="gaming-overline" data-i18n="systemSetup">System setup</span><h2 data-i18n="emulatorsControllers">Emulators and controllers</h2><p data-i18n="setupCopy">The Hub never downloads games or BIOS files.</p></div>
+            <div><span class="gaming-overline" data-i18n="systemSetup">System setup</span><h2 data-i18n="emulatorsControllers">Emulators and controllers</h2><p data-i18n="setupCopy">The Bothy never downloads games or BIOS files.</p></div>
           </header>
           <div class="gaming-setup-grid">
             <section class="gaming-card gaming-engines-card">
-              <div class="gaming-card-head"><h3 data-i18n="emulatorHealth">Emulator health</h3><span class="gaming-status-pill" id="engineSummary" data-state="attention">Checking</span></div>
+              <div class="gaming-card-head"><h3 data-i18n="emulatorHealth">Emulators</h3><span class="gaming-status-pill" id="engineSummary" data-state="attention">Checking</span></div>
               <div class="gaming-engine-list" id="engineList"></div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
                 <button type="button" class="gaming-btn" id="estimateEmulators" data-polish-ui-en="Check download size" data-polish-ui-de="Downloadgröße prüfen">Check download size</button>
@@ -203,17 +203,17 @@
             </section>
             <section class="gaming-card">
               <div class="gaming-card-head"><h3 data-i18n="psxBios">PlayStation BIOS</h3><span class="gaming-status-pill" id="biosStatus" data-state="attention">Missing</span></div>
-              <p data-i18n="biosCopy">A compatible BIOS improves PS1 compatibility. Import your own dump to the BIOS destination.</p>
+              <p data-i18n="biosCopy">PlayStation games run better with a BIOS file from your own console. It goes here:</p>
               <code class="gaming-path" id="biosPath">bios/</code>
               <button class="gaming-btn quiet compact" type="button" data-add-games data-i18n="importBios">Import BIOS</button>
             </section>
             <section class="gaming-card">
-              <h3 data-i18n="gamingMode">Gaming mode</h3>
+              <h3 data-i18n="gamingMode">While a game runs</h3>
               <ul class="gaming-check-list">
-                <li data-i18n="modeOne">Closes only the dedicated Chromium kiosk.</li>
-                <li data-i18n="modeTwo">Pauses only services that were active.</li>
-                <li data-i18n="modeThree">Restores the dashboard when the emulator exits.</li>
-                <li data-i18n="modeFour">Keeps Maps, Kiwix, Mesh, and Settings data untouched.</li>
+                <li data-i18n="modeOne">The browser on the Bothy’s screen closes.</li>
+                <li data-i18n="modeTwo">Some services pause so the game has more memory.</li>
+                <li data-i18n="modeThree">Everything comes back when you leave the game.</li>
+                <li data-i18n="modeFour">Maps, Library, Mesh and Settings stay as they are.</li>
               </ul>
             </section>
           </div>
@@ -221,10 +221,10 @@
 
         <section class="gaming-panel" id="gamingPanelActivity" role="tabpanel" data-gaming-panel="activity" hidden>
           <header class="gaming-panel-head">
-            <div><span class="gaming-overline" data-i18n="operations">Operations</span><h2 data-i18n="activityAndRecovery">Activity and recovery</h2></div>
+            <div><span class="gaming-overline" data-i18n="operations">Operations</span><h2 data-i18n="activityAndRecovery">Activity</h2></div>
             <div class="gaming-panel-actions">
               <button class="gaming-btn danger" id="stopSessionBtn" type="button" disabled data-i18n="stopGame">Stop game</button>
-              <button class="gaming-btn" id="backupGamingBtn" type="button" data-local-action data-i18n="backupState">Back up gaming state</button>
+              <button class="gaming-btn" id="backupGamingBtn" type="button" data-local-action data-i18n="backupState">Back up saves</button>
             </div>
           </header>
           <section class="gaming-session-card" id="sessionCard" data-state="idle">
@@ -232,10 +232,10 @@
             <span class="gaming-status-pill" id="sessionBadge" data-state="idle">Idle</span>
           </section>
           <div class="gaming-activity-grid">
-            <section class="gaming-card"><div class="gaming-card-head"><h3 data-i18n="jobs">Jobs</h3><button class="gaming-btn quiet compact" id="refreshJobsBtn" type="button" data-i18n="refresh">Refresh</button></div><div id="jobList" class="gaming-job-list"></div></section>
+            <section class="gaming-card"><div class="gaming-card-head"><h3 data-i18n="jobs">Working on</h3><button class="gaming-btn quiet compact" id="refreshJobsBtn" type="button" data-i18n="refresh">Refresh</button></div><div id="jobList" class="gaming-job-list"></div></section>
             <section class="gaming-card"><div class="gaming-card-head"><h3 data-i18n="history">History</h3><button class="gaming-btn quiet compact" id="refreshActivityBtn" type="button" data-i18n="refresh">Refresh</button></div><div id="activityList" class="gaming-activity-list"></div></section>
           </div>
-          <div class="gaming-safety-note"><strong data-i18n="backupNoteTitle">Gaming backup scope</strong><span data-i18n="backupNote">State backups include saves, save states, configuration, screenshots, and library metadata. ROMs and BIOS files are not duplicated.</span></div>
+          <div class="gaming-safety-note"><strong data-i18n="backupNoteTitle">What a backup holds</strong><span data-i18n="backupNote">Saves, settings, screenshots and the game list. Not the games and BIOS files themselves.</span></div>
         </section>
       </section>
     </div>
@@ -276,12 +276,12 @@
 
   <div class="gaming-toast" id="gamingToast" role="status" aria-live="polite" hidden></div>
   <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-  <script src="/assets/bothy-core/classic-runtime-v2.js?v=8d10cd1136" defer></script>
+  <script src="/assets/bothy-core/classic-runtime-v2.js?v=fb441e9145" defer></script>
   <script src="/assets/bothy-core/static-i18n-v1.js?v=ad95b692c9" defer></script>
   <script src="/gaming/assets/gaming-nav-v1.js?v=ad43b24a31" data-bothy-gaming-nav="v1"></script>
   <script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193"></script>
   <script src="/assets/bothy-core/display-titles-v1.js?v=14a429230b"></script>
-<script src="/gaming/assets/gaming-v1.js?v=7178583d87"></script>
+<script src="/gaming/assets/gaming-v1.js?v=864db66b46"></script>
 
 <script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>

@@ -138,3 +138,10 @@ body.field-tools-v3-page{overflow:hidden;background:linear-gradient(180deg,var(-
 
 /* Let the shared page background show through this workspace. */
 html#case-root body.field-tools-v3-page .ft3-shell { background: transparent !important; }
+
+/* ---- BOTHY_PLAIN_TOOLS_V1: tools as a list (the frame is in cabin.css) ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.field-tools-v3-page {
+  & .ft3-browser-head { padding: 0 0 12px !important; border-bottom: 1px solid var(--cab-rule) !important; }
+  & .ft3-tool-grid { padding-inline: 0 !important; }
+  @media (min-width: 901px) { & .ft3-sidebar { padding-bottom: 0 !important; } }
+}

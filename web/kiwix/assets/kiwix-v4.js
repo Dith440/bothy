@@ -52,7 +52,7 @@
     if(!raw) return '--';
     const date = new Date(raw);
     if(Number.isNaN(date.getTime())) return String(raw).slice(0, 10);
-    return date.toLocaleString([], {month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+    return date.toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB', {month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit'});
   }
 
   async function loadJson(path){
@@ -209,7 +209,7 @@
         dateLabel(item)
       ].filter(Boolean).map(value => `<span class="kfv-tag">${esc(value)}</span>`).join('');
       const articleCount = Number.isFinite(Number(item.article_count)) && Number(item.article_count) > 0
-        ? `<span class="kfv-file-note">${Number(item.article_count).toLocaleString()} articles</span>`
+        ? `<span class="kfv-file-note">${Number(item.article_count).toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB')} articles</span>`
         : '';
       const de = document.documentElement.lang.startsWith('de');
       const remove = item.filename ? `<div class="kfv-book-actions"><button class="cf-btn kfv-remove" type="button" data-library-remove="${esc(item.file || item.filename)}" data-book-title="${esc(item.title)}" data-cd-icon="trash" aria-label="${esc((de ? 'Buch löschen: ' : 'Delete book: ') + item.title)}">${de ? 'Löschen' : 'Delete'}</button></div>` : '';

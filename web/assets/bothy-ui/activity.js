@@ -351,7 +351,7 @@
       }
     }else inbox();
     settle();
-    message.textContent=missing.length?t('Unavailable · ','Nicht verfügbar · ')+missing.join(', '):t('Updated · ','Aktualisiert · ')+new Date().toLocaleTimeString();
+    message.textContent=missing.length?t('Unavailable · ','Nicht verfügbar · ')+missing.join(', '):t('Updated · ','Aktualisiert · ')+new Date().toLocaleTimeString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB');
   }
 
   function storage(){

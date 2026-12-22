@@ -225,7 +225,7 @@ const TOOL_META={
     const last=validIso(meta.lastExportAt)?Date.parse(meta.lastExportAt):0;
     return!last||Date.now()-last>BACKUP_DUE_MS;
   }
-  function formatDate(value){try{return validIso(value)?new Date(value).toLocaleString():'—';}catch(_){return'—';}}
+  function formatDate(value){try{return validIso(value)?new Date(value).toLocaleString(document.documentElement.lang.startsWith('de')?'de-DE':'en-GB'):'—';}catch(_){return'—';}}
   function toast(message,type='ok'){
     const el=$('ft3Toast');if(!el)return;
     el.textContent=message;el.className='ft3-toast'+(type==='ok'?'':' '+type);el.hidden=false;clearTimeout(el._ft4Timer);el._ft4Timer=setTimeout(()=>{el.hidden=true;},3200);

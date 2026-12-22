@@ -190,6 +190,13 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     font: 600 13px/1 var(--cab-mono) !important; letter-spacing: .06em !important; color: inherit !important;
   }
   & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y)::after { content: none !important; display: none !important; }
+  /* New Mesh messages (and their dot on Apps or More) sit in the entry's corner: as a line of their own they pushed
+     its code out of view. */
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y):has(> :is(.cf-mesh-badge, .cf-mesh-dot)) { position: relative !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-mesh-badge, .cf-mesh-dot):not(#rg-x) { position: absolute !important; top: 2px !important; right: 4px !important; margin: 0 !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-mesh-badge:not(#rg-x) { min-width: 15px !important; height: 15px !important; padding: 0 3px !important; font-size: 10px !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header .cf-mesh-dot:not(#rg-x) { top: 6px !important; right: 12px !important; }
+  & body:not([data-cd-native-header-shell]) #cf-header :is(.active, [aria-current="page"]) > .cf-mesh-badge:not(#rg-x) { background: var(--cab-on-accent) !important; color: var(--cab-accent) !important; }
   & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
   & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary):not(#rg-x):not(#rg-y) {
     background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;
@@ -284,7 +291,6 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   /* ---- 5. Home -------------------------------------------------------------------------------------- */
   & body .case-home .case-home-hero:not(#rg-x):not(#rg-y) { display: flex !important; align-items: flex-end !important; gap: 16px !important; flex-wrap: wrap; }
   & body #case-home-title:not(#rg-x):not(#rg-y) { font-size: 2.6rem !important; line-height: 1 !important; margin: 0 !important; }
-  & body #case-home-title:not(#rg-x):not(#rg-y)::after { content: "_"; color: var(--cab-accent-text); }
   /* The device's state (the Status disclosure): a chip; hazard stripes when something needs attention. */
   & body .case-home-hero .cf-system > summary:not(#rg-x):not(#rg-y) {
     display: inline-flex !important; align-items: center !important; gap: 10px !important; height: 34px !important; min-height: 0 !important;
@@ -308,19 +314,16 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home-hero .cf-system > summary .cd-st *:not(#rg-x):not(#rg-y) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
   & body .case-home-hero .cf-system > summary .cd-st-dot:not(#rg-x):not(#rg-y) { display: none !important; }
 
-  /* Section names as tabs: "// ESSENTIALS" on the accent, the others on its soft shade, a line beyond. */
+  /* Section names in plain words, a line beyond. */
   & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) {
-    display: flex !important; align-items: flex-end !important; margin: 0 0 12px !important; padding: 0 !important;
+    display: flex !important; align-items: center !important; margin: 0 0 12px !important; padding: 0 !important;
   }
   & body .case-home .case-section-heading:not(#rg-x):not(#rg-y)::after { content: ""; flex: 1; height: 1px; background: var(--cab-rule); }
   & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) > p { display: none !important; }
   & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) h2 {
-    flex: none; margin: 0 !important; padding: 5px 26px 4px 12px !important; clip-path: var(--rg-tab-shape);
-    background: var(--cab-accent-soft) !important; color: var(--cab-accent-text) !important;
-    font: 600 11px/1.2 var(--cab-mono) !important; letter-spacing: .22em !important; text-transform: uppercase !important;
+    flex: none; margin: 0 !important; padding: 0 14px 0 0 !important; background: none !important; color: var(--cab-ink) !important;
+    font: 600 1.125rem/1.2 var(--cab-font) !important; letter-spacing: .02em !important; text-transform: none !important;
   }
-  & body .case-home .case-section-heading:not(#rg-x):not(#rg-y) h2::before { content: "// "; }
-  & body .case-home .case-section:has(#case-essentials-title) .case-section-heading:not(#rg-x):not(#rg-y) h2 { background: var(--cab-accent) !important; color: var(--cab-on-accent) !important; }
   & body .case-home .case-section:has(#case-essentials-title) .case-section-heading:not(#rg-x):not(#rg-y)::after { background: var(--cab-accent); opacity: .45; }
 
   /* Every app's code: the rail's links and Home's cards (and the More menu's copies on phones). */
@@ -355,17 +358,15 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     font: 600 11px/1 var(--cab-mono) !important; letter-spacing: .14em !important;
   }
 
-  /* Essentials: cut tiles, the code and a number on top, the name in capitals, the state at the foot. */
-  & body .case-home .case-section:has(#case-essentials-title) .cf-grid:not(#rg-x):not(#rg-y) { counter-reset: rg-tile; }
+  /* Essentials: cut tiles, the code on top, the name in capitals, the state at the foot. */
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) {
-    counter-increment: rg-tile; min-height: 150px !important; padding: 16px 18px !important;
-    grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto auto auto 1fr !important;
-    grid-template-areas: "icon num" "title title" "desc desc" "meta meta" !important; row-gap: 6px !important;
+    min-height: 150px !important; padding: 16px 18px !important;
+    grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto auto 1fr !important;
+    grid-template-areas: "icon" "title" "desc" "meta" !important; row-gap: 6px !important;
     background: var(--cab-surface) !important;
   }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y)::after {
-    content: counter(rg-tile, decimal-leading-zero); grid-area: num; position: static !important; display: block !important;
-    font: 500 11px/1 var(--cab-mono); letter-spacing: .14em; color: var(--cab-muted); background: none !important; -webkit-mask: none !important; mask: none !important;
+    content: none !important; display: none !important;
   }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) .cf-badge { justify-self: start; align-self: center; }
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) h2 {
@@ -380,6 +381,8 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
   & body .case-home .case-section:has(#case-essentials-title) .cf-card:not(#rg-x):not(#rg-y) .cf-meta .cf-dot {
     display: block !important; width: 8px !important; height: 8px !important; flex: none; background: currentColor !important; border: 0 !important;
   }
+  /* "Offline reference" and "Field guides" never change and say nothing the tile's own text doesn't. */
+  & body .case-home .cf-card:is([data-home-id="medical"], [data-home-id="knowledge"]):not(#rg-x):not(#rg-y) .cf-meta { visibility: hidden !important; }
   & body .case-home .cf-card:is([data-home-state="attention"], [data-home-state="unknown"]):not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-warn) !important; }
   & body .case-home .cf-card[data-home-state="failed"]:not(#rg-x):not(#rg-y) .cf-meta { color: var(--cab-danger) !important; }
 
@@ -458,6 +461,7 @@ html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-design="
     & body:not([data-cd-native-header-shell]) #cf-header :is(.cf-nav > a, .cf-apps > summary):not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; width: auto !important; max-width: 76px !important; height: 50px !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps:not(#rg-x):not(#rg-y) { flex: 1 1 0 !important; display: flex !important; justify-content: center !important; max-width: 76px !important; }
     & body:not([data-cd-native-header-shell]) #cf-header .cf-apps > summary { --rg-code: "MORE"; }
+    & body:not([data-cd-native-header-shell]) #cf-header .cf-mesh-dot:not(#rg-x) { top: 3px !important; right: 2px !important; }
     /* Here Mesh, Library and Radio live in More, so More is where you are on them. */
     & body:not([data-cd-native-header-shell]) #cf-header:not(#rg-w):has(.cf-nav > a:is([data-page="mesh"], [data-page="kiwix"], [data-page="radio"]):is(.active, [aria-current="page"])) .cf-apps > summary:not(#rg-x):not(#rg-y) {
       background: var(--cab-accent) !important; color: var(--cab-on-accent) !important;

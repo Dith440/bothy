@@ -34,26 +34,26 @@
       startTranslate:'Start translating', managePacks:'Language packs', engineKicker:'LOCAL ENGINE', engineTitle:'Translation readiness',
       checking:'Checking', readyStatus:'Ready', limitedStatus:'Phrasebook only', offlineStatus:'Service offline', busyStatus:'Translating',
       serviceLabel:'Service', engineLabel:'Engine', packsLabel:'Directions', warmLabel:'In memory', phrasesLabel:'Phrasebook', privacyLabel:'Privacy', privacyValue:'Local only',
-      engineNote:'The phrasebook works instantly. Free text needs the matching offline language packs.', refresh:'Refresh', releaseMemory:'Release models',
+      engineNote:'The phrasebook works instantly. Free text needs the matching offline language packs.', refresh:'Refresh', releaseMemory:'Free the memory',
       workbenchKicker:'FREE TEXT', workbenchTitle:'Translate text', routeWaiting:'Route selected after input',
       fromLabel:'From', toLabel:'To', automatic:'Detect automatically', sourceTitle:'Source text', resultTitle:'Translation',
       sourcePlaceholder:'Type or paste text here...', resultPlaceholder:'The translated text will appear here.', clear:'Clear', useOutput:'Use result as source',
       copy:'Copy', speak:'Speak', showLarge:'Show large', waiting:'Waiting', translate:'Translate',
-      ready:'Phrasebook ready. Free-text route will be checked when you translate.', translating:'Translating locally…', enterText:'Enter text to translate.', sameLanguage:'Source and target are the same.',
-      translated:'Translation complete.', fixedReady:'Instant fixed phrase.', cached:'cache', detected:'detected', via:'via', direct:'direct', phrasebook:'fixed phrase', identity:'same language',
-      phrasesKicker:'INSTANT PHRASEBOOK', phrasesTitle:'Phrasebook', modelFree:'MODEL-FREE', phraseHint:'Tap a phrase for an immediate fixed translation. Change the target language above at any time.',
-      historyKicker:'LOCAL SESSION', historyTitle:'Recent translations', exportHistory:'Export', clearHistory:'Clear history', historyEmpty:'No translations stored yet.', historyScope:'Stored only in this browser profile. Translation text is not saved by the server.',
-      packsKicker:'OFFLINE LANGUAGE PACKS', packsTitle:'Language packs', packsText:'English acts as the hub. Direct pairs are used when available; otherwise the route is shown as “via English”.',
-      viewPackStatus:'View pack status', warningTitle:'Translation can be wrong.', warningText:'For emergencies, medication, consent, legal decisions or other critical information, use a qualified interpreter whenever possible and confirm meaning with the other person. Fixed phrases are not medical instructions.',
+      ready:'', translating:'Translating…', enterText:'Enter text to translate.', sameLanguage:'Source and target are the same.',
+      translated:'Done.', fixedReady:'From the phrasebook.', cached:'cache', detected:'detected', via:'via', direct:'direct', phrasebook:'fixed phrase', identity:'same language',
+      phrasesKicker:'INSTANT PHRASEBOOK', phrasesTitle:'Phrasebook', modelFree:'MODEL-FREE', phraseHint:'Tap a phrase to see it in the language chosen above.',
+      historyKicker:'LOCAL SESSION', historyTitle:'Recent translations', exportHistory:'Export', clearHistory:'Clear list', historyEmpty:'Nothing translated yet.', historyScope:'Saved only in this browser, not on the Bothy.',
+      packsKicker:'OFFLINE LANGUAGE PACKS', packsTitle:'Language packs', packsText:'If there is no direct pack for two languages, the text goes through English. It is then marked “via English”.',
+      viewPackStatus:'Show language packs', warningTitle:'Translation can be wrong.', warningText:'For an emergency, medicine, consent or anything legal, ask an interpreter if you can, and check that the other person understood.',
       footerLeft:'BOTHY TRANSLATOR · OFFLINE NMT + FIXED PHRASES', footerRight:'No Ollama · No cloud API · Local browser history',
-      presentationTitle:'Show this translation', reply:'Reply / reverse', packDialogKicker:'MODEL STORAGE', packDialogTitle:'Offline language packs',
-      packDialogIntro:'Free text uses small Argos-compatible translation packages. Install both directions for each language you need.', corePack:'CORE PACK', allPacks:'ALL LANGUAGES', allDirections:'20 English-hub directions',
-      offlineInstallTitle:'Install a downloaded package', copyCommand:'Copy command', commandHint:'Tap any command card to copy it.', done:'Done',
-      installed:'installed', missing:'missing', toEnglish:'to EN', fromEnglish:'from EN', directionsInstalled:'{count} / 20 hub directions',
+      presentationTitle:'Show this translation', reply:'Reply / reverse', packDialogKicker:'MODEL STORAGE', packDialogTitle:'Language packs',
+      packDialogIntro:'Each language needs two packs: one into English, one out of it.', corePack:'The most used', allPacks:'Everything', allDirections:'All 20 packs',
+      offlineInstallTitle:'Install a downloaded package', copyCommand:'Copy command', commandHint:'Tap a command to copy it.', done:'Done',
+      installed:'installed', missing:'missing', toEnglish:'to EN', fromEnglish:'from EN', directionsInstalled:'{count} of 20 language packs installed',
       online:'online', offline:'offline', compactNmt:'compact NMT', unavailable:'unavailable', none:'none', loaded:'loaded', phrasesCount:'{count} fixed',
       copied:'Copied.', copyFailed:'Copy failed.', noResult:'There is no translation yet.', noSpeech:'No suitable local speech voice is available.',
-      historyCleared:'Local history cleared.', historyExported:'History exported.', cancel:'Cancel', cancelling:'Cancelling…', cancelled:'Translation cancelled.', memoryReleased:'Translation models released from memory.', serviceFailed:'Translator service is unavailable. Fixed phrases still work.',
-      missingPacks:'Missing offline package: {pairs}', runtimeMissing:'The compact translation runtime is incomplete.', requestFailed:'Translation failed',
+      historyCleared:'List cleared.', historyExported:'List exported.', cancel:'Cancel', cancelling:'Cancelling…', cancelled:'Translation cancelled.', memoryReleased:'Memory freed.', serviceFailed:'Translate isn’t answering. The phrasebook still works.',
+      missingPacks:'This language pack is missing: {pairs}', runtimeMissing:'A part of Translate is missing.', requestFailed:'Translation failed',
       commandCopied:'Command copied.', packDataUnavailable:'Pack status is unavailable while the service is offline.', packVersion:'version', packLicense:'license', metadataHash:'metadata',
       category_emergency:'Emergency', category_medical:'Medical', category_field:'Field / travel', category_conversation:'Conversation',
       resultMeta:'{route} · {seconds}s', targetLanguage:'TARGET LANGUAGE'
@@ -64,26 +64,26 @@
       startTranslate:'Übersetzen', managePacks:'Sprachpakete', engineKicker:'LOKALE ENGINE', engineTitle:'Übersetzungsbereitschaft',
       checking:'Prüfe', readyStatus:'Bereit', limitedStatus:'Nur Phrasen', offlineStatus:'Dienst offline', busyStatus:'Übersetzt',
       serviceLabel:'Dienst', engineLabel:'Engine', packsLabel:'Richtungen', warmLabel:'Im Speicher', phrasesLabel:'Phrasenbuch', privacyLabel:'Datenschutz', privacyValue:'Nur lokal',
-      engineNote:'Das Phrasenbuch reagiert sofort. Freitext benötigt die passenden Offline-Sprachpakete.', refresh:'Aktualisieren', releaseMemory:'Modelle freigeben',
+      engineNote:'Das Phrasenbuch reagiert sofort. Freitext benötigt die passenden Offline-Sprachpakete.', refresh:'Aktualisieren', releaseMemory:'Speicher freigeben',
       workbenchKicker:'FREITEXT', workbenchTitle:'Text übersetzen', routeWaiting:'Route wird nach Eingabe gewählt',
       fromLabel:'Von', toLabel:'Nach', automatic:'Automatisch erkennen', sourceTitle:'Ausgangstext', resultTitle:'Übersetzung',
       sourcePlaceholder:'Text eingeben oder einfügen…', resultPlaceholder:'Die Übersetzung erscheint hier.', clear:'Leeren', useOutput:'Ergebnis als Ausgangstext',
       copy:'Kopieren', speak:'Vorlesen', showLarge:'Groß anzeigen', waiting:'Wartet', translate:'Übersetzen',
-      ready:'Phrasenbuch bereit. Die Freitext-Route wird beim Übersetzen geprüft.', translating:'Wird lokal übersetzt…', enterText:'Bitte Text zum Übersetzen eingeben.', sameLanguage:'Ausgangs- und Zielsprache sind gleich.',
-      translated:'Übersetzung abgeschlossen.', fixedReady:'Sofortige feste Phrase.', cached:'Cache', detected:'erkannt', via:'über', direct:'direkt', phrasebook:'feste Phrase', identity:'gleiche Sprache',
-      phrasesKicker:'SOFORT-PHRASENBUCH', phrasesTitle:'Sprachführer', modelFree:'OHNE MODELL', phraseHint:'Phrase antippen für eine sofortige feste Übersetzung. Die Zielsprache kann oben jederzeit geändert werden.',
-      historyKicker:'LOKALE SITZUNG', historyTitle:'Letzte Übersetzungen', exportHistory:'Exportieren', clearHistory:'Verlauf leeren', historyEmpty:'Noch keine Übersetzungen gespeichert.', historyScope:'Nur in diesem Browserprofil gespeichert. Der Server speichert keine Übersetzungstexte.',
-      packsKicker:'OFFLINE-SPRACHPAKETE', packsTitle:'Sprachpakete', packsText:'Englisch dient als Drehkreuz. Direkte Paare werden bevorzugt; andernfalls wird die Route „über Englisch“ angezeigt.',
-      viewPackStatus:'Paketstatus öffnen', warningTitle:'Übersetzungen können falsch sein.', warningText:'Bei Notfällen, Medikamenten, Einwilligungen, rechtlichen Entscheidungen oder anderen kritischen Informationen möglichst qualifizierte Dolmetscher einsetzen und die Bedeutung mit der anderen Person bestätigen. Feste Phrasen sind keine medizinischen Anweisungen.',
+      ready:'', translating:'Wird übersetzt …', enterText:'Bitte Text zum Übersetzen eingeben.', sameLanguage:'Ausgangs- und Zielsprache sind gleich.',
+      translated:'Fertig.', fixedReady:'Aus dem Sprachführer.', cached:'Cache', detected:'erkannt', via:'über', direct:'direkt', phrasebook:'feste Phrase', identity:'gleiche Sprache',
+      phrasesKicker:'SOFORT-PHRASENBUCH', phrasesTitle:'Sprachführer', modelFree:'OHNE MODELL', phraseHint:'Tippe eine Phrase an, um sie in der oben gewählten Sprache zu sehen.',
+      historyKicker:'LOKALE SITZUNG', historyTitle:'Letzte Übersetzungen', exportHistory:'Exportieren', clearHistory:'Liste leeren', historyEmpty:'Noch nichts übersetzt.', historyScope:'Nur in diesem Browser gespeichert, nicht auf dem Bothy.',
+      packsKicker:'OFFLINE-SPRACHPAKETE', packsTitle:'Sprachpakete', packsText:'Gibt es kein direktes Paket für zwei Sprachen, geht der Text über Englisch. Das steht dann als „über Englisch“ dabei.',
+      viewPackStatus:'Sprachpakete zeigen', warningTitle:'Übersetzungen können falsch sein.', warningText:'Bei Notfällen, Medikamenten, Einwilligungen oder Rechtlichem hol wenn möglich einen Dolmetscher, und frag nach, ob die andere Person es verstanden hat.',
       footerLeft:'BOTHY TRANSLATOR · OFFLINE-NMT + FESTE PHRASEN', footerRight:'Kein Ollama · Keine Cloud-API · Lokaler Browserverlauf',
-      presentationTitle:'Diese Übersetzung zeigen', reply:'Antwort / umkehren', packDialogKicker:'MODELLSPEICHER', packDialogTitle:'Offline-Sprachpakete',
-      packDialogIntro:'Freitext verwendet kleine Argos-kompatible Übersetzungspakete. Für jede benötigte Sprache beide Richtungen installieren.', corePack:'KERNPAKET', allPacks:'ALLE SPRACHEN', allDirections:'20 Englisch-Hub-Richtungen',
-      offlineInstallTitle:'Heruntergeladenes Paket installieren', copyCommand:'Befehl kopieren', commandHint:'Befehlskarte antippen, um sie zu kopieren.', done:'Fertig',
-      installed:'installiert', missing:'fehlt', toEnglish:'nach EN', fromEnglish:'von EN', directionsInstalled:'{count} / 20 Hub-Richtungen',
+      presentationTitle:'Diese Übersetzung zeigen', reply:'Antwort / umkehren', packDialogKicker:'MODELLSPEICHER', packDialogTitle:'Sprachpakete',
+      packDialogIntro:'Jede Sprache braucht zwei Pakete: eins ins Englische und eins aus dem Englischen.', corePack:'Die häufigsten', allPacks:'Alles', allDirections:'Alle 20 Pakete',
+      offlineInstallTitle:'Heruntergeladenes Paket installieren', copyCommand:'Befehl kopieren', commandHint:'Tippe einen Befehl an, um ihn zu kopieren.', done:'Fertig',
+      installed:'installiert', missing:'fehlt', toEnglish:'nach EN', fromEnglish:'von EN', directionsInstalled:'{count} von 20 Sprachpaketen installiert',
       online:'online', offline:'offline', compactNmt:'kompakte NMT', unavailable:'nicht verfügbar', none:'keine', loaded:'geladen', phrasesCount:'{count} fest',
       copied:'Kopiert.', copyFailed:'Kopieren fehlgeschlagen.', noResult:'Noch keine Übersetzung vorhanden.', noSpeech:'Keine passende lokale Sprachausgabe verfügbar.',
-      historyCleared:'Lokaler Verlauf geleert.', historyExported:'Verlauf exportiert.', cancel:'Abbrechen', cancelling:'Wird abgebrochen…', cancelled:'Übersetzung abgebrochen.', memoryReleased:'Übersetzungsmodelle aus dem Speicher entfernt.', serviceFailed:'Der Übersetzerdienst ist nicht erreichbar. Feste Phrasen funktionieren weiterhin.',
-      missingPacks:'Fehlendes Offline-Paket: {pairs}', runtimeMissing:'Die kompakte Übersetzungs-Laufzeit ist unvollständig.', requestFailed:'Übersetzung fehlgeschlagen',
+      historyCleared:'Liste geleert.', historyExported:'Liste exportiert.', cancel:'Abbrechen', cancelling:'Wird abgebrochen…', cancelled:'Übersetzung abgebrochen.', memoryReleased:'Speicher freigegeben.', serviceFailed:'Übersetzen antwortet nicht. Der Sprachführer geht weiterhin.',
+      missingPacks:'Dieses Sprachpaket fehlt: {pairs}', runtimeMissing:'Ein Teil von Übersetzen fehlt.', requestFailed:'Übersetzung fehlgeschlagen',
       commandCopied:'Befehl kopiert.', packDataUnavailable:'Paketstatus ist bei offline geschaltetem Dienst nicht verfügbar.', packVersion:'Version', packLicense:'Lizenz', metadataHash:'Metadaten',
       category_emergency:'Notfall', category_medical:'Medizin', category_field:'Feld / Reise', category_conversation:'Gespräch',
       resultMeta:'{route} · {seconds}s', targetLanguage:'ZIELSPRACHE'
@@ -117,7 +117,7 @@
   };
 
   function t(key, vars={}) {
-    let value = (UI[state.uiLang] && UI[state.uiLang][key]) || UI.en[key] || key;
+    let value = UI[state.uiLang]?.[key] ?? UI.en[key] ?? key;
     Object.entries(vars).forEach(([name,replacement]) => { value = value.replaceAll(`{${name}}`, String(replacement)); });
     return value;
   }
@@ -341,7 +341,7 @@
       const outgoing=document.createElement('span');outgoing.className=`tr-pack-direction${row.from_english?' is-installed':''}`;outgoing.innerHTML=`<i></i>${t('fromEnglish')}`;
       wrapper.append(name,incoming,outgoing);
       const related=packages.filter(item=>(item.from===row.code&&item.to==='en')||(item.from==='en'&&item.to===row.code));
-      if(related.length){const meta=document.createElement('div');meta.className='tr-pack-meta';related.forEach(item=>{const part=document.createElement('span');const hash=String(item.metadata_sha256||'').slice(0,12)||'--';part.textContent=`${String(item.from).toUpperCase()}→${String(item.to).toUpperCase()} · ${t('packVersion')} ${item.version||'--'} · ${t('packLicense')} ${item.license||'unknown'} · ${t('metadataHash')} ${hash}`;meta.appendChild(part);});wrapper.appendChild(meta);}
+      if(related.length){const meta=document.createElement('div');meta.className='tr-pack-meta';related.forEach(item=>{const part=document.createElement('span');const hash=String(item.metadata_sha256||'').slice(0,12)||'--';part.textContent=`${String(item.from).toUpperCase()}→${String(item.to).toUpperCase()} ${item.version||''}${item.license&&item.license!=='unknown'?` · ${t('packLicense')} ${item.license}`:''}`;part.title=`${t('packVersion')} ${item.version||'--'} · ${t('metadataHash')} ${hash}`;meta.appendChild(part);});wrapper.appendChild(meta);}
       el.packTable.appendChild(wrapper);
     });
   }
@@ -389,9 +389,9 @@
     }catch(error){
       const data=error.data||{};
       if(state.cancelRequested||error.name==='AbortError'||data.cancelled){setLive(t('cancelled'),'ok');setRoute(t('routeWaiting'),'');el.resultMeta.textContent=t('cancelled');}
-      else if(Array.isArray(data.missing_pairs)){const pairs=formatPairs(data.missing_pairs);setLive(t('missingPacks',{pairs}),'error');setRoute(pairs,'error');openPackModal();el.resultMeta.textContent=t('waiting');}
-      else if(data.dependencies){setLive(t('runtimeMissing'),'error');el.resultMeta.textContent=t('waiting');}
-      else{setLive(`${t('requestFailed')}: ${error.message}`,'error');el.resultMeta.textContent=t('waiting');}
+      else if(Array.isArray(data.missing_pairs)){const pairs=formatPairs(data.missing_pairs);setLive(t('missingPacks',{pairs}),'error');setRoute(pairs,'error');openPackModal();el.resultMeta.textContent='';}
+      else if(data.dependencies){setLive(t('runtimeMissing'),'error');el.resultMeta.textContent='';}
+      else{setLive(`${t('requestFailed')}: ${error.message}`,'error');el.resultMeta.textContent='';}
     }finally{state.activeController=null;setBusy(false);refreshStatus(true);}
   }
 
@@ -486,7 +486,7 @@
     el.sourceLang.addEventListener('change',()=>{localStorage.setItem(SOURCE_KEY,el.sourceLang.value);setTextDirection();setRoute(t('routeWaiting'),'');});
     el.targetLang.addEventListener('change',()=>{localStorage.setItem(TARGET_KEY,el.targetLang.value);setTextDirection();setRoute(t('routeWaiting'),'');renderPhrases();});
     el.swapLanguages.addEventListener('click',()=>swapLanguages(true));el.translateButton.addEventListener('click',translate);el.cancelTranslation.addEventListener('click',cancelActiveTranslation);
-    el.clearSource.addEventListener('click',()=>{el.sourceText.value='';el.targetText.value='';updateCounter();el.resultMeta.textContent=t('waiting');setRoute(t('routeWaiting'),'');setLive(t('ready'),'ok');el.sourceText.focus();});
+    el.clearSource.addEventListener('click',()=>{el.sourceText.value='';el.targetText.value='';updateCounter();el.resultMeta.textContent='';setRoute(t('routeWaiting'),'');setLive(t('ready'),'ok');el.sourceText.focus();});
     el.useOutput.addEventListener('click',()=>{if(!el.targetText.value.trim()){toast(t('noResult'));return;}const prior=el.sourceLang.value;el.sourceText.value=el.targetText.value;el.sourceLang.value=el.targetLang.value;el.targetLang.value=prior==='auto'?(el.sourceLang.value==='en'?'de':'en'):prior;el.targetText.value='';updateCounter();setTextDirection();setRoute(t('routeWaiting'),'');el.sourceText.focus();});
     el.copyResult.addEventListener('click',async()=>toast(await copyText(el.targetText.value)?t('copied'):t('copyFailed')));
     el.speakResult.addEventListener('click',()=>speak(el.targetText.value,el.targetLang.value));el.presentResult.addEventListener('click',openPresentation);
