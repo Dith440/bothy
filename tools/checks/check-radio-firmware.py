@@ -52,7 +52,7 @@ elif cmd[0] == "write-flash":
         if fault.get("hang") == part: time.sleep(60)
         stop = len(new) * part // 10; data[start:start + stop] = new[:stop]; flash.write_bytes(data)
         print(f"Writing at 0x{start + stop:08x} [===>   ]  {part * 10:5.1f}% {stop}/{len(new)} bytes...", flush=True)
-        time.sleep(0.01)
+        time.sleep(0.03)
     print("Hash of data verified.")
 elif cmd[0] == "write-mem": assert cmd[1:] == ["0x6000812c", "0x0", "0x1"], cmd
 elif cmd[0] != "read-mac": sys.exit("unknown command")
@@ -221,7 +221,8 @@ with Scene() as s:
     assert done["job"]["state"] == "done" and done["job"]["code"] == "updated" and done["job"]["from"] == OLD, done
     assert done["radio"]["installed"] == NEW and not done["update"] and not done["retry"], done
     assert list(dict.fromkeys(n for n, _ in seen)) == ["download", "backup", "prepare", "write", "restart"], seen
-    assert ("write", 50) in seen and ("write", 100) in seen, seen
+    written = [percent for name, percent in seen if name == "write"]  # a busy machine reads several steps at once
+    assert written[0] == 0 and written[-1] == 100 and written == sorted(written) and len(set(written)) > 2, seen
     assert s.log.index("stop") < s.log.index("backup") and s.log[-1] == "start", s.log
     flash = s.flash()
     assert flash[0x10000:0x10000 + len(IMAGE)] == IMAGE
