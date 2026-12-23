@@ -240,6 +240,13 @@ html body.bothy-final.vault-page .vault-warning{
 /* ---- BOTHY_PLAIN_VAULT_V1: one form and how it works (the frame is in cabin.css) ---- */
 html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body.vault-page {
   & :is(.vault-gate-copy, .vault-gate-status, .vault-auth-card, .vault-principles-card, .vault-panel) { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } }
+  /* What phones and other devices see, and the Bothy itself when the Vault doesn't answer: a title, a line and a button. */
+  & .vault-offline:not([hidden]) { display: block !important; place-items: normal !important; padding: 0 !important; }
+  & .vault-offline-card { width: auto !important; max-width: 620px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; text-align: left !important;
+    &::before, &::after, & > :is(.vault-lock-mark, .vault-kicker) { display: none !important; }
+    & h1 { margin: 0 !important; font-size: 1.5rem !important; overflow-wrap: anywhere; }
+    & p { margin: 6px 0 18px !important; }
+    & .vault-inline-actions { justify-content: flex-start !important; margin: 0 !important; } }
   & .vault-gate:not([hidden]) { max-width: none !important; margin: 0 !important; padding: 0 !important; }
   & :is(.vault-gate-hero, .vault-gate-grid) { display: contents !important; }
   @media (min-width: 901px) { & .vault-gate:not([hidden]) { display: grid !important; grid-template: "copy copy" auto "form how" auto "form what" 1fr / minmax(0, 1fr) minmax(300px, 380px) !important; gap: 24px 56px !important; } & .vault-gate-copy { grid-area: copy; } & .vault-gate-status { grid-area: how; } & .vault-auth-card { grid-area: form; max-width: 620px; } & .vault-principles-card { grid-area: what; } }

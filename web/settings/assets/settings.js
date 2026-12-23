@@ -75,11 +75,11 @@
     if (element) element.textContent = (element.classList.contains('settings-pill') ? value : say(value)) ?? '--';
   }
 
-  /* The line under the PIN field. "authentication required" only says that the page is locked, which the dialog
-     shows already: no red line before anyone typed a PIN. */
+  /* The line under the PIN field. These two only say that the page is locked, which the dialog shows already:
+     no red line before anyone typed a PIN. */
   function setAuthError(message) {
     const text = String(message || '');
-    setText('settingsAuthError', text === 'authentication required' ? '' : text);
+    setText('settingsAuthError', ['authentication required', 'Enter the Bothy Settings administrator PIN.'].includes(text) ? '' : text);
   }
 
   function showAuth(message='Enter the Bothy Settings administrator PIN.') {

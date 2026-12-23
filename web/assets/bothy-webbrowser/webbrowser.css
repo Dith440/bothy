@@ -267,3 +267,41 @@ html#case-root#case-root#case-root body #browserApp .bw-splash-actions:not(:has(
 @media (prefers-reduced-motion: reduce) {
   html#case-root#case-root#case-root body #browserApp #bwSplash .bw-splash-mark svg { animation: none !important; }
 }
+
+/* ---- BOTHY_PLAIN_BROWSER_V1: a search field, then rows. Three places show this page (see webbrowser.js), so nothing
+   here sets how the page's own parts are displayed: the screen of the Bothy hides them while the window opens. ---- */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body #browserApp {
+  & .bw-hero { max-width: 860px !important; margin: 0 0 26px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; &::before, &::after { display: none !important; } }
+  & .bw-hero-label { margin: 0 0 8px !important; }
+  & .bw-search { height: 52px !important; padding: 0 5px 0 14px !important; border-color: var(--cab-edge) !important; border-radius: var(--cab-r-ctl) !important; background: var(--cab-surface) !important; }
+  & .bw-search:focus-within { border-color: var(--cab-accent) !important; box-shadow: none !important; }
+  & .bw-go { height: 42px !important; border-radius: var(--cab-r-ctl) !important; box-shadow: none !important; }
+  & .bw-hint { margin-inline: 0 !important; }
+  & .bw-section-head { margin: 0 !important; border: 0 solid var(--cab-rule); border-bottom-width: 1px; }
+  & .bw-section-head h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; }
+  & .bw-count { font-size: .8125rem !important; }
+  & .bw-section-head > .bw-button[aria-pressed="false"] { min-width: 0 !important; padding-inline-end: 0 !important; justify-content: flex-end !important; }
+  & .bw-banner p { flex: 1 1 260px !important; }
+  @media (max-width: 640px) { & .bw-count { display: none !important; } & .bw-section-head h2 { flex: 1 1 0; min-width: 0; } }
+  & .bw-columns { column-gap: 56px !important; }
+  & .bw-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)) !important; gap: 0 32px !important; }
+  & .bw-local-list { gap: 0 32px !important; }
+  & :is(.bw-tile, .bw-local-list a) {
+    min-height: 58px !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important; clip-path: none !important; transform: none !important;
+    &::before, &::after { display: none !important; }
+    &:hover strong { color: var(--cab-accent-text) !important; }
+  }
+  & .bw-tiles.is-editing .bw-tile { border-color: var(--cab-accent) !important; }
+  & .bw-tile > .bw-mark { display: none !important; }
+  & .bw-tile-add { color: var(--cab-accent-text) !important; }
+  & :is(.bw-tile, .bw-local-list) strong { font-size: .9375rem !important; }
+  & :is(.bw-tile, .bw-local-list) small { font-size: .8125rem !important; }
+  & .bw-local-icon { width: 22px !important; height: 22px !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-accent-text) !important; }
+  & .bw-form { max-width: 700px !important; margin: 14px 0 10px !important; padding: 0 0 18px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & .bw-form input:not(#bw-x):not(#bw-y) { border-color: var(--cab-edge) !important; border-radius: var(--cab-r-ctl) !important; background: var(--cab-surface) !important; }
+  & .bw-banner { max-width: 860px !important; margin: 0 0 24px !important; padding: 2px 0 2px 14px !important; border: 0 solid var(--cab-warn) !important; border-left-width: 3px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; & > svg { display: none !important; } }
+  & :is(.bw-banner-link, .bw-direct) { color: var(--cab-accent-text) !important; }
+}
+/* The page's title row has "Add website" too; the Bothy window leaves that row out. */
+html:not([data-cd-native-browser-shell])#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body #browserApp .bw-tile-add:not(:only-child) { display: none !important; }
