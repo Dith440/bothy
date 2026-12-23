@@ -72,7 +72,10 @@
   function language() {
     var saved = null;
     try { saved = localStorage.getItem('bothy.lang'); } catch (_) {}
-    return String(saved || ROOT.lang || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+    // None yet: the browser's own, kept for the other scripts and pages (as first-paint-bootstrap-v1.js does).
+    var value = String(saved || navigator.language || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+    if (!saved) try { localStorage.setItem('bothy.lang', value); } catch (_) {}
+    return value;
   }
   var lang = language();
   // The page language as well, as first-paint-bootstrap-v1.js does: Ask AI doesn't load that, and its

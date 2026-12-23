@@ -73,10 +73,15 @@
     return luminance > 0.52 ? '#04110f' : '#ffffff';
   }
 
-  try {
-    var savedLanguage = localStorage.getItem('bothy.lang');
-    if (savedLanguage) ROOT.lang = String(savedLanguage).toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
-  } catch (_) {}
+  // A browser that has no language yet starts in its own: German if that is what it asks for, English otherwise.
+  // Stored at once, because the other scripts read it from there and would each decide for themselves
+  // (topbar-first-frame-v1.js does the same for the pages that don't load this file).
+  var language = '';
+  try { language = localStorage.getItem('bothy.lang') || ''; } catch (_) {}
+  var known = !!language;
+  language = String(language || navigator.language || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+  if (!known) try { localStorage.setItem('bothy.lang', language); } catch (_) { /* private window: this page only */ }
+  ROOT.lang = language;
 
   // The look itself (theme, accent, sizes) is applied by /assets/cabin/look-v1.js, loaded next.
 
