@@ -1681,6 +1681,14 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body {
    type into or must not miss. The rules for one page are in that page's own style file (BOTHY_PLAIN_…).
   Knowledge is left out for now: the community site shows the same page, and the two should look alike. */
 html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme] body:where(:not(.knowledge-hub-page, .knowledge-viewer-page)) {
+  /* Without the boxes the lines have to say where a part ends, so on the page they are stronger than the theme's own
+     (which the top bar keeps). The other names are the ones cabin.css derives from the two. */
+  --pf-rule: var(--cab-rule); --pf-edge: var(--cab-edge); --pf-more: 7%;
+  & :is(main, dialog, [role="dialog"]) {
+    --cab-rule: color-mix(in srgb, var(--pf-rule), var(--cab-ink) var(--pf-more)); --cab-edge: color-mix(in srgb, var(--pf-edge), var(--cab-ink) var(--pf-more));
+    --rf-line: var(--cab-rule); --rf-line-strong: var(--cab-edge); --case-line: var(--cab-edge); --ui-border: var(--cab-edge); --cd-line: var(--cab-edge); --cd-ui-line: var(--cab-edge); --cf-line: var(--cab-edge);
+    --ui-border-strong: color-mix(in srgb, var(--cab-edge) 70%, var(--cab-ink)); --cd-line2: var(--ui-border-strong); --cd-ui-line-strong: var(--ui-border-strong);
+  }
   & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) {
     padding: 0 !important; border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important;
     &::before, &::after { display: none !important; }
@@ -1702,6 +1710,8 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   @media (max-width: 900px) {
     & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) { padding-bottom: 14px !important; border-bottom-width: 1px !important; }
   }
+
+  & main select { text-overflow: ellipsis; }
 
   /* How many there are: a number, not a bubble. */
   & [data-case-side-item] > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child,
@@ -1747,12 +1757,19 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
     & .ask-source { padding: 11px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; }
     & .ask-source-index { width: auto !important; height: auto !important; border: 0 !important; color: var(--cab-muted) !important; font-weight: 500 !important; }
     & .ask-source-empty { padding: 4px 0 !important; border: 0 !important; background: none !important; text-align: left !important; &::before, & > svg { display: none !important; } }
-    & #askAnswerTitle { color: var(--cab-ink) !important; }
+    & :is(#askAnswerTitle, #askForm > label[for="question"]) { color: var(--cab-ink) !important; font: 650 .9375rem/1.3 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important; }
+    /* Side by side: both headings on one line, both boxes from the same height. */
+    @media (min-width: 901px) {
+      & :is(.ask-answer-head, #askForm > label[for="question"]) { box-sizing: border-box !important; display: flex !important; flex-wrap: nowrap !important; align-items: center !important; height: 44px !important; min-height: 0 !important; margin: 0 0 8px !important; padding: 0 !important; }
+      & .ask-answer-head > :first-child { flex: 1 1 auto !important; min-width: 0; }
+      & #askAnswerTitle { margin: 0 !important; }
+      & #output { margin-top: 0 !important; }
+    }
   }
   &.map-page .message .box { border-color: var(--cab-edge) !important; box-shadow: none !important; }
   & .bw-splash-mark { display: none !important; }
-  /* Home: the four big ones are cards to press; the rest is a list. */
-  & .case-home .cf-grid { border: 0 solid var(--cab-rule) !important; border-top-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+  /* Home: the four big ones are cards to press; the rest is a list. The line above belongs to the lists of rows only (see below). */
+  & .case-home .cf-grid { border: 0 solid var(--cab-rule) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
   &.terminal-page .terminal-panel { border-color: var(--cab-edge) !important; }
   /* The count of the chosen entry stands on its filled bar: the entry's own colour. */
   & [data-case-side-item]:is(.active, [aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) > :is([class*="count"], [data-cds-meta], .gaming-nav-meta, small):last-child:not(#pf-x) { color: inherit !important; }
@@ -1783,3 +1800,5 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   & #packDownloadPanel { margin: 0 0 10px !important; }
   & .tr-command-card { display: grid !important; grid-template-columns: 1fr !important; justify-items: start !important; justify-content: stretch !important; padding: 12px 14px !important; gap: 2px !important; text-align: left !important; &::before { display: none !important; } & > svg { display: none !important; } & span { color: var(--cab-muted) !important; font: 400 .875rem/1.4 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important; } & strong { color: var(--cab-ink) !important; } & span:last-child { color: var(--cab-accent-text) !important; } }
 }
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme]:where([data-bothy-design="classic"], :not([data-bothy-design])) body { --pf-more: 12%; }
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme]:is([data-bothy-design="classic"], [data-bothy-design="rugged"], :not([data-bothy-design])) body .case-home .case-section:not(:has(#case-essentials-title)) .cf-grid { border-top-width: 1px !important; }

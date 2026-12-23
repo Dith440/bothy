@@ -494,7 +494,9 @@ for nothing in ({}, None, {"deviceMetrics": {"batteryLevel": 0}, "hopsAway": Tru
 look_css = (REPO / "web/mesh/assets/mesh-look-v1.css").read_text(encoding="utf-8")
 for design in ("signal", "ranger", "rugged", "hearth"):
     assert f'[data-cab-theme][data-bothy-design="{design}"] {{' in look_css, design
-assert look_css.count("{") == look_css.count("}") and 'data-bothy-design="classic"' not in look_css
+assert look_css.count("{") == look_css.count("}")
+classic = look_css.split("/* Classic: signal bars and a battery", 1)[1]  # its own block, after the ones above
+assert '[data-bothy-design="classic"]' in classic and '[data-kind="signal"]' in classic and '[data-kind="battery"]' in classic
 mesh_page = (REPO / "web/mesh/index.html").read_text(encoding="utf-8")
 assert mesh_page.index("hearth.css?v=") < mesh_page.index("mesh-look-v1.css?v="), "the designs' palettes come first"
 assert "web/mesh/assets/mesh-look-v1.css\t" in installed

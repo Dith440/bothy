@@ -125,7 +125,7 @@
   }
 
   // BOTHY_MESH_LOOK_V1: a radio's short name as a badge, a colour of its own, and its signal and battery as meters.
-  // mesh-look-v1.css draws them in each design's way; Classic leaves them out and has the figures in the line instead.
+  // mesh-look-v1.css draws them in each design's way; Classic shows the meters only.
   const number=value=>value===null||value===''||typeof value==='boolean'||!Number.isFinite(Number(value))?null:Number(value);
   const tones=new Map();  // in the order the radios turn up, so that the first four never share a colour
   const toneOf=id=>{id=String(id);if(!tones.has(id))tones.set(id,tones.size%4+1);return tones.get(id);};

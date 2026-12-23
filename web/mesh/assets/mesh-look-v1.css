@@ -1,7 +1,7 @@
 /* BOTHY_MESH_LOOK_V1 — the Mesh page in the chosen design.
    mesh-reliability-v5a.js gives every radio a badge (.mesh-node-code), a colour of its own (data-tone, 1-4) and meters
    for its signal and battery; every design draws them its own way, with its own palette (<design>.css). Classic shows
-   none of it. The selectors outrank cabin.css and bothy-ui.css like the designs' own files do: html#case-root four
+   the two meters only (BOTHY_PLAIN_MESH_V1, at the end). The selectors outrank cabin.css and bothy-ui.css like the designs' own files do: html#case-root four
    times, and a :not() with two ids that don't exist. */
 
 .mesh-node-code, .mesh-meters, .mesh-from-code, .mesh-bubble-signal { display: none; }
@@ -179,12 +179,37 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   & .mesh-panel-head { margin: 0 0 4px !important; padding: 0 0 10px !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; & h2 { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.125rem !important; } }
   & .mesh-count { min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; color: var(--cab-muted) !important; font: 500 .875rem/1.4 var(--cab-font) !important; }
   & .mesh-switch { min-height: 36px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
-  & .mesh-messages { padding: 12px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
+  /* What scrolls in itself is a window: a frame says where it ends. */
+  & .mesh-panel-head:has(~ :is(.mesh-messages, .mesh-logbox)) { margin: 0 !important; border: 0 !important; }
+  & :is(.mesh-messages, .mesh-logbox) { box-sizing: border-box !important; margin: 0 !important; padding: 14px !important; border: 1px solid var(--cab-edge) !important; border-radius: var(--cab-r-card) !important; background: var(--cab-sunken) !important; box-shadow: none !important; clip-path: none !important; }
+  /* On phones it grows with what was said, up to most of the screen, instead of cutting the second message. */
+  @media (max-width: 900px) { & .mesh-messages { height: auto !important; min-height: 160px !important; max-height: min(62dvh, 520px) !important; } }
   & .mesh-nodes { gap: 0 !important; }
   & .mesh-node :is(*, #ml-x) { font-family: var(--cab-font) !important; }
   & .mesh-node { padding: 12px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; & :is(code, .mesh-node-meta, small) { font-family: var(--cab-font) !important; } }
   & .mesh-delivery { min-height: 0 !important; height: auto !important; padding: 0 !important; border: 0 !important; background: none !important; clip-path: none !important; font: 500 .8125rem/1.4 var(--cab-font) !important; }
-  & .mesh-logbox { padding: 10px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
   @media (min-width: 901px) { & :is(.mesh-shell, .mesh-grid, .mesh-lower) { column-gap: 40px !important; row-gap: 26px !important; } }
   & .mesh-meta { color: color-mix(in srgb, var(--cab-muted) 75%, var(--cab-ink)) !important; }
+}
+/* Classic: signal bars and a battery beside each radio, in columns of their own. */
+html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-root[data-cab-theme]:is([data-bothy-design="classic"], :not([data-bothy-design])) body.mesh-page-v4 {
+  --ml-on: var(--cab-ink); --ml-off: color-mix(in srgb, var(--cab-muted) 32%, transparent);
+  & .mesh-node { display: flex !important; flex-wrap: wrap !important; align-items: flex-start !important; gap: 8px 16px !important; }
+  & .mesh-node-info { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+  & .mesh-sub-figures { display: none !important; }
+  & .mesh-meters { display: grid; flex: none; grid-template-columns: 92px 112px; column-gap: 14px; margin-top: 3px; }
+  & .mesh-meter { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--cab-muted); font-size: .8125rem; line-height: 1.3; white-space: nowrap; }
+  & .mesh-meter[data-kind="signal"] { grid-column: 1; }
+  & .mesh-meter[data-kind="battery"] { grid-column: 2; }
+  & .mesh-meter[data-level="warn"] { --ml-on: var(--cab-warn); & .mesh-meter-value { color: var(--cab-warn) !important; } }
+  /* The two pictures say it; screen readers still get the word. */
+  & .mesh-meter-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & .mesh-meter .mesh-segs { display: flex; flex: none; box-sizing: border-box; & > i { flex: 1 1 0; background: var(--ml-off); &.on { background: var(--ml-on); } } }
+  & .mesh-meter[data-kind="signal"] .mesh-segs { align-items: flex-end; gap: 2px; width: 24px; height: 14px;
+    & > i { height: 100%; border-radius: 1px; &:nth-child(even) { display: none; } &:nth-child(1) { height: 28%; } &:nth-child(3) { height: 46%; } &:nth-child(5) { height: 64%; } &:nth-child(7) { height: 82%; } } }
+  & .mesh-meter[data-kind="battery"] .mesh-segs { position: relative; width: 25px; height: 13px; margin-right: 3px; padding: 2px; border: 1.5px solid var(--cab-muted); border-radius: 4px;
+    & > i { height: 100%; background: none; &.on { background: var(--ml-fill, var(--cab-ok)); } &:first-child { border-radius: 1px 0 0 1px; } &:last-child { border-radius: 0 1px 1px 0; } }
+    &::after { content: ""; position: absolute; right: -4.5px; top: 2.5px; bottom: 2.5px; width: 2px; border-radius: 0 2px 2px 0; background: var(--cab-muted); } }
+  & .mesh-meter[data-kind="battery"][data-level="warn"] { --ml-fill: var(--cab-warn); }
+  @media (max-width: 640px), (min-width: 901px) and (max-width: 1240px) { & .mesh-meters { flex: 1 0 100%; } }
 }
