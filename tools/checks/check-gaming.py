@@ -411,8 +411,10 @@ def pictures(config):
     game = conn.execute("SELECT id FROM games WHERE title='Dr. Example' AND missing=0").fetchone()[0]
     folder = config.artwork_root / "snes"
     files = lambda: sorted(path.name for path in folder.iterdir())  # noqa: E731
-    first = server.artwork_url(server.set_picture(config, game, jpg), config)
+    row = server.set_picture(config, game, jpg)
     check("a picture is kept under the game's name", files() == ["Dr. Example (USA).jpg"], files())
+    os.utime(folder / "Dr. Example (USA).jpg", (1, 1))  # an older picture: both can fall in the same clock tick here
+    first = server.artwork_url(row, config)
     second = server.artwork_url(server.set_picture(config, game, png), config)
     check("a new one takes its place", files() == ["Dr. Example (USA).png"] and first and second != first, (files(), first, second))
     common.scan_library(config)
