@@ -126,6 +126,23 @@ def check_repeated_requests(report):
            "systemctl doesn't answer: shown as an error, not as running")
 
 
+def check_pc_cpu(report):
+    print("A PC whose CPU sets its own speed (Intel, AMD)")
+    for driver, offered, wanted in (("intel_pstate", "performance powersave", "powersave"),
+                                    ("amd-pstate-epp", "performance powersave", "powersave"),
+                                    ("intel_cpufreq", "performance schedutil", "schedutil"),
+                                    ("acpi-cpufreq", "ondemand performance powersave", "ondemand")):
+        with tempfile.TemporaryDirectory() as tmp:
+            device(tmp, 400000, 4200000)
+            cpu = Path(tmp, "cpu/cpu0/cpufreq")
+            (cpu / "scaling_driver").write_text(driver + "\n")
+            (cpu / "scaling_available_governors").write_text(offered + "\n")
+            warnings = []
+            power.apply_cpu("schedutil", None, warnings)
+            got = (cpu / "scaling_governor").read_text().strip()
+            report(got == wanted and not warnings, f"{driver}, Full profile: {got}")
+
+
 def main():
     failed = 0
 
@@ -164,6 +181,7 @@ def main():
             before = set(system.active)
             bothy_apps.apply([*apps_off.split(), "media"], set(power.ALL_UNITS), ["media"])
             report(system.active == before - {"bothy-media-api.service"}, "switching Media off leaves the other services alone")
+    check_pc_cpu(report)
     check_repeated_requests(report)
     return failed
 

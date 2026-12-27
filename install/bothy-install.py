@@ -333,7 +333,7 @@ class Installer:
             self.model = model
         except OSError:
             pass
-        print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or 'board unknown'}")
+        print(f"  {release.get('PRETTY_NAME', 'unknown system')}, {machine}, {model or ('a PC' if machine == 'x86_64' else 'board unknown')}")
         if release.get("VERSION_CODENAME") != "trixie" and not self.test:
             self.warn_or_stop("Bothy is made for Debian 13 (trixie).")
         # A PC has no device tree: no I2C battery board, GPIO buttons or boot configuration to set up.

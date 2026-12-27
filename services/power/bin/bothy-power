@@ -263,9 +263,23 @@ def profile_max_mhz(profile: str, cpu: dict[str, Any]) -> int | None:
     return max(cpu.get("hardware_min_mhz") or 0, min(wanted, highest or wanted))
 
 
-def choose_governor(wanted: str, available: list[str]) -> str | None:
+# On most Intel and AMD PCs the CPU sets its own speed. Their drivers offer only performance (flat out) and powersave,
+# and powersave is the normal one there: the speed follows the load.
+SELF_DRIVEN = {"intel_pstate", "amd-pstate-epp"}
+
+
+def cpu_driver() -> str:
+    try:
+        return (cpufreq_dirs()[0] / "scaling_driver").read_text().strip()
+    except (IndexError, OSError):
+        return ""
+
+
+def choose_governor(wanted: str, available: list[str], driver: str = "") -> str | None:
     if wanted in available:
         return wanted
+    if wanted == "schedutil" and driver in SELF_DRIVEN and "powersave" in available:
+        return "powersave"
     fallbacks = {
         "schedutil": ("ondemand", "conservative", "performance", "powersave"),
         "powersave": ("powersave", "conservative", "ondemand"),
@@ -279,7 +293,7 @@ def apply_cpu(governor: str | None, max_mhz: int | None, warnings: list[str]) ->
         warnings.append("CPU frequency controls are unavailable")
         return
     available = cpu_status().get("available_governors", [])
-    selected = choose_governor(governor or "", available) if governor else None
+    selected = choose_governor(governor or "", available, cpu_driver()) if governor else None
     if governor and not selected:
         warnings.append(f"Requested governor {governor} is unavailable")
     for directory in directories:
