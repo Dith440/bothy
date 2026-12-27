@@ -103,7 +103,7 @@ the Pole Star. They are worked out on the device, and the position isn't shown o
 
 <p align="center">
   <img src="docs/screenshots/designs/ranger-home.webp" alt="Home in the Ranger design, dark green Forest theme, with the day’s light and a compass" width="49%">
-  <img src="docs/screenshots/designs/ranger-app.webp" alt="An offline map of the Swiss Alps in the Ranger design, light Daylight theme" width="49%">
+  <img src="docs/screenshots/designs/ranger-app.webp" alt="An offline map of the Tegernsee in the Bavarian Alps in the Ranger design, light Daylight theme" width="49%">
   <br><sub>Home in Forest · the Ranger map in Daylight</sub>
 </p>
 
@@ -114,7 +114,7 @@ Home opens with a big clock and segment meters for the battery, storage, CPU hea
 
 <p align="center">
   <img src="docs/screenshots/designs/signal-home.webp" alt="Home in the Signal design, Amber theme, with a big clock and segment meters" width="49%">
-  <img src="docs/screenshots/designs/signal-app.webp" alt="An offline map of Bern in the Signal design, drawn in green on black" width="49%">
+  <img src="docs/screenshots/designs/signal-app.webp" alt="An offline map of Passau in the Signal design, drawn in green on black" width="49%">
   <br><sub>Home in Amber · the Signal map in Green</sub>
 </p>
 
