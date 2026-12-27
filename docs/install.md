@@ -167,6 +167,23 @@ It checks the files, settings, services, content and hardware, and says in plain
 wrong and how to fix it. `sudo bothy doctor` also checks the files only root can read. `bothy hw`
 shows the hardware Bothy found.
 
+## On a PC
+
+Bothy also installs on an ordinary 64-bit PC (x86-64) with **Debian 13** ("trixie"), for example a
+spare laptop. It's new and hasn't been tried on many PCs yet: reports are welcome.
+
+1. Install Debian 13 from [debian.org](https://www.debian.org/distrib/). Leave the desktop out (in
+   "Software selection", untick "Debian desktop environment") if the PC is only for Bothy: the
+   installer then adds what the kiosk needs (LightDM, labwc, graphics drivers and sound).
+2. Get Bothy and run `sudo ./install.sh` as in steps 2 and 3. It doesn't ask for a device profile:
+   those are for the Pi's battery boards, buttons and trackpad. A laptop's battery is found by itself.
+
+If the PC already has a desktop that logs in with GDM or SDDM (GNOME, KDE), the installer leaves it
+as it is and doesn't set up the kiosk: open `http://localhost/` in that desktop's browser instead.
+The SNES and Mega Drive emulators of the Full edition are in Debian's `non-free` section; add
+`contrib non-free` to the `Components:` line in `/etc/apt/sources.list.d/debian.sources` before
+installing, or the installer skips those two and says so. There is no boot screen on a PC yet.
+
 ## Updating
 
 **From Settings:** Settings → Updates checks GitHub for a newer release, verifies its SHA-256,

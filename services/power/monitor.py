@@ -10,7 +10,8 @@ mcuzone-rp15   The McuZone RP15 21700 5V5A UPS. It exposes three INA219-compatib
 linux-battery  Any battery Linux reports in /sys/class/power_supply.
 none           No battery: the top bar leaves the battery button out.
 auto           The RP15 if it answers, then a Linux battery, and keeps looking for
-               either while it finds nothing.
+               either while it finds nothing. A PC (no device tree) is never asked
+               for the RP15: its I2C buses belong to the graphics card and memory.
 
 Every driver writes the same status file, so nothing else depends on which one runs.
 """
@@ -605,11 +606,12 @@ def choose_driver(config: Mapping[str, Any]) -> str:
     setting = bothy_hardware.power_setting()
     if setting != "auto":
         return setting
-    try:
-        rp15_snapshot(config)
-        return "mcuzone-rp15"
-    except Exception:  # no I2C, no board or a read error: all mean "not this one"
-        pass
+    if bothy_hardware.has_device_tree():
+        try:
+            rp15_snapshot(config)
+            return "mcuzone-rp15"
+        except Exception:  # no I2C, no board or a read error: all mean "not this one"
+            pass
     return "linux-battery" if any(map(bothy_hardware.read_battery, bothy_hardware.battery_folders())) else "none"
 
 

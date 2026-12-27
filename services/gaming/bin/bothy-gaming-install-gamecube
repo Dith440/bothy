@@ -64,15 +64,15 @@ validate_binary() {
   if [ "$TEST_MODE" != "1" ]; then
     package="$(dpkg-query -S "$binary" 2>/dev/null | head -n 1 | cut -d: -f1 || true)"
     case "$package" in
-      dolphin-emu|dolphin-emu:arm64) ;;
+      dolphin-emu|dolphin-emu:arm64|dolphin-emu:amd64) ;;
       *)
         echo "Dolphin executable is not owned by the installed dolphin-emu package: $binary" >&2
         return 1
         ;;
     esac
     architecture="$(dpkg-query -W -f='${Architecture}' dolphin-emu 2>/dev/null || true)"
-    [ "$architecture" = "arm64" ] || {
-      echo "Installed dolphin-emu package is not ARM64: ${architecture:-unknown}" >&2
+    [ "$architecture" = "$(dpkg --print-architecture)" ] || {
+      echo "Installed dolphin-emu package is not for this system ($(dpkg --print-architecture)): ${architecture:-unknown}" >&2
       return 1
     }
   fi
@@ -153,7 +153,7 @@ if [ -n "$VALIDATE_ONLY" ]; then
 fi
 
 [ "$(id -u)" -eq 0 ] || { echo "Run this command with sudo." >&2; exit 1; }
-[ "$(uname -m)" = "aarch64" ] || { echo "GameCube support needs a 64-bit ARM (AArch64) system." >&2; exit 1; }
+case "$(uname -m)" in aarch64|x86_64) ;; *) echo "GameCube support needs a 64-bit system (AArch64 or x86-64)." >&2; exit 1 ;; esac
 for cmd in apt-cache apt-get awk basename cut dpkg-query getent grep head id install mktemp rm runuser timeout usermod; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Required command missing: $cmd" >&2; exit 1; }
 done

@@ -136,11 +136,17 @@ with stand_in({}):
     else:
         raise AssertionError("none must report no battery")
 monitor.read_snapshot = lambda *_args, **_kwargs: {"ok": True}
-with stand_in(LAPTOP):
+with stand_in({**LAPTOP, "device-tree/model": "Raspberry Pi 5\x00"}):
     assert monitor.choose_driver({}) == "mcuzone-rp15", "the RP15 goes first when it answers"
     assert monitor.snapshot("mcuzone-rp15", {})["driver"] == "mcuzone-rp15"
+asked = []
+monitor.read_snapshot = lambda *_args, **_kwargs: asked.append(1) or {"ok": True}
+with stand_in(LAPTOP):  # a PC: no device tree, so its I2C buses (graphics, memory) are never read
+    assert monitor.choose_driver({}) == "linux-battery" and not asked, asked
+with stand_in({}):
+    assert monitor.choose_driver({}) == "none" and not asked, asked
 monitor.read_snapshot = original
-print("PASS driver choice: auto, explicit, unknown value and nothing found")
+print("PASS driver choice: auto, explicit, unknown value, nothing found, and a PC never asked for the RP15")
 
 # Other devices.
 with stand_in({"serial/by-id/usb-radio": "", "ttyACM0": "", "i2c-1": "",
@@ -153,7 +159,18 @@ with stand_in({"serial/by-id/usb-radio": "", "ttyACM0": "", "i2c-1": "",
     assert [Path(p).name for p in hw.i2c_buses()] == ["i2c-1"]
 with stand_in({"ttyUSB0": "", "ttyACM0": ""}):
     assert [Path(p).name for p in hw.serial_radios()] == ["ttyACM0", "ttyUSB0"]
-print("PASS radios, input devices and board")
+# A PC names itself in its firmware's DMI fields; Lenovo keeps the model people know in product_version.
+with stand_in({"class/dmi/id/sys_vendor": "LENOVO", "class/dmi/id/product_name": "20L5CTO1WW",
+               "class/dmi/id/product_version": "ThinkPad T480", "meminfo": "MemTotal:        8388608 kB\n"}):
+    assert not hw.has_device_tree()
+    assert hw.board() == ("LENOVO ThinkPad T480", 8192), hw.board()
+with stand_in({"class/dmi/id/sys_vendor": "To Be Filled By O.E.M.", "class/dmi/id/product_name": "B550M Pro4"}):
+    assert hw.board()[0] == "B550M Pro4", hw.board()
+with stand_in({"class/dmi/id/sys_vendor": "Default string", "class/dmi/id/product_name": "Default string"}):
+    assert hw.board()[0] == "unknown board", hw.board()
+with stand_in({"device-tree/compatible": "brcm,bcm2712"}):  # a board whose tree has no model: never a PC's name
+    assert hw.has_device_tree() and hw.board()[0] == "unknown board"
+print("PASS radios, input devices and board (a Pi, PCs from DMI)")
 
 # ---- Mesh radio -----------------------------------------------------------------------------
 import threading  # noqa: E402

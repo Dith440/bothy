@@ -279,8 +279,28 @@ def input_devices():
     return found
 
 
+def has_device_tree():
+    """A board such as the Raspberry Pi describes itself in a device tree; a PC doesn't. Only a board with one can
+    carry an I2C battery board, GPIO buttons or the trackpad."""
+    return os.path.isdir(os.path.join(proc_root(), "device-tree"))
+
+
+def pc_model():
+    """A PC's maker and model from its firmware (DMI), such as "LENOVO ThinkPad T480", or None."""
+    vendor = read_text(os.path.join(sys_root(), "class/dmi/id/sys_vendor")) or ""
+    product = read_text(os.path.join(sys_root(), "class/dmi/id/product_version")) or ""
+    name = read_text(os.path.join(sys_root(), "class/dmi/id/product_name")) or ""
+    # Lenovo puts the model people know in product_version; makers fill unset fields with placeholders.
+    filler = re.compile(r"^(to be filled|default string|system product name|system version|not applicable|none|0+)",
+                        re.I)
+    model = product if vendor.upper().startswith("LENOVO") and product and not filler.match(product) else name
+    words = [w for w in (vendor, model) if w and not filler.match(w)]
+    return " ".join(words) or None
+
+
 def board():
-    model = read_text(os.path.join(proc_root(), "device-tree/model")) or "unknown board"
+    model = (read_text(os.path.join(proc_root(), "device-tree/model"))
+             or (None if has_device_tree() else pc_model()) or "unknown board")
     meminfo = read_text(os.path.join(proc_root(), "meminfo")) or ""
     memory = next((int(line.split()[1]) // 1024 for line in meminfo.splitlines() if line.startswith("MemTotal:")), None)
     return model.rstrip("\x00"), memory

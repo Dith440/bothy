@@ -819,7 +819,7 @@ def build_launch_command(config: GamingConfig, system: str, rom: Path, mode: str
             "The PCSX-Reloaded fallback needs interactive plugin setup and is "
             "not used for Gaming Hub launches. Run "
             "'sudo bothy-gaming-install-psx-core' to install the "
-            "AArch64 PCSX-ReARMed RetroArch core."
+            "PCSX-ReARMed RetroArch core."
         )
     if kind == "dolphin":
         dolphin_user = config.config_root / "dolphin-user"
