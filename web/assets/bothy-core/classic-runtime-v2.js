@@ -71,14 +71,14 @@
       const link=document.createElement('a');
       link.dataset.cdIcon='media';
       link.dataset.cyPath='/transfer/';
-      link.dataset.labelEn='File exchange';
-      link.dataset.labelDe='Dateiaustausch';
+      link.dataset.labelEn='Files';
+      link.dataset.labelDe='Dateien';
       link.dataset.page='transfer';
       link.href='/transfer/';
       link.setAttribute('role','menuitem');
       const label=document.createElement('span');
       label.dataset.cdMenuLabel='';
-      label.textContent=lang()==='de'?'Dateiaustausch':'File exchange';
+      label.textContent=lang()==='de'?'Dateien':'Files';
       link.append(label);
       const media=menu.querySelector('[data-page="media"]');
       if(media?.nextSibling)menu.insertBefore(link,media.nextSibling);else menu.append(link);
@@ -120,7 +120,7 @@
     const l=h.querySelector('[data-cd-apps-label]');if(l)l.textContent=value==='de'?'Mehr':'Apps';
     [['.cf-gear:not(.cf-search)','Settings','Einstellungen'],['.cf-search','Search','Suche']].forEach(([s,en,de])=>{const g=h.querySelector(s);if(g){const t=value==='de'?de:en;g.title=t;g.setAttribute('aria-label',t);}});
     const transfer={
-      title:value==='de'?'Dateiaustausch':'File exchange',
+      title:value==='de'?'Dateien':'Files',
       copy:value==='de'?'Dateien im vertrauten LAN austauschen und geprüfte USB-Pakete sicher bereitstellen.':'Exchange files on the trusted LAN and safely stage verified USB bundles.',
       meta:value==='de'?'LAN-Inbox · USB-Pakete':'LAN inbox · USB bundles'
     };
@@ -239,7 +239,7 @@
     }
     if(!window.__BOTHY_UI_COMPONENTS_V2__&&!document.querySelector('script[data-cd-ui-components="v2"]')){
       const script=document.createElement('script');
-      script.src='/assets/bothy-ui/components-v2.js?v=60900b2b8f';
+      script.src='/assets/bothy-ui/components-v2.js?v=696e0d4884';
       script.defer=true;
       script.dataset.cdUiComponents='v2';
       document.head.append(script);

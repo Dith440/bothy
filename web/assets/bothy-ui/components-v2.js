@@ -23,7 +23,7 @@
     style.dataset.caseDesignStyles='';document.head.append(style);
     if(/^\/ask(?:\/|$)/.test(location.pathname)){
       const bridge=document.createElement('script');
-      bridge.src='/assets/case-ui/ask-bridge.js?v=b6ffa1d07a';
+      bridge.src='/assets/case-ui/ask-bridge.js?v=f34a8314ad';
       bridge.async=false;document.head.append(bridge);
     }
   }
@@ -69,7 +69,7 @@
     document.documentElement.dataset.cdLayoutSystem='v3';
     ensureStylesheet(head,'/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4',{cdPageRhythm:'v1'});
     ensureStylesheet(head,'/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138',{cdSidebarSystem:'v2-1'});
-    ensureScript(head,'/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277',{cdSidebarSystem:'v2-1'});
+    ensureScript(head,'/assets/bothy-ui/sidebar-system-v2-1.js?v=585e92abfa',{cdSidebarSystem:'v2-1'});
   }
   // Loaded without defer (the Knowledge pages), this runs before the rest of <head> is parsed: wait for it.
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installUnifiedSidebarAssets,{once:true});
@@ -517,7 +517,7 @@ const SELECTORS={
   const load=()=>{
     if(document.querySelector('script[data-bothy-gaming-nav="v1"]'))return;
     const script=document.createElement('script');
-    script.src='/gaming/assets/gaming-nav-v1.js?v=ad43b24a31';
+    script.src='/gaming/assets/gaming-nav-v1.js?v=ccb406569b';
     script.dataset.bothyGamingNav='v1';
     script.defer=true;
     (document.head||document.documentElement).append(script);
@@ -614,7 +614,6 @@ const SELECTORS={
   if (window.__BOTHY_WEBBROWSER_APPS_BRIDGE_V2_0_0__) return;
   window.__BOTHY_WEBBROWSER_APPS_BRIDGE_V2_0_0__ = true;
   const ensure = () => {
-    const lang = String(localStorage.getItem('bothy.lang') || document.documentElement.lang || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
     document.querySelectorAll('.cf-apps-menu').forEach(menu => {
       menu.querySelectorAll('[data-page="webbrowser"]').forEach((node, index) => { if (index) node.remove(); });
       let link = menu.querySelector('[data-page="webbrowser"]');
@@ -622,8 +621,8 @@ const SELECTORS={
         link = document.createElement('a');
         link.dataset.cdIcon = 'open';
         link.dataset.cyPath = '/webbrowser/';
-        link.dataset.labelDe = 'Webbrowser';
-        link.dataset.labelEn = 'Web Browser';
+        link.dataset.labelDe = 'Browser';
+        link.dataset.labelEn = 'Browser';
         link.dataset.page = 'webbrowser';
         link.href = new URL('/webbrowser/', location.origin).href;
         link.setAttribute('role', 'menuitem');
@@ -633,7 +632,7 @@ const SELECTORS={
         menu.append(link);
       }
       const label = link.querySelector('[data-cd-menu-label]');
-      if (label) label.textContent = lang === 'de' ? 'Webbrowser' : 'Web Browser';
+      if (label) label.textContent = 'Browser';
       link.classList.toggle('active', location.pathname.startsWith('/webbrowser'));
     });
   };

@@ -18,13 +18,13 @@
     ask: ['ask', '/ask/', 'Ask AI', 'KI fragen'],
     mesh: ['mesh', '/mesh/', 'Mesh', 'Mesh'],
     notes: ['ops', '/ops/', 'Notes', 'Notizen'],
-    tools: ['tools', '/tools/', 'Field tools', 'Feldwerkzeuge'],
-    translate: ['translate', '/translate/', 'Translate', 'Übersetzer'],
-    transfer: ['transfer', '/transfer/', 'File exchange', 'Dateiaustausch'],
+    tools: ['tools', '/tools/', 'Tools', 'Werkzeuge'],
+    translate: ['translate', '/translate/', 'Translate', 'Übersetzen'],
+    transfer: ['transfer', '/transfer/', 'Files', 'Dateien'],
     vault: ['vault', '/vault/', 'Vault', 'Tresor'],
-    webbrowser: ['webbrowser', '/webbrowser/', 'Web Browser', 'Webbrowser'],
+    webbrowser: ['webbrowser', '/webbrowser/', 'Browser', 'Browser'],
     media: ['media', '/media/', 'Media', 'Medien'],
-    gaming: ['gaming', '/gaming/', 'Gaming', 'Gaming'],
+    gaming: ['gaming', '/gaming/', 'Games', 'Spiele'],
     radio: ['radio', '/radio/', 'Radio', 'Radio'],
     terminal: ['terminal', '/terminal/', 'Terminal', 'Terminal']
   };
@@ -75,7 +75,7 @@
     box.innerHTML = '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"' +
       ' stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>' +
       '<h1></h1><p></p><code>sudo bothy apps on ' + here + '</code><a href="/"></a></div>';
-    box.querySelector('h1').textContent = de ? name + ' ist ausgeschaltet' : name + ' is switched off';
+    box.querySelector('h1').textContent = de ? '„' + name + '“ ist ausgeschaltet' : '“' + name + '” is switched off';
     box.querySelector('p').textContent = de
       ? 'Die App ist auf diesem Gerät ausgeschaltet: Ihre Dienste laufen nicht. Um sie wieder zu nutzen, auf dem Gerät ausführen:'
       : 'This app is switched off on this device: its services are stopped. To use it again, run this on the device:';

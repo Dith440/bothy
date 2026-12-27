@@ -11,12 +11,12 @@
     mesh: { path: '/mesh/', icon: 'mesh', en: 'Mesh', de: 'Mesh' },
     kiwix: { path: '/kiwix/', icon: 'library', en: 'Library', de: 'Bibliothek' },
     ops: { path: '/ops/', icon: 'notes', en: 'Notes', de: 'Notizen' },
-    tools: { path: '/tools/', icon: 'tools', en: 'Field tools', de: 'Feldwerkzeuge' },
-    translate: { path: '/translate/', icon: 'translate', en: 'Translate', de: 'Übersetzer' },
+    tools: { path: '/tools/', icon: 'tools', en: 'Tools', de: 'Werkzeuge' },
+    translate: { path: '/translate/', icon: 'translate', en: 'Translate', de: 'Übersetzen' },
     media: { path: '/media/', icon: 'media', en: 'Media', de: 'Medien' },
-    ask: { path: '/ask/', icon: 'ai', en: 'Ask AI', de: 'Ask AI' },
+    ask: { path: '/ask/', icon: 'ai', en: 'Ask AI', de: 'KI fragen' },
     vault: { path: '/vault/', icon: 'vault', en: 'Vault', de: 'Tresor' },
-    knowledge: { path: '/knowledge/', icon: 'knowledge', en: 'Knowledge', de: 'Wissensbasis' },
+    knowledge: { path: '/knowledge/', icon: 'knowledge', en: 'Knowledge', de: 'Wissen' },
     settings: { path: '/settings/', icon: 'settings', en: 'Settings', de: 'Einstellungen' }
   };
   const section = Object.hasOwn(sections, params.get('section')) ? params.get('section') : 'home';

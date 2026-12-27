@@ -13,11 +13,11 @@
 
   const TEXT={
     en:{
-      transfer:['OFFLINE EXCHANGE','File exchange','Inbox, hotspot and USB workflows.'],
+      transfer:['OFFLINE EXCHANGE','Files','Inbox, hotspot and USB workflows.'],
       media:['OFFLINE ARCHIVE','Media Vault','Local library and playback.']
     },
     de:{
-      transfer:['OFFLINE-AUSTAUSCH','Dateiaustausch','Posteingang, Hotspot und USB-Workflows.'],
+      transfer:['OFFLINE-AUSTAUSCH','Dateien','Posteingang, Hotspot und USB-Workflows.'],
       media:['OFFLINE-ARCHIV','Medienarchiv','Lokale Bibliothek und Wiedergabe.']
     }
   };

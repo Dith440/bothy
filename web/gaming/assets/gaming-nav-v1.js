@@ -28,20 +28,21 @@
       link.href='/gaming/';
       link.dataset.cyPath='/gaming/';
       link.dataset.page='gaming';
-      link.dataset.labelEn='Gaming';
-      link.dataset.labelDe='Gaming';
+      link.dataset.labelEn='Games';
+      link.dataset.labelDe='Spiele';
       link.setAttribute('role','menuitem');
       const label=document.createElement('span');
       label.dataset.cdMenuLabel='';
       link.append(label);
     }
     link.dataset.cdIcon='controller';
-    link.dataset.labelEn='Gaming';
-    link.dataset.labelDe='Gaming';
+    link.dataset.labelEn='Games';
+    link.dataset.labelDe='Spiele';
     link.href='/gaming/';
     link.dataset.cyPath='/gaming/';
     const label=link.querySelector('[data-cd-menu-label]');
-    if(label)label.textContent='Gaming';else link.textContent='Gaming';
+    const name=isDe()?'Spiele':'Games';
+    if(label)label.textContent=name;else link.textContent=name;
     link.classList.toggle('active',active);
     if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     return link;

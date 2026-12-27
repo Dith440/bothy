@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=60900b2b8f" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=696e0d4884" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
@@ -4167,12 +4167,12 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
-<script src="/assets/bothy-core/apps-off-v1.js?v=fadc88c65d" data-bothy-apps-off="v1"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=d447775d0e" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=30b41af592" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
-<script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=efb3eca277" defer data-cd-sidebar-system="v2-1"></script>
+<script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=585e92abfa" defer data-cd-sidebar-system="v2-1"></script>
 </head>
 <body class="bothy-final" data-page="ask" data-cd-ui-release="9a">
 <header class="cf-header cd-lite-header" data-cd-header-version="4" data-lite-header="2" id="cf-header" data-cd-topbar-static="1" data-cd-persistent-topbar="1">
@@ -4190,15 +4190,15 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <summary data-cd-icon="apps"><span data-cd-apps-label="">Apps</span><span aria-hidden="true" class="cf-apps-caret">&#9662;</span></summary>
 <div class="cf-apps-menu" role="menu">
 <a data-cd-icon="notes" data-cy-path="/ops/" data-label-de="Notizen" data-label-en="Notes" data-page="ops" href="/ops/" role="menuitem"><span data-cd-menu-label>Notes</span></a>
-<a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzer" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
+<a data-cd-icon="translate" data-cy-path="/translate/" data-label-de="&#220;bersetzen" data-label-en="Translate" data-page="translate" href="/translate/" role="menuitem"><span data-cd-menu-label>Translate</span></a>
 <a data-cd-icon="media" data-cy-path="/media/" data-label-de="Medien" data-label-en="Media" data-page="media" href="/media/" role="menuitem"><span data-cd-menu-label>Media</span></a>
-<a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Gaming" data-label-en="Gaming" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Gaming</span></a>
+<a data-cd-icon="controller" data-cy-path="/gaming/" data-label-de="Spiele" data-label-en="Games" data-page="gaming" href="/gaming/" role="menuitem"><span data-cd-menu-label>Games</span></a>
 <div aria-hidden="true" class="cf-apps-separator" role="separator"></div>
 <a data-cd-icon="vault" data-cy-path="/vault/" data-label-de="Tresor" data-label-en="Vault" data-page="vault" href="/vault/" role="menuitem"><span data-cd-menu-label>Vault</span></a>
-<a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Feldwerkzeuge" data-label-en="Field tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Field tools</span></a>
-<a data-cd-icon="media" data-cy-path="/transfer/" data-label-de="Dateiaustausch" data-label-en="File exchange" data-page="transfer" href="/transfer/" role="menuitem"><span data-cd-menu-label data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">File exchange</span></a>
+<a data-cd-icon="tools" data-cy-path="/tools/" data-label-de="Werkzeuge" data-label-en="Tools" data-page="tools" href="/tools/" role="menuitem"><span data-cd-menu-label>Tools</span></a>
+<a data-cd-icon="media" data-cy-path="/transfer/" data-label-de="Dateien" data-label-en="Files" data-page="transfer" href="/transfer/" role="menuitem"><span data-cd-menu-label data-polish-ui-en="File exchange" data-polish-ui-de="Dateien" data-polish-ui-source="File exchange">File exchange</span></a>
 <a data-cd-icon="tools" data-cy-path="/terminal/" data-label-de="Terminal" data-label-en="Terminal" data-page="terminal" href="/terminal/" role="menuitem"><span data-cd-menu-label>Terminal</span></a>
-<a data-cd-icon="open" data-cy-path="/webbrowser/" data-label-de="Webbrowser" data-label-en="Web Browser" data-page="webbrowser" href="/webbrowser/" role="menuitem"><span data-cd-menu-label>Web Browser</span></a>
+<a data-cd-icon="open" data-cy-path="/webbrowser/" data-label-de="Browser" data-label-en="Browser" data-page="webbrowser" href="/webbrowser/" role="menuitem"><span data-cd-menu-label>Browser</span></a>
 </div>
 </details>
 </nav>
