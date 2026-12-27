@@ -27,7 +27,7 @@ Bothy turns a Raspberry Pi into an offline field computer. Everything runs on th
   <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.21 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Bothy is in beta; 0.1.22 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
 
 ## A community project
 
@@ -56,14 +56,14 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 | **Ask AI** | Questions answered from your Library by a small local model (Ollama). |
 | **Mesh** | Text messages over Meshtastic radios, without phone network or internet. |
 | **Translate** | Offline translation (Argos models). |
-| **Field tools** | 59 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more, plus **Data & Security**: encrypt messages and files ([encryption.md](docs/encryption.md)), checksums, passwords, secret sharing, QR codes, one-time pads, 2FA codes, subnets, JSON, diff, regex and Unix time. |
+| **Tools** | 59 calculators and references: coordinates, daylight, units, vitals and dosages, Morse and NATO alphabet, Ohm's law, solar, weather, timers and more, plus **Data & Security**: encrypt messages and files ([encryption.md](docs/encryption.md)), checksums, passwords, secret sharing, QR codes, one-time pads, 2FA codes, subnets, JSON, diff, regex and Unix time. |
 | **Notes** | Notes and checklists, kept on the Bothy: every device you unlock with the Settings PIN sees the same ones. |
 | **Vault** | Passwords and secrets, encrypted (Argon2 and AES), opened only on the device's own screen. |
-| **File exchange** | Files to and from phones and PCs over the local network, and from USB drives. |
+| **Files** | Files to and from phones and PCs over the local network, and from USB drives. |
 | **Media** | Your movies, series, music and photos. **Upload** adds them from the page, also from a USB stick. |
-| **Games** | Your own games, played with RetroArch emulators. **Upload games** adds them from the page, also from a USB stick. |
+| **Games** | Your own games, played with RetroArch emulators. **Add games** adds them from the page, also from a USB stick. |
 | **Radio** | FM radio, aircraft radio, shortwave and more with an RTL-SDR stick: spectrum, waterfall and sound, aircraft nearby, wireless thermometers and weather stations, APRS, and a scan that shows where something is sending. |
-| **Web Browser**, **Terminal** | For when there is a network, and for the device itself. |
+| **Browser**, **Terminal** | For when there is a network, and for the device itself. |
 | **Settings**, **System** | Design and themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
 
 Apps you don't need can be switched off. The interface comes in five designs, each with its own themes (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
@@ -208,8 +208,8 @@ The design goes beyond the pages:
 On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.21/bothy-0.1.21.tar.gz
-tar -xzf bothy-0.1.21.tar.gz && cd bothy-0.1.21
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.22/bothy-0.1.22.tar.gz
+tar -xzf bothy-0.1.22.tar.gz && cd bothy-0.1.22
 sudo ./install.sh
 ```
 
@@ -265,7 +265,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 ## Backups
 
-Settings → Backup saves your settings, notes, map waypoints, Knowledge, the files in File exchange, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
+Settings → Backup saves your settings, notes, map waypoints, Knowledge, the files in Files, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
 
 **Automatic backups** (off until you switch them on there) save everything every day or every week at the time you choose. If the device is off then, the backup is made once it is on again; if the USB stick isn't plugged in, Bothy waits for it. The newest six are kept. Home shows a notice when the last backup is too old (three days with daily backups, ten with weekly ones, two weeks without) or an automatic one didn't work.
 
@@ -305,7 +305,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 | `bothy` | Library (Kiwix and its downloads), Maps, Ask AI and the mesh radio bridge: the services that read outside data. They can't open the desktop user's home folder. |
 | `bothy-settings` | The Settings page and the gateway in front of the other services. |
 | `bothy-vault` | The Vault. |
-| the desktop user | Its own session's services (Terminal, trackpad, web browser, sound) and the ones that work on its files and USB drives (File exchange, Games, the knowledge editor and media downloads). |
+| the desktop user | Its own session's services (Terminal, trackpad, web browser, sound) and the ones that work on its files and USB drives (Files, Games, the knowledge editor and media downloads). |
 
 `kiwix/` and `maps/pmtiles/` in the content folder are shared: their group is `bothy` (setgid, group-writable) and the desktop user is in that group, so you can add or delete files there and so can the Library and Maps downloads. `bothy doctor` warns when a file there can't be read by `bothy`.
 
