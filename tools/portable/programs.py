@@ -9,6 +9,7 @@ install/requirements-translator.txt, built for the Python named here: change the
 import hashlib
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -168,23 +169,27 @@ def checked(folder, key):
     return path
 
 
-def fetch_one(folder, key):
+def fetch_one(folder, key, end):
     program, path = PROGRAMS[key], path_of(folder, key)
     if not path.is_file():
         request = urllib.request.Request(program["url"], headers={"User-Agent": "bothy-build"})
         part = path.with_name(path.name + ".part")
         with urllib.request.urlopen(request, timeout=60) as reply, open(part, "wb") as fh:
-            while piece := reply.read(1024 * 1024):
+            while piece := reply.read(64 * 1024):
                 fh.write(piece)
+                if time.monotonic() > end:
+                    raise TimeoutError("the internet connection is too slow")
         part.replace(path)
     checked(folder, key)
     print(f"  ok  {path.name}", flush=True)
 
 
-def fetch(folder):
+def fetch(folder, minutes=60):
+    """All of them. After so many minutes it gives up (TimeoutError)."""
     os.makedirs(folder, exist_ok=True)
+    end = time.monotonic() + minutes * 60
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(lambda key: fetch_one(folder, key), PROGRAMS))
+        list(pool.map(lambda key: fetch_one(folder, key, end), PROGRAMS))
 
 
 if __name__ == "__main__":

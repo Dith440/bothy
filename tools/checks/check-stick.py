@@ -5,6 +5,7 @@ Bothy in the browser of another computer (make-portable.py and bothy_portable.py
     python3 tools/checks/check-stick.py
 """
 import http.client
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,8 @@ import sys
 import tempfile
 import time
 import types
+import urllib.error
+import urllib.request
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "install"), str(REPO / "services/common")]
@@ -251,4 +254,37 @@ import programs  # noqa: E402
 wanted = [line.strip().lower().replace("==", " ") for line in (REPO / "install/requirements-translator.txt").read_text().splitlines()
           if line.strip() and not line.startswith("#")]
 assert not set(wanted) - {name.lower() for name in programs.LIBRARIES}, "change programs.py and requirements-translator.txt together"
+
+# An update never fails because of these programs: without internet, or with a slow connection, the old ones stay.
+make_portable = importlib.util.module_from_spec(importlib.util.spec_from_file_location("make_portable", REPO / "tools/portable/make-portable.py"))
+make_portable.__spec__.loader.exec_module(make_portable)
+
+
+class Slow:
+    """An internet connection that brings a little and never ends."""
+    def __enter__(self): return self
+    def __exit__(self, *_): pass
+    def read(self, _): return b"x"
+
+
+def offline(*_, **__):
+    raise urllib.error.URLError("no internet")
+
+
+with tempfile.TemporaryDirectory() as folder:
+    top = Path(folder)
+    (top / "Bothy").mkdir()
+    (top / "Bothy/PROGRAMS.txt").write_text("older ones")
+    make_portable.ROOM, get, fetch = 0, urllib.request.urlopen, make_portable.fetch
+    make_portable.fetch = lambda to, minutes: fetch(to, minutes / 1200)   # half a second for ten minutes
+    try:
+        for connection in (offline, lambda *_, **__: Slow()):
+            urllib.request.urlopen = connection
+            assert make_portable.fetched(top, top / "new") is None
+    finally:
+        urllib.request.urlopen = get
+    (top / "Bothy/PROGRAMS.txt").write_text(make_portable.programs_text(), encoding="utf-8")
+    make_portable.fetch = None   # not even asked for
+    assert make_portable.fetched(top, top / "new") is None
+print("PASS an update goes on with the old programs when the new ones can't be downloaded in time")
 print("All stick checks passed.")

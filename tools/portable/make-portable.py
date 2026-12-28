@@ -153,7 +153,7 @@ def fetched(drive, folder):
         return None
     try:
         print("  Downloading the programs for the browser version (190 MB)", flush=True)
-        fetch(folder)
+        fetch(folder, minutes=10)  # Settings stops an update that takes longer than 25 minutes, and undoes it
         return Path(folder)
     except (OSError, SystemExit) as exc:
         print(f"  They couldn't be downloaded; those on the drive stay: {exc}")
