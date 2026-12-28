@@ -4167,7 +4167,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
-<script src="/assets/bothy-core/apps-off-v1.js?v=d447775d0e" data-bothy-apps-off="v1"></script>
+<script src="/assets/bothy-core/apps-off-v1.js?v=2b7470cb96" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=30b41af592" data-cd-topbar-first-frame="v1"></script>
 <!-- Layout files: linked here, not added by components-v2.js, so the first paint has them. -->
 <link rel="stylesheet" href="/assets/bothy-ui/page-rhythm-v1.css?v=db56a318d4" data-cd-page-rhythm="v1">

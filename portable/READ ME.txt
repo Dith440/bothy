@@ -1,0 +1,37 @@
+Bothy on a stick
+================
+
+This stick starts Bothy in two ways.
+
+1. In the browser, while Windows or Linux is running
+
+   Windows:  double-click "Start Bothy on Windows".
+             If Windows shows a blue warning, choose "More info", then "Run anyway".
+   Linux:    open a terminal in this folder and run:  sh start-bothy-on-linux.sh
+
+   Bothy opens in your browser: guides, medical, maps, library, media, notes
+   and tools. Nothing is installed on the computer. Close the window that
+   opened to stop it, and only then unplug the stick.
+
+2. By itself, on any 64-bit PC
+
+   Shut the PC down, plug in the stick, switch the PC on and open its start
+   menu (often F12, F11, F9, F8 or Esc). Choose the USB stick. Everything in
+   Bothy works then, also the terminal, games, radio and mesh.
+
+   The first start takes a few minutes and shows a PIN and a password. Write
+   them down. The disk inside the PC isn't touched.
+
+Your content goes into the Content folder; both ways use it:
+
+   Content\kiwix            books for the Library (.zim files)
+   Content\maps\pmtiles     maps (.pmtiles files)
+   Content\media            movies, series, music, photos
+   Content\library          PDFs
+
+Anyone who has this stick can read what is in Content.
+
+To put Bothy on a PC's own disk: start the PC from this stick, open Terminal
+and run  sudo bothy install-to-disk  (it deletes what is on that disk).
+
+More: https://github.com/Dith440/bothy/blob/main/docs/usb-stick.md

@@ -217,6 +217,8 @@ The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, o
 
 The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`, in place of the Debian logo Raspberry Pi OS shows there (it checks the picture in the finished boot image). The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`; the newest three are kept. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
 
+**On a PC or laptop:** the [Bothy USB stick](docs/usb-stick.md) starts any 64-bit PC, without touching its disk. Plugged into a computer that is running Windows or Linux, it opens most of Bothy in the browser. And `sudo bothy install-to-disk` puts it on the PC's own disk. On a PC that already has Debian 13, the installer above works too ([details](docs/install.md#on-a-pc)).
+
 Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
 
 ## Bring your own content
@@ -259,6 +261,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
 | `bothy gps` | The GPS receiver's fix and satellites; `sudo bothy gps on` sets one up on the GPIO serial port |
 | `bothy version` | The installed release |
+| `sudo bothy install-to-disk` | On a Bothy started from a USB stick: puts it on this PC's own disk ([details](docs/usb-stick.md#install-it-on-a-pc)) |
 | `sudo bothy rollback` | Switches back to the previous release |
 | `sudo bothy uninstall` | Removes Bothy and keeps your content and settings ([details](docs/install.md#removing)) |
 | `bothy content …` | Adds content (see above) |
@@ -329,6 +332,8 @@ install.sh      the installer (runs install/bothy-install.py)
 install/        files.tsv: where each repo file is installed (path, mode, owner);
                 render.py: fills the settings into unit files, configs and the nginx site;
                 packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
+portable/       Bothy in the browser of a Windows or Linux PC, from the USB stick (tools/portable/ puts it on the drive)
+tools/image/    builds the USB stick image
 tools/bothy/    the bothy command, with bothy_content.py for downloads
 tools/sim/      a simulated device in Docker, to try the installer and web UI on a PC
 tools/checks/   hardware checks, and render-check and motion-check (headless browser checks)

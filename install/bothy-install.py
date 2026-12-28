@@ -52,6 +52,8 @@ KIOSK_LIGHTDM = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf"
 KIOSK_LIGHTDM_TARGET = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
 # The display manager systemd starts. On a PC that already logs in with another one (GDM, SDDM), Bothy leaves it.
 DISPLAY_MANAGER = "/etc/systemd/system/display-manager.service"
+# A device made from an image still has its first start to do (install/bothy_first_start.py).
+FIRST_START = "/var/lib/bothy/first-start"
 SPINNER = "|/-\\"  # plain ASCII: see services/common/bothy_cli.py
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 BAR_WIDTH = 30
@@ -599,6 +601,9 @@ class Installer:
 
     def choose_pin(self):
         """Ask for the Settings PIN now, before the long steps, so nobody has to wait at the keyboard."""
+        if self.args.image:
+            print("  none in an image: each device makes its own on its first start")
+            return
         if os.path.exists(self.path("/etc/bothy-settings/security.json")):
             if self.args.pin_file:
                 self.notes.append("--pin-file was ignored: this device already has a Settings PIN (change it in Settings).")
@@ -766,6 +771,8 @@ class Installer:
                  "services/common/bothy_conf.py",
                  # the boot splash, so a later change of design can redraw it (bothy-boot-look.service)
                  "install/bothy_boot.py",
+                 # the first start of a device made from an image, which makes its secrets with the installer's code
+                 "install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy-install.py",
                  *sorted(os.path.join("install/boot-screen", d, f)
                          for d in ("", "rugged", "rugged-red", "ranger", "ranger-red", "signal", "signal-green", "signal-red",
                                    "hearth", "hearth-red")
@@ -905,7 +912,11 @@ class Installer:
         self.chown(target, owner)
         created.append(path)
 
-    def make_secrets(self):
+    def make_secrets(self, pin=True):
+        """This device's own keys and tokens. pin=False leaves the Settings PIN out (bothy_first_start.py)."""
+        if self.args.image:
+            print("  none in an image: each device makes its own on its first start")
+            return
         created = []
         settings_dir = self.path("/etc/bothy-settings")
         os.makedirs(settings_dir, exist_ok=True)
@@ -940,7 +951,7 @@ class Installer:
             body = ("/* BOTHY_NATIVE_WEBBROWSER_CONFIG */\nwindow.BOTHY_NATIVE_WEBBROWSER_CONFIG=Object.freeze("
                     + json.dumps({"api": "http://127.0.0.1:18790", "token": token}, separators=(",", ":")) + ");\n")
             self.secret_file(config_js, body, 0o644, "root:root", created)
-        if not os.path.exists(self.path("/etc/bothy-settings/security.json")):
+        if pin and not os.path.exists(self.path("/etc/bothy-settings/security.json")):
             if self.test:
                 print("  [test] skip: Settings PIN")
             else:
@@ -1000,6 +1011,16 @@ class Installer:
                     os.chmod(p, mode)
 
     def content_dirs(self):
+        os.makedirs(self.path(self.content), exist_ok=True)
+        import bothy_conf
+        self.owned_content = bothy_conf.keeps_owners(self.path(self.content))
+        if not self.owned_content:
+            for sub in CONTENT_DIRS:
+                os.makedirs(self.path(os.path.join(self.content, sub)), exist_ok=True)
+            print(f"  {len(CONTENT_DIRS)} folders under {self.content}, on a drive that keeps no owners")
+            self.starter_packs()
+            self.browser_version()
+            return
         for sub in CONTENT_DIRS:
             p = self.path(os.path.join(self.content, sub))
             os.makedirs(p, exist_ok=True)
@@ -1015,6 +1036,12 @@ class Installer:
         print(f"  {len(CONTENT_DIRS)} folders under {self.content}"
               f" ({', '.join(SHARED_CONTENT)} shared with the {SERVICE_USER} service user)")
         self.starter_packs()
+
+    def browser_version(self):
+        """On a Bothy USB stick: Bothy for the browser of a Windows or Linux PC, on the drive beside the content."""
+        drive = self.path("/mnt/bothy")
+        if os.path.isdir(os.path.join(drive, "Bothy")):
+            self.run(sys.executable, "-B", os.path.join(REPO, "tools/portable/make-portable.py"), drive)
 
     def starter_packs(self):
         """The Medical protocols and medication library that come with Bothy (content/packs in the repo).
@@ -1077,7 +1104,7 @@ class Installer:
 
     def copy_pack(self, source, target):
         shutil.copytree(source, target)
-        for folder, dirs, files in os.walk(target):
+        for folder, dirs, files in os.walk(target) if self.owned_content else ():
             self.chown(folder, f"{self.user}:{self.user}")
             for name in files:
                 self.chown(os.path.join(folder, name), f"{self.user}:{self.user}")
@@ -1196,6 +1223,13 @@ class Installer:
             self.configure_kiosk()
         elif os.path.islink(self.path(KIOSK_LIGHTDM)) and os.readlink(self.path(KIOSK_LIGHTDM)) == KIOSK_LIGHTDM_TARGET:
             self.links.append(KIOSK_LIGHTDM)  # an update (--no-kiosk) keeps the kiosk login it found
+        if self.args.image:  # nothing runs while an image is built, and nginx has no certificate yet
+            os.makedirs(self.path("/var/lib/bothy"), exist_ok=True)
+            with open(self.path(FIRST_START), "w") as fh:
+                fh.write("bothy-first-start.service makes this device's keys, PIN and password, then removes this file.\n")
+            self.run("systemctl", "enable", "bothy-first-start.service")
+            print(f"  {len(enable)} units enabled, and the first start")
+            return
         self.run("nginx", "-t")
         self.run("systemctl", "reload-or-restart", "nginx")
         self.run("systemctl", "start", *[u for u in enable if u.endswith((".timer", ".socket", ".path"))], check=False)
@@ -1247,7 +1281,7 @@ class Installer:
         if getattr(self, "ai", None) == "yes":
             extras.append(("ask", "Ask AI: Ollama and a small model", ["/usr/local/bin/bothy", "content", "ai"],
                            "sudo bothy content ai"))
-        if sdr_stick():
+        if sdr_stick() and not self.args.image:  # a stick in the PC that builds an image says nothing about its users
             extras.append(("radio", "Radio: driver for the RTL-SDR stick", ["/usr/local/bin/bothy-sdr-setup"], "sudo bothy-sdr-setup"))
         if not extras:
             print("  nothing to download (Light edition, no Ask AI model server)")
@@ -1354,6 +1388,9 @@ def main():
     pin = parser.add_mutually_exclusive_group()
     pin.add_argument("--pin-file", help="first install: read the Settings PIN (4-16 digits) from this file")
     pin.add_argument("--generate-pin", action="store_true", help="first install: generate the Settings PIN, don't ask")
+    parser.add_argument("--image", action="store_true",
+                        help="for tools/image/ only: install into a disk image. No keys or PIN are made; each device "
+                             "makes its own on its first start")
     parser.add_argument("--root", help="install into this folder instead of / (tests only)")
     try:
         Installer(parser.parse_args()).main()

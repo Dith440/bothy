@@ -1,0 +1,45 @@
+name: USB stick image
+
+# Builds bothy-VERSION-usb.img.xz (docs/usb-stick.md). Releases call it; "Run workflow" builds one from any branch,
+# to download from the run's page.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - name: Programs for the browser version
+        run: python3 tools/portable/programs.py "$RUNNER_TEMP/programs"
+      - name: Build it on Debian 13
+        # The builder partitions a loop device, so it needs the runner's /dev and more rights than a normal container.
+        run: |
+          sudo mkdir -p /mnt/image
+          docker run --rm --privileged -v /dev:/dev -v "$PWD:/src:ro" -v "$RUNNER_TEMP/programs:/programs:ro" -v /mnt/image:/out \
+            -e BOTHY_PORTABLE_DOWNLOADS=/programs debian:trixie bash -euc '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends ca-certificates debootstrap fdisk dosfstools e2fsprogs exfatprogs \
+                util-linux xz-utils rsync git python3 python3-cryptography > /dev/null
+              git config --global --add safe.directory /src
+              bash /src/tools/image/build-image.sh /out'
+          sudo chown -R "$USER" /mnt/image
+      - name: It fits on GitHub
+        run: |
+          size=$(stat -c %s /mnt/image/*-usb.img.xz)
+          echo "$((size / 1000000)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$size" -lt 2147483648 ] || { echo "::error::A release file can't be 2 GiB or larger."; exit 1; }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: usb-image
+          path: /mnt/image/*-usb.img.xz*
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

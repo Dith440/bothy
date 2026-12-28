@@ -1069,7 +1069,14 @@ def apply_stage(stage: Path) -> dict[str, Any]:
         elif local in (MESH_MESSAGES, NOTES, RADIO):
             give_to_user(source, destination, "bothy")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if shutil.which("rsync"):
+        # A content folder on a stick that Windows opens too keeps no owners, permissions or links: only the files go back.
+        if not bothy_conf.keeps_owners(str(destination if destination.is_dir() else destination.parent)):
+            if source.is_dir() and not source.is_symlink():
+                destination.mkdir(parents=True, exist_ok=True)
+                command = ["rsync", "-rt", "--", str(source) + "/", str(destination) + "/"]
+            else:
+                command = ["rsync", "-rt", "--", str(source), str(destination.parent) + "/"]
+        elif shutil.which("rsync"):
             if source.is_dir() and not source.is_symlink():
                 destination.mkdir(parents=True, exist_ok=True)
                 command = ["rsync", "-aHAX", "--numeric-ids", "--", str(source) + "/", str(destination) + "/"]

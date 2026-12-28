@@ -80,6 +80,17 @@ with tempfile.TemporaryDirectory() as directory:
     for url in ['http://lb.download.kiwix.org/zim/x.zim.meta4', 'https://evil.example/zim/x.zim.meta4', 'https://lb.download.kiwix.org@evil.example/zim/x.zim.meta4']:
         assert not m.official(url)
     print('PASS filenames and untrusted source URLs rejected')
+    # Kiwix's catalogue links the book itself; until December 2026 it linked the checksum file beside it.
+    feed = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Test</title><link type="application/x-zim" length="5" '
+            'href="https://lb.download.kiwix.org/zim/devdocs/test-book.zim%s"/></entry></feed>')
+    choices, m.category_choices = m.category_choices, lambda: []
+    for ending in ('', '.meta4'):
+        m.CACHE.clear(); m.CHOICES.clear()
+        m.xml_url = lambda *_: ET.fromstring(feed % ending)
+        assert [book['filename'] for book in m.catalogue({})['items']] == ['test-book.zim'], ending
+        assert [choice['meta4'] for _, choice in m.CHOICES.values()] == [entry['meta4']], ending
+    m.category_choices = choices
+    print('PASS the catalogue lists books with either kind of link')
     m.TOKEN = 'fixture-secret'
     server = m.ThreadingHTTPServer(('127.0.0.1', 0), m.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()

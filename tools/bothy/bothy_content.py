@@ -7,6 +7,7 @@ files fetched from the internet (pmtiles, Ollama) are pinned to an exact version
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import xml.etree.ElementTree as ET
 
 import bothy_conf
@@ -32,6 +34,9 @@ PMTILES = ("1.30.3", {
                 "bbcd1f2c67ca56f5f69eca50d2ab5d91e1de0de11d86d410604b8c2034a6fea7"),
     "x86_64": ("https://github.com/protomaps/go-pmtiles/releases/download/v1.30.3/go-pmtiles_1.30.3_Linux_x86_64.tar.gz",
                "adda9f979b719416d0c0069f57401a21c32078c46870a94f9bbda95d850f199f"),
+    # Bothy in the browser of a Windows PC (portable/)
+    "windows-x86_64": ("https://github.com/protomaps/go-pmtiles/releases/download/v1.30.3/go-pmtiles_1.30.3_Windows_x86_64.zip",
+                       "f0a93fba0c17276e15d8e514a95260b102ba46a1a337e2545b986478770222f6"),
 })
 OLLAMA = ("0.31.1", {
     "aarch64": ("https://github.com/ollama/ollama/releases/download/v0.31.1/ollama-linux-arm64.tar.zst",
@@ -151,8 +156,9 @@ def download(url, dest, size=None, sha256=None):
 
 
 def machine():
-    m = os.uname().machine
-    return {"arm64": "aarch64", "amd64": "x86_64"}.get(m, m)
+    m = platform.machine().lower()
+    m = {"arm64": "aarch64", "amd64": "x86_64"}.get(m, m)
+    return "windows-" + m if os.name == "nt" else m
 
 
 def pinned(entry, what):
@@ -334,11 +340,14 @@ def catalog(**query):
         link = next((l for l in e.findall("a:link", ATOM) if l.get("type") == "application/x-zim"), None)
         if link is None:
             continue
+        href = link.get("href") or ""
         entries.append({
             "name": e.findtext("a:name", "", ATOM), "flavour": e.findtext("a:flavour", "", ATOM),
             "title": e.findtext("a:title", "", ATOM), "summary": e.findtext("a:summary", "", ATOM),
             "language": e.findtext("a:language", "", ATOM), "updated": e.findtext("a:updated", "", ATOM)[:10],
-            "size": int(link.get("length") or 0), "meta4": link.get("href"),
+            "size": int(link.get("length") or 0),
+            # The catalogue links the book itself (until December 2026 its checksum file, which is still beside it).
+            "meta4": href if href.endswith(".meta4") else href + ".meta4",
         })
     return entries
 
@@ -418,12 +427,16 @@ def pmtiles_cli(destination=None):
     print(f"Installing the pmtiles tool {version}...", flush=True)
     destination = destination or "/usr/local/bin/pmtiles"
     with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as tmp:
-        archive = download(url, os.path.join(tmp, "pmtiles.tar.gz"), sha256=sha)
-        with tarfile.open(archive) as t:
-            member = next(m for m in t.getmembers() if os.path.basename(m.name) == "pmtiles" and m.isfile())
-            member.name = "pmtiles"
-            t.extract(member, tmp, filter="data")
+        archive = download(url, os.path.join(tmp, "pmtiles.archive"), sha256=sha)
         executable = os.path.join(tmp, "pmtiles")
+        if url.endswith(".zip"):
+            with zipfile.ZipFile(archive) as z, open(executable, "wb") as fh:
+                fh.write(z.read("pmtiles.exe"))
+        else:
+            with tarfile.open(archive) as t:
+                member = next(m for m in t.getmembers() if os.path.basename(m.name) == "pmtiles" and m.isfile())
+                member.name = "pmtiles"
+                t.extract(member, tmp, filter="data")
         os.chmod(executable, 0o755)
         os.replace(executable, destination)
     return str(destination)

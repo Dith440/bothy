@@ -36,7 +36,7 @@ from urllib.parse import urlsplit
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("BOTHY_NOTES_PORT", "8111"))
 TOKEN = os.environ.get("BOTHY_GATEWAY_TOKEN", "")
-STATE_DIR = os.environ.get("STATE_DIRECTORY", "").split(":")[0] or "/var/lib/bothy-notes"
+STATE_DIR = os.environ.get("STATE_DIRECTORY", "").split(os.pathsep)[0] or "/var/lib/bothy-notes"
 
 KINDS = ("note", "place")
 STATES = ("live", "trash", "gone")

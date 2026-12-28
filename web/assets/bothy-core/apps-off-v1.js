@@ -2,7 +2,7 @@
    Apps the device has switched off (bothy apps, BOTHY_APPS_OFF in /etc/bothy/bothy.conf) disappear from
    navigation and Home except for Ask AI and Translate. An app's own page says it is off instead of showing a
    page whose services aren't running. /bothy/apps.js, loaded just before this, sets
-   window.BOTHY_APPS_OFF. Runs in <head>, so a hidden app is never drawn and then removed. */
+   window.BOTHY_APPS_OFF, and window.BOTHY_PORTABLE when Bothy runs inside Windows or Linux from the stick. Runs in <head>, so a hidden app is never drawn and then removed. */
 (function () {
   'use strict';
   var off = window.BOTHY_APPS_OFF;
@@ -79,6 +79,13 @@
     box.querySelector('p').textContent = de
       ? 'Die App ist auf diesem Gerät ausgeschaltet: Ihre Dienste laufen nicht. Um sie wieder zu nutzen, auf dem Gerät ausführen:'
       : 'This app is switched off on this device: its services are stopped. To use it again, run this on the device:';
+    if (window.BOTHY_PORTABLE) {
+      box.querySelector('h1').textContent = de ? '„' + name + '“ braucht das ganze Bothy' : '“' + name + '” needs the whole Bothy';
+      box.querySelector('p').textContent = de
+        ? 'Im Browser geht diese App nicht. Starte den Computer von diesem Stick, um sie zu nutzen.'
+        : 'This app doesn’t work in the browser. Start the computer from this stick to use it.';
+      box.querySelector('code').remove();
+    }
     box.querySelector('a').textContent = de ? 'Zur Startseite' : 'Go to Home';
     var header = document.getElementById('cf-header') || document.querySelector('body > .cf-header');
     if (header && header.parentNode === document.body) header.insertAdjacentElement('afterend', box);

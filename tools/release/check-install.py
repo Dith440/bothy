@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory() as root:
 
     release = os.path.join(root, "opt/bothy/current")
     left = [os.path.relpath(os.path.join(d, f), release) for d, _, fs in os.walk(os.path.realpath(release)) for f in fs
-            if f != "render.py" and b"@BOTHY_" in open(os.path.join(d, f), "rb").read()]
+            if f != "render.py" and b"@BOTHY_" in open(os.path.join(d, f), "rb").read().replace(b"@BOTHY_*@", b"")]
     for p in left:
         fail(f"placeholder left in {p}")
     print(f"placeholders: {len(left)} left")

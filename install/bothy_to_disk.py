@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""BOTHY_TO_DISK_V1: sudo bothy install-to-disk. Puts the Bothy that runs from a stick on this PC's own disk.
+
+It lists the PC's disks, asks which one, and says what is on it. Everything on that disk is deleted, so it only goes
+on after the word ERASE is typed. Then the disk gets the stick's system and content (maps, books, media, notes), and
+starts by itself without the stick, on UEFI and on old BIOS PCs.
+
+It becomes a Bothy of its own: its keys, PIN and password are made on its first start (bothy_first_start.py), so a
+lost stick doesn't open the laptop. The stick stays as it is.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(1, "/usr/local/lib/bothy")
+import bothy_first_start as first_start  # noqa: E402
+
+TARGET = "/run/bothy-disk"
+GIB = 1024 ** 3
+ROOM = 4 * GIB          # free space the new system needs beside what is copied
+WORD = "ERASE"
+NOTES = "/var/lib/bothy-notes"
+TABLE = """label: gpt
+first-lba: 2048
+size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name="bothy-bios"
+size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="bothy-start"
+type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name="bothy-disk"
+"""
+
+
+class Stop(Exception):
+    """Something the person at the keyboard can act on."""
+
+
+def output(*command, **kw):
+    return subprocess.run(command, check=True, capture_output=True, text=True, **kw).stdout
+
+
+def stick_disk(tree):
+    """The disk this Bothy runs from, when that is a stick made from the image; else None."""
+    for disk in tree:
+        labels = {part.get("partlabel"): part for part in disk.get("children") or []}
+        system = labels.get("bothy-system")
+        if system and "bothy-drive" in labels and "/" in (system.get("mountpoints") or []):
+            return disk
+    return None
+
+
+def below(node):
+    for child in node.get("children") or []:
+        yield child
+        yield from below(child)
+
+
+def why_not(disk, stick, needed):
+    """Why Bothy can't go on this disk, or "" when it can."""
+    if disk["path"] == stick["path"]:
+        return "this stick"
+    if disk.get("ro"):
+        return "write-protected"
+    if disk["size"] < needed:
+        return f"too small, {needed / 1e9:.0f} GB needed"
+    parts = [disk, *below(disk)]
+    if any(point for part in parts for point in part.get("mountpoints") or []):
+        return "in use: eject it first"
+    if any(part["type"] not in ("disk", "part") for part in parts):
+        return "in use by another system on this PC"
+    return ""
+
+
+def contents(disk):
+    """What is on a disk, in words: the partitions with a name or a known kind."""
+    kinds = {"ntfs": "Windows files", "BitLocker": "Windows files (locked with BitLocker)", "apfs": "macOS",
+             "ext4": "Linux files", "btrfs": "Linux files", "xfs": "Linux files", "crypto_LUKS": "encrypted Linux files",
+             "LVM2_member": "Linux files", "exfat": "files", "vfat": "start-up files or a small drive"}
+    found = []
+    for part in below(disk):
+        kind = kinds.get(part.get("fstype") or "")
+        if kind:
+            name = f' "{part["label"]}"' if part.get("label") else ""
+            found.append(f"{kind}{name}, {part['size'] / 1e9:.0f} GB")
+    return found
+
+
+def partition(disk, number):
+    """/dev/sda + 3 is /dev/sda3; /dev/nvme0n1 + 3 is /dev/nvme0n1p3."""
+    return f"{disk}{'p' if disk[-1].isdigit() else ''}{number}"
+
+
+def new_fstab(old, system_uuid, start_uuid):
+    """The stick's fstab for the new disk: its own partitions, and no BOTHY drive."""
+    keep = [line for line in old.splitlines() if line.strip() and not line.lstrip().startswith("#")
+            and line.split()[1] not in ("/", "/boot/efi", "/mnt/bothy", "/data", NOTES)]
+    return "\n".join([f"UUID={system_uuid}  /  ext4  noatime,errors=remount-ro  0  1",
+                      f"UUID={start_uuid}  /boot/efi  vfat  umask=0077,nofail  0  2", *keep]) + "\n"
+
+
+def used(at):
+    fs = os.statvfs(at)
+    return (fs.f_blocks - fs.f_bfree) * fs.f_frsize
+
+
+def say(text):
+    print(f"\n== {text}", flush=True)
+
+
+def choose(tree):
+    stick = stick_disk(tree)
+    if not stick:
+        raise Stop("This only works on a Bothy that was started from a Bothy USB stick.")
+    needed = used("/") + (used("/data") if os.path.ismount("/data") else 0) + ROOM
+    print("\n  Bothy can move onto this PC's own disk. The PC then starts Bothy without the stick.\n")
+    disks = []
+    for disk in tree:
+        if disk["type"] != "disk" or disk["size"] < GIB or disk["path"].startswith(("/dev/zram", "/dev/fd")):
+            continue
+        reason = why_not(disk, stick, needed)
+        name = " ".join((disk.get("model") or "disk").split())
+        if not reason:
+            disks.append(disk)
+        print(f"    {len(disks) if not reason else '-'}  {name}, {disk['size'] / 1e9:.0f} GB  ({disk['path']})"
+              + (f"  can't be used: {reason}" if reason else ""))
+        for line in contents(disk) if not reason else ():
+            print(f"         {line}")
+    if not disks:
+        raise Stop("There is no disk in this PC that Bothy can go on.")
+    answer = input(f"\n  Which disk? ({'1' if len(disks) == 1 else f'1-{len(disks)}'}, or Enter to stop): ").strip()
+    if not (answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(disks)):
+        raise Stop("Nothing was changed.")
+    disk = disks[int(answer) - 1]
+    print(f"\n  \033[1mEverything on {' '.join((disk.get('model') or 'this disk').split())} ({disk['size'] / 1e9:.0f} GB) will be deleted:\033[0m"
+          " Windows or any other system, programs and files. This can't be undone.")
+    if input(f"  Type {WORD} to go on, anything else stops: ").strip() != WORD:
+        raise Stop("Nothing was changed.")
+    # The same disk must still be there under the same name: a drive may have been swapped while this waited.
+    now = next((d for d in lsblk() if d["path"] == disk["path"]), None)
+    if not now or (now["size"], now.get("serial"), why_not(now, stick, needed)) != (disk["size"], disk.get("serial"), ""):
+        raise Stop("That disk changed in the meantime. Nothing was changed; start again.")
+    return disk
+
+
+def lsblk():
+    # Without NAME, lsblk lists partitions beside their disk instead of below it.
+    return json.loads(output("lsblk", "--json", "--bytes", "--paths", "-o",
+                             "NAME,PATH,TYPE,SIZE,MODEL,SERIAL,RO,FSTYPE,LABEL,PARTLABEL,MOUNTPOINTS"))["blockdevices"]
+
+
+def inside(*command, **kw):
+    return subprocess.run(["chroot", TARGET, "/usr/bin/env", "-i", "PATH=/usr/sbin:/usr/bin:/sbin:/bin", "HOME=/root",
+                           "LANG=C.UTF-8", *command], check=True, capture_output=True, text=True, **kw)
+
+
+def unmount():
+    points = [line.split()[1] for line in open("/proc/self/mounts", encoding="utf-8")]
+    for at in sorted((p for p in points if p == TARGET or p.startswith(TARGET + "/")), reverse=True):
+        if subprocess.run(["umount", at], capture_output=True).returncode:
+            subprocess.run(["umount", "-l", at], check=False)
+
+
+def copy(source, target, *options):
+    subprocess.run(["rsync", "-x", "--info=progress2", "--no-inc-recursive", *options, source.rstrip("/") + "/",
+                    target.rstrip("/") + "/"], check=True)
+
+
+def install(disk):
+    import bothy_conf
+    say("Preparing the disk")
+    path = disk["path"]
+    output("sfdisk", "--quiet", "--wipe", "always", "--wipe-partitions", "always", path, input=TABLE)
+    subprocess.run(["udevadm", "settle", "--timeout=20"], check=False)
+    start, system = partition(path, 2), partition(path, 3)
+    output("mkfs.vfat", "-F", "32", "-n", "BOTHYBOOT", start)
+    output("mkfs.ext4", "-q", "-F", "-L", "bothy-disk", system)
+    os.makedirs(TARGET, exist_ok=True)
+    output("mount", "-o", "noatime", system, TARGET)
+
+    say("Copying the system")
+    copy("/", TARGET, "-aHAX", "--numeric-ids", "--exclude=/tmp/*", "--exclude=/var/tmp/*", "--exclude=/var/log/journal/*",
+         "--exclude=/swapfile", f"--exclude={first_start.COPY}*", "--exclude=/etc/systemd/system/bothy-notes.service.d")
+    user = bothy_conf.USER
+    say("Copying your content")
+    if os.path.isdir("/data"):
+        copy("/data", TARGET + "/data", "-rt", f"--chown={user}:{user}", "--chmod=D755,F644", "--exclude=/notes")
+    if os.path.ismount(NOTES):
+        copy(NOTES, TARGET + NOTES, "-rt", "--chown=bothy:bothy", "--chmod=D700,F600")
+        os.chmod(TARGET + NOTES, 0o700)
+        shutil.chown(TARGET + NOTES, "bothy", "bothy")
+
+    say("Making it a Bothy of its own")
+    for name in first_start.DEVICE_FILES:
+        if os.path.isdir(TARGET + name):
+            for entry in os.scandir(TARGET + name):
+                os.unlink(entry.path)
+        elif os.path.lexists(TARGET + name):
+            os.unlink(TARGET + name)
+    open(TARGET + "/etc/machine-id", "w").close()
+    os.makedirs(os.path.dirname(TARGET + first_start.TODO), exist_ok=True)
+    open(TARGET + first_start.TODO, "w").close()
+    uuid = lambda part: output("blkid", "-p", "-s", "UUID", "-o", "value", part).strip()
+    with open("/etc/fstab", encoding="utf-8") as fh:
+        table = new_fstab(fh.read(), uuid(system), uuid(start))
+    with open(TARGET + "/etc/fstab", "w", encoding="utf-8") as fh:
+        fh.write(table)
+    os.makedirs(TARGET + "/boot/efi", exist_ok=True)
+    output("mount", start, TARGET + "/boot/efi")
+    for name in ("dev", "dev/pts", "proc", "sys"):
+        output("mount", "--bind", "/" + name, f"{TARGET}/{name}")
+    output("mount", "-t", "tmpfs", "tmpfs", TARGET + "/run")
+    # The installer's own step gives the shared folders their group again: exFAT kept no owners.
+    inside("python3", "-c", "import argparse, importlib.util, sys\n"
+           "sys.path.insert(0, '/usr/local/lib/bothy')\nimport bothy_conf\n"
+           "spec = importlib.util.spec_from_file_location('bothy_install', sys.argv[1])\n"
+           "installer = importlib.util.module_from_spec(spec); spec.loader.exec_module(installer)\n"
+           "step = installer.Installer(argparse.Namespace(root=None, plain=True, image=False))\n"
+           "step.user, step.content = bothy_conf.USER, bothy_conf.CONTENT\nstep.content_dirs()\n",
+           os.path.join(HERE, "bothy-install.py"))
+
+    say("Making it start")
+    inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi", "--uefi-secure-boot", "--removable", "--no-nvram")
+    inside("grub-install", "--target=i386-pc", path)
+    inside("update-grub")
+    with open(TARGET + "/boot/grub/grub.cfg", encoding="utf-8") as fh:
+        if f"root=UUID={uuid(system)}" not in fh.read():
+            raise OSError("the start-up menu doesn't name the new disk")
+    if os.path.isdir("/sys/firmware/efi/efivars") and shutil.which("efibootmgr"):
+        # Its own entry in the PC's start menu, first in the order. Without one, most PCs still find it on the disk.
+        made = subprocess.run(["efibootmgr", "--quiet", "--create", "--disk", path, "--part", "2", "--label", "Bothy",
+                               "--loader", r"\EFI\BOOT\BOOTX64.EFI"], capture_output=True, text=True)
+        if made.returncode:
+            print("  The PC didn't take a start menu entry. If it doesn't start Bothy, choose the disk in its start menu.")
+    os.sync()
+
+
+def writers():
+    """Bothy's services that may write while the system is copied; not the Terminal, which may be running this."""
+    lines = output("systemctl", "list-units", "bothy-*.service", "--state=active", "--plain", "--no-legend").splitlines()
+    names = [line.split()[0] for line in lines if line.split()]
+    return [name for name in names if not name.startswith(("bothy-terminal", "bothy-first-start"))]
+
+
+def main():
+    if os.geteuid() != 0:
+        print("Run with sudo: sudo bothy install-to-disk", file=sys.stderr)
+        return 1
+    stopped = []
+    try:
+        disk = choose(lsblk())
+        stopped = writers()
+        if stopped:
+            subprocess.run(["systemctl", "stop", *stopped], check=False, capture_output=True)
+        install(disk)
+    except Stop as exc:
+        print(f"\n  {exc}")
+        return 1
+    except (EOFError, KeyboardInterrupt):
+        print("\n  Stopped.")
+        return 1
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"\n  It didn't work: {exc}\n  {(getattr(exc, 'stderr', '') or '').strip()}\n"
+              "  The disk isn't ready to start. The stick still works, and you can try again.", file=sys.stderr)
+        return 1
+    finally:
+        unmount()
+        if stopped:
+            subprocess.run(["systemctl", "start", "--no-block", *stopped], check=False)
+    print("\n  Done. Shut the PC down, take the stick out and switch it on again.\n"
+          "  Its first start shows a new PIN and password: they belong to this PC, not to the stick.\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

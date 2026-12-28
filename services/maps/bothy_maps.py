@@ -189,7 +189,8 @@ class Library:
                         if shutil.disk_usage(FOLDER).free < 100_000_000:
                             raise content.Problem("The device is running out of space. Remove a map or choose less detail.")
                         try:
-                            allocated = staged.stat().st_blocks * 512
+                            info = staged.stat()
+                            allocated = info.st_blocks * 512 if hasattr(info, "st_blocks") else info.st_size
                         except FileNotFoundError:
                             allocated = 0
                         with self.lock:
@@ -211,7 +212,7 @@ class Library:
             with tempfile.TemporaryDirectory(prefix="job-", dir=STAGING) as tmp:
                 staged = Path(tmp) / "map.pmtiles"
                 log = Path(tmp) / "extract.log"
-                cli = content.pmtiles_cli(CACHE / ("pmtiles-" + content.PMTILES[0]))
+                cli = content.pmtiles_cli(CACHE / ("pmtiles-" + content.PMTILES[0] + (".exe" if os.name == "nt" else "")))
                 self.check_cancelled()
                 build = plan[0] if plan else content.latest_build()
                 box = ",".join(map(str, REGION_BOXES[region]))
@@ -322,11 +323,15 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503, {"ok": False, "error": "The map folder is unavailable."})
 
 
-if __name__ == "__main__":
-    if len(TOKEN) < 32:
-        raise SystemExit("The Maps gateway token is missing.")
+def clear_partials():
     STAGING.mkdir(mode=0o700, exist_ok=True)
     for partial in STAGING.glob("job-*"):
         if partial.is_dir() and not partial.is_symlink():
             shutil.rmtree(partial)
+
+
+if __name__ == "__main__":
+    if len(TOKEN) < 32:
+        raise SystemExit("The Maps gateway token is missing.")
+    clear_partials()
     ThreadingHTTPServer(("127.0.0.1", 8103), Handler).serve_forever()

@@ -1,0 +1,87 @@
+# Bothy on a USB stick
+
+One stick, three ways to use it:
+
+| | How | What works |
+| - | --- | ---------- |
+| **Start a PC from it** | Choose the stick in the PC's start menu | Everything. The PC's own disk isn't touched. |
+| **In a browser, while Windows or Linux is running** | Open "Start Bothy" on the stick | Guides, Medical, Maps, Library, Media, Notes and Tools. Nothing is installed. |
+| **Install it on a PC** | `sudo bothy install-to-disk`, on the PC started from the stick | Everything, without the stick. It deletes what was on that disk. |
+
+All of them use the same content: maps, books, films and notes you add in one way are there in the others.
+
+It works on 64-bit PCs with an Intel or AMD processor, on new ones (UEFI, with Secure Boot on) and old ones (BIOS).
+It has been tried in virtual machines, not on many real PCs yet: reports are welcome. Macs with an Apple processor
+and 32-bit PCs can't start it.
+
+## Make the stick
+
+You need a USB stick of 8 GB or more; 32 GB or more leaves room for maps and books, and a USB 3 stick is much faster.
+**Everything on the stick is deleted.**
+
+1. Download `bothy-VERSION-usb.img.xz` (about 1.2 GB) from the [Releases page](https://github.com/Dith440/bothy/releases).
+2. Write it with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (choose "Use custom" as the system, and
+   no settings when it asks) or [balenaEtcher](https://etcher.balena.io/). Both unpack it by themselves.
+
+## Start a PC from it
+
+1. Shut the PC down and plug in the stick.
+2. Switch the PC on and press the key for its start menu right away: often F12 (Dell, Lenovo, Acer), F9 (HP),
+   F8 (Asus), F11 (MSI) or Esc. Choose the USB stick.
+3. The first start takes a few minutes, because Bothy makes itself as large as the stick. It then asks for your
+   keyboard, and shows a **PIN** (for Settings from another device) and a **password** (for `sudo` in the Terminal).
+   They are made for this stick alone and shown once: write them down.
+
+After that the stick goes straight to Bothy, on any PC you plug it into. Shut down before you unplug it.
+
+If Windows encrypts the PC's disk with BitLocker and you change settings in the PC's BIOS, Windows may ask for its
+recovery key at the next start. Choosing the stick in the start menu doesn't change any settings.
+
+## In a browser, on Windows or Linux
+
+Plug the stick into the running computer and open the drive **BOTHY**.
+
+- **Windows:** double-click `Start Bothy on Windows`. If a blue window warns about an unknown app, choose
+  "More info", then "Run anyway".
+- **Linux:** open a terminal in that folder and run `sh start-bothy-on-linux.sh`. It needs `python3`, which nearly every
+  Linux has.
+
+Bothy opens in the browser. A small window stays open beside it; close it to stop Bothy, then unplug the stick.
+Only this computer can open it, not others in the network.
+
+Ask AI, Translate, Files, Vault, Browser, Games, Radio, Mesh and Terminal need Bothy's own system: start the PC from
+the stick for them.
+
+## Install it on a PC
+
+This puts Bothy on the PC's own disk, for a laptop that is only for Bothy. **It deletes everything on that disk,
+Windows included.** Start the PC from the stick, open Terminal and run:
+
+```bash
+sudo bothy install-to-disk
+```
+
+It lists the PC's disks with what is on them. Choose one and type `ERASE`; anything else stops. It copies the system
+and your content, and the PC then starts without the stick. Its first start shows a new PIN and password: they and
+its keys are its own, so losing the stick doesn't open the laptop.
+
+To keep Debian or another system you already have, use the installer instead: [install.md](install.md#on-a-pc).
+
+## Your content
+
+On the BOTHY drive, the folder `Content` is what `/data` is on another Bothy ([the folders](install.md#4-add-content)).
+Copy files in from any computer, or download maps and books in Bothy itself.
+
+The drive isn't encrypted: anyone who has the stick can read your content, your notes and the backups made on it. Keep
+private things in the Vault, and copy backups to another drive: one that is only on the stick is lost with it.
+
+## Updating
+
+Started from the stick, Bothy updates itself in Settings → Updates like any other, and the browser version with it.
+Your content, notes, PIN and password stay. Writing a new image to the stick deletes them.
+
+## Building the image
+
+`sudo tools/image/build-image.sh OUT_DIR` on Debian 13 (x86-64) builds it, about 12 GB free needed. The programs from
+other projects for the browser version come from `tools/portable/programs.py DIR`; set `BOTHY_PORTABLE_DOWNLOADS=DIR`.
+On GitHub, the workflow **USB stick image** does both, and every release gets an image.
