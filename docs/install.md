@@ -31,15 +31,15 @@ the internet during the install; after that, Bothy works offline.
 ## 2. Get Bothy
 
 On the Pi (in a terminal, or over SSH), download the latest release from the
-[Releases page](https://github.com/Dith440/bothy/releases) and unpack it. For version 0.1.25:
+[Releases page](https://github.com/Dith440/bothy/releases) and unpack it. For version 0.1.26:
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.25/bothy-0.1.25.tar.gz
-tar -xzf bothy-0.1.25.tar.gz
-cd bothy-0.1.25
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.26/bothy-0.1.26.tar.gz
+tar -xzf bothy-0.1.26.tar.gz
+cd bothy-0.1.26
 ```
 
-The release page lists each package's SHA-256; `sha256sum bothy-0.1.25.tar.gz` shows yours. To try the
+The release page lists each package's SHA-256; `sha256sum bothy-0.1.26.tar.gz` shows yours. To try the
 newest development version instead, clone the repo: `git clone https://github.com/Dith440/bothy.git`.
 
 ## 3. Run the installer
@@ -179,7 +179,8 @@ shows the hardware Bothy found.
 ## On a PC
 
 Bothy runs on an ordinary 64-bit PC with an Intel or AMD processor, for example a spare laptop. This is
-new: it has been tried on one laptop from the USB stick and in virtual machines, so reports are welcome.
+new: starting it from the USB stick and installing it from there have each been tried on one real PC and in
+virtual machines, so reports are welcome.
 
 ### With the USB stick
 

@@ -12,7 +12,7 @@ All of them use the same content: maps, books, films, notes, the Vault and Trans
 there in the others.
 
 It works on 64-bit PCs with an Intel or AMD processor, on new ones (UEFI, with Secure Boot on) and old ones (BIOS).
-Starting a PC from it has been tried on a laptop and in virtual machines, installing it only in virtual machines so far;
+Starting a PC from it and installing it onto a PC's disk have each been tried on one real PC and in virtual machines;
 the browser version runs on a Windows 11 PC. Reports are welcome. Macs with an Apple processor and 32-bit PCs can't start it.
 
 ## Make the stick
