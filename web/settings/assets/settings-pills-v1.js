@@ -23,7 +23,6 @@
     opsOverallState: raw => /attention/i.test(raw) ? [say('Needs attention', 'Braucht Aufmerksamkeit'), 'warn']
       : /unavailable/i.test(raw) ? [say('Unavailable', 'Nicht verfügbar'), 'bad'] : null,
     diagnosticsState: raw => /^ready$/i.test(raw.trim()) ? [say('Ready to download', 'Bereit zum Herunterladen'), 'ok'] : null,
-    previousProfileState: raw => /^(none|--|…|)$/i.test(raw.trim()) ? null : [raw.trim(), 'muted'],
     auditState: raw => /chain error/i.test(raw) ? [say('Damaged', 'Beschädigt'), 'bad'] : null,
     wifiNetworkCount: count,
     wifiSavedCount: count,

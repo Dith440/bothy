@@ -54,7 +54,7 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=18ac74fa9d" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=34fe70f929" rel="stylesheet"/>
-<link href="/settings/assets/settings-static-v4.css?v=07de64d390" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=885aee6796" rel="stylesheet"/>
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=28976a0dd6" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=4dd3784c67" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0690404cfb" rel="stylesheet"/>
@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
   <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_BEGIN -->
       <!-- BOTHY_SETTINGS_FIRST_GEOMETRY_V1_ASSETS_END -->
-  <script src="/assets/bothy-ui/components-v2.js?v=696e0d4884" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=c66bf62821" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
@@ -291,14 +291,14 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=d429954edc" data-bothy-ups-widget-v3-css="3.3.0">
 <link href="/settings/assets/settings-no-badges-v1.css?v=7f9ef474e5" rel="stylesheet" data-cy-settings-no-badges="1"/>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
+<script src="/assets/case-ui/polish.js?v=67761a7e28" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=926d4612d9" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ba68492cb9" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=33e3d1f1ce" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=dd920f3208" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=31c95e3b64" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=2b7470cb96" data-bothy-apps-off="v1"></script>
@@ -426,20 +426,27 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <header class="settings-pane-heading-v3"><div><h2 data-polish-ui-en="Overview" data-polish-ui-de="Übersicht" data-polish-ui-source="Overview">Overview</h2><p>How the Bothy is doing right now.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
 <div class="settings-pane-grid-v3 single"><section class="cf-hero settings-hero">
 <div class="cf-hero-main"><p class="cf-kicker">System configuration</p><h1 role="heading" aria-level="2" data-polish-ui-en="Settings." data-polish-ui-de="Einstellungen" data-polish-ui-source="Settings.">Settings.</h1><p class="cf-lead" data-polish-ui-en="Protected controls for power, radios, services, display, kiosk, backups and maintenance." data-polish-ui-de="Verwalte Energie, Verbindungen, Anzeige, Darstellung und Sicherungen." data-polish-ui-source="Protected controls for power, radios, services, display, kiosk, backups and maintenance.">Protected controls for power, radios, services, display, kiosk, backups and maintenance.</p><div class="settings-actions"><button type="button" class="cf-btn primary" data-cd-icon="refresh" id="refreshAll" data-polish-ui-en="Refresh status" data-polish-ui-de="Status aktualisieren" data-polish-ui-source="Refresh status">Refresh status</button><button type="button" class="cf-btn" data-cd-icon="home" id="openHome" data-polish-ui-en="Home" data-polish-ui-de="Start" data-polish-ui-source="Home">Home</button></div></div>
-<aside class="cf-system"><div class="cf-card-title">Live status</div><div class="cf-status-grid"><div><span data-polish-ui-en="Host" data-polish-ui-de="Gerät" data-polish-ui-source="Host">Host</span><strong id="statusHost">--</strong></div><div><span data-polish-ui-en="CPU temp" data-polish-ui-de="CPU-Temperatur" data-polish-ui-source="CPU temp">CPU temp</span><strong id="statusTemp">--.-°C</strong></div><div><span>Throttle</span><strong id="statusThrottle">--</strong></div><div><span>CPU</span><strong id="statusCpu">--</strong></div><div><span data-polish-ui-en="Storage" data-polish-ui-de="Speicher" data-polish-ui-source="Storage">Storage</span><strong id="statusDisk">--</strong></div></div></aside>
+<aside class="cf-system"><div class="cf-card-title">Live status</div><div class="cf-status-grid"><div><span data-polish-ui-en="Host" data-polish-ui-de="Gerät" data-polish-ui-source="Host">Host</span><strong id="statusHost">--</strong></div><div><span data-polish-ui-en="CPU temp" data-polish-ui-de="CPU-Temperatur" data-polish-ui-source="CPU temp">CPU temp</span><strong id="statusTemp">--.-°C</strong></div><div><span>Slowed down</span><strong id="statusThrottle">--</strong></div><div><span>CPU</span><strong id="statusCpu">--</strong></div><div><span data-polish-ui-en="Storage" data-polish-ui-de="Speicher" data-polish-ui-source="Storage">Storage</span><strong id="statusDisk">--</strong></div></div></aside>
 </section>
-<section class="cf-panel settings-card settings-health-card"><div class="settings-head"><div><h2>Changes and backup</h2></div><span class="settings-pill ok" id="controlPlaneState">checking</span></div><div class="settings-facts"><div><span>Last change</span><strong id="lastAction" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</strong></div><div><span>Backup</span><strong id="backupSummary">--</strong></div><div><span>Power profile</span><strong id="powerDrift">--</strong></div><div><span>Settings service</span><strong id="apiVersion">--</strong></div></div></section>
+<section class="cf-panel settings-card settings-health-card"><div class="settings-head"><div><h2>Changes and backup</h2></div><span class="settings-pill ok" id="controlPlaneState">checking</span></div><div class="settings-facts"><div><span>Last change</span><strong id="lastAction" data-polish-ui-en="none" data-polish-ui-de="Keine" data-polish-ui-source="none">none</strong></div><div><span>Backup</span><strong id="backupSummary">--</strong></div><div><span>Power profile</span><strong id="powerDrift">--</strong></div></div></section>
 <section class="cf-panel settings-card settings-pin-card" id="settingsLanPinCard"><div class="settings-head"><div><p class="cf-kicker">LAN access</p><h2 data-polish-ui-en="Settings PIN" data-polish-ui-de="Zugriffs-PIN" data-polish-ui-source="Settings PIN">Settings PIN</h2></div></div><p class="settings-muted" data-polish-ui-en="Change the PIN used to unlock Settings from another device on your local network. The Bothy’s own screen still opens Settings automatically." data-polish-ui-de="Ändere die PIN für andere Geräte im lokalen Netzwerk. Am Bildschirm des Bothy bleiben die Einstellungen automatisch zugänglich." data-polish-ui-source="Change the PIN used to unlock Settings from another device on your local network. The Bothy’s own screen still opens Settings automatically.">Change the PIN used to unlock Settings from another device on your local network. The Bothy’s own screen still opens Settings automatically.</p><form class="settings-pin-form" id="settingsPinChangeForm"><label class="settings-pin-field" for="settingsCurrentPin"><span data-polish-ui-en="Current PIN" data-polish-ui-de="Aktuelle PIN" data-polish-ui-source="Current PIN">Current PIN</span><input id="settingsCurrentPin" name="currentPin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><label class="settings-pin-field" for="settingsNewPin"><span data-polish-ui-en="New PIN" data-polish-ui-de="Neue PIN" data-polish-ui-source="New PIN">New PIN</span><input id="settingsNewPin" name="newPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><label class="settings-pin-field" for="settingsConfirmPin"><span data-polish-ui-en="Repeat new PIN" data-polish-ui-de="Neue PIN wiederholen" data-polish-ui-source="Repeat new PIN">Repeat new PIN</span><input id="settingsConfirmPin" name="confirmPin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,16}" minlength="4" maxlength="16" required/></label><button class="cf-btn primary settings-pin-submit" id="settingsPinChange" type="submit" data-polish-ui-en="Change PIN" data-polish-ui-de="PIN ändern" data-polish-ui-source="Change PIN">Change PIN</button></form><p class="settings-capability-note settings-pin-result" id="settingsPinChangeState" aria-live="polite" data-polish-ui-en="Use 4–16 digits. Other devices then have to unlock Settings again." data-polish-ui-de="Verwende 4–16 Ziffern. Andere Geräte müssen die Einstellungen danach neu entsperren." data-polish-ui-source="Use 4–16 digits. Other devices then have to unlock Settings again.">Use 4–16 digits. Other devices then have to unlock Settings again.</p></section>
 </div>
 </section>
 
 <section class="settings-pane-v3" data-settings-category="power" aria-hidden="true">
 <header class="settings-pane-heading-v3"><div><h2>Power + radios</h2><p>How fast the Bothy works, Wi-Fi and Bluetooth.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
-<div class="settings-pane-grid-v3"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Power</p><h2>Power profiles</h2></div><span class="settings-pill" id="powerMode">--</span></div><p class="settings-muted">A profile sets which services run and how fast the CPU works.</p><div class="button-grid two"><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="cool">Cool mode</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="balanced">Balanced</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="mesh">Mesh only</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="maps">Maps only</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="full">Full mode</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="ai-on">AI on</button><button type="button" class="cf-btn" data-action="profile" data-cd-icon="power" data-mode="ai-off">AI off</button></div><p class="settings-capability-note" id="powerVerification">Loading…</p></section>
+<div class="settings-pane-grid-v3"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Power</p><h2>Power profiles</h2></div><span class="settings-pill" id="powerMode">--</span></div><p class="settings-muted">A profile sets which services run and how fast the CPU works.</p><div class="cf-profiles" role="group" aria-label="Power profiles">
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="zap" data-mode="full"><strong>Full</strong><small>Everything on, Ask AI too. Uses the most power.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="balance" data-mode="balanced"><strong>Balanced</strong><small>Everything on except Ask AI.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="snowflake" data-mode="cool"><strong>Cool</strong><small>Like Balanced, but slower: stays cooler and lasts longer.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="mesh" data-mode="mesh"><strong>Mesh only</strong><small>Mesh stays on. Library, Media, Translate and Ask AI stop.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="map" data-mode="maps"><strong>Maps only</strong><small>Maps stay on. Mesh, Library, Media, Translate and Ask AI stop.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
+</div><p class="settings-capability-note" id="powerVerification">Loading…</p>
+<div class="settings-row settings-radio-row-v7c"><span>Ask AI</span><strong id="askAiState">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="ai-toggle" data-cd-icon="power">Switch on</button></div></div></section>
 <section class="cf-panel settings-card" id="wirelessSettingsCard">
 <div class="settings-head"><div><p class="cf-kicker">Radios</p><h2>Wireless</h2></div><span class="settings-pill" id="wifiState">--</span></div>
-<div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
-<div class="settings-row settings-radio-row-v7c"><span>Bluetooth</span><strong id="btDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="bluetooth-toggle" data-cd-icon="wifi">Toggle</button><button class="cf-btn primary" id="openBluetoothManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
+<div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="power">Switch off</button><button class="cf-btn" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
+<div class="settings-row settings-radio-row-v7c"><span>Bluetooth</span><strong id="btDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="bluetooth-toggle" data-cd-icon="power">Switch off</button><button class="cf-btn" id="openBluetoothManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
 <p class="settings-muted warn">If you change the Wi-Fi, this browser can lose its connection. Switch networks over a cable or on the Bothy’s own screen.</p>
 </section>
 <section class="cf-panel settings-card" id="gpsSettingsCard">
@@ -486,7 +493,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <div class="settings-pane-grid-v3 single"><section class="cf-panel settings-card" id="audioOutputCard">
 <div class="settings-head"><div><p class="cf-kicker" id="audioOutputKicker">Audio output</p><h2 id="audioOutputCardTitle">Playback device</h2></div></div>
 <p class="settings-muted" id="audioOutputCopy">Where the Bothy plays its sound. USB, HDMI, headphones and connected Bluetooth speakers show up by themselves.</p>
-<div class="settings-audio-output-facts-v1"><div><span id="audioOutputCurrentLabel">Current output</span><strong id="audioOutputCurrent">--</strong></div><div><span id="audioOutputBackendLabel">Sound system</span><strong id="audioOutputBackend">--</strong></div></div>
+<div class="settings-audio-output-facts-v1"><div><span id="audioOutputCurrentLabel">Current output</span><strong id="audioOutputCurrent">--</strong></div></div>
 <label for="audioOutputSelect" id="audioOutputLabel">Output</label><div class="settings-audio-output-row-v1"><select class="cf-select" id="audioOutputSelect"><option>Detecting audio outputs…</option></select><button class="cf-btn primary" id="audioOutputApply" type="button">Use output</button></div>
 <div class="button-grid compact"><button class="cf-btn" id="audioOutputRefresh" type="button" data-cd-icon="refresh" data-polish-ui-en="Refresh" data-polish-ui-de="Aktualisieren" data-polish-ui-source="Refresh">Refresh</button></div>
 <p class="settings-capability-note settings-audio-state-v1" id="audioOutputState" data-state="idle" aria-live="polite">Detecting audio outputs…</p><p class="settings-muted" id="audioOutputLocalNote">This control is available on the Bothy’s own screen, because the audio helper listens only on the device itself.</p>
@@ -575,7 +582,6 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
         <div><span>Data storage</span><strong id="opsStorage">--</strong></div>
         <div><span>SSD health</span><strong id="opsSmart">--</strong></div>
         <div><span>Failed services</span><strong id="opsServiceFailures">--</strong></div>
-        <div><span>Every ten minutes</span><strong id="opsTimerCompact">--</strong></div>
       </div>
       <div class="settings-health-chart-v7" aria-label="Recent temperature history">
         <div class="settings-health-chart-head-v7"><strong>Recent temperature</strong><span id="opsTimerState">timer --</span></div>
@@ -593,7 +599,7 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
       <div class="button-grid two compact"><button class="cf-btn primary" data-cd-icon="save" id="diagnosticsCreate" type="button">Create report</button><button class="cf-btn" data-cd-icon="download" id="diagnosticsDownload" type="button" disabled>Download</button></div>
     </section>
     <section class="cf-panel settings-card" id="operationsProfileCard">
-      <div class="settings-head"><div><p class="cf-kicker">Power history</p><h2>Previous power profile</h2></div><span class="settings-pill" id="previousProfileState">none</span></div>
+      <div class="settings-head"><div><p class="cf-kicker">Power history</p><h2>Previous power profile</h2></div></div>
       <p class="settings-muted">Go back to the profile used before this one.</p>
       <div class="settings-row"><span>Used before</span><strong id="previousProfileName">--</strong><button class="cf-btn" data-cd-icon="refresh" id="previousProfileBtn" type="button" disabled>Use it again</button></div>
     </section>
@@ -814,17 +820,17 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
     <div class="settings-backup-dialog-actions-v1"><button class="cf-btn" id="backupRestoreCancel" type="button" data-bk-t="cancel">Cancel</button><button class="cf-btn danger" id="backupRestoreConfirmButton" type="button" disabled data-bk-t="dlgGo">Restore and restart</button></div>
   </section>
 </div>
-<div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><p class="cf-kicker">Protected controls</p><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically." data-polish-ui-de="Der Zugriff von einem anderen Gerät benötigt die Administrator-PIN. Am Bildschirm des Bothy wird der Zugriff automatisch freigegeben." data-polish-ui-source="Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.">Remote browsers require the Bothy Settings administrator PIN. The Bothy’s own screen is paired automatically.</p><label for="settingsPin" data-polish-ui-en="Administrator PIN" data-polish-ui-de="Administrator-PIN" data-polish-ui-source="Administrator PIN">Administrator PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock controls" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock controls">Unlock controls</button><a class="cf-btn" href="/" data-polish-ui-en="Return home" data-polish-ui-de="Zur Startseite" data-polish-ui-source="Return home">Return home</a></form></div>
-<script src="/settings/assets/settings-german-v1.js?v=34194926e1" defer></script>
-<script src="/settings/assets/settings.js?v=649b222d0d" defer></script>
-<script src="/settings/assets/settings-pills-v1.js?v=f5847a8267" defer></script>
-<script src="/settings/assets/settings-backup-v1.js?v=7aed8b0497" defer></script>
-<script src="/settings/assets/settings-connectivity-v7c.js?v=1c8b373829" defer></script>
-<script src="/settings/assets/settings-audio-output-v1.js?v=d05970ffd7" data-bothy-audio-output-v1="script" defer></script>
+<div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Enter the PIN of this Bothy. On its own screen you don’t need one." data-polish-ui-de="Gib die PIN dieses Bothy ein. An seinem eigenen Bildschirm brauchst du keine." data-polish-ui-source="Enter the PIN of this Bothy. On its own screen you don’t need one.">Enter the PIN of this Bothy. On its own screen you don’t need one.</p><label for="settingsPin" data-polish-ui-en="PIN" data-polish-ui-de="PIN" data-polish-ui-source="PIN">PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock">Unlock</button><a class="cf-btn" href="/" data-polish-ui-en="Home" data-polish-ui-de="Startseite" data-polish-ui-source="Home">Home</a></form></div>
+<script src="/settings/assets/settings-german-v1.js?v=4ef2646f3c" defer></script>
+<script src="/settings/assets/settings.js?v=f4017a3c1b" defer></script>
+<script src="/settings/assets/settings-pills-v1.js?v=0e15d99310" defer></script>
+<script src="/settings/assets/settings-backup-v1.js?v=d4c1283c60" defer></script>
+<script src="/settings/assets/settings-connectivity-v7c.js?v=d200cab878" defer></script>
+<script src="/settings/assets/settings-audio-output-v1.js?v=1d4eace818" data-bothy-audio-output-v1="script" defer></script>
 <script src="/settings/assets/settings-static-v4.js?v=65964df4dc" defer></script>
 <script src="/settings/assets/settings-language-v1.js?v=5fa21bb86b" defer></script>
 <script src="/settings/assets/settings-input-v1.js?v=2a5b925d29" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=a803a23a62" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=2a5141ea20" defer></script>
 <script id="cdSettingsBootReveal">
 (function(){
   var root=document.documentElement;
@@ -845,9 +851,9 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 </script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=ad95b692c9" defer></script>
 
-<script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=d36d521c5e" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>
-<script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193" defer></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=87da98fed5" defer></script>
 <script src="/assets/cabin/appearance-v1.js?v=323644c37f" defer data-cab-appearance="v1"></script>
 <script src="/assets/bothy-core/gps-v1.js?v=e55a70587c" defer></script>
 <script src="/settings/assets/settings-gps-v1.js?v=8bd0384cab" defer></script>

@@ -258,7 +258,7 @@
     if (bluetooth) {
       const radio = bluetooth.radio || {};
       const controller = bluetooth.controller || {};
-      setText('btDetail', radio.present === false ? t('missing') : radio.blocked ? say('blocked') : controller.powered ? say('powered') : say('unblocked'));
+      setText('btDetail', radio.present === false ? t('missing') : say(radio.blocked ? 'off' : 'on'));
     }
   }
 

@@ -109,9 +109,7 @@ check("the service's messages", [...new Set(messages)].filter(text => !known(tex
 const ANSWERS = {
   '5% used': '5% belegt',
   '427.6 GB free · 4.8% used': '427,6 GB frei · 4,8 % belegt',
-  '0 failed': 'keine',
-  '2 failed': '2',
-  'chosen cool, running manual': 'gewählt: Kühl, aktuell: von Hand',
+  '3× in 24 h': '3-mal in 24 Std.',
   'Cool profile active and verified: AI off; field services on; CPU slowed down.': 'Profil „Kühl“ ist aktiv.',
   "Doesn't match the profile: ollama.service expected inactive, got active": 'Abweichung vom Profil: ollama.service sollte aus sein, ist aber aktiv',
   'Brightness set to 40% on x.': 'Helligkeit auf 40 % gestellt.',

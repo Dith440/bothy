@@ -18,11 +18,11 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
 <link href="/assets/bothy-core/classic-core-v3.min.css?v=54fb3ab8d7" rel="stylesheet"/>
   <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v3.min.css?v=bc3a4b8f6c" data-cd-ui-bundle="v2">
-  <script src="/assets/bothy-ui/components-v2.js?v=696e0d4884" data-cd-ui-components="v2" defer></script>
+  <script src="/assets/bothy-ui/components-v2.js?v=c66bf62821" data-cd-ui-components="v2" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
-  <script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193" defer></script>
+  <script src="/assets/bothy-core/protected-api-v1.js?v=87da98fed5" defer></script>
   <script src="/assets/bothy-ui/quick-settings.js?v=a6ef9b1d2f" defer></script>
   <script src="/assets/bothy-ui/activity.js?v=8819cd855f" defer></script>
   <script src="/assets/bothy-ui/deck-tools.js?v=9f611de9f4" defer></script>
@@ -34,14 +34,14 @@
 
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=d429954edc" data-bothy-ups-widget-v3-css="3.3.0">
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
+<script src="/assets/case-ui/polish.js?v=67761a7e28" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=926d4612d9" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ba68492cb9" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=33e3d1f1ce" defer data-cd-ds-icon-layer></script>
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=dd920f3208" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=31c95e3b64" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=2b7470cb96" data-bothy-apps-off="v1"></script>
@@ -52,14 +52,12 @@
 <link rel="stylesheet" href="/assets/bothy-ui/sidebar-system-v2-1.css?v=6398e01138" data-cd-sidebar-system="v2-1">
 <script src="/assets/bothy-ui/sidebar-system-v2-1.js?v=585e92abfa" defer data-cd-sidebar-system="v2-1"></script>
 <!-- Shown by nginx when the Ask AI service doesn't answer (bothy-main.conf, error_page for /ask/): the same top bar
-     as every page, so the other apps are one tap away, and a short note in the middle. -->
+     as every page, so the other apps are one tap away, and a short note. -->
 <style>
-main.ask-off { min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
-main.ask-off section { width: min(100%, 480px); box-sizing: border-box; background: var(--cab-surface, #222723);
-  border: 1px solid var(--cab-edge, #424942); border-radius: var(--cab-r-card, 12px); padding: 28px; color: var(--cab-ink, #eee); }
-main.ask-off h1 { margin: 0 0 12px; }
-main.ask-off p { margin: 0 0 16px; }
-main.ask-off a { color: var(--cab-accent-text, #82d5b7); margin-right: 16px; }
+main.ask-off { width: min(100%, 1448px); margin: 0 auto; padding: 24px; box-sizing: border-box; color: var(--cab-ink, #eee); }
+main.ask-off h1 { margin: 0 0 8px; }
+main.ask-off p { max-width: 60ch; margin: 0 0 18px; color: var(--cab-muted, #a4a9a2); }
+main.ask-off div { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
 </head>
 <body class="bothy-final" data-page="ask-off">
@@ -109,15 +107,15 @@ main.ask-off a { color: var(--cab-accent-text, #82d5b7); margin-right: 16px; }
 <!-- BOTHY_PERSISTENT_TOPBAR_BOOT_END -->
 <main class="ask-off">
 <section>
-<h1>Ask AI is unavailable</h1>
-<p>Check whether Ask AI is enabled in Settings.</p>
-<a href="/">Home</a><a href="/settings/">Settings</a>
+<h1 data-polish-ui-en="Ask AI is off" data-polish-ui-de="KI fragen ist aus" data-polish-ui-source="Ask AI is off">Ask AI is off</h1>
+<p data-polish-ui-en="It uses a lot of power, so most power profiles leave it off. You can switch it on in Settings, under Power + radios." data-polish-ui-de="KI fragen braucht viel Strom, deshalb lassen es die meisten Energieprofile aus. Einschalten kannst du es in den Einstellungen unter Energie + Funk." data-polish-ui-source="It uses a lot of power, so most power profiles leave it off. You can switch it on in Settings, under Power + radios.">It uses a lot of power, so most power profiles leave it off. You can switch it on in Settings, under Power + radios.</p>
+<div><a class="cf-btn primary" data-cd-icon="settings" href="/settings/#power" data-polish-ui-en="Open Settings" data-polish-ui-de="Einstellungen öffnen" data-polish-ui-source="Open Settings">Open Settings</a><a class="cf-btn" data-cd-icon="home" href="/" data-polish-ui-en="Home" data-polish-ui-de="Startseite" data-polish-ui-source="Home">Home</a></div>
 </section>
 </main>
 <script src="/assets/bothy-core/customization-v2.js?v=e672f69277" defer></script>
-<script src="/assets/bothy-core/classic-runtime-v2.js?v=a803a23a62" defer></script>
+<script src="/assets/bothy-core/classic-runtime-v2.js?v=2a5141ea20" defer></script>
 <script src="/assets/bothy-core/static-i18n-v1.js?v=ad95b692c9" defer></script>
-<script defer src="/assets/bothy-ups-v3/widget.js?v=d317171608" data-bothy-ups-widget-v3="3.3.0"></script>
+<script defer src="/assets/bothy-ups-v3/widget.js?v=d36d521c5e" data-bothy-ups-widget-v3="3.3.0"></script>
 <script src="/assets/case-ui/shell.js?v=521623fe72" defer></script>
 </body>
 </html>

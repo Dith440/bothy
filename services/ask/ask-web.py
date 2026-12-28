@@ -4129,7 +4129,7 @@ html body.bothy-final.translator-page .tr-engine-actions .tr-small-button{
 <!-- BOTHY_RELEASE9A_PROFESSIONAL_UI_V1 -->
 <!-- BOTHY_RELEASE9B_MOBILE_COMPANION_V1 -->
 <link rel="stylesheet" href="/assets/bothy-ui/bothy-ui-v2.css?v=eede9b37f1" data-cd-ui-bundle="v2">
-<script src="/assets/bothy-ui/components-v2.js?v=696e0d4884" defer data-cd-ui-components="v2"></script>
+<script src="/assets/bothy-ui/components-v2.js?v=c66bf62821" defer data-cd-ui-components="v2"></script>
   <link rel="stylesheet" href="/assets/bothy-ui/popup-frame-v1.css?v=15b0d356d8" data-bothy-popup-frame="v1">
   <script src="/assets/bothy-ui/popup-frame-v1.js?v=6cc6838d05" data-bothy-popup-frame="v1" defer></script>
   <link rel="stylesheet" href="/assets/bothy-ui/deck-controls.css?v=21e7077cf4">
@@ -4157,14 +4157,14 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=d429954edc" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=522750460e" data-cd-ui-styles>
-<script src="/assets/case-ui/bothy-icons.js?v=8427bb6b5b" defer data-cd-ds-icon-layer></script>
-<script src="/assets/case-ui/polish.js?v=c129d10c7b" defer></script>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ba68492cb9" data-cd-ui-styles>
+<script src="/assets/case-ui/bothy-icons.js?v=33e3d1f1ce" defer data-cd-ds-icon-layer></script>
+<script src="/assets/case-ui/polish.js?v=67761a7e28" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=926d4612d9" data-cab-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=dd920f3208" data-cab-styles="v1">
 <link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
 <link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=cb27e645d1" data-signal-styles="v1">
+<link rel="stylesheet" href="/assets/signal/signal.css?v=31c95e3b64" data-signal-styles="v1">
 <link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=2b7470cb96" data-bothy-apps-off="v1"></script>
@@ -4252,7 +4252,7 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
   </section>
   <section class="cf-panel" aria-labelledby="askAnswerTitle"><div class="ask-answer-head"><div><div class="cf-card-title" id="askAnswerTitle" data-polish-ui-en="Answer" data-polish-ui-de="Antwort" data-polish-ui-source="Answer">Answer</div><div class="ask-phase" id="askPhase" data-state="ready" data-polish-ui-en="Ready" data-polish-ui-de="Bereit" data-polish-ui-source="Ready">Ready</div></div><div class="ask-answer-actions"><button class="cf-btn" id="copyAnswer" type="button" disabled data-polish-ui-en="Copy answer" data-polish-ui-de="Antwort kopieren" data-polish-ui-source="Copy answer">Copy answer</button></div></div><pre id="output" class="cf-output ask-output" aria-live="polite">Ready.</pre><div class="ask-sources" id="sourceList" aria-label="Local sources"><div class="ask-source-empty" data-polish-ui-en="Sources will appear here after a search." data-polish-ui-de="Gefundene Quellen erscheinen hier nach deiner Frage." data-polish-ui-source="Sources will appear here after a search.">Sources will appear here after a search.</div></div></section>
 </main>
-<script src="/assets/bothy-core/protected-api-v1.js?v=f1693c6193"></script>
+<script src="/assets/bothy-core/protected-api-v1.js?v=87da98fed5"></script>
 
 <style id="bothy-ask-disabled-fallback-v1-style">
 /* BOTHY_ASK_DISABLED_FALLBACK_V1 */

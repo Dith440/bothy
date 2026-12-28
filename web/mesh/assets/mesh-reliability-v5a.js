@@ -113,10 +113,12 @@
   function renderNotes(){ const demo=lastStatus.mode==='demo',retention=lastStatus.retention;$('sendHint').textContent=t(demo?'hintDemo':'hint');if(!retention)return;
     const note=demo?t('keptDemo'):retention.persistent?t('kept')(retention.message_limit||500):t('notKept');$('meshKept').textContent=note;$('meshRetentionNote').textContent=note;
     $('meshRetentionNote').classList.toggle('warn',!demo&&!retention.persistent); }  // under the send box only as a warning (bothy-ui.css)
+  // /dev/serial/by-id/usb-Espressif_USB_JTAG_…-if00 → Espressif USB: the maker is enough to tell radios apart.
+  function portName(path){const id=String(path||'').match(/by-id\/usb-([^/]+)$/);return id?id[1].split('_').slice(0,2).join(' '):path||'--';}
   async function loadStatus(){
     const status=await getJSON('/status');lastStatus=status;
     $('statusMode').textContent=status.mode||'--';$('statusApi').textContent=status.api||'--';$('statusApi').className=status.api==='online'?'mesh-online':'mesh-offline';
-    const health=status.serial_health||{};$('statusSerial').textContent=health.selected||status.serial||'--';$('statusSerial').title=health.stable_by_id?'Stable /dev/serial/by-id path':'Serial selection is not using a stable by-id path';
+    const health=status.serial_health||{};$('statusSerial').textContent=portName(health.selected||status.serial);$('statusSerial').title=health.stable_by_id?'Stable /dev/serial/by-id path':'Serial selection is not using a stable by-id path';
     $('statusNodes').textContent=status.node_count??'--';$('statusConnection').textContent=connectionText(status);$('statusConnection').className=status.connected?'mesh-online':'mesh-offline';
     $('statusQueue').textContent=`${status.queue_depth??0}/${status.queue_capacity??'--'}`;$('statusLast').textContent=status.last_packet?ago(status.last_packet):'--';
     const stable=health.network?'network radio':health.stable_by_id?'stable by-id':health.exists?'device path':'device missing';
@@ -171,7 +173,7 @@
 
   function renderMessages(){
     const showSystem=$('showSystemPackets').checked;const all=lastMessages.slice().reverse();const visible=showSystem?all:all.filter(message=>!isSystemPacket(message));const hidden=all.length-visible.length;
-    $('messageSubline').textContent=hidden?`${visible.length} message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');$('messageCount').textContent=visible.length;
+    $('messageSubline').textContent=hidden?`${visible.length} message${visible.length===1?'':'s'} · ${hidden} system packets hidden`:t('userOnly');
     const html=visible.length?visible.map(message=>{const out=isOutgoing(message),delivery=out?deliveryState(message):'',detail=deliveryNote(message);const badge=delivery?`<span class="mesh-delivery ${esc(delivery)}" title="${esc(detail)}">${esc(t(delivery))}</span>`:'';const from=out?'':String(message.from||message.fromId||message.sender||''),snr=out?null:number(message.snr);const code=from?`<span class="mesh-from-code" aria-hidden="true">${esc(shortName(from))}</span>`:'';const heard=snr===null?'':`<span class="mesh-segs mesh-bubble-signal" data-level="${signalLevel(snr)}" aria-hidden="true">${segments(signalFill(snr,5),5)}</span>`;return `<div class="mesh-bubble ${out?'self':'remote'} ${delivery?`delivery-${delivery}`:''}"${from?` data-tone="${toneOf(from)}"`:''}><div class="from">${code}<span class="mesh-from-name">${esc(sender(message))}</span>${badge}${heard}</div><div class="text">${esc(messageText(message))}</div>${!out&&isSealed(messageText(message))?`<button type="button" class="mesh-open-tools" data-sealed="${esc(messageText(message))}">${esc(t('openInTools'))}</button>`:''}<div class="mesh-meta">${esc(messageMeta(message))}</div>${['failed','unconfirmed'].includes(delivery)&&detail?`<div class="mesh-delivery-error ${delivery}">${esc(detail)}</div>`:''}</div>`;}).join(''):`<div class="mesh-empty">${esc(t('noMessages'))}</div>`;
     if(html!==shownMessages){shownMessages=html;$('messages').innerHTML=html;}
     if(!$('deleteMessagesBtn').classList.contains('busy'))$('deleteMessagesBtn').disabled=!all.some(message=>!message.system);
@@ -237,7 +239,6 @@
   }
 
   $('refreshBtn').addEventListener('click',()=>feedback($('refreshBtn'),lang()==='de'?'Aktualisiere…':'Refreshing…',lang()==='de'?'Aktualisiert':'Updated',refreshAll));
-  $('nodesBtn').addEventListener('click',()=>feedback($('nodesBtn'),lang()==='de'?'Aktualisiere…':'Refreshing…',lang()==='de'?'Knoten aktualisiert':'Nodes updated',loadNodes));
   $('sendBtn').addEventListener('click',()=>feedback($('sendBtn'),lang()==='de'?'Stelle ein…':'Queueing…',lang()==='de'?'Eingestellt':'Queued',sendMessage));
   $('exportMessagesBtn')?.addEventListener('click',exportMessages);
   $('deleteMessagesBtn').addEventListener('click',()=>{if(!confirm(t('deleteAsk')(lastMessages.filter(message=>!message.system).length)))return;feedback($('deleteMessagesBtn'),t('deleting'),t('deleted'),deleteMessages).catch(()=>{}).finally(()=>setTimeout(renderMessages,400));});

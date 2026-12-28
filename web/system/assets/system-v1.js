@@ -46,19 +46,20 @@
   function renderOverview() {
     const s = state.status || {}, m = s.manifest || {}, sum = s.summary || {};
     if (!state.ran) $('#platformActionOutput').textContent = tr('Nothing checked here yet.','Hier wurde noch nichts geprüft.');
-    $('#platformRoutes').textContent = sum.routes ?? '--';
-    $('#platformHeader').textContent = sum.header_drift === 0 ? tr('Same','Gleich') : `${sum.header_drift ?? '--'} ${tr('differences','Abweichungen')}`;
-    $('#platformReleases').textContent = (Number(sum.managed_releases || 0) + Number(sum.legacy_rollback_points || 0)) || '0';
-    $('#platformAtomic').textContent = m.atomic_exchange ? tr('Ready','Bereit') : tr('Unavailable','Nicht verfügbar');
     badge($('#platformManifestState'), m.marker ? '' : tr('Missing','Fehlt'), m.marker ? 'ok' : 'fail');
-    const facts = [
+    const list = (id, rows) => { $(id).innerHTML = rows.filter(([, v]) => v !== '--').map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''); };
+    const kept = Number(sum.managed_releases || 0) + Number(sum.legacy_rollback_points || 0);
+    list('#platformManifestFacts', [
       [tr('As of','Stand'), when(m.generated_at)], [tr('Device','Gerät'), m.host || '--'], [tr('Linux version','Linux-Version'), m.kernel || '--'],
+      [tr('Versions to go back to','Versionen zum Zurückgehen'), kept || tr('none','keine')],
+      [tr('Pages with another top bar','Seiten mit anderer Kopfleiste'), sum.header_drift || '--']
+    ]);
+    list('#platformManifestDetails', [
       [tr('Checksum, files','Prüfsumme Dateien'), m.web_manifest?.sha256 ? m.web_manifest.sha256.slice(0,12) : '--'],
       [tr('Checksum, pages','Prüfsumme Seiten'), m.route_registry_sha256 ? m.route_registry_sha256.slice(0,12) : '--'],
       [tr('Checksum, top bar','Prüfsumme Kopfleiste'), m.canonical_header_sha256 ? m.canonical_header_sha256.slice(0,12) : '--'],
       [tr('Test folder','Testordner'), m.staging_root || '--'], [tr('Versions folder','Versionsordner'), m.release_root || '--']
-    ].filter(([, v]) => v !== '--');
-    $('#platformManifestFacts').innerHTML = facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    ]);
     const a = state.audit || {}, b = state.browser || {};
     const audit=reportResult(a),browser=reportResult(b);
     const rows = [

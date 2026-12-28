@@ -401,7 +401,14 @@
     $('accessText').textContent = !state.allowed ? t('denied') : t('allowed');
     $('accountName').textContent = state.user || 'user';
     $('sessionText').textContent = state.connected ? t('connected') : (state.authenticated ? t('readySession') : t('locked'));
-    if (!state.authenticated) $('connectionStatus').textContent = t('lockedStatus');
+    if (!state.authenticated) setConnection('lockedStatus');
+  }
+
+  /** The line under the terminal. Its colour says connected, wrong or neither. */
+  function setConnection(key) {
+    const line = $('connectionStatus');
+    line.textContent = t(key);
+    line.dataset.state = key === 'ready' ? 'ok' : key === 'serviceUnavailable' ? 'bad' : '';
   }
 
   function setControls() {
@@ -466,21 +473,21 @@
     if (!state.authenticated || !state.allowed) return;
     if (state.ws) { try { state.ws.close(); } catch (_) {} }
     state.connected = false; $('terminalDisconnected').hidden = true;
-    $('connectionStatus').textContent = t('connecting');
+    setConnection('connecting');
     const size = terminalSize(); term.resize(size.cols, size.rows);
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${proto}//${location.host}/terminal/ws?cols=${size.cols}&rows=${size.rows}`);
     ws.binaryType = 'arraybuffer'; state.ws = ws;
     ws.onopen = () => {
       state.connected = true; state.reconnecting = false; setControls();
-      $('connectionStatus').textContent = t('ready'); $('terminalDisconnected').hidden = true;
+      setConnection('ready'); $('terminalDisconnected').hidden = true;
       setTimeout(() => { resizeTerminal(); focusTerminal(); }, 40);
     };
     ws.onmessage = (event) => {
       if (typeof event.data === 'string') term.write(event.data);
       else term.write(dec.decode(new Uint8Array(event.data), { stream: true }));
     };
-    ws.onerror = () => { $('connectionStatus').textContent = t('serviceUnavailable'); };
+    ws.onerror = () => { setConnection('serviceUnavailable'); };
     ws.onclose = () => {
       if (state.ws !== ws) return;
       state.connected = false; setControls();
@@ -546,7 +553,7 @@
     event.preventDefault();
     if (!state.allowed) return;
     const button = $('loginBtn'); const error = $('loginError');
-    button.disabled = true; error.textContent = ''; $('connectionStatus').textContent = t('authenticating');
+    button.disabled = true; error.textContent = ''; setConnection('authenticating');
     const password = $('password').value;
     try {
       const data = await api('/terminal/api/login', {
@@ -556,13 +563,13 @@
       $('password').value = ''; state.authenticated = true; state.user = data.user || 'user';
       term.reset(true); setControls(); connect();
     } catch (err) {
-      error.textContent = err.message || t('authFailed'); $('connectionStatus').textContent = t('lockedStatus');
+      error.textContent = err.message || t('authFailed'); setConnection('lockedStatus');
       $('password').select();
     } finally { button.disabled = !state.allowed; }
   }
 
   async function logout() {
-    $('connectionStatus').textContent = t('closing');
+    setConnection('closing');
     if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
     try { await api('/terminal/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (_) {}
     state.authenticated = false; state.autoLogin = false; state.connected = false; term.reset(true); setControls();

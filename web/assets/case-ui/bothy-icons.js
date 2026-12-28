@@ -11,7 +11,7 @@
     openTrash: 'trash', importNotes: 'import', emptyNew: 'add', deleteNote: 'trash', saveNote: 'save',
     notesBackupNow: 'download', ft3SearchClear: 'close', visualPrev: 'chevron-left', visualNext: 'chevron-right',
     exportMessagesBtn: 'export', meshSettingsOpenV8: 'sliders', meshPrefsBtn: 'sliders', nodesBtn: 'refresh',
-    refreshBtn: 'refresh', reconnectBtn: 'add', sendBtn: 'send', khTextSize: 'type',
+    refreshBtn: 'refresh', emptyScan: 'scan', sendBtn: 'send', khTextSize: 'type',
     interruptBtn: 'interrupt', clearBtn: 'eraser',
     copyAddress: 'copy', openHotspot: 'phone', chooseFiles: 'upload', refreshAll: 'refresh',
     platformRefresh: 'refresh',
@@ -169,7 +169,7 @@
   // Medical emergency cards: an icon per protocol instead of letters and symbols.
   const MED = '.med20-priority-icon, .med20-card-icon';
   const BY_PROTOCOL = {
-    cpr: 'medical', bleeding: 'droplet', anaphylaxis: 'syringe', sepsis: 'thermometer', airway: 'wind', asthma: 'wind',
+    cpr: 'medical', bleeding: 'droplet', anaphylaxis: 'syringe', sepsis: 'thermometer', airway: 'wind', sga: 'wind', 'manual-defibrillation': 'zap', asthma: 'wind',
     shock: 'activity', burns: 'flame', trauma: 'bandage', childbirth: 'baby', pregnancy: 'baby', io: 'syringe', cabcde: 'list', xabcde: 'list'
   };
   function decorateMedical(el) {

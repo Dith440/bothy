@@ -19,8 +19,8 @@
     catch(_){return 'en';}
   }
   const COPY={
-    en:{title:'Audio',sub:'Output device',desc:'Choose where Bothy audio is played.',kicker:'Audio output',card:'Playback device',copy:'Where the Bothy plays its sound. USB, HDMI, headphones and connected Bluetooth speakers show up by themselves.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',backend:'Sound system',loading:'Looking for outputs…',none:'No outputs found.',unavailable:'The sound settings aren’t answering. Restart the Bothy, or unlock Settings with the PIN first.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'This changes the sound of the Bothy itself, also from another device.'},
-    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Bothy-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Wo der Bothy seinen Ton abspielt. USB, HDMI, Kopfhörer und verbundene Bluetooth-Lautsprecher erscheinen von selbst.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',backend:'Tonsystem',loading:'Ausgänge werden gesucht …',none:'Keine Ausgänge gefunden.',unavailable:'Die Toneinstellungen antworten nicht. Starte den Bothy neu oder entsperre zuerst die Einstellungen mit der PIN.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Ändert den Ton des Bothy selbst, auch von einem anderen Gerät aus.'}
+    en:{title:'Audio',sub:'Output device',desc:'Choose where Bothy audio is played.',kicker:'Audio output',card:'Playback device',copy:'Where the Bothy plays its sound. USB, HDMI, headphones and connected Bluetooth speakers show up by themselves.',label:'Output',apply:'Use output',refresh:'Refresh',current:'Current output',loading:'Looking for outputs…',none:'No outputs found.',unavailable:'The sound settings aren’t answering. Restart the Bothy, or unlock Settings with the PIN first.',applied:'Audio output changed.',failed:'Could not change audio output.',local:'This changes the sound of the Bothy itself, also from another device.'},
+    de:{title:'Audio',sub:'Audioausgabe',desc:'Auswählen, wo der Bothy-Ton wiedergegeben wird.',kicker:'Audioausgabe',card:'Wiedergabegerät',copy:'Wo der Bothy seinen Ton abspielt. USB, HDMI, Kopfhörer und verbundene Bluetooth-Lautsprecher erscheinen von selbst.',label:'Ausgabe',apply:'Ausgabe verwenden',refresh:'Aktualisieren',current:'Aktuelle Ausgabe',loading:'Ausgänge werden gesucht …',none:'Keine Ausgänge gefunden.',unavailable:'Die Toneinstellungen antworten nicht. Starte den Bothy neu oder entsperre zuerst die Einstellungen mit der PIN.',applied:'Audioausgabe geändert.',failed:'Audioausgabe konnte nicht geändert werden.',local:'Ändert den Ton des Bothy selbst, auch von einem anderen Gerät aus.'}
   };
   const t=key=>(COPY[lang()]||COPY.en)[key]||COPY.en[key]||key;
   function setText(id,value){const el=$(id);if(el)el.textContent=value;}
@@ -35,7 +35,7 @@
     pane?.querySelector('.settings-pane-heading-v3 p')?.replaceChildren(t('desc'));
     setText('audioOutputKicker',t('kicker')); setText('audioOutputCardTitle',t('card')); setText('audioOutputCopy',t('copy'));
     setText('audioOutputLabel',t('label')); setText('audioOutputApply',t('apply')); setText('audioOutputRefresh',t('refresh'));
-    setText('audioOutputCurrentLabel',t('current')); setText('audioOutputBackendLabel',t('backend')); setText('audioOutputLocalNote',t('local'));
+    setText('audioOutputCurrentLabel',t('current')); setText('audioOutputLocalNote',t('local'));
   }
 
   async function request(path,options={}){
@@ -65,15 +65,15 @@
       select.disabled=false; $('audioOutputApply').disabled=false;
     }
     const current=lastOutputs.find(x=>x.name===data.default);
-    setText('audioOutputCurrent',current?outputLabel(current):(data.default||'--')); setText('audioOutputBackend',data.backend||'PipeWire / PulseAudio');
-    setState(lastOutputs.length?`${lastOutputs.length} output${lastOutputs.length===1?'':'s'} available.`:t('none'),'ok');
+    setText('audioOutputCurrent',current?outputLabel(current):(data.default||'--'));
+    setState(lastOutputs.length?'':t('none'),'ok');
   }
 
   async function refresh(){
     if(busy)return; setState(t('loading'));
     try{render(await request('/audio'));}
     catch(error){
-      setText('audioOutputCurrent','--');setText('audioOutputBackend','--');
+      setText('audioOutputCurrent','--');
       const select=$('audioOutputSelect');if(select){select.replaceChildren();const opt=document.createElement('option');opt.textContent=t('unavailable');select.append(opt);select.disabled=true;}
       if($('audioOutputApply'))$('audioOutputApply').disabled=true; setState(t('unavailable'),'error'); console.warn('Bothy audio output helper:',error);
     }

@@ -220,7 +220,7 @@
       list.push({
         id: 'external', kind: 'external', usable: externalReady(), configured: true,
         title: say('Your backup USB drive', 'Dein Sicherungs-USB-Laufwerk'),
-        tag: say('Backup drive', 'Sicherungslaufwerk'),
+        tag: '',
         detail: externalReady() ? say(`${gb(external.free_gb)} GB free`, `${gb(external.free_gb)} GB frei`) : say('Not plugged in. Plug it in to save backups on it.', 'Nicht eingesteckt. Steck es ein, um darauf zu sichern.'),
       });
     }

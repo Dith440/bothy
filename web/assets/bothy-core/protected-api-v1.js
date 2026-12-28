@@ -45,7 +45,7 @@
   }
 
   function authMessage() {
-    return document.documentElement.lang === 'de' ? 'Administrator-PIN erforderlich.' : 'Administrator PIN required.';
+    return document.documentElement.lang === 'de' ? 'PIN erforderlich.' : 'PIN required.';
   }
 
   function promptForPin() {

@@ -796,7 +796,10 @@ html#case-root#case-root#case-root[data-cab-theme] body .med20-cabcde-step:first
 /* ---- 16. Small finishes ---------------------------------------------------------------------------
    Search fields without the inner shadow; Terminal's status line in the theme's colours. */
 html#case-root#case-root#case-root[data-cab-theme] body :is([class*="search-wrap"], [class*="searchbox"], [class*="-search"], [data-cd-ui-search-shell], [data-cds-search]):not(#cab-x):not(#cab-y) { box-shadow: none !important; }
-html#case-root#case-root#case-root[data-cab-theme] body .terminal-footer span:first-child:not(#cab-x) { color: var(--cab-ok) !important; }
+html#case-root#case-root#case-root[data-cab-theme] body .terminal-footer {
+  & span[data-state="ok"]:not(#cab-x) { color: var(--cab-ok) !important; }
+  & span[data-state="bad"]:not(#cab-x) { color: var(--cab-danger) !important; }
+}
 /* Settings pane headings: one straight rule under the title (rounded corners bent its ends). */
 html#case-root#case-root#case-root[data-cab-theme] body .settings-pane-heading-v3:not(#cab-x):not(#cab-y) { border-radius: 0 !important; border-bottom-color: var(--cab-rule) !important; }
 /* Every primary button flat, like .cf-btn.primary. */
@@ -1268,7 +1271,7 @@ html#case-root[data-cab-theme] .vault-backup-grid > .vault-panel > * { margin-bl
   .media-toast, .mem-toast, .mesh-settings-toast-v8, .mesh-toast, .notes-toast, .settings-toast,
   .tools-toast, .tr-toast, .transfer-toast, .vault-toast) {
   background: var(--cab-surface) !important; color: var(--cab-ink) !important;
-  border: 1px solid var(--cab-edge) !important; border-inline-start: 3px solid var(--cab-toast-accent, var(--cab-accent)) !important;
+  border: 1px solid var(--cab-toast-accent, var(--cab-edge)) !important;
   border-radius: var(--cab-r-card, 12px) !important; box-shadow: none !important; backdrop-filter: none !important;
   font-family: var(--cab-font); font-weight: 600; line-height: 1.4;
 }
@@ -1413,11 +1416,14 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body select option 
 /* Chips, badges and the few boxes with a size of their own follow the look's corners, so a design with square
    corners is square throughout. (Rugged squares everything itself.) */
 html#case-root#case-root#case-root#case-root[data-cab-theme]:not([data-bothy-design="rugged"]) body {
-  & :is(.gaming-toggle, .kfv-chip, .media-chip, .kem-add, .kem-module-add, .mesh-switch, .gaming-status-pill, .transfer-summary, .vault-state-badge, .vault-memory-badge, .vault-unlocked-pill):not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-pill) !important; }
-  & .tr-category-row > button:not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-ctl) !important; }
+  & :is(.kem-add, .kem-module-add, .mesh-switch, .gaming-status-pill, .transfer-summary, .vault-state-badge, .vault-memory-badge, .vault-unlocked-pill):not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-pill) !important; }
+  /* What you press is shaped like a button, what only tells you something may be a pill. */
+  & :is(.gaming-toggle, .kfv-chip, .media-chip, .media-folder-strip code):not(#cab-x):not(#cab-y) { border-radius: var(--cab-r-ctl) !important; }
   & :is(.med20-card-icon, .med20-search-result-icon):not(#cab-x):not(#cab-y) { border-radius: min(10px, var(--cab-r-card)) !important; }
   & .terminal-login-card:not(#cab-x) { border-radius: min(16px, var(--cab-r-card)) !important; }
 }
+/* Ranger and Hearth have round buttons, so the small ones are round there too. */
+html#case-root#case-root#case-root#case-root[data-cab-theme]:is([data-bothy-design="ranger"], [data-bothy-design="hearth"]) body :is(.gaming-toggle, .kfv-chip, .media-chip):not(#cab-x):not(#cab-y):not(#cab-z) { border-radius: var(--cab-r-pill) !important; }
 /* "All good" and "saved here" in the theme's own good colour everywhere, not in the accent. */
 html#case-root#case-root#case-root#case-root[data-cab-theme] body {
   & :is(.notes-state-dot, .vault-state-badge i, .vault-memory-badge i, .vault-unlocked-pill i):not(#cab-x) { background: var(--cab-ok) !important; box-shadow: none !important; }
@@ -1439,8 +1445,9 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body .gaming-game-a
 /* Settings and System scroll inside their panel. The room for that scroll bar lies in the page's margin, so their
    content ends where every other page's does, and it starts at the same height. */
 @media (min-width: 900px) {
-  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) :is(main.settings-shell .settings-content-v3, main.cd-platform-shell .cd-platform-content):not(#cab-x) { margin-right: -10px !important; }
-  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main.settings-shell .settings-content-v3 > .settings-pane-v3:not(#cab-x) { padding-right: 0 !important; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) :is(main.settings-shell .settings-content-v3, main.cd-platform-shell .cd-platform-content):not(#cab-x) { margin-right: -22px !important; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main.settings-shell .settings-content-v3 > .settings-pane-v3:not(#cab-x) { padding-right: 12px !important; }
+  html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main.cd-platform-shell .cd-platform-content:not(#cab-x) { padding-right: 12px !important; }
   html#case-root#case-root#case-root#case-root[data-cab-theme] body:not([data-cd-native-header-shell]) main:is(.settings-shell, .transfer-shell, .gaming-shell:has(> .gaming-hero)):not(#cab-x) { row-gap: 0 !important; }
 }
 
@@ -1647,20 +1654,6 @@ html#case-root#case-root#case-root#case-root[data-cab-theme] body {
   & .cd-platform-section-head h2:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { font-size: 1.25rem !important; line-height: 1.25 !important; }
   & .cd-platform-pane.active:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 24px !important; }
   & :is(.cd-platform-two, .cd-platform-action-grid):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { gap: 28px 36px !important; }
-  & .cd-platform-stat-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px 0 !important; padding-bottom: 16px !important; border-bottom: 1px solid var(--cab-rule) !important;
-    & > article.cf-panel { padding: 2px 16px 2px 20px !important; border: 0 solid var(--cab-rule) !important; border-left-width: 1px !important; align-content: start; }
-    & > article.cf-panel:nth-child(2n+1) { padding-left: 0 !important; border-left-width: 0 !important; }
-    & > article > span { font-size: .875rem !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--cab-ink) !important; }
-    & > article > strong { font-family: var(--hh-head, var(--rn-head, var(--cab-font))) !important; font-size: 1.625rem !important; line-height: 1.15 !important; }
-    & > article > small { font-size: .8125rem !important; color: var(--cab-muted) !important; }
-  }
-  @container (min-width: 620px) {
-    & .cd-platform-stat-grid:not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      & > article.cf-panel:nth-child(n+2) { padding-left: 20px !important; border-left-width: 1px !important; }
-    }
-  }
   & :is(.cd-platform-facts, .cd-platform-checks, .cd-platform-list):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) { display: block !important; margin: 10px 0 0 !important; border-top: 1px solid var(--cab-rule) !important; }
   & :is(.cd-platform-facts > div, .cd-platform-check-row, .cd-platform-list-item):not(#cab-x):not(#cab-y):not(#cab-z):not(#cab-w) {
     display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 20px !important; min-height: 0 !important; padding: 11px 0 !important;
@@ -1786,8 +1779,11 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
     & > div { display: flex !important; justify-content: space-between !important; align-items: baseline !important; gap: 16px !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; }
     & strong { color: var(--cab-ink) !important; font: 600 .875rem/1.4 var(--cab-font) !important; text-align: right; } }
   & .mesh-settings-status-v8 .mesh-settings-status-message-v8 { display: block !important; }
-  & .settings-connectivity-warning-v7c { display: block !important; margin: 0 0 6px !important; padding: 0 0 0 14px !important; border: 0 solid var(--cab-warn) !important; border-left-width: 3px !important; border-radius: 0 !important; background: none !important; clip-path: none !important;
-    & strong { display: block !important; color: var(--cab-ink) !important; } & span { color: var(--cab-muted) !important; } &.neutral { border-color: var(--cab-edge) !important; } }
+  & .settings-connectivity-warning-v7c { display: block !important; margin: 0 0 6px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; clip-path: none !important;
+    & strong { display: block !important; color: var(--cab-warn) !important; } & span { color: var(--cab-muted) !important; } &.neutral strong { color: var(--cab-ink) !important; } }
+  & .settings-connectivity-facts-v7c { border-radius: 0 !important; }
+  & .settings-connectivity-list-v7c { gap: 0 !important; }
+  & .settings-connectivity-item-v7c { padding: 11px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; &.active strong { color: var(--cab-accent-text, var(--cab-accent)) !important; } }
   & .connectivity-networks { gap: 24px 36px !important; }
   & .settings-hotspot-card-v7d { margin-top: 22px !important; padding-top: 18px !important; border-top-width: 1px !important; }
   & .settings-connectivity-list-v7c { border-color: var(--cab-rule) !important; }
@@ -1797,6 +1793,41 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   & .dk-empty { display: grid !important; justify-items: start !important; gap: 10px !important; padding: 2px 0 14px !important; border: 0 !important; background: none !important; color: var(--cab-muted) !important; text-align: left !important; &::before, & > svg { display: none !important; } }
   & .tr-pack-table { gap: 0 36px !important; }
   & .tr-pack-row { padding: 10px 0 !important; border-bottom-width: 1px !important; }
+  /* The small windows of the top bar and the status buttons: rows with a line between them, like the pages. */
+  & .case-disclosure-body :is(.cf-status-grid, .media-stat-grid, .media-reliability-stats, .tr-engine-grid, .gaming-hero-stats, .kh-status-grid):not(#cab-x) {
+    display: block !important; margin: 8px 0 0 !important; border-top: 1px solid var(--cab-rule) !important;
+    & > div { display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: baseline !important; gap: 20px !important; min-height: 0 !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+    & > div > span { flex: none !important; font-size: 13px !important; } & > div > strong { min-width: 0; text-align: end !important; }
+  }
+  & #cd-ups-v3-panel:not(#cab-x) {
+    padding: 16px !important;
+    &::before, &::after { display: none !important; }
+    & .ups-v3-title { font-size: 1.125rem !important; }
+    & .ups-v3-hero { display: flex !important; align-items: baseline !important; gap: 10px !important; margin: 10px 0 8px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
+    & .ups-v3-big { font-size: 1.75rem !important; line-height: 1.1 !important; }
+    & .ups-v3-metrics { display: block !important; margin: 14px 0 0 !important; border-top: 1px solid var(--cab-rule) !important; }
+    & .ups-v3-metric { display: flex !important; flex-direction: row !important; justify-content: space-between !important; align-items: baseline !important; min-height: 0 !important; padding: 9px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+    & .ups-v3-metric-label { font-size: 13px !important; } & .ups-v3-metric-value { font-size: 14px !important; }
+    & .ups-v3-note { display: block !important; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; font-size: 12px !important; line-height: 1.5 !important; }
+  }
+
+  & #deckActivity .ac-icon { width: 22px !important; height: 22px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
+  & #deckActivity .ac-day:not(:first-child) { margin-top: 24px !important; }
+
+  /* An empty list says so where its first entry would be, on the same left edge, without a picture. */
+  & :is(.transfer-empty, .media-empty, .notes-empty):not(#cab-x):not([hidden]) {
+    display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 4px !important;
+    top: 0 !important; min-height: 0 !important; padding: 18px 0 !important; border: 0 !important; background: none !important; text-align: left !important;
+    &::before { display: none !important; }
+    & > * { align-self: flex-start !important; margin: 0 !important; text-align: left !important; }
+    & > :is(button, .media-folder-strip) { justify-content: flex-start !important; margin-top: 12px !important; }
+    & > :is(.notes-empty-icon, .media-empty-art) { display: none !important; }
+  }
+  & .transfer-table-wrap:has(> .transfer-empty:not([hidden])) > .transfer-table { display: none !important; }
+  & .tr-lower-grid .tr-panel-head { box-sizing: border-box !important; min-height: 55px !important; }
+  & .tr-category-row > button:not(#cab-x):not(#cab-y) { border-radius: 0 !important; &.active { background: none !important; } }
+  & .med20-card-grid > * { align-content: start !important; }
+  & .cd-platform-more > summary { width: max-content; padding: 12px 0; cursor: pointer; color: var(--cab-muted) !important; font-size: .875rem; }
   & #packDownloadPanel { margin: 0 0 10px !important; }
   & .tr-command-card { display: grid !important; grid-template-columns: 1fr !important; justify-items: start !important; justify-content: stretch !important; padding: 12px 14px !important; gap: 2px !important; text-align: left !important; &::before { display: none !important; } & > svg { display: none !important; } & span { color: var(--cab-muted) !important; font: 400 .875rem/1.4 var(--cab-font) !important; letter-spacing: 0 !important; text-transform: none !important; } & strong { color: var(--cab-ink) !important; } & span:last-child { color: var(--cab-accent-text) !important; } }
 }

@@ -9,7 +9,6 @@
   const STALE_SECONDS = 45;
   const BUTTON_ID = 'cd-ups-v3-button';
   const PANEL_ID = 'cd-ups-v3-panel';
-  const RING_CIRCUMFERENCE = 175.93;
   const CACHE_KEY = 'bothy.ups.v3.lastStatus.3.3';
   const NONE_KEY = 'bothy.ups.none';  // '1' while the device has no battery (read by topbar-first-frame-v1.js)
 
@@ -23,65 +22,59 @@
 
   const labels = {
     en: {
-      battery: 'UPS battery',
-      external: 'External power',
+      battery: 'Battery',
+      external: 'Plugged in',
       onBattery: 'On battery',
       low: 'Battery low',
       critical: 'Battery critical',
       unavailable: 'UPS unavailable',
       stale: 'UPS data stale',
       voltage: 'Voltage',
-      updated: 'Updated',
+      updated: 'Updated %',
       runtime: 'Runtime',
       powerDraw: 'Power draw',
-      powerFlow: 'Power flow',
+      powerFlow: 'Power',
       current: 'Current',
       charging: 'Charging',
       calculating: 'Calculating…',
       notAvailable: 'Not available',
-      monitorMethod: 'UPS monitor estimate',
-      autoCapacityMethod: 'Auto-calibrated load estimate',
-      capacityMethod: 'Configured-capacity estimate',
+      monitorMethod: 'The time left is an estimate',
+      autoCapacityMethod: 'The time left is an estimate',
+      capacityMethod: 'The time left is an estimate',
             reserveMethod: 'Reserve reached',
-      learningMethod: 'Learning discharge rate',
-      powerMissing: 'Current sensor data unavailable',
+      learningMethod: 'The time left is still being worked out',
+      powerMissing: 'Without a current sensor there is no time left to show',
       estimate: 'Charge level is estimated from battery voltage.',
-      powerEstimate: 'Runtime follows the UPS monitor when available. Effective battery capacity is learned automatically from runtime and net battery draw.',
       close: 'Close',
-      live: 'Live power status',
-      supplied: 'Power adapter detected',
       discharging: 'Running from the UPS battery',
       staleHint: 'Waiting for fresh monitor data',
       unavailableHint: 'The local UPS bridge is not responding'
     },
     de: {
-      battery: 'USV-Akku',
-      external: 'Externe Stromversorgung',
+      battery: 'Akku',
+      external: 'Am Netzteil',
       onBattery: 'Akkubetrieb',
       low: 'Akkustand niedrig',
       critical: 'Akkustand kritisch',
       unavailable: 'USV nicht verfügbar',
       stale: 'USV-Daten veraltet',
       voltage: 'Spannung',
-      updated: 'Aktualisiert',
+      updated: 'Aktualisiert %',
       runtime: 'Laufzeit',
-      powerDraw: 'Leistungsaufnahme',
-      powerFlow: 'Leistungsfluss',
+      powerDraw: 'Verbrauch',
+      powerFlow: 'Leistung',
       current: 'Strom',
       charging: 'Wird geladen',
       calculating: 'Wird berechnet…',
       notAvailable: 'Nicht verfügbar',
-      monitorMethod: 'Schätzung des USV-Monitors',
-      autoCapacityMethod: 'Automatisch kalibrierte Lastschätzung',
-      capacityMethod: 'Schätzung mit konfigurierter Kapazität',
+      monitorMethod: 'Die Laufzeit ist geschätzt',
+      autoCapacityMethod: 'Die Laufzeit ist geschätzt',
+      capacityMethod: 'Die Laufzeit ist geschätzt',
             reserveMethod: 'Reserve erreicht',
-      learningMethod: 'Entladerate wird gelernt',
-      powerMissing: 'Keine Stromsensordaten verfügbar',
+      learningMethod: 'Die Laufzeit wird noch berechnet',
+      powerMissing: 'Ohne Stromsensor lässt sich keine Laufzeit angeben',
       estimate: 'Der Ladezustand wird aus der Akkuspannung geschätzt.',
-      powerEstimate: 'Die Laufzeit folgt nach Möglichkeit dem USV-Monitor. Die effektive Akkukapazität wird automatisch aus Laufzeit und Netto-Akkuleistung gelernt.',
       close: 'Schließen',
-      live: 'Live-Stromstatus',
-      supplied: 'Netzteil erkannt',
       discharging: 'Betrieb über den USV-Akku',
       staleHint: 'Warte auf aktuelle Monitordaten',
       unavailableHint: 'Die lokale USV-Schnittstelle antwortet nicht'
@@ -152,7 +145,7 @@
   function stateCopy(status) {
     if (!status) return { title: t('unavailable'), hint: t('unavailableHint') };
     if (status.stale) return { title: t('stale'), hint: t('staleHint') };
-    if (status.external) return { title: t('external'), hint: t('supplied') };
+    if (status.external) return { title: t('external'), hint: '' };
     if (status.percent < 15) return { title: t('critical'), hint: t('discharging') };
     if (status.percent < 35) return { title: t('low'), hint: t('discharging') };
     return { title: t('onBattery'), hint: t('discharging') };
@@ -260,12 +253,7 @@
     if (!status || !Number.isFinite(status.age)) return '—';
     const seconds = Math.max(0, Math.round(status.age));
     if (seconds < 2) return language() === 'de' ? 'gerade eben' : 'just now';
-    return `${seconds}s`;
-  }
-
-  function ringOffset(percent, usable) {
-    if (!usable) return RING_CIRCUMFERENCE.toFixed(2);
-    return (RING_CIRCUMFERENCE * (1 - clamp(percent, 0, 100) / 100)).toFixed(2);
+    return language() === 'de' ? `vor ${seconds} s` : `${seconds} s ago`;
   }
 
   function formatPower(watts) {
@@ -294,7 +282,6 @@
 
   function runtimeHint(status) {
     if (!status || status.stale) return t('notAvailable');
-    if (status.external) return t('supplied');
     if (status.runtimeAvailable) {
       if (status.runtimeMethod === 'monitor') return t('monitorMethod');
       if (status.runtimeMethod === 'auto_capacity') return t('autoCapacityMethod');
@@ -313,66 +300,38 @@
     const copy = stateCopy(s);
     const percent = usable ? Math.round(s.percent) : null;
     const progress = usable ? clamp(percent, 0, 100) : 0;
-    const offset = ringOffset(progress, usable);
     const external = usable && s.external;
     const state = visualState(s);
     const powerLabel = external ? t('powerFlow') : t('powerDraw');
     panel.dataset.state = state;
     panel.dataset.external = external ? '1' : '0';
     panel.setAttribute('aria-label', `${t('battery')}: ${copy.title}`);
+    const row = (label, value) => `<div class="ups-v3-metric"><span class="ups-v3-metric-label">${escapeHtml(label)}</span><span class="ups-v3-metric-value">${escapeHtml(value)}</span></div>`;
+    const measured = usable && s.powerAvailable;
+    const notes = [usable && !s.external ? `${runtimeHint(s)}.` : '', t('estimate'), s && Number.isFinite(s.age) ? `${t('updated').replace('%', relativeAge(s))}.` : ''].filter(Boolean);
     panel.innerHTML = `
       <div class="ups-v3-head">
-        <div>
-          <p class="ups-v3-kicker">BOTHY POWER</p>
-          <h2>${escapeHtml(t('battery'))}</h2>
-        </div>
+        <h2 class="ups-v3-title">${escapeHtml(t('battery'))}</h2>
         <button class="ups-v3-close" type="button" data-cd-icon-only aria-label="${escapeHtml(t('close'))}">×</button>
       </div>
-      <div class="ups-v3-status-row">
-        <span class="ups-v3-status-badge"><span class="ups-v3-status-dot" aria-hidden="true"></span>${escapeHtml(copy.title)}</span>
-        <span class="ups-v3-updated">${escapeHtml(t('updated'))} ${escapeHtml(relativeAge(s))}</span>
-      </div>
       <div class="ups-v3-hero">
-        <div class="ups-v3-ring" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <circle class="ups-v3-ring-track" cx="32" cy="32" r="28"></circle>
-            <circle class="ups-v3-ring-meter" cx="32" cy="32" r="28" stroke-dasharray="${RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset}"></circle>
-          </svg>
-          <span class="ups-v3-ring-bolt">⚡</span>
-        </div>
-        <div>
-          <div class="ups-v3-big">${usable ? `${percent}%` : '--%'}</div>
-          <div class="ups-v3-state">${escapeHtml(copy.title)}</div>
-          <div class="ups-v3-substate">${escapeHtml(copy.hint)}</div>
-        </div>
+        <div class="ups-v3-big">${usable ? `${percent}%` : '--%'}</div>
+        <div class="ups-v3-state">${escapeHtml(copy.title)}</div>
+        ${usable ? '' : `<div class="ups-v3-substate">${escapeHtml(copy.hint)}</div>`}
       </div>
       <div class="ups-v3-progress" role="progressbar" aria-label="${escapeHtml(t('battery'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${usable ? progress : 0}">
         <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-          <rect class="ups-v3-progress-track" x="0" y="0" width="100" height="8" rx="4"></rect>
-          <rect class="ups-v3-progress-fill" x="0" y="0" width="${progress}" height="8" rx="4"></rect>
+          <rect class="ups-v3-progress-track" x="0" y="0" width="100" height="8"></rect>
+          <rect class="ups-v3-progress-fill" x="0" y="0" width="${progress}" height="8"></rect>
         </svg>
       </div>
       <div class="ups-v3-metrics">
-        <div class="ups-v3-metric ups-v3-metric--runtime">
-          <span class="ups-v3-metric-label">${escapeHtml(t('runtime'))}</span>
-          <span class="ups-v3-metric-value">${escapeHtml(formatRuntime(s))}</span>
-          <span class="ups-v3-metric-hint">${escapeHtml(runtimeHint(s))}</span>
-        </div>
-        <div class="ups-v3-metric">
-          <span class="ups-v3-metric-label">${escapeHtml(powerLabel)}</span>
-          <span class="ups-v3-metric-value">${usable && s.powerAvailable ? escapeHtml(formatPower(s.power)) : '—'}</span>
-          <span class="ups-v3-metric-hint">${usable && s.powerAvailable ? escapeHtml(t('live')) : escapeHtml(t('notAvailable'))}</span>
-        </div>
-        <div class="ups-v3-metric">
-          <span class="ups-v3-metric-label">${escapeHtml(t('current'))}</span>
-          <span class="ups-v3-metric-value">${usable && s.powerAvailable ? escapeHtml(formatCurrent(s.current)) : '—'}</span>
-        </div>
-        <div class="ups-v3-metric">
-          <span class="ups-v3-metric-label">${escapeHtml(t('voltage'))}</span>
-          <span class="ups-v3-metric-value">${usable && s.voltage !== null ? `${s.voltage.toFixed(3)} V` : '—'}</span>
-        </div>
+        ${external ? '' : row(t('runtime'), formatRuntime(s))}
+        ${row(powerLabel, measured ? formatPower(s.power) : '—')}
+        ${row(t('current'), measured ? formatCurrent(s.current) : '—')}
+        ${row(t('voltage'), usable && s.voltage !== null ? `${s.voltage.toFixed(2)} V` : '—')}
       </div>
-      <p class="ups-v3-note"><span class="ups-v3-note-icon" aria-hidden="true">◇</span><span>${escapeHtml(t('estimate'))} ${escapeHtml(t('powerEstimate'))}</span></p>`;
+      <p class="ups-v3-note">${escapeHtml(notes.join(' '))}</p>`;
 
     const close = panel.querySelector('.ups-v3-close');
     if (close) close.addEventListener('click', closePanel);

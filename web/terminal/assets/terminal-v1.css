@@ -150,7 +150,9 @@ body.terminal-page{margin:0;background:#000607;color:var(--terminal-text);overfl
   min-height:40px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;
   border-top:1px solid var(--terminal-border);background:#071112;color:#9fb6b0;font-size:12px;
 }
-.terminal-footer span:first-child{color:var(--terminal-accent);font-weight:750;}
+.terminal-footer span:first-child{font-weight:750;}
+.terminal-footer span[data-state="ok"]{color:var(--cab-ok,var(--terminal-accent));}
+.terminal-footer span[data-state="bad"]{color:var(--cab-danger,#ff8f7a);}
 @media (max-width:900px){
   body.terminal-page{overflow:auto;}
   .terminal-shell{height:auto;min-height:calc(100dvh - 74px);}

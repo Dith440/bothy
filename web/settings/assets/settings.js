@@ -18,7 +18,8 @@
 
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
   const say = text => window.BothySettingsGerman ? window.BothySettingsGerman.say(text) : text;  // settings-german-v1.js
-  const profileName = name => window.BothySettingsGerman ? window.BothySettingsGerman.profile(name) : name;
+  const PROFILES = {full:'Full', balanced:'Balanced', cool:'Cool', mesh:'Mesh only', maps:'Maps only', manual:'set by hand'};
+  const profileName = name => say(PROFILES[name] || name);
   const now = () => new Date().toLocaleTimeString(document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 
   function log(message, outcome='') {
@@ -41,8 +42,18 @@
     box._timer = setTimeout(() => box.classList.remove('show'), outcome === 'failed' ? 4800 : 3200);
   }
 
+  // The words on a button: a power profile has its name in <strong>, next to a line that explains it.
+  const face = button => button.querySelector('strong') || button;
+
   function rememberText(button) {
-    if (button && !DEFAULT_TEXT.has(button)) DEFAULT_TEXT.set(button, button.textContent.trim());
+    if (button && !DEFAULT_TEXT.has(button)) DEFAULT_TEXT.set(button, face(button).textContent.trim());
+  }
+
+  /** A button that switches something says what it will do. It keeps "Done" or "Switching…" until that is over. */
+  function setSwitch(button, on) {
+    if (!button) return;
+    DEFAULT_TEXT.set(button, say(on ? 'Switch off' : 'Switch on'));
+    if (!['is-busy', 'is-success', 'is-error'].some(name => button.classList.contains(name))) button.textContent = DEFAULT_TEXT.get(button);
   }
 
   function setButtonBusy(button, busy=true, label='Working…') {
@@ -51,7 +62,7 @@
     button.classList.toggle('is-busy', busy);
     button.disabled = busy;
     button.setAttribute('aria-busy', busy ? 'true' : 'false');
-    button.textContent = busy ? say(label) : DEFAULT_TEXT.get(button);
+    face(button).textContent = busy ? say(label) : DEFAULT_TEXT.get(button);
   }
 
   function markButtonResult(button, outcome='active', message='Done') {
@@ -61,11 +72,11 @@
     button.classList.add(failed ? 'is-error' : 'is-success');
     button.disabled = false;
     button.setAttribute('aria-busy', 'false');
-    button.textContent = say(failed ? (outcome === 'unsupported' ? 'Unsupported' : 'Failed') : outcome === 'scheduled' ? 'Scheduled' : outcome === 'verified' ? 'Verified' : 'Done');
+    face(button).textContent = say(failed ? (outcome === 'unsupported' ? 'Unsupported' : 'Failed') : outcome === 'scheduled' ? 'Scheduled' : outcome === 'verified' ? 'Verified' : 'Done');
     toast(message, outcome);
     setTimeout(() => {
       button.classList.remove('is-success', 'is-error');
-      button.textContent = DEFAULT_TEXT.get(button) || button.textContent;
+      face(button).textContent = DEFAULT_TEXT.get(button) || face(button).textContent;
     }, failed ? 2600 : 1700);
   }
 
@@ -330,7 +341,7 @@
     const pill = $(`${kind}Support`);
     pill?.classList.toggle('ok', available);
     pill?.classList.toggle('muted', !available);
-    setText(`${kind}Reason`, available ? (kind === 'brightness' ? `Backlight device: ${capability.device || 'detected'}` : `Method: ${capability.method || 'detected'}`) : (capability?.reason || 'Not supported by this hardware stack.'));
+    setText(`${kind}Reason`, available ? '' : (capability?.reason || 'Not supported by this hardware stack.'));
     const controls = $(`${kind}Controls`);
     controls?.classList.toggle('settings-controls-disabled', !available);
     controls?.querySelectorAll('button,input,select').forEach(element => { element.disabled = !available; });
@@ -589,14 +600,13 @@
     setText('opsLastSnapshot', latest.time_utc ? relativeTime(latest.time_utc) : '--');
     setText('opsTempNow', Number.isFinite(Number(latest.temperature_c)) ? `${Number(latest.temperature_c).toFixed(1)}°C` : '--');
     setText('opsTemp24', Number.isFinite(Number(tempSummary.min)) && Number.isFinite(Number(tempSummary.max)) ? `${Number(tempSummary.min).toFixed(1)}–${Number(tempSummary.max).toFixed(1)}°C` : '--');
-    setText('opsThrottle24', `${throttleEvents} / 24 h`);
+    setText('opsThrottle24', throttleEvents ? `${throttleEvents}× in 24 h` : 'not in 24 h');
     setText('opsStorage', dataDisk.available ? `${dataDisk.free_gb} GB free · ${dataDisk.percent_used}% used` : 'unavailable');
     setText('opsSmart', smart.available ? smart.passed === true ? `passed${smart.temperature_c ? ` · ${smart.temperature_c}°C` : ''}` : smart.passed === false ? 'attention required' : 'available · unknown result' : (smart.reason || 'not available'));
-    setText('opsServiceFailures', `${Number(services.failed_count || 0)} failed`);
+    setText('opsServiceFailures', Number(services.failed_count || 0) || 'none');
     const timer = operations.timer || {};
     const timerLabel = timer.active ? 'active' : timer.installed ? 'inactive' : 'missing';
-    setText('opsTimerState', `timer ${timerLabel}`);
-    setText('opsTimerCompact', timerLabel);
+    setText('opsTimerState', timer.active ? '' : `timer ${timerLabel}`);
     renderHealthChart(operations.recent || []);
     renderExternalDevices(operations);
     renderRecovery(operations);
@@ -609,8 +619,6 @@
 
     const previous = String(payload?.previous_profile || '');
     setText('previousProfileName', profileName(previous) || 'none recorded');
-    setText('previousProfileState', profileName(previous) || 'none');
-    $('previousProfileState')?.classList.toggle('ok', Boolean(previous));
     if ($('previousProfileBtn')) $('previousProfileBtn').disabled = !previous;
     renderAudit(payload?.audit || {});
   }
@@ -636,17 +644,18 @@
     lastStatus = status;
     setText('statusHost', status.primary_ip || status.hostname || location.hostname);
     setText('statusTemp', status.temp_display || '--.-°C');
-    setText('statusThrottle', status.throttle_short || '--');
+    // "OK", or the firmware's code: its lowest four bits are the present, the others what happened since the start.
+    const slowed = /^0x[0-9a-f]+$/i.test(status.throttle_short || '') ? (Number(status.throttle_short) & 15 ? 'yes' : 'earlier') : status.throttle_short === 'OK' ? 'no' : '--';
+    setText('statusThrottle', slowed);
     setText('statusCpu', status.cpu ? `${status.cpu.current_mhz || '--'} / ${status.cpu.max_mhz || '--'} MHz` : '--');
     setText('statusDisk', status.data_disk ? `${status.data_disk.percent || '--'} used` : '--');
-    setText('apiVersion', `v${status.api_version || '--'}`);
     const last = status.last_action;
     setText('lastAction', last ? `${actionName(last.action)}${['failed', 'unsupported'].includes(last.outcome) ? ` · ${say(last.outcome)}` : ''}` : 'none');
 
     const power = status.power || {};
     const inferred = power.inferred_profile || status.power_mode || 'manual';
     setActiveProfile(inferred, Boolean(power.drift));
-    setText('powerDrift', power.drift ? `chosen ${power.selected_profile || '--'}, running ${inferred}` : (power.selected_profile || inferred) === 'manual' ? 'set by hand' : 'as chosen');
+    setText('powerDrift', power.drift ? 'changed by hand' : profileName(power.selected_profile || inferred));
     const driftReasons = Array.isArray(power.drift_reasons) ? power.drift_reasons.filter(Boolean) : [];
     setText('powerVerification', power.ok === false
       ? (power.error || 'Power status unavailable')
@@ -656,12 +665,22 @@
     $('powerVerification')?.classList.toggle('warn', Boolean(power.drift || power.ok === false));
     $('powerVerification')?.classList.toggle('ok', Boolean(power.ok !== false && !power.drift));
 
+    const ai = (status.service_catalog || []).filter(service => ['bothy-ask', 'ollama'].includes(service.key));
+    const aiButton = document.querySelector('[data-action="ai-toggle"]');
+    const aiOn = ai.length > 0 && ai.every(isActive);
+    const aiMissing = ai.some(service => service.present === false);
+    setText('askAiState', aiMissing ? 'not installed' : aiOn ? 'on' : 'off');
+    setSwitch(aiButton, aiOn);
+    if (aiButton && !aiButton.classList.contains('is-busy')) { aiButton.disabled = aiMissing; aiButton.dataset.enable = aiOn ? '0' : '1'; }
+
     const radios = status.radios || {};
     setText('wifiState', radios.wifi?.present === false ? 'not detected' : radios.wifi?.blocked ? 'wifi off' : 'wifi on');
     setText('wifiDetail', radios.wifi?.present === false ? 'missing' : radios.wifi?.blocked ? 'off' : 'on');
     setText('btDetail', radios.bluetooth?.present === false ? 'missing' : radios.bluetooth?.blocked ? 'off' : 'on');
     const wifiButton = document.querySelector('[data-action="wifi-toggle"]');
     const bluetoothButton = document.querySelector('[data-action="bluetooth-toggle"]');
+    setSwitch(wifiButton, !radios.wifi?.blocked);
+    setSwitch(bluetoothButton, !radios.bluetooth?.blocked);
     if (wifiButton) {
       wifiButton.disabled = radios.wifi?.present === false;
       wifiButton.title = radios.wifi?.present === false ? say('No Wi-Fi radio was detected.') : '';
@@ -711,7 +730,7 @@
   }
 
   function actionBusyLabel(action, payload) {
-    if (action === 'profile') return `Applying ${payload.mode || ''}…`;
+    if (action === 'profile') return 'Switching…';
     if (action === 'service') return payload.enable ? 'Starting…' : 'Stopping…';
     if (action === 'app') return payload.enable ? 'Switching on…' : 'Switching off…';
     if (action === 'radio') return 'Switching…';
@@ -1095,6 +1114,7 @@
       if (!button) return;
       const action = button.dataset.action;
       if (action === 'profile') act('profile', {mode:button.dataset.mode}, button);
+      else if (action === 'ai-toggle') act('profile', {mode:button.dataset.enable === '1' ? 'ai-on' : 'ai-off'}, button);
       else if (action === 'wifi-toggle') act('radio', {radio:'wifi', blocked:!Boolean(lastStatus?.radios?.wifi?.blocked)}, button);
       else if (action === 'bluetooth-toggle') act('radio', {radio:'bluetooth', blocked:!Boolean(lastStatus?.radios?.bluetooth?.blocked)}, button);
       else if (action === 'screen-off') act('screen', {state:'off'}, button);
