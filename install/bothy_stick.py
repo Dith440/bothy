@@ -8,6 +8,8 @@ installer sets that up (share), also on a stick that was made before a folder wa
 import os
 import shutil
 import sqlite3
+import struct
+import sys
 
 DRIVE = "/mnt/bothy"         # the stick's exFAT partition, which other computers can open too
 CONTENT = "/data"            # its Content folder
@@ -28,6 +30,48 @@ StateDirectory=
 SupplementaryGroups=bothy
 ReadWritePaths={at}
 """
+# What gives the drive Bothy's icon: Windows reads the first file, the file managers of GNOME, Cinnamon, Xfce and
+# others the second one, KDE's Dolphin the third.
+ICON_FILES = {
+    "autorun.inf": "[autorun]\r\nicon=Bothy\\bothy.ico\r\n",
+    ".xdg-volume-info": "[Volume Info]\nIconFile=Bothy/bothy.png\n",
+    ".directory": "[Desktop Entry]\nIcon=./Bothy/bothy.png\n",
+}
+
+
+def icon(drive):
+    """Give the drive Bothy's icon. Files of these names that somebody else put there stay as they are."""
+    for name, text in ICON_FILES.items():
+        path = os.path.join(drive, name)
+        try:
+            if os.path.lexists(path):
+                with open(path, "rb") as fh:
+                    if fh.read(4096) != text.encode():
+                        continue
+            else:
+                with open(path, "wb") as fh:
+                    fh.write(text.encode())
+            hide(path)
+        except OSError as error:   # only the icon is missing then, such as when a virus scanner guards autorun.inf
+            print(f"  The drive keeps its old icon ({name}: {error.strerror or error})")
+
+
+def hide(path):
+    """Set the file's "hidden" attribute, which Windows goes by; Linux has it on FAT and exFAT drives only."""
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.kernel32.SetFileAttributesW(str(path), 0x2)
+        return
+    import fcntl
+    get, put, hidden = 0x80047210, 0x40047211, 0x2   # FAT_IOCTL_GET_ATTRIBUTES, FAT_IOCTL_SET_ATTRIBUTES
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        now = struct.unpack("I", fcntl.ioctl(fd, get, bytes(4)))[0]
+        fcntl.ioctl(fd, put, struct.pack("I", now | hidden))
+    except OSError:
+        pass   # another file system, or an older kernel: the file is just not hidden
+    finally:
+        os.close(fd)
 
 
 def vault_in_use(folder):

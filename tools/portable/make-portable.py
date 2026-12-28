@@ -4,8 +4,8 @@
     make-portable.py DRIVE [--downloads DIR]
 
 DRIVE gets "Start Bothy on Windows.cmd", "start-bothy-on-linux.sh", "READ ME.txt", the program with Bothy's pages and
-services in Bothy/, and an empty Content/ with the guides that come with Bothy. Content that is there stays; Bothy/ is
-replaced, except for what it remembers (Bothy/state).
+services in Bothy/, Bothy's icon, and an empty Content/ with the guides that come with Bothy. Content that is there
+stays; Bothy/ is replaced, except for what it remembers (Bothy/state).
 
 DIR has the programs Windows and Linux don't bring along, as programs.py downloads and checks them: Python with the
 libraries of the Vault and Translate, and kiwix-serve, which reads the Library's books. Without DIR, those already on
@@ -24,7 +24,8 @@ import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(REPO / "install")]
+import bothy_stick  # noqa: E402
 from programs import PROGRAMS, checked, fetch, libraries  # noqa: E402  (next to this file)
 
 WEB = "/var/www/html/"
@@ -194,6 +195,8 @@ def make(drive, downloads):
         fill(REPO / repo_path, new / "services" / name)
     for name in ("bothy_portable.py", "portable-mode.js"):
         shutil.copyfile(REPO / "portable" / name, new / name)
+    for name in ("bothy.ico", "bothy.png"):
+        shutil.copyfile(REPO / "portable/icon" / name, new / name)
     shutil.copyfile(REPO / "VERSION", new / "VERSION")
     if downloads:
         unpack(downloads, new)
@@ -210,6 +213,7 @@ def make(drive, downloads):
         with open(drive / name, "w", encoding="utf-8", newline=line_end) as fh:
             fh.write(text)
     (drive / "start-bothy-on-linux.sh").chmod(0o755)
+    bothy_stick.icon(drive)
     packs = drive / "Content/knowledge/packs"
     packs.mkdir(parents=True, exist_ok=True)
     for pack in sorted((REPO / "content/packs").iterdir()):

@@ -28,7 +28,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "services/common"), "/usr/local/lib/bothy"]
 import bothy_cli  # noqa: E402
-from bothy_stick import CONTENT, DRIVE, MOUNTS  # noqa: E402
+from bothy_stick import CONTENT, DRIVE, MOUNTS, icon  # noqa: E402
 
 TODO = "/var/lib/bothy/first-start"
 KEYS = "keys made"           # a line in it, once they are
@@ -166,6 +166,7 @@ def fit_to_stick():
     subprocess.run(["udevadm", "settle", "--timeout=10"], check=False)
     output("mount", DRIVE)
     copy(COPY + "/.", DRIVE, DRIVE, used, "Putting it back")
+    icon(DRIVE)   # its files are hidden again: cp doesn't keep that
     for at in (CONTENT, *MOUNTS):
         if not mounted(at):
             output("mount", at)

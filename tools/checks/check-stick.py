@@ -160,10 +160,23 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     for kept in ("kiwix/linux", "python-linux/bin"):
         (drive / "Bothy" / kept).mkdir(parents=True)
     (drive / "Bothy/web/old.html").write_text("x")
+    (drive / ".directory").unlink()
+    (drive / ".directory").write_text("[Desktop Entry]\nIcon=mine\n")
     subprocess.run(make, check=True, capture_output=True)
     assert (drive / "Bothy/state/kept").is_file() and (drive / "Bothy/kiwix/linux").is_dir() and (drive / "Bothy/python-linux/bin").is_dir(), "an update keeps these"
     assert not (drive / "Bothy/web/old.html").exists()
-    assert sorted(p.name for p in drive.iterdir()) == ["Bothy", "Content", "READ ME.txt", "Start Bothy on Windows.cmd", "start-bothy-on-linux.sh"]
+    assert sorted(p.name for p in drive.iterdir()) == [".directory", ".xdg-volume-info", "Bothy", "Content", "READ ME.txt", "Start Bothy on Windows.cmd",
+                                                       "autorun.inf", "start-bothy-on-linux.sh"]
+    assert "Icon=mine" in (drive / ".directory").read_text(), "somebody's own file stays"
+    icon = (drive / "autorun.inf").read_text(encoding="ascii").split("icon=")[1].strip().replace("\\", "/")
+    ico, count = (drive / icon).read_bytes(), int.from_bytes((drive / icon).read_bytes()[4:6], "little")
+    assert ico[:4] == b"\0\0\1\0" and {ico[6 + 16 * n] or 256 for n in range(count)} >= {16, 32, 48, 256}
+    for n in range(count):   # each picture is where the list says, and nothing is cut off
+        size, at = (int.from_bytes(ico[6 + 16 * n + k:10 + 16 * n + k], "little") for k in (8, 12))
+        assert ico[at:at + 4] in (b"\x28\0\0\0", b"\x89PNG") and at + size <= len(ico)
+    assert (drive / (drive / ".xdg-volume-info").read_text().split("IconFile=")[1].strip()).read_bytes()[:4] == b"\x89PNG"
+    if os.name == "nt":
+        assert (drive / "autorun.inf").stat().st_file_attributes & 2, "hidden"
     assert b"\r\n" in (drive / "Start Bothy on Windows.cmd").read_bytes() and b"\r" not in (drive / "start-bothy-on-linux.sh").read_bytes()
     left = [p for p in (drive / "Bothy").rglob("*") if p.suffix in (".html", ".js", ".py") and b"@BOTHY_" in p.read_bytes().replace(b"@BOTHY_*@", b"")]
     assert not [p for p in left if p.parent.name != "services"], left
