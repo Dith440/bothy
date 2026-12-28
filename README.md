@@ -247,7 +247,7 @@ You need a stick of 8 GB or more; 32 GB or more leaves room for maps and books. 
 
 Then use it in either way. Both have the same maps, books, media, notes, languages and vault:
 
-- **Start a PC from it.** Shut the PC down, plug in the stick, switch the PC on and press the key for its start menu, often F12, F9, F8, F11 or Esc. The first start takes a few minutes and shows a PIN and a password made for this stick: write them down.
+- **Start a PC from it.** Shut the PC down, plug in the stick, switch the PC on and press the key for its start menu, often F12, F9, F8, F11 or Esc. The first start takes a few minutes. You choose a PIN and a password there, or have them made: write them down.
 - **Open it in the browser.** While Windows or Linux is running, open the drive **BOTHY**. On Windows, double-click `Start Bothy on Windows`; on Linux, run `sh start-bothy-on-linux.sh` in that folder. Only this computer can open it. Close the small window to stop Bothy, then unplug the stick.
 
 <p align="center">

@@ -6,11 +6,15 @@ stick gets its own, before any Bothy service or the kiosk runs (bothy-first-star
 
   1. the system partition and the BOTHY drive grow to the size of the stick
   2. the keys, tokens and https:// certificate, with the installer's own make_secrets()
-  3. on the screen: the keyboard layout, and a new Settings PIN and password for the desktop user, to write down
+  3. on the screen: the keyboard layout, the Settings PIN and the desktop user's password. Whoever sits there chooses
+     both, or presses Enter to have them made, and then sees them once more
 
-The PIN and the password are kept only as hashes. Until somebody confirms them with Enter, every start makes and
-shows new ones, so a stick started without a keyboard, or switched off too early, never ends up with a PIN nobody
-knows. After that TODO is gone and the service has nothing left to do.
+The PIN and the password are kept only as hashes. Until somebody confirms them with Enter, every start asks again, and
+makes new ones when nobody answers, so a stick started without a keyboard, or switched off too early, never ends up with
+a PIN nobody knows. After that TODO is gone and the service has nothing left to do.
+
+What is typed stays visible: these pages are only on the screen in front of the PC, they show the PIN and the password
+anyway, and a wrong keyboard layout is seen at once.
 """
 import argparse
 import importlib.util
@@ -44,7 +48,10 @@ MAKING_ROOM = ("  Making room for the full size of this stick. This happens once
                "  a few minutes; don't unplug it.\n")
 SECTOR, GIB, GB = 512, 1024 ** 3, 1000 ** 3
 WAIT_SECONDS = 180          # without an answer (no keyboard), the Bothy starts anyway
+PIN_RULE = re.compile(r"[0-9]{4,16}")           # as in Settings and the installer
+PASSWORD_RULE = re.compile(r"[ -~]{8,64}")      # what every keyboard and the Terminal agree on: no umlauts or accents
 PASSWORD_LENGTH = 12
+KEYBOARD = "/etc/default/keyboard"
 # Letters that are on the same key of all the layouts below, and that can't be mistaken for one another.
 PASSWORD_LETTERS = "bcdefghjknprstuvx"
 LAYOUTS = (("us", "English (US)"), ("gb", "English (UK)"), ("de", "Deutsch"), ("ch", "Schweiz"), ("fr", "Français"),
@@ -205,9 +212,25 @@ def make_secrets(user):
         os.fsync(fh.fileno())
 
 
-def new_pin():
-    result = subprocess.run([SET_PIN, "--generate", "--no-restart", "--json"], check=True, capture_output=True, text=True)
-    return json.loads(result.stdout)["pin"]
+def set_pin(pin):
+    """Set the Settings PIN to this one, or to a new one when there is none. Returns it."""
+    result = subprocess.run([SET_PIN, "--pin-stdin" if pin else "--generate", "--no-restart", "--json"], check=True,
+                            input=f"{pin}\n", capture_output=True, text=True)
+    return pin or json.loads(result.stdout)["pin"]
+
+
+def console_layout(layout):
+    """The same layout for the text console, now and at later starts; without it, a password typed on the next pages
+    would have other letters than in Bothy's Terminal. Returns whether that worked."""
+    try:
+        with open(KEYBOARD, encoding="utf-8") as fh:
+            text = re.sub(r"^XKB(LAYOUT|VARIANT)=.*$", lambda m: f'XKB{m[1]}="{layout if m[1] == "LAYOUT" else ""}"', fh.read(), flags=re.M)
+        with open(KEYBOARD, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return subprocess.run(["setupcon", "--force", "--keyboard-only", "--save"], stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def ask(question, seconds=WAIT_SECONDS):
@@ -232,8 +255,7 @@ def title(text, lines=10):
     if shutil.get_terminal_size().lines > len(bothy_cli.LOGO) + 4 + lines:
         bothy_cli.banner("First start", text)
     else:
-        rule = paint("  " + "-" * 46, bothy_cli.DIM)
-        print(f"{rule}\n  {paint('B O T H Y', '1;' + bothy_cli.BLUE)}   {paint(text, bothy_cli.WHITE)}\n{rule}")
+        bothy_cli.heading(text)
     print(flush=True)
 
 
@@ -242,13 +264,14 @@ def paint(text, code):
 
 
 def ask_layout(environment):
-    title("1 of 2  /  Your keyboard", len(LAYOUTS) + 4)
+    """The keyboard, for the kiosk and for this screen. Returns the layout, or None when nobody answers."""
+    title("1 of 3  /  Your keyboard", len(LAYOUTS) + 4)
     for number, (_, name) in enumerate(LAYOUTS, 1):
         print(f"  {paint(str(number), '1;' + bothy_cli.BLUE)}  {name}")
     while True:
         answer = ask(f"\n  Keyboard {paint('[1]', bothy_cli.DIM)} > ")
         if answer is None:
-            return False
+            return None
         if answer == "" or answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(LAYOUTS):
             break
         print(f"  Choose a number from 1 to {len(LAYOUTS)}.")
@@ -262,21 +285,59 @@ def ask_layout(environment):
     with open(environment, "w", encoding="utf-8") as fh:
         fh.write(set_layout(text, layout))
     os.chown(environment, owner.st_uid, owner.st_gid)
-    return True
+    return layout
 
 
-def show_secrets(user, notes=()):
-    pin, password = new_pin(), new_password()
+def ask_own(page, text, label, rule, wrong):
+    """One of the two that people can choose: what they typed, "" for one that Bothy makes, None without an answer."""
+    title(page, len(text) + 5)
+    for line in text:
+        print(f"  {line}")
+    while True:
+        answer = ask(f"\n  {label} {paint('[Enter: Bothy makes one]', bothy_cli.DIM)} > ")
+        if not answer or rule.fullmatch(answer):
+            return answer
+        bothy_cli.problem(wrong, bothy_cli.fancy())
+
+
+def ask_secrets(user, same_keys=True):
+    """(PIN, password) as chosen, with "" for one to make, or None when nobody answers."""
+    pin = ask_own("2 of 3  /  The PIN for Settings", ("You need it to open Settings from a phone or another PC.", "Choose 4 to 16 digits."),
+                  "PIN", PIN_RULE, "The PIN has 4 to 16 digits and nothing else.")
+    if pin is None:
+        return None
+    text = [f"For sudo in the Terminal, the administrator's commands (user name: {user}).",
+            "Choose 8 characters or more: letters without accents, digits and signs."]
+    if not same_keys:
+        text.append("The keys are those of a US keyboard here. What you see is what counts.")
+    password = ask_own("3 of 3  /  The password", text, "Password", PASSWORD_RULE,
+                       "It needs 8 to 64 characters: A to Z, a to z, digits and signs, no umlauts.")
+    return None if password is None else (pin, password)
+
+
+def show_secrets(user, chosen=("", ""), notes=()):
+    """Set both and show them. Returns the answer: "" for Enter, None when nobody is there."""
+    pin, password = set_pin(chosen[0]), chosen[1] or new_password()
     subprocess.run(["chpasswd"], input=f"{user}:{password}\n", check=True, text=True)
-    title("2 of 2  /  Write these two down", 12 + len(notes))
+    title("Your PIN and password", 13 + len(notes))
     pretty, secret = bothy_cli.fancy(), "1;" + bothy_cli.AMBER
-    print(f"  {paint('They were made for this Bothy just now and are not shown again.', '1')}\n")
+    print(f"  {paint('Write them down now: they are not shown again.', '1')}\n")
     bothy_cli.rows((("PIN", paint(pin, secret)), ("", "opens Settings from a phone or another PC"),
                     ("Password", paint(password, secret)), ("", f"for sudo in the Terminal (the user's name is {user})")), pretty)
     print(paint("\n  You can change both later: the PIN in Settings, the password in the Terminal\n  with passwd.", bothy_cli.DIM))
     for text in notes:
         bothy_cli.note(text, pretty)
-    return ask(f"\n  Press Enter when you have written them down {paint('>', bothy_cli.BLUE)} ") is not None
+    return ask(f"\n  Enter: done    N and Enter: choose again {paint('>', bothy_cli.BLUE)} ")
+
+
+def ask_all(user, environment, notes=()):
+    """The pages, again until somebody is content with them. Returns whether somebody confirmed the PIN and password."""
+    while True:
+        layout = ask_layout(environment)
+        chosen = layout and ask_secrets(user, console_layout(layout) or layout == "us")
+        answer = show_secrets(user, chosen or ("", ""), notes)
+        if answer is None or answer.lower() not in ("n", "no", "nein"):
+            return bool(chosen) and answer is not None
 
 
 def main():
@@ -296,14 +357,13 @@ def main():
         notes.append("The stick's full size can't be used yet. Bothy works, with less space.")
     with bothy_cli.Working("Making this Bothy's own keys", bothy_cli.fancy()):
         make_secrets(bothy_conf.USER)
-    answered = ask_layout(os.path.join(bothy_conf.HOME, ".config/labwc/environment"))
-    if show_secrets(bothy_conf.USER, notes) and answered:
+    if ask_all(bothy_conf.USER, os.path.join(bothy_conf.HOME, ".config/labwc/environment"), notes):
         os.sync()  # the PIN, password and keyboard layout first
         os.remove(TODO)
         os.sync()
         title("Starting")
     else:
-        title("Starting  /  the next start shows a new PIN and password")
+        title("Starting  /  the next start asks again")
     return 0
 
 

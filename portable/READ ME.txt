@@ -19,8 +19,8 @@ This stick starts Bothy in two ways.
    menu (often F12, F11, F9, F8 or Esc). Choose the USB stick. Everything in
    Bothy works then, also the terminal, games, radio and mesh.
 
-   The first start takes a few minutes and shows a PIN and a password. Write
-   them down. The disk inside the PC isn't touched.
+   The first start takes a few minutes. You choose a PIN and a password there,
+   or have them made: write them down. The disk inside the PC isn't touched.
 
 Your content goes into the Content folder; both ways use it:
 

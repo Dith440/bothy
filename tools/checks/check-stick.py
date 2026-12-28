@@ -4,8 +4,10 @@ Bothy in the browser of another computer (make-portable.py and bothy_portable.py
 
     python3 tools/checks/check-stick.py
 """
+import contextlib
 import http.client
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -59,6 +61,44 @@ assert first.set_layout("A=1", "de") == "A=1\nXKB_DEFAULT_LAYOUT=de\n" and first
 assert first.new_password() != first.new_password() and len(first.new_password()) == 12
 assert not set("yzaqwmöäü0o1li") & set(first.PASSWORD_LETTERS), "these are on other keys, or look alike"
 print("PASS the stick fits itself to its size, and only when its partitions are the image's own")
+
+# The first start: people choose the PIN and the password, or have them made -----------------------------------
+for text, good in (("1234", True), ("0" * 16, True), ("123", False), ("0" * 17, False), ("12 34", False), ("12a4", False), ("\u0661\u0662\u0663\u0664", False)):
+    assert bool(first.PIN_RULE.fullmatch(text)) is good, text
+for text, good in (("long enough", True), ("a:b'\"$\\~!", True), ("short", False), ("M\u00fcller-2026", False), ("tab\tinside it", False), ("x" * 65, False)):
+    assert bool(first.PASSWORD_RULE.fullmatch(text)) is good, text
+
+
+def first_start(*answers, keys=True):
+    """What the pages set when these are the answers (None: nobody answers): (confirmed, the PINs and passwords set)."""
+    answers, done = list(answers), []
+    real = {name: getattr(first, name) for name in ("ask", "ask_layout", "set_pin", "console_layout", "subprocess")}
+    first.ask = lambda question, seconds=0: answers.pop(0)
+    first.ask_layout = lambda environment: answers.pop(0)
+    first.set_pin = lambda pin: done.append(pin or "made") or done[-1]
+    first.console_layout = lambda layout: keys
+    first.subprocess = types.SimpleNamespace(run=lambda command, input, **_: done.append(input))
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) as page:
+            confirmed = first.ask_all("user", "")
+    finally:
+        for name, value in real.items():
+            setattr(first, name, value)
+    assert not answers, answers
+    return confirmed, done, page.getvalue()
+
+
+assert first_start("de", "2468", "my own words", "")[:2] == (True, ["2468", "user:my own words\n"])
+confirmed, done, page = first_start("de", "", "", "")
+assert confirmed and done[0] == "made" and re.fullmatch(f"user:[{first.PASSWORD_LETTERS}]{{12}}\n", done[1]) and done[1][5:-1] in page
+assert first_start("de", "12", "abcd", "2468", "short", "my own words", "")[1] == ["2468", "user:my own words\n"], "a wrong one is asked for again"
+assert first_start("us", "1111", "first words", "n", "de", "2468", "other words", "")[:2] == (True, ["1111", "user:first words\n", "2468", "user:other words\n"])
+for nobody in ((None, None), ("de", None, None), ("de", "2468", None, None), ("de", "2468", "my own words", None)):
+    confirmed, done, _ = first_start(*nobody)
+    assert not confirmed and len(done) == 2, "without a confirmation, the next start asks again"
+assert first_start(None, "")[0] is False, "Enter alone doesn't confirm when nobody chose a keyboard"
+assert "US keyboard" in first_start("de", "", "", "", keys=False)[2] and "US keyboard" not in first_start("us", "", "", "", keys=False)[2]
+print("PASS the first start takes a PIN and password of one's own, makes missing ones, and asks again until they are confirmed")
 
 # From the stick onto a PC's own disk --------------------------------------------------------------------------
 

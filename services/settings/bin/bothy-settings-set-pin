@@ -10,12 +10,16 @@ import grp
 import hashlib
 import json
 import os
+import re
 import secrets
 import string
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / "common"), "/usr/local/lib/bothy"]
+import bothy_cli  # noqa: E402
 
 CONFIG_PATH = Path(os.environ.get("BOTHY_SETTINGS_SECURITY", "/etc/bothy-settings/security.json"))
 GROUP_NAME = os.environ.get("BOTHY_SETTINGS_GROUP", "bothy-settings")
@@ -91,12 +95,17 @@ def main() -> int:
         pin = sys.stdin.readline().rstrip("\r\n")
         generated = False
     else:
-        first = getpass.getpass("New Bothy Settings PIN: ")
-        second = getpass.getpass("Repeat PIN: ")
-        if first != second:
-            print("PINs did not match.", file=sys.stderr)
+        pretty = bothy_cli.fancy()
+        if pretty:
+            bothy_cli.heading("PIN for Settings")
+        print("\n  4 to 16 digits. Nothing shows while you type.\n")
+        pin = getpass.getpass("  New PIN: ")
+        if not re.fullmatch("[0-9]{4,16}", pin):
+            bothy_cli.problem("The PIN has 4 to 16 digits and nothing else: Settings takes no other.", pretty)
             return 2
-        pin = first
+        if getpass.getpass("  Repeat it: ") != pin:
+            bothy_cli.problem("The two didn't match. The PIN is as before.", pretty)
+            return 2
         generated = False
 
     try:
@@ -123,7 +132,8 @@ def main() -> int:
     elif generated:
         print(pin)
     else:
-        print("Bothy Settings PIN updated. Existing remote sessions were invalidated.")
+        print()
+        bothy_cli.ok("The new PIN is set. Other devices have to type it in again.", bothy_cli.fancy())
     return 0
 
 

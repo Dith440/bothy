@@ -306,7 +306,7 @@ def main():
     bothy_cli.finished("Bothy is on this PC.", bothy_cli.clock(time.monotonic() - began), pretty)
     print()
     bothy_cli.rows((("Next", "shut the PC down, take the stick out and switch it on again"),
-                    ("PIN", "the first start shows a new PIN and password, for this PC only")), pretty)
+                    ("PIN", "the first start asks for a PIN and a password, for this PC only")), pretty)
     print()
     return 0
 

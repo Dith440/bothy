@@ -91,6 +91,13 @@ def banner(title, detail, *, plain=False):
     print(rule)
 
 
+def heading(text):
+    """The banner in one line, for a page or a command with more to show than fits below the logo."""
+    color = color_enabled()
+    rule = style("  " + "-" * 46, DIM, color)
+    print(f"{rule}\n  {style('B O T H Y', '1;' + BLUE, color)}   {style(text, WHITE, color)}\n{rule}")
+
+
 def fancy(plain=False):
     """Whether bars and live lines can be drawn; otherwise everything is plain lines."""
     return not plain and color_enabled() and shutil.get_terminal_size().columns >= 52

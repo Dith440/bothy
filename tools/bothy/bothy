@@ -80,6 +80,25 @@ def units():
     return found
 
 
+def heading(title, plain="", end="\n"):
+    """What a command shows first: Bothy's line in a terminal, `plain` for a program that reads the output."""
+    if bothy_cli.fancy():
+        print()
+        bothy_cli.heading(title)
+        print(end=end)
+    elif plain:
+        print(plain)
+
+
+def show(text=""):
+    """print() with Bothy's colours in a terminal: "Battery   ..." is a heading, "  found   ..." has a label."""
+    if bothy_cli.color_enabled():
+        shade = lambda label: bothy_cli.DANGER if label.strip() in ("problem", "missing") else bothy_cli.BLUE  # noqa: E731
+        text = re.sub(r"^(\S+(?: \S+)*(?=  )|Input)", lambda m: bothy_cli.style(m[1], "1;" + bothy_cli.WHITE, True), text, flags=re.M)
+        text = re.sub(r"^  (.{7} )(?=\S)", lambda m: "  " + bothy_cli.style(m[1], shade(m[1]), True), text, flags=re.M)
+    print(text)
+
+
 def unit_state(name):
     """(active state, enabled state, whether its start conditions were met: yes/no/'')."""
     out = subprocess.run(["systemctl", "show", name, "--property=ActiveState,UnitFileState,ConditionResult",
@@ -103,20 +122,24 @@ def cmd_version(_):
 
 
 def cmd_status(_):
-    print(f"Bothy {version() or '(not installed)'}  /  content {bothy_conf.CONTENT}  /  user {bothy_conf.USER}")
+    about = f"{version() or '(not installed)'}  /  content {bothy_conf.CONTENT}  /  user {bothy_conf.USER}"
+    heading(about, "Bothy " + about)
+    shades = {"active": bothy_cli.BLUE, "activating": bothy_cli.AMBER, "failed": bothy_cli.DANGER}
     for name, _ in units():
         active, enabled, condition = unit_state(name)
         skipped = condition == "no" and active not in ("active", "activating")
-        print(f"  {'skipped' if skipped else active:<10} {enabled:<9} {name}")
+        state_ = "skipped" if skipped else active
+        print(f"  {bothy_cli.style(f'{state_:<10}', shades.get(state_, bothy_cli.DIM), bothy_cli.color_enabled())} {enabled:<9} {name}")
     return 0
 
 
 def cmd_hw(_):
+    heading("Hardware")
     model, memory = bothy_hardware.board()
-    print(f"Board     {model}" + (f", {memory} MB memory" if memory else ""))
+    show(f"Board     {model}" + (f", {memory} MB memory" if memory else ""))
 
     setting = bothy_hardware.power_setting()
-    print(f"\nBattery   BOTHY_POWER={setting}")
+    show(f"\nBattery   BOTHY_POWER={setting}")
     try:
         status = json.load(open("/run/bothy-ups-monitor/status.json"))
     except (OSError, ValueError):
@@ -125,66 +148,66 @@ def cmd_hw(_):
         battery = status.get("battery", {})
         # A monitor from before the drivers (1.0) only knew the RP15 and didn't name it.
         driver = status.get("driver") or ("mcuzone-rp15" if status.get("channels") else "unknown")
-        print(f"  in use  {driver}: {battery.get('model')}, ~{battery.get('estimated_percent')}%")
+        show(f"  in use  {driver}: {battery.get('model')}, ~{battery.get('estimated_percent')}%")
     else:
-        print(f"  in use  none ({status.get('error', 'the battery monitor is not running')})")
+        show(f"  in use  none ({status.get('error', 'the battery monitor is not running')})")
     for path in bothy_hardware.battery_folders():
-        print(f"  found   Linux battery {os.path.basename(path)}")
+        show(f"  found   Linux battery {os.path.basename(path)}")
     for bus in bothy_hardware.i2c_buses():
-        print(f"  found   I2C bus {bus}")
+        show(f"  found   I2C bus {bus}")
 
-    print(f"\nScreen    BOTHY_DISPLAY_SCALE={bothy_conf.get('BOTHY_DISPLAY_SCALE', 'auto')}")
+    show(f"\nScreen    BOTHY_DISPLAY_SCALE={bothy_conf.get('BOTHY_DISPLAY_SCALE', 'auto')}")
     screens = bothy_hardware.displays()
     for name, width, height in screens:
-        print(f"  found   {name} {width}x{height}")
+        show(f"  found   {name} {width}x{height}")
     if not screens:
-        print("  found   no connected screen")
-    print(f"  scale   {bothy_hardware.display_scale()}")
+        show("  found   no connected screen")
+    show(f"  scale   {bothy_hardware.display_scale()}")
 
     mesh = bothy_hardware.mesh_setting()
-    print(f"\nMesh radio  BOTHY_MESH={bothy_conf.get('BOTHY_MESH', 'auto')}")
+    show(f"\nMesh radio  BOTHY_MESH={bothy_conf.get('BOTHY_MESH', 'auto')}")
     if mesh["problem"]:
-        print(f"  problem {mesh['problem']}")
+        show(f"  problem {mesh['problem']}")
     if mesh["kind"] in ("tcp", "ble", "demo", "none") or mesh["path"]:
-        print(f"  in use  {mesh['kind']}: {mesh['label']}")
+        show(f"  in use  {mesh['kind']}: {mesh['label']}")
     radios = bothy_hardware.serial_radios()
     for radio in radios:
-        print(f"  found   {radio}")
+        show(f"  found   {radio}")
         problem = bothy_hardware.serial_access_problem(radio)
         if problem:
-            print(f"  problem {problem}")
+            show(f"  problem {problem}")
     if not radios:
-        print("  found   nothing on USB serial")
+        show("  found   nothing on USB serial")
     adapters = bothy_hardware.bluetooth_adapters()
     for adapter in adapters:
-        print(f"  found   Bluetooth adapter {adapter} (sudo bothy mesh scan lists radios in range)")
+        show(f"  found   Bluetooth adapter {adapter} (sudo bothy mesh scan lists radios in range)")
     if not adapters:
-        print("  found   no Bluetooth adapter")
+        show("  found   no Bluetooth adapter")
 
-    print("\nInput (pointers, touch screens, gamepads)")
+    show("\nInput (pointers, touch screens, gamepads)")
     devices = bothy_hardware.input_devices()
     for name in devices:
-        print(f"  found   {name}")
+        show(f"  found   {name}")
     if not devices:
-        print("  found   none")
+        show("  found   none")
 
     buttons = bothy_buttons.setting()
-    print(f"\nButtons   BOTHY_BUTTONS={buttons['value']}")
+    show(f"\nButtons   BOTHY_BUTTONS={buttons['value']}")
     for problem in buttons["problems"]:
-        print(f"  problem {problem}")
+        show(f"  problem {problem}")
     for action, pin in buttons["buttons"].items():
-        print(f"  {action:<7} GPIO {pin}")
+        show(f"  {action:<7} GPIO {pin}")
     if not buttons["buttons"]:
-        print("  none    (gamepads work without a setting)")
+        show("  none    (gamepads work without a setting)")
 
     gps = bothy_gps.status()
-    print(f"\nGPS       BOTHY_GPS={gps['setting']['value'] or 'off'}")
+    show(f"\nGPS       BOTHY_GPS={gps['setting']['value'] or 'off'}")
     for problem in gps["setting"]["problems"]:
-        print(f"  problem {problem}")
+        show(f"  problem {problem}")
     if gps["device"]:
-        print(f"  {'found' if gps['port'] else 'missing':<7} {gps['device']}")
+        show(f"  {'found' if gps['port'] else 'missing':<7} {gps['device']}")
     else:
-        print("  none")
+        show("  none")
     return 0
 
 
@@ -195,13 +218,14 @@ class Doctor:
     def report(self, level, msg):
         self.counts[level] += 1
         if level != OK or "-v" in sys.argv:
-            print(f"  {level}  {msg}")
+            shade = {OK: bothy_cli.BLUE, WARN: bothy_cli.AMBER, FAIL: bothy_cli.DANGER}[level]
+            print(f"  {bothy_cli.style(level, '1;' + shade, bothy_cli.color_enabled())}  {msg}")
 
     def section(self, title):
-        print(f"\n{title}")
+        print("\n" + bothy_cli.style(title, "1;" + bothy_cli.WHITE, bothy_cli.color_enabled()))
 
     def run(self):
-        print(f"Bothy {version() or '(no release)'} doctor")
+        heading(f"Doctor  /  {version() or '(no release)'}", f"Bothy {version() or '(no release)'} doctor", end="")
         self.section("Release")
         rel = release_dir()
         if not rel or not os.path.isdir(rel):
@@ -522,9 +546,10 @@ def cmd_apps(args):
     color = bothy_cli.color_enabled()
     current = bothy_apps.off()
     if not args:
+        heading("Apps")
         width = max(len(v[0]) for v in bothy_apps.APPS.values())
         for app, (name, _, units_) in bothy_apps.APPS.items():
-            state_ = bothy_cli.style("off", "33", color) if app in current else bothy_cli.style("on ", "32", color)
+            state_ = bothy_cli.style("off", bothy_cli.DIM, color) if app in current else bothy_cli.style("on ", bothy_cli.BLUE, color)
             note = "only hidden" if not units_ else ", ".join(u for u in units_ if bothy_apps.installed(u)) or "-"
             print(f"  {state_}  {name:<{width}}  {app:<11} {note}")
         print()
@@ -597,8 +622,9 @@ def cmd_look(args):
     color = bothy_cli.color_enabled()
     current = bothy_look.setting()
     if not args:
+        heading("Design and themes")
         for design, (name, _, themes) in bothy_look.DESIGNS.items():
-            mark = bothy_cli.style("*", "32", color) if design == current["design"] else " "
+            mark = bothy_cli.style("*", bothy_cli.BLUE, color) if design == current["design"] else " "
             names = ", ".join((bothy_cli.style(f"{t} ({n})", "1", color) if design == current["design"]
                                and t == current["theme"] else f"{t} ({n})") for t, (n, _) in themes.items())
             print(f"  {mark} {name:<8} {design:<8} {names}")
@@ -689,13 +715,14 @@ def cmd_gps(args):
     if not args:
         gps = bothy_gps.status()
         current = gps["setting"]
-        print(f"BOTHY_GPS={current['value'] or 'off'}")
+        heading("GPS")
+        show(f"BOTHY_GPS={current['value'] or 'off'}")
         for problem in current["problems"]:
-            print(f"  problem {problem}")
+            show(f"  problem {problem}")
         if current["mode"] == "off":
-            print("  no GPS receiver. For a board on the GPIO serial port (pins 8 and 10): sudo bothy gps on")
+            show("  no GPS receiver. For a board on the GPIO serial port (pins 8 and 10): sudo bothy gps on")
         else:
-            print(f"  port    {gps['device']} ({'there' if gps['port'] else 'not there'})")
+            show(f"  port    {gps['device']} ({'there' if gps['port'] else 'not there'})")
             try:
                 import urllib.request
                 with urllib.request.urlopen("http://127.0.0.1:8110/api/status", timeout=3) as response:
@@ -703,17 +730,17 @@ def cmd_gps(args):
                 sats = info.get("satellites") or {}
                 words = {"fix": f"{str(info.get('fix') or '').upper()} fix", "searching": "searching for satellites",
                          "no-receiver": "no data from the receiver", "no-gpsd": "gpsd isn't running"}
-                print(f"  state   {words.get(info.get('state'), info.get('state'))}")
+                show(f"  state   {words.get(info.get('state'), info.get('state'))}")
                 if sats.get("seen") is not None:
-                    print(f"  sats    {sats.get('used') or 0} used of {sats['seen']} heard"
+                    show(f"  sats    {sats.get('used') or 0} used of {sats['seen']} heard"
                           + ("  (no signal yet: is the antenna plugged in, with a view of the sky?)" if not sats["seen"] else ""))
                 clock = info.get("clock") or {}
-                print("  clock   " + {"gps": "set from GPS", "network": "set from the network",
+                show("  clock   " + {"gps": "set from GPS", "network": "set from the network",
                                       "none": "not synchronised"}.get(clock.get("source"), "unknown"))
             except (OSError, ValueError):
-                print("  state   the Bothy GPS service doesn't answer (sudo systemctl restart bothy-gps)")
+                show("  state   the Bothy GPS service doesn't answer (sudo systemctl restart bothy-gps)")
             if gps["written"] != gps["wanted"]:
-                print(f"\n{bothy_gps.BOOT_CONFIG} doesn't have the serial port yet. Write it with: sudo bothy gps apply")
+                show(f"\n{bothy_gps.BOOT_CONFIG} doesn't have the serial port yet. Write it with: sudo bothy gps apply")
         return 1 if current["problems"] else 0
     if len(args) != 1 or args[0] not in ("on", "off", "apply"):
         print("Use: bothy gps   or   sudo bothy gps on|off|apply", file=sys.stderr)
@@ -729,17 +756,17 @@ def cmd_gps(args):
         print(exc, file=sys.stderr)
         return 2
     for line in report["lines"]:
-        print(f"  {line}")
+        show(f"  {line}")
     if report["backup"]:
-        print(f"  backup: {report['backup']}")
+        show(f"  backup: {report['backup']}")
     if report["console"]:
-        print("  the serial console is off now, so the receiver isn't sent boot messages")
+        show("  the serial console is off now, so the receiver isn't sent boot messages")
     if report["mode"] == "off":
-        print("GPS is off." + (" Restart the device to free GPIO 14 and 15." if report["reboot"] else ""))
+        show("GPS is off." + (" Restart the device to free GPIO 14 and 15." if report["reboot"] else ""))
     elif report["reboot"]:
-        print(f"GPS set up on {report['device']}. Restart the device to open the serial port.")
+        show(f"GPS set up on {report['device']}. Restart the device to open the serial port.")
     else:
-        print(f"GPS set up on {report['device']}" + ("." if report["changed"] else "; nothing changed."))
+        show(f"GPS set up on {report['device']}" + ("." if report["changed"] else "; nothing changed."))
     return 0
 
 

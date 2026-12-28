@@ -13,7 +13,7 @@ Conflicts=shutdown.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 -B /opt/bothy/current/install/bothy_first_start.py
-# It waits for somebody to write down the PIN; the program itself stops waiting after a few minutes.
+# It waits for somebody to choose a PIN and password; the program itself stops waiting after a few minutes.
 TimeoutStartSec=infinity
 StandardInput=tty-force
 StandardOutput=tty

@@ -29,9 +29,14 @@ You need a USB stick of 8 GB or more; 32 GB or more leaves room for maps and boo
 1. Shut the PC down and plug in the stick.
 2. Switch the PC on and press the key for its start menu right away: often F12 (Dell, Lenovo, Acer), F9 (HP),
    F8 (Asus), F11 (MSI) or Esc. Choose the USB stick.
-3. The first start takes a few minutes, because Bothy makes itself as large as the stick. It then asks for your
-   keyboard, and shows a **PIN** (for Settings from another device) and a **password** (for `sudo` in the Terminal).
-   They are made for this stick alone and shown once: write them down.
+3. The first start takes a few minutes, because Bothy makes itself as large as the stick. It then asks for:
+   - your keyboard,
+   - a **PIN** of 4 to 16 digits, which opens Settings from another device,
+   - a **password** of 8 characters or more, for the administrator's commands in the Terminal (`sudo`). It takes
+     letters without accents, digits and signs, so it can be typed on every keyboard.
+
+   Press Enter instead of typing one, and Bothy makes it for you. Then it shows both, once: write them down. If you
+   mistyped something, type `N` there to start over.
 
 After that the stick goes straight to Bothy, on any PC you plug it into. Shut down before you unplug it.
 
@@ -64,9 +69,12 @@ Windows included.** Start the PC from the stick, open Terminal and run:
 sudo bothy install-to-disk
 ```
 
-It lists the PC's disks with what is on them. Choose one and type `ERASE`; anything else stops. It copies the system
-and your content, and the PC then starts without the stick. Its first start shows a new PIN and password: they and
-its keys are its own, so losing the stick doesn't open the laptop.
+It asks for the password from the stick's first start and lists the PC's disks with what is on them. Choose one and type
+`ERASE`; anything else stops. It copies the system and your content. When it says that Bothy is on this PC, shut down,
+take the stick out and switch the PC on again.
+
+The PC's first start asks for a PIN and a password again. They and its keys are its own, so losing the stick doesn't
+open the laptop.
 
 To keep Debian or another system you already have, use the installer instead: [install.md](install.md#on-a-pc).
 

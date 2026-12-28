@@ -14,6 +14,9 @@ import time
 import zipfile
 from pathlib import Path, PurePosixPath
 
+sys.path[:0] = [str(Path(__file__).resolve().parents[2] / 'common'), '/usr/local/lib/bothy']
+import bothy_cli  # noqa: E402
+
 DATA_DIR = Path('/var/lib/bothy-vault')
 BACKUP_ROOT = Path('/var/backups/bothy/vault-restore')
 USER = 'bothy-vault'
@@ -138,9 +141,11 @@ def main() -> int:
         if temp_root and temp_root.exists():
             shutil.rmtree(temp_root, ignore_errors=True)
 
-    print('Encrypted vault backup restored.')
-    print(f'Pre-restore data backup: {backup_dir}')
-    print(f'Rollback: sudo {backup_dir / "rollback.sh"}')
+    pretty = bothy_cli.fancy()
+    bothy_cli.ok('The vault is restored. It opens with the passphrase it had in the backup.', pretty)
+    print()
+    bothy_cli.rows((('Before', f'what was in the vault is kept in {backup_dir}'),
+                    ('Undo', f'sudo {backup_dir / "rollback.sh"}')), pretty)
     return 0
 
 
