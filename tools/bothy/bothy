@@ -12,6 +12,7 @@
     bothy mesh scan   lists the Meshtastic radios in Bluetooth range (for BOTHY_MESH=ble:ADDRESS)
     bothy buttons     GPIO buttons (BOTHY_BUTTONS); sudo bothy buttons apply writes them into config.txt
     bothy gps         the GPS receiver (BOTHY_GPS) and its fix; sudo bothy gps on|off|apply sets it up
+    bothy install-to-disk   on a Bothy started from a USB stick: puts it on this PC's own disk (needs sudo, asks first)
     bothy rollback    switches back to the previous release (needs sudo)
     bothy uninstall   removes Bothy; content and settings stay (needs sudo, asks first)
     bothy content     adds free official content: ZIM files, maps, Ask AI and Translate models
@@ -507,6 +508,15 @@ def cmd_rollback(_):
     return 0
 
 
+def cmd_install_to_disk(_):
+    """bothy install-to-disk: from a USB stick onto the PC's own disk (install/bothy_to_disk.py)."""
+    program = os.path.join(CURRENT, "install/bothy_to_disk.py")
+    if not os.path.isfile(program):
+        print("This Bothy is already installed on its own disk.", file=sys.stderr)
+        return 1
+    return subprocess.run([sys.executable, "-B", program]).returncode
+
+
 def cmd_apps(args):
     """bothy apps [off|on APP...]: list the apps, or switch some off or on (needs sudo)."""
     color = bothy_cli.color_enabled()
@@ -981,7 +991,7 @@ def main():
     commands = {"menu": cmd_menu, "version": cmd_version, "status": cmd_status, "doctor": lambda _: Doctor().run(),
                 "hw": cmd_hw, "rollback": cmd_rollback, "content": cmd_content, "apps": cmd_apps, "look": cmd_look,
                 "profile": cmd_profile, "mesh": cmd_mesh, "buttons": cmd_buttons, "gps": cmd_gps, "uninstall": cmd_uninstall,
-                "crypt": cmd_crypt}
+                "crypt": cmd_crypt, "install-to-disk": cmd_install_to_disk}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         print(__doc__.strip())
         return 0 if len(sys.argv) < 2 else 2

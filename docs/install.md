@@ -172,6 +172,9 @@ shows the hardware Bothy found.
 Bothy also installs on an ordinary 64-bit PC (x86-64) with **Debian 13** ("trixie"), for example a
 spare laptop. It's new and hasn't been tried on many PCs yet: reports are welcome.
 
+The quickest way is the [Bothy USB stick](usb-stick.md): it starts any 64-bit PC, opens in the browser on Windows and
+Linux, and can put itself on the PC's disk. The steps here are for a PC that has Debian 13, or should get it:
+
 1. Install Debian 13 from [debian.org](https://www.debian.org/distrib/). Leave the desktop out (in
    "Software selection", untick "Debian desktop environment") if the PC is only for Bothy: the
    installer then adds what the kiosk needs (LightDM, labwc, graphics drivers and sound).

@@ -1,0 +1,27 @@
+# Only enabled in a ready disk image (tools/image/, the installer's --image).
+[Unit]
+Description=Bothy first start: this stick's own keys, PIN and password
+ConditionPathExists=/var/lib/bothy/first-start
+# Before every ordinary service, the web server and the kiosk: they need the keys made here.
+DefaultDependencies=no
+Requires=sysinit.target
+After=sysinit.target
+WantsMountsFor=/mnt/bothy /data /var/lib/bothy-notes
+Before=basic.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/bothy/current/install/bothy_first_start.py
+# It waits for somebody to write down the PIN; the program itself stops waiting after a few minutes.
+TimeoutStartSec=infinity
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=journal+console
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+
+[Install]
+WantedBy=basic.target

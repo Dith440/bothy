@@ -1398,7 +1398,7 @@ class MediaVault:
                                     created.append(target)
                                 except OSError as exc:
                                     # FAT and some removable drives cannot create hard links.
-                                    if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.EACCES):
+                                    if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.EACCES, errno.EINVAL):
                                         raise
                                     with source.open("rb") as src, target.open("xb") as dst:
                                         created.append(target)

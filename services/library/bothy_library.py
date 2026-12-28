@@ -141,6 +141,8 @@ def catalogue(query):
             if not links:
                 continue
             url = links[0].get("href", "")
+            if url.endswith(".zim"):  # since December 2026 the catalogue links the book itself; the checksums are beside it
+                url += ".meta4"
             if not official(url) or not url.endswith(".zim.meta4"):
                 continue
             filename = urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1][:-6]
@@ -557,7 +559,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(500, {"ok": False, "error": "The download folder is unavailable or not writable."})
 
 
-def main():
+def load_state():
     ROOT.mkdir(parents=True, exist_ok=True)
     STATE.mkdir(parents=True, exist_ok=True)
     try:
@@ -576,6 +578,10 @@ def main():
                 removal_update(state="index_failed", error="Bothy restarted. Refresh the Library to finish the removal.")
     except (OSError, ValueError, TypeError):
         pass
+
+
+def main():
+    load_state()
     server = ThreadingHTTPServer(("127.0.0.1", 8108), Handler)
     server.daemon_threads = True
     server.serve_forever()

@@ -63,16 +63,17 @@ GAME_SESSION = Path(os.environ.get("BOTHY_GAMING_SESSION", "/run/bothy-gaming/se
 LOCK_PATH = Path(os.environ.get("BOTHY_BACKUP_LOCK", "/run/bothy-backup.lock"))
 ROOM_MARGIN = 64 * 1024 * 1024  # free space kept on top of the expected archive size
 LIVE_FOLDERS = {"chromium-profile"}  # the kiosk browser writes its whole profile while it runs
+LIVE_DATA = "/var/www/html/system/data"  # the System page's results, which bothy-maintainability writes anew by itself
 
 
 def live_file(path: Path) -> bool:
     """Files that running programs may write while tar reads them, so their hash can't match the archive:
-    the services' state folders (databases, logs, history), the kiosk browser's profile and SQLite side files.
+    the services' state folders (databases, logs, history), the kiosk browser's profile, the System page's results and SQLite side files.
     Programs and configuration (CORE_PATHS) stay fully compared."""
     if path.name.lower().endswith(LIVE_SQLITE_SUFFIXES) or not LIVE_FOLDERS.isdisjoint(path.parts):
         return True
     text = str(path)
-    return any(text == root or text.startswith(root.rstrip("/") + "/") for root in STATE_PATHS)
+    return any(text == root or text.startswith(root.rstrip("/") + "/") for root in (LIVE_DATA, *STATE_PATHS))
 ARCHIVE_RE = re.compile(r"^bothy-backup-[A-Za-z0-9_.-]+-\d{8}T\d{6}Z-(core|state|full)\.tar\.gz$")
 NAME_RE = re.compile(r"^bothy-backup-([A-Za-z0-9_.-]+)-(\d{8}T\d{6}Z)-(core|state|full)\.tar\.gz$")  # device, time, mode
 

@@ -81,6 +81,11 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  image:
+    name: USB stick image
+    needs: build
+    uses: ./.github/workflows/image.yml
+
   publish:
     name: Publish the GitHub release
     needs: build
@@ -120,3 +125,24 @@ jobs:
             cat "dist/bothy-$VERSION.tar.gz.sha256"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-image:
+    name: Add the USB stick image to the release
+    needs: [build, image, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: usb-image
+          path: dist
+      - name: Upload it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cd dist && sha256sum -c "bothy-$VERSION-usb.img.xz.sha256"
+          gh release upload "$TAG" "bothy-$VERSION-usb.img.xz" "bothy-$VERSION-usb.img.xz.sha256" --clobber

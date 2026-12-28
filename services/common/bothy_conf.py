@@ -9,7 +9,10 @@ then the defaults below. The defaults match the original deck, so a missing file
 """
 import ipaddress
 import os
-import pwd
+try:
+    import pwd
+except ImportError:  # Windows, where Bothy runs from the stick's drive (tools/portable/)
+    pwd = None
 
 CONF_FILE = os.environ.get("BOTHY_CONF", "/etc/bothy/bothy.conf")
 DEFAULTS = {
@@ -44,13 +47,29 @@ def get(key, default=None):
 def _home_of(user):
     try:
         return pwd.getpwnam(user).pw_dir
-    except KeyError:
+    except (AttributeError, KeyError):
         return "/home/" + user
 
 
 CONTENT = get("BOTHY_CONTENT").rstrip("/") or "/"
 USER = get("BOTHY_USER")
 HOME = get("BOTHY_HOME") or _home_of(USER)
+
+
+NO_OWNER_FILESYSTEMS = ("exfat", "vfat", "msdos", "ntfs", "ntfs3", "fuseblk")
+
+
+def keeps_owners(folder):
+    """False when a folder is on a drive without Linux owners (exFAT, FAT, NTFS), such as a USB stick that Windows
+    opens too: everything there belongs to whoever the drive's mount options say, and chown fails."""
+    folder = os.path.realpath(folder)
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as fh:
+            mounts = [line.split() for line in fh]
+    except OSError:
+        return True
+    best = max((m for m in mounts if (folder + "/").startswith(m[1].rstrip("/") + "/")), key=lambda m: len(m[1]), default=None)
+    return best is None or best[2] not in NO_OWNER_FILESYSTEMS
 
 
 def content(*parts):

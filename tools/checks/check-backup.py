@@ -307,6 +307,9 @@ def main():
     inventory = (stage / "meta/file-inventory.tsv").read_text()
     check("the list of files matches the archive", "/inbox/small/" in inventory and "/inbox/big" not in inventory
           and ".partial" not in inventory)
+    check("results that a service rewrites during a backup aren't compared at a restore",
+          backup.live_file(Path("/var/www/html/system/data/release-manifest.json"))
+          and not backup.live_file(Path("/var/www/html/system/index.html")))
     check("a file that changed while it was read doesn't fail the backup", backup.tar_finished(1, "")
           and backup.tar_finished(1, "tar: data/x: File removed before we read it"))
     check("a real tar error does", not backup.tar_finished(2, "") and not backup.tar_finished(1, "tar: x: Cannot open"))
