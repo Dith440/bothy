@@ -296,6 +296,14 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
 
   /* Buttons as wide as their words; the row of a list needs no picture on its button. */
   @media (min-width: 901px) { & :is(.settings-card, .settings-log-panel) .button-grid:not(:has([data-profile])) { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; & > .cf-btn { width: auto !important; flex: 0 0 auto !important; } } }
+  /* Maintenance: all buttons in one line where there is room. The left half is as wide as its buttons, and the note is
+     under the right half's and doesn't widen it. Shut down is red. */
+  @media (min-width: 901px) { & [data-settings-category="maintenance"] > .settings-pane-grid-v3 { grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr) !important; } }
+  & #maintenancePowerControl .button-grid + p.settings-muted { width: 0; min-width: 100%; margin: 10px 0 0 !important; }
+  & #shutdownBtn {
+    border-color: color-mix(in srgb, var(--cab-danger) 60%, var(--cab-edge)) !important; background: color-mix(in srgb, var(--cab-danger) 12%, var(--cab-surface)) !important; color: var(--cab-danger) !important;
+    &:is(:hover, :focus-visible) { border-color: var(--cab-danger) !important; background: color-mix(in srgb, var(--cab-danger) 20%, var(--cab-surface)) !important; }
+  }
   & :is(.service-item, [data-profile]) .cf-btn, & .cf-btn[data-profile] { &::before { display: none !important; } & > svg { display: none !important; } }
 
   /* Backup. */
