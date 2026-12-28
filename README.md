@@ -22,7 +22,7 @@
 
 Bothy turns a Raspberry Pi or a PC into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
 
-With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: start almost any PC from it, or open Bothy in the browser while Windows or Linux is running.
+With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: start almost any PC from it, or open Bothy in the browser while Windows or Linux is running. And if you want to keep Bothy on a PC, the stick's start menu [installs it there](#on-a-pc-or-laptop).
 
 <p align="center">
   <a href="#designs"><img src="docs/screenshots/designs/hero.webp" alt="The Bothy home screen in its five designs: Classic in front, with Signal, Ranger, Hearth and Rugged behind it" width="100%"></a>
@@ -38,7 +38,7 @@ With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: 
 | **[Raspberry Pi](#on-a-raspberry-pi)** | A Pi 5 or 4 with Raspberry Pi OS | A device of its own, with a battery, GPS and mesh radio if you like |
 | **[USB stick, starting a PC](#on-a-usb-stick)** | A stick of 8 GB or more and a 64-bit PC (Intel or AMD) | All of Bothy on almost any PC. The PC's own disk isn't touched |
 | **[USB stick, in the browser](#on-a-usb-stick)** | The same stick and a PC running Windows or Linux | [Most apps](#whats-inside) in a browser window, with nothing to install |
-| **[PC or laptop](#on-a-pc-or-laptop)** | A 64-bit PC only for Bothy, or one with Debian 13 | All of Bothy on the PC's own disk |
+| **[PC or laptop](#on-a-pc-or-laptop)** | The same stick and a 64-bit PC only for Bothy, or a PC with Debian 13 | All of Bothy on the PC's own disk, without the stick |
 
 A phone or another computer on the same network can open a Bothy that runs on a Pi or a PC.
 
@@ -53,7 +53,7 @@ Bothy is built in the open, and its field guides are written by the people who u
 3. **Write.** Once you're approved, you get the link to the community site. Sign in there with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them from the **Community** button in Knowledge.
 
-You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests. Reports from real PCs started from the USB stick are especially welcome.
+You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests. Reports from real PCs, started from the USB stick or with Bothy installed from it, are especially welcome.
 
 If you’d like to help cover hosting and hardware testing costs, you can [support Bothy on Ko-fi](https://ko-fi.com/bothy).
 
@@ -247,7 +247,7 @@ You need a stick of 8 GB or more; 32 GB or more leaves room for maps and books. 
 
 Then use it in either way. Both have the same maps, books, media, notes, languages and vault:
 
-- **Start a PC from it.** Shut the PC down, plug in the stick, switch the PC on and press the key for its start menu, often F12, F9, F8, F11 or Esc. The first start takes a few minutes. You choose a PIN and a password there, or have them made: write them down.
+- **Start a PC from it.** Shut the PC down, plug in the stick, switch the PC on and press the key for its start menu, often F12, F9, F8, F11 or Esc. In Bothy's own menu, **Start Bothy** goes on by itself after 5 seconds. The first start takes a few minutes. You choose your keyboard, a PIN and a password there, or press Enter to have the PIN and the password made: write them down.
 - **Open it in the browser.** While Windows or Linux is running, open the drive **BOTHY**. On Windows, double-click `Start Bothy on Windows`; on Linux, run `sh start-bothy-on-linux.sh` in that folder. Only this computer can open it. Close the small window to stop Bothy, then unplug the stick.
 
 <p align="center">
@@ -255,12 +255,28 @@ Then use it in either way. Both have the same maps, books, media, notes, languag
   <img src="docs/screenshots/usb-stick/translate.webp" alt="Translate in a browser window on a PC, in the dark Peat theme" width="49%">
 </p>
 
+**You already have a Bothy stick?** Don't write a new image to it: that deletes what is on it. Start a PC from the stick and update in **Settings › Updates**.
+
 **[docs/usb-stick.md](docs/usb-stick.md)** has the details, from the start menu to updating.
 
 ### On a PC or laptop
 
-- **Only for Bothy:** start the PC from the USB stick and choose **Install Bothy on this PC** in its menu. **It deletes everything on the disk you choose**, so it asks first ([details](docs/usb-stick.md#install-it-on-a-pc)).
-- **With Debian 13:** use the same package and commands as on the Pi ([details](docs/install.md#on-a-pc)).
+**A PC only for Bothy**, such as a spare laptop, gets it from the [USB stick](#on-a-usb-stick). **This deletes everything on the disk you choose, Windows included**, so save your files first.
+
+1. Plug in the charger and start the PC from the stick.
+2. In Bothy's menu, press the down arrow within 5 seconds, choose **Install Bothy on this PC** and press Enter.
+3. Follow the four pages. They show each disk with what is on it, and nothing changes until you type `ERASE`.
+4. At the end, press Enter to switch the PC off, take the stick out and switch the PC on again. It asks for a PIN and a password of its own.
+
+<p align="center">
+  <img src="docs/screenshots/usb-stick/start-menu.webp" alt="The start menu of the USB stick: Start Bothy, Install Bothy on this PC, Advanced options and UEFI Firmware Settings" width="49%">
+  <img src="docs/screenshots/usb-stick/install.webp" alt="The first page of the installation: everything on the disk is deleted, what is on the stick comes along, and nothing changes before you have confirmed it" width="49%">
+  <br><sub>The stick's start menu · the first page of the installation</sub>
+</p>
+
+The maps, books, notes and vault on the stick come along, and the stick keeps working for the next PC ([details](docs/usb-stick.md#install-it-on-a-pc)).
+
+**A PC with Debian 13** that you want to keep: use the same package and commands as on the Pi ([details](docs/install.md#on-debian-13)).
 
 ## Bring your own content
 
@@ -304,7 +320,7 @@ For free official content, `bothy content` downloads it on the device. Downloads
 | `bothy buttons` | GPIO buttons; `sudo bothy buttons apply` writes them into the boot configuration |
 | `bothy gps` | The GPS receiver's fix and satellites; `sudo bothy gps on` sets one up on the GPIO serial port |
 | `bothy version` | The installed release |
-| `sudo bothy install-to-disk` | On a Bothy started from a USB stick: puts it on this PC's own disk ([details](docs/usb-stick.md#install-it-on-a-pc)) |
+| `sudo bothy install-to-disk` | On a Bothy started from a USB stick: puts it on this PC's own disk, like **Install Bothy on this PC** in the stick's start menu ([details](docs/usb-stick.md#install-it-on-a-pc)) |
 | `sudo bothy rollback` | Switches back to the previous release |
 | `sudo bothy uninstall` | Removes Bothy and keeps your content and settings ([details](docs/install.md#removing)) |
 | `bothy content …` | Adds content (see above) |
@@ -344,7 +360,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 - **Settings PIN.** Settings, the Knowledge editor and changes to Knowledge Media ask for it when opened from another device. On the device's own screen they don't.
 - **HTTPS for other devices.** Phones and PCs are sent to `https://`, with a certificate each Bothy makes for itself, so the PIN never crosses the network unencrypted ([install.md](docs/install.md) says how to trust it). The device's own screen uses `http://127.0.0.1/`.
 - **Vault.** Encrypted (AES) with a key derived from your master passphrase (Argon2id), which is never stored. It opens only on the device's own screen (or, from a USB stick, in the browser of that PC), never over the network.
-- **USB stick.** The stick isn't encrypted: anyone who has it can read your content, notes and the backups on it. Only the Vault is encrypted, so keep private things there. The downloaded image holds no keys or passwords; each stick makes its own PIN, password and keys on its first start. The browser version answers only the computer the stick is plugged into.
+- **USB stick.** The stick isn't encrypted: anyone who has it can read your content, notes and the backups on it. Only the Vault is encrypted, so keep private things there. The downloaded image holds no keys or passwords: you choose the PIN and the password at the first start, and each stick makes its own keys then. A PC you install Bothy on gets its own again. Its disk isn't encrypted either. The browser version answers only the computer the stick is plugged into.
 - **Accounts.** The services run under separate system accounts, so a fault in one can't reach the rest:
 
 | Account | Runs |
