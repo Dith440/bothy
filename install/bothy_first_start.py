@@ -26,7 +26,8 @@ import termios
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "services/common"), "/usr/local/lib/bothy"]
+import bothy_cli  # noqa: E402
 from bothy_stick import CONTENT, DRIVE, MOUNTS  # noqa: E402
 
 TODO = "/var/lib/bothy/first-start"
@@ -39,7 +40,8 @@ DEVICE_FILES = ("/etc/bothy-settings/security.json", "/etc/bothy-settings/audit.
                 "/var/www/html/bothy-ca.crt", "/var/lib/systemd/random-seed", "/var/lib/systemd/credential.secret",
                 "/var/lib/NetworkManager/secret_key")
 COPY = "/var/lib/bothy/drive-copy"
-MAKING_ROOM = "  Making room for the full size of this stick. This happens once and takes a few minutes; don't unplug it."
+MAKING_ROOM = ("  Making room for the full size of this stick. This happens once and takes\n"
+               "  a few minutes; don't unplug it.\n")
 SECTOR, GIB, GB = 512, 1024 ** 3, 1000 ** 3
 WAIT_SECONDS = 180          # without an answer (no keyboard), the Bothy starts anyway
 PASSWORD_LENGTH = 12
@@ -96,6 +98,18 @@ def mounted(at):
     return subprocess.run(["findmnt", "-n", "--mountpoint", at], capture_output=True).returncode == 0
 
 
+def copy(source, target, drive, bytes_, text):
+    """cp with a live line that says how far it is, by how much fuller the target's drive gets."""
+    def full():
+        fs = os.statvfs(drive)
+        return (fs.f_blocks - fs.f_bfree) * fs.f_frsize
+    before = full()
+    line = lambda: f"{text}: {min(99, max(0, 100 * (full() - before) // max(bytes_, 1)))}%"  # noqa: E731
+    with bothy_cli.Working(line, bothy_cli.fancy()):
+        subprocess.run(["cp", "-r", "--preserve=timestamps", source, target], check=True)
+        os.sync()
+
+
 def fit_to_stick():
     """Make the system partition and the BOTHY drive as large as the stick allows.
 
@@ -123,8 +137,7 @@ def fit_to_stick():
         if used > free - 300 * 1024 ** 2:
             raise OSError("the BOTHY drive already holds more than fits beside the system; its size stays as it is")
         print(MAKING_ROOM, flush=True)
-        subprocess.run(["cp", "-r", "--preserve=timestamps", DRIVE, COPY + ".part"], check=True)
-        os.sync()
+        copy(DRIVE, COPY + ".part", "/", used, "Setting the content aside")
         with open(COPY + ".table", "w") as fh:
             fh.write(table)
             fh.flush()
@@ -133,6 +146,7 @@ def fit_to_stick():
         os.sync()
     else:
         print(MAKING_ROOM, flush=True)
+        used = int(output("du", "-s", "--block-size=1", COPY).split()[0])
     for at in (*MOUNTS, CONTENT, DRIVE):
         if mounted(at):
             output("umount", at)
@@ -151,8 +165,7 @@ def fit_to_stick():
     output("mkfs.exfat", "-L", "BOTHY", drive)
     subprocess.run(["udevadm", "settle", "--timeout=10"], check=False)
     output("mount", DRIVE)
-    subprocess.run(["cp", "-r", "--preserve=timestamps", COPY + "/.", DRIVE], check=True)
-    os.sync()
+    copy(COPY + "/.", DRIVE, DRIVE, used, "Putting it back")
     for at in (CONTENT, *MOUNTS):
         if not mounted(at):
             output("mount", at)
@@ -161,6 +174,7 @@ def fit_to_stick():
     os.sync()
     shutil.rmtree(COPY + ".done")
     os.remove(COPY + ".table")
+    bothy_cli.ok("The whole stick can be used", bothy_cli.fancy())
 
 
 def make_secrets(user):
@@ -207,21 +221,36 @@ def ask(question, seconds=WAIT_SECONDS):
     return line.strip()
 
 
-def title(text):
-    print("\033[2J\033[H\n\n  \033[1mBothy\033[0m  " + text + "\n")
+def title(text, lines=10):
+    """A new page: the installer's banner, or one line of it when the screen is too low for it and `lines` more."""
+    if not bothy_cli.fancy():
+        print(f"\nBothy: {text}\n", flush=True)
+        return
+    bothy_cli.console_colors()
+    print("\033[2J\033[H", end="")
+    if shutil.get_terminal_size().lines > len(bothy_cli.LOGO) + 4 + lines:
+        bothy_cli.banner("First start", text)
+    else:
+        rule = paint("  " + "-" * 46, bothy_cli.DIM)
+        print(f"{rule}\n  {paint('B O T H Y', '1;' + bothy_cli.BLUE)}   {paint(text, bothy_cli.WHITE)}\n{rule}")
+    print(flush=True)
+
+
+def paint(text, code):
+    return bothy_cli.style(text, code, bothy_cli.fancy())
 
 
 def ask_layout(environment):
-    title("first start")
+    title("1 of 2  /  Your keyboard", len(LAYOUTS) + 4)
     for number, (_, name) in enumerate(LAYOUTS, 1):
-        print(f"    {number}  {name}")
+        print(f"  {paint(str(number), '1;' + bothy_cli.BLUE)}  {name}")
     while True:
-        answer = ask("\n  Your keyboard (1-%d, Enter for 1): " % len(LAYOUTS))
+        answer = ask(f"\n  Keyboard {paint('[1]', bothy_cli.DIM)} > ")
         if answer is None:
             return False
         if answer == "" or answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(LAYOUTS):
             break
-        print("  Type a number from the list.")
+        print(f"  Choose a number from 1 to {len(LAYOUTS)}.")
     layout = LAYOUTS[int(answer or 1) - 1][0]
     try:
         with open(environment, encoding="utf-8") as fh:
@@ -235,17 +264,18 @@ def ask_layout(environment):
     return True
 
 
-def show_secrets(user):
+def show_secrets(user, notes=()):
     pin, password = new_pin(), new_password()
     subprocess.run(["chpasswd"], input=f"{user}:{password}\n", check=True, text=True)
-    title("write these two down")
-    print("  They were made for this Bothy just now and aren't shown again.\n")
-    print(f"    Settings PIN     \033[1m{pin}\033[0m")
-    print("                     opens Settings from a phone or another PC\n")
-    print(f"    Password         \033[1m{password}\033[0m")
-    print(f"                     for sudo in the Terminal (the user's name is {user})\n")
-    print("  You can change both later: the PIN in Settings, the password with passwd in the Terminal.")
-    return ask("\n  Press Enter when you have written them down: ") is not None
+    title("2 of 2  /  Write these two down", 12 + len(notes))
+    pretty, secret = bothy_cli.fancy(), "1;" + bothy_cli.AMBER
+    print(f"  {paint('They were made for this Bothy just now and are not shown again.', '1')}\n")
+    bothy_cli.rows((("PIN", paint(pin, secret)), ("", "opens Settings from a phone or another PC"),
+                    ("Password", paint(password, secret)), ("", f"for sudo in the Terminal (the user's name is {user})")), pretty)
+    print(paint("\n  You can change both later: the PIN in Settings, the password in the Terminal\n  with passwd.", bothy_cli.DIM))
+    for text in notes:
+        bothy_cli.note(text, pretty)
+    return ask(f"\n  Press Enter when you have written them down {paint('>', bothy_cli.BLUE)} ") is not None
 
 
 def main():
@@ -254,23 +284,25 @@ def main():
     if not os.path.exists(TODO):
         print("The first start is done; nothing to do.")
         return 0
-    sys.path.insert(0, "/usr/local/lib/bothy")
     import bothy_conf
-    title("first start: preparing this Bothy")
+    notes = []
+    title("Preparing this Bothy")
     try:
         fit_to_stick()
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         # Bothy runs without it, just with less space.
         print(f"  The stick's full size can't be used yet: {exc} {getattr(exc, 'stderr', '') or ''}", file=sys.stderr)
-    make_secrets(bothy_conf.USER)
+        notes.append("The stick's full size can't be used yet. Bothy works, with less space.")
+    with bothy_cli.Working("Making this Bothy's own keys", bothy_cli.fancy()):
+        make_secrets(bothy_conf.USER)
     answered = ask_layout(os.path.join(bothy_conf.HOME, ".config/labwc/environment"))
-    if show_secrets(bothy_conf.USER) and answered:
+    if show_secrets(bothy_conf.USER, notes) and answered:
         os.sync()  # the PIN, password and keyboard layout first
         os.remove(TODO)
         os.sync()
-        title("starting")
+        title("Starting")
     else:
-        title("starting. The next start shows a new PIN and password")
+        title("Starting  /  the next start shows a new PIN and password")
     return 0
 
 
@@ -278,7 +310,8 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:  # noqa: BLE001 - say it on the screen; the log has the rest
-        print(f"\n  The first start didn't work: {type(exc).__name__}: {exc}\n"
-              "  Bothy tries again at the next start: switch the PC off and on.", flush=True)
+        print()
+        bothy_cli.problem(f"The first start didn't work: {type(exc).__name__}: {exc}\n"
+                          "     Bothy tries again at the next start: switch the PC off and on.", bothy_cli.fancy())
         time.sleep(30)
         raise

@@ -123,6 +123,7 @@ GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet plymouth.enable=0"
 GRUB_DISABLE_RECOVERY=true
 GRUB_DISABLE_OS_PROBER=true
+GRUB_THEME=/boot/grub/themes/bothy/theme.txt
 GRUB
 printf '[Journal]\nSystemMaxUse=64M\n' > "$root/etc/systemd/journald.conf.d/bothy-stick.conf"   # spare the stick
 
@@ -181,9 +182,13 @@ inside update-initramfs -u -k all > "$work/initramfs.log" 2>&1 || { cat "$work/i
 # --removable: found on any PC without an entry in its firmware, and nothing is written to the PC that builds it.
 inside grub-install --target=x86_64-efi --efi-directory=/boot/efi --uefi-secure-boot --removable --no-nvram
 inside grub-install --target=i386-pc "$loop"
+mkdir -p "$root/boot/grub/themes/bothy"
+install -m 644 "$repo"/install/boot-menu/* "$root/boot/grub/themes/bothy/"
+install -m 644 "$repo/install/boot-screen/watermark.png" "$root/boot/grub/themes/bothy/logo.png"
 inside update-grub > "$work/grub.log" 2>&1 || { cat "$work/grub.log"; exit 1; }
 [ -z "$made_link" ] || unlink "$link"
 grep -q "root=UUID=$system_uuid" "$root/boot/grub/grub.cfg" || { echo "grub.cfg doesn't name the system partition" >&2; exit 1; }
+grep -q "themes/bothy/theme.txt" "$root/boot/grub/grub.cfg" || { echo "grub.cfg doesn't use Bothy's start menu" >&2; exit 1; }
 
 say "Nothing private, nothing left over"
 inside apt-get clean

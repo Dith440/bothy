@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -90,6 +91,8 @@ PARTUUID=x  /mnt/bothy  exfat  uid=1000  0  2
 UUID=mine  /srv  ext4  defaults  0  2
 """, "NEW", "START")
 assert [line.split()[:2] for line in fstab.splitlines()] == [["UUID=NEW", "/"], ["UUID=START", "/boot/efi"], ["UUID=mine", "/srv"]]
+assert to_disk.progress("    123,456,789  45%   23.45MB/s    0:01:23  \n") == "45%, 23 MB/s, 0:01:23 left" and to_disk.progress("\n") == ""
+assert set(re.findall(r'say\("([^"]+)"\)', (REPO / "install/bothy_to_disk.py").read_text(encoding="utf-8"))) == set(to_disk.STEPS)
 print("PASS only a free disk that is large enough can be chosen, and the new system names its own partitions")
 
 # What each device makes for itself is what the installer makes.
@@ -178,13 +181,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         port = None
         for _ in range(300):
             text = Path(log.name).read_text()
-            if " is open at http://127.0.0.1:" in text:
+            if re.search(r"Open +http://127\.0\.0\.1:\d+/", text):
                 port = int(text.split("http://127.0.0.1:")[1].split("/")[0])
                 break
             assert process.poll() is None, text
             time.sleep(0.2)
         assert port, text
-        assert "Note:" not in text, text
+        assert "Problem:" not in text, text
         own = f"127.0.0.1:{port}"
 
         def call(method, path, body=None, **headers):

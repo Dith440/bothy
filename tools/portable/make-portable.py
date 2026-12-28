@@ -32,6 +32,7 @@ VALUES = {"BOTHY_CONTENT": "/data", "BOTHY_USER": "user", "BOTHY_HOME": "/home/u
 # The services it runs, side by side in Bothy/services; two are both called server.py in the repo.
 SERVICES = {
     "services/common/bothy_conf.py": "bothy_conf.py",
+    "services/common/bothy_cli.py": "bothy_cli.py",
     "tools/bothy/bothy_content.py": "bothy_content.py",
     "services/knowledge-packs/bothy_packs.py": "bothy_packs.py",
     "services/knowledge-packs/bothy_pack_files.py": "bothy_pack_files.py",

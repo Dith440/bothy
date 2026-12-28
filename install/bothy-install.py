@@ -54,9 +54,7 @@ KIOSK_LIGHTDM_TARGET = "/opt/bothy/current/kiosk/config/lightdm-bothy.conf"
 DISPLAY_MANAGER = "/etc/systemd/system/display-manager.service"
 # A device made from an image still has its first start to do (install/bothy_first_start.py).
 FIRST_START = "/var/lib/bothy/first-start"
-SPINNER = "|/-\\"  # plain ASCII: see services/common/bothy_cli.py
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
-BAR_WIDTH = 30
 # Nobody answers dpkg's "keep your changed config file?" question in a quiet run: keep the changed file, the
 # same answer unattended-upgrades gives.
 APT_KEEP_CONFIGS = ("-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold")
@@ -142,7 +140,7 @@ class Installer:
         self.edition = None
         self.started = time.monotonic()
         self.log = None
-        self.pretty = not args.plain and bothy_cli.color_enabled() and shutil.get_terminal_size().columns >= 52
+        self.pretty = bothy_cli.fancy(args.plain)
 
     # Paths and commands --------------------------------------------------------------------------------
 
@@ -194,7 +192,7 @@ class Installer:
         frame = 0
         try:
             while proc.poll() is None:
-                self.live(SPINNER[frame % len(SPINNER)], time.monotonic() - began, latest[0])
+                bothy_cli.live(frame, time.monotonic() - began, latest[0])
                 frame += 1
                 time.sleep(0.1)
         except KeyboardInterrupt:
@@ -212,14 +210,6 @@ class Installer:
             raise subprocess.CalledProcessError(proc.returncode, cmd)
         return subprocess.CompletedProcess(cmd, proc.returncode, "", "")
 
-    def live(self, spin, seconds, text):
-        width = shutil.get_terminal_size().columns
-        clock = f"{int(seconds) // 60}:{int(seconds) % 60:02}"
-        room = max(width - len(clock) - 9, 10)
-        text = text if len(text) <= room else text[:room - 3] + "..."
-        sys.stdout.write(f"\r\033[2K  {self.style(spin, bothy_cli.BLUE)}  {self.style(clock, '2')}  {self.style(text, '2')}")
-        sys.stdout.flush()
-
     def style(self, text, code):
         return bothy_cli.style(text, code, self.pretty)
 
@@ -232,16 +222,7 @@ class Installer:
         bothy_cli.banner("Installer", f"{self.version}  /  {mode}", plain=self.args.plain)
 
     def step(self, number, total, title):
-        label = f"[{number:02}/{total:02}]"
-        if self.pretty:
-            done = round(BAR_WIDTH * (number - 1) / max(total - 1, 1))
-            progress = (self.style("=" * done, bothy_cli.BLUE)
-                        + self.style(">", bothy_cli.WHITE)
-                        + self.style("-" * (BAR_WIDTH - done), bothy_cli.DIM))
-            print(f"\n  {progress}  {self.style(f'{number}/{total}', '2')}", flush=True)
-            print(f"  {self.style(title, '1')}", flush=True)
-        else:
-            print(f"\n== {label} {title}", flush=True)
+        bothy_cli.step(number, total, title, self.pretty)
 
     def address(self):
         """This device's address on the network, for opening Bothy from a phone or PC."""
@@ -269,8 +250,8 @@ class Installer:
             return
         took = int(time.monotonic() - self.started)
         detail = f"{(self.edition or 'light').title()} edition  /  {took // 60}m {took % 60:02}s"
-        print("\n  " + self.style("=" * (BAR_WIDTH + 1), bothy_cli.BLUE) + "  " + self.style("done", "2"))
-        print(f"\n  {self.style('OK', '1;' + bothy_cli.BLUE)}  {self.style(message, '1')}   {self.style(detail, '2')}\n")
+        bothy_cli.finished(message, detail, self.pretty)
+        print()
         pin = [n for n in self.notes if n.startswith("Settings PIN:")]
         rows = []
         if pin and "chose" not in pin[0]:

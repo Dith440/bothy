@@ -10,13 +10,15 @@ lost stick doesn't open the laptop. The stick stays as it is.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(1, "/usr/local/lib/bothy")
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "services/common"), "/usr/local/lib/bothy"]
+import bothy_cli  # noqa: E402
 import bothy_first_start as first_start  # noqa: E402
 from bothy_stick import DROP_IN, MOUNTS, SHARED  # noqa: E402
 
@@ -24,6 +26,7 @@ TARGET = "/run/bothy-disk"
 GIB = 1024 ** 3
 ROOM = 4 * GIB          # free space the new system needs beside what is copied
 WORD = "ERASE"
+STEPS = ("Preparing the disk", "Copying the system", "Copying your content", "Making it a Bothy of its own", "Making it start")
 TABLE = """label: gpt
 first-lba: 2048
 size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name="bothy-bios"
@@ -82,7 +85,7 @@ def contents(disk):
         kind = kinds.get(part.get("fstype") or "")
         if kind:
             name = f' "{part["label"]}"' if part.get("label") else ""
-            found.append(f"{kind}{name}, {part['size'] / 1e9:.0f} GB")
+            found.append(f"{kind}{name}, " + (f"{part['size'] / 1e9:.0f} GB" if part["size"] >= 1e9 else "less than 1 GB"))
     return found
 
 
@@ -104,8 +107,12 @@ def used(at):
     return (fs.f_blocks - fs.f_bfree) * fs.f_frsize
 
 
-def say(text):
-    print(f"\n== {text}", flush=True)
+def say(title):
+    bothy_cli.step(STEPS.index(title) + 1, len(STEPS), title, bothy_cli.fancy())
+
+
+def paint(text, code):
+    return bothy_cli.style(text, code, bothy_cli.fancy())
 
 
 def choose(tree):
@@ -114,27 +121,31 @@ def choose(tree):
         raise Stop("This only works on a Bothy that was started from a Bothy USB stick.")
     needed = used("/") + (used("/data") if os.path.ismount("/data") else 0) + ROOM
     print("\n  Bothy can move onto this PC's own disk. The PC then starts Bothy without the stick.\n")
+    quiet = bothy_cli.DIM
     disks = []
     for disk in tree:
         if disk["type"] != "disk" or disk["size"] < GIB or disk["path"].startswith(("/dev/zram", "/dev/fd")):
             continue
         reason = why_not(disk, stick, needed)
-        name = " ".join((disk.get("model") or "disk").split())
-        if not reason:
-            disks.append(disk)
-        print(f"    {len(disks) if not reason else '-'}  {name}, {disk['size'] / 1e9:.0f} GB  ({disk['path']})"
-              + (f"  can't be used: {reason}" if reason else ""))
-        for line in contents(disk) if not reason else ():
-            print(f"         {line}")
+        name = f"{' '.join((disk.get('model') or 'disk').split())}, {disk['size'] / 1e9:.0f} GB"
+        if reason:
+            print(paint(f"  -  {name}  ({disk['path']})  can't be used: {reason}", quiet))
+            continue
+        disks.append(disk)
+        print(f"  {paint(str(len(disks)), '1;' + bothy_cli.BLUE)}  {paint(name, '1')}  {paint('(' + disk['path'] + ')', quiet)}")
+        for line in contents(disk):
+            print(f"     {line}")
     if not disks:
         raise Stop("There is no disk in this PC that Bothy can go on.")
-    answer = input(f"\n  Which disk? ({'1' if len(disks) == 1 else f'1-{len(disks)}'}, or Enter to stop): ").strip()
+    number = "1" if len(disks) == 1 else f"1-{len(disks)}"
+    answer = input(f"\n  Which disk? {paint(f'[{number}, Enter stops]', quiet)} > ").strip()
     if not (answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(disks)):
         raise Stop("Nothing was changed.")
     disk = disks[int(answer) - 1]
-    print(f"\n  \033[1mEverything on {' '.join((disk.get('model') or 'this disk').split())} ({disk['size'] / 1e9:.0f} GB) will be deleted:\033[0m"
-          " Windows or any other system, programs and files. This can't be undone.")
-    if input(f"  Type {WORD} to go on, anything else stops: ").strip() != WORD:
+    name = " ".join((disk.get("model") or "this disk").split())
+    print(paint(f"\n  Everything on {name} ({disk['size'] / 1e9:.0f} GB) will be deleted:", "1;" + bothy_cli.DANGER))
+    print("  Windows or any other system, programs and files. This can't be undone.")
+    if input(f"\n  Type {paint(WORD, '1;' + bothy_cli.DANGER)} to go on, anything else stops > ").strip() != WORD:
         raise Stop("Nothing was changed.")
     # The same disk must still be there under the same name: a drive may have been swapped while this waited.
     now = next((d for d in lsblk() if d["path"] == disk["path"]), None)
@@ -161,22 +172,38 @@ def unmount():
             subprocess.run(["umount", "-l", at], check=False)
 
 
+def progress(text):
+    """What rsync says about the whole copy, in short: "1,234,567  45%   23.45MB/s    0:01:23" is "45%, 23 MB/s, 0:01:23 left"."""
+    found = re.search(r"(\d+)%\s+([\d.]+)([kMG]?)B/s\s+([\d:]+)", text)
+    return f"{found[1]}%, {float(found[2]):.0f} {found[3]}B/s, {found[4]} left" if found else ""
+
+
 def copy(source, target, *options):
-    subprocess.run(["rsync", "-x", "--info=progress2", "--no-inc-recursive", *options, source.rstrip("/") + "/",
-                    target.rstrip("/") + "/"], check=True)
+    command = ["rsync", "-x", "--info=progress2", "--outbuf=N", "--no-inc-recursive", *options, source.rstrip("/") + "/", target.rstrip("/") + "/"]
+    with bothy_cli.Working("Looking at what there is to copy", bothy_cli.fancy()) as line, \
+            subprocess.Popen(command, stdout=subprocess.PIPE, text=True, errors="replace") as process:
+        for part in process.stdout:   # text mode: each \r of the progress line counts as the end of a line
+            line.text = progress(part) or line.text
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command)
+
+
+def working(text):
+    return bothy_cli.Working(text, bothy_cli.fancy())
 
 
 def install(disk):
     import bothy_conf
     say("Preparing the disk")
     path = disk["path"]
-    output("sfdisk", "--quiet", "--wipe", "always", "--wipe-partitions", "always", path, input=TABLE)
-    subprocess.run(["udevadm", "settle", "--timeout=20"], check=False)
     start, system = partition(path, 2), partition(path, 3)
-    output("mkfs.vfat", "-F", "32", "-n", "BOTHYBOOT", start)
-    output("mkfs.ext4", "-q", "-F", "-L", "bothy-disk", system)
-    os.makedirs(TARGET, exist_ok=True)
-    output("mount", "-o", "noatime", system, TARGET)
+    with working("New partitions"):
+        output("sfdisk", "--quiet", "--wipe", "always", "--wipe-partitions", "always", path, input=TABLE)
+        subprocess.run(["udevadm", "settle", "--timeout=20"], check=False)
+        output("mkfs.vfat", "-F", "32", "-n", "BOTHYBOOT", start)
+        output("mkfs.ext4", "-q", "-F", "-L", "bothy-disk", system)
+        os.makedirs(TARGET, exist_ok=True)
+        output("mount", "-o", "noatime", system, TARGET)
 
     say("Copying the system")
     copy("/", TARGET, "-aHAX", "--numeric-ids", "--exclude=/tmp/*", "--exclude=/var/tmp/*", "--exclude=/var/log/journal/*",
@@ -222,9 +249,10 @@ def install(disk):
            os.path.join(HERE, "bothy-install.py"))
 
     say("Making it start")
-    inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi", "--uefi-secure-boot", "--removable", "--no-nvram")
-    inside("grub-install", "--target=i386-pc", path)
-    inside("update-grub")
+    with working("The start-up files, for new and for old PCs"):
+        inside("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi", "--uefi-secure-boot", "--removable", "--no-nvram")
+        inside("grub-install", "--target=i386-pc", path)
+        inside("update-grub")
     with open(TARGET + "/boot/grub/grub.cfg", encoding="utf-8") as fh:
         if f"root=UUID={uuid(system)}" not in fh.read():
             raise OSError("the start-up menu doesn't name the new disk")
@@ -233,8 +261,10 @@ def install(disk):
         made = subprocess.run(["efibootmgr", "--quiet", "--create", "--disk", path, "--part", "2", "--label", "Bothy",
                                "--loader", r"\EFI\BOOT\BOOTX64.EFI"], capture_output=True, text=True)
         if made.returncode:
-            print("  The PC didn't take a start menu entry. If it doesn't start Bothy, choose the disk in its start menu.")
-    os.sync()
+            bothy_cli.note("The PC didn't take a start menu entry. If it doesn't start Bothy, choose the disk in its start menu.",
+                           bothy_cli.fancy())
+    with working("Writing the last of it to the disk"):
+        os.sync()
 
 
 def writers():
@@ -248,9 +278,12 @@ def main():
     if os.geteuid() != 0:
         print("Run with sudo: sudo bothy install-to-disk", file=sys.stderr)
         return 1
-    stopped = []
+    stopped, pretty = [], bothy_cli.fancy()
+    with open("/opt/bothy/current/VERSION", encoding="utf-8") as fh:
+        bothy_cli.banner("Install on this PC", f"{fh.read().strip()}  /  from the USB stick")
     try:
         disk = choose(lsblk())
+        began = time.monotonic()
         stopped = writers()
         if stopped:
             subprocess.run(["systemctl", "stop", *stopped], check=False, capture_output=True)
@@ -262,15 +295,19 @@ def main():
         print("\n  Stopped.")
         return 1
     except (OSError, subprocess.CalledProcessError) as exc:
-        print(f"\n  It didn't work: {exc}\n  {(getattr(exc, 'stderr', '') or '').strip()}\n"
-              "  The disk isn't ready to start. The stick still works, and you can try again.", file=sys.stderr)
+        print()
+        bothy_cli.problem(f"{paint('It did not work.', '1')} {exc}\n     {(getattr(exc, 'stderr', '') or '').strip()}\n"
+                          "     The disk isn't ready to start. The stick still works, and you can try again.", pretty)
         return 1
     finally:
         unmount()
         if stopped:
             subprocess.run(["systemctl", "start", "--no-block", *stopped], check=False)
-    print("\n  Done. Shut the PC down, take the stick out and switch it on again.\n"
-          "  Its first start shows a new PIN and password: they belong to this PC, not to the stick.\n")
+    bothy_cli.finished("Bothy is on this PC.", bothy_cli.clock(time.monotonic() - began), pretty)
+    print()
+    bothy_cli.rows((("Next", "shut the PC down, take the stick out and switch it on again"),
+                    ("PIN", "the first start shows a new PIN and password, for this PC only")), pretty)
+    print()
     return 0
 
 

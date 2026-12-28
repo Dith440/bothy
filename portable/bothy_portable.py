@@ -14,6 +14,7 @@ name, and a request that changes something goes through Bothy's own gateway with
 """
 import argparse
 import base64
+import contextlib
 import dataclasses
 import hashlib
 import hmac
@@ -42,6 +43,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WINDOWS = os.name == "nt"
+sys.path.insert(1, str(HERE / "services"))
+import bothy_cli  # noqa: E402
 if WINDOWS:  # the services' safe ways to open a file; without O_BINARY, Windows would change the bytes it reads
     os.O_NOFOLLOW, os.O_NONBLOCK = os.O_BINARY, 0
 PORT = 8420                 # kept from start to start: a browser remembers the look and language per address
@@ -171,7 +174,8 @@ class Bothy:
         except Exception as exc:  # noqa: BLE001 - whatever it is, the rest of Bothy still works
             self.problems.append(f"{title}: {type(exc).__name__}: {exc}")
 
-    def start(self, say=print):
+    def start(self, show=lambda title: contextlib.nullcontext()):
+        """show(title) is around the start of each group of services, for the window."""
         for folder in ("kiwix", "maps/pmtiles", "library", "media/movies", "media/series", "media/music", "media/photos",
                        "media/recordings", "knowledge/packs", "knowledge/pdfs", "knowledge/images", "knowledge/media"):
             (self.content / folder).mkdir(parents=True, exist_ok=True)
@@ -180,18 +184,18 @@ class Bothy:
         os.environ.update(BOTHY_CONTENT=str(self.content), BOTHY_CONF=str(self.state / "bothy.conf"), BOTHY_USER="user",
                           BOTHY_HOME=str(self.state), PYTHONDONTWRITEBYTECODE="1")
         sys.dont_write_bytecode = True
-        say("  Guides and medical")
-        self.part("Knowledge", self.start_knowledge)
-        say("  Notes, maps, media")
-        self.part("Notes", self.start_notes)
-        self.part("Maps", self.start_maps)
-        self.part("Media", self.start_media)
-        say("  Vault and Translate")
-        self.part("Vault", self.start_vault)
-        self.part("Translate", self.start_translate)
-        say("  Library")
-        self.part("Library", self.start_library)
-        self.part("Gateway", self.start_gateway)
+        with show("Guides and medical"):
+            self.part("Knowledge", self.start_knowledge)
+        with show("Notes, maps and media"):
+            self.part("Notes", self.start_notes)
+            self.part("Maps", self.start_maps)
+            self.part("Media", self.start_media)
+        with show("Vault and Translate"):
+            self.part("Vault", self.start_vault)
+            self.part("Translate", self.start_translate)
+        with show("Library"):
+            self.part("Library", self.start_library)
+            self.part("Gateway", self.start_gateway)
 
     def start_knowledge(self):
         packs = self.content / "knowledge/packs"
@@ -616,24 +620,40 @@ def main():
     parser.add_argument("--state", type=Path, default=HERE / "state")
     parser.add_argument("--no-browser", action="store_true", help="don't open the browser")
     args = parser.parse_args()
+    pretty = bothy_cli.fancy()
+    if WINDOWS:  # in the older console window, a click selects text and stops the program until a key is pressed
+        bothy_cli.windows_console(-10, on=0x80, off=0x40)
     if already_running(args.port):
-        print("Bothy is already open. Showing it in the browser.")
+        bothy_cli.ok("Bothy is already open. Showing it in the browser.", pretty)
         if not args.no_browser:
             webbrowser.open(f"http://127.0.0.1:{args.port}/")
         return 0
     with tempfile.TemporaryDirectory(prefix="bothy-", ignore_cleanup_errors=True) as work:
         bothy = Bothy(args.content.resolve(), args.state.resolve(), Path(work))
-        print(f"\n  Bothy {bothy.version}\n\n  Starting...", flush=True)
+        began = time.monotonic()
+        bothy_cli.banner("USB stick", f"{bothy.version}  /  in the browser")
+        print(flush=True)
+
+        @contextlib.contextmanager
+        def show(title):
+            before = len(bothy.problems)
+            with bothy_cli.Working(title, pretty):
+                yield
+            for text in bothy.problems[before:]:
+                bothy_cli.problem(text, pretty)
+            if pretty and len(bothy.problems) == before:
+                bothy_cli.ok(title, pretty)
+
         for name in ("SIGTERM", "SIGHUP"):  # the window is closed (Linux), or the computer shuts down: as Ctrl+C
             if hasattr(signal, name):
                 signal.signal(getattr(signal, name), signal.default_int_handler)
         try:
-            bothy.start(lambda text: print(text, flush=True))
+            bothy.start(show)
         except KeyboardInterrupt:
             bothy.stop()
             return 1
         except OSError as exc:
-            print(f"\n  Bothy can't write to the stick: {exc}\n  Is it write-protected, or full?")
+            bothy_cli.problem(f"Bothy can't write to the stick: {exc}\n     Is it write-protected, or full?", pretty)
             return 1
         Handler.bothy = bothy
         try:
@@ -641,10 +661,12 @@ def main():
         except OSError:  # another program has the port
             server = Server(("127.0.0.1", 0), Handler)
         address = f"http://127.0.0.1:{server.server_address[1]}/"
-        for problem in bothy.problems:
-            print(f"  Note: {problem}")
-        print(f"\n  Bothy is open at {address}\n  Leave this window open while you use it. To stop, press Ctrl+C or close it,\n"
-              "  and only then unplug the stick.\n", flush=True)
+        bothy_cli.finished("Bothy is open in your browser.", bothy_cli.clock(time.monotonic() - began), pretty)
+        print()
+        bothy_cli.rows((("Open", bothy_cli.style(address, "1", pretty)),
+                        ("Content", bothy.content),
+                        ("Stop", "close this window or press Ctrl+C, and only then unplug the stick")), pretty)
+        print(flush=True)
         if not args.no_browser:
             threading.Timer(0.3, webbrowser.open, (address,)).start()
         try:
@@ -655,7 +677,8 @@ def main():
             server.server_close()
             bothy.stop()
         try:
-            print("\n  Bothy is closed. You can unplug the stick (use \"Safely remove\" first).", flush=True)
+            print()
+            bothy_cli.ok('Bothy is closed. You can unplug the stick (use "Safely remove" first).', pretty)
         except OSError:  # the window is gone already
             pass
     if Path(sys.prefix).name.startswith("bothy-python."):  # the copy start-bothy-on-linux.sh made of Bothy's Python
