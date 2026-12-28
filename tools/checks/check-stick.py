@@ -8,6 +8,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -19,8 +20,10 @@ sys.path[:0] = [str(REPO / "install"), str(REPO / "services/common")]
 os.environ["BOTHY_CONF"] = os.devnull
 if os.name == "nt":
     sys.modules["termios"] = types.SimpleNamespace()
+    os.sync = lambda: None
 import bothy_conf  # noqa: E402
 import bothy_first_start as first  # noqa: E402
+import bothy_stick as own_folders  # noqa: E402
 import bothy_to_disk as to_disk  # noqa: E402
 
 GB, GIB = 1000 ** 3, 1024 ** 3
@@ -80,6 +83,7 @@ UUID=old2  /boot/efi  vfat  umask=0077  0  2
 PARTUUID=x  /mnt/bothy  exfat  uid=1000  0  2
 /mnt/bothy/Content  /data  none  bind  0  0
 /mnt/bothy/Content/notes  /var/lib/bothy-notes  none  bind  0  0
+/mnt/bothy/Content/vault  /var/lib/bothy-vault  none  bind  0  0
 UUID=mine  /srv  ext4  defaults  0  2
 """, "NEW", "START")
 assert [line.split()[:2] for line in fstab.splitlines()] == [["UUID=NEW", "/"], ["UUID=START", "/boot/efi"], ["UUID=mine", "/srv"]]
@@ -89,7 +93,51 @@ print("PASS only a free disk that is large enough can be chosen, and the new sys
 installer = (REPO / "install/bothy-install.py").read_text(encoding="utf-8")
 for name in first.DEVICE_FILES:
     assert name in installer or name.startswith(("/var/lib/", "/etc/bothy-tls", "/var/www/html/bothy-ca")), name
-assert all(name in installer for name in ("install/bothy_first_start.py", "install/bothy_to_disk.py"))
+assert all(name in installer for name in ("install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy_stick.py"))
+
+# The folders both ways of using a stick share -----------------------------------------------------------------
+
+
+def make_vault(folder, passphrase):
+    folder.mkdir(parents=True, exist_ok=True)
+    link = sqlite3.connect(folder / "vault.db")
+    link.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value BLOB NOT NULL)")
+    if passphrase:
+        link.execute("INSERT INTO meta VALUES ('verifier', ?)", (passphrase,))
+    link.commit()
+    link.close()
+
+
+for mine, theirs, wanted in (("a", None, "a"), ("a", "", "a"), ("", "b", "b"), (None, None, None), ("a", "b", "b")):
+    with tempfile.TemporaryDirectory() as folder:
+        top = Path(folder)
+        for name in ("etc", "var/lib/bothy-notes", "var/lib/bothy-translator/packages/en_de", "mnt/bothy/Content"):
+            (top / name).mkdir(parents=True)
+        (top / "var/lib/bothy-vault").mkdir()
+        (top / "var/lib/bothy-translator/packages/en_de/model.bin").write_bytes(b"model")
+        for at, passphrase in ((top / "var/lib/bothy-vault", mine), (top / "mnt/bothy/Content/vault", theirs)):
+            if passphrase is not None:
+                make_vault(at, passphrase)
+        start = "/mnt/bothy/Content  /data  none  bind  0  0\n/mnt/bothy/Content/notes  /var/lib/bothy-notes  none  bind  0  0\n"
+        (top / "etc/fstab").write_text(start)
+        path = lambda name: str(top / name.lstrip("/"))
+        notes = own_folders.share(path, None, live=False)
+        table = (top / "etc/fstab").read_text()
+        both = bool(mine and theirs)
+        assert bool(notes) == both and ("/var/lib/bothy-vault" in table) != both, (mine, theirs, notes)
+        assert table.startswith(start) and table.count("/var/lib/bothy-notes") == 1 and table.count("/var/lib/bothy-translator") == 1
+        assert (top / "mnt/bothy/Content/translate/packages/en_de/model.bin").is_file()
+        assert (top / "etc/systemd/system/bothy-vault.service.d/bothy-stick.conf").is_file() != both
+        if wanted:
+            link = sqlite3.connect(top / "mnt/bothy/Content/vault/vault.db")
+            assert link.execute("SELECT value FROM meta").fetchone() == (wanted,)
+            link.close()
+        own_folders.share(path, None, live=False)
+        assert (top / "etc/fstab").read_text() == table, "a second time changes nothing"
+with tempfile.TemporaryDirectory() as folder:
+    (Path(folder) / "fstab").write_text("UUID=x  /  ext4  noatime  0  1\n")
+    assert own_folders.share(lambda name: str(Path(folder) / Path(name).name), None, live=False) == [] and len(os.listdir(folder)) == 1
+print("PASS notes, vault and languages are shared on a stick, two vaults are never mixed, and other devices stay as they are")
 
 # Drives without owners ----------------------------------------------------------------------------------------
 if os.path.exists("/proc/self/mounts"):
@@ -103,10 +151,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     subprocess.run(make, check=True, capture_output=True)
     (drive / "Bothy/state").mkdir()
     (drive / "Bothy/state/kept").write_text("x")
-    (drive / "Bothy/kiwix/linux").mkdir(parents=True)
+    for kept in ("kiwix/linux", "python-linux/bin"):
+        (drive / "Bothy" / kept).mkdir(parents=True)
     (drive / "Bothy/web/old.html").write_text("x")
     subprocess.run(make, check=True, capture_output=True)
-    assert (drive / "Bothy/state/kept").is_file() and (drive / "Bothy/kiwix/linux").is_dir(), "an update keeps these"
+    assert (drive / "Bothy/state/kept").is_file() and (drive / "Bothy/kiwix/linux").is_dir() and (drive / "Bothy/python-linux/bin").is_dir(), "an update keeps these"
     assert not (drive / "Bothy/web/old.html").exists()
     assert sorted(p.name for p in drive.iterdir()) == ["Bothy", "Content", "READ ME.txt", "Start Bothy on Windows.cmd", "start-bothy-on-linux.sh"]
     assert b"\r\n" in (drive / "Start Bothy on Windows.cmd").read_bytes() and b"\r" not in (drive / "start-bothy-on-linux.sh").read_bytes()
@@ -144,7 +193,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             link.close()
             return reply, data
 
-        for page in ("/", "/knowledge/", "/medical/", "/maps/viewer.html", "/kiwix/", "/media/", "/ops/", "/tools/", "/search/", "/settings/"):
+        for page in ("/", "/knowledge/", "/medical/", "/maps/viewer.html", "/kiwix/", "/media/", "/ops/", "/tools/", "/search/", "/settings/", "/translate/", "/vault/"):
             reply, data = call("GET", page)
             assert reply.status == 200 and b"/bothy/apps.js" in data, page
         script = call("GET", "/bothy/apps.js")[1].decode()
@@ -174,9 +223,32 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         for change in ({"Origin": "http://evil.example"}, {"Origin": "null"}, {"X_Bothy_CSRF": "wrong"}, {"Cookie": "bothy_settings_session=a.b"}):
             assert call("POST", sync, ask, **{**good, **change})[0].status in (401, 403), change
         assert call("POST", "/api/settings/action", {}, **good)[0].status == 503
+
+        site = {"Origin": f"http://{own}"}
+        phrase = json.loads(call("GET", "/api/translate/phrases")[1])["phrases"][0]["translations"]
+        answer = json.loads(call("POST", "/api/translate/translate", {"text": phrase["en"], "source": "en", "target": "ur"}, **site)[1])
+        assert answer["translation"] == phrase["ur"], answer
+        assert call("POST", "/api/settings/gateway/translator/packs/status", {}, **good)[0].status == 200
+        assert call("POST", "/api/translate/worker/stop", {}, **site)[0].status == 503, "only through the gateway"
+        if '"vault"' not in script:  # it is off when this Python has no encryption library
+            new = {"password": "a passphrase for the check", "confirm": "a passphrase for the check"}
+            assert call("POST", "/api/vault/setup", new, Origin="http://evil.example")[0].status == 403
+            made = json.loads(call("POST", "/api/vault/setup", new, **site)[1])
+            opened = {"X_Vault_Session": made["token"]}
+            assert call("POST", "/api/vault/items", {"kind": "note", "payload": {"title": "secret title", "body": "x"}}, **site, **opened)[0].status == 201
+            assert b"secret title" in call("GET", "/api/vault/items", **opened)[1] and call("GET", "/api/vault/items")[0].status == 401
+            assert not [p for p in (drive / "Content/vault").rglob("*") if p.is_file() and b"secret title" in p.read_bytes()]
+            print("PASS Vault and Translate work there, and the vault on the drive is encrypted")
         print("PASS a change needs its own page and session; other websites and names are refused")
     finally:
         process.terminate()
         process.wait(15)
         log.close()
+
+# The browser version's libraries are those of the installed Bothy.
+sys.path.insert(0, str(REPO / "tools/portable"))
+import programs  # noqa: E402
+wanted = [line.strip().lower().replace("==", " ") for line in (REPO / "install/requirements-translator.txt").read_text().splitlines()
+          if line.strip() and not line.startswith("#")]
+assert not set(wanted) - {name.lower() for name in programs.LIBRARIES}, "change programs.py and requirements-translator.txt together"
 print("All stick checks passed.")

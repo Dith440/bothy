@@ -4,9 +4,9 @@
     "Start Bothy on Windows.cmd" and "start-bothy-on-linux.sh" on the BOTHY drive run this. Nothing is installed and
     nothing is written outside the drive: closing the window (or Ctrl+C) ends it.
 
-The apps are Bothy's own pages and services: guides, medical, maps, library, media, notes and tools, with the content
-in the drive's Content folder, which is the same one the stick uses when a PC starts from it. What needs Bothy's own
-system (games, radio, mesh, terminal...) is switched off and its page says so.
+The apps are Bothy's own pages and services: guides, medical, maps, library, media, notes, tools, Vault and Translate,
+with the content in the drive's Content folder, which is the same one the stick uses when a PC starts from it. What
+needs Bothy's own system (games, radio, mesh, terminal...) is switched off and its page says so.
 
 This program does what nginx, systemd and the Settings service do on a Bothy: it serves the pages, starts the services
 in this one process on free ports, and passes requests on. It answers only this computer (127.0.0.1), only under its own
@@ -25,6 +25,7 @@ import mimetypes
 import os
 import posixpath
 import secrets
+import select
 import shutil
 import signal
 import socket
@@ -46,7 +47,7 @@ if WINDOWS:  # the services' safe ways to open a file; without O_BINARY, Windows
 PORT = 8420                 # kept from start to start: a browser remembers the look and language per address
 PREFIX = "/kiwix-native"
 # Apps that need Bothy's own system, or hardware only it can reach. Their pages say so (apps-off-v1.js).
-OFF = ("ask", "mesh", "translate", "transfer", "vault", "webbrowser", "gaming", "radio", "terminal")
+OFF = ("ask", "mesh", "transfer", "webbrowser", "gaming", "radio", "terminal")
 TYPES = {".js": "application/javascript", ".mjs": "application/javascript", ".css": "text/css", ".html": "text/html",
          ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png",
          ".woff2": "font/woff2", ".ttf": "font/ttf", ".pbf": "application/x-protobuf", ".pdf": "application/pdf",
@@ -157,6 +158,8 @@ class Bothy:
         self.tokens = {}
         self.ports = {}
         self.problems = []
+        self.off = list(OFF)
+        self.vault = self.translator = None
 
     def token(self, name):
         return self.tokens.setdefault(name, secrets.token_urlsafe(32))
@@ -183,6 +186,9 @@ class Bothy:
         self.part("Notes", self.start_notes)
         self.part("Maps", self.start_maps)
         self.part("Media", self.start_media)
+        say("  Vault and Translate")
+        self.part("Vault", self.start_vault)
+        self.part("Translate", self.start_translate)
         say("  Library")
         self.part("Library", self.start_library)
         self.part("Gateway", self.start_gateway)
@@ -234,6 +240,39 @@ class Bothy:
         threading.Thread(target=media.trash_keeper, args=(vault,), daemon=True).start()
         self.ports["media"] = serve(media.MediaHTTPServer(("127.0.0.1", 0), media.MediaRequestHandler, vault), "media")
 
+    def start_vault(self):
+        # With the content, like the notes; what is in it stays encrypted there.
+        try:
+            vault = load("bothy_vault", HERE / "services/vault.py")
+        except ImportError:  # started with this computer's own Python, which lacks the encryption library
+            self.off.append("vault")
+            return
+        self.vault = vault.VaultApp(self.content / "vault")
+
+        def lock_in_time():  # the service's own monitor() would also end it after a while without visits
+            while not self.vault.stop_event.wait(20):
+                self.vault.clean_sessions()
+                self.vault.clean_recoveries()
+        threading.Thread(target=lock_in_time, daemon=True).start()
+        self.ports["vault"] = serve(vault.VaultHTTPServer(("127.0.0.1", 0), vault.Handler, self.vault), "vault")
+
+    def start_translate(self):
+        code, folder, state = HERE / "services/translator", self.content / "translate", self.state / "translate"
+        state.mkdir(exist_ok=True)
+        config = json.loads((code / "config.json").read_text(encoding="utf-8"))
+        config.update(packages_dir=str(folder / "packages"), cache_db=str(state / "cache.sqlite3"),
+                      phrasebook_path=str(code / "phrasebook.json"), intra_threads=max(2, min(4, (os.cpu_count() or 2) // 2)))
+        (state / "config.json").write_text(json.dumps(config), encoding="utf-8")
+        sys.path.insert(1, str(code))  # it imports model_manager from its own folder
+        translator = load("bothy_translator", code / "server.py", BOTHY_TRANSLATOR_CONFIG=state / "config.json",
+                          BOTHY_TRANSLATOR_INDEX_CACHE=folder / "package-index.json", BOTHY_GATEWAY_TOKEN=self.token("translator"))
+        translator.log = translator.model_manager.print = lambda *_, **__: None
+        translator.CONFIG = translator.load_config()
+        translator.PHRASEBOOK = translator.load_phrasebook()
+        translator.scan_packages()
+        self.translator = translator.WORKER = translator.WorkerManager()  # its worker also ends when Bothy is killed
+        self.ports["translator"] = serve(translator.ReusableThreadingHTTPServer(("127.0.0.1", 0), translator.Handler), "translator")
+
     def start_library(self):
         self.kiwix = Kiwix(self.content / "kiwix", self.made / "kiwix/assets", self.work)
         library = load("bothy_library", HERE / "services/bothy_library.py", STATE_DIRECTORY=self.state / "library",
@@ -275,7 +314,7 @@ class Bothy:
             self.token(name)
         gateway.UPSTREAM_SECRETS.load = lambda: self.tokens
         # The services are on free ports here, not on the ones they have on a Bothy; the others don't run (port 9).
-        known = {8097: "media", 8101: "editor", 8103: "maps", 8108: "library", 8111: "notes", 8099: "knowledge-media"}
+        known = {8097: "media", 8098: "translator", 8101: "editor", 8103: "maps", 8108: "library", 8111: "notes", 8099: "knowledge-media"}
 
         def moved(address):
             if not address:
@@ -312,7 +351,8 @@ class Bothy:
             map_data.update(valid=valid, status="ready" if valid else "invalid",
                             size_gb=round(sum(p.stat().st_size for p in maps) / gib, 2))
         books = sum(1 for p in (self.content / "kiwix").rglob("*") if p.suffix.lower() == ".zim" and p.is_file())
-        running = {"bothy-kiwix": "library" in self.ports, "bothy-media-api": "media" in self.ports, "bothy-settings-api": True}
+        running = {"bothy-kiwix": "library" in self.ports, "bothy-media-api": "media" in self.ports, "bothy-settings-api": True,
+                   "bothy-translator-api": "translator" in self.ports, "bothy-vault.socket": "vault" in self.ports}
         return {"ok": True, "portable": True, "version": self.version, "hostname": socket.gethostname(),
                 "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "map_data": map_data,
                 "kiwix_inventory": {"available": True, "count": books},
@@ -324,6 +364,11 @@ class Bothy:
     def stop(self):
         if getattr(self, "kiwix", None):
             self.kiwix.stop()
+        if self.translator:
+            self.translator.close()
+        if self.vault:
+            self.vault.stop_event.set()
+            self.vault.wipe_all()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -423,12 +468,13 @@ class Handler(BaseHTTPRequestHandler):
         port = self.bothy.ports.get(service)
         if not port:
             return self.answer_json({"ok": False, "error": "This part of Bothy isn't running."}, 503)
-        headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() != "host"
+        own = {name.lower() for name in extra}
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() != "host" and k.lower() not in own
                    and not k.lower().startswith("x-bothy-") or k.lower() == "x-bothy-csrf"}
         headers.update(extra)
         headers.setdefault("Host", f"127.0.0.1:{port}")
         length = int(self.headers.get("Content-Length") or 0)
-        link = http.client.HTTPConnection("127.0.0.1", port, timeout=3600)
+        link, answered = http.client.HTTPConnection("127.0.0.1", port, timeout=3600), threading.Event()
         try:
             query = f"?{self.where.query}" if self.where.query else ""
             link.putrequest(self.command, target + query, skip_host=True, skip_accept_encoding=True)
@@ -442,6 +488,8 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 link.send(piece)
                 length -= len(piece)
+            if service == "translator":
+                threading.Thread(target=self.stop_when_gone, args=(link.sock, answered), daemon=True).start()
             reply = link.getresponse()
             self.send_response(reply.status)
             size = reply.getheader("Content-Length")
@@ -459,7 +507,18 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self.answer_json({"ok": False, "error": "This part of Bothy didn't answer."}, 502)
         finally:
+            answered.set()
             link.close()
+
+    def stop_when_gone(self, service, answered):
+        """When the browser leaves the page, the service hears of it at once, as from nginx, and stops working on it."""
+        while not answered.wait(0.5):
+            try:
+                if select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                    service.shutdown(socket.SHUT_RDWR)
+                    return
+            except (OSError, ValueError):
+                return
 
     # Requests --------------------------------------------------------------------------------------------
 
@@ -490,11 +549,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer_json({"ok": True, "authenticated": True, "local_client": True, "csrf_token": session["csrf"],
                                      "expires_at": session["exp"], "api_version": "portable"},
                                     headers=[("Set-Cookie", f"bothy_settings_session={cookie}; Path=/api/settings/; HttpOnly; SameSite=Strict")])
+        if path.startswith("/api/vault/") and "vault" in bothy.ports:
+            # The Vault doesn't know this address; own_request() has checked where the request comes from.
+            return self.pass_on("vault", "/api/" + self.where.path[len("/api/vault/"):], Origin="")
+        if path in ("/api/translate/status", "/api/translate/phrases", "/api/translate/translate", "/api/translate/translate-stream",
+                    "/api/translate/cancel"):
+            return self.pass_on("translator", "/api/" + path[len("/api/translate/"):])
         if not reading:
             self.close_connection = True
             return self.answer_json({"ok": False, "error": "This needs Bothy's own system: start the PC from the stick."}, 503)
         if path == "/bothy/apps.js":
-            return self.answer(200, (f"window.BOTHY_PORTABLE = true;\nwindow.BOTHY_APPS_OFF = {json.dumps(OFF)};\n" + bothy.mode).encode(),
+            return self.answer(200, (f"window.BOTHY_PORTABLE = true;\nwindow.BOTHY_APPS_OFF = {json.dumps(bothy.off)};\n" + bothy.mode).encode(),
                                "application/javascript; charset=utf-8")
         if path in ("/bothy/look.js", "/bothy/input.json"):
             return self.answer(204)
@@ -593,6 +658,8 @@ def main():
             print("\n  Bothy is closed. You can unplug the stick (use \"Safely remove\" first).", flush=True)
         except OSError:  # the window is gone already
             pass
+    if Path(sys.prefix).name.startswith("bothy-python."):  # the copy start-bothy-on-linux.sh made of Bothy's Python
+        shutil.rmtree(sys.prefix, ignore_errors=True)
     return 0
 
 

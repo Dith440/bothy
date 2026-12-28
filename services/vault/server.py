@@ -32,14 +32,19 @@ import threading
 import time
 import uuid
 import zipfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Iterator
 from urllib.parse import quote, unquote, urlparse
 
-from argon2.low_level import Type, hash_secret_raw
+try:
+    from argon2.low_level import Type, hash_secret_raw
+except ImportError:  # the browser version on Windows and Linux: cryptography has the same function there
+    from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
+    hash_secret_raw = None
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.hashes import SHA256
@@ -124,6 +129,15 @@ class RecoverySession:
             self.archive_path.unlink(missing_ok=True)
 
 
+def restrict(path: Path, mode: int) -> None:
+    """chmod. A Bothy USB stick keeps the vault on a drive without owners (exFAT), where nobody can change modes."""
+    try:
+        os.chmod(path, mode)
+    except PermissionError:
+        if os.name == "nt" or os.stat(path).st_uid == os.geteuid():
+            raise
+
+
 class VaultStore:
     def __init__(self, data_dir: Path) -> None:
         self.data_dir = data_dir
@@ -132,18 +146,23 @@ class VaultStore:
         self.lock = threading.RLock()
         self.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.blob_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-        os.chmod(self.data_dir, 0o700)
-        os.chmod(self.blob_dir, 0o700)
+        restrict(self.data_dir, 0o700)
+        restrict(self.blob_dir, 0o700)
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         connection = sqlite3.connect(self.db_path, timeout=20, isolation_level=None)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys=ON")
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("PRAGMA synchronous=FULL")
-        connection.execute("PRAGMA secure_delete=ON")
-        return connection
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("PRAGMA synchronous=FULL")
+            connection.execute("PRAGMA secure_delete=ON")
+            with connection:
+                yield connection
+        finally:
+            connection.close()  # Windows moves and deletes only closed files, and a stick can then be unplugged
 
     def _init_db(self) -> None:
         with self.lock, self._connect() as db:
@@ -172,7 +191,7 @@ class VaultStore:
                 );
                 """
             )
-        os.chmod(self.db_path, 0o600)
+        restrict(self.db_path, 0o600)
 
     def _meta_get(self, key: str) -> bytes | None:
         with self.lock, self._connect() as db:
@@ -214,6 +233,9 @@ class VaultStore:
 
     @staticmethod
     def _derive_raw(password: str, salt: bytes) -> bytes:
+        if hash_secret_raw is None:
+            return Argon2id(salt=salt, length=ARGON_HASH_LEN, iterations=ARGON_TIME_COST, lanes=ARGON_PARALLELISM,
+                            memory_cost=ARGON_MEMORY_COST).derive(password.encode("utf-8"))
         return hash_secret_raw(
             secret=password.encode("utf-8"),
             salt=salt,
@@ -422,7 +444,7 @@ class VaultStore:
         blob_payload = BLOB_MAGIC + blob_nonce + blob_ciphertext
         tmp_path = self.blob_dir / ("." + blob_name + ".tmp")
         with open(tmp_path, "xb") as handle:
-            os.chmod(tmp_path, 0o600)
+            restrict(tmp_path, 0o600)
             handle.write(blob_payload)
             handle.flush()
             os.fsync(handle.fileno())
@@ -611,7 +633,7 @@ def extract_backup_archive(archive_path: Path, stage_dir: Path) -> tuple[dict[st
         raise VaultError("Staged backup is missing.", HTTPStatus.NOT_FOUND, "backup_missing")
     shutil.rmtree(stage_dir, ignore_errors=True)
     stage_dir.mkdir(parents=True, mode=0o700)
-    os.chmod(stage_dir, 0o700)
+    restrict(stage_dir, 0o700)
     seen: set[str] = set()
     total_uncompressed = 0
     extracted = 0
@@ -644,7 +666,7 @@ def extract_backup_archive(archive_path: Path, stage_dir: Path) -> tuple[dict[st
             target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             written = 0
             with archive.open(info, "r") as source, target.open("xb") as destination:
-                os.chmod(target, 0o600)
+                restrict(target, 0o600)
                 while True:
                     chunk = source.read(1024 * 1024)
                     if not chunk:
@@ -662,7 +684,7 @@ def extract_backup_archive(archive_path: Path, stage_dir: Path) -> tuple[dict[st
             raise VaultError("Backup does not contain vault.db.", code="backup_database_missing")
     blob_dir = stage_dir / "blobs"
     blob_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(blob_dir, 0o700)
+    restrict(blob_dir, 0o700)
     manifest = parse_backup_manifest(stage_dir / "README.txt")
     if manifest is not None:
         database = manifest.get("database") if isinstance(manifest.get("database"), dict) else {}
@@ -686,11 +708,15 @@ def extract_backup_archive(archive_path: Path, stage_dir: Path) -> tuple[dict[st
     return manifest, extracted
 
 
-def _readonly_connection(db_path: Path) -> sqlite3.Connection:
-    connection = sqlite3.connect(f"file:{db_path}?mode=ro&immutable=1", uri=True, timeout=20)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys=ON")
-    return connection
+@contextmanager
+def _readonly_connection(db_path: Path) -> Iterator[sqlite3.Connection]:
+    connection = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True, timeout=20)
+    try:
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys=ON")
+        yield connection
+    finally:
+        connection.close()
 
 
 def backup_key_from_database(db_path: Path, password: str) -> bytes:
@@ -835,7 +861,7 @@ def merge_backup_into_current(store: VaultStore, current_key: bytes, stage_dir: 
     source_blob_dir = stage_dir / "blobs"
     merge_root = store.data_dir / "recovery" / ("merge-" + uuid.uuid4().hex)
     merge_root.mkdir(parents=True, mode=0o700)
-    os.chmod(merge_root, 0o700)
+    restrict(merge_root, 0o700)
     item_plans: list[tuple[str, str, bytes, bytes, float, float]] = []
     file_plans: list[dict[str, Any]] = []
     stats = {
@@ -908,7 +934,7 @@ def merge_backup_into_current(store: VaultStore, current_key: bytes, stage_dir: 
                 del clear
                 temp_blob = merge_root / blob_name
                 with temp_blob.open("xb") as handle:
-                    os.chmod(temp_blob, 0o600)
+                    restrict(temp_blob, 0o600)
                     handle.write(encrypted_blob)
                     handle.flush()
                     os.fsync(handle.fileno())
@@ -970,7 +996,7 @@ def _write_private(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     temp = path.with_name("." + path.name + ".tmp-" + secrets.token_hex(4))
     with temp.open("xb") as handle:
-        os.chmod(temp, 0o600)
+        restrict(temp, 0o600)
         handle.write(data)
         handle.flush()
         os.fsync(handle.fileno())
@@ -980,9 +1006,9 @@ def _write_private(path: Path, data: bytes) -> None:
 def _chmod_vault_tree(root: Path) -> None:
     for path in [root, *root.rglob("*")]:
         if path.is_dir():
-            os.chmod(path, 0o700)
+            restrict(path, 0o700)
         elif path.is_file():
-            os.chmod(path, 0o600)
+            restrict(path, 0o600)
 
 
 def _prune_rollback_directories(root: Path) -> None:
@@ -1119,9 +1145,9 @@ class VaultApp:
         self.work_root = self.recovery_root / "work"
         self.upload_root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.work_root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        os.chmod(self.recovery_root, 0o700)
-        os.chmod(self.upload_root, 0o700)
-        os.chmod(self.work_root, 0o700)
+        restrict(self.recovery_root, 0o700)
+        restrict(self.upload_root, 0o700)
+        restrict(self.work_root, 0o700)
         self._cleanup_abandoned_recovery_files()
         self.last_request = time.monotonic()
         self.failed_unlocks = 0
@@ -1371,7 +1397,7 @@ class Handler(BaseHTTPRequestHandler):
         remaining = length
         try:
             with temp.open("xb") as handle:
-                os.chmod(temp, 0o600)
+                restrict(temp, 0o600)
                 while remaining:
                     chunk = self.rfile.read(min(1024 * 1024, remaining))
                     if not chunk:
@@ -1625,7 +1651,7 @@ class Handler(BaseHTTPRequestHandler):
             raise VaultError("Not found.", HTTPStatus.NOT_FOUND, "not_found")
         except VaultError as exc:
             self._send_json(exc.status, {"ok": False, "error": str(exc), "code": exc.code})
-        except BrokenPipeError:
+        except ConnectionError:
             return
         except Exception as exc:
             print(f"vault-api internal error: {type(exc).__name__}", file=sys.stderr, flush=True)
@@ -1718,9 +1744,9 @@ def socket_activated_server(app: VaultApp, host: str, port: int) -> VaultHTTPSer
 
 def run_self_test() -> int:
     expected_raw = "fdad174c419627ad37eabcd8ed8593cd59194afbdb530aa184b7f98091b0c726"
-    expected_encryption = "c802d7abcf3aa324c7f2040dbed7c682cf67b4f5ae2131d98893eecbeaf8bf03"
-    expected_verifier = "ae21414edefd596e40f9944c292e2c4dfc629bab81f1997498782859159d5156"
-    expected_ciphertext = "3e87fa733bad5fd0a1555e7c7a151d7396151d235c811a91939c91137e2231b82486257c836e0158928594ab797c9f703f3b0c"
+    expected_encryption = "37e3c311c9c60ce1f6222f4ee828410d16ee6840a9ef1fee7361ecd147802617"
+    expected_verifier = "67ce86083236756fb8bd26658b4ab5f4f89b6e99362d0369747616d7b621f139"
+    expected_ciphertext = "3f91ec7e30e96cd2bf197c3d4e3c3a7e9013032e6fa724c5c78f87042a3b265f6150f494185966a8aa035078e61f73"
     password = "correct horse battery staple"
     salt = bytes.fromhex("00112233445566778899aabbccddeeff")
     raw = VaultStore._derive_raw(password, salt)

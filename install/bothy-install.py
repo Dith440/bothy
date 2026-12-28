@@ -772,7 +772,7 @@ class Installer:
                  # the boot splash, so a later change of design can redraw it (bothy-boot-look.service)
                  "install/bothy_boot.py",
                  # the first start of a device made from an image, which makes its secrets with the installer's code
-                 "install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy-install.py",
+                 "install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy_stick.py", "install/bothy-install.py",
                  *sorted(os.path.join("install/boot-screen", d, f)
                          for d in ("", "rugged", "rugged-red", "ranger", "ranger-red", "signal", "signal-green", "signal-red",
                                    "hearth", "hearth-red")
@@ -977,6 +977,7 @@ class Installer:
         print("  created: " + (", ".join(created) if created else "nothing, all present"))
 
     def state_dirs(self):
+        import bothy_conf
         count = 0
         for line in open(os.path.join(REPO, "install/dirs.txt")):
             parts = line.split("#", 1)[0].split()
@@ -985,6 +986,8 @@ class Installer:
             path, mode, owner = parts
             target = self.path(path)
             os.makedirs(target, exist_ok=True)
+            if not bothy_conf.keeps_owners(target):  # on the drive of a Bothy USB stick (bothy_stick.py)
+                continue
             os.chmod(target, int(mode, 8))
             self.chown(target, self.fill_owner(owner))
             if int(mode, 8) & 0o2000:  # setgid: files inside share the folder's group (also after it changed)
@@ -1018,6 +1021,8 @@ class Installer:
             for sub in CONTENT_DIRS:
                 os.makedirs(self.path(os.path.join(self.content, sub)), exist_ok=True)
             print(f"  {len(CONTENT_DIRS)} folders under {self.content}, on a drive that keeps no owners")
+            import bothy_stick
+            self.notes += bothy_stick.share(self.path, self.run, live=not (self.test or self.args.image))
             self.starter_packs()
             self.browser_version()
             return
@@ -1041,7 +1046,7 @@ class Installer:
         """On a Bothy USB stick: Bothy for the browser of a Windows or Linux PC, on the drive beside the content."""
         drive = self.path("/mnt/bothy")
         if os.path.isdir(os.path.join(drive, "Bothy")):
-            self.run(sys.executable, "-B", os.path.join(REPO, "tools/portable/make-portable.py"), drive)
+            self.run(sys.executable, "-B", os.path.join(REPO, "tools/portable/make-portable.py"), drive, "--fetch")
 
     def starter_packs(self):
         """The Medical protocols and medication library that come with Bothy (content/packs in the repo).

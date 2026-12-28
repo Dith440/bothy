@@ -9,9 +9,9 @@ This stick starts Bothy in two ways.
              If Windows shows a blue warning, choose "More info", then "Run anyway".
    Linux:    open a terminal in this folder and run:  sh start-bothy-on-linux.sh
 
-   Bothy opens in your browser: guides, medical, maps, library, media, notes
-   and tools. Nothing is installed on the computer. Close the window that
-   opened to stop it, and only then unplug the stick.
+   Bothy opens in your browser: guides, medical, maps, library, media, notes,
+   tools, Vault and Translate. Nothing is installed on the computer. Close the
+   window that opened to stop it, and only then unplug the stick.
 
 2. By itself, on any 64-bit PC
 
@@ -29,7 +29,8 @@ Your content goes into the Content folder; both ways use it:
    Content\media            movies, series, music, photos
    Content\library          PDFs
 
-Anyone who has this stick can read what is in Content.
+Anyone who has this stick can read what is in Content, except for the Vault:
+it is encrypted.
 
 To put Bothy on a PC's own disk: start the PC from this stick, open Terminal
 and run  sudo bothy install-to-disk  (it deletes what is on that disk).

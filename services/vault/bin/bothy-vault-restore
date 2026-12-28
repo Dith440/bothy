@@ -57,10 +57,10 @@ set -euo pipefail
 if [[ $EUID -ne 0 ]]; then echo "Run with sudo." >&2; exit 1; fi
 systemctl stop bothy-vault.service 2>/dev/null || true
 systemctl stop bothy-vault.socket 2>/dev/null || true
-rm -rf {DATA_DIR}
 mkdir -p {DATA_DIR}
-tar -xzf "$(dirname "$0")/data-before-restore.tar.gz" -C /
-chown -R {USER}:{GROUP} {DATA_DIR}
+find {DATA_DIR} -mindepth 1 -delete
+tar -xzf "$(dirname "$0")/data-before-restore.tar.gz" -C / --no-same-owner --no-overwrite-dir
+chown -R {USER}:{GROUP} {DATA_DIR} 2>/dev/null || true  # a Bothy USB stick keeps it on a drive without owners
 find {DATA_DIR} -type d -exec chmod 700 {{}} +
 find {DATA_DIR} -type f -exec chmod 600 {{}} +
 systemctl start bothy-vault.socket
@@ -101,7 +101,7 @@ def main() -> int:
     run('systemctl', 'stop', 'bothy-vault.service', check=False)
     run('systemctl', 'stop', 'bothy-vault.socket', check=False)
 
-    temp_root = Path(tempfile.mkdtemp(prefix='.bothy-vault-restore-', dir='/var/lib'))
+    temp_root = Path(tempfile.mkdtemp(prefix='.bothy-vault-restore-', dir=DATA_DIR.parent))
     try:
         with zipfile.ZipFile(archive_path, 'r') as archive:
             members = safe_members(archive)
@@ -120,10 +120,15 @@ def main() -> int:
                 path.chmod(0o600)
             os.chown(path, uid, gid)
         os.chown(temp_root, uid, gid)
-        if DATA_DIR.exists():
-            shutil.rmtree(DATA_DIR)
-        temp_root.rename(DATA_DIR)
-        temp_root = Path()
+        if DATA_DIR.is_mount():  # on a Bothy USB stick it is a folder of the BOTHY drive
+            for old in DATA_DIR.iterdir():
+                shutil.rmtree(old) if old.is_dir() else old.unlink()
+            shutil.copytree(temp_root, DATA_DIR, dirs_exist_ok=True, copy_function=shutil.copyfile)
+        else:
+            if DATA_DIR.exists():
+                shutil.rmtree(DATA_DIR)
+            temp_root.rename(DATA_DIR)
+            temp_root = None  # moved into place, nothing left to delete (Path() would be the current folder)
         run('systemctl', 'start', 'bothy-vault.socket')
     except Exception as exc:
         print(f'Restore failed: {exc}', file=sys.stderr)

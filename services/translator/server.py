@@ -15,6 +15,7 @@ import hmac
 import importlib.util
 import json
 import os
+import queue
 import re
 import select
 import signal
@@ -504,7 +505,7 @@ class WorkerManager:
         self.route_file: Path | None = None
         self.last_used = 0.0
         self.ready: dict[str, Any] = {}
-        self.pending = b""  # what the worker has written and _read_line has not handed out yet
+        self.lines: queue.Queue[str | None] = queue.Queue()  # what the worker has written; None is its end
         self.runtime_dir = Path(CONFIG["cache_db"]).parent / "runtime"
         self.runtime_dir.mkdir(parents=True, exist_ok=True)
         self.stop_event = threading.Event()
@@ -524,30 +525,33 @@ class WorkerManager:
                 "ready": self.ready if alive else {},
             }
 
+    @staticmethod
+    def _read_worker(process: subprocess.Popen[str], lines: "queue.Queue[str | None]") -> None:
+        """Hand over the worker's lines as they come. A thread, because Windows can't wait for a pipe with select()."""
+        try:
+            for line in process.stdout or ():
+                lines.put(line)
+        except (OSError, ValueError):
+            pass
+        lines.put(None)
+
     def _read_line(self, timeout: float, *, cancellable: bool = False) -> dict[str, Any]:
-        if not self.process or not self.process.stdout:
+        if not self.process:
             raise WorkerError("Translation worker is not running")
         deadline = time.monotonic() + max(0.1, timeout)
-        # The worker's lines are read straight from its pipe into our own buffer. (Reading through the buffered text
-        # stream and waiting with select() loses lines: several lines arrive in one read, the stream keeps the rest,
-        # and select() then waits for output that is already here, until the request times out.)
-        fd = self.process.stdout.fileno()
-        while b"\n" not in self.pending:
+        while True:
             if cancellable and CANCEL_EVENT.is_set():
                 raise TranslationCancelled("Translation cancelled")
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Translation worker timed out")
-            ready, _, _ = select.select([fd], [], [], min(0.25, remaining))
-            if not ready:
+            try:
+                line = self.lines.get(timeout=min(0.25, remaining))
+                break
+            except queue.Empty:
                 continue
-            chunk = os.read(fd, 65536)
-            if not chunk:
-                code = self.process.poll()
-                raise WorkerError(f"Translation worker stopped unexpectedly (exit {code})")
-            self.pending += chunk
-        raw, self.pending = self.pending.split(b"\n", 1)
-        line = raw.decode("utf-8", "replace")
+        if line is None:
+            raise WorkerError(f"Translation worker stopped unexpectedly (exit {self.process.poll()})")
         try:
             data = json.loads(line)
         except json.JSONDecodeError as exc:
@@ -577,7 +581,6 @@ class WorkerManager:
             os.close(fd)
             route_file = Path(filename)
             route_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-            os.chmod(route_file, 0o600)
             command = [sys.executable, str(APP_ROOT / "engine_worker.py"), "--route", str(route_file)]
             self.process = subprocess.Popen(
                 command,
@@ -586,10 +589,13 @@ class WorkerManager:
                 stderr=None,
                 text=True,
                 encoding="utf-8",
+                errors="replace",
                 bufsize=1,
                 close_fds=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
-            self.pending = b""
+            self.lines = queue.Queue()
+            threading.Thread(target=self._read_worker, args=(self.process, self.lines), name="translator-worker-output", daemon=True).start()
             self.route_file = route_file
             self.route_id = wanted
             self.route_label = label
@@ -648,7 +654,6 @@ class WorkerManager:
     def _stop_locked(self) -> None:
         process = self.process
         self.process = None
-        self.pending = b""
         self.route_id = ""
         self.route_label = ""
         self.ready = {}

@@ -309,7 +309,7 @@ def install_archive(archive_path: Path, requested_pair: tuple[str, str] | None =
                     shutil.chown(destination, user="www-data", group="www-data")
                     for child in destination.rglob("*"):
                         shutil.chown(child, user="www-data", group="www-data")
-                except LookupError:
+                except (LookupError, PermissionError):  # PermissionError: a drive without owners (exFAT)
                     pass
                 installed_pairs.append(pair)
                 print(f"Installed {pair[0]} -> {pair[1]} version {data.get('package_version', '?')} at {destination}")

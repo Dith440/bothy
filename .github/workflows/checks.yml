@@ -16,7 +16,7 @@ jobs:
     container: debian:trixie
     steps:
       - name: Tools
-        run: apt-get update -qq && apt-get install -y -qq git python3 python3-cryptography python3-pikepdf python3-numpy nodejs ca-certificates > /dev/null
+        run: apt-get update -qq && apt-get install -y -qq git python3 python3-cryptography python3-argon2 python3-pikepdf python3-numpy nodejs ca-certificates > /dev/null
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -42,6 +42,8 @@ jobs:
         run: python3 tools/checks/check-hardware.py
       - name: The USB stick (its first start, onto a PC's disk, and Bothy in the browser)
         run: python3 tools/checks/check-stick.py
+      - name: The Vault (encryption, backup and restore)
+        run: python3 tools/checks/check-vault.py
       - name: Firmware updates for a Meshtastic radio, with a stand-in radio
         run: python3 tools/checks/check-radio-firmware.py
       - name: Mesh messages, kept over a restart and confirmed, with a stand-in radio

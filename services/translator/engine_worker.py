@@ -90,15 +90,16 @@ class PackageEngine:
         import ctranslate2
 
         self.spec = spec
-        model_path = spec.path / "model"
+        os.chdir(spec.path)  # the libraries get plain names: on Windows they can't open a path with an "ü" in it
+        model_path = Path("model")
         if not (model_path / "model.bin").is_file() and not (model_path / "model.bin").exists():
             # CTranslate2 can also use sharded model files; config.json is the
             # most stable required marker across versions.
             if not (model_path / "config.json").is_file():
-                raise RuntimeError(f"CTranslate2 model missing in {model_path}")
+                raise RuntimeError(f"CTranslate2 model missing in {spec.path}")
 
-        sp_path = spec.path / "sentencepiece.model"
-        bpe_path = spec.path / "bpe.model"
+        sp_path = Path("sentencepiece.model")
+        bpe_path = Path("bpe.model")
         if sp_path.is_file():
             self.tokenizer: Tokenizer = SentencePieceTokenizer(sp_path)
             self.tokenizer_kind = "sentencepiece"
@@ -207,6 +208,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--route", required=True, help="JSON file containing route and worker settings")
     args = parser.parse_args()
+    for stream in (sys.stdin, sys.stdout):
+        stream.reconfigure(encoding="utf-8")  # Windows would use its own character set
     route_data = json.loads(Path(args.route).read_text(encoding="utf-8"))
     settings = dict(route_data.get("settings") or {})
     specs = [PackageSpec.from_json(item) for item in route_data.get("route", [])]
