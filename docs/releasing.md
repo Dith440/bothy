@@ -9,7 +9,7 @@ A release is a tag such as `v0.1.0` on `main`. Pushing the tag starts the **Rele
 4. unpacks it with the code Settings → Updates uses on a deck, and test-installs it (`tools/release/check-release.py`),
 5. **publishes** it on the Releases page, with a `.sha256` file next to it and the notes from
    `docs/release-notes/0.1.0.md`,
-6. builds the USB stick image (`.github/workflows/image.yml`, about half an hour) and adds it to the published release
+6. builds the USB stick image (`.github/workflows/image.yml`, about 15 minutes) and adds it to the published release
    with its `.sha256`. If only this fails, the release is still good: run the failed job again.
 
 Pushing the tag is the moment of release: nobody has to press anything on GitHub afterwards, and decks are
