@@ -146,21 +146,15 @@ inside adduser --quiet --system --group --home /nonexistent --no-create-home bot
 uid="$(inside id -u "$user")" gid="$(inside getent group bothy | cut -d: -f3)"
 drive_options="uid=$uid,gid=$gid,umask=0002,noatime"
 mount -t exfat -o "$drive_options" "${loop}p4" "$root/mnt/bothy"
-mkdir -p "$root/mnt/bothy/Content/notes"
+mkdir -p "$root/mnt/bothy/Content"
 mount --bind "$root/mnt/bothy/Content" "$root/data"
-# The notes are on the drive too, so Bothy for the browser shows the same ones. The folder below is for a start
-# without the drive.
-inside install -d -m 0700 -o bothy -g bothy /var/lib/bothy-notes
-mkdir -p "$root/etc/systemd/system/bothy-notes.service.d"
-printf '[Unit]\nWantsMountsFor=/var/lib/bothy-notes\n\n[Service]\n# exFAT keeps no owners, so systemd must not set one.\nStateDirectory=\nReadWritePaths=/var/lib/bothy-notes\n' \
-  > "$root/etc/systemd/system/bothy-notes.service.d/bothy-stick.conf"
 cat >> "$root/etc/fstab" <<FSTAB
 # The BOTHY drive, which Windows and other computers can open too. exFAT keeps no owners: everything on it belongs
 # to $user and the services' group. nofail: Bothy also starts without it. Before basic.target: but it waits for it, also
-# when the drive has to be checked after the stick was unplugged.
+# when the drive has to be checked after the stick was unplugged. The installer adds the notes, the vault and Translate's
+# languages, which are on the drive too (install/bothy_stick.py).
 PARTUUID=$drive_part  /mnt/bothy  exfat  $drive_options,nofail,x-systemd.before=basic.target  0  2
 /mnt/bothy/Content  /data  none  bind,nofail,x-systemd.before=basic.target,x-systemd.requires-mounts-for=/mnt/bothy  0  0
-/mnt/bothy/Content/notes  /var/lib/bothy-notes  none  bind,nofail,x-systemd.before=basic.target,x-systemd.requires-mounts-for=/mnt/bothy  0  0
 FSTAB
 source="$root/opt/bothy-source"
 mkdir -p "$source"

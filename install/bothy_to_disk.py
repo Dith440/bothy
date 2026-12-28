@@ -2,7 +2,7 @@
 """BOTHY_TO_DISK_V1: sudo bothy install-to-disk. Puts the Bothy that runs from a stick on this PC's own disk.
 
 It lists the PC's disks, asks which one, and says what is on it. Everything on that disk is deleted, so it only goes
-on after the word ERASE is typed. Then the disk gets the stick's system and content (maps, books, media, notes), and
+on after the word ERASE is typed. Then the disk gets the stick's system and content (maps, books, media, notes, vault), and
 starts by itself without the stick, on UEFI and on old BIOS PCs.
 
 It becomes a Bothy of its own: its keys, PIN and password are made on its first start (bothy_first_start.py), so a
@@ -18,12 +18,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, "/usr/local/lib/bothy")
 import bothy_first_start as first_start  # noqa: E402
+from bothy_stick import DROP_IN, MOUNTS, SHARED  # noqa: E402
 
 TARGET = "/run/bothy-disk"
 GIB = 1024 ** 3
 ROOM = 4 * GIB          # free space the new system needs beside what is copied
 WORD = "ERASE"
-NOTES = "/var/lib/bothy-notes"
 TABLE = """label: gpt
 first-lba: 2048
 size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name="bothy-bios"
@@ -94,7 +94,7 @@ def partition(disk, number):
 def new_fstab(old, system_uuid, start_uuid):
     """The stick's fstab for the new disk: its own partitions, and no BOTHY drive."""
     keep = [line for line in old.splitlines() if line.strip() and not line.lstrip().startswith("#")
-            and line.split()[1] not in ("/", "/boot/efi", "/mnt/bothy", "/data", NOTES)]
+            and line.split()[1] not in ("/", "/boot/efi", "/mnt/bothy", "/data", *MOUNTS)]
     return "\n".join([f"UUID={system_uuid}  /  ext4  noatime,errors=remount-ro  0  1",
                       f"UUID={start_uuid}  /boot/efi  vfat  umask=0077,nofail  0  2", *keep]) + "\n"
 
@@ -180,15 +180,17 @@ def install(disk):
 
     say("Copying the system")
     copy("/", TARGET, "-aHAX", "--numeric-ids", "--exclude=/tmp/*", "--exclude=/var/tmp/*", "--exclude=/var/log/journal/*",
-         "--exclude=/swapfile", f"--exclude={first_start.COPY}*", "--exclude=/etc/systemd/system/bothy-notes.service.d")
+         "--exclude=/swapfile", f"--exclude={first_start.COPY}*", f"--exclude=/etc/systemd/system/*.d/{DROP_IN}")
     user = bothy_conf.USER
     say("Copying your content")
+    shared = {folder: (at, account) for folder, (_, at, _, account) in SHARED.items() if os.path.ismount(at)}
     if os.path.isdir("/data"):
-        copy("/data", TARGET + "/data", "-rt", f"--chown={user}:{user}", "--chmod=D755,F644", "--exclude=/notes")
-    if os.path.ismount(NOTES):
-        copy(NOTES, TARGET + NOTES, "-rt", "--chown=bothy:bothy", "--chmod=D700,F600")
-        os.chmod(TARGET + NOTES, 0o700)
-        shutil.chown(TARGET + NOTES, "bothy", "bothy")
+        copy("/data", TARGET + "/data", "-rt", f"--chown={user}:{user}", "--chmod=D755,F644",
+             *(f"--exclude=/{folder}" for folder in shared))
+    for at, account in shared.values():
+        copy(at, TARGET + at, "-rt", f"--chown={account}:{account}", "--chmod=D700,F600")
+        os.chmod(TARGET + at, 0o700)
+        shutil.chown(TARGET + at, account, account)
 
     say("Making it a Bothy of its own")
     for name in first_start.DEVICE_FILES:

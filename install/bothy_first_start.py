@@ -26,12 +26,12 @@ import termios
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bothy_stick import CONTENT, DRIVE, MOUNTS  # noqa: E402
+
 TODO = "/var/lib/bothy/first-start"
 KEYS = "keys made"           # a line in it, once they are
 SET_PIN = "/usr/local/sbin/bothy-settings-set-pin"
-DRIVE = "/mnt/bothy"         # the stick's exFAT partition, which other computers can open too
-CONTENT_MOUNT = "/data"      # its Content folder
-NOTES_MOUNT = "/var/lib/bothy-notes"   # its Content/notes, so the notes are the same in the browser version
 # What each device makes for itself; a folder stands for what is in it. An image has none of them (check-image.py),
 # and a disk copied from a stick gets new ones (bothy_to_disk.py).
 DEVICE_FILES = ("/etc/bothy-settings/security.json", "/etc/bothy-settings/audit.key", "/etc/bothy-api-gateway",
@@ -133,7 +133,7 @@ def fit_to_stick():
         os.sync()
     else:
         print(MAKING_ROOM, flush=True)
-    for at in (NOTES_MOUNT, CONTENT_MOUNT, DRIVE):
+    for at in (*MOUNTS, CONTENT, DRIVE):
         if mounted(at):
             output("umount", at)
     # The disk is in use, so sfdisk only writes the table; partx tells the kernel. An exFAT drive's old start would be
@@ -153,7 +153,7 @@ def fit_to_stick():
     output("mount", DRIVE)
     subprocess.run(["cp", "-r", "--preserve=timestamps", COPY + "/.", DRIVE], check=True)
     os.sync()
-    for at in (CONTENT_MOUNT, NOTES_MOUNT):
+    for at in (CONTENT, *MOUNTS):
         if not mounted(at):
             output("mount", at)
     os.sync()

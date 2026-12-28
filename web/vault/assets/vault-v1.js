@@ -2,7 +2,8 @@
 (() => {
   'use strict';
 
-  const API = 'http://127.0.0.1:8100/api';
+  // In the browser version (Bothy on a stick) the Vault is behind the page's own address.
+  const API = window.BOTHY_PORTABLE ? '/api/vault' : 'http://127.0.0.1:8100/api';
   const LOCAL_PAGE = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   let eventsBound = false;
   const state = {

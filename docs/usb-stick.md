@@ -5,10 +5,11 @@ One stick, three ways to use it:
 | | How | What works |
 | - | --- | ---------- |
 | **Start a PC from it** | Choose the stick in the PC's start menu | Everything. The PC's own disk isn't touched. |
-| **In a browser, while Windows or Linux is running** | Open "Start Bothy" on the stick | Guides, Medical, Maps, Library, Media, Notes and Tools. Nothing is installed. |
+| **In a browser, while Windows or Linux is running** | Open "Start Bothy" on the stick | Guides, Medical, Maps, Library, Media, Notes, Tools, Vault and Translate. Nothing is installed. |
 | **Install it on a PC** | `sudo bothy install-to-disk`, on the PC started from the stick | Everything, without the stick. It deletes what was on that disk. |
 
-All of them use the same content: maps, books, films and notes you add in one way are there in the others.
+All of them use the same content: maps, books, films, notes, the Vault and Translate's languages you add in one way are
+there in the others.
 
 It works on 64-bit PCs with an Intel or AMD processor, on new ones (UEFI, with Secure Boot on) and old ones (BIOS).
 It has been tried in virtual machines, not on many real PCs yet: reports are welcome. Macs with an Apple processor
@@ -19,7 +20,7 @@ and 32-bit PCs can't start it.
 You need a USB stick of 8 GB or more; 32 GB or more leaves room for maps and books, and a USB 3 stick is much faster.
 **Everything on the stick is deleted.**
 
-1. Download `bothy-VERSION-usb.img.xz` (about 1.2 GB) from the [Releases page](https://github.com/Dith440/bothy/releases).
+1. Download `bothy-VERSION-usb.img.xz` (about 1.3 GB) from the [Releases page](https://github.com/Dith440/bothy/releases).
 2. Write it with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (choose "Use custom" as the system, and
    no settings when it asks) or [balenaEtcher](https://etcher.balena.io/). Both unpack it by themselves.
 
@@ -43,14 +44,16 @@ Plug the stick into the running computer and open the drive **BOTHY**.
 
 - **Windows:** double-click `Start Bothy on Windows`. If a blue window warns about an unknown app, choose
   "More info", then "Run anyway".
-- **Linux:** open a terminal in that folder and run `sh start-bothy-on-linux.sh`. It needs `python3`, which nearly every
-  Linux has.
+- **Linux:** open a terminal in that folder and run `sh start-bothy-on-linux.sh`. On a PC that isn't 64-bit Intel or
+  AMD it needs `python3`, and Vault and typed texts in Translate may not work.
 
 Bothy opens in the browser. A small window stays open beside it; close it to stop Bothy, then unplug the stick.
 Only this computer can open it, not others in the network.
 
-Ask AI, Translate, Files, Vault, Browser, Games, Radio, Mesh and Terminal need Bothy's own system: start the PC from
-the stick for them.
+Vault is the same one as on a PC started from the stick, with the same passphrase. Translate comes with its phrasebook;
+for your own texts, download the languages under **Language packs** (German, Spanish and French: about 800 MB).
+
+Ask AI, Files, Browser, Games, Radio, Mesh and Terminal need Bothy's own system: start the PC from the stick for them.
 
 ## Install it on a PC
 
@@ -78,7 +81,8 @@ private things in the Vault, and copy backups to another drive: one that is only
 ## Updating
 
 Started from the stick, Bothy updates itself in Settings → Updates like any other, and the browser version with it.
-Your content, notes, PIN and password stay. Writing a new image to the stick deletes them.
+Your content, notes, vault, PIN and password stay. Writing a new image to the stick deletes them. When the browser
+version needs newer programs, such as Python, the update downloads them (190 MB); the drive needs 700 MB free for that.
 
 ## Building the image
 
