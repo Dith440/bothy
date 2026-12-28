@@ -36,6 +36,29 @@ Meshtastic's firmware (GPL-3.0) isn't part of Bothy. It is downloaded from Mesht
 
 The Radio app uses the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog) (GPL-2.0), [rtl_433](https://github.com/merbanan/rtl_433) (GPL-2.0) and [multimon-ng](https://github.com/EliasOenal/multimon-ng) (GPL-2.0). They aren't part of Bothy either: `bothy-sdr-setup` downloads them.
 
+## Programs on the USB stick
+
+The [USB stick image](docs/usb-stick.md) brings these for the browser version, unchanged except that their tests and
+some tools are left out. Their exact files and sources are in `tools/portable/programs.py`, and on the stick in
+`Bothy/PROGRAMS.txt`.
+
+| Part | Used for | Licence |
+|---|---|---|
+| Python 3.14.11, for Windows from python.org, for Linux from [python-build-standalone](https://github.com/astral-sh/python-build-standalone) (without its tests and tools) | Running Bothy | Python Software Foundation License; its libraries have their own |
+| [kiwix-tools](https://github.com/kiwix/kiwix-tools) 4.0.0 (kiwix-serve) | Library | GPL-3.0-or-later |
+| cryptography 51.0.1 | Vault | Apache-2.0 or BSD-3-Clause |
+| cffi 2.1.1 | Vault | MIT-0 |
+| CTranslate2 4.8.1 | Translate | MIT |
+| SentencePiece 0.2.2 | Translate | Apache-2.0 |
+| NumPy 2.5.1 | Translate | BSD-3-Clause, 0BSD, MIT, Zlib and CC0-1.0 |
+| PyYAML 6.0.3, sacremoses 0.1.1 | Translate | MIT |
+| regex 2026.7.10 | Translate | Apache-2.0 and CNRI-Python |
+| joblib 1.6.0, cloudpickle 3.1.3, click 8.5.1 | Translate | BSD-3-Clause |
+| tqdm 4.68.4 | Translate | MPL-2.0 and MIT |
+
+The system on the stick is Debian 13 with its own packages, including firmware for Wi-Fi, graphics and sound that isn't
+free software. Each package's licence is in `/usr/share/doc` on the stick.
+
 ## Pictures
 
 Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

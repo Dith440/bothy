@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>An offline field computer for the Raspberry Pi.</b><br>
+  <b>An offline field computer for the Raspberry Pi, a PC or a USB stick.</b><br>
   Wikipedia, maps, first aid, field guides, a mesh messenger and more, all on the device itself.
 </p>
 
@@ -20,14 +20,27 @@
 
 *Named after the bothies of Scotland and northern England: free mountain shelters with the essentials, open to anyone and kept up by volunteers.*
 
-Bothy turns a Raspberry Pi into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+Bothy turns a Raspberry Pi or a PC into an offline field computer. Everything runs on the device, in one touch-friendly interface that opens full screen when it starts. Nothing needs the internet once it's set up, and nothing is sent anywhere.
+
+With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: start almost any PC from it, or open Bothy in the browser while Windows or Linux is running.
 
 <p align="center">
   <a href="#designs"><img src="docs/screenshots/designs/hero.webp" alt="The Bothy home screen in its five designs: Classic in front, with Signal, Ranger, Hearth and Rugged behind it" width="100%"></a>
   <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.24 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE). The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which.
+> **Bothy is in beta; 0.1.24 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. PCs and the USB stick have been tried in virtual machines, and the browser version on one Windows PC. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE).
+
+## Ways to use it
+
+| | What you need | What you get |
+|---|---|---|
+| **[Raspberry Pi](#on-a-raspberry-pi)** | A Pi 5 or 4 with Raspberry Pi OS | A device of its own, with a battery, GPS and mesh radio if you like |
+| **[USB stick, starting a PC](#on-a-usb-stick)** | A stick of 8 GB or more and a 64-bit PC (Intel or AMD) | All of Bothy on almost any PC. The PC's own disk isn't touched |
+| **[USB stick, in the browser](#on-a-usb-stick)** | The same stick and a PC running Windows or Linux | [Most apps](#whats-inside) in a browser window, with nothing to install |
+| **[PC or laptop](#on-a-pc-or-laptop)** | A 64-bit PC only for Bothy, or one with Debian 13 | All of Bothy on the PC's own disk |
+
+A phone or another computer on the same network can open a Bothy that runs on a Pi or a PC.
 
 ## A community project
 
@@ -40,7 +53,7 @@ Bothy is built in the open, and its field guides are written by the people who u
 3. **Write.** Once you're approved, you get the link to the community site. Sign in there with **Sign in with Discord** and write in the same editor Bothy has on the device: steps, warnings, checklists, pictures, tables, Q&A and more.
 4. **Get published.** Moderators review each guide. Published guides go into the [community collection](https://github.com/Dith440/bothy-knowledge), and every Bothy can install them from the **Community** button in Knowledge.
 
-You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests.
+You can also help by trying Bothy on your own hardware, reporting bugs or sending pull requests. Reports from real PCs started from the USB stick are especially welcome.
 
 If you’d like to help cover hosting and hardware testing costs, you can [support Bothy on Ko-fi](https://ko-fi.com/bothy).
 
@@ -65,6 +78,8 @@ If you’d like to help cover hosting and hardware testing costs, you can [suppo
 | **Radio** | FM radio, aircraft radio, shortwave and more with an RTL-SDR stick: spectrum, waterfall and sound, aircraft nearby, wireless thermometers and weather stations, APRS, and a scan that shows where something is sending. |
 | **Browser**, **Terminal** | For when there is a network, and for the device itself. |
 | **Settings**, **System** | Design and themes, language (English and German), Wi-Fi, sound, services, updates, backups, and the health of the device. |
+
+**In the browser version on the USB stick** you have Search, Medical, Knowledge, Library, Maps, Translate, Tools, Notes, Vault, Media and the look in Settings. The other apps need Bothy's own system: start a PC from the stick for them.
 
 Apps you don't need can be switched off. The interface comes in five designs, each with its own themes (see [Designs](#designs)), works with a mouse, trackpad, touch screen, gamepad or push buttons, and can also be opened from a phone or PC on the same network.
 
@@ -189,7 +204,9 @@ theme. The installer asks for it (`--design rugged` skips the question); change 
 default** in Settings › Appearance (from another device it asks for the Settings PIN) or with
 `sudo bothy look design rugged`.
 
-The design goes beyond the pages:
+<details>
+<summary><b>Boot splash, loading screen and maps</b></summary>
+<br>
 
 - **Boot splash and loading screen.** Classic shows the Bothy wordmark; Rugged an amber hexagon with the Bothy mark
   and a turning hexagon on Field kit's dark background, red on black under Red light; Ranger an orange badge and a
@@ -203,9 +220,13 @@ The design goes beyond the pages:
   **Ranger** map (bluer water, greener woods; red under Starlight), Signal with a **Signal** map drawn in the
   theme's one colour with a soft glow, and Hearth with a **Hearth** map in its warm browns or creams (red under Ember). Classic keeps its own map choice.
 
+</details>
+
 ## Installing
 
-On a Raspberry Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
+### On a Raspberry Pi
+
+On a Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
 curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.24/bothy-0.1.24.tar.gz
@@ -215,11 +236,31 @@ sudo ./install.sh
 
 The installer asks which device it is (the Bothy deck, a Pi on an HDMI screen, or another one), a Settings PIN, an edition (**Light**: the apps; **Full**: also the game emulators and all Translate languages, about 2 GB more), one of the five [designs](#designs) and whether to add Ask AI's model server (Ollama, about 2 GB), installs what it needs and sets up the kiosk; restart the device afterwards. **[docs/install.md](docs/install.md)** walks through every step, from writing the card to updating.
 
-The installer also configures the Bothy boot splash with Plymouth, including with `--no-kiosk`, in place of the Debian logo Raspberry Pi OS shows there (it checks the picture in the finished boot image). The existing boot configuration and images are backed up under `/var/backups/bothy-boot-*`; the newest three are kept. The splash appears on the next restart, and the kiosk keeps the same look on screen until its start page has fully loaded.
-
-**On a PC or laptop:** the [Bothy USB stick](docs/usb-stick.md) starts any 64-bit PC, without touching its disk. Plugged into a computer that is running Windows or Linux, it opens most of Bothy in the browser. And `sudo bothy install-to-disk` puts it on the PC's own disk. On a PC that already has Debian 13, the installer above works too ([details](docs/install.md#on-a-pc)).
-
 Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weaker one causes under-voltage, and then an SSD or USB stick can drop out while it's being written to.
+
+### On a USB stick
+
+You need a stick of 8 GB or more; 32 GB or more leaves room for maps and books. **Everything on the stick is deleted.**
+
+1. Download [`bothy-0.1.24-usb.img.xz`](https://github.com/Dith440/bothy/releases/download/v0.1.24/bothy-0.1.24-usb.img.xz) (about 1.3 GB).
+2. Write it to the stick with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) ("Use custom") or [balenaEtcher](https://etcher.balena.io/).
+
+Then use it in either way. Both have the same maps, books, media, notes, languages and vault:
+
+- **Start a PC from it.** Shut the PC down, plug in the stick, switch the PC on and press the key for its start menu, often F12, F9, F8, F11 or Esc. The first start takes a few minutes and shows a PIN and a password made for this stick: write them down.
+- **Open it in the browser.** While Windows or Linux is running, open the drive **BOTHY**. On Windows, double-click `Start Bothy on Windows`; on Linux, run `sh start-bothy-on-linux.sh` in that folder. Only this computer can open it. Close the small window to stop Bothy, then unplug the stick.
+
+<p align="center">
+  <img src="docs/screenshots/usb-stick/home.webp" alt="Bothy's Home page in a browser window on a PC, in the light Stone theme" width="49%">
+  <img src="docs/screenshots/usb-stick/translate.webp" alt="Translate in a browser window on a PC, in the dark Peat theme" width="49%">
+</p>
+
+**[docs/usb-stick.md](docs/usb-stick.md)** has the details, from the start menu to updating.
+
+### On a PC or laptop
+
+- **Only for Bothy:** start the PC from the USB stick, open Terminal and run `sudo bothy install-to-disk`. **It deletes everything on the disk you choose**, so it asks first ([details](docs/usb-stick.md#install-it-on-a-pc)).
+- **With Debian 13:** use the same package and commands as on the Pi ([details](docs/install.md#on-a-pc)).
 
 ## Bring your own content
 
@@ -231,6 +272,8 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 | Media | Movies, series, music, photos |
 | Games | Your own ROMs and BIOS files |
 | Ask AI, Translate | Models, downloaded when you turn the app on |
+
+On a USB stick, all of it goes into the folder `Content` on the drive **BOTHY**, which any computer can open.
 
 For free official content, `bothy content` downloads it on the device. Downloads resume after an interruption, are checked against the publisher's checksum, and stop early when the disk is too full.
 
@@ -268,13 +311,13 @@ For free official content, `bothy content` downloads it on the device. Downloads
 
 ## Backups
 
-Settings → Backup saves your settings, notes, map waypoints, Knowledge, the files in Files, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first.
+Settings → Backup saves your settings, notes, map waypoints, Knowledge, the files in Files, app data and the Vault to a USB stick (or, as a quick copy, to the device's own disk), checks every backup, tests restoring it without changing anything, and restores it with an automatic way back. Large content isn't included: ZIM files, maps, media, games, videos in Knowledge and files over 100 MB in File exchange. A stick formatted as exFAT or FAT32 works; FAT32 can't hold files over 4 GB. When a stick fills up, the oldest backups are deleted first. If Bothy itself runs from a USB stick, use another drive for the backups: those on the stick are lost with it.
 
 **Automatic backups** (off until you switch them on there) save everything every day or every week at the time you choose. If the device is off then, the backup is made once it is on again; if the USB stick isn't plugged in, Bothy waits for it. The newest six are kept. Home shows a notice when the last backup is too old (three days with daily backups, ten with weekly ones, two weeks without) or an automatic one didn't work.
 
 ## Hardware
 
-Bothy finds its hardware by itself: battery boards (McuZone RP15, or any battery with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. A GPS receiver (such as a GT-U7 on the GPIO serial port, `sudo bothy gps on`) puts the device's position on the map and in Tools and sets the clock without a network. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
+Bothy finds its hardware by itself: batteries (a laptop's, the McuZone RP15 board, or any other with a Linux driver), Meshtastic radios over USB, Wi-Fi or Bluetooth, the screen size, gamepads and GPIO buttons. A GPS receiver (such as a GT-U7 on the GPIO serial port, `sudo bothy gps on`) puts the device's position on the map and in Tools and sets the clock without a network. [docs/hardware.md](docs/hardware.md) lists what has been tested, the settings to choose by hand, and the device profiles.
 
 On battery power, the kiosk can turn the display off after a while without input: set `BOTHY_BATTERY_IDLE_SECONDS=600` in `/etc/bothy/bothy.conf` for ten minutes (0 turns it off) and restart the kiosk session. Any input wakes the display. Maps, Media and Games keep it awake, and so does a missing or stale battery reading.
 
@@ -301,6 +344,7 @@ Python code reads them through `bothy_conf` and shell scripts through `bothy-con
 - **Settings PIN.** Settings, the Knowledge editor and changes to Knowledge Media ask for it when opened from another device. On the device's own screen they don't.
 - **HTTPS for other devices.** Phones and PCs are sent to `https://`, with a certificate each Bothy makes for itself, so the PIN never crosses the network unencrypted ([install.md](docs/install.md) says how to trust it). The device's own screen uses `http://127.0.0.1/`.
 - **Vault.** Encrypted (AES) with a key derived from your master passphrase (Argon2id), which is never stored. It opens only on the device's own screen (or, from a USB stick, in the browser of that PC), never over the network.
+- **USB stick.** The stick isn't encrypted: anyone who has it can read your content, notes and the backups on it. Only the Vault is encrypted, so keep private things there. The downloaded image holds no keys or passwords; each stick makes its own PIN, password and keys on its first start. The browser version answers only the computer the stick is plugged into.
 - **Accounts.** The services run under separate system accounts, so a fault in one can't reach the rest:
 
 | Account | Runs |
@@ -332,7 +376,10 @@ install.sh      the installer (runs install/bothy-install.py)
 install/        files.tsv: where each repo file is installed (path, mode, owner);
                 render.py: fills the settings into unit files, configs and the nginx site;
                 packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
-portable/       Bothy in the browser of a Windows or Linux PC, from the USB stick (tools/portable/ puts it on the drive)
+                bothy_first_start.py, bothy_stick.py, bothy_to_disk.py: the USB stick's first start, the folders it
+                shares with the browser version, and the copy onto a PC's disk
+portable/       Bothy in the browser of a Windows or Linux PC, from the USB stick
+tools/portable/ puts it on the drive, with the programs it needs (exact files, checked by SHA-256)
 tools/image/    builds the USB stick image
 tools/bothy/    the bothy command, with bothy_content.py for downloads
 tools/sim/      a simulated device in Docker, to try the installer and web UI on a PC
@@ -341,10 +388,10 @@ tools/deck/     installed helpers behind the System page: web manifest, page and
 tools/release/  repo checks: check-settings.py, check-install.py (test install into a throwaway folder),
                 check-release.py (a release tarball, unpacked the way a deck does)
 .github/        automatic checks on every push: syntax, settings, templates, test install, packs, hardware, secret scan;
-                and the release build, started by pushing a version tag
+                and the release build with the USB stick image, started by pushing a version tag
 ```
 
-To try it without the hardware, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088` (sent on to `https://localhost:8443`). Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
+To try Bothy without a Pi, the [USB stick](#on-a-usb-stick) is the quickest way. For working on the code, [tools/sim/README.md](tools/sim/README.md) runs the real installer in a Docker container and serves the interface at `http://localhost:8088` (sent on to `https://localhost:8443`). Pull requests are welcome; the checks in `.github/workflows/checks.yml` run on each one. [docs/releasing.md](docs/releasing.md) explains how a release is made.
 
 ## Licence
 

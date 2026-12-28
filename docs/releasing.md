@@ -9,7 +9,7 @@ A release is a tag such as `v0.1.0` on `main`. Pushing the tag starts the **Rele
 4. unpacks it with the code Settings → Updates uses on a deck, and test-installs it (`tools/release/check-release.py`),
 5. **publishes** it on the Releases page, with a `.sha256` file next to it and the notes from
    `docs/release-notes/0.1.0.md`,
-6. builds the USB stick image (`.github/workflows/image.yml`, about 15 minutes) and adds it to the published release
+6. builds the USB stick image (`.github/workflows/image.yml`, about 10 minutes) and adds it to the published release
    with its `.sha256`. If only this fails, the release is still good: run the failed job again.
 
 Pushing the tag is the moment of release: nobody has to press anything on GitHub afterwards, and decks are
@@ -21,7 +21,7 @@ offered the new version a few minutes later. If any step fails, nothing is publi
 2. Write the notes in `docs/release-notes/0.1.0.md`; the previous version's file is a good start. They appear on
    the release page exactly as written, so read them through now. They need the download link for this version
    (the workflow checks that).
-3. Set the version, and the version in the README and `docs/install.md`, and push it:
+3. Set the version, and the version in the README (the package and the stick image) and `docs/install.md`, and push it:
 
    ```bash
    echo 0.1.0 > VERSION
@@ -37,7 +37,8 @@ offered the new version a few minutes later. If any step fails, nothing is publi
    git push origin v0.1.0
    ```
 
-5. Wait for **Release** on the Actions tab (a few minutes). Its summary links the release and shows the SHA-256.
+5. Wait for **Release** on the Actions tab (a few minutes, and about 10 more for the stick image). Its summary links
+   the release and shows the SHA-256. Announce the release once the image is there.
 6. Move `main` on to the next version, so builds from `main` don't claim to be the release:
 
    ```bash
@@ -47,7 +48,7 @@ offered the new version a few minutes later. If any step fails, nothing is publi
    ```
 
 Decks check `https://api.github.com/repos/Dith440/bothy/releases/latest` without signing in, so they only see
-releases while the repository is public. The same goes for the download link in the README.
+releases while the repository is public. The same goes for the download links in the README.
 
 ## Versions
 

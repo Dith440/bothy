@@ -1,8 +1,13 @@
 # Installing Bothy
 
-This guide sets up Bothy on a Raspberry Pi from scratch. It takes about half an hour, most of it
-waiting for downloads. You need the Pi connected to the internet during the install; after that,
-Bothy works offline.
+There are three ways to get Bothy running:
+
+- **On a Raspberry Pi:** this guide, from the start.
+- **From a USB stick, on almost any 64-bit PC:** nothing to install. See [usb-stick.md](usb-stick.md).
+- **On a PC's own disk:** from the USB stick, or on Debian 13. See [On a PC](#on-a-pc).
+
+Setting up a Pi from scratch takes about half an hour, most of it waiting for downloads. The Pi needs
+the internet during the install; after that, Bothy works offline.
 
 ## What you need
 
@@ -45,7 +50,7 @@ sudo ./install.sh
 
 Run it as the user who will use the Pi (not as root), with `sudo` in front. The installer:
 
-1. Checks the system: Raspberry Pi OS 64-bit, Debian 13, a Pi 4 or 5.
+1. Checks the system: Raspberry Pi OS 64-bit on a Pi 4 or 5, or Debian 13 on a 64-bit PC.
 2. Asks which **device** this is, on a first install: a [profile](../profiles/README.md) such as
    `bothy-deck` turns on what its hardware needs at boot (I2C for the battery board, the trackpad
    overlay), which Bothy can't detect before it's on. Choose `0` for any other Pi.
@@ -87,7 +92,8 @@ Run it as the user who will use the Pi (not as root), with `sudo` in front. The 
 8. Creates `/etc/bothy/bothy.conf`, the service accounts and this device's own keys and tokens.
 9. Places the files, enables the services and sets up the kiosk login (LightDM starts the
    "Bothy Kiosk" session straight away, without the desktop), so the kiosk opens when
-   the Pi starts.
+   the Pi starts. The Pi also gets Bothy's boot screen in place of the Debian logo, with `--no-kiosk` too,
+   from the next restart on. The boot files it had are backed up in `/var/backups/bothy-boot-*` (the newest three).
 10. Downloads what you chose: the Full edition's emulators and languages, and Ask AI's model
     server. If a download fails, Bothy is still installed, and the note at the end shows the
     command that tries again.
@@ -153,6 +159,9 @@ folder (`/data` unless you chose another):
 | `media/movies`, `media/series`, `media/music`, `media/photos` | Media |
 | `gaming/roms`, `gaming/bios` | Your own games and BIOS files |
 
+On a [USB stick](usb-stick.md#your-content), the content folder is `Content` on the drive **BOTHY**, which you can also
+fill from any computer.
+
 **Files** (in the Apps menu) copies files from a phone or PC over the network, and from USB
 drives. The [README](../README.md#bring-your-own-content)
 lists everything an app can use.
@@ -169,11 +178,18 @@ shows the hardware Bothy found.
 
 ## On a PC
 
-Bothy also installs on an ordinary 64-bit PC (x86-64) with **Debian 13** ("trixie"), for example a
-spare laptop. It's new and hasn't been tried on many PCs yet: reports are welcome.
+Bothy runs on an ordinary 64-bit PC with an Intel or AMD processor, for example a spare laptop. This is
+new: it has been tried in virtual machines, but not on a real PC yet, so reports are welcome.
 
-The quickest way is the [Bothy USB stick](usb-stick.md): it starts any 64-bit PC, opens in the browser on Windows and
-Linux, and can put itself on the PC's disk. The steps here are for a PC that has Debian 13, or should get it:
+### With the USB stick
+
+The quickest way, for a PC that is only for Bothy: [make the stick](usb-stick.md#make-the-stick), start the PC from it,
+open Terminal and run `sudo bothy install-to-disk`. **It deletes everything on the disk you choose**, and asks first.
+[Install it on a PC](usb-stick.md#install-it-on-a-pc) has the steps.
+
+### On Debian 13
+
+For a PC that already has Debian 13 ("trixie"), or should get it:
 
 1. Install Debian 13 from [debian.org](https://www.debian.org/distrib/). Leave the desktop out (in
    "Software selection", untick "Debian desktop environment") if the PC is only for Bothy: the

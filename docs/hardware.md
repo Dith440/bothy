@@ -18,7 +18,10 @@ checks only: it should work, but nobody has tried it on the real thing yet. Repo
 | ---- | ------ | ----- |
 | Raspberry Pi 5 | Tested | The original Bothy deck (2 GB), from SSD and from a microSD card. |
 | Raspberry Pi 4 | Should work | Same 64-bit Raspberry Pi OS as the Pi 5, but not tried on a real one yet. |
-| PC (x86-64) | Should work | Debian 13 on a laptop or desktop PC, see [install.md](install.md#on-a-pc). Or start it from the [Bothy USB stick](usb-stick.md). Installed and run in virtual machines, with and without 3D graphics, and from the stick with UEFI, Secure Boot and BIOS, but not on a real PC yet. A laptop battery is found by itself; the battery boards, GPIO buttons and trackpad here are for the Pi. |
+| PC started from the [USB stick](usb-stick.md) | Should work | Any 64-bit PC with an Intel or AMD processor. Started in virtual machines with UEFI, Secure Boot and BIOS, and installed from there onto their disk, but not on a real PC yet. A laptop's battery is found by itself; the battery boards, GPIO buttons and trackpad here are for the Pi. |
+| PC with Debian 13 | Should work | The installer on a laptop or desktop PC, see [install.md](install.md#on-debian-13). Installed and run in virtual machines, with and without 3D graphics, but not on a real PC yet. |
+| USB stick in the browser, Windows | Tested | On one Windows 11 PC. |
+| USB stick in the browser, Linux | Should work | Tried on Debian 13 in a virtual machine. |
 | McuZone RP15 21700 UPS | Tested | `BOTHY_POWER=mcuzone-rp15`, over I²C. |
 | Batteries with a Linux driver | Stand-in | `BOTHY_POWER=linux-battery`: laptops, UPS boards that show up in `/sys/class/power_supply`. |
 | Meshtastic radio on USB | Tested | `BOTHY_MESH=auto` finds it. |
