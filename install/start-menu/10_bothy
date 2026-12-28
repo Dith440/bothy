@@ -1,0 +1,34 @@
+#!/bin/sh
+# BOTHY_START_MENU_V1: the entries of Bothy's start menu (GRUB) on the USB stick, and on a PC installed from it.
+# install/bothy_stick.py puts it in /etc/grub.d, and update-grub runs it, also after a kernel update.
+#
+# Debian's own 10_linux still finds the kernels and writes the entries. This names the first one "Start Bothy" and, on
+# the stick, puts "Install Bothy on this PC" below it: the same start with bothy.install, which
+# bothy-install-to-disk.service waits for. Entries it doesn't know stay as they are. The stick's menu also stays longer:
+# 5 seconds instead of the 2 in /etc/default/grub.d, so there is time to choose.
+set -e
+
+stick=0
+if grep -q '^[^#]*[[:space:]]/mnt/bothy[[:space:]]' "${BOTHY_FSTAB:-/etc/fstab}"; then stick=1; fi
+entries="$(sh "${BOTHY_GRUB_LINUX:-/etc/grub.d/10_linux}")"
+
+if [ "$stick" = 1 ]; then echo 'if [ "${timeout}" = "2" ]; then set timeout=5; fi'; fi
+printf '%s\n' "$entries" | awk -v stick="$stick" -v q="'" '
+  function named(entry, name) {
+    sub("^menuentry " q "[^" q "]*" q, "menuentry " q name q, entry)
+    return entry
+  }
+  function finish() {
+    seen = 1
+    printf "%s", named(first, "Start Bothy")
+    if (stick && match(first, /\n[ \t]+linux[ \t][^\n]*/)) {
+      first = substr(first, 1, RSTART + RLENGTH - 1) " bothy.install" substr(first, RSTART + RLENGTH)
+      sub(q "gnulinux-simple", q "bothy-install", first)
+      printf "%s", named(first, "Install Bothy on this PC")
+    }
+  }
+  !seen && /^menuentry / { reading = 1 }
+  reading { first = first $0 "\n"; if (/^}/) { reading = 0; finish() } next }
+  { print }
+  END { if (reading) printf "%s", first }
+'

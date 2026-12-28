@@ -32,7 +32,7 @@ Your content goes into the Content folder; both ways use it:
 Anyone who has this stick can read what is in Content, except for the Vault:
 it is encrypted.
 
-To put Bothy on a PC's own disk: start the PC from this stick, open Terminal
-and run  sudo bothy install-to-disk  (it deletes what is on that disk).
+To put Bothy on a PC's own disk: start the PC from this stick and choose
+"Install Bothy on this PC" in its menu (it deletes what is on that disk).
 
 More: https://github.com/Dith440/bothy/blob/main/docs/usb-stick.md

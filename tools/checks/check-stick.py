@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -135,11 +136,104 @@ assert to_disk.progress("    123,456,789  45%   23.45MB/s    0:01:23  \n") == "4
 assert set(re.findall(r'say\("([^"]+)"\)', (REPO / "install/bothy_to_disk.py").read_text(encoding="utf-8"))) == set(to_disk.STEPS)
 print("PASS only a free disk that is large enough can be chosen, and the new system names its own partitions")
 
+
+def guided(*answers, tree=None, works=True):
+    """The start menu's "Install Bothy on this PC" with these answers: (disks that were erased, whether the PC was switched
+    off, the pages as text)."""
+    answers, erased, commands = list(answers), [], []
+    fake = {"ask": lambda question: (print(question), answers.pop(0))[1], "used": lambda at: GB, "writers": lambda: [],
+            "lsblk": lambda: tree or [windows, stick], "unmount": lambda: None,
+            "install": lambda disk: erased.append(disk["path"]) if works else (_ for _ in ()).throw(OSError("the disk is broken")),
+            "subprocess": types.SimpleNamespace(run=lambda command, **_: commands.append(command), CalledProcessError=subprocess.CalledProcessError),
+            "time": types.SimpleNamespace(monotonic=time.monotonic, sleep=lambda seconds: None)}
+    real = {name: getattr(to_disk, name) for name in fake}
+    vars(to_disk).update(fake)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) as text:
+            assert to_disk.guide() == 0
+    finally:
+        vars(to_disk).update(real)
+    assert not answers, answers
+    assert max(map(len, text.getvalue().splitlines())) < 80, "every line fits the smallest screen"
+    return erased, to_disk.POWER_OFF in commands, text.getvalue()
+
+
+assert guided("n")[:2] == ([], False) and guided(None)[:2] == ([], False), "back to the stick's usual start"
+erased, off, text = guided("", "1", "ERASE", "")
+assert erased == ["/dev/nvme0n1"] and off and "Windows files" in text and all(f"{n} of 4" in text for n in (1, 2, 3, 4)) and "Bothy is on this PC" in text
+assert guided("", "1", "ERQSE", "")[0] == ["/dev/nvme0n1"], "the same keys on a French keyboard"
+for wrong in ("erase", "yes", "", None, "ERASE it"):
+    assert guided("", "1", wrong, "n")[:2] == ([], False), wrong
+assert guided("", "", "n")[:2] == ([], False) and guided("", "7", "x", "1", "ERASE", "")[0] == ["/dev/nvme0n1"], "a wrong number is asked for again"
+assert guided("", "", "", "", "1", "ERASE", "")[0] == ["/dev/nvme0n1"], "from the beginning"
+erased, off, text = guided("", "1", "ERASE", "n", works=False)
+assert not off and "It did not work" in text and "Bothy is on this PC." not in text.replace("says that Bothy is on this PC.", "")
+assert "no disk in this PC" in guided("", "n", tree=[stick])[2] and "can't be used: too small" in guided("", "n", tree=[{**windows, "size": 3 * GB}, stick])[2]
+print("PASS the guided installation erases a disk only after its number and ERASE, and otherwise the stick starts as usual")
+
+# The start menu ("sh" and awk: not on every Windows PC) ---------------------------------------------------------
+ENTRIES = """### a comment
+menuentry 'Bothy GNU/Linux' --class bothy --class os $menuentry_id_option 'gnulinux-simple-1234' {
+\tload_video
+\tif [ x$feature_platform_search_hint = xy ]; then
+\t  search --no-floppy --fs-uuid --set=root 1234
+\tfi
+\techo\t'Loading Linux 6.12 ...'
+\tlinux\t/boot/vmlinuz-6.12 root=UUID=1234 ro  quiet plymouth.enable=0
+\tinitrd\t/boot/initrd.img-6.12
+}
+submenu 'Advanced options for Bothy GNU/Linux' $menuentry_id_option 'gnulinux-advanced-1234' {
+\tmenuentry 'Bothy GNU/Linux, with Linux 6.12' --class bothy {
+\t\tlinux\t/boot/vmlinuz-6.12 root=UUID=1234 ro  quiet plymouth.enable=0
+\t}
+}
+"""
+if shutil.which("sh") and shutil.which("awk"):
+    with tempfile.TemporaryDirectory() as folder:
+        def menu(entries, table):
+            for name, text in (("linux", "cat <<'END'\n" + entries + "END\n"), ("fstab", table)):
+                (Path(folder) / name).write_text(text, encoding="utf-8", newline="\n")
+            return subprocess.run(["sh", str(REPO / "install/start-menu/10_bothy")], check=True, capture_output=True, text=True, encoding="utf-8",
+                                  env={**os.environ, "BOTHY_FSTAB": f"{folder}/fstab", "BOTHY_GRUB_LINUX": f"{folder}/linux"}).stdout
+        on_stick = menu(ENTRIES, "UUID=1  /  ext4  noatime  0  1\nPARTUUID=x  /mnt/bothy  exfat  uid=1000  0  2\n")
+        own = menu(ENTRIES, "UUID=1  /  ext4  noatime  0  1\n# PARTUUID=x  /mnt/bothy  exfat  uid=1000  0  2\n")
+        start = ENTRIES.replace("menuentry 'Bothy GNU/Linux' ", "menuentry 'Start Bothy' ")
+        assert own == start, "a PC with Bothy on its disk only gets the other name"
+        first_entry = start[start.index("menuentry"):start.index("submenu")]
+        install = (first_entry.replace("Start Bothy", "Install Bothy on this PC").replace("gnulinux-simple", "bothy-install")
+                   .replace("plymouth.enable=0\n", "plymouth.enable=0 bothy.install\n"))
+        assert on_stick == 'if [ "${timeout}" = "2" ]; then set timeout=5; fi\n' + start.replace("submenu", install + "submenu", 1), on_stick
+        assert menu("something else\n", "") == "something else\n"
+        assert subprocess.run(["sh", str(REPO / "install/start-menu/10_bothy")], capture_output=True,
+                              env={**os.environ, "BOTHY_FSTAB": os.devnull, "BOTHY_GRUB_LINUX": f"{folder}/missing"}).returncode, "update-grub keeps the old menu then"
+
+        # The installer puts it on a stick, once, and nowhere else.
+        top = Path(folder) / "device"
+        (top / "etc/grub.d").mkdir(parents=True)
+        (top / "etc/grub.d/10_linux").write_text("#!/bin/sh\n")
+        (top / "etc/grub.d/10_linux").chmod(0o755)
+        commands = []
+        run = lambda *command, check=True: commands.append(command) or types.SimpleNamespace(returncode=0)
+        path = lambda name: str(top / name.lstrip("/"))
+        (top / "etc/fstab").write_text("UUID=x  /  ext4  noatime  0  1\n")
+        assert own_folders.start_menu(path, run, live=True) == [] and not commands and len(os.listdir(top / "etc/grub.d")) == 1
+        (top / "etc/fstab").write_text("/mnt/bothy/Content  /data  none  bind  0  0\n")
+        assert own_folders.start_menu(path, run, live=True) == [] and ("update-grub",) in commands
+        assert (top / "etc/grub.d/10_bothy").read_bytes() == (REPO / "install/start-menu/10_bothy").read_bytes()
+        assert sorted(os.listdir(top / "etc/grub.d")) == ["10_bothy", "10_linux"]
+        if os.name != "nt":
+            assert os.access(top / "etc/grub.d/10_bothy", os.X_OK) and not (top / "etc/grub.d/10_linux").stat().st_mode & 0o111
+            commands.clear()
+            assert own_folders.start_menu(path, run, live=True) == [] and ("update-grub",) not in commands, "a second time changes nothing"
+unit = (REPO / "install/systemd/bothy-install-to-disk.service").read_text(encoding="utf-8")
+assert "ConditionKernelCommandLine=bothy.install\n" in unit and "Before=bothy-first-start.service basic.target" in unit
+print("PASS the stick's start menu begins with the usual start, then offers to install; a PC's own disk doesn't")
+
 # What each device makes for itself is what the installer makes.
 installer = (REPO / "install/bothy-install.py").read_text(encoding="utf-8")
 for name in first.DEVICE_FILES:
     assert name in installer or name.startswith(("/var/lib/", "/etc/bothy-tls", "/var/www/html/bothy-ca")), name
-assert all(name in installer for name in ("install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy_stick.py"))
+assert all(name in installer for name in ("install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy_stick.py", "install/start-menu/10_bothy"))
 
 # The folders both ways of using a stick share -----------------------------------------------------------------
 

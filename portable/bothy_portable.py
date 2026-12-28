@@ -526,6 +526,10 @@ class Handler(BaseHTTPRequestHandler):
 
     # Requests --------------------------------------------------------------------------------------------
 
+    def skip_body(self):
+        """Take what came with a request before saying no: Windows may otherwise cut the connection before the answer."""
+        self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536))
+
     def own_request(self):
         """Only this computer, under this address: a website can't reach Bothy by leading its own name to 127.0.0.1."""
         port = self.server.server_address[1]
@@ -538,6 +542,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self):
         bothy = self.bothy
         if not self.own_request():
+            self.skip_body()
             self.close_connection = True
             return self.answer(403, b"This Bothy only answers its own page.")
         self.where = urllib.parse.urlsplit(self.path)
@@ -548,7 +553,7 @@ class Handler(BaseHTTPRequestHandler):
                                 **{"Host": self.headers["Host"], "X-Bothy-Client-IP": "127.0.0.1",
                                    "X-Bothy-Proxy": "bothy-gateway-v1", "X-Forwarded-Proto": "http"})
         if path in ("/api/settings/auth/status", "/api/settings/auth/login"):
-            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536))
+            self.skip_body()
             cookie, session = bothy.session()
             return self.answer_json({"ok": True, "authenticated": True, "local_client": True, "csrf_token": session["csrf"],
                                      "expires_at": session["exp"], "api_version": "portable"},
@@ -560,6 +565,7 @@ class Handler(BaseHTTPRequestHandler):
                     "/api/translate/cancel"):
             return self.pass_on("translator", "/api/" + path[len("/api/translate/"):])
         if not reading:
+            self.skip_body()
             self.close_connection = True
             return self.answer_json({"ok": False, "error": "This needs Bothy's own system: start the PC from the stick."}, 503)
         if path == "/bothy/apps.js":

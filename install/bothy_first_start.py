@@ -234,9 +234,10 @@ def console_layout(layout):
 
 
 def ask(question, seconds=WAIT_SECONDS):
-    """A line from the keyboard, or None when nobody answers in time."""
+    """A line from the keyboard, or None when nobody answers in time (seconds=None: it waits as long as it takes)."""
     print(question, end="", flush=True)
-    termios.tcflush(sys.stdin, termios.TCIFLUSH)  # keys pressed while the PC was still starting don't count
+    if sys.stdin.isatty():
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)  # keys pressed while the PC was still starting don't count
     ready, _, _ = select.select([sys.stdin], [], [], seconds)
     line = sys.stdin.readline() if ready else ""
     if not line:
@@ -245,7 +246,7 @@ def ask(question, seconds=WAIT_SECONDS):
     return line.strip()
 
 
-def title(text, lines=10):
+def title(text, lines=10, program="First start"):
     """A new page: the installer's banner, or one line of it when the screen is too low for it and `lines` more."""
     if not bothy_cli.fancy():
         print(f"\nBothy: {text}\n", flush=True)
@@ -253,7 +254,7 @@ def title(text, lines=10):
     bothy_cli.console_colors()
     print("\033[2J\033[H", end="")
     if shutil.get_terminal_size().lines > len(bothy_cli.LOGO) + 4 + lines:
-        bothy_cli.banner("First start", text)
+        bothy_cli.banner(program, text)
     else:
         bothy_cli.heading(text)
     print(flush=True)

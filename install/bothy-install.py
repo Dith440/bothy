@@ -754,6 +754,7 @@ class Installer:
                  "install/bothy_boot.py",
                  # the first start of a device made from an image, which makes its secrets with the installer's code
                  "install/bothy_first_start.py", "install/bothy_to_disk.py", "install/bothy_stick.py", "install/bothy-install.py",
+                 "install/start-menu/10_bothy",
                  *sorted(os.path.join("install/boot-screen", d, f)
                          for d in ("", "rugged", "rugged-red", "ranger", "ranger-red", "signal", "signal-green", "signal-red",
                                    "hearth", "hearth-red")
@@ -1209,6 +1210,8 @@ class Installer:
             self.configure_kiosk()
         elif os.path.islink(self.path(KIOSK_LIGHTDM)) and os.readlink(self.path(KIOSK_LIGHTDM)) == KIOSK_LIGHTDM_TARGET:
             self.links.append(KIOSK_LIGHTDM)  # an update (--no-kiosk) keeps the kiosk login it found
+        import bothy_stick
+        self.notes += bothy_stick.start_menu(self.path, self.run, live=not (self.test or self.args.image))
         if self.args.image:  # nothing runs while an image is built, and nginx has no certificate yet
             os.makedirs(self.path("/var/lib/bothy"), exist_ok=True)
             with open(self.path(FIRST_START), "w") as fh:

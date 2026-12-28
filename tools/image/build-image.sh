@@ -189,6 +189,9 @@ inside update-grub > "$work/grub.log" 2>&1 || { cat "$work/grub.log"; exit 1; }
 [ -z "$made_link" ] || unlink "$link"
 grep -q "root=UUID=$system_uuid" "$root/boot/grub/grub.cfg" || { echo "grub.cfg doesn't name the system partition" >&2; exit 1; }
 grep -q "themes/bothy/theme.txt" "$root/boot/grub/grub.cfg" || { echo "grub.cfg doesn't use Bothy's start menu" >&2; exit 1; }
+# The first entry starts by itself: that must never be the one that installs.
+[ "$(grep -oE "^menuentry '[^']*'" "$root/boot/grub/grub.cfg" | head -n 2 | tr '\n' ' ')" = "menuentry 'Start Bothy' menuentry 'Install Bothy on this PC' " ] &&
+  [ "$(grep -c 'bothy\.install' "$root/boot/grub/grub.cfg")" = 1 ] || { echo "grub.cfg doesn't have the start menu's two first entries" >&2; exit 1; }
 
 say "Nothing private, nothing left over"
 inside apt-get clean

@@ -29,7 +29,7 @@ With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: 
   <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.25 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. PCs and the USB stick have been tried in virtual machines, and the browser version on one Windows PC. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE).
+> **Bothy is in beta; 0.1.25 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. The USB stick has been started on one laptop and in virtual machines, installing it on a PC has only been tried in virtual machines, and the browser version runs on one Windows PC. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE).
 
 ## Ways to use it
 
@@ -259,7 +259,7 @@ Then use it in either way. Both have the same maps, books, media, notes, languag
 
 ### On a PC or laptop
 
-- **Only for Bothy:** start the PC from the USB stick, open Terminal and run `sudo bothy install-to-disk`. **It deletes everything on the disk you choose**, so it asks first ([details](docs/usb-stick.md#install-it-on-a-pc)).
+- **Only for Bothy:** start the PC from the USB stick and choose **Install Bothy on this PC** in its menu. **It deletes everything on the disk you choose**, so it asks first ([details](docs/usb-stick.md#install-it-on-a-pc)).
 - **With Debian 13:** use the same package and commands as on the Pi ([details](docs/install.md#on-a-pc)).
 
 ## Bring your own content
@@ -378,6 +378,7 @@ install/        files.tsv: where each repo file is installed (path, mode, owner)
                 packages.txt, units.txt, requirements-*.txt: what the installer adds and enables
                 bothy_first_start.py, bothy_stick.py, bothy_to_disk.py: the USB stick's first start, the folders it
                 shares with the browser version, and the copy onto a PC's disk
+                start-menu/, boot-menu/: the entries of the stick's start menu, and its look
 portable/       Bothy in the browser of a Windows or Linux PC, from the USB stick
 tools/portable/ puts it on the drive, with the programs it needs (exact files, checked by SHA-256)
 tools/image/    builds the USB stick image

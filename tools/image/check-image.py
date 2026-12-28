@@ -56,6 +56,8 @@ if not os.path.exists(path("/var/lib/bothy/first-start")):
     problems.append("the first start isn't waiting (/var/lib/bothy/first-start)")
 if not os.path.lexists(path("/etc/systemd/system/basic.target.wants/bothy-first-start.service")):
     problems.append("bothy-first-start.service isn't enabled")
+if not os.path.lexists(path("/etc/systemd/system/basic.target.wants/bothy-install-to-disk.service")):
+    problems.append("bothy-install-to-disk.service isn't enabled: the start menu couldn't install Bothy on a PC")
 if any(files for _, _, files in os.walk(path("/etc/NetworkManager/system-connections"))):
     problems.append("a saved network (/etc/NetworkManager/system-connections)")
 

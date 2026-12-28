@@ -6,14 +6,14 @@ One stick, three ways to use it:
 | - | --- | ---------- |
 | **Start a PC from it** | Choose the stick in the PC's start menu | Everything. The PC's own disk isn't touched. |
 | **In a browser, while Windows or Linux is running** | Open "Start Bothy" on the stick | Guides, Medical, Maps, Library, Media, Notes, Tools, Vault and Translate. Nothing is installed. |
-| **Install it on a PC** | `sudo bothy install-to-disk`, on the PC started from the stick | Everything, without the stick. It deletes what was on that disk. |
+| **Install it on a PC** | Start the PC from the stick and choose "Install Bothy on this PC" | Everything, without the stick. It deletes what was on that disk. |
 
 All of them use the same content: maps, books, films, notes, the Vault and Translate's languages you add in one way are
 there in the others.
 
 It works on 64-bit PCs with an Intel or AMD processor, on new ones (UEFI, with Secure Boot on) and old ones (BIOS).
-Starting a PC from it and installing it have been tried in virtual machines, but not on a real PC yet; the browser
-version runs on a Windows 11 PC. Reports are welcome. Macs with an Apple processor and 32-bit PCs can't start it.
+Starting a PC from it has been tried on a laptop and in virtual machines, installing it only in virtual machines so far;
+the browser version runs on a Windows 11 PC. Reports are welcome. Macs with an Apple processor and 32-bit PCs can't start it.
 
 ## Make the stick
 
@@ -29,6 +29,7 @@ You need a USB stick of 8 GB or more; 32 GB or more leaves room for maps and boo
 1. Shut the PC down and plug in the stick.
 2. Switch the PC on and press the key for its start menu right away: often F12 (Dell, Lenovo, Acer), F9 (HP),
    F8 (Asus), F11 (MSI) or Esc. Choose the USB stick.
+   Bothy's own menu follows. **Start Bothy** goes on by itself after 5 seconds.
 3. The first start takes a few minutes, because Bothy makes itself as large as the stick. It then asks for:
    - your keyboard,
    - a **PIN** of 4 to 16 digits, which opens Settings from another device,
@@ -63,15 +64,17 @@ Ask AI, Files, Browser, Games, Radio, Mesh and Terminal need Bothy's own system:
 ## Install it on a PC
 
 This puts Bothy on the PC's own disk, for a laptop that is only for Bothy. **It deletes everything on that disk,
-Windows included.** Start the PC from the stick, open Terminal and run:
+Windows included.**
 
-```bash
-sudo bothy install-to-disk
-```
+1. Plug in the charger and [start the PC from the stick](#start-a-pc-from-it).
+2. In Bothy's menu, press the down arrow within 5 seconds, choose **Install Bothy on this PC** and press Enter.
+3. It leads through the rest, page by page. It lists the PC's disks with what is on them: choose one and type `ERASE`.
+   Anything else stops, and nothing has changed.
+4. It copies the system and your content. When it says that Bothy is on this PC, press Enter to switch the PC off, take
+   the stick out and switch the PC on again.
 
-It asks for the password from the stick's first start and lists the PC's disks with what is on them. Choose one and type
-`ERASE`; anything else stops. It copies the system and your content. When it says that Bothy is on this PC, shut down,
-take the stick out and switch the PC on again.
+You can also do it from a Bothy that is running from the stick: open Terminal and run `sudo bothy install-to-disk`. A
+stick made with 0.1.25 or older gets the menu entry with its next update.
 
 The PC's first start asks for a PIN and a password again. They and its keys are its own, so losing the stick doesn't
 open the laptop.

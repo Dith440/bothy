@@ -3,7 +3,8 @@
 
 The notes, the vault and Translate's languages are the same in the browser version (portable/), which has them in
 the drive's Content folder. The services look for them under /var/lib, so there these folders are mounted. The
-installer sets that up (share), also on a stick that was made before a folder was shared.
+installer sets that up (share), also on a stick that was made before a folder was shared. It also gives the stick's
+start menu its entries (start_menu).
 """
 import os
 import shutil
@@ -20,6 +21,7 @@ SHARED = {
     "translate": ("translation languages", "/var/lib/bothy-translator", ("bothy-translator-api.service",), "www-data"),
 }
 MOUNTS = tuple(at for _, at, _, _ in SHARED.values())
+INSTALL_UNIT = "bothy-install-to-disk.service"   # what "Install Bothy on this PC" in the start menu runs
 DROP_IN = "bothy-stick.conf"
 UNIT = """[Unit]
 WantsMountsFor={at}
@@ -107,16 +109,48 @@ def move_in(folder, own, drive):
     return ""
 
 
-def share(path, run, live):
-    """Mount the drive's folders where the services look for them; does nothing on other devices.
-
-    path(p) is p inside the install root; live: the services of this device are running. Returns notes for the user."""
+def read_mounts(path):
+    """The device's fstab, and what it mounts where."""
     try:
         with open(path("/etc/fstab"), encoding="utf-8") as fh:
             table = fh.read()
     except FileNotFoundError:
+        return "", []
+    return table, [line.split()[:2] for line in table.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+
+
+def start_menu(path, run, live):
+    """Give the stick's start menu "Install Bothy on this PC", also on a stick that was made before it had that; does
+    nothing on other devices. Returns notes for the user."""
+    debian, own = path("/etc/grub.d/10_linux"), path("/etc/grub.d/10_bothy")
+    if [f"{DRIVE}/Content", CONTENT] not in read_mounts(path)[1] or not os.path.isfile(debian):
         return []
-    mounts = [line.split()[:2] for line in table.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    run("systemctl", "enable", INSTALL_UNIT)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "start-menu/10_bothy"), "rb") as fh:
+        new = fh.read()
+    old = None
+    if os.path.isfile(own):
+        with open(own, "rb") as fh:
+            old = fh.read()
+    if old == new and not os.stat(debian).st_mode & 0o111:
+        return []
+    with open(own + ".bothy-new", "wb") as fh:   # not executable yet, so update-grub leaves it alone
+        fh.write(new)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.chmod(own + ".bothy-new", 0o755)
+    os.replace(own + ".bothy-new", own)
+    os.chmod(debian, 0o644)   # 10_bothy runs it; on its own it would write its entries a second time
+    if live and run("update-grub", check=False).returncode:   # an image gets its menu at the end (build-image.sh)
+        return ["The start menu stays as it was, without \"Install Bothy on this PC\". Try again: sudo update-grub"]
+    return []
+
+
+def share(path, run, live):
+    """Mount the drive's folders where the services look for them; does nothing on other devices.
+
+    path(p) is p inside the install root; live: the services of this device are running. Returns notes for the user."""
+    table, mounts = read_mounts(path)
     if [f"{DRIVE}/Content", CONTENT] not in mounts or live and not os.path.ismount(DRIVE):
         return []
     notes, added = [], []

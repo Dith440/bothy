@@ -179,12 +179,12 @@ shows the hardware Bothy found.
 ## On a PC
 
 Bothy runs on an ordinary 64-bit PC with an Intel or AMD processor, for example a spare laptop. This is
-new: it has been tried in virtual machines, but not on a real PC yet, so reports are welcome.
+new: it has been tried on one laptop from the USB stick and in virtual machines, so reports are welcome.
 
 ### With the USB stick
 
 The quickest way, for a PC that is only for Bothy: [make the stick](usb-stick.md#make-the-stick), start the PC from it,
-open Terminal and run `sudo bothy install-to-disk`. **It deletes everything on the disk you choose**, and asks first.
+and choose **Install Bothy on this PC** in its menu. **It deletes everything on the disk you choose**, and asks first.
 [Install it on a PC](usb-stick.md#install-it-on-a-pc) has the steps.
 
 ### On Debian 13

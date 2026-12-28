@@ -22,6 +22,7 @@ kiosk/systemd/lightdm-boot-splash.conf	/etc/systemd/system/lightdm.service.d/bot
 install/systemd/bothy-boot-look.path	/etc/systemd/system/bothy-boot-look.path	644	root:root	-
 install/systemd/bothy-boot-look.service	/etc/systemd/system/bothy-boot-look.service	644	root:root	-
 install/systemd/bothy-first-start.service	/etc/systemd/system/bothy-first-start.service	644	root:root	-
+install/systemd/bothy-install-to-disk.service	/etc/systemd/system/bothy-install-to-disk.service	644	root:root	-
 nginx/bothy-main.conf	/etc/nginx/sites-available/bothy-main.conf	644	root:root	/etc/nginx/sites-available/cyberdeck-main.conf
 nginx/bothy-perf.conf	/etc/nginx/conf.d/bothy-perf.conf	644	root:root	/etc/nginx/conf.d/cyberdeck-perf.conf
 services/api-gateway/bothy-api-gateway.py	/opt/bothy/bothy-api-gateway.py	755	root:root	/opt/cyberdeck/cyberdeck-api-gateway.py

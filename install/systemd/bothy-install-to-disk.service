@@ -1,0 +1,28 @@
+# Only enabled on a Bothy USB stick (install/bothy_stick.py). "Install Bothy on this PC" in its start menu starts the
+# stick with bothy.install (install/start-menu/10_bothy); at every other start this does nothing.
+[Unit]
+Description=Bothy: install it on this PC, page by page
+ConditionKernelCommandLine=bothy.install
+# Before the first start, the services and the kiosk: nothing is written while the system is copied, and the stick needs
+# no PIN and password of its own for this.
+DefaultDependencies=no
+Requires=sysinit.target
+After=sysinit.target
+WantsMountsFor=/mnt/bothy /data /var/lib/bothy-notes
+Before=bothy-first-start.service basic.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/bothy/current/install/bothy_to_disk.py --guided
+TimeoutStartSec=infinity
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=journal+console
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+
+[Install]
+WantedBy=basic.target

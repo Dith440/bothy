@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""BOTHY_TO_DISK_V1: sudo bothy install-to-disk. Puts the Bothy that runs from a stick on this PC's own disk.
+"""BOTHY_TO_DISK_V1: puts the Bothy that runs from a stick on this PC's own disk.
+
+Two ways lead here: "Install Bothy on this PC" in the stick's start menu, which goes through it page by page before
+anything else of Bothy starts (--guided, bothy-install-to-disk.service), and sudo bothy install-to-disk in the Terminal.
 
 It lists the PC's disks, asks which one, and says what is on it. Everything on that disk is deleted, so it only goes
 on after the word ERASE is typed. Then the disk gets the stick's system and content (maps, books, media, notes, vault), and
@@ -26,6 +29,11 @@ TARGET = "/run/bothy-disk"
 GIB = 1024 ** 3
 ROOM = 4 * GIB          # free space the new system needs beside what is copied
 WORD = "ERASE"
+SAME_KEYS = "ERQSE"      # what these keys give on a French keyboard, as long as the stick still takes it for a US one
+PAGES = 4
+# Not "systemctl poweroff": that asks logind over D-Bus, which waits for this program to end, and gives up only after a
+# minute or so.
+POWER_OFF = ("systemctl", "start", "poweroff.target", "--job-mode=replace-irreversibly", "--no-block")
 STEPS = ("Preparing the disk", "Copying the system", "Copying your content", "Making it a Bothy of its own", "Making it start")
 TABLE = """label: gpt
 first-lba: 2048
@@ -115,37 +123,61 @@ def paint(text, code):
     return bothy_cli.style(text, code, bothy_cli.fancy())
 
 
-def choose(tree):
+def page(number, text, lines):
+    """The next page of the guided way, with room for this many lines."""
+    first_start.title(f"{number} of {PAGES}  /  {text}", lines, "Install on this PC")
+
+
+def ask(question):
+    """What is typed, as long as it takes; None when there is no keyboard to ask any more."""
+    return first_start.ask(question, None)
+
+
+def choose(tree, guided=False):
+    """Ask for the disk, and for the word that lets it be erased. Until both are there, nothing changes."""
     stick = stick_disk(tree)
     if not stick:
         raise Stop("This only works on a Bothy that was started from a Bothy USB stick.")
     needed = used("/") + (used("/data") if os.path.ismount("/data") else 0) + ROOM
-    print("\n  Bothy can move onto this PC's own disk. The PC then starts Bothy without the stick.\n")
     quiet = bothy_cli.DIM
-    disks = []
+    disks, lines = [], []
     for disk in tree:
         if disk["type"] != "disk" or disk["size"] < GIB or disk["path"].startswith(("/dev/zram", "/dev/fd")):
             continue
         reason = why_not(disk, stick, needed)
         name = f"{' '.join((disk.get('model') or 'disk').split())}, {disk['size'] / 1e9:.0f} GB"
         if reason:
-            print(paint(f"  -  {name}  ({disk['path']})  can't be used: {reason}", quiet))
+            lines.append(paint(f"  -  {name}  ({disk['path']})  can't be used: {reason}", quiet))
             continue
         disks.append(disk)
-        print(f"  {paint(str(len(disks)), '1;' + bothy_cli.BLUE)}  {paint(name, '1')}  {paint('(' + disk['path'] + ')', quiet)}")
-        for line in contents(disk):
-            print(f"     {line}")
+        lines.append(f"  {paint(str(len(disks)), '1;' + bothy_cli.BLUE)}  {paint(name, '1')}  {paint('(' + disk['path'] + ')', quiet)}")
+        lines += [f"     {line}" for line in contents(disk)]
+    if guided:
+        page(2, "The disk for Bothy", len(lines) + 4)
+    else:
+        print("\n  Bothy can move onto this PC's own disk. The PC then starts Bothy without the stick.\n")
+    print("\n".join(lines))
     if not disks:
         raise Stop("There is no disk in this PC that Bothy can go on.")
     number = "1" if len(disks) == 1 else f"1-{len(disks)}"
-    answer = input(f"\n  Which disk? {paint(f'[{number}, Enter stops]', quiet)} > ").strip()
-    if not (answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(disks)):
-        raise Stop("Nothing was changed.")
+    while True:
+        answer = ask(f"\n  Which disk? {paint(f'[{number}, Enter stops]', quiet)} > ")
+        if not answer:
+            raise Stop("Nothing was changed.")
+        if answer.isascii() and answer.isdigit() and 1 <= int(answer) <= len(disks):
+            break
+        bothy_cli.problem(f"Type the number in front of the disk: {number}.", bothy_cli.fancy())
     disk = disks[int(answer) - 1]
     name = " ".join((disk.get("model") or "this disk").split())
-    print(paint(f"\n  Everything on {name} ({disk['size'] / 1e9:.0f} GB) will be deleted:", "1;" + bothy_cli.DANGER))
+    if guided:
+        page(3, "Delete everything on it", len(contents(disk)) + 6)
+    else:
+        print()
+    print(paint(f"  Everything on {name} ({disk['size'] / 1e9:.0f} GB) will be deleted:", "1;" + bothy_cli.DANGER))
     print("  Windows or any other system, programs and files. This can't be undone.")
-    if input(f"\n  Type {paint(WORD, '1;' + bothy_cli.DANGER)} to go on, anything else stops > ").strip() != WORD:
+    if guided and contents(disk):
+        print("\n  On it now:\n" + "\n".join(f"     {line}" for line in contents(disk)))
+    if ask(f"\n  Type {paint(WORD, '1;' + bothy_cli.DANGER)} in capital letters to go on, anything else stops > ") not in (WORD, SAME_KEYS):
         raise Stop("Nothing was changed.")
     # The same disk must still be there under the same name: a drive may have been swapped while this waited.
     now = next((d for d in lsblk() if d["path"] == disk["path"]), None)
@@ -271,45 +303,92 @@ def writers():
     """Bothy's services that may write while the system is copied; not the Terminal, which may be running this."""
     lines = output("systemctl", "list-units", "bothy-*.service", "--state=active", "--plain", "--no-legend").splitlines()
     names = [line.split()[0] for line in lines if line.split()]
-    return [name for name in names if not name.startswith(("bothy-terminal", "bothy-first-start"))]
+    return [name for name in names if not name.startswith(("bothy-terminal", "bothy-first-start", "bothy-install-to-disk"))]
 
 
-def main():
-    if os.geteuid() != 0:
-        print("Run with sudo: sudo bothy install-to-disk", file=sys.stderr)
-        return 1
-    stopped, pretty = [], bothy_cli.fancy()
-    with open("/opt/bothy/current/VERSION", encoding="utf-8") as fh:
-        bothy_cli.banner("Install on this PC", f"{fh.read().strip()}  /  from the USB stick")
+def put_on_disk(guided=False):
+    """All of it, from the question to the finished disk. Returns whether this PC has its Bothy now."""
+    disk, stopped, pretty = None, [], bothy_cli.fancy()
     try:
-        disk = choose(lsblk())
+        disk = choose(lsblk(), guided)
         began = time.monotonic()
+        if guided:
+            page(PAGES, "Installing", 4 * len(STEPS) + 9)
+            print("  Leave the stick in and the PC on until it says that Bothy is on this PC.")
         stopped = writers()
         if stopped:
             subprocess.run(["systemctl", "stop", *stopped], check=False, capture_output=True)
         install(disk)
     except Stop as exc:
         print(f"\n  {exc}")
-        return 1
-    except (EOFError, KeyboardInterrupt):
-        print("\n  Stopped.")
-        return 1
+        return False
+    except KeyboardInterrupt:
+        print("\n  Stopped." + ("\n  The disk isn't ready to start. The stick still works: you can try again." if disk else ""))
+        return False
     except (OSError, subprocess.CalledProcessError) as exc:
         print()
         bothy_cli.problem(f"{paint('It did not work.', '1')} {exc}\n     {(getattr(exc, 'stderr', '') or '').strip()}\n"
-                          "     The disk isn't ready to start. The stick still works, and you can try again.", pretty)
-        return 1
+                          "     The disk isn't ready to start. The stick still works: you can try again.", pretty)
+        return False
     finally:
         unmount()
         if stopped:
             subprocess.run(["systemctl", "start", "--no-block", *stopped], check=False)
     bothy_cli.finished("Bothy is on this PC.", bothy_cli.clock(time.monotonic() - began), pretty)
     print()
-    bothy_cli.rows((("Next", "shut the PC down, take the stick out and switch it on again"),
+    bothy_cli.rows((*((("Next", "press Enter, and the PC switches off"), ("", "then take the stick out and switch the PC on again"))
+                      if guided else (("Next", "shut the PC down, take the stick out and switch it on again"),)),
                     ("PIN", "the first start asks for a PIN and a password, for this PC only")), pretty)
-    print()
+    return True
+
+
+def leaves(answer):
+    return answer is None or answer.lower() in ("n", "no", "nein")
+
+
+def guide():
+    """The start menu's "Install Bothy on this PC". Whoever leaves it gets the stick's usual start."""
+    arrow = paint(">", bothy_cli.BLUE)
+    subprocess.run(["udevadm", "settle", "--timeout=30"], check=False)   # every disk has shown up
+    try:
+        while True:
+            page(1, "Before you start", 12)
+            print("  This puts Bothy on a disk of this PC. The PC then starts Bothy by itself,\n  without the stick.\n")
+            bothy_cli.note(paint("Everything on that disk is deleted: Windows, programs and files.", "1"), bothy_cli.fancy())
+            bothy_cli.note("What is on the stick comes along: maps, books, notes, the vault.", bothy_cli.fancy())
+            bothy_cli.note("Plug in the charger. It takes a few minutes, longer with many maps.", bothy_cli.fancy())
+            print("\n  Nothing changes before you have chosen the disk and confirmed it.")
+            if leaves(ask(f"\n  Enter: go on    N and Enter: start Bothy from the stick {arrow} ")):
+                return 0
+            if put_on_disk(guided=True):
+                break
+            if leaves(ask(f"\n  Enter: from the beginning    N and Enter: start Bothy from the stick {arrow} ")):
+                return 0
+    except KeyboardInterrupt:
+        return 0
+    try:
+        ask(f"\n  Enter: switch the PC off {arrow} ")
+    except KeyboardInterrupt:
+        pass
+    print("\n  Switching off. Take the stick out when the PC is off.", flush=True)
+    os.sync()
+    subprocess.run(POWER_OFF, check=True)
+    time.sleep(600)   # the start mustn't go on meanwhile: switching off ends this
     return 0
 
 
+def main(arguments=()):
+    if os.geteuid() != 0:
+        print("Run with sudo: sudo bothy install-to-disk", file=sys.stderr)
+        return 1
+    if "--guided" in arguments:
+        return guide()
+    with open("/opt/bothy/current/VERSION", encoding="utf-8") as fh:
+        bothy_cli.banner("Install on this PC", f"{fh.read().strip()}  /  from the USB stick")
+    done = put_on_disk()
+    print()
+    return 0 if done else 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
