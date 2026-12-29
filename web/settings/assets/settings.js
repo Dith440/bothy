@@ -279,13 +279,11 @@
     });
   }
 
-  function setActiveProfile(mode, drift=false) {
+  function setActiveProfile(mode) {
     normalizeProfileButtons();
     setText('powerMode', mode || 'manual');
-    const pill = $('powerMode');
-    pill?.classList.toggle('pending', Boolean(drift));
     $$('[data-action="profile"]').forEach(button => {
-      const active = button.dataset.mode === mode && !drift;
+      const active = button.dataset.mode === mode;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
@@ -654,23 +652,26 @@
 
     const power = status.power || {};
     const inferred = power.inferred_profile || status.power_mode || 'manual';
-    setActiveProfile(inferred, Boolean(power.drift));
-    setText('powerDrift', power.drift ? 'changed by hand' : profileName(power.selected_profile || inferred));
+    const chosen = power.selected_profile && power.selected_profile !== 'manual' ? power.selected_profile : inferred;
     const driftReasons = Array.isArray(power.drift_reasons) ? power.drift_reasons.filter(Boolean) : [];
+    // Ask AI has a switch of its own: a profile with it switched on or off is still that profile.
+    const drift = Boolean(power.drift) && !(driftReasons.length && driftReasons.every(reason => /^(bothy-ask|ollama)\b/.test(reason)));
+    setActiveProfile(chosen);
+    setText('powerDrift', drift ? 'changed by hand' : profileName(chosen));
     setText('powerVerification', power.ok === false
       ? (power.error || 'Power status unavailable')
-      : power.drift
+      : drift
         ? `Doesn't match the profile: ${driftReasons.slice(0, 3).join('; ') || 'the selected service/CPU plan no longer matches runtime state.'}`
         : (power.selected_profile || inferred) === 'manual' ? 'No profile chosen, set by hand.' : '');
-    $('powerVerification')?.classList.toggle('warn', Boolean(power.drift || power.ok === false));
-    $('powerVerification')?.classList.toggle('ok', Boolean(power.ok !== false && !power.drift));
+    $('powerVerification')?.classList.toggle('warn', drift || power.ok === false);
+    $('powerVerification')?.classList.toggle('ok', power.ok !== false && !drift);
 
     const ai = (status.service_catalog || []).filter(service => ['bothy-ask', 'ollama'].includes(service.key));
     const aiButton = document.querySelector('[data-action="ai-toggle"]');
     const aiOn = ai.length > 0 && ai.every(isActive);
     const aiMissing = ai.some(service => service.present === false);
-    setText('askAiState', aiMissing ? 'not installed' : aiOn ? 'on' : 'off');
-    setSwitch(aiButton, aiOn);
+    setText('askAiState', aiMissing ? 'not installed' : 'Answers questions without internet. Uses a lot of power.');
+    aiButton?.setAttribute('aria-checked', aiOn ? 'true' : 'false');
     if (aiButton && !aiButton.classList.contains('is-busy')) { aiButton.disabled = aiMissing; aiButton.dataset.enable = aiOn ? '0' : '1'; }
 
     const radios = status.radios || {};

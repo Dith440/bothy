@@ -310,23 +310,31 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   & .bk-num { display: none !important; }
   & .bk-status { margin: 0 !important; padding: 16px 0 !important; border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; clip-path: none !important; }
   & .bk-kit { & > summary { padding: 0 !important; background: none !important; } & > :not(summary) { padding-inline: 0 !important; } }
-  /* Power profiles: a list to choose from, with the chosen one marked. Two columns that don't wait for each other. */
+  /* Power profiles: a list to choose from, with the chosen one highlighted. Ask AI below it is a switch in the same shape. Two columns that don't wait for each other. */
   & .cf-profiles {
     margin: 12px 0 0; border-top: 1px solid var(--cab-rule);
+    & + & { margin: 0; border-top: 0; }
     & > .cf-btn {
-      display: grid !important; grid-template: "icon name mark" auto "icon text mark" auto / 20px minmax(0, 1fr) 18px; align-items: center; justify-items: start; gap: 1px 14px !important;
+      display: grid !important; grid-template: "icon name" auto "icon text" auto / 20px minmax(0, 1fr); align-items: center; justify-items: start; gap: 1px 14px !important;
       width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 10px 12px 11px !important; overflow: visible !important; text-align: left; white-space: normal !important; letter-spacing: normal !important; text-transform: none !important;
       border: 0 solid var(--cab-rule) !important; border-bottom-width: 1px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; transform: none !important;
       &::before { --cd-icon-size: 20px; grid-area: icon; display: block !important; margin: 0 !important; color: var(--cab-muted); }
       &::after { display: none !important; }
       & > strong { grid-area: name; font-size: .9375rem !important; font-weight: 650 !important; }
       & > small { grid-area: text; font-family: var(--cab-font) !important; letter-spacing: normal !important; color: var(--cab-muted) !important; font-size: .8125rem !important; font-weight: 400 !important; line-height: 1.35 !important; }
-      & > span { --cd-icon-size: 18px; grid-area: mark; display: none; color: var(--cab-accent-text, var(--cab-accent)); }
       &:hover { background: var(--cab-hover) !important; }
       &:focus-visible { outline: 2px solid var(--cab-accent) !important; outline-offset: -2px; }
-      &.is-active { background: color-mix(in srgb, var(--cab-accent) 13%, transparent) !important; &::before { color: var(--cab-accent-text, var(--cab-accent)); } & > span { display: block !important; } }
+      &.is-active { background: color-mix(in srgb, var(--cab-accent) 22%, transparent) !important; &::before { color: var(--cab-accent-text, var(--cab-accent)); } & > small { color: color-mix(in srgb, var(--cab-muted) 40%, var(--cab-ink)) !important; } }
       &.is-busy { opacity: .7; }
       &.is-error > strong { color: var(--cab-danger) !important; }
+      &.cf-switch {
+        border-bottom-width: 0 !important;
+        grid-template: "icon name switch" auto "icon text switch" auto / 20px minmax(0, 1fr) 46px;
+        & > span { grid-area: switch; box-sizing: border-box; display: flex !important; width: 46px; height: 28px; padding: 2px; border: 1px solid color-mix(in srgb, var(--cab-muted) 65%, transparent); border-radius: 14px; background: var(--cab-well); }
+        & > span::before { content: ""; width: 22px; height: 22px; border-radius: inherit; background: var(--cab-muted); transition: transform .15s; }
+        &[aria-checked="true"] { &::before { color: var(--cab-accent-text, var(--cab-accent)); } & > span { border-color: var(--cab-accent-text, var(--cab-accent)); background: var(--cab-accent-text, var(--cab-accent)); } & > span::before { background: var(--cab-surface); transform: translateX(18px); } }
+        &:disabled > span { visibility: hidden; }
+      }
     }
   }
   /* Three facts beside each other: each value under its name, as in the live status above. */

@@ -42,6 +42,7 @@
     'A profile sets which services run and how fast the CPU works.': 'Ein Profil legt fest, welche Dienste laufen und wie schnell die CPU arbeitet.',
     'Balanced': 'Ausgewogen',
     'Everything on except Ask AI.': 'Alles an außer KI fragen.',
+    'Answers questions without internet. Uses a lot of power.': 'Beantwortet Fragen ohne Internet. Braucht viel Strom.',
     'Cool': 'Kühl',
     'Like Balanced, but slower: stays cooler and lasts longer.': 'Wie Ausgewogen, aber langsamer: bleibt kühler und hält länger.',
     'Mesh only': 'Nur Mesh',

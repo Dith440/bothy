@@ -54,7 +54,7 @@
 <link href="/assets/bothy-settings/header-settings-v3.min.css?v=e90e3d89db" rel="stylesheet"/>
 <link href="/settings/assets/settings.css?v=18ac74fa9d" rel="stylesheet"/>
 <link href="/settings/assets/settings-feedback-v2.css?v=34fe70f929" rel="stylesheet"/>
-<link href="/settings/assets/settings-static-v4.css?v=885aee6796" rel="stylesheet"/>
+<link href="/settings/assets/settings-static-v4.css?v=cc3bcb5353" rel="stylesheet"/>
 <link href="/settings/assets/settings-sidebar-tools-v1.css?v=28976a0dd6" rel="stylesheet"/>
 <link href="/settings/assets/settings-control-v2.css?v=4dd3784c67" rel="stylesheet"/>
 <link href="/settings/assets/settings-operations-v7.css?v=0690404cfb" rel="stylesheet"/>
@@ -436,13 +436,12 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
 <section class="settings-pane-v3" data-settings-category="power" aria-hidden="true">
 <header class="settings-pane-heading-v3"><div><h2>Power + radios</h2><p>How fast the Bothy works, Wi-Fi and Bluetooth.</p></div><span class="settings-pane-badge-v3">Selected</span></header>
 <div class="settings-pane-grid-v3"><section class="cf-panel settings-card"><div class="settings-head"><div><p class="cf-kicker">Power</p><h2>Power profiles</h2></div><span class="settings-pill" id="powerMode">--</span></div><p class="settings-muted">A profile sets which services run and how fast the CPU works.</p><div class="cf-profiles" role="group" aria-label="Power profiles">
-<button type="button" class="cf-btn" data-action="profile" data-cd-icon="zap" data-mode="full"><strong>Full</strong><small>Everything on, Ask AI too. Uses the most power.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
-<button type="button" class="cf-btn" data-action="profile" data-cd-icon="balance" data-mode="balanced"><strong>Balanced</strong><small>Everything on except Ask AI.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
-<button type="button" class="cf-btn" data-action="profile" data-cd-icon="snowflake" data-mode="cool"><strong>Cool</strong><small>Like Balanced, but slower: stays cooler and lasts longer.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
-<button type="button" class="cf-btn" data-action="profile" data-cd-icon="mesh" data-mode="mesh"><strong>Mesh only</strong><small>Mesh stays on. Library, Media, Translate and Ask AI stop.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
-<button type="button" class="cf-btn" data-action="profile" data-cd-icon="map" data-mode="maps"><strong>Maps only</strong><small>Maps stay on. Mesh, Library, Media, Translate and Ask AI stop.</small><span data-cd-icon="check" aria-hidden="true"></span></button>
-</div><p class="settings-capability-note" id="powerVerification">Loading…</p>
-<div class="settings-row settings-radio-row-v7c"><span>Ask AI</span><strong id="askAiState">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="ai-toggle" data-cd-icon="power">Switch on</button></div></div></section>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="zap" data-mode="full"><strong>Full</strong><small>Everything on, Ask AI too. Uses the most power.</small></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="balance" data-mode="balanced"><strong>Balanced</strong><small>Everything on except Ask AI.</small></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="snowflake" data-mode="cool"><strong>Cool</strong><small>Like Balanced, but slower: stays cooler and lasts longer.</small></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="mesh" data-mode="mesh"><strong>Mesh only</strong><small>Mesh stays on. Library, Media, Translate and Ask AI stop.</small></button>
+<button type="button" class="cf-btn" data-action="profile" data-cd-icon="map" data-mode="maps"><strong>Maps only</strong><small>Maps stay on. Mesh, Library, Media, Translate and Ask AI stop.</small></button>
+</div><div class="cf-profiles"><button type="button" class="cf-btn cf-switch" role="switch" aria-checked="false" data-action="ai-toggle" data-cd-icon="ai"><strong>Ask AI</strong><small id="askAiState">Answers questions without internet. Uses a lot of power.</small><span aria-hidden="true"></span></button></div><p class="settings-capability-note" id="powerVerification">Loading…</p></section>
 <section class="cf-panel settings-card" id="wirelessSettingsCard">
 <div class="settings-head"><div><p class="cf-kicker">Radios</p><h2>Wireless</h2></div><span class="settings-pill" id="wifiState">--</span></div>
 <div class="settings-row settings-radio-row-v7c"><span>Wi-Fi</span><strong id="wifiDetail">--</strong><div class="settings-radio-actions-v7c"><button type="button" class="cf-btn" data-action="wifi-toggle" data-cd-icon="power">Switch off</button><button class="cf-btn" id="openWifiManager" type="button" aria-haspopup="dialog" aria-controls="connectivityManager">Manage</button></div></div>
@@ -821,8 +820,8 @@ nav.settings-nav-v3 > button[data-settings-category-target][aria-current="page"]
   </section>
 </div>
 <div class="settings-auth-overlay" id="settingsAuthOverlay" hidden><form class="settings-auth-dialog" id="settingsAuthForm"><h2 data-polish-ui-en="Unlock Settings" data-polish-ui-de="Einstellungen entsperren" data-polish-ui-source="Unlock Settings">Unlock Settings</h2><p data-polish-ui-en="Enter the PIN of this Bothy. On its own screen you don’t need one." data-polish-ui-de="Gib die PIN dieses Bothy ein. An seinem eigenen Bildschirm brauchst du keine." data-polish-ui-source="Enter the PIN of this Bothy. On its own screen you don’t need one.">Enter the PIN of this Bothy. On its own screen you don’t need one.</p><label for="settingsPin" data-polish-ui-en="PIN" data-polish-ui-de="PIN" data-polish-ui-source="PIN">PIN</label><input id="settingsPin" name="pin" inputmode="numeric" autocomplete="current-password" type="password" minlength="4" maxlength="128" required/><p class="settings-auth-error" id="settingsAuthError" role="alert"></p><button class="cf-btn primary" id="settingsUnlock" type="submit" data-polish-ui-en="Unlock" data-polish-ui-de="Entsperren" data-polish-ui-source="Unlock">Unlock</button><a class="cf-btn" href="/" data-polish-ui-en="Home" data-polish-ui-de="Startseite" data-polish-ui-source="Home">Home</a></form></div>
-<script src="/settings/assets/settings-german-v1.js?v=4ef2646f3c" defer></script>
-<script src="/settings/assets/settings.js?v=f4017a3c1b" defer></script>
+<script src="/settings/assets/settings-german-v1.js?v=e4a8d0e577" defer></script>
+<script src="/settings/assets/settings.js?v=1648cf4ac3" defer></script>
 <script src="/settings/assets/settings-pills-v1.js?v=0e15d99310" defer></script>
 <script src="/settings/assets/settings-backup-v1.js?v=d4c1283c60" defer></script>
 <script src="/settings/assets/settings-connectivity-v7c.js?v=d200cab878" defer></script>
