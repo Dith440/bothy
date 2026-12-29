@@ -29,7 +29,7 @@ With the [Bothy USB stick](#on-a-usb-stick) you don't have to install anything: 
   <br><sub>One Bothy, <a href="#designs">five designs</a>: Classic, Rugged, Ranger, Signal and Hearth.</sub>
 </p>
 
-> **Bothy is in beta; 0.1.26 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Starting a PC from the USB stick and installing Bothy on a PC from there have each been tried on one real PC and in virtual machines, and the browser version runs on one Windows PC. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE).
+> **Bothy is in beta; 0.1.27 is the latest release.** It runs every day on the Raspberry Pi 5 it was made on. Starting a PC from the USB stick and installing Bothy on a PC from there have each been tried on one real PC and in virtual machines, and the browser version runs on one Windows PC. The Pi 4 and some hardware options haven't been tried on real devices yet; [hardware.md](docs/hardware.md#what-has-been-tested) says which. Expect rough edges, and please report what you find, on GitHub or the [Discord](https://discord.gg/xkT68rwrYE).
 
 ## Ways to use it
 
@@ -229,8 +229,8 @@ default** in Settings › Appearance (from another device it asks for the Settin
 On a Pi 5 or 4 with Raspberry Pi OS (64-bit, Desktop or Lite):
 
 ```bash
-curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.26/bothy-0.1.26.tar.gz
-tar -xzf bothy-0.1.26.tar.gz && cd bothy-0.1.26
+curl -LO https://github.com/Dith440/bothy/releases/download/v0.1.27/bothy-0.1.27.tar.gz
+tar -xzf bothy-0.1.27.tar.gz && cd bothy-0.1.27
 sudo ./install.sh
 ```
 
@@ -242,7 +242,7 @@ Use the official Raspberry Pi power supply (27 W, 5 V / 5 A for a Pi 5). A weake
 
 You need a stick of 8 GB or more; 32 GB or more leaves room for maps and books. **Everything on the stick is deleted.**
 
-1. Download [`bothy-0.1.26-usb.img.xz`](https://github.com/Dith440/bothy/releases/download/v0.1.26/bothy-0.1.26-usb.img.xz) (about 1.3 GB).
+1. Download [`bothy-0.1.27-usb.img.xz`](https://github.com/Dith440/bothy/releases/download/v0.1.27/bothy-0.1.27-usb.img.xz) (about 1.3 GB).
 2. Write it to the stick with [Raspberry Pi Imager](https://www.raspberrypi.com/software/) ("Use custom") or [balenaEtcher](https://etcher.balena.io/).
 
 Then use it in either way. Both have the same maps, books, media, notes, languages and vault:
