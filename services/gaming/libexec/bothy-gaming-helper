@@ -32,8 +32,14 @@ MAX_REQUEST = 65536
 
 
 def response(value: dict[str, Any]) -> None:
-    sys.stdout.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+    try:
+        sys.stdout.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
+    except (BrokenPipeError, ConnectionResetError):
+        # Games restarted before it had the answer, as an update makes it do: no failure of this helper. The rest of
+        # the answer goes nowhere: Python would try to send it again at the end.
+        print("bothy-gaming-helper: Games was gone before it had the answer", file=sys.stderr)
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 
 
 def fail(message: str, code: str = "error") -> int:

@@ -127,6 +127,9 @@ with tempfile.TemporaryDirectory() as root:
         fail("a second run changed something:\n" + second[-600:])
     else:
         print("second run: nothing changed")
+    releases = os.listdir(os.path.join(root, "opt/bothy/releases"))
+    if releases != [os.path.basename(os.path.realpath(release))]:
+        fail(f"a second run of the same version left something beside the release: {sorted(releases)}")
     kept = os.path.islink(kiosk) and os.readlink(kiosk) == kiosk_target
     recorded = "/etc/lightdm/lightdm.conf.d/90-bothy-kiosk.conf" in json.load(open(state_path))["links"]
     if not (kept and recorded):

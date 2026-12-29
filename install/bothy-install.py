@@ -129,6 +129,24 @@ def release_hashes(root):
 
 
 
+def replace_folder(new, target):
+    """Puts a folder in the place of another one, which stays there until the new one is complete.
+
+    The pages and services read the running release all the time. Installing the same version again used to delete it
+    first, so for a moment every page was missing."""
+    old = target + ".old"
+    shutil.rmtree(old, ignore_errors=True)
+    if os.path.lexists(target):
+        os.rename(target, old)
+    try:
+        os.rename(new, target)
+    except OSError:
+        if os.path.lexists(old):
+            os.rename(old, target)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+
+
 class Installer:
     def __init__(self, args):
         self.args = args
@@ -773,9 +791,7 @@ class Installer:
                     fh.write(PLACEHOLDER.sub(lambda m: self.values[m.group(1)], text))
         for repo_path, _, mode, _ in self.rows:
             os.chmod(os.path.join(staging, repo_path), mode & 0o755)
-        if os.path.exists(rel):
-            shutil.rmtree(rel)
-        os.rename(staging, rel)
+        replace_folder(staging, rel)
         print(f"  {len(self.rows)} files in {rel}")
         self.switch(rel)
 

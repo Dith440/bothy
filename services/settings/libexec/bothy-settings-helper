@@ -2135,8 +2135,14 @@ def read_request() -> dict[str, Any]:
 
 
 def write_response(value: dict[str, Any]) -> None:
-    sys.stdout.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+    try:
+        sys.stdout.write(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
+    except (BrokenPipeError, ConnectionResetError):
+        # Settings restarted before it had the answer, as an update makes it do. The command itself has run, so
+        # this is no failure. The rest of the answer goes nowhere: Python would try to send it again at the end.
+        print("bothy-settings-helper: Settings was gone before it had the answer", file=sys.stderr)
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
 
 
 def main() -> int:

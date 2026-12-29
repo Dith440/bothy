@@ -2,6 +2,9 @@
 """Isolated update and adaptive-power regression checks. No system devices or services are modified."""
 import json
 import os
+import shutil
+import socket
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -80,7 +83,89 @@ def battery(root):
     tick(10,False,2400,mode='adaptive-off')
 
 
+def same_version_again(root):
+    """Installing the running version once more: its files are never missing, and a failed swap keeps the old ones."""
+    install = module('installer', 'install/bothy-install.py')
+    rel, staging, current = root / 'again/0.1.21', root / 'again/0.1.21.new', root / 'again/current'
+    def stage(text):
+        (staging / 'web').mkdir(parents=True)
+        (staging / 'web/index.html').write_text(text)
+    page = current / 'web/index.html'
+    stage('first')
+    current.symlink_to(rel)
+    install.replace_folder(str(staging), str(rel))
+    assert page.read_text()=='first'
+    stage('second')
+    seen, remove = [], shutil.rmtree
+    def watched(path, **kw):
+        seen.append(page.read_text())
+        remove(path, **kw)
+        seen.append(page.read_text())
+    with patch.object(install.shutil,'rmtree',watched):
+        install.replace_folder(str(staging), str(rel))
+    assert seen==['first','first','second','second'],seen
+    stage('third')
+    rename = os.rename
+    def refused(source, target):
+        if source==str(staging):
+            raise OSError('disk full')
+        rename(source, target)
+    with patch.object(install.os,'rename',refused):
+        try:
+            install.replace_folder(str(staging), str(rel))
+        except OSError:
+            pass
+        else:
+            raise AssertionError('a failed swap went unnoticed')
+    assert page.read_text()=='second'
+    remove(staging)
+    assert sorted(p.name for p in rel.parent.iterdir())==['0.1.21','current']
+
+
+# Runs a root helper with its connection as systemd gives it, without root and without doing anything.
+CUT_OFF = '''
+import os, sys
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from types import SimpleNamespace
+sys.dont_write_bytecode = True
+path, answer = sys.argv[1:3]
+sys.path[:0] = sys.argv[3:]
+spec = spec_from_loader('helper', SourceFileLoader('helper', path))
+helper = module_from_spec(spec)
+spec.loader.exec_module(helper)
+os.geteuid = lambda: 0
+helper.load_config = lambda: SimpleNamespace(user='root')
+helper.peer_uid = lambda: 0
+setattr(helper, answer, lambda *_: {'ok': True, 'text': 'x' * 100000})
+raise SystemExit(helper.main())
+'''
+
+
+def cut_off():
+    """A root helper whose caller restarts before it has the answer ends normally: no failed service stays behind."""
+    paths = [str(repo / p) for p in ('services/common','services/settings','services/gaming')]
+    for path, answer in (('services/settings/libexec/bothy-settings-helper','dispatch'),
+                         ('services/gaming/libexec/bothy-gaming-helper','handle')):
+        for waits in (True, False):
+            ours, theirs = socket.socketpair()
+            ours.sendall(b'{"command":"status","args":{}}\n')
+            if not waits:
+                ours.close()
+            helper = subprocess.Popen([sys.executable,'-c',CUT_OFF,str(repo / path),answer,*paths],
+                                      stdin=theirs,stdout=theirs,stderr=subprocess.PIPE,text=True)
+            theirs.close()
+            if waits:
+                with ours, ours.makefile() as reader:
+                    assert json.loads(reader.readline())['ok'] is True,path
+            errors = helper.communicate(timeout=30)[1]
+            assert helper.returncode==0,(path,waits,helper.returncode,errors[-600:])
+            assert 'Traceback' not in errors and ('was gone' in errors)==(not waits),(path,waits,errors[-600:])
+
+
 with tempfile.TemporaryDirectory() as tmp:
     recovery(Path(tmp))
     battery(Path(tmp))
-print('Recovery and adaptive power checks passed')
+    same_version_again(Path(tmp))
+cut_off()
+print('Recovery, reinstall, cut-off helpers and adaptive power checks passed')
