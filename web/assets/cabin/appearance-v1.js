@@ -374,6 +374,15 @@
     root.setAttribute('data-rf-no-icons', '');
     grid.prepend(root);
     root.addEventListener('click', onClick);
+    // Picking a design shows it at once: get the other designs' stylesheets when the panel comes into view.
+    var styles = window.BothyDesignStyles;
+    if (styles && window.IntersectionObserver) {
+      new IntersectionObserver(function (entries, seen) {
+        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+        seen.disconnect();
+        styles.all();
+      }).observe(root);
+    }
     redraw();
     update();
     var intro = document.querySelector('[data-settings-category="appearance"] .settings-pane-heading-v3 p');

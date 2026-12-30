@@ -9,15 +9,12 @@
         at the bottom on phones), with Settings, the battery and the temperature at its foot;
      4. Home: a greeting, the date and the day's light, tiles for the state of "the hut" (hearth.js), the Essentials
         on a shelf with wool-coloured badges, the other apps as dashed pills.
-   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded
-   right after signal.css. */
+   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded right after cabin.css,
+   only in Hearth (design-styles-v1.js). */
 
 /* Fraunces and Nunito (SIL OFL 1.1, /assets/fonts/LICENSE-Fraunces.txt and LICENSE-Nunito.txt). */
 @font-face { font-family: "Fraunces"; src: url("/assets/fonts/Fraunces.ttf?v=177ff6c0f1") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf?v=bb55a5ca5c") format("truetype"); font-weight: 200 1000; font-style: normal; font-display: swap; }
-
-/* What hearth.js adds to Home exists in every design, but only Hearth shows it. */
-#hh-hut { display: none; }
 
 /* ---- 1. Themes ------------------------------------------------------------------------------------
    Cabin's palette names (see rugged.css), and Hearth's own: the sidebar, a secondary text tone, the shelf's cards,

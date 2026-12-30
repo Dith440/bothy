@@ -9,16 +9,13 @@
         the top bar's links and the buttons are pills;
      3. Home: Essentials as cards with a trail blaze in their colour, the other apps as a map legend, and above
         them the day's light and a compass (ranger.js draws them when the device has a GPS position).
-   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded
-   right after rugged.css. */
+   Accent, text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded right after cabin.css,
+   only in Ranger (design-styles-v1.js). */
 
 /* Barlow Condensed (SIL OFL 1.1, /assets/fonts/LICENSE-BarlowCondensed.txt). */
 @font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-Medium.ttf?v=262bd14329") format("truetype"); font-weight: 100 549; font-style: normal; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-SemiBold.ttf?v=7b619d14bc") format("truetype"); font-weight: 550 649; font-style: normal; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("/assets/fonts/BarlowCondensed-Bold.ttf?v=e476562ec9") format("truetype"); font-weight: 650 1000; font-style: normal; font-display: swap; }
-
-/* What ranger.js adds to Home exists in every design, but only Ranger shows it. */
-:is(#rn-day, #rn-sky) { display: none; }
 
 /* ---- 1. Themes ------------------------------------------------------------------------------------
    Cabin's palette names (see rugged.css), and Ranger's own: the top bar, a secondary text tone, the warning

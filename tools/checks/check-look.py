@@ -126,6 +126,42 @@ for page in pages:
     check(f"{page.relative_to(REPO)} loads /bothy/look.js right before the look script",
           0 <= device < look and "<script" not in text[device + 10:look - 12])
 
+# ---- only the design in use is loaded (web/assets/cabin/design-styles-v1.js) ------------------------------
+loader = (REPO / "web/assets/cabin/design-styles-v1.js").read_text(encoding="utf-8")
+sheets = dict(re.findall(r"^    (\w+): '(/assets/[^'?]+\.css)\?v=\w{10}'", loader, re.M))
+check("design-styles-v1.js knows every design's stylesheet",
+      sheets == {d: f"/assets/{d}/{d}.css" for d in bothy_look.DESIGNS if d != "classic"}, sheets)
+for page in pages:
+    text = page.read_text(encoding="utf-8", errors="replace")
+    check(f"{page.relative_to(REPO)} loads the design's stylesheet right after cabin.css, and no other design's",
+          re.search(r'href="/assets/cabin/cabin\.css\?v=\w+"[^>]*>\s*<script src="/assets/cabin/design-styles-v1\.js\?v=\w+"', text)
+          and not re.search(r"<link[^>]*(rugged|ranger|signal|hearth)\.css", text))
+cabin_css = (REPO / "web/assets/cabin/cabin.css").read_text(encoding="utf-8")
+hidden = re.search(r"^:is\(([^)]*)\) \{ display: none; \}$", cabin_css, re.M)
+check("cabin.css hides what only one design shows", hidden and sorted(hidden.group(1).split(", ")) ==
+      ["#hh-hut", "#rg-strip", "#rn-day", "#rn-sky", "#sg-radio"] and " .rg-more-link:not(#rg-x):not(#rg-y) { display: none !important; }" in cabin_css)
+for design, sheet in sheets.items():
+    # Outside its design a stylesheet isn't there: a rule for the other designs belongs in cabin.css.
+    css = re.sub(r"/\*.*?\*/", "", (REPO / "web" / sheet.lstrip("/")).read_text(encoding="utf-8"), flags=re.S)
+    depth, start, loose = 0, 0, []
+    for at, char in enumerate(css):
+        if char == "{":
+            head = css[start:at].strip()
+            if depth == 0 and not head.startswith("@") and f'"{design}"' not in head:
+                loose.append(head)
+            depth, start = depth + 1, at + 1
+        elif char == "}":
+            depth, start = depth - 1, at + 1
+    check(f"{design}.css only has rules for its own design", depth == 0 and not loose, loose[:3])
+bothy_ui = (REPO / "web/assets/case-ui/bothy-ui.css").read_text(encoding="utf-8")
+SHIPPED = {"Figtree", "JetBrains Mono", "Chakra Petch", "Barlow Condensed", "Fraunces", "Nunito"}
+for name, css in [("cabin", cabin_css)] + [(d, (REPO / "web" / s.lstrip("/")).read_text(encoding="utf-8")) for d, s in sheets.items()]:
+    # Another design's stylesheet isn't there to lend its font.
+    named = {f for f in SHIPPED if f'"{f}"' in re.sub(r"@font-face \{[^}]*\}|/\*.*?\*/", "", css, flags=re.S)}
+    there = set(re.findall(r'@font-face \{ font-family: "([^"]+)"', cabin_css + css))
+    check(f"{name}.css finds every font it names", named <= there, sorted(named - there))
+check("the browser may keep every font bothy-ui.css names", not re.search(r'/assets/fonts/[\w-]+\.ttf"', bothy_ui))
+
 # ---- Rugged (web/assets/rugged) ---------------------------------------------------------------------------
 def luminance(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -227,7 +263,6 @@ for theme in bothy_look.DESIGNS["signal"][2]:
     js_glow = re.search(rf"^\s*{theme}:.*glow: '(#[0-9A-Fa-f]{{6}})'", look_js, re.M)
     check(f"{theme}: the glow accent is the theme's own ink",
           js_glow and js_glow.group(1).upper() == palette["ink"].upper(), js_glow and js_glow.group(1))
-check("signal.css uses the JetBrains Mono Rugged ships", re.search(r'url\("/assets/fonts/JetBrainsMono\.ttf\?v=\w+"\)', signal_css))
 for name in ("signal/signal.css", "signal/signal.js"):
     check(f"web/assets/{name} is there and installed", (REPO / "web/assets" / name).is_file()
           and f"web/assets/{name}	/var/www/html/assets/{name}	" in files_tsv)
@@ -322,11 +357,7 @@ for page in pages:
     look = re.search(r'<script src="/assets/cabin/look-v1\.js[^>]*></script>\s*<script src="/assets/rugged/rugged\.js[^>]*></script>'
                      r'\s*<script src="/assets/ranger/ranger\.js[^>]*></script>\s*<script src="/assets/signal/signal\.js[^>]*></script>'
                      r'\s*<script src="/assets/hearth/hearth\.js', text)
-    styles = re.search(r'<link[^>]*href="/assets/cabin/cabin\.css[^>]*>\s*<link[^>]*href="/assets/rugged/rugged\.css[^>]*>'
-                       r'\s*<link[^>]*href="/assets/ranger/ranger\.css[^>]*>\s*<link[^>]*href="/assets/signal/signal\.css[^>]*>'
-                       r'\s*<link[^>]*href="/assets/hearth/hearth\.css', text)
-    check(f"{page.relative_to(REPO)} runs rugged.js, ranger.js, signal.js and hearth.js right after the look script and loads their styles "
-          "after cabin.css", look and styles)
+    check(f"{page.relative_to(REPO)} runs rugged.js, ranger.js, signal.js and hearth.js right after the look script", look)
 
 print(f"\n{len(failures)} failure(s)")
 sys.exit(1 if failures else 0)

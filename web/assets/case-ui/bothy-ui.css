@@ -1405,15 +1405,15 @@ html#case-root#case-root#case-root body :is(.tr-pane-actions, .media-filters, .k
    licence) are served from /assets/fonts, so they work offline. The
    "Segoe UI" and SFMono/Menlo aliases catch stylesheets that name those
    fonts directly. */
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Regular.ttf") format("truetype"); font-weight: 100 449; font-style: normal; font-display: swap; }
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight: 450 619; font-style: normal; font-display: swap; }
-@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Bold.ttf") format("truetype"); font-weight: 620 1000; font-style: normal; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Regular.ttf") format("truetype"); font-weight: 100 449; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight: 450 619; font-display: swap; }
-@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Bold.ttf") format("truetype"); font-weight: 620 1000; font-display: swap; }
-@font-face { font-family: "Bothy Mono"; src: url("/assets/fonts/DejaVuSansMono.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "SFMono-Regular"; src: url("/assets/fonts/DejaVuSansMono.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Menlo"; src: url("/assets/fonts/DejaVuSansMono.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Regular.ttf?v=797e35f7f5") format("truetype"); font-weight: 100 449; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Medium.ttf?v=7984aafeaf") format("truetype"); font-weight: 450 619; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Roboto-Bold.ttf?v=36f3709dea") format("truetype"); font-weight: 620 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Regular.ttf?v=797e35f7f5") format("truetype"); font-weight: 100 449; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Medium.ttf?v=7984aafeaf") format("truetype"); font-weight: 450 619; font-display: swap; }
+@font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Roboto-Bold.ttf?v=36f3709dea") format("truetype"); font-weight: 620 1000; font-display: swap; }
+@font-face { font-family: "Bothy Mono"; src: url("/assets/fonts/DejaVuSansMono.ttf?v=54bf827eb9") format("truetype"); font-display: swap; }
+@font-face { font-family: "SFMono-Regular"; src: url("/assets/fonts/DejaVuSansMono.ttf?v=54bf827eb9") format("truetype"); font-display: swap; }
+@font-face { font-family: "Menlo"; src: url("/assets/fonts/DejaVuSansMono.ttf?v=54bf827eb9") format("truetype"); font-display: swap; }
 html#case-root:root {
   --cd-ui-font: "Bothy UI", "Roboto", "Noto Sans", system-ui, sans-serif !important;
   --ui-font-body: "Bothy UI", "Roboto", "Noto Sans", system-ui, sans-serif !important;

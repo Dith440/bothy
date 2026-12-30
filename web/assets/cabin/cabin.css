@@ -7,10 +7,13 @@
      2. feeds it into every older colour family (--rf-, --case-, --ui-, --cd-, --cf-), so the
         pages built on them follow without being rewritten,
      3. sets the base look of the page, top bar, panels, buttons and fields.
-   Loaded last on every page. */
+   Loaded last on every page; design-styles-v1.js adds the stylesheet of another design after it. */
 
 /* Figtree (SIL OFL 1.1, /assets/fonts/LICENSE-Figtree.txt): one variable file holds every weight. */
 @font-face { font-family: "Figtree"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 300 900; font-style: normal; font-display: swap; }
+/* JetBrains Mono (SIL OFL 1.1, /assets/fonts/LICENSE-JetBrainsMono.txt): Rugged, Ranger and Signal set codes and figures
+   in it. The browser only gets it when a page uses it. */
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.ttf?v=48715a42ec") format("truetype"); font-weight: 100 800; font-style: normal; font-display: swap; }
 /* The older layers set "Bothy UI" (and "Segoe UI") everywhere as aliases of Roboto
    (bothy-ds.css). The same descriptors defined later win, so these point the aliases at Figtree. */
 @font-face { font-family: "Bothy UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 100 449; font-style: normal; font-display: swap; }
@@ -19,6 +22,12 @@
 @font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 100 449; font-display: swap; }
 @font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 450 619; font-display: swap; }
 @font-face { font-family: "Segoe UI"; src: url("/assets/fonts/Figtree.ttf?v=26ad3db9b3") format("truetype"); font-weight: 620 1000; font-display: swap; }
+
+/* What the other designs' scripts add exists in every design, but only their own design shows it: Rugged's status
+   line and its links in the More menu, Ranger's light and compass, Signal's dial and Hearth's hut. Their
+   stylesheets are only there in their design, so the rules that hide these parts are here. */
+:is(#rg-strip, #rn-day, #rn-sky, #sg-radio, #hh-hut) { display: none; }
+html#case-root#case-root#case-root#case-root body .rg-more-link:not(#rg-x):not(#rg-y) { display: none !important; }
 
 /* ---- 1. Palettes ------------------------------------------------------------------------- */
 html[data-cab-theme="stone"] {

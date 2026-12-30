@@ -9,18 +9,14 @@
      3. cut corners, square edges, Chakra Petch for headings and labels, JetBrains Mono for codes and figures;
      4. Home: Essentials as cut tiles with [MED]-style codes, the other apps as rows with code chips.
    Accent, text size, spacing, motion and Stronger text still come from Settings › Appearance. Corners pick
-   the size of the cuts (rounded: 12 px, small: 6 px, square: none). Loaded right after cabin.css. */
+   the size of the cuts (rounded: 12 px, small: 6 px, square: none). Loaded right after cabin.css, only in Rugged
+   (design-styles-v1.js). */
 
-/* Chakra Petch and JetBrains Mono (SIL OFL 1.1, /assets/fonts/LICENSE-*.txt). Medium also stands in for the
+/* Chakra Petch (SIL OFL 1.1, /assets/fonts/LICENSE-ChakraPetch.txt). Medium also stands in for the
    regular weight, which Rugged doesn't use. */
 @font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-Medium.ttf?v=d480f4f974") format("truetype"); font-weight: 100 549; font-style: normal; font-display: swap; }
 @font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-SemiBold.ttf?v=45264de320") format("truetype"); font-weight: 550 649; font-style: normal; font-display: swap; }
 @font-face { font-family: "Chakra Petch"; src: url("/assets/fonts/ChakraPetch-Bold.ttf?v=65fbf76d95") format("truetype"); font-weight: 650 1000; font-style: normal; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.ttf?v=48715a42ec") format("truetype"); font-weight: 100 800; font-style: normal; font-display: swap; }
-
-/* The status line exists on every page (rugged.js), but only Rugged shows it. */
-#rg-strip { display: none; }
-html#case-root#case-root#case-root#case-root body .rg-more-link:not(#rg-x):not(#rg-y) { display: none !important; }
 
 /* ---- 1. Themes ------------------------------------------------------------------------------------
    Cabin's palette names: bg (page), bar, surface (cards, fields), sunken (wells, lists), well, hover, ink

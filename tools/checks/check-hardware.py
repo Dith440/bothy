@@ -515,7 +515,7 @@ assert look_css.count("{") == look_css.count("}")
 classic = look_css.split("/* Classic: signal bars and a battery", 1)[1]  # its own block, after the ones above
 assert '[data-bothy-design="classic"]' in classic and '[data-kind="signal"]' in classic and '[data-kind="battery"]' in classic
 mesh_page = (REPO / "web/mesh/index.html").read_text(encoding="utf-8")
-assert mesh_page.index("hearth.css?v=") < mesh_page.index("mesh-look-v1.css?v="), "the designs' palettes come first"
+assert mesh_page.index("design-styles-v1.js?v=") < mesh_page.index("mesh-look-v1.css?v="), "the designs' palettes come first"
 assert "web/mesh/assets/mesh-look-v1.css\t" in installed
 mesh_script = (REPO / "web/mesh/assets/mesh-reliability-v5a.js").read_text(encoding="utf-8")
 for part in ("mesh-node-code", "mesh-meters", "mesh-from-code", "mesh-bubble-signal", "mesh-sub-figures"):

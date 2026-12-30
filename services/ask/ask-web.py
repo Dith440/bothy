@@ -113,7 +113,7 @@ PAGE_TEMPLATE = r'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <script src="/bothy/look.js"></script>
-  <script src="/assets/cabin/look-v1.js?v=a011d8e960" data-cab-look="v1"></script>
+  <script src="/assets/cabin/look-v1.js?v=e805e08fed" data-cab-look="v1"></script>
 <script src="/assets/rugged/rugged.js?v=5d7a97ce41" data-rugged="v1"></script>
 <script src="/assets/ranger/ranger.js?v=7632e3bfc1" data-ranger="v1"></script>
 <script src="/assets/signal/signal.js?v=fc2b96895e" data-signal="v1"></script>
@@ -4157,15 +4157,12 @@ html body .cd-lite-header .cf-apps-menu .cf-apps-separator{
 <link rel="stylesheet" href="/assets/bothy-ups-v3/widget.css?v=d429954edc" data-bothy-ups-widget-v3-css="3.3.0">
 <script defer src="/assets/bothy-core/topbar-stability-v1.js?v=6a0162ce15" data-cd-topbar-stability-script="1.1.0"></script>
 <link rel="stylesheet" href="/assets/case-ui/design.css?v=87e5783853" data-case-design-styles>
-<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=ba68492cb9" data-cd-ui-styles>
+<link rel="stylesheet" href="/assets/case-ui/bothy-ui.css?v=4aabc4ea0c" data-cd-ui-styles>
 <script src="/assets/case-ui/bothy-icons.js?v=33e3d1f1ce" defer data-cd-ds-icon-layer></script>
 <script src="/assets/case-ui/polish.js?v=67761a7e28" defer></script>
 <script src="/assets/case-ui/refinement.js?v=40e5fa6bd2" defer></script>
-<link rel="stylesheet" href="/assets/cabin/cabin.css?v=dd920f3208" data-cab-styles="v1">
-<link rel="stylesheet" href="/assets/rugged/rugged.css?v=a28f7c6adb" data-rugged-styles="v1">
-<link rel="stylesheet" href="/assets/ranger/ranger.css?v=42d4a75e0c" data-ranger-styles="v1">
-<link rel="stylesheet" href="/assets/signal/signal.css?v=31c95e3b64" data-signal-styles="v1">
-<link rel="stylesheet" href="/assets/hearth/hearth.css?v=8809a59bfe" data-hearth-styles="v1">
+<link rel="stylesheet" href="/assets/cabin/cabin.css?v=4547a5de5b" data-cab-styles="v1">
+<script src="/assets/cabin/design-styles-v1.js?v=04d83c6e33" data-cab-design-styles="v1"></script>
 <script src="/bothy/apps.js"></script>
 <script src="/assets/bothy-core/apps-off-v1.js?v=2b7470cb96" data-bothy-apps-off="v1"></script>
 <script src="/assets/bothy-core/topbar-first-frame-v1.js?v=30b41af592" data-cd-topbar-first-frame="v1"></script>

@@ -5,7 +5,7 @@
    (4.5:1 against the page), and sets them on <html> for cabin.css:
 
      data-bothy-design   classic | rugged | ranger | signal | hearth   (rugged.css, ranger.css, signal.css and hearth.css
-                         draw theirs on top of cabin.css)
+                         draw theirs on top of cabin.css; design-styles-v1.js loads the one in use)
      data-bothy-theme    the design's theme: stone | peat | night | snow, field | signal | whiteout | redlight,
                          forest | daylight | starlight, amber | green | red, or lamplight | birch | ember
      data-cab-theme      stone | peat | night | snow   (another design's theme sets the Classic theme closest to it,

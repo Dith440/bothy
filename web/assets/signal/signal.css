@@ -10,14 +10,8 @@
      3. Home: a big clock with meters for the battery, storage, temperature and GPS (signal.js), the day's light as
         a tuning dial when the device has a GPS position (ranger.js), the Essentials as numbered presets and the
         other apps as a channel list.
-   Text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded right after
-   ranger.css. */
-
-/* JetBrains Mono (SIL OFL 1.1, /assets/fonts/LICENSE-JetBrainsMono.txt); rugged.css names it too. */
-@font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/JetBrainsMono.ttf?v=48715a42ec") format("truetype"); font-weight: 100 800; font-style: normal; font-display: swap; }
-
-/* What signal.js adds to Home exists in every design, but only Signal shows it. */
-#sg-radio { display: none; }
+   Text size, spacing, corners, motion and Stronger text still come from Settings › Appearance. Loaded right after cabin.css,
+   only in Signal (design-styles-v1.js). */
 
 /* ---- 1. Themes ------------------------------------------------------------------------------------
    Cabin's palette names (see rugged.css), and Signal's own: the top bar, the unlit meter segments and the glow

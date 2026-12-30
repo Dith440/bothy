@@ -122,5 +122,38 @@ for (const design of p.look.designs()) {
   }
 }
 
+// ---- design-styles-v1.js: a page gets its own design's stylesheet, and another one only when it is picked -----
+const LOADER = fs.readFileSync(path.join(__dirname, '../../web/assets/cabin/design-styles-v1.js'), 'utf8');
+
+/** Runs it in a page of its own whose <html> has `design`; returns what it wrote and added, and its event. */
+function styles(design, state) {
+  const written = [], added = [], events = {};
+  const sheet = (html) => (/data-design-styles="(\w+)"/.exec(html) || [])[1];
+  const place = { nextSibling: null, parentNode: { insertBefore: (link) => added.push(link) } };
+  const document = {
+    readyState: state || 'loading', currentScript: place,
+    documentElement: { getAttribute: () => design },
+    write: (html) => written.push(html),
+    querySelector: (q) => [...written.map(sheet), ...added.map((l) => l.design)].includes(sheet(q)) ? {} : null,
+    createElement: () => ({ setAttribute(k, v) { if (k === 'data-design-styles') this.design = v; } })
+  };
+  const window = { addEventListener: (name, fn) => { events[name] = fn; } };
+  vm.runInNewContext(LOADER, { window, document, Object });
+  return { written, added, all: window.BothyDesignStyles.all, pick: (d) => events.bothyLookChanged({ detail: { look: { design: d } } }) };
+}
+for (const design of ['rugged', 'ranger', 'signal', 'hearth']) {
+  const s = styles(design);
+  check(`a page in ${design} waits for ${design}.css and nothing else`, s.written.length === 1 && s.added.length === 0 &&
+        s.written[0].includes(`href="/assets/${design}/${design}.css?v=`), s.written);
+}
+let s = styles('classic');
+check('a page in Classic loads no design stylesheet', s.written.length === 0 && s.added.length === 0, s.written);
+s.pick('hearth'); s.pick('hearth'); s.pick('classic');
+check('picking a design adds its stylesheet once', same(s.added.map((l) => l.design), ['hearth']), s.added);
+s.all();
+check('the Appearance panel gets the rest', same(s.added.map((l) => l.design).sort(), ['hearth', 'ranger', 'rugged', 'signal']), s.added);
+s = styles('signal', 'complete');
+check('added to a finished page, it never rewrites the page', s.written.length === 0 && same(s.added.map((l) => l.design), ['signal']), s.written);
+
 console.log(`\n${failures.length} failure(s)`);
 process.exit(failures.length ? 1 : 0);
