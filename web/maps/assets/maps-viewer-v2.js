@@ -173,8 +173,28 @@ const VERSION = 'bothy-ui-v3-map';
     }
     function spriteName(){ return OWN_MAPS[theme] ? (/^(whiteout|daylight|birch)$/.test(document.documentElement.getAttribute('data-bothy-theme')) ? 'light' : 'dark') : theme; }
 
+    // The library only draws names when it is given a language. For "Local names" it gets English, and then every name
+    // is swapped for the one used in the place itself. Some places have up to three, each in its own script.
+    function withLocalNames(layer){
+      const field = layer.layout?.['text-field'];
+      if (!field || !JSON.stringify(field).includes('"name')) return layer;
+      const font = layer.layout['text-font'];
+      const ownFont = font.length === 1 ? ['literal', font] : font;
+      const text = key => ['to-string', ['coalesce', ['get', 'pgf:' + key], ['get', key]]];
+      const canDraw = key => ['all', ['has', key], ['any', ['has', 'pgf:' + key], ['is-supported-script', ['to-string', ['get', key]]]]];
+      const fontFor = script => ({ 'text-font': ['case', ['==', ['get', script], 'Devanagari'], ['literal', ['Noto Sans Devanagari Regular v1']], ownFont] });
+      const names = ['format',
+        ['case', canDraw('name'), text('name'), ['to-string', ['get', 'name:en']]], fontFor('script'),
+        ['case', canDraw('name2'), ['concat', '\n', text('name2')], ''], fontFor('script2'),
+        ['case', canDraw('name3'), ['concat', '\n', text('name3')], ''], fontFor('script3')];
+      // Regions show a short code until zoom 6.
+      const textField = field[0] === 'step' ? [...field.slice(0, 4), names] : names;
+      return { ...layer, layout: { ...layer.layout, 'text-field': textField } };
+    }
+
     function makeStyle(){
-      const options = lang === 'local' ? {} : { lang };
+      const local = lang === 'local';
+      const layers = basemaps.layers('protomaps', OWN_MAPS[theme] ? ownFlavor() : basemaps.namedFlavor(theme), { lang: local ? 'en' : lang });
       return {
         version: 8,
         glyphs: VENDOR + '/basemaps-assets/fonts/{fontstack}/{range}.pbf',
@@ -186,7 +206,7 @@ const VERSION = 'bothy-ui-v3-map';
             attribution: 'Protomaps © OpenStreetMap'
           }
         },
-        layers: basemaps.layers('protomaps', OWN_MAPS[theme] ? ownFlavor() : basemaps.namedFlavor(theme), options)
+        layers: local ? layers.map(withLocalNames) : layers
       };
     }
 
