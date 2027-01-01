@@ -307,10 +307,11 @@
       const isOpen=isActive||!collapsedGroups.has(group.id);
       const categoryMarkup=group.categories.map(category=>{
         const active=category.id===activeId;
-        const ready=guidesFor(category.id).length>0;
-        const count=ready?guidesFor(category.id).length:category.sections.length;
-        const title=ready?`${count} ${tr('guideCount')}`:`${category.sections.length} ${tr('sections')}`;
-        return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}${ready?' is-populated':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/overview" title="${escapeHtml(title)}"${active?' aria-current="page"':''}>${icon(category.icon)}<span>${escapeHtml(label(category.title))}</span><small>${count}</small></button>`;
+        // The number is always the topic's entries; a topic without any has none, rather than its number of sections.
+        const count=guidesFor(category.id).length;
+        const ready=count>0;
+        const title=ready?countOf(count,'guides'):countOf(category.sections.length,'sections');
+        return `<button data-case-side-item="1" class="kh-nav-item${active?' active':''}${ready?' is-populated':''}" type="button" data-route="#/category/${escapeHtml(category.id)}/overview" title="${escapeHtml(title)}"${active?' aria-current="page"':''}>${icon(category.icon)}<span>${escapeHtml(label(category.title))}</span>${ready?`<small>${count}</small>`:''}</button>`;
       }).join('');
       return `<details class="kh-nav-group" data-group="${escapeHtml(group.id)}"${isOpen?' open':''}><summary><span class="kh-nav-group-title"><strong>${escapeHtml(label(group.title))}</strong></span>${icon('chevron','kh-chevron')}</summary><div class="kh-nav-group-list">${categoryMarkup}</div></details>`;
     }).join('');
