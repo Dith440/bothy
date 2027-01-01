@@ -248,7 +248,10 @@ const VERSION = 'bothy-ui-v3-map';
 
     function styleImageFallback(e){
       try {
-        if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array([0,0,0,0])});
+        // The place icons are drawn as markers (updatePoiSpriteMarkers). Their empty stand-ins on the map are just as
+        // big, so names keep clear of them. Road shields, arrows and town dots stay a point.
+        const size = /[-:]|^(arrow|capital|townspot)$/.test(e.id) ? 1 : 19;
+        if (!map.hasImage(e.id)) map.addImage(e.id, {width:size, height:size, data:new Uint8Array(size * size * 4)});
       } catch(_) {}
     }
 
@@ -263,7 +266,6 @@ const VERSION = 'bothy-ui-v3-map';
     let markerUpdateTimer;
     let markerRevision = 0;
     let markerSettings;
-    let markerZoom;
 
     function removePoiMarkers(){
       for (const marker of poiMarkers.values()) marker.remove();
@@ -344,7 +346,6 @@ const VERSION = 'bothy-ui-v3-map';
         if (revision !== markerRevision || !map.isStyleLoaded() || map.isMoving() ||
             settings !== [theme, spriteName(), iconMode, lang].join('|') || zoom !== map.getZoom()) return;
 
-        const level = Math.floor(zoom);
         if (markerSettings !== settings) {
           removePoiMarkers();
           markerSettings = settings;
@@ -366,16 +367,12 @@ const VERSION = 'bothy-ui-v3-map';
           if (!candidates.has(key)) candidates.set(key, {name, coord, icon, feature});
         }
 
-        // Keep visible markers during a pan, even if label placement briefly hides their source symbol.
-        const canvas = map.getCanvas();
+        // The markers stay put while the map moves. Once it rests, the ones that lost their place to a name go.
         for (const [key, marker] of poiMarkers) {
-          const {x, y} = map.project(marker.getLngLat());
-          const inView = x >= -24 && y >= -24 && x <= canvas.clientWidth + 24 && y <= canvas.clientHeight + 24;
-          if (inView && (markerZoom === level || candidates.has(key))) continue;
+          if (candidates.has(key)) continue;
           marker.remove();
           poiMarkers.delete(key);
         }
-        markerZoom = level;
 
         const limit = iconMode === 'max' ? 260 : 150;
         for (const [key, {name, coord, icon, feature}] of candidates) {
@@ -404,11 +401,16 @@ const VERSION = 'bothy-ui-v3-map';
       for (const layer of layers) {
         const id = String(layer.id || '').toLowerCase();
         if (/shield|road|highway|route|boundary/.test(id)) continue;
-        try { map.setLayoutProperty(layer.id, 'icon-optional', true); } catch(e) {}
         try { map.setLayoutProperty(layer.id, 'text-optional', true); } catch(e) {}
-        if (iconMode === 'more' || iconMode === 'max') {
-          try { map.setLayoutProperty(layer.id, 'icon-allow-overlap', true); } catch(e) {}
+        if (id === 'pois') {
+          // An icon needs a place of its own, like a name: it never covers one, and later names keep clear of it.
+          // Where there is no room for a place's name, its icon shows alone, and icons may overlap each other.
+          try { map.setLayoutProperty(layer.id, 'icon-overlap', 'cooperative'); } catch(e) {}
+          continue;
         }
+        // A town's name counts more than its dot.
+        try { map.setLayoutProperty(layer.id, 'icon-optional', true); } catch(e) {}
+        try { map.setLayoutProperty(layer.id, 'icon-allow-overlap', true); } catch(e) {}
         if (iconMode === 'max') {
           try { map.setLayoutProperty(layer.id, 'icon-ignore-placement', true); } catch(e) {}
         }
