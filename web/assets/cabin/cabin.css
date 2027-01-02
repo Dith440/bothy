@@ -370,6 +370,8 @@ html#case-root#case-root#case-root body #cabAppearance .cab-ap-range input { fle
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-a-small { font-size: 12px; color: var(--cab-muted); }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-a-big { font-size: 18px; color: var(--cab-muted); }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-range output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-nav { display: grid; gap: 6px; }
+html#case-root#case-root#case-root body #cabAppearance .cab-ap-grid .cab-ap-note { font-weight: 400; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-seg { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border-radius: calc(var(--cab-r-ctl) + 3px); background: var(--cab-well); }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-seg-item:not(#cab-a):not(#cab-b):not(#cab-c) { height: 38px !important; min-height: 38px; padding: 0 14px !important; border: 0 !important; background: transparent !important; color: var(--cab-muted) !important; font-weight: 600 !important; }
 html#case-root#case-root#case-root body #cabAppearance .cab-ap-seg-item[aria-pressed="true"]:not(#cab-a):not(#cab-b):not(#cab-c) { background: var(--cab-surface) !important; color: var(--cab-ink) !important; font-weight: 700 !important; }
@@ -1711,6 +1713,13 @@ html#case-root#case-root#case-root#case-root#case-root#case-root#case-root#case-
   }
   @media (max-width: 900px) {
     & :is(.settings-sidebar-v3, .kh-sidebar, .notes-sidebar, .media-sidebar, .gaming-sidebar, .ft3-sidebar, .cd-platform-sidebar, .vault-sidebar) { padding-bottom: 14px !important; border-bottom-width: 1px !important; }
+  }
+  /* Two menus are above their content in somewhat wider windows too: Files up to 940px, Vault on a phone on its side. */
+  @media (min-width: 901px) and (max-width: 940px) {
+    & .transfer-settings-sidebar-v2.settings-sidebar-v3 { padding: 0 0 14px !important; border-width: 0 0 1px !important; }
+  }
+  @media (min-width: 901px) and (max-width: 1000px) and (max-height: 520px) {
+    & .vault-sidebar { padding: 0 0 14px !important; border-width: 0 0 1px !important; }
   }
 
   & main select { text-overflow: ellipsis; }

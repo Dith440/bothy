@@ -1,0 +1,206 @@
+/* BOTHY_SIDE_NAV_V1 — the top bar as a sidebar.
+
+   For the designs whose apps are in a bar along the top (Classic, Ranger, Signal), when Settings › Appearance ›
+   Layout › Menu is "At the side": look-v1.js then sets data-bothy-nav="side" on <html>, and design-styles-v1.js
+   loads this file after the design's own. Rugged and Hearth have a sidebar of their own and never get it.
+
+   It is the same bar with the same links in the same order, so the keyboard, the rotary and the scripts that fill it
+   work as before: the mark and the name, the apps, and at the foot Search, Settings, the battery, the temperature and
+   the bell. From 1180 px on with names, from 900 px on with icons only. Narrower than that the bar stays at the top,
+   where it has its menu button. The native browser's header strip (webbrowser/header.html) stays a bar, too. */
+@media screen and (min-width: 900px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-nav="side"] {
+    --sn-w: 220px; --sn-pad: 12px;
+    /* The rows give way, all by the same amount, on a short screen, so the foot stays on it. */
+    --sn-row: clamp(26px, 5.4vh, 42px); --sn-gap: clamp(0px, .35vh, 3px); --sn-brand: clamp(34px, 6vh, 48px);
+    /* How a link looks. Classic: like the side menus on its pages, a line at the left edge where you are. */
+    --sn-bg: var(--cab-bar); --sn-sub: var(--cab-muted); --sn-r: 2px var(--cab-r-ctl) var(--cab-r-ctl) 2px;
+    --sn-font: 600 15px/1.2 var(--cab-font); --sn-space: 0; --sn-case: none; --sn-figures: 600 13px/1 var(--cab-font);
+    --sn-on: transparent; --sn-on-ink: var(--cab-ink); --sn-on-line: inset 2px 0 0 var(--cab-accent-text);
+    --sn-i-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6'/%3E%3C/svg%3E");
+    --sn-i-ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4'/%3E%3C/svg%3E");
+    --sn-i-medical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7ZM3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'/%3E%3C/svg%3E");
+    --sn-i-maps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9L8.1 3.45a2 2 0 0 1 1.8 0zM15 5.76v15M9 3.24v15'/%3E%3C/svg%3E");
+    --sn-i-knowledge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E");
+    --sn-i-mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+    --sn-i-library: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='8' height='18' x='3' y='3' rx='1'/%3E%3Cpath d='M7 3v18M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z'/%3E%3C/svg%3E");
+    --sn-i-radio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8 13-5'/%3E%3Crect width='20' height='13' x='2' y='8' rx='2'/%3E%3Ccircle cx='8' cy='14.5' r='3'/%3E%3Cpath d='M15 12.5h3M15 16.5h3'/%3E%3C/svg%3E");
+    --sn-i-apps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3zM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14z'/%3E%3C/svg%3E");
+    /* Ranger and Signal: filled with the accent, as in their bars. */
+    &[data-bothy-design="ranger"] {
+      --sn-bg: var(--rn-bar); --sn-sub: var(--rn-sub); --sn-r: var(--cab-r-pill);
+      --sn-font: 600 17px/1.2 var(--rn-head); --sn-space: .07em; --sn-case: uppercase; --sn-figures: 600 13px/1 var(--cab-mono);
+      --sn-on: var(--cab-accent); --sn-on-ink: var(--cab-on-accent); --sn-on-line: none;
+    }
+    &[data-bothy-design="signal"] {
+      --sn-bg: var(--sg-bar); --sn-sub: var(--sg-sub); --sn-r: var(--cab-r-ctl);
+      --sn-font: 500 14px/1.2 var(--cab-font); --sn-space: .06em; --sn-case: uppercase; --sn-figures: 500 13px/1 var(--cab-mono);
+      --sn-on: var(--cab-accent); --sn-on-ink: var(--cab-on-accent); --sn-on-line: none;
+    }
+
+    /* Pages size themselves under the top bar with these: there is none above them now. */
+    --cf-header-h: 0px !important; --cd-header-h: 0px !important; --case-header: 0px !important; --ui-mobile-header-h: 0px !important;
+    & body:not([data-cd-native-header-shell]):not(#sn-x) {
+      --cf-header-h: 0px !important; --cd-header-h: 0px !important; --case-header: 0px !important; --ui-mobile-header-h: 0px !important;
+      padding-left: var(--sn-w) !important; padding-top: 0 !important;
+    }
+
+    & body:not([data-cd-native-header-shell]) #cf-header {
+      &:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        position: fixed !important; inset: 0 auto 0 0 !important; z-index: 1000 !important; box-sizing: border-box !important;
+        width: var(--sn-w) !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+        display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto !important; grid-template-rows: auto minmax(0, auto) minmax(0, 1fr) repeat(4, auto) !important;
+        align-items: center !important; justify-items: stretch !important; gap: var(--sn-gap) 4px !important;
+        margin: 0 !important; padding: var(--sn-pad) !important; overflow: visible !important; transform: none !important;
+        background: var(--sn-bg) !important; border: 0 !important; border-right: 1px solid var(--cab-rule) !important; box-shadow: none !important; backdrop-filter: none !important;
+      }
+      &:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: none !important; }
+
+      & .cf-brand:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        grid-column: 1 / -1; grid-row: 1; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important;
+        width: auto !important; min-width: 0 !important; max-width: none !important; height: var(--sn-brand) !important; min-height: 0 !important; margin: 0 0 6px !important; padding: 0 10px !important;
+        background: none !important; border: 0 !important; font-size: 17px !important;
+      }
+
+      /* The apps, and Search and Settings at the foot, with an icon and a name. */
+      & .cf-nav:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        grid-column: 1 / -1; grid-row: 2; align-self: stretch !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: var(--sn-gap) !important;
+        position: static !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+        overflow: hidden auto !important; scrollbar-width: none; background: none !important; border: 0 !important; transform: none !important;
+      }
+      & .cf-apps:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { position: static !important; flex: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+      & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        display: flex !important; flex: none !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 12px !important; position: relative !important;
+        box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: var(--sn-row) !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px !important;
+        background: transparent !important; border: 0 !important; border-radius: var(--sn-r) !important; box-shadow: none !important; list-style: none !important;
+        color: var(--sn-sub) !important; font: var(--sn-font) !important; letter-spacing: var(--sn-space) !important; text-transform: var(--sn-case) !important; text-decoration: none !important; white-space: nowrap !important; overflow: hidden !important;
+      }
+      & :is(.cf-nav > a, .cf-apps > summary):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::before {
+        content: "" !important; display: block !important; position: static !important; flex: 0 0 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important; transform: none !important; opacity: 1 !important;
+        background: currentColor !important; -webkit-mask: var(--sn-icon, var(--sn-i-apps)) center / contain no-repeat !important; mask: var(--sn-icon, var(--sn-i-apps)) center / contain no-repeat !important;
+      }
+      & :is(.cf-nav > a, .cf-apps > summary):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: none !important; display: none !important; }
+      & .cf-apps > summary :is(.cf-apps-caret, svg, img):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { display: none !important; }
+      & .cf-apps > summary [data-cd-apps-label]:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+      & .cf-nav > a[data-page="home"] { --sn-icon: var(--sn-i-home); }
+      & .cf-nav > a[data-page="ask"] { --sn-icon: var(--sn-i-ask); }
+      & .cf-nav > a[data-page="medical"] { --sn-icon: var(--sn-i-medical); }
+      & .cf-nav > a[data-page="maps"] { --sn-icon: var(--sn-i-maps); }
+      & .cf-nav > a[data-page="knowledge"] { --sn-icon: var(--sn-i-knowledge); }
+      & .cf-nav > a[data-page="mesh"] { --sn-icon: var(--sn-i-mesh); }
+      & .cf-nav > a[data-page="kiwix"] { --sn-icon: var(--sn-i-library); }
+      & .cf-nav > a[data-page="radio"] { --sn-icon: var(--sn-i-radio); }
+
+      & :is(.cf-nav > a, .cf-apps > summary, .cf-gear):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+      & :is(.cf-nav > a.active, .cf-nav > a[aria-current="page"], .cf-apps.active > summary, .cf-apps[open] > summary, .cf-gear[aria-current="page"]):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        background: var(--sn-on) !important; color: var(--sn-on-ink) !important; box-shadow: var(--sn-on-line) !important;
+      }
+      & :is(a, summary, button):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):focus-visible { outline: 2px solid var(--cab-ink) !important; outline-offset: -2px !important; }
+
+      /* The foot, under a line: an update notice, Search, Settings, then the battery, the temperature and the bell. */
+      & > .cf-spacer:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { grid-column: 1 / -1; grid-row: 3; align-self: stretch !important; display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 0 6px !important; border-bottom: 1px solid var(--cab-rule) !important; }
+      & > .cf-update:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        grid-column: 1 / -1; grid-row: 4; box-sizing: border-box !important; width: 100% !important; min-width: 0 !important; height: var(--sn-row) !important; min-height: 0 !important; margin: 0 !important; padding: 0 11px !important;
+        justify-content: flex-start !important; gap: 12px !important; overflow: hidden !important; border-radius: var(--cab-r-ctl) !important;
+      }
+      & > .cf-gear:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { grid-column: 1 / -1; grid-row: 6; }
+      & > .cf-search:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { grid-row: 5; }
+      & > .cf-gear:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) svg { flex: 0 0 20px !important; width: 20px !important; height: 20px !important; margin: 0 !important; fill: none !important; stroke: currentColor !important; stroke-width: 1.8 !important; }
+      & > .cf-gear:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: "Settings" !important; display: block !important; position: static !important; width: auto !important; height: auto !important; background: none !important; font: inherit !important; color: inherit !important; }
+      & > .cf-search:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: "Search" !important; }
+
+      & > .cd-ups-v3-slot:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { grid-column: 1; grid-row: 7; width: auto !important; min-width: 0 !important; max-width: none !important; height: var(--sn-row) !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; }
+      & #cd-ups-v3-button:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        width: auto !important; min-width: 0 !important; max-width: none !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 6px 0 10px !important; gap: 6px !important;
+        background: transparent !important; border: 0 !important; border-radius: var(--cab-r-ctl) !important; box-shadow: none !important; color: var(--sn-sub) !important; font: var(--sn-figures) !important; letter-spacing: 0 !important;
+      }
+      & #cd-ups-v3-button .ups-v3-percent:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { font: inherit !important; letter-spacing: 0 !important; color: inherit !important; }
+      & > .cf-status:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        grid-column: 2; grid-row: 7; justify-self: start !important; display: flex !important; align-items: center !important; box-sizing: border-box !important; width: auto !important; min-width: 0 !important; height: var(--sn-row) !important; min-height: 0 !important; max-height: none !important;
+        margin: 0 !important; padding: 0 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--sn-sub) !important; font: var(--sn-figures) !important; letter-spacing: 0 !important; white-space: nowrap !important;
+      }
+      & > .cf-status :is(.cf-dot):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { display: none !important; }
+      & > .cf-status [data-cf-temp]:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { font: inherit !important; letter-spacing: 0 !important; color: inherit !important; }
+      & > #dkBell:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        grid-column: 3; grid-row: 7; justify-self: end; width: 36px !important; min-width: 0 !important; height: min(36px, var(--sn-row)) !important; min-height: 0 !important;
+        background: transparent !important; border: 0 !important; color: var(--sn-sub) !important;
+      }
+      & :is(#cd-ups-v3-button, #dkBell):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):hover { background: var(--cab-hover) !important; color: var(--cab-ink) !important; }
+      /* Whatever else a page adds to the top bar (the phone menu button, the language) has no place here. */
+      & > :is(button:not(#cd-ups-v3-button, #dkBell), .cf-lang, .cd-mobile-menu-toggle):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w),
+      & [data-polish-tablet]:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { display: none !important; }
+
+      /* The Apps menu opens beside the sidebar: level with its button where there is room below, higher up on a
+         short screen. refinement.js would place it under the button. */
+      & .cf-apps-menu:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+        --sn-menu-top: max(12px, min(calc(var(--sn-pad) + var(--sn-brand) + 6px + 8 * (var(--sn-row) + var(--sn-gap))), calc(100vh - 330px)));
+        position: fixed !important; inset: var(--sn-menu-top) auto auto calc(var(--sn-w) + 8px) !important; transform: none !important; translate: none !important; opacity: 1 !important; transform-origin: left top !important;
+        box-sizing: border-box !important; width: min(432px, calc(100vw - var(--sn-w) - 20px)) !important; min-width: 0 !important; max-height: calc(100vh - var(--sn-menu-top) - 12px) !important; overflow: auto !important; z-index: 1002 !important;
+      }
+    }
+    &:lang(de) body:not([data-cd-native-header-shell]) #cf-header > .cf-gear:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: "Einstellungen" !important; }
+    &:lang(de) body:not([data-cd-native-header-shell]) #cf-header > .cf-search:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w)::after { content: "Suche" !important; }
+    & body[data-page="settings"]:not([data-cd-native-header-shell]) #cf-header > .cf-gear:not(.cf-search):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w),
+    & body[data-page="search"]:not([data-cd-native-header-shell]) #cf-header > .cf-search:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { background: var(--sn-on) !important; color: var(--sn-on-ink) !important; box-shadow: var(--sn-on-line) !important; }
+    /* Apps is where you are only for the apps in its menu, not on a page that has its own link or on Settings.
+       :has() sits on the bar, not on body: on body, any change on the page makes the browser restyle all of it. */
+    & body:not([data-cd-native-header-shell]) #cf-header:is(body[data-page="settings"] *, :has(.cf-nav > a:is(.active, [aria-current="page"]))) .cf-apps.active:not([open]) > summary:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+      background: transparent !important; color: var(--sn-sub) !important; box-shadow: none !important;
+    }
+
+    /* Some pages are never narrower than 850 px; beside the menu there can be less room than that. */
+    & body:not([data-cd-native-header-shell]) > :is(.cf-shell, .med20-shell, .kfv-shell, .mesh-shell, .tr-shell, .media-shell, .transfer-shell):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { min-width: 0 !important; max-width: 100% !important; }
+
+    /* Pages that fill the window leave out the bar's 64 px (Vault and Terminal a little more) in numbers of their own,
+       and a side menu that stays in place while the page scrolls stops that far from the top. */
+    & body:not([data-cd-native-header-shell]) {
+      & > :is(.notes-shell, .cd-platform-shell, .ft3-shell):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { height: 100dvh !important; }
+      /* On a phone on its side these two scroll as a whole. */
+      @media (min-height: 521px), (min-width: 1101px) { & > :is(.settings-shell, .vault-page-shell):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { height: 100dvh !important; } }
+      & > .ask-layout:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { height: auto !important; min-height: 100dvh !important; grid-template-rows: auto 1fr !important; }
+      & > .terminal-shell:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { height: calc(100dvh - 10px) !important; }
+      & > .radio-shell:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { min-height: 100dvh !important; }
+      & .gaming-sidebar:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { top: 12px !important; max-height: calc(100dvh - 24px) !important; }
+    }
+
+    /* Home: with less room for a card, its description goes onto a second line instead of being cut off. */
+    & body .case-home .cf-card p:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { white-space: normal !important; overflow: visible !important; }
+
+    /* The battery's panel opens beside the foot, where its button is. */
+    & body:not([data-cd-native-header-shell]) > #cd-ups-v3-panel:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) {
+      inset: auto auto 12px calc(var(--sn-w) + 8px) !important; transform-origin: bottom left !important; max-height: calc(100vh - 24px) !important; overflow: auto !important;
+    }
+  }
+}
+
+/* Signal numbers its apps like channels, as in its bar; the number stands where the others have an icon. */
+@media screen and (min-width: 1180px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-nav="side"][data-bothy-design="signal"] body:not([data-cd-native-header-shell]) #cf-header .cf-nav > a:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v)::before {
+    content: counter(sg-channel, decimal-leading-zero) !important; height: auto !important; background: none !important; -webkit-mask: none !important; mask: none !important; opacity: .7 !important;
+  }
+}
+
+/* Icons only: the names go, and the battery, the temperature and the bell stand one below the other. */
+@media screen and (min-width: 900px) and (max-width: 1179px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-nav="side"] {
+    --sn-w: 68px; --sn-pad: 8px;
+    & body:not([data-cd-native-header-shell]) #cf-header {
+      &:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, auto) minmax(0, 1fr) repeat(6, auto) !important; }
+      & .cf-brand:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { justify-content: center !important; gap: 0 !important; padding: 0 !important; }
+      & .cf-brand > span:not(.case-brand-mark):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { display: none !important; }
+      & :is(.cf-nav > a, .cf-apps > summary, .cf-gear, .cf-update):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { justify-content: center !important; gap: 0 !important; padding: 0 !important; font-size: 0 !important; }
+      & > .cf-gear:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v)::after { content: none !important; display: none !important; }
+      & > .cf-update > span:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w) { display: none !important; }
+      & > :is(.cd-ups-v3-slot, .cf-status, #dkBell):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { grid-column: 1; justify-self: center !important; }
+      & > :is(.cd-ups-v3-slot, .cf-status):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { height: 24px !important; padding: 0 !important; }
+      & #cd-ups-v3-button:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { gap: 3px !important; padding: 0 !important; font-size: 11px !important; }
+      & > .cf-status:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { grid-row: 8; font-size: 12px !important; }
+      & > #dkBell:not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { grid-row: 9; }
+    }
+  }
+}
+/* A short, narrow screen (a phone on its side): the temperature is on Home, and Home is the first link, so the links
+   get the room of the temperature and the mark. */
+@media screen and (min-width: 900px) and (max-width: 1179px) and (max-height: 560px) {
+  html#case-root#case-root#case-root#case-root[data-cab-theme][data-bothy-nav="side"] body:not([data-cd-native-header-shell]) #cf-header > :is(.cf-brand, .cf-status):not(#sn-x):not(#sn-y):not(#sn-z):not(#sn-w):not(#sn-v) { display: none !important; }
+}

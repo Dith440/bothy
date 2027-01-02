@@ -16,6 +16,8 @@
      data-cab-density    comfortable | compact
      data-cab-contrast   standard | strong
      data-cab-text       90 … 130              (text size in percent)
+     data-bothy-nav      side                  (the top bar is a sidebar, side-nav-v1.css; absent = at the top, and
+                                                in Rugged and Hearth, which have a sidebar of their own)
      data-cd-motion      reduced | off         (absent = full; the motion code reads it)
      --cab-accent, --cab-accent-rgb, --cab-on-accent, --cab-accent-text, --cab-accent-soft
 
@@ -57,18 +59,19 @@
     birch:     { surface: '#FBF7EF', page: '#F4EDE1', ink: '#2E2119', dark: false, base: 'stone', accent: 'lamp' },
     ember:     { surface: '#160807', ink: '#FF7A6B', dark: true, red: true, base: 'night', accent: 'lamp' }
   };
-  // Each design: its themes (in the order Settings shows them), the theme it starts with and its accents.
+  // Each design: its themes (in the order Settings shows them), the theme it starts with, its accents and whether
+  // its apps are in a sidebar already (then the menu's place can't be chosen).
   // Keep in step with DESIGNS in services/common/bothy_look.py.
   var DESIGNS = {
     classic: { themes: ['stone', 'peat', 'night', 'snow'], theme: 'peat',
                accents: ['blue', 'teal', 'moss', 'amber', 'rust', 'plum', 'slate'] },
     rugged:  { themes: ['field', 'signal', 'whiteout', 'redlight'], theme: 'field',
-               accents: ['hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember'] },
+               accents: ['hazard', 'cyan', 'lime', 'magenta', 'bone', 'ember'], sidebar: true },
     ranger:  { themes: ['forest', 'daylight', 'starlight'], theme: 'forest',
                accents: ['blaze', 'sun', 'lake', 'fern', 'birch', 'berry'] },
     signal:  { themes: ['amber', 'green', 'red'], theme: 'amber', accents: ['glow'] },
     hearth:  { themes: ['lamplight', 'birch', 'ember'], theme: 'lamplight',
-               accents: ['lamp', 'madder', 'ochre', 'sage', 'heather', 'loch'] }
+               accents: ['lamp', 'madder', 'ochre', 'sage', 'heather', 'loch'], sidebar: true }
   };
   var ACCENTS = {
     blue: '#2F62C9', teal: '#127A74', moss: '#2F5D43', amber: '#B7791F',
@@ -81,13 +84,13 @@
   var NIGHT_ACCENT = '#FF7A6B';  // night and red light keep everything red, whatever the accent
   var DEFAULTS = {
     design: 'classic', theme: 'peat', accent: 'blue', custom: '', text: '100', density: 'comfortable',
-    corners: 'rounded', background: 'plain', dark: 'peat', motion: 'full', contrast: 'standard'
+    corners: 'rounded', background: 'plain', dark: 'peat', motion: 'full', contrast: 'standard', nav: 'top'
   };
   var VALID = {
     design: Object.keys(DESIGNS), theme: Object.keys(THEMES), accent: Object.keys(ACCENTS).concat('custom'),
     text: ['90', '95', '100', '105', '110', '115', '120', '125', '130'], density: ['comfortable', 'compact'],
     corners: ['rounded', 'small', 'square'], background: ['plain', 'grid', 'lines'], dark: ['peat', 'black'],
-    motion: ['full', 'reduced', 'off'], contrast: ['standard', 'strong']
+    motion: ['full', 'reduced', 'off'], contrast: ['standard', 'strong'], nav: ['top', 'side']
   };
   // ---- colour maths ------------------------------------------------------------------------
   function isHex(value) { return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value); }
@@ -214,6 +217,7 @@
     ROOT.setAttribute('data-cab-density', clean.density);
     ROOT.setAttribute('data-cab-contrast', clean.contrast);
     ROOT.setAttribute('data-cab-text', clean.text);
+    if (clean.nav === 'side' && !DESIGNS[clean.design].sidebar) ROOT.setAttribute('data-bothy-nav', 'side'); else ROOT.removeAttribute('data-bothy-nav');
     if (clean.motion === 'full') ROOT.removeAttribute('data-cd-motion'); else ROOT.setAttribute('data-cd-motion', clean.motion);
 
     ROOT.style.setProperty('--cab-accent', accent.fill);
@@ -252,6 +256,7 @@
     },
     themes: function (design) { return (DESIGNS[design] || DESIGNS[current.design]).themes.slice(); },
     designs: function () { return Object.keys(DESIGNS); },
+    hasSidebar: function (design) { return DESIGNS[design].sidebar === true; },   // of its own
     device: device                           // the look a browser starts with (/bothy/look.js)
   };
 })();

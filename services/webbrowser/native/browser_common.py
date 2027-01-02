@@ -16,7 +16,9 @@ APPEARANCE_VALUES = {
     'corners': ['rounded','compact','tactical'], 'motion': ['full','reduced','off'],
     'shadows': ['soft','off'], 'header': ['glass','solid'], 'contrast': ['standard','high'],
 }
-CABIN_VALUES = {  # keep in step with DESIGNS, THEMES and ACCENTS in web/assets/cabin/look-v1.js
+# Keep in step with DESIGNS, THEMES and ACCENTS in web/assets/cabin/look-v1.js. "nav" (the menu at the side) is left
+# out on purpose: this browser's own bar is a band above the web page and stays there.
+CABIN_VALUES = {
     'design': ['classic', 'rugged', 'ranger', 'signal', 'hearth'],
     'theme': ['stone', 'peat', 'night', 'snow', 'field', 'signal', 'whiteout', 'redlight',
               'forest', 'daylight', 'starlight', 'amber', 'green', 'red',

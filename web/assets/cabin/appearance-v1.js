@@ -22,9 +22,10 @@
       undo: 'Undo changes', apply: 'Apply', saved: 'Saved on this device', unsaved: 'Not applied yet',
       theme: 'Theme', accent: 'Accent colour', accentHint: 'Buttons, the active page, links and icons',
       own: 'Own colour', hex: 'Hex', button: 'Button', linkText: 'Link text', layout: 'Layout', textSize: 'Text size',
+      nav: 'Menu', navNote: 'On phones and in narrow windows the menu stays at the top.', navOwn: '{design} always has its menu at the side.',
       spacing: 'Spacing', corners: 'Corners', surfaces: 'Surfaces and motion', background: 'Background', darkTheme: 'Dark theme',
       motion: 'Motion', contrast: 'Contrast', stronger: 'Stronger text and edges', standard: 'Back to the standard look',
-      export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The preview shows colour, size, spacing and corners. A new design shows on the whole page at once.',
+      export: 'Export look', import: 'Import look', preview: 'Preview', previewNote: 'The preview shows colour, size, spacing and corners. A new design or place for the menu shows on the whole page at once.',
       design: 'Interface design', designHint: 'Layout, shapes and type. The theme below sets the colours.',
       designs: { classic: ['Classic', 'Calm and rounded, with a bar along the top'], rugged: ['Rugged', 'Angular and high-contrast, with a side rail'],
                  ranger: ['Ranger', 'Trail-map look, with the day’s light and a compass on Home'],
@@ -49,7 +50,7 @@
                  hazard: 'Hazard', cyan: 'Cyan', lime: 'Lime', magenta: 'Magenta', bone: 'Bone', ember: 'Ember',
                  blaze: 'Blaze', sun: 'Sun', lake: 'Lake', fern: 'Fern', birch: 'Birch', berry: 'Berry', glow: 'Theme colour',
                  lamp: 'Lamp', madder: 'Madder', ochre: 'Ochre', sage: 'Sage', heather: 'Heather', loch: 'Loch' },
-      options: { comfortable: 'Comfortable', compact: 'Compact', rounded: 'Rounded', small: 'Small', square: 'Square',
+      options: { top: 'At the top', side: 'At the side', comfortable: 'Comfortable', compact: 'Compact', rounded: 'Rounded', small: 'Small', square: 'Square',
                  plain: 'Plain', grid: 'Grid', lines: 'Lines', peat: 'Peat', black: 'Black (saves power)', full: 'Full', reduced: 'Reduced', off: 'Off' },
       sample: { home: 'Home', medical: 'Medical', medicalDesc: 'First aid and protocols', ready: 'Ready', maps: 'Maps', mapsDesc: 'Offline maps',
                 noMaps: 'No map data yet', mesh: 'Mesh', meshDesc: 'Messages over LoRa', notes: 'Notes', notesDesc: 'Notes and checklists',
@@ -60,9 +61,10 @@
       undo: 'Änderungen verwerfen', apply: 'Übernehmen', saved: 'Auf diesem Gerät gespeichert', unsaved: 'Noch nicht übernommen',
       theme: 'Farbschema', accent: 'Akzentfarbe', accentHint: 'Schaltflächen, aktive Seite, Links und Symbole',
       own: 'Eigene Farbe', hex: 'Hex', button: 'Schaltfläche', linkText: 'Linktext', layout: 'Darstellung', textSize: 'Textgröße',
+      nav: 'Menü', navNote: 'Auf Handys und in schmalen Fenstern bleibt das Menü oben.', navOwn: '{design} hat sein Menü immer an der Seite.',
       spacing: 'Abstände', corners: 'Ecken', surfaces: 'Flächen und Bewegung', background: 'Hintergrund', darkTheme: 'Dunkles Schema',
       motion: 'Bewegung', contrast: 'Kontrast', stronger: 'Kräftigere Schrift und Linien', standard: 'Zurück zum Standard',
-      export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Vorschau zeigt Farbe, Größe, Abstände und Ecken. Ein neues Design ist sofort auf der ganzen Seite zu sehen.',
+      export: 'Aussehen exportieren', import: 'Aussehen importieren', preview: 'Vorschau', previewNote: 'Die Vorschau zeigt Farbe, Größe, Abstände und Ecken. Ein neues Design oder ein anderer Platz fürs Menü ist sofort auf der ganzen Seite zu sehen.',
       design: 'Oberflächendesign', designHint: 'Aufbau, Formen und Schrift. Die Farben kommen vom Farbschema darunter.',
       designs: { classic: ['Klassisch', 'Ruhig und abgerundet, mit Leiste oben'], rugged: ['Rugged', 'Kantig und kontrastreich, mit Seitenleiste'],
                  ranger: ['Ranger', 'Wie eine Wanderkarte, mit Tageslicht und Kompass auf der Startseite'],
@@ -87,7 +89,7 @@
                  hazard: 'Warngelb', cyan: 'Cyan', lime: 'Limette', magenta: 'Magenta', bone: 'Elfenbein', ember: 'Glut',
                  blaze: 'Signalorange', sun: 'Sonne', lake: 'See', fern: 'Farn', birch: 'Birke', berry: 'Beere', glow: 'Farbe des Schemas',
                  lamp: 'Lampe', madder: 'Krapprot', ochre: 'Ocker', sage: 'Salbei', heather: 'Heidekraut', loch: 'Bergsee' },
-      options: { comfortable: 'Großzügig', compact: 'Kompakt', rounded: 'Rund', small: 'Leicht', square: 'Eckig',
+      options: { top: 'Oben', side: 'An der Seite', comfortable: 'Großzügig', compact: 'Kompakt', rounded: 'Rund', small: 'Leicht', square: 'Eckig',
                  plain: 'Schlicht', grid: 'Raster', lines: 'Linien', peat: 'Torf', black: 'Schwarz (spart Strom)', full: 'Voll', reduced: 'Reduziert', off: 'Aus' },
       sample: { home: 'Start', medical: 'Medizin', medicalDesc: 'Erste Hilfe und Protokolle', ready: 'Bereit', maps: 'Karten', mapsDesc: 'Offline-Karten',
                 noMaps: 'Noch keine Kartendaten', mesh: 'Mesh', meshDesc: 'Nachrichten über LoRa', notes: 'Notizen', notesDesc: 'Notizen und Checklisten',
@@ -111,7 +113,7 @@
     ember: { bg: '#070202', ink: '#FF7A6B', edge: '#501812' }
   };
   var SEGMENTS = {
-    density: ['comfortable', 'compact'], corners: ['rounded', 'small', 'square'],
+    nav: ['top', 'side'], density: ['comfortable', 'compact'], corners: ['rounded', 'small', 'square'],
     background: ['plain', 'grid', 'lines'], dark: ['peat', 'black'], motion: ['full', 'reduced', 'off']
   };
 
@@ -186,6 +188,10 @@
           '<p class="cab-ap-note" id="cabApNight" hidden>' + esc(t.night) + '</p>' +
         '</section>' +
         '<section class="cab-ap-card"><h3>' + esc(t.layout) + '</h3><div class="cab-ap-grid">' +
+          // Where the apps are. Rugged and Hearth have a sidebar of their own.
+          '<span>' + esc(t.nav) + '</span>' + (Look.hasSidebar(draft.design)
+            ? '<p class="cab-ap-note">' + esc(t.navOwn.replace('{design}', t.designs[draft.design][0])) + '</p>'
+            : '<div class="cab-ap-nav">' + seg('nav') + '<p class="cab-ap-note">' + esc(t.navNote) + '</p></div>') +
           '<label for="cabApText">' + esc(t.textSize) + '</label>' +
           '<div class="cab-ap-range"><span class="cab-ap-a-small">A</span><input type="range" id="cabApText" min="90" max="130" step="5"><span class="cab-ap-a-big">A</span><output id="cabApTextOut" for="cabApText"></output></div>' +
           '<span>' + esc(t.spacing) + '</span>' + seg('density') +

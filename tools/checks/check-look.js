@@ -122,24 +122,36 @@ for (const design of p.look.designs()) {
   }
 }
 
+// ---- the menu's place: the top bar as a sidebar, in the designs that don't have a sidebar of their own -------
+for (const [design, side] of [['classic', 'side'], ['ranger', 'side'], ['signal', 'side'], ['rugged', undefined], ['hearth', undefined]]) {
+  p = page({ saved: { design, nav: 'side' } });
+  check(`menu at the side in ${design}: ${side ? 'a sidebar' : 'the design keeps its own'}`,
+        p.attrs['data-bothy-nav'] === side && p.look.hasSidebar(design) === !side && p.look.current().nav === 'side', p.attrs);
+}
+p = page({ saved: { design: 'classic' } });
+check('nothing chosen: the menu stays at the top', !('data-bothy-nav' in p.attrs) && p.look.current().nav === 'top', p.attrs);
+p = page({ saved: { design: 'classic', nav: 'left' } });
+check('an unknown place for the menu counts as the top', !('data-bothy-nav' in p.attrs) && p.look.current().nav === 'top', p.attrs);
+
 // ---- design-styles-v1.js: a page gets its own design's stylesheet, and another one only when it is picked -----
 const LOADER = fs.readFileSync(path.join(__dirname, '../../web/assets/cabin/design-styles-v1.js'), 'utf8');
 
-/** Runs it in a page of its own whose <html> has `design`; returns what it wrote and added, and its event. */
-function styles(design, state) {
+/** Runs it in a page of its own whose <html> has `design` (and the menu at the side with `nav`); returns what it
+    wrote and added, and its event. The sidebar's stylesheet counts as 'side'. */
+function styles(design, state, nav) {
   const written = [], added = [], events = {};
-  const sheet = (html) => (/data-design-styles="(\w+)"/.exec(html) || [])[1];
+  const sheet = (html) => (/data-side-nav/.test(html) ? 'side' : (/data-design-styles="(\w+)"/.exec(html) || [])[1]);
   const place = { nextSibling: null, parentNode: { insertBefore: (link) => added.push(link) } };
   const document = {
     readyState: state || 'loading', currentScript: place,
-    documentElement: { getAttribute: () => design },
+    documentElement: { getAttribute: (k) => (k === 'data-bothy-nav' ? nav || null : design) },
     write: (html) => written.push(html),
     querySelector: (q) => [...written.map(sheet), ...added.map((l) => l.design)].includes(sheet(q)) ? {} : null,
-    createElement: () => ({ setAttribute(k, v) { if (k === 'data-design-styles') this.design = v; } })
+    createElement: () => ({ setAttribute(k, v) { if (k === 'data-design-styles') this.design = v; if (k === 'data-side-nav') this.design = 'side'; } })
   };
   const window = { addEventListener: (name, fn) => { events[name] = fn; } };
   vm.runInNewContext(LOADER, { window, document, Object });
-  return { written, added, all: window.BothyDesignStyles.all, pick: (d) => events.bothyLookChanged({ detail: { look: { design: d } } }) };
+  return { written, added, all: window.BothyDesignStyles.all, pick: (d, place) => { nav = place; events.bothyLookChanged({ detail: { look: { design: d } } }); } };
 }
 for (const design of ['rugged', 'ranger', 'signal', 'hearth']) {
   const s = styles(design);
@@ -151,9 +163,16 @@ check('a page in Classic loads no design stylesheet', s.written.length === 0 && 
 s.pick('hearth'); s.pick('hearth'); s.pick('classic');
 check('picking a design adds its stylesheet once', same(s.added.map((l) => l.design), ['hearth']), s.added);
 s.all();
-check('the Appearance panel gets the rest', same(s.added.map((l) => l.design).sort(), ['hearth', 'ranger', 'rugged', 'signal']), s.added);
+check('the Appearance panel gets the rest', same(s.added.map((l) => l.design).sort(), ['hearth', 'ranger', 'rugged', 'side', 'signal']), s.added);
 s = styles('signal', 'complete');
 check('added to a finished page, it never rewrites the page', s.written.length === 0 && same(s.added.map((l) => l.design), ['signal']), s.written);
+
+s = styles('signal', 'loading', 'side');
+check("menu at the side: the page waits for the design's stylesheet, then the sidebar's", same(s.written.map((h) => /href="([^?]+)/.exec(h)[1]),
+      ['/assets/signal/signal.css', '/assets/cabin/side-nav-v1.css']) && s.added.length === 0, s.written);
+s = styles('classic');
+s.pick('classic', 'side'); s.pick('classic', 'side'); s.pick('classic');
+check("moving the menu to the side adds the sidebar's stylesheet once", same(s.added.map((l) => l.design), ['side']), s.added);
 
 console.log(`\n${failures.length} failure(s)`);
 process.exit(failures.length ? 1 : 0);

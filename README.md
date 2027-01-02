@@ -204,6 +204,9 @@ theme. The installer asks for it (`--design rugged` skips the question); change 
 default** in Settings › Appearance (from another device it asks for the Settings PIN) or with
 `sudo bothy look design rugged`.
 
+In Classic, Ranger and Signal the menu can be a bar along the top or a sidebar: **Settings › Appearance › Layout ›
+Menu**. Rugged and Hearth always have a sidebar. On phones and in narrow windows the menu stays at the top.
+
 <details>
 <summary><b>Boot splash, loading screen and maps</b></summary>
 <br>

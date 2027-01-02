@@ -291,6 +291,7 @@ web/assets/cabin/appearance-v1.js	/var/www/html/assets/cabin/appearance-v1.js	64
 web/assets/cabin/cabin.css	/var/www/html/assets/cabin/cabin.css	644	root:root	-
 web/assets/cabin/design-styles-v1.js	/var/www/html/assets/cabin/design-styles-v1.js	644	root:root	-
 web/assets/cabin/look-v1.js	/var/www/html/assets/cabin/look-v1.js	644	root:root	-
+web/assets/cabin/side-nav-v1.css	/var/www/html/assets/cabin/side-nav-v1.css	644	root:root	-
 web/assets/case-ui/ask-bridge.js	/var/www/html/assets/case-ui/ask-bridge.js	644	root:root	/var/www/html/assets/case-ui/ask-bridge.js
 web/assets/case-ui/bothy-icons.css	/var/www/html/assets/case-ui/bothy-icons.css	644	root:root	/var/www/html/assets/case-ui/cyberdeck-icons.css
 web/assets/case-ui/bothy-icons.js	/var/www/html/assets/case-ui/bothy-icons.js	644	root:root	/var/www/html/assets/case-ui/cyberdeck-icons.js

@@ -1452,7 +1452,13 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="translate"] .tr-pack-dialog{width:min(900px,calc(100vw - 32px))!important;min-width:0!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;padding:20px!important;border-radius:var(--case-radius)!important;background:var(--case-panel)!important}
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page="translate"] .tr-dialog-head{position:sticky!important;top:0!important;z-index:10!important;background:var(--case-panel)!important;gap:16px!important;padding-bottom:12px!important}
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body :is(.notes-dialog-card,.ft4-dialog-card)>header{position:sticky!important;top:0!important;z-index:10!important;background:var(--case-panel)!important}
-@media(min-width:651px){html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"]:has(body:is(.notes-page,.field-tools-v3-page)){overflow:hidden!important}}
+/* Notes, Tools and System fill the window and scroll inside. Below 900px their heading is above them, at the height it
+   needs, and the page scrolls. */
+@media(min-width:900px){html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"]:has(body:is(.notes-page,.field-tools-v3-page)){overflow:hidden!important}}
+@media(min-width:651px) and (max-width:899px){
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body:is(.notes-page,.field-tools-v3-page,.cd-platform-page){overflow:auto!important}
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final>:is(.notes-shell,.ft3-shell,.cd-platform-shell){height:auto!important;min-height:calc(100dvh - 64px)!important;grid-template-rows:auto 1fr!important;overflow:visible!important}
+}
 @media(min-width:900px){
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body .notes-meta-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) auto!important}
   html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body .notes-meta-grid .notes-pin-toggle{grid-column:auto!important;min-height:46px!important;height:46px!important;align-self:end!important;padding:0 8px!important;white-space:nowrap!important}
@@ -1550,7 +1556,16 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page #cdAppearancePanel .cd-custom-preview{width:100%!important;box-sizing:border-box!important}
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page #cdAppearancePanel .cd-preview-content{padding:16px 0 0!important}
 }
-@media(min-width:651px){html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"]:has(body.settings-page){overflow:hidden!important}}
+/* Settings fills the window and scrolls inside. Narrower than that, and on a phone on its side (the same size as in
+   sidebar-system-v2-1.css), its heading and menu take the height they need and the page scrolls. */
+@media(min-width:900px) and (min-height:521px),(min-width:1101px){html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"]:has(body.settings-page){overflow:hidden!important}}
+@media(max-width:899px),(max-height:520px) and (max-width:1100px){
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.settings-page.settings-layout-v3-active{overflow:auto!important}
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final.settings-page.settings-layout-v3-active>main.settings-shell{height:auto!important;min-height:calc(100dvh - 64px)!important;overflow:visible!important}
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-layout-v3{height:auto!important}
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page :is(.settings-content-v3,.settings-pane-v3){overflow:visible!important}
+ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-pane-v3{scroll-margin-top:20px!important}
+}
 @media(max-width:899px){
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-layout-v3{grid-template-columns:190px minmax(0,1fr)!important}
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.settings-page .settings-sidebar-head-v3 h1{font-size:1.375rem!important;line-height:1.3!important}
@@ -1852,7 +1867,7 @@ html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinem
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar] :is(.notes-sidebar-foot-row,.notes-sidebar-foot-row>div){display:flex!important;flex-wrap:wrap!important;gap:8px!important}
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar] .notes-scope{display:flex!important;align-items:flex-start!important;gap:8px!important}
 html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar] .notes-list{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important;padding:0!important}
-@media(min-width:651px){
+@media(min-width:900px){
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] .notes-shell{height:calc(100dvh - 64px)!important;min-height:0!important}
  html#case-root[data-case-design][data-cd-ui][data-case-polish][data-case-refinement="1"] body.bothy-final[data-page] [data-case-sidebar].notes-sidebar{height:calc(100dvh - 104px)!important;max-height:calc(100dvh - 104px)!important;min-height:0!important}
 }

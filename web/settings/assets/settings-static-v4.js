@@ -100,7 +100,11 @@
     });
     try{localStorage.setItem(KEY,id);}catch(_){}
     if(writeHash&&history.replaceState) history.replaceState(null,'','#'+id);
-    document.querySelector(`[data-settings-category="${id}"]`)?.scrollTo({top:0,behavior:'instant'});
+    const pane=document.querySelector(`[data-settings-category="${id}"]`);
+    pane?.scrollTo({top:0,behavior:'instant'});
+    // On a phone on its side the page scrolls as a whole: picked from the end of the menu, a category would start
+    // above the window.
+    if(pane&&pane.getBoundingClientRect().top<0) pane.scrollIntoView({block:'start',behavior:'instant'});
   }
 
   function boot(){

@@ -1,4 +1,5 @@
-/* BOTHY_DESIGN_STYLES_V1 — loads the stylesheet of the design in use, and no other.
+/* BOTHY_DESIGN_STYLES_V1 — loads the stylesheet of the design in use, and no other; and the sidebar's (side-nav-v1.css)
+   where the top bar is set to be one.
 
    Runs in <head> right after cabin.css, which draws Classic and has the few rules every design needs. By then
    look-v1.js has set data-bothy-design, so the page's own design is written into the page as a normal
@@ -17,9 +18,11 @@
     signal: '/assets/signal/signal.css?v=6b57ed2afa',
     hearth: '/assets/hearth/hearth.css?v=3611b82e34'
   };
-  var place = document.currentScript;
+  var SIDE = '/assets/cabin/side-nav-v1.css?v=2c9cce1202';
+  var place = document.currentScript, side = null;
 
   function has(design) { return !!document.querySelector('link[data-design-styles="' + design + '"]'); }
+  function onSide() { return document.documentElement.getAttribute('data-bothy-nav') === 'side'; }
 
   function add(design) {
     if (!Object.prototype.hasOwnProperty.call(FILES, design) || has(design)) return;
@@ -31,16 +34,31 @@
     else document.head.appendChild(link);
   }
 
+  function addSide() {
+    if (side || document.querySelector('link[data-side-nav]')) return;
+    side = document.createElement('link');
+    side.rel = 'stylesheet';
+    side.href = SIDE;
+    side.setAttribute('data-side-nav', '');
+    if (place && place.parentNode) place.parentNode.insertBefore(side, place.nextSibling);
+    else document.head.appendChild(side);
+  }
+
   var now = document.documentElement.getAttribute('data-bothy-design');
   if (Object.prototype.hasOwnProperty.call(FILES, now)) {
     if (document.readyState === 'loading' && place) {
       document.write('<link rel="stylesheet" href="' + FILES[now] + '" data-design-styles="' + now + '">');
     } else add(now);
   }
+  if (onSide()) {
+    if (document.readyState === 'loading' && place) document.write('<link rel="stylesheet" href="' + SIDE + '" data-side-nav>');
+    else addSide();
+  }
 
   window.addEventListener('bothyLookChanged', function (event) {
     var look = event.detail && event.detail.look;
     if (look) add(look.design);
+    if (onSide()) addSide();
   });
-  window.BothyDesignStyles = { all: function () { Object.keys(FILES).forEach(add); } };
+  window.BothyDesignStyles = { all: function () { Object.keys(FILES).forEach(add); addSide(); } };
 })();
